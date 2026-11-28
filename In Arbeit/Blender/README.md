@@ -71,6 +71,7 @@ In Blender ausführen mit `exec(open(r"...\_Skripte\<datei>.py", encoding="utf-8
 | `voxel_spawnboden.py` | Spawn-Boden: Grasbüschel, Hecke, Kiesel, Klee, Zaun, Seerose, Schilf, Gehege-Pfosten/-Latte, Aufwerten-Schild – eine FBX |
 | `voxel_training.py` | Trainingsmaschine Riesen-Blasebalg: Basis + bewegliche Teile (Balg, Pedal, Hebel, Zeiger), 3 Stufen-Paletten |
 | `voxel_biomboden.py` | Schlucht-Boden: Pilz_Lila, Pilz_Leucht, Farn, Moosstamm, Moosstein, Trittstein, Brücke, Steg, toter Baum, Frosch – eine FBX |
+| `voxel_landmarke.py` | Landmarke Sumpf: riesiger Sumpfbaum (Stamm + Krone als 2 Meshes wegen Dreiecksgrenze), in Roblox x3 |
 | `voxeldrache.py` | Voxel-Drache komplett: SDF-Formen → Würfel-Meshes (innere Flächen weg), Färbung pro Würfel, Klingen, Umgebung, Animation, Testrenders. Headless: `blender -b --factory-startup --python voxeldrache.py -- build <Bildordner>` |
 
 Die Skripte sind auf die Lavadrache-Namen zugeschnitten (z. B. `Schwanz_J*`, `Drachenkoerper`) –

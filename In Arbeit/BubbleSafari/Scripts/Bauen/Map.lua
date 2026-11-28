@@ -504,13 +504,22 @@ do
 	end
 	local lm = ordner("Landmarke", f)
 	local pos = V(SB + AUSSEN + 25, RAND, 2000)
-	for i = 1, 6 do
+	local riese = DEKO and DEKO:FindFirstChild("Sumpfriese")
+	if riese then -- Voxel-Sumpfbaum (voxel_landmarke.py), x3 skaliert, ~60 Studs hoch
+		local m = riese:Clone()
+		m:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(200), 0))
+		m:ScaleTo(3)
+		m.Parent = lm
+	end
+	for i = 1, if riese then 0 else 6 do
 		local seg = deko(lm, "Stamm", V(12 - i, 16, 12 - i), CF(pos + V(0, 8, 0)) * CFrame.Angles(0, 0, math.rad((i % 2 == 0) and 12 or -12)), rgb(80, 70, 55))
 		pos = (seg.CFrame * CF(0, 8, 0)).Position
 	end
+	if not riese then
 	deko(lm, "Krone", V(60, 18, 60), CF(pos + V(0, 4, 0)), rgb(85, 115, 65))
 	deko(lm, "Krone", V(40, 12, 40), CF(pos + V(0, 16, 0)), rgb(95, 125, 72))
-	for i = 1, 14 do
+	end
+	for i = 1, if riese then 0 else 14 do
 		local a = i / 14 * math.pi * 2
 		deko(lm, "Moos", V(1.2, 16, 1.2), CF(pos + V(math.cos(a) * 26, -6, math.sin(a) * 26)), rgb(120, 140, 90))
 	end
