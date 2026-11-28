@@ -178,14 +178,20 @@ function D.xpBedarf(stufe)
 end
 
 -- Zeiger 0..1 (unten..oben) -> Faktor, Text
+-- Puste-Leiste (waagerecht, Zeiger 0..1): Mitte = MAX. Rueckgabe: Glueck-Multi, Text, Zonen-Id
+-- Der Multi erhoeht das Glueck (seltenere Tiere, GROSS/RIESIG), NICHT die Weite.
+D.LEISTE = { max = 0.025, perfekt = 0.09, gut = 0.26 } -- halbe Breite der Zonen um die Mitte
 function D.qualitaet(z)
-	if z >= 0.84 and z <= 0.96 then return 1.15, "PERFEKT!" end
-	if z >= 0.45 then return 1.0, "GUT" end
-	return 0.7, "SCHWACH"
+	local a = math.abs(z - 0.5)
+	if a <= D.LEISTE.max then return 5, "MAX!", "max" end
+	if a <= D.LEISTE.perfekt then return 3, "PERFEKT!", "perfekt" end
+	if a <= D.LEISTE.gut then return 2, "GUT", "gut" end
+	return 1, "SCHWACH", "schwach"
 end
 
-function D.weite(stufe, seife, faktor)
-	return D.pustkraft(stufe) * 10 * D.Seifen[seife].weite * faktor
+-- Weite haengt nur von Pustkraft (Training) und Seife ab
+function D.weite(stufe, seife)
+	return D.pustkraft(stufe) * 10 * D.Seifen[seife].weite
 end
 
 function D.biomBei(w)

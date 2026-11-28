@@ -788,12 +788,12 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 		return { fehler = "Rucksack voll! Stelle Tiere ins Gehege oder verkaufe sie." }
 	end
 
-	-- TODO Phase 5: Zeiger-Zeitpunkt serverseitig pruefen (jetzt max. x1,15 Vorteil)
-	local faktor, qText = D.qualitaet(math.clamp(zeiger, 0, 1))
-	serie[p] = if qText == "PERFEKT!" then math.min((serie[p] or 0) + 1, 5) else 0
-	local w = math.clamp(D.weite(d.Stufe, d.Seife, faktor), 40, D.TAL_ENDE - 30)
+	-- TODO Phase 5: Zeiger-Zeitpunkt serverseitig pruefen (Client meldet den Zeigerwert)
+	local multi, qText, zone = D.qualitaet(math.clamp(zeiger, 0, 1))
+	serie[p] = if zone == "perfekt" or zone == "max" then math.min((serie[p] or 0) + 1, 5) else 0
+	local w = math.clamp(D.weite(d.Stufe, d.Seife), 40, D.TAL_ENDE - 30)
 	local biom, g0 = D.biomBei(w)
-	local glueck = g0 * (1 + D.Seifen[d.Seife].glueck + serie[p] * 0.1)
+	local glueck = g0 * (1 + D.Seifen[d.Seife].glueck + serie[p] * 0.1) * multi -- Treffer-Multi = Glueck
 	local liste = D.chancen(biom.id, glueck)
 	local wahl
 	if not d.ErsterFang then
@@ -828,7 +828,7 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	local art = D.Tiere[wahl.id]
 	return {
 		ok = true, weite = w, biom = biom.id, biomName = biom.name, glueck = glueck, art = wahl.id, name = art.name,
-		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse]) + 0.5)), quali = qText, serie = serie[p],
+		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse]) + 0.5)), quali = qText, zone = zone, multi = multi, serie = serie[p],
 		dauer = dauer, neu = neu, tierId = tier.id, drift = rng:NextNumber(-25, 25), einkommen = D.einkommen(tier),
 		groesse = groesse, material = 1,
 	}
