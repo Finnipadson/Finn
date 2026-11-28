@@ -278,21 +278,22 @@ task.wait()
 -- Boden: EIN Teil je Flaeche, Schachbrett (10er-Felder) + Pixelgras + gemalte Noppen stecken in der Textur
 -- (Texturen/boden_textur.py schach). Farbe = hellere Kachelfarbe per Texture.Color3 (Textur-Grundhelligkeit 236).
 local BODEN_TEXTUR = "rbxassetid://110670065747246"
-local function bodenFlaeche(parent, x1, x2, z1, z2, hell)
+local WIESE_SPAWN = "rbxassetid://121003572586762" -- Texturen/boden_spawn.py (eigene Farben, keine Toenung)
+local function bodenFlaeche(parent, x1, x2, z1, z2, hell, wiese)
 	local p = P(parent, "Boden", V(x2 - x1, 1, z2 - z1), CF((x1 + x2) / 2, -0.5, (z1 + z2) / 2), hell)
 	local t = Instance.new("Texture")
 	t.Name = "BodenTextur"
-	t.Texture = BODEN_TEXTUR
+	t.Texture = if wiese then WIESE_SPAWN else BODEN_TEXTUR
 	t.Face = Enum.NormalId.Top
-	t.StudsPerTileU = 20
-	t.StudsPerTileV = 20
+	t.StudsPerTileU = if wiese then 24 else 20
+	t.StudsPerTileV = t.StudsPerTileU
 	local k = 255 / 236
-	t.Color3 = Color3.new(math.min(1, hell.R * k), math.min(1, hell.G * k), math.min(1, hell.B * k))
+	t.Color3 = if wiese then Color3.new(1, 1, 1) else Color3.new(math.min(1, hell.R * k), math.min(1, hell.G * k), math.min(1, hell.B * k))
 	t.Parent = p
 	return p
 end
 local KB = ordner("KesselBoden", Gelaende)
-bodenFlaeche(KB, -KX, KX, KZ, 0, rgb(120, 220, 80))
+bodenFlaeche(KB, -KX, KX, KZ, 0, rgb(90, 165, 62), true)
 -- Deko unten am Kesselrand (nur wo keine Grundstuecke/Staende sind)
 for z = -100, -8, 11 do
 	for _, sx in { -1, 1 } do
@@ -743,27 +744,12 @@ local function kachelWeg(x1, x2, z1, z2, kachel)
 		end
 	end
 end
--- Hauptweg zum Deck: Pixel-Pflaster (Texturen/weg_texturen.py) + helle Bordsteine
-do
-	local weg = P(Wege, "Hauptweg", V(12, 0.3, 72), CF(0, 0.15, -64), rgb(232, 200, 120))
-	local t = Instance.new("Texture")
-	t.Texture = "rbxassetid://115521599298726"
-	t.Face = Enum.NormalId.Top
-	t.StudsPerTileU, t.StudsPerTileV = 8, 8
-	t.Parent = weg
-	for _, s in { -1, 1 } do
-		local b = P(Wege, "Bordstein", V(1.5, 0.7, 72), CF(s * 6.75, 0.35, -64), rgb(214, 208, 196))
-		for _, f in { Enum.NormalId.Top, Enum.NormalId.Left, Enum.NormalId.Right, Enum.NormalId.Front, Enum.NormalId.Back } do
-			local bt = Instance.new("Texture")
-			bt.Texture = "rbxassetid://95956708570439"
-			bt.Face = f
-			bt.StudsPerTileU, bt.StudsPerTileV = 4, 4
-			bt.Parent = b
-		end
-	end
-end
--- Querweg vor den Grundstuecken: graues Pflaster am Stueck, Bordstein zur Spawn-Seite (Luecke am Hauptweg)
-local GRAU_PFLASTER = "rbxassetid://108485552868338"
+-- ===== Wege + Plaetze (Vorlage Konzepte/spawn-gesamt.webp) =====
+-- Gedaempftes Beige-Pflaster ueberall (Texturen/boden_spawn.py), dunklere Bordsteine.
+-- Hoehen: Wege oben 0.3, Plaetze oben 0.4 (Stufe von 0.1 -> keine gleich hohen Ueberlappungen = kein Flimmern).
+local BEIGE_PFLASTER = "rbxassetid://82459603743534"
+local BORD_GRAU = "rbxassetid://100189355436037"
+local WEG_FARBE = rgb(190, 172, 140)
 local function texturiere(teil, id, kachel, flaechen)
 	for _, f in flaechen do
 		local t = Instance.new("Texture")
@@ -772,18 +758,58 @@ local function texturiere(teil, id, kachel, flaechen)
 		t.StudsPerTileU, t.StudsPerTileV = kachel, kachel
 		t.Parent = teil
 	end
+	return teil
 end
+local ALLE_SEITEN = { Enum.NormalId.Top, Enum.NormalId.Left, Enum.NormalId.Right, Enum.NormalId.Front, Enum.NormalId.Back }
+local function wegStueck(name, x1, x2, z1, z2)
+	return texturiere(P(Wege, name, V(x2 - x1, 0.3, z2 - z1), CF((x1 + x2) / 2, 0.15, (z1 + z2) / 2), WEG_FARBE), BEIGE_PFLASTER, 8, { Enum.NormalId.Top })
+end
+local function rundPlatz(name, x, z, r)
+	local pl = P(Wege, name, V(0.4, r * 2, r * 2), CF(x, 0.2, z) * CFrame.Angles(0, 0, math.rad(90)), WEG_FARBE, nil, { Shape = Enum.PartType.Cylinder })
+	return texturiere(pl, BEIGE_PFLASTER, 8, { Enum.NormalId.Right })
+end
+local function bordstein(x, z1, z2)
+	if z2 - z1 < 0.5 then return end
+	texturiere(P(Wege, "Bordstein", V(1.5, 0.7, z2 - z1), CF(x, 0.35, (z1 + z2) / 2), rgb(160, 154, 142)), BORD_GRAU, 4, ALLE_SEITEN)
+end
+-- Plaetze um die Laeden (statt der Neon-Ringe) und Seitenwege vom Hauptweg (Seite -1 = links, 1 = rechts)
+local PLAETZE = { { -32, -40, 16 }, { 32, -40, 16 }, { -34, -78, 16 }, { 20, -86, 11 } }
+local SEITENWEGE = { { -1, -43.5, -36.5, -16.5 }, { 1, -43.5, -36.5, 16.5 }, { -1, -81.5, -74.5, -18.5 }, { 1, -89.5, -82.5, 9.5 } }
+local TRAINING = { 54, 106, -46, -24 } -- Trainingsplatz (x1, x2, z1, z2), Maschinen siehe Trainingsplatz-Abschnitt
+for i, pl in PLAETZE do rundPlatz("Platz" .. i, pl[1], pl[2], pl[3]) end
+for _, sw in SEITENWEGE do
+	wegStueck("Seitenweg", math.min(sw[1] * 6, sw[4]), math.max(sw[1] * 6, sw[4]), sw[2], sw[3])
+end
+texturiere(P(Wege, "Trainingsplatz", V(TRAINING[2] - TRAINING[1], 0.4, TRAINING[4] - TRAINING[3]), CF((TRAINING[1] + TRAINING[2]) / 2, 0.2, (TRAINING[3] + TRAINING[4]) / 2), WEG_FARBE), BEIGE_PFLASTER, 8, { Enum.NormalId.Top })
+wegStueck("Seitenweg", 47, 55, -43.5, -36.5) -- Index-Platz -> Trainingsplatz
+local function inSeitenweg(seite, z, rand)
+	for _, sw in SEITENWEGE do
+		if sw[1] == seite and z > sw[2] - rand and z < sw[3] + rand then return true end
+	end
+	return false
+end
+-- Hauptweg zum Deck (endet am Querplatz bei z -98), Bordsteine mit Luecken an den Seitenwegen
+wegStueck("Hauptweg", -6, 6, -98, -28)
+for _, sx in { -1, 1 } do
+	local z = -98
+	for _, sw in SEITENWEGE do
+		if sw[1] == sx then
+			bordstein(sx * 6.75, z, sw[2])
+			z = sw[3]
+		end
+	end
+	bordstein(sx * 6.75, z, -28)
+end
+-- Querplatz vor den Gehegen: breit (z -114..-98), Bordstein zur Spawn-Seite (Luecke am Hauptweg)
 if DEKO and DEKO:FindFirstChild("Torbogen") then
-	texturiere(P(Wege, "Querweg", V(280, 0.3, 10), CF(0, 0.15, -105), rgb(200, 192, 176)), GRAU_PFLASTER, 8, { Enum.NormalId.Top })
+	wegStueck("Querweg", -140, 140, -114, -98)
 	for _, sx in { -1, 1 } do
-		texturiere(P(Wege, "Bordstein", V(133, 0.7, 1.5), CF(sx * 73.5, 0.35, -99.25), rgb(214, 208, 196)), "rbxassetid://95956708570439", 4,
-			{ Enum.NormalId.Top, Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right })
+		texturiere(P(Wege, "Bordstein", V(133, 0.7, 1.5), CF(sx * 73.5, 0.35, -97.25), rgb(160, 154, 142)), BORD_GRAU, 4, ALLE_SEITEN)
 	end
 else
 	kachelWeg(-140, 140, -110, -100, 5)
 	P(Wege, "RandQuer", V(280, 0.35, 1), CF(0, 0.17, -99.5), ORRAND)
 end
-task.wait()
 
 -- ===== Grundstuecke hinten im Kessel =====
 local Grund = ordner("Grundstuecke")
@@ -829,14 +855,6 @@ for i, cx in XS do
 		local sp = pos + V(0, 11.55, 2.5)
 		local ns = P(g, "NamensSchild", V(9.6, 2.1, 0.1), CFrame.lookAt(sp, sp + V(0, 0, 1)), HOLZ, nil, { Transparency = 1 })
 		ns.CanCollide = false
-		-- runder Pflasterplatz vor dem Tor
-		local platz = P(g, "Platz", V(0.32, 14, 14), CF(cx + 8, 0.16, -107) * CFrame.Angles(0, 0, math.rad(90)), rgb(200, 192, 176), nil, { Shape = Enum.PartType.Cylinder })
-		local tx = Instance.new("Texture")
-		tx.Texture = GRAU_PFLASTER
-		tx.Face = Enum.NormalId.Right
-		tx.StudsPerTileU, tx.StudsPerTileV = 8, 8
-		tx.Parent = platz
-		for _, px in { -10, 10 } do meshDeko("Blumenbusch", g, V(cx + 8 + px, 0, -113), 1.3) end
 	else
 		-- grosses Holz-Namensschild vorne
 		for _, s in { -1, 1 } do
@@ -864,17 +882,17 @@ if DEKO and DEKO:FindFirstChild("Torbogen") then
 		return t
 	end
 	for _, x in { -124, -90, -56, -20, 20, 56, 90, 124 } do
-		local l = setze("Laterne", V(x, 0, -97.5), V(0, 0, -1))
+		local l = setze("Laterne", V(x, 0, -95.5), V(0, 0, -1))
 		if l then
-			local lp = deko(d, "Lampe", V(0.5, 0.5, 0.5), CF(x, 6.25, -97.5), rgb(255, 220, 110), nil, { Transparency = 1 })
+			local lp = deko(d, "Lampe", V(0.5, 0.5, 0.5), CF(x, 6.25, -95.5), rgb(255, 220, 110), nil, { Transparency = 1 })
 			local pl = Instance.new("PointLight")
 			pl.Color, pl.Range, pl.Brightness = rgb(255, 210, 120), 14, 1
 			pl.Parent = lp
 		end
 	end
-	for _, x in { -38, 38, -106, 106 } do setze("Bank", V(x, 0, -97), V(0, 0, -1), 1.3) end
-	for _, x in { -72, 72 } do setze("Trog", V(x, 0, -97), V(0, 0, -1), 1.3) end
-	for _, x in { -46, -30, 30, 46, -98, 98, -114, 114 } do meshDeko("Blumenbusch", d, V(x, 0, -96.5), 1.1) end
+	for _, x in { -38, 38, -106, 106 } do setze("Bank", V(x, 0, -94.8), V(0, 0, -1), 1.3) end
+	for _, x in { -72, 72 } do setze("Trog", V(x, 0, -94.8), V(0, 0, -1), 1.3) end
+	for _, x in { -46, -30, 30, 46, -98, 98, -114, 114 } do meshDeko("Blumenbusch", d, V(x, 0, -94.2), 1.1) end
 	setze("Wegweiser", V(0, 0, -113.5), V(0, 0, 1), 1.4)
 end
 
@@ -958,11 +976,6 @@ local function seifenladenVoxel(pos, blick)
 	rauch.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 2.5) })
 	rauch.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	rauch.Parent = kamin
-	-- leuchtender Ring am Boden
-	for k = 0, 47 do
-		local w = k / 48 * math.pi * 2
-		deko(m, "Ring", V(1.9, 0.12, 0.5), CF(math.cos(w) * 13, 0.06, -1 + math.sin(w) * 13) * CFrame.Angles(0, -w + math.pi / 2, 0), rgb(120, 210, 255), Enum.Material.Neon, { Transparency = 0.15 })
-	end
 	m.WorldPivot = CFrame.new()
 	m:ScaleTo(1.3)
 	m:PivotTo(CFrame.lookAt(pos, pos + blick))
@@ -995,10 +1008,6 @@ local function ladenVoxel(vorlagenName, modellName, pos, blick, cfg)
 		pl.Range = 12
 		pl.Brightness = 1.2
 		pl.Parent = lp
-	end
-	for k = 0, 47 do
-		local w = k / 48 * math.pi * 2
-		deko(m, "Ring", V(1.9, 0.12, 0.5), CF(cfg.ring[1] + V(math.cos(w) * 13, 0.06, math.sin(w) * 13)) * CFrame.Angles(0, -w + math.pi / 2, 0), cfg.ring[2], Enum.Material.Neon, { Transparency = 0.15 })
 	end
 	if cfg.extra then cfg.extra(m) end
 	m.WorldPivot = CFrame.new()
@@ -1114,10 +1123,6 @@ local function bestenlisteVoxel()
 		pl.Brightness = 1
 		pl.Parent = lp
 	end
-	for q = 0, 39 do
-		local w = q / 40 * math.pi * 2
-		deko(m, "Ring", V(1.9, 0.12, 0.5), CF(math.cos(w) * 11, 0.06, -1 + math.sin(w) * 11) * CFrame.Angles(0, -w + math.pi / 2, 0), rgb(255, 200, 70), Enum.Material.Neon, { Transparency = 0.15 })
-	end
 	m.WorldPivot = CFrame.new()
 	m:PivotTo(CFrame.lookAt(V(21, 0, -86), V(20, 0, -86))) -- erst drehen/setzen, dann PrimaryPart (sonst zaehlt dessen Mitte als Drehpunkt)
 	m.PrimaryPart = tafel
@@ -1145,6 +1150,7 @@ end
 -- Holz-Laternen am Weg
 for z = -96, -36, 15 do
 	for _, s in { -1, 1 } do
+		if inSeitenweg(s, z, 1.5) then continue end
 		local vl = DEKO and DEKO:FindFirstChild("Laterne")
 		local lampe
 		if vl then
@@ -1153,7 +1159,7 @@ for z = -96, -36, 15 do
 			l.CanCollide = true
 			l.Parent = Hub
 			lampe = deko(Hub, "Lampe", V(0.5, 0.5, 0.5), CF(s * 9, 6.25, z), rgb(255, 220, 110), nil, { Transparency = 1 })
-			if z < -40 and DEKO:FindFirstChild("Blumenfass") then
+			if z < -40 and DEKO:FindFirstChild("Blumenfass") and not inSeitenweg(s, z + 7.5, 1.5) then
 				local f = DEKO.Blumenfass:Clone()
 				f.CFrame = CF(s * 9.5, f.Size.Y / 2, z + 7.5) * CFrame.Angles(0, z, 0)
 				f.Parent = Hub
@@ -1217,6 +1223,107 @@ do
 	meshDeko("Stein", d, V(-80, 0, -58), 1.3)
 end
 
+-- ===== Wiese im Kessel: Grasbueschel, Klee, Kiesel, Blumen, Erdflecken, Raender um die Plaetze =====
+do
+	local f = ordner("Wiese", Gelaende)
+	local ERDE = "rbxassetid://93347798983630"
+	local SPERR = { -- x1, x2, z1, z2: Hauptweg, Querplatz + Gehege, Deck, Trainingsplatz, Verbindungsweg, Waeldchen, Blasenstab, Kesselrand
+		{ -10, 10, -98, -26 }, { -150, 150, -200, -93 }, { -17, 17, -33, 3 }, { 50, 110, -50, -20 }, { 44, 58, -46, -34 },
+		{ -96, -56, -78, -42 }, { 60, 83, -68, -46 }, { -150, -138, -200, 5 }, { 138, 150, -200, 5 },
+	}
+	local function abstand(ax, az, bx, bz) return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2) end
+	local function imSeitenweg(x, z, m)
+		for _, sw in SEITENWEGE do
+			local x1, x2 = math.min(sw[1] * 6, sw[4]), math.max(sw[1] * 6, sw[4])
+			if x > x1 - m and x < x2 + m and z > sw[2] - m and z < sw[3] + m then return true end
+		end
+		return false
+	end
+	local function frei(x, z, m)
+		if z > -3 or x < -138 or x > 138 then return false end
+		for _, r in SPERR do
+			if x > r[1] - m and x < r[2] + m and z > r[3] - m and z < r[4] + m then return false end
+		end
+		for _, pl in PLAETZE do
+			if abstand(x, z, pl[1], pl[2]) < pl[3] + m + 1 then return false end
+		end
+		return not imSeitenweg(x, z, m)
+	end
+	-- Raender um die Laden-Plaetze: Gras + Blumen (am Seitenweg frei)
+	for _, pl in PLAETZE do
+		local n = math.floor(pl[3] * 2 * math.pi / 3.2)
+		for k = 0, n - 1 do
+			local w = k / n * math.pi * 2
+			local x, z = pl[1] + math.cos(w) * (pl[3] + 1.4), pl[2] + math.sin(w) * (pl[3] + 1.4)
+			if not imSeitenweg(x, z, 2) and z < -3 and z > -96 then
+				local r = rng:NextNumber()
+				if r < 0.25 then meshDeko("Blumenbusch", f, V(x, 0, z), 0.9)
+				elseif r < 0.55 then meshDeko("Blumen", f, V(x, 0, z), 0.6)
+				else meshDeko(if r < 0.8 then "Gras_A" else "Gras_B", f, V(x, 0, z), 0.65) end
+			end
+		end
+	end
+	-- Hecken hinter und rechts vom Trainingsplatz
+	local hecke = DEKO and DEKO:FindFirstChild("Hecke")
+	if hecke then
+		for x = TRAINING[1] + 4, TRAINING[2] - 4, 8 do
+			local c = hecke:Clone()
+			c.CFrame = CF(x, c.Size.Y / 2, TRAINING[3] - 2)
+			c.Parent = f
+		end
+		for z = TRAINING[3] + 4, TRAINING[4] - 4, 8 do
+			local c = hecke:Clone()
+			c.CFrame = CF(TRAINING[2] + 2, c.Size.Y / 2, z) * CFrame.Angles(0, math.rad(90), 0)
+			c.Parent = f
+		end
+	end
+	-- Erdflecken (ausgetretene Stellen): neben dem Deck + ein paar in der Wiese, nie ueberlappend
+	local flecken = { { -12, -29, 2.6 }, { 12, -29, 2.6 } }
+	for _ = 1, 60 do
+		if #flecken >= 10 then break end
+		local x, z, r = rng:NextNumber(-130, 130), rng:NextNumber(-90, -8), rng:NextNumber(2, 3.5)
+		local ok = frei(x, z, r + 1)
+		for _, e in flecken do
+			if abstand(x, z, e[1], e[2]) < r + e[3] + 2 then ok = false end
+		end
+		if ok then table.insert(flecken, { x, z, r }) end
+	end
+	for _, e in flecken do
+		local p = deko(f, "Erdfleck", V(0.12, e[3] * 2, e[3] * 2), CF(e[1], 0.06, e[2]) * CFrame.Angles(0, 0, math.rad(90)), rgb(140, 108, 70), nil, { Shape = Enum.PartType.Cylinder })
+		texturiere(p, ERDE, 8, { Enum.NormalId.Right })
+	end
+	-- Streu-Deko auf einem Raster mit Zufallsversatz
+	for gx = -136, 136, 6 do
+		for gz = -92, -5, 6 do
+			local x, z = gx + rng:NextNumber(-2.5, 2.5), gz + rng:NextNumber(-2.5, 2.5)
+			if not frei(x, z, 1.5) then continue end
+			local imFleck = false
+			for _, e in flecken do if abstand(x, z, e[1], e[2]) < e[3] + 1 then imFleck = true end end
+			if imFleck then continue end
+			local r = rng:NextNumber()
+			local name, s
+			if r < 0.30 then name, s = "Gras_A", rng:NextNumber(0.5, 0.7)
+			elseif r < 0.48 then name, s = "Gras_B", rng:NextNumber(0.55, 0.75)
+			elseif r < 0.58 then name, s = "Klee", 1
+			elseif r < 0.64 then name, s = "Kiesel", rng:NextNumber(0.8, 1.2)
+			elseif r < 0.74 then name, s = "Blumen", rng:NextNumber(0.5, 0.7)
+			else continue end
+			meshDeko(name, f, V(x, 0, z), s)
+		end
+		if gx % 30 == 0 then task.wait() end
+	end
+	-- Pilzkreise (selten)
+	for _ = 1, 3 do
+		local x, z = rng:NextNumber(-120, 120), rng:NextNumber(-85, -10)
+		if frei(x, z, 4) then
+			for k = 0, 5 do
+				local w = k / 6 * math.pi * 2
+				meshDeko(if k % 2 == 0 then "Pilz_Braun" else "Pilz_Rot", f, V(x + math.cos(w) * 2.5, 0, z + math.sin(w) * 2.5), 0.5)
+			end
+		end
+	end
+end
+
 local spawn = workspace:FindFirstChild("SpawnLocation")
 if spawn then
 	spawn.CFrame = CF(0, 0.7, -95) * CFrame.Angles(0, math.pi, 0) -- schaut zum Wurfdeck
@@ -1229,12 +1336,12 @@ end
 -- Licht: sonnig, warm, kraeftige Farben
 local Lt = game:GetService("Lighting")
 Lt.ClockTime = 13.5
-Lt.Brightness = 3
+Lt.Brightness = 2.6
 Lt.OutdoorAmbient = rgb(150, 140, 130)
 local atm = Lt:FindFirstChildOfClass("Atmosphere")
 if atm then atm.Density = 0.22; atm.Haze = 0.8; atm.Color = rgb(200, 225, 255) end
 local bloom = Lt:FindFirstChildOfClass("BloomEffect")
-if bloom then bloom.Intensity = 0.6; bloom.Size = 24; bloom.Threshold = 0.95 end
+if bloom then bloom.Intensity = 0.3; bloom.Size = 20; bloom.Threshold = 1.4 end -- weniger Leuchten (war 0.6 / 0.95)
 local sun = Lt:FindFirstChildOfClass("SunRaysEffect")
 if sun then sun.Intensity = 0.06 end
 local dof = Lt:FindFirstChildOfClass("DepthOfFieldEffect")
