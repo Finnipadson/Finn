@@ -362,8 +362,36 @@ for _, b in BIOME do
 	local f = ordner(b.id, Tal)
 	local boden = ordner("Boden", f)
 	bodenFlaeche(boden, -SB, SB, b.von, b.bis, b.b1, b.textur)
-	-- Bogen mit Biom-Namen ueber der Schlucht
-	if b.von > 0 then
+	-- Bogen mit Biom-Namen ueber der Schlucht: Voxel-Bogen (voxel_biombogen.py, Konzepte/biom-boegen.webp), sonst alte Holzteile
+	local bogenZ = if b.von > 0 then b.von else 45
+	local pf, bk, sd = DEKO and DEKO:FindFirstChild("Pfeiler_" .. b.id), DEKO and DEKO:FindFirstChild("Balken_" .. b.id), DEKO and DEKO:FindFirstChild("Schild_" .. b.id)
+	if pf and bk and sd then
+		local S, Y0 = 2.4, RAND / STUFEN -- Skala, Pfeiler stehen auf der ersten Terrasse
+		local MITTE = { Wiese = 2.0, Pilzwald = 2.25, Sumpf = 0.75 } -- Mesh-Mitte ueber Balken-Unterkante (Blender, Studs)
+		for _, sx in { -1, 1 } do
+			local c = pf:Clone()
+			c.Size = c.Size * S
+			c.CFrame = CF(sx * 58, Y0 + c.Size.Y / 2, bogenZ) * CFrame.Angles(0, if sx > 0 then math.pi else 0, 0)
+			c.Parent = f
+		end
+		local unten, n, breite = 84, 3, 106
+		for k = 0, n - 1 do
+			local c = bk:Clone()
+			c.Size = V(breite / n, c.Size.Y * S, c.Size.Z * S)
+			c.CFrame = CF(-breite / 2 + (k + 0.5) * breite / n, unten + MITTE[b.id] * S, bogenZ)
+			c.Parent = f
+		end
+		for _, seite in { -1 } do -- Schild nur vorne (Blickrichtung der Blase), Name als Text davor
+			local c = sd:Clone()
+			c.Size = c.Size * S
+			local pos = V(0, unten + c.Size.Y / 2, bogenZ + seite * 6)
+			c.CFrame = CFrame.lookAt(pos, pos + V(0, 0, seite))
+			c.Parent = f
+			local brettMitte = V(0, unten + 6 * S / 2, bogenZ + seite * (6 + c.Size.Z / 2 + 0.3))
+			local tp = deko(f, "BiomName", V(42, 10, 0.1), CFrame.lookAt(brettMitte, brettMitte + V(0, 0, seite)), rgb(255, 255, 255), nil, { Transparency = 1 })
+			schildText(tp, b.name, rgb(255, 245, 220), Enum.NormalId.Front)
+		end
+	elseif b.von > 0 then
 		for _, s in { -1, 1 } do
 			P(f, "BogenPfosten", V(3, RAND + 14, 3), CF(s * (SB + 3), (RAND + 14) / 2, b.von), rgb(120, 85, 55))
 		end
