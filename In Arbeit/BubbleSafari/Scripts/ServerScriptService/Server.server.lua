@@ -12,6 +12,9 @@ local Spieldaten = require(script.Parent:WaitForChild("Spieldaten"))
 local rng = Random.new()
 local Map = workspace:WaitForChild("Map")
 local Grund = Map:WaitForChild("Grundstuecke")
+local Training = Map:WaitForChild("Hub"):WaitForChild("Training", 10) -- 4 gemeinsame Trainingsmaschinen
+local maschineVon = {} -- [player] = Trainingsmaschine, auf der er gerade steht
+local maschineSetzen -- unten definiert (auch beim Verlassen gebraucht)
 
 -- ===== Remotes =====
 local Remotes = RS:FindFirstChild("Remotes") or Instance.new("Folder")
@@ -286,33 +289,20 @@ local function freiesGrundstueck()
 end
 
 -- ===== Gehege bauen / ausbauen =====
+local BS_DEKO = game:GetService("ServerStorage"):FindFirstChild("BS_Deko")
 local function zaunBauen(g, plaetze)
 	local alt = g:FindFirstChild("Zaun")
 	if alt then alt:Destroy() end
 	local zaun = Instance.new("Folder")
 	zaun.Name = "Zaun"
-	local pfostenFarbe, latteFarbe = Color3.fromRGB(95, 60, 35), Color3.fromRGB(150, 98, 58)
-	for _, st in D.zaunStuecke(g.Boden.Position.X, g.Boden.Position.Z, plaetze) do
-		local a, b, name = st[1], st[2], st[3]
-		local d = b - a
-		local n = math.max(1, math.floor(d.Magnitude / 5))
-		for k = 0, n do
-			local pf = teil(zaun, name, Vector3.new(1.2, 4.6, 1.2), CFrame.new(a + d * (k / n) + Vector3.new(0, 2.3, 0)), pfostenFarbe, Enum.Material.Wood)
-			pf.CanCollide = true
-		end
-		local mitte = (a + b) / 2
-		for _, h in { 1.6, 3.5 } do
-			local l = teil(zaun, name, Vector3.new(0.6, 0.8, d.Magnitude), CFrame.lookAt(mitte + Vector3.new(0, h, 0), mitte + Vector3.new(0, h, 0) + d.Unit), latteFarbe, Enum.Material.Wood)
-			l.CanCollide = true
-		end
-	end
+	D.zaunBauen(zaun, g.Boden.Position.X, g.Boden.Position.Z, plaetze, BS_DEKO)
 	zaun.Parent = g
 end
 
 local function ausbauAnzeige(g, plaetze)
 	local s = g:FindFirstChild("AusbauSchild")
 	if not s then return end
-	local bb = billboard(s, "Anzeige", UDim2.fromOffset(260, 80), Vector3.new(0, 3.5, 0))
+	local bb = billboard(s, "Anzeige", UDim2.fromOffset(260, 80), Vector3.new(0, s.Size.Y / 2 + 2, 0))
 	bb.MaxDistance = 70 -- erst aus der Naehe sichtbar
 	local n = zeile(bb, "Name", 0.5)
 	local pr = zeile(bb, "Preis", 0.5, Color3.fromRGB(255, 220, 80))
@@ -396,6 +386,7 @@ Players.PlayerRemoving:Connect(function(p)
 	local g = plotVon[p]
 	Spieldaten.entfernen(p)
 	if g then grundstueckLeeren(g) end
+	maschineSetzen(p, nil)
 	plotVon[p], einkommen[p], gestoppt[p], trainAcc[p], naechstesPusten[p], serie[p] = nil, nil, nil, nil, nil, nil
 end)
 
@@ -404,23 +395,19 @@ for i = 1, 8 do
 	if g then grundstueckLeeren(g) end
 end
 
--- ===== Blasebalg aufwerten (Schild) =====
-for i = 1, 8 do
-	local g = plot(i)
-	if not g or not g:FindFirstChild("AufwertenSchild") then continue end
+-- ===== Blasebalg aufwerten (ein Schild am Trainingsplatz; Preis zeigt der Client) =====
+local aufwertenSchild = Training and Training:FindFirstChild("AufwertenSchild")
+if aufwertenSchild then
 	local pr = Instance.new("ProximityPrompt")
 	pr.ActionText = "Aufwerten"
 	pr.ObjectText = "Blasebalg"
 	pr.HoldDuration = 0
 	pr.MaxActivationDistance = 12
 	pr.RequiresLineOfSight = false
-	pr.Parent = g.AufwertenSchild
+	pr.Parent = aufwertenSchild
 	pr.Triggered:Connect(function(p)
-		if plotVon[p] ~= g then
-			meldung(p, "Das ist nicht dein Grundstück.", "schlecht")
-			return
-		end
 		local d = Spieldaten.holen(p)
+		if not d then return end
 		local naechste = D.Blasebaelge[d.Blasebalg + 1]
 		if not naechste then
 			meldung(p, "Dein Blasebalg hat schon die höchste Stufe!", "info")
@@ -432,7 +419,7 @@ for i = 1, 8 do
 		end
 		d.Geld -= naechste.preis
 		d.Blasebalg += 1
-		baueBlasebalg(g, d.Blasebalg)
+		if maschineVon[p] then maschineVon[p]:SetAttribute("Stufe", d.Blasebalg) end
 		attributeSetzen(p)
 		statusSenden(p)
 		meldung(p, "Auf " .. naechste.name .. " verbessert!", "gut")
@@ -625,9 +612,20 @@ for i = 1, 8 do
 	local g = plot(i)
 	if not g then continue end
 	local basis = g.Boden.Position
-	local schild = teil(g, "AusbauSchild", Vector3.new(7, 3.2, 0.6), CFrame.new(basis.X - 15, 6.2, basis.Z + 37), Color3.fromRGB(160, 105, 62), Enum.Material.WoodPlanks)
-	teil(g, "AusbauPfeil", Vector3.new(2.3, 2.3, 0.6), CFrame.new(basis.X - 11.3, 6.2, basis.Z + 37) * CFrame.Angles(0, 0, math.rad(45)), Color3.fromRGB(160, 105, 62), Enum.Material.WoodPlanks)
-	teil(g, "AusbauPfosten", Vector3.new(1, 5, 1), CFrame.new(basis.X - 15, 2.5, basis.Z + 37), Color3.fromRGB(95, 60, 35), Enum.Material.Wood)
+	-- Voxel-Schild mit Pfeil links neben dem Tor (Vorlage gehege.webp), sonst einfaches Holzschild
+	local schild
+	local sv = BS_DEKO and BS_DEKO:FindFirstChild("AusbauSchild")
+	if sv then
+		schild = sv:Clone()
+		schild.Name = "AusbauSchild"
+		schild.Size = schild.Size * 0.75
+		local sp = Vector3.new(basis.X + D.GEHEGE.versatz - 13, 0.3, basis.Z + D.GEHEGE.vorne + 2)
+		schild.CFrame = CFrame.lookAt(sp, sp + Vector3.new(0, 0, 1)) * CFrame.new(0, schild.Size.Y / 2, 0)
+		schild.CanCollide, schild.CanQuery = true, true
+		schild.Parent = g
+	else
+		schild = teil(g, "AusbauSchild", Vector3.new(7, 3.2, 0.6), CFrame.new(basis.X - 15, 6.2, basis.Z + 37), Color3.fromRGB(160, 105, 62), Enum.Material.WoodPlanks)
+	end
 	ausbauAnzeige(g, D.START_PLAETZE)
 	local pr = Instance.new("ProximityPrompt")
 	pr.ActionText = "Gehege vergrößern"
@@ -676,14 +674,31 @@ R.TrainingStop.OnServerEvent:Connect(function(p)
 	p:SetAttribute("Trainiert", false)
 end)
 
-local function imKreis(p, g)
+-- Maschine, auf deren Pedal-Kreis der Spieler steht (frei oder schon seine)
+local function maschineUnter(p)
 	local char = p.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
-	local kreis = g:FindFirstChild("TrainKreis")
-	if not hrp or not kreis then return false end
-	local k = kreis.Position
-	local d = hrp.Position - k
-	return Vector2.new(d.X, d.Z).Magnitude < 7.5 and d.Y > -2 and d.Y < 9
+	if not hrp or not Training then return nil end
+	for _, m in Training:GetChildren() do
+		local kreis = m:FindFirstChild("TrainKreis")
+		if not kreis then continue end
+		local nutzer = m:GetAttribute("Nutzer")
+		if nutzer ~= 0 and nutzer ~= p.UserId then continue end
+		local d = hrp.Position - kreis.Position
+		if Vector2.new(d.X, d.Z).Magnitude < 3.8 and d.Y > -1 and d.Y < 8 then return m end
+	end
+	return nil
+end
+function maschineSetzen(p, m)
+	local alt = maschineVon[p]
+	if alt == m then return end
+	if alt and alt:GetAttribute("Nutzer") == p.UserId then alt:SetAttribute("Nutzer", 0) end
+	maschineVon[p] = m
+	if m then
+		m:SetAttribute("Nutzer", p.UserId)
+		local d = Spieldaten.holen(p)
+		m:SetAttribute("Stufe", d and d.Blasebalg or 1)
+	end
 end
 
 local trainZeit = 0
@@ -695,7 +710,9 @@ RunService.Heartbeat:Connect(function(dt)
 	for p, g in plotVon do
 		local d = Spieldaten.holen(p)
 		if not d then continue end
-		local drin = imKreis(p, g)
+		local m = maschineUnter(p)
+		maschineSetzen(p, m)
+		local drin = m ~= nil
 		if not drin then gestoppt[p] = nil end
 		local aktiv = drin and not gestoppt[p]
 		if p:GetAttribute("Trainiert") ~= aktiv then p:SetAttribute("Trainiert", aktiv) end

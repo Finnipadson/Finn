@@ -311,30 +311,56 @@ local function weltZahl(pos, t, farbe)
 	task.delay(0.9, function() a:Destroy() end)
 end
 
-R.TrainingTick.OnClientEvent:Connect(function(plus)
-	local g = meinGrundstueck()
-	local bb = g and g:FindFirstChild("Blasebalg")
-	if not bb then return end
-	local deckel = bb:FindFirstChild("Deckel")
-	if deckel then
-		local cf = deckel.CFrame
-		local runter = TweenService:Create(deckel, TweenInfo.new(0.15), { CFrame = cf * CFrame.new(0, -1, 0) })
-		runter:Play()
-		runter.Completed:Once(function()
-			TweenService:Create(deckel, TweenInfo.new(0.3), { CFrame = cf }):Play()
-		end)
-		-- Luftwoelkchen aus der Duese
-		local duese = bb:FindFirstChild("Duese")
-		if duese then
-			for i = 1, 3 do
-				local w = neu("Part", { Shape = Enum.PartType.Ball, Size = Vector3.one * 0.8, Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.ForceField, Color = rgb(200, 235, 255), CFrame = duese.CFrame * CFrame.new(0, 0, -2), Parent = workspace })
-				TweenService:Create(w, TweenInfo.new(0.8), { Size = Vector3.one * 2.2, Transparency = 1, CFrame = duese.CFrame * CFrame.new(rng:NextNumber(-1, 1), rng:NextNumber(0, 1.5), -5 - i) }):Play()
-				task.delay(0.8, function() w:Destroy() end)
-			end
+-- ===== Trainingsplatz (4 gemeinsame Maschinen; Animation in LadenAnimation.client.lua) =====
+local TrainOrdner = Map:WaitForChild("Hub"):WaitForChild("Training", 20)
+local function meineMaschine()
+	if not TrainOrdner then return nil end
+	for _, m in TrainOrdner:GetChildren() do
+		if m:GetAttribute("Nutzer") == spieler.UserId then return m end
+	end
+end
+local function freieMaschine(von)
+	local beste, ab = nil, math.huge
+	if not TrainOrdner then return nil end
+	for _, m in TrainOrdner:GetChildren() do
+		local k = m:FindFirstChild("TrainKreis")
+		local n = m:GetAttribute("Nutzer")
+		if k and (n == 0 or n == spieler.UserId) then
+			local d = (k.Position - von).Magnitude
+			if d < ab then beste, ab = k, d end
 		end
 	end
-	weltZahl((deckel and deckel.Position or bb:GetPivot().Position) + Vector3.new(0, 4, 0), "+" .. D.format(plus) .. " XP", rgb(130, 220, 255))
+	return beste
+end
+
+R.TrainingTick.OnClientEvent:Connect(function(plus)
+	local m = meineMaschine()
+	local k = m and m:FindFirstChild("TrainKreis")
+	if k then weltZahl(k.Position + Vector3.new(0, 7, 0), "+" .. D.format(plus) .. " XP", rgb(130, 220, 255)) end
 end)
+
+-- Preis-Anzeige am Aufwerten-Schild (nur fuer diesen Spieler)
+do
+	local schild = TrainOrdner and TrainOrdner:FindFirstChild("AufwertenSchild")
+	if schild then
+		local bb = neu("BillboardGui", { Size = UDim2.fromOffset(260, 80), StudsOffset = Vector3.new(0, schild.Size.Y / 2 + 2, 0), MaxDistance = 70, LightInfluence = 0, Parent = schild })
+		local zeile1 = text({ Size = UDim2.fromScale(1, 0.5), Text = "", Parent = bb })
+		local zeile2 = text({ Size = UDim2.fromScale(1, 0.5), Position = UDim2.fromScale(0, 0.5), Text = "", TextColor3 = rgb(255, 220, 80), Parent = bb })
+		local function zeigen()
+			local st = spieler:GetAttribute("Blasebalg") or 1
+			local n = D.Blasebaelge[st + 1]
+			if n then
+				zeile1.Text = n.name
+				zeile2.Text = "$" .. D.format(n.preis) .. " · +" .. n.xp .. " XP"
+			else
+				zeile1.Text = D.Blasebaelge[st].name
+				zeile2.Text = "Höchste Stufe"
+			end
+		end
+		spieler:GetAttributeChangedSignal("Blasebalg"):Connect(zeigen)
+		zeigen()
+	end
+end
 
 local function konfetti()
 	local farben = { rgb(255, 120, 170), rgb(255, 215, 60), rgb(120, 220, 255), rgb(140, 255, 140), rgb(200, 150, 255) }
@@ -980,7 +1006,7 @@ end)
 local tutText = text({ Size = UDim2.fromOffset(760, 40), Position = UDim2.new(0.5, -380, 0, 160), Text = "", TextColor3 = rgb(255, 230, 80), Visible = false, RandDicke = 3, Parent = gui })
 local tutPfeil = text({ Size = UDim2.fromOffset(60, 50), Position = UDim2.new(0.5, -30, 1, -175), Text = "▼", TextColor3 = rgb(255, 220, 40), Visible = false, Parent = gui })
 local TUT_TEXT = {
-	"Stell dich in den Kreis bei deinem Blasebalg!",
+	"Geh zum Trainingsplatz beim Tier-Index und stell dich aufs Pedal!",
 	"Geh zum Wurfplatz und puste deine erste Blase!",
 	"Klick dein Tier im Rucksack an und stell es ins Gehege!",
 }
@@ -1004,7 +1030,7 @@ RunService.Heartbeat:Connect(function()
 	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
 	local g = meinGrundstueck()
 	local wp = Map:FindFirstChild("Wurfplatz")
-	local ziel = if schritt == 1 then (g and g:FindFirstChild("TrainKreis")) else (wp and wp:FindFirstChild("Platte"))
+	local ziel = if schritt == 1 then (hrp and freieMaschine(hrp.Position)) else (wp and wp:FindFirstChild("Platte"))
 	if hrp and ziel then
 		a0.WorldPosition = hrp.Position - Vector3.new(0, 2.5, 0)
 		a1.WorldPosition = ziel.Position + Vector3.new(0, 0.6, 0)

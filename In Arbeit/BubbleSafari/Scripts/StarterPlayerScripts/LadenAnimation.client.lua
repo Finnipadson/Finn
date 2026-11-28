@@ -169,7 +169,118 @@ local function bestenliste(m)
 	end)
 end
 
-for name, fn in { Seifenladen = seifenladen, IndexStand = indexLaden, VerkaufStand = verkaufLaden, Blasenstab = blasenstab, Bestenliste = bestenliste } do
+-- Trainingsplatz: Maschinen mit Nutzer pumpen (Pedal + Hebel + Balg), Blasen aus dem Ring,
+-- Zeiger = XP-Fortschritt des Nutzers, Farbe je Blasebalg-Stufe, Seifenfilm schimmert; Stufe auf = Riesenblase
+local PALETTEN = { "rbxassetid://120327782827149", "rbxassetid://116934924195930", "rbxassetid://117593000788871" }
+local function trainingsplatz(ordner)
+	local Players = game:GetService("Players")
+	local ich = Players.LocalPlayer
+	local maschinen = {}
+	local blasen = {}
+	local function blase(film, groesse, dauer, glitzer)
+		local b = Instance.new("Part")
+		b.Shape = Enum.PartType.Ball
+		b.Material = Enum.Material.ForceField
+		b.Color = Color3.fromHSV(math.random(), 0.35, 1)
+		b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
+		b.Size = Vector3.one * groesse * 0.4
+		b.CFrame = film.CFrame
+		b.Parent = workspace
+		if glitzer then
+			local s = Instance.new("Sparkles")
+			s.SparkleColor = Color3.fromRGB(255, 230, 120)
+			s.Parent = b
+		end
+		table.insert(blasen, { teil = b, start = os.clock(), dauer = dauer, groesse = groesse, vorne = film.Parent:GetPivot().LookVector, seite = (math.random() - 0.5) * 2, von = film.Position })
+	end
+	for _, m in ordner:GetChildren() do
+		if not (m:IsA("Model") and m:FindFirstChild("Balg")) then continue end
+		local balg, pedal, hebel, zeiger, film = m.Balg, m.Pedal, m.Hebel, m.Zeiger, m:FindFirstChild("Seifenfilm")
+		local e = {
+			m = m, balg = balg, pedal = pedal, hebel = hebel, zeiger = zeiger, film = film,
+			balgCF = balg.CFrame, balgGr = balg.Size,
+			pGelenk = pedal.CFrame * CFrame.new(0, 0, -pedal.Size.Z / 2), hGelenk = hebel.CFrame * CFrame.new(0, -hebel.Size.Y / 2, 0),
+			zGelenk = zeiger.CFrame * CFrame.new(0, -zeiger.Size.Y / 2, 0), druck = 0, letzterStoss = 0, stufe = 0,
+		}
+		e.pOff = e.pGelenk:ToObjectSpace(pedal.CFrame)
+		e.hOff = e.hGelenk:ToObjectSpace(hebel.CFrame)
+		e.zOff = e.zGelenk:ToObjectSpace(zeiger.CFrame)
+		table.insert(maschinen, e)
+	end
+	-- Stufe auf: Riesenblase mit Glitzer aus der eigenen Maschine
+	local rem = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+	local stufeAuf = rem and rem:FindFirstChild("StufeAuf")
+	if stufeAuf then
+		stufeAuf.OnClientEvent:Connect(function()
+			for _, e in maschinen do
+				if e.m:GetAttribute("Nutzer") == ich.UserId and e.film then blase(e.film, 9, 6, true) end
+			end
+		end)
+	end
+	local TAKT = 0.9
+	table.insert(schritte, function(t)
+		for _, e in maschinen do
+			local nutzer = e.m:GetAttribute("Nutzer") or 0
+			-- Farbe je Stufe (nur bei Aenderung)
+			local st = math.clamp(e.m:GetAttribute("Stufe") or 1, 1, 3)
+			if nutzer == 0 then st = 1 end
+			if st ~= e.stufe then
+				e.stufe = st
+				for _, p in e.m:GetChildren() do
+					if p:IsA("MeshPart") then p.TextureID = PALETTEN[st] end
+				end
+			end
+			-- Pumpen: schnell runter, langsam hoch
+			local k = 0
+			if nutzer ~= 0 then
+				local ph = (t % TAKT) / TAKT
+				k = if ph < 0.25 then ph / 0.25 else 1 - (ph - 0.25) / 0.75
+				k = k * k * (3 - 2 * k)
+				local stoss = math.floor(t / TAKT)
+				if stoss ~= e.letzterStoss and ph >= 0.2 then
+					e.letzterStoss = stoss
+					if e.film and #blasen < 40 then
+						for _ = 1, math.random(2, 3) do blase(e.film, math.random(10, 22) / 10, 2.2, false) end
+					end
+				end
+			end
+			e.druck += (k - e.druck) * 0.5
+			local d = e.druck
+			e.pedal.CFrame = e.pGelenk * CFrame.Angles(0.22 * d, 0, 0) * e.pOff
+			e.hebel.CFrame = e.hGelenk * CFrame.Angles(-0.28 * d, 0, 0) * e.hOff
+			local f = 1 - 0.32 * d
+			local vorne = e.balgCF * CFrame.new(0, 0, -e.balgGr.Z / 2)
+			e.balg.Size = Vector3.new(e.balgGr.X, e.balgGr.Y, e.balgGr.Z * f)
+			e.balg.CFrame = vorne * CFrame.new(0, 0, e.balgGr.Z * f / 2)
+			-- Zeiger: XP-Fortschritt des Nutzers (-80 Grad .. +80 Grad), leichtes Zittern beim Pumpen
+			local anteil = 0
+			local sp = nutzer ~= 0 and Players:GetPlayerByUserId(nutzer)
+			if sp then anteil = math.clamp((sp:GetAttribute("XP") or 0) / math.max(1, sp:GetAttribute("XPBedarf") or 1), 0, 1) end
+			e.zeiger.CFrame = e.zGelenk * CFrame.Angles(0, 0, math.rad(80 - 160 * anteil) + d * 0.08) * e.zOff
+			if e.film then
+				e.film.Color = Color3.fromHSV((t * 0.08 + e.m:GetPivot().X * 0.01) % 1, 0.4, 1)
+				e.film.Transparency = 0.4 + 0.12 * math.sin(t * 3)
+			end
+		end
+		-- fliegende Blasen: nach vorne (Duese), leicht hoch, verblassen
+		local jetzt = os.clock()
+		for i = #blasen, 1, -1 do
+			local b = blasen[i]
+			local a = jetzt - b.start
+			if a > b.dauer then
+				b.teil:Destroy()
+				table.remove(blasen, i)
+			else
+				local g = math.min(1, a / 0.4)
+				b.teil.Size = Vector3.one * b.groesse * (0.4 + 0.6 * g)
+				b.teil.Position = b.von + b.vorne * (a * 7) + Vector3.new(b.seite * a * 1.5, a * (2 + b.groesse) + math.sin(a * 5) * 0.3, 0)
+				if a > b.dauer - 0.6 then b.teil.Transparency = (a - (b.dauer - 0.6)) / 0.6 end
+			end
+		end
+	end)
+end
+
+for name, fn in { Seifenladen = seifenladen, IndexStand = indexLaden, VerkaufStand = verkaufLaden, Blasenstab = blasenstab, Bestenliste = bestenliste, Training = trainingsplatz } do
 	local l = hub:WaitForChild(name, 30)
 	if l then fn(l) end
 end

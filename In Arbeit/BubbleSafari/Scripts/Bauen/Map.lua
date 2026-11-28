@@ -775,7 +775,7 @@ end
 -- Plaetze um die Laeden (statt der Neon-Ringe) und Seitenwege vom Hauptweg (Seite -1 = links, 1 = rechts)
 local PLAETZE = { { -32, -40, 16 }, { 32, -40, 16 }, { -34, -78, 16 }, { 20, -86, 11 } }
 local SEITENWEGE = { { -1, -43.5, -36.5, -16.5 }, { 1, -43.5, -36.5, 16.5 }, { -1, -81.5, -74.5, -18.5 }, { 1, -89.5, -82.5, 9.5 } }
-local TRAINING = { 54, 106, -46, -24 } -- Trainingsplatz (x1, x2, z1, z2), Maschinen siehe Trainingsplatz-Abschnitt
+local TRAINING = { 54, 120, -47, -22 } -- Trainingsplatz (x1, x2, z1, z2), Maschinen siehe Trainingsplatz-Abschnitt
 for i, pl in PLAETZE do rundPlatz("Platz" .. i, pl[1], pl[2], pl[3]) end
 for _, sw in SEITENWEGE do
 	wegStueck("Seitenweg", math.min(sw[1] * 6, sw[4]), math.max(sw[1] * 6, sw[4]), sw[2], sw[3])
@@ -826,20 +826,11 @@ for i, cx in XS do
 	-- Kein Trainingsplatz mehr auf dem Grundstueck (zieht spaeter zum Tier-Index).
 	do
 		local x1, x2, zh, zv = DATEN.gehegeRahmen(cx, -150, DATEN.START_PLAETZE)
-		P(g, "GehegeFlaeche", V(x2 - x1, 0.4, zv - zh), CF((x1 + x2) / 2, 0.7, (zh + zv) / 2), rgb(120, 205, 90))
-		local zaun = ordner("Zaun", g)
-		for _, st in DATEN.zaunStuecke(cx, -150, DATEN.START_PLAETZE) do
-			local a, b, name = st[1], st[2], st[3]
-			local d = b - a
-			local n = math.max(1, math.floor(d.Magnitude / 5))
-			for k = 0, n do
-				P(zaun, name, V(1.2, 4.6, 1.2), CF(a + d * (k / n) + V(0, 2.3, 0)), rgb(95, 60, 35), Enum.Material.Wood)
-			end
-			local mitte = (a + b) / 2
-			for _, h in { 1.6, 3.5 } do
-				P(zaun, name, V(0.6, 0.8, d.Magnitude), CFrame.lookAt(mitte + V(0, h, 0), mitte + V(0, h, 0) + d.Unit), rgb(150, 98, 58), Enum.Material.Wood)
-			end
-		end
+		local fl = P(g, "GehegeFlaeche", V(x2 - x1, 0.4, zv - zh), CF((x1 + x2) / 2, 0.7, (zh + zv) / 2), rgb(100, 175, 68))
+		local wt = Instance.new("Texture") -- gleiche Wiese wie im Kessel, etwas dunkler (Gehege hebt sich ab)
+		wt.Texture, wt.Face, wt.StudsPerTileU, wt.StudsPerTileV, wt.Color3 = WIESE_SPAWN, Enum.NormalId.Top, 24, 24, Color3.fromRGB(225, 235, 215)
+		wt.Parent = fl
+		DATEN.zaunBauen(ordner("Zaun", g), cx, -150, DATEN.START_PLAETZE, DEKO)
 	end
 	local tor = DEKO and DEKO:FindFirstChild("Torbogen")
 	if tor then
@@ -1175,6 +1166,55 @@ for z = -96, -36, 15 do
 		l.Parent = lampe
 	end
 end
+-- ===== Trainingsplatz: 4 Riesen-Blaseblaege (Vorlage BS_Deko.Trainingsmaschine, Konzepte/training-blasebalg.webp) =====
+-- Server: Spieler auf dem Pedal (TrainKreis) trainiert, Attribute Nutzer/Stufe an der Maschine.
+-- Client (LadenAnimation): Pedal/Hebel/Balg pumpen, Zeiger = XP-Fortschritt, Farbe je Stufe, Blasen aus dem Ring.
+do
+	local T = ordner("Training", Hub)
+	local vorlage = DEKO and DEKO:FindFirstChild("Trainingsmaschine")
+	if vorlage then
+		local WURFKREIS = "rbxassetid://75076206160843"
+		for i, x in { 62, 78, 94, 110 } do
+			local m = vorlage:Clone()
+			m.Name = "Maschine" .. i
+			local pos = V(x, 0.4, -33.5)
+			local piv = CFrame.lookAt(pos, pos + V(0, 0, 1)) -- Duese (lokal -Z) zeigt zur Schlucht
+			m:PivotTo(piv)
+			m:SetAttribute("Nutzer", 0)
+			m:SetAttribute("Stufe", 1)
+			m.Pedal.CanCollide = true
+			-- unsichtbare Kollision: Sockel, Gestell + Balg, Rohr + Ring
+			for _, k in { { V(11.5, 1, 16), CF(0, 0.5, 0.5) }, { V(10, 10, 7.5), CF(-0.5, 6, 0.25) }, { V(2.2, 2.2, 4.5), CF(-0.5, 5.5, -5.25) }, { V(8, 8, 1.5), CF(-0.5, 5.5, -7.75) } } do
+				P(m, "Kollision", k[1], piv * k[2], rgb(255, 255, 255), nil, { Transparency = 1, CanQuery = false })
+			end
+			-- Seifenfilm im Ring (schimmert im Client)
+			local film = deko(m, "Seifenfilm", V(0.15, 5.4, 5.4), piv * CF(-0.5, 5.5, -7.75) * CFrame.Angles(0, math.rad(90), 0), rgb(200, 235, 255), Enum.Material.Glass,
+				{ Shape = Enum.PartType.Cylinder, Transparency = 0.4 })
+			film.Name = "Seifenfilm"
+			-- Trainingskreis ums Pedal (goldener Kreis als Decal)
+			local kreis = deko(m, "TrainKreis", V(6.5, 0.05, 6.5), piv * CF(-0.5, 1.55, 6), rgb(255, 255, 255), nil, { Transparency = 1 })
+			local dc = Instance.new("Decal")
+			dc.Name = "Kreis"
+			dc.Texture = WURFKREIS
+			dc.Face = Enum.NormalId.Top
+			dc.Parent = kreis
+			m:ScaleTo(1.2) -- skaliert um den Pivot (Boden unter der Maschine), Kollision/Kreis/Film wachsen mit
+			m.Parent = T
+		end
+		-- Aufwerten-Schild am Eingang (Prompt: Server, Anzeige mit eigenem Preis: Client)
+		local sv = DEKO:FindFirstChild("AusbauSchild")
+		if sv then
+			local s = sv:Clone()
+			s.Name = "AufwertenSchild"
+			s.Size = s.Size * 0.9
+			local sp = V(51, 0, -30)
+			s.CFrame = CFrame.lookAt(sp, sp + V(-1, 0, 0)) * CF(0, s.Size.Y / 2, 0)
+			s.CanCollide = true
+			s.CanQuery = true
+			s.Parent = T
+		end
+	end
+end
 -- Wahrzeichen: Voxel-Blasenstab (Vorlage BS_Deko.Blasenstab); Seifenfilm schimmert, Blasen entstehen im Ring (Client)
 local function blasenstabVoxel()
 	local vorlage = DEKO and DEKO:FindFirstChild("Blasenstab")
@@ -1228,7 +1268,7 @@ do
 	local f = ordner("Wiese", Gelaende)
 	local ERDE = "rbxassetid://93347798983630"
 	local SPERR = { -- x1, x2, z1, z2: Hauptweg, Querplatz + Gehege, Deck, Trainingsplatz, Verbindungsweg, Waeldchen, Blasenstab, Kesselrand
-		{ -10, 10, -98, -26 }, { -150, 150, -200, -93 }, { -17, 17, -33, 3 }, { 50, 110, -50, -20 }, { 44, 58, -46, -34 },
+		{ -10, 10, -98, -26 }, { -150, 150, -200, -93 }, { -17, 17, -33, 3 }, { 50, 124, -51, -18 }, { 44, 58, -46, -34 },
 		{ -96, -56, -78, -42 }, { 60, 83, -68, -46 }, { -150, -138, -200, 5 }, { 138, 150, -200, 5 },
 	}
 	local function abstand(ax, az, bx, bz) return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2) end

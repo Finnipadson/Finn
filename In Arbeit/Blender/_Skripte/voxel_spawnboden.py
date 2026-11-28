@@ -103,16 +103,16 @@ def baue_ausbauschild():
     Z = {}
     box(Z, -1, 1, 0, 2, 0, 10, "holz_dunkel")
     # achteckiges Schild 10x10 vorne am Pfosten
-    for x in range(-5, 5):
-        for z in range(9, 19):
-            if abs(x + 0.5) + abs(z + 0.5 - 14) <= 7: Z[(x, -1, z)] = "schildholz"; Z[(x, 0, z)] = "holz_dunkel"
-    for x in range(-5, 5):
-        for z in range(9, 19):
-            if abs(x + 0.5) + abs(z + 0.5 - 14) <= 7 and abs(x + 0.5) + abs(z + 0.5 - 14) > 6: Z[(x, -2, z)] = "holz_dunkel"
+    for x in range(-7, 7):
+        for z in range(6, 21):
+            if abs(x + 0.5) + abs(z + 0.5 - 13.5) <= 8: Z[(x, -1, z)] = "schildholz"; Z[(x, 0, z)] = "holz_dunkel"
+    for x in range(-7, 7):
+        for z in range(6, 21):
+            if 7 < abs(x + 0.5) + abs(z + 0.5 - 13.5) <= 8: Z[(x, -2, z)] = "holz_dunkel"
     # Pfeil nach oben
-    for z in range(10, 14): box(Z, -1, 1, -2, -1, z, z + 1, "pfeil")
-    for k, z in enumerate(range(14, 18)):
-        box(Z, -4 + k, 4 - k, -2, -1, z, z + 1, "pfeil")
+    for z in range(9, 13): box(Z, -2, 2, -2, -1, z, z + 1, "pfeil")
+    for k, z in enumerate(range(13, 18)):
+        box(Z, -5 + k, 5 - k, -2, -1, z, z + 1, "pfeil")
     for x in range(-3, 3):
         for y in range(-3, 3):
             if (x, y, 0) not in Z and hsh(x, y, 8) > 0.45: Z[(x, y, 0)] = "gras"

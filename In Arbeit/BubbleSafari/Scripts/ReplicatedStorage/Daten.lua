@@ -100,6 +100,57 @@ function D.gehegeRahmen(cx, cz, plaetze)
 	local zv = cz + G.vorne
 	return mx - G.breite / 2, mx + G.breite / 2, zv - D.gehegeTiefe(plaetze), zv, mx
 end
+-- Zaun aus Voxel-Teilen bauen (Vorlagen aus ServerStorage.BS_Deko: GehegePfosten, GehegePfostenRanke, GehegeLatte).
+-- Nur Server / Studio-Bauskript. Ohne Vorlagen: einfache Holzteile. Teilnamen = Seite ("Hinten" waechst beim Ausbau mit).
+function D.zaunBauen(ordner, cx, cz, plaetze, deko)
+	local pf, pfR, la = deko and deko:FindFirstChild("GehegePfosten"), deko and deko:FindFirstChild("GehegePfostenRanke"), deko and deko:FindFirstChild("GehegeLatte")
+	local function teil(name, size, cf, farbe)
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.CFrame, p.Color, p.Material, p.Anchored = name, size, cf, farbe, Enum.Material.Wood, true
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Parent = ordner
+		return p
+	end
+	local nr = 0
+	for _, st in D.zaunStuecke(cx, cz, plaetze) do
+		local a, b, name = st[1], st[2], st[3]
+		a, b = Vector3.new(a.X, 0, a.Z), Vector3.new(b.X, 0, b.Z)
+		local d = b - a
+		local n = math.max(1, math.floor(d.Magnitude / 4 + 0.5))
+		local richtung = CFrame.fromMatrix(Vector3.zero, d.Unit, Vector3.yAxis)
+		for k = 0, n do
+			nr += 1
+			local pos = a + d * (k / n)
+			local v = if pfR and (nr * 7) % 10 < 3 then pfR else pf
+			if v then
+				local c = v:Clone()
+				c.Name = name
+				c.Size = c.Size * 0.85
+				c.CFrame = CFrame.new(pos + Vector3.new(0, c.Size.Y / 2, 0)) * CFrame.Angles(0, (nr % 4) * math.pi / 2, 0)
+				c.CanCollide, c.CanQuery = true, false
+				c.Parent = ordner
+			else
+				teil(name, Vector3.new(1.2, 4.6, 1.2), CFrame.new(pos + Vector3.new(0, 2.3, 0)), Color3.fromRGB(95, 60, 35))
+			end
+		end
+		local laenge = d.Magnitude / n
+		for k = 0, n - 1 do
+			local mitte = a + d * ((k + 0.5) / n)
+			for _, h in { 1.9, 3.6 } do
+				if la then
+					local c = la:Clone()
+					c.Name = name
+					c.Size = Vector3.new(laenge, la.Size.Y * 0.9, la.Size.Z)
+					c.CFrame = richtung + mitte + Vector3.new(0, h, 0)
+					c.CanCollide, c.CanQuery = true, false
+					c.Parent = ordner
+				else
+					teil(name, Vector3.new(laenge, 0.8, 0.6), richtung + mitte + Vector3.new(0, h, 0), Color3.fromRGB(150, 98, 58))
+				end
+			end
+		end
+	end
+end
 -- Zaunstuecke { von, bis, name } (y = 0.7, Tor vorne mittig)
 function D.zaunStuecke(cx, cz, plaetze)
 	local x1, x2, zh, zv, mx = D.gehegeRahmen(cx, cz, plaetze)
