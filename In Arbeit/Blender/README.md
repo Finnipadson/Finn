@@ -68,6 +68,8 @@ In Blender ausführen mit `exec(open(r"...\_Skripte\<datei>.py", encoding="utf-8
 | `voxel_wurfdeck.py` | Wurfdeck (Plattform, Treppe, Geländer, Laternen-Säulen, Banner), Blasenring, Wegelaterne, Blumenfass – eine FBX |
 | `voxel_spawndeko.py` | Blasenstab (Wahrzeichen), Bestenliste (Tafelhaus mit Dach, Medaillen, Laternen, Truhe), Krone – eine FBX |
 | `voxel_gehegeweg.py` | Gehege-Eingang: Torbogen mit Ranken/Pfote/leerem Schild/Laternen, Wegweiser, Bank, Trog – eine FBX |
+| `voxel_spawnboden.py` | Spawn-Boden: Grasbüschel, Hecke, Kiesel, Klee, Zaun, Seerose, Schilf, Gehege-Pfosten/-Latte, Aufwerten-Schild – eine FBX |
+| `voxel_training.py` | Trainingsmaschine Riesen-Blasebalg: Basis + bewegliche Teile (Balg, Pedal, Hebel, Zeiger), 3 Stufen-Paletten |
 | `voxeldrache.py` | Voxel-Drache komplett: SDF-Formen → Würfel-Meshes (innere Flächen weg), Färbung pro Würfel, Klingen, Umgebung, Animation, Testrenders. Headless: `blender -b --factory-startup --python voxeldrache.py -- build <Bildordner>` |
 
 Die Skripte sind auf die Lavadrache-Namen zugeschnitten (z. B. `Schwanz_J*`, `Drachenkoerper`) –

@@ -298,8 +298,12 @@ bodenFlaeche(KB, -KX, KX, KZ, 0, rgb(90, 165, 62), true)
 for z = -100, -8, 11 do
 	for _, sx in { -1, 1 } do
 		local pos = V(sx * rng:NextNumber(KX - 8, KX - 4), 0, z + rng:NextNumber(-3, 3))
-		if rng:NextNumber() < 0.6 then voxelBaum(KDeko, pos, 0.8) else voxelPilz(KDeko, pos, 0.9) end
-		blume(KDeko, pos + V(-sx * 3, 0, 2))
+		local amBach = sx < 0 and math.abs(pos.Z + 18) < 6
+		local r = rng:NextNumber()
+		if not amBach then
+			if r < 0.6 then voxelBaum(KDeko, pos, 0.8) else voxelPilz(KDeko, pos, 0.9) end
+			blume(KDeko, pos + V(-sx * 3, 0, 2))
+		end
 	end
 end
 for x = 58, KX - 6, 11 do
@@ -1270,6 +1274,7 @@ do
 	local SPERR = { -- x1, x2, z1, z2: Hauptweg, Querplatz + Gehege, Deck, Trainingsplatz, Verbindungsweg, Waeldchen, Blasenstab, Kesselrand
 		{ -10, 10, -98, -26 }, { -150, 150, -200, -93 }, { -17, 17, -33, 3 }, { 50, 124, -51, -18 }, { 44, 58, -46, -34 },
 		{ -96, -56, -78, -42 }, { 60, 83, -68, -46 }, { -150, -138, -200, 5 }, { 138, 150, -200, 5 },
+		{ -150, -86, -31, -5 }, -- Teich + Bach
 	}
 	local function abstand(ax, az, bx, bz) return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2) end
 	local function imSeitenweg(x, z, m)
@@ -1280,7 +1285,7 @@ do
 		return false
 	end
 	local function frei(x, z, m)
-		if z > -3 or x < -138 or x > 138 then return false end
+		if z > -7 or x < -138 or x > 138 then return false end
 		for _, r in SPERR do
 			if x > r[1] - m and x < r[2] + m and z > r[3] - m and z < r[4] + m then return false end
 		end
@@ -1288,6 +1293,83 @@ do
 			if abstand(x, z, pl[1], pl[2]) < pl[3] + m + 1 then return false end
 		end
 		return not imSeitenweg(x, z, m)
+	end
+	-- Teich vorne links (Vorlage spawn-gesamt.webp): Wasser, Steinrand, Schilf, Seerosen; Bach vom kleinen Wandfall
+	do
+		local tx, tz, tr = -100, -18, 10
+		local wasserFarbe = rgb(80, 175, 235)
+		deko(f, "Teich", V(0.24, tr * 2, tr * 2), CF(tx, 0.12, tz) * CFrame.Angles(0, 0, math.rad(90)), wasserFarbe, Enum.Material.Glass, { Shape = Enum.PartType.Cylinder, Transparency = 0.15 })
+		deko(f, "Bach", V(KX - 0.5 + tx - tr - 0.2, 0.24, 3.2), CF((-KX + 0.5 + tx - tr - 0.2) / 2, 0.12, tz), wasserFarbe, Enum.Material.Glass, { Transparency = 0.15 })
+		local fh = RAND / STUFEN -- Hoehe der ersten Terrasse
+		local fall = deko(Gelaende, "Wasserfall", V(0.4, fh, 5), CF(-KX + 0.2, fh / 2, tz), rgb(90, 190, 245), Enum.Material.SmoothPlastic, { Transparency = 0.05 })
+		local wt = Instance.new("Texture")
+		wt.Name = "Wasser"
+		wt.Texture = "rbxassetid://132648263590060"
+		wt.Face = Enum.NormalId.Right
+		wt.StudsPerTileU, wt.StudsPerTileV = 8, 16
+		wt.Parent = fall
+		local gp = deko(f, "Gischt", V(3, 0.2, 4), CF(-KX + 2, 0.3, tz), wasserFarbe, nil, { Transparency = 1 })
+		local gischt = Instance.new("ParticleEmitter")
+		gischt.Rate = 12
+		gischt.Lifetime = NumberRange.new(0.5, 1)
+		gischt.Speed = NumberRange.new(3, 5)
+		gischt.SpreadAngle = Vector2.new(50, 50)
+		gischt.Acceleration = V(0, -14, 0)
+		gischt.Color = ColorSequence.new(rgb(235, 248, 255))
+		gischt.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1.2) })
+		gischt.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		gischt.Parent = gp
+		-- Steinrand + Schilf (Luecke am Bach-Einlauf links)
+		local n = 22
+		for k = 0, n - 1 do
+			local w = k / n * math.pi * 2
+			if math.abs(math.cos(w) + 1) < 0.08 then continue end
+			local x, z = tx + math.cos(w) * (tr + 0.8), tz + math.sin(w) * (tr + 0.8)
+			if k % 5 == 2 then meshDeko("Schilf", f, V(x, 0, z), rng:NextNumber(0.8, 1.1))
+			elseif k % 5 == 4 then meshDeko("Gras_A", f, V(x, 0, z), 0.6)
+			else meshDeko("Kiesel", f, V(x, 0, z), rng:NextNumber(0.9, 1.3)) end
+		end
+		for _, b in { { -3, 2 }, { 4, -3 }, { 2, 5 } } do
+			local sr = DEKO and DEKO:FindFirstChild("Seerose")
+			if sr then
+				local c = sr:Clone()
+				c.CFrame = CF(tx + b[1], 0.24 + c.Size.Y / 2 - 0.3, tz + b[2]) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+				c.Parent = f
+			end
+		end
+		for x = -KX + 6, tx - tr - 2, 7 do -- Ufer am Bach
+			for _, sz in { -1, 1 } do
+				if rng:NextNumber() < 0.7 then meshDeko(if rng:NextNumber() < 0.5 then "Gras_B" else "Kiesel", f, V(x + rng:NextNumber(-1.5, 1.5), 0, tz + sz * 2.6), 0.7) end
+			end
+		end
+		meshDeko("Blumenbusch", f, V(tx + 6, 0, tz - tr - 3), 1)
+		meshDeko("Blumenbusch", f, V(tx - 5, 0, tz + tr + 2.5), 0.9)
+	end
+	-- Vorderkante zur Schlucht: niedrige Zaeune, Baenke mit Blick in die Schlucht, Blumen
+	do
+		local zaun = DEKO and DEKO:FindFirstChild("Zaun")
+		local bank = DEKO and DEKO:FindFirstChild("Bank")
+		for _, sx in { -1, 1 } do
+			if zaun then
+				for _, x in { 22, 30, 38, 46 } do
+					local c = zaun:Clone()
+					c.Size = c.Size * 1.1
+					c.CFrame = CF(sx * x, c.Size.Y / 2, -3.5)
+					c.CanCollide = true
+					c.Parent = f
+				end
+			end
+			if bank then
+				local c = bank:Clone()
+				c.Size = c.Size * 1.3
+				local bp = V(sx * 34, 0, -8)
+				c.CFrame = CFrame.lookAt(bp, bp + V(0, 0, 1)) * CF(0, c.Size.Y / 2, 0)
+				c.CanCollide = true
+				c.Parent = f
+			end
+			for _, x in { 26, 42 } do meshDeko("Blumenbusch", f, V(sx * x, 0, -6), 1) end
+			for _, x in { 19, 49 } do meshDeko("Blumen", f, V(sx * x, 0, -6.5), 0.7) end
+		end
 	end
 	-- Raender um die Laden-Plaetze: Gras + Blumen (am Seitenweg frei)
 	for _, pl in PLAETZE do
