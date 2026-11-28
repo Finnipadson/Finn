@@ -1180,7 +1180,7 @@ do
 		for i, x in { 62, 78, 94, 110 } do
 			local m = vorlage:Clone()
 			m.Name = "Maschine" .. i
-			local pos = V(x, 0.4, -52.2)
+			local pos = V(x, 0.05, -53.2) -- etwas im Boden, damit der Sockel nirgends schwebt; 1 Stud Abstand zum Weg
 			local piv = CFrame.lookAt(pos, pos + V(0, 0, -1)) -- Duese (lokal -Z) zeigt nach hinten, Pedal (lokal +Z) zum Weg
 			m:PivotTo(piv)
 			m:SetAttribute("Nutzer", 0)
