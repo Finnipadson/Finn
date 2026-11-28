@@ -70,6 +70,7 @@ In Blender ausführen mit `exec(open(r"...\_Skripte\<datei>.py", encoding="utf-8
 | `voxel_gehegeweg.py` | Gehege-Eingang: Torbogen mit Ranken/Pfote/leerem Schild/Laternen, Wegweiser, Bank, Trog – eine FBX |
 | `voxel_spawnboden.py` | Spawn-Boden: Grasbüschel, Hecke, Kiesel, Klee, Zaun, Seerose, Schilf, Gehege-Pfosten/-Latte, Aufwerten-Schild – eine FBX |
 | `voxel_training.py` | Trainingsmaschine Riesen-Blasebalg: Basis + bewegliche Teile (Balg, Pedal, Hebel, Zeiger), 3 Stufen-Paletten |
+| `voxel_biomboden.py` | Schlucht-Boden: Pilz_Lila, Pilz_Leucht, Farn, Moosstamm, Moosstein, Trittstein, Brücke, Steg, toter Baum, Frosch – eine FBX |
 | `voxeldrache.py` | Voxel-Drache komplett: SDF-Formen → Würfel-Meshes (innere Flächen weg), Färbung pro Würfel, Klingen, Umgebung, Animation, Testrenders. Headless: `blender -b --factory-startup --python voxeldrache.py -- build <Bildordner>` |
 
 Die Skripte sind auf die Lavadrache-Namen zugeschnitten (z. B. `Schwanz_J*`, `Drachenkoerper`) –

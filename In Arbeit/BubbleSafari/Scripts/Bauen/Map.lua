@@ -283,9 +283,9 @@ local function bodenFlaeche(parent, x1, x2, z1, z2, hell, wiese)
 	local p = P(parent, "Boden", V(x2 - x1, 1, z2 - z1), CF((x1 + x2) / 2, -0.5, (z1 + z2) / 2), hell)
 	local t = Instance.new("Texture")
 	t.Name = "BodenTextur"
-	t.Texture = if wiese then WIESE_SPAWN else BODEN_TEXTUR
+	t.Texture = if type(wiese) == "string" then wiese elseif wiese then WIESE_SPAWN else BODEN_TEXTUR
 	t.Face = Enum.NormalId.Top
-	t.StudsPerTileU = if wiese then 24 else 20
+	t.StudsPerTileU = if type(wiese) == "string" then 40 elseif wiese then 24 else 20
 	t.StudsPerTileV = t.StudsPerTileU
 	local k = 255 / 236
 	t.Color3 = if wiese then Color3.new(1, 1, 1) else Color3.new(math.min(1, hell.R * k), math.min(1, hell.G * k), math.min(1, hell.B * k))
@@ -342,16 +342,16 @@ task.wait()
 
 -- ===== Schlucht mit Biomen =====
 local BIOME = {
-	{ id = "Wiese", name = "BLUMENWIESE", von = 0, bis = 600, b1 = rgb(125, 210, 95), b2 = rgb(112, 196, 86) },
-	{ id = "Pilzwald", name = "PILZWALD", von = 600, bis = 1400, b1 = rgb(70, 120, 90), b2 = rgb(60, 108, 80) },
-	{ id = "Sumpf", name = "SUMPF", von = 1400, bis = ENDE, b1 = rgb(100, 115, 72), b2 = rgb(88, 103, 64) },
+	{ id = "Wiese", name = "BLUMENWIESE", von = 0, bis = 600, b1 = rgb(90, 165, 62), b2 = rgb(112, 196, 86), textur = true },
+	{ id = "Pilzwald", name = "PILZWALD", von = 600, bis = 1400, b1 = rgb(50, 110, 88), b2 = rgb(60, 108, 80), textur = "rbxassetid://135632801020302" },
+	{ id = "Sumpf", name = "SUMPF", von = 1400, bis = ENDE, b1 = rgb(98, 110, 58), b2 = rgb(88, 103, 64), textur = "rbxassetid://119671364545496" },
 }
 local Tal = ordner("Tal")
 
 for _, b in BIOME do
 	local f = ordner(b.id, Tal)
 	local boden = ordner("Boden", f)
-	bodenFlaeche(boden, -SB, SB, b.von, b.bis, b.b1)
+	bodenFlaeche(boden, -SB, SB, b.von, b.bis, b.b1, b.textur)
 	-- Bogen mit Biom-Namen ueber der Schlucht
 	if b.von > 0 then
 		for _, s in { -1, 1 } do
@@ -366,23 +366,6 @@ end
 
 local function zufallsPos(b, rand)
 	return rng:NextNumber(-SB + 5, SB - 5), rng:NextNumber(b.von + (rand or 10), b.bis - (rand or 10))
-end
-for _, b in BIOME do
-	local f = ordner("Kleinkram", Tal[b.id])
-	for i = 1, math.floor((b.bis - b.von) / 40) do
-		local x, z = rng:NextNumber(-SB + 6, SB - 6), rng:NextNumber(b.von + 10, b.bis - 10)
-		if i % 2 == 0 then
-			local l = rng:NextNumber(5, 9)
-			if meshDeko("Baumstamm", f, V(x, 0, z), l / 8.4) then continue end
-			deko(f, "Stamm", V(l, 1.8, 1.8), CF(x, 0.9, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), rgb(130, 85, 50), Enum.Material.Wood, { Shape = Enum.PartType.Cylinder })
-			deko(f, "Moos", V(l * 0.5, 0.3, 1.2), CF(x, 1.85, z), rgb(110, 190, 70))
-		else
-			local r = rng:NextNumber(2, 4.5)
-			if not meshDeko("Stein", f, V(x, 0, z), r / 2.2) then
-				deko(f, "Stein", V(r * 1.3, r * 0.8, r), CF(x, r * 0.3, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), rgb(150, 150, 160), nil, { Shape = Enum.PartType.Ball })
-			end
-		end
-	end
 end
 -- Position oben am Schluchtrand (links oder rechts)
 local function randPos(b)
@@ -410,17 +393,6 @@ do
 			deko(d, "Stiel", V(0.35, h, 0.35), CF(x, y + h / 2, z), rgb(70, 150, 60))
 			deko(d, "Bluete", V(1.8, 0.6, 1.8), CF(x, y + h + 0.2, z), farbe)
 			deko(d, "Mitte", V(0.7, 0.3, 0.7), CF(x, y + h + 0.55, z), rgb(255, 230, 90))
-		end
-	end
-	for i = 1, 22 do
-		local x, z = zufallsPos(b)
-		blumenFeld(x, z, 0, rng:NextInteger(5, 9))
-	end
-	for i = 1, 14 do
-		local x, z = zufallsPos(b)
-		local s = rng:NextNumber(3, 6)
-		if not meshDeko("Blumenbusch", d, V(x, 0, z), s / 3.5) then
-			deko(d, "Busch", V(s, s * 0.7, s), CF(x, s * 0.35, z), rgb(80, 170, 70))
 		end
 	end
 	task.wait()
@@ -467,10 +439,6 @@ do
 			deko(d, "Punkt", V(s * 0.25, 0.1, s * 0.25), CF(x + s * 0.2, y + s + s * 0.33, z - s * 0.15), rgb(255, 255, 255))
 		end
 	end
-	for i = 1, 40 do
-		local x, z = zufallsPos(b)
-		pilz(x, 0, z, rng:NextNumber(1.5, 6))
-	end
 	for i = 1, 60 do
 		local x, z = randPos(b)
 		if i % 2 == 0 then
@@ -506,17 +474,6 @@ do
 	local b = BIOME[3]
 	local f = Tal.Sumpf
 	local d = ordner("Deko", f)
-	for i = 1, 12 do
-		local x, z = zufallsPos(b, 20)
-		local w, l = rng:NextNumber(10, 22), rng:NextNumber(14, 30)
-		x = math.clamp(x, -SB + w / 2, SB - w / 2)
-		deko(d, "Wasser", V(w, 0.4, l), CF(x, 0.1, z), rgb(70, 115, 105), Enum.Material.Glass, { Transparency = 0.25 })
-		for j = 1, rng:NextInteger(2, 4) do
-			local px, pz = x + rng:NextNumber(-w / 3, w / 3), z + rng:NextNumber(-l / 3, l / 3)
-			deko(d, "Seerose", V(3, 0.2, 3), CF(px, 0.4, pz), rgb(70, 150, 70))
-			if rng:NextNumber() < 0.4 then deko(d, "Bluete", V(1, 0.6, 1), CF(px, 0.7, pz), rgb(255, 160, 210)) end
-		end
-	end
 	local function schilf(x, y, z)
 		for j = 1, 3 do
 			local h = rng:NextNumber(3, 6)
@@ -524,10 +481,6 @@ do
 			deko(d, "Schilf", V(0.3, h, 0.3), CF(x + ox, y + h / 2, z + oz), rgb(110, 150, 60))
 			if j == 1 then deko(d, "Kolben", V(0.6, 1.2, 0.6), CF(x + ox, y + h, z + oz), rgb(110, 70, 40)) end
 		end
-	end
-	for i = 1, 45 do
-		local x, z = zufallsPos(b)
-		schilf(x, 0, z)
 	end
 	task.wait()
 	for i = 1, 60 do
@@ -559,6 +512,268 @@ do
 		deko(lm, "Moos", V(1.2, 16, 1.2), CF(pos + V(math.cos(a) * 26, -6, math.sin(a) * 26)), rgb(120, 140, 90))
 	end
 	task.wait()
+end
+
+-- ===== Boden der Schlucht-Biome (Vorlage Konzepte/biome-boden.webp) =====
+-- Mitte (|x| < 16) bleibt frei (Tiere laufen, Blasen fliegen); Details an den Seiten und am Wandfuss.
+-- Wasserflaechen: oben 0.2, nie ueberlappend (kein Flimmern). Vorlagen aus BS_Deko (voxel_biomboden.py, voxel_spawnboden.py, voxeldeko.py).
+do
+	local function vorlage(name) return DEKO and DEKO:FindFirstChild(name) end
+	local function setzeTeil(name, f, cf, skala)
+		local v = vorlage(name)
+		if not v then return nil end
+		local c = v:Clone()
+		c.Size = c.Size * (skala or 1)
+		c.CFrame = cf * CF(0, c.Size.Y / 2, 0)
+		c.Parent = f
+		return c
+	end
+	local WASSER = rgb(80, 175, 235)
+	local function wasserRechteck(f, x1, x2, z1, z2, farbe)
+		return deko(f, "Wasser", V(x2 - x1, 0.2, z2 - z1), CF((x1 + x2) / 2, 0.1, (z1 + z2) / 2), farbe or WASSER, Enum.Material.Glass, { Transparency = 0.15 })
+	end
+	local function wasserKreis(f, x, z, r, farbe)
+		return deko(f, "Wasser", V(0.2, r * 2, r * 2), CF(x, 0.1, z) * CFrame.Angles(0, 0, math.rad(90)), farbe or WASSER, Enum.Material.Glass, { Shape = Enum.PartType.Cylinder, Transparency = 0.15 })
+	end
+	local function partikel(f, z1, z2, y, hoehe, cfg)
+		for z = z1 + 40, z2 - 40, 80 do
+			local p = deko(f, "Partikel", V(SB * 2 - 8, hoehe, 80), CF(0, y, z), rgb(255, 255, 255), nil, { Transparency = 1 })
+			local e = Instance.new("ParticleEmitter")
+			e.Shape = Enum.ParticleEmitterShape.Box
+			e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+			for k, v in cfg do e[k] = v end
+			e.Parent = p
+		end
+	end
+	-- Freie Stellen merken (Kreise), damit Teiche/Gruppen sich nicht ueberlappen
+	local belegt = {}
+	local function frei(x, z, r)
+		for _, b in belegt do
+			if (b[1] - x) ^ 2 + (b[2] - z) ^ 2 < (b[3] + r) ^ 2 then return false end
+		end
+		return true
+	end
+	local function belege(x, z, r) table.insert(belegt, { x, z, r }) end
+	local function seitenX(innen, aussen) -- zufaellige x-Position auf einer Seite
+		local s = if rng:NextNumber() < 0.5 then -1 else 1
+		return s * rng:NextNumber(innen, aussen), s
+	end
+
+	-- ---------- Blumenwiese ----------
+	do
+		local b = BIOME[1]
+		local f = ordner("BodenDeko", Tal[b.id])
+		-- Bach links: Reihen zu je 4 Studs, seitlich wandernd; jede Reihe ein Rechteck (Reihen beruehren sich nur)
+		local bx, w = -38, 5
+		local reihen = {}
+		for z = 36, b.bis - 12, 4 do
+			local alt = bx
+			if rng:NextNumber() < 0.35 then bx = math.clamp(bx + (if rng:NextNumber() < 0.5 then -3 else 3), -44, -30) end
+			local x1, x2 = math.min(alt, bx) - w / 2, math.max(alt, bx) + w / 2
+			wasserRechteck(f, x1, x2, z, z + 4)
+			table.insert(reihen, { (x1 + x2) / 2, z + 2, x1, x2 })
+			belege((x1 + x2) / 2, z + 2, (x2 - x1) / 2 + 1)
+		end
+		for i, r in reihen do
+			if i % 3 == 0 then -- Ufer: Kiesel / Gras / Blumen
+				meshDeko(if rng:NextNumber() < 0.5 then "Kiesel" else "Gras_B", f, V(r[3] - 1.5, 0, r[2]), 0.7)
+				meshDeko(if rng:NextNumber() < 0.6 then "Gras_A" else "Blumen", f, V(r[4] + 1.5, 0, r[2]), 0.6)
+			end
+			if i % 37 == 12 then -- Trittsteine quer
+				for k = -1, 1 do setzeTeil("Trittstein", f, CF(r[1] + k * 2.2, 0.05, r[2]) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 0.8) end
+			elseif i % 37 == 30 then -- kleine Holzbruecke quer
+				setzeTeil("Bruecke", f, CF(r[1], 0, r[2]) * CFrame.Angles(0, 0, 0), 1)
+			end
+		end
+		task.wait()
+		-- Seiten: Blumengruppen, Buesche, Gras, Klee, Steine, Baumstaemme
+		-- Wandfuss: grosse Blumenbuesche und kleine Baeume abwechselnd
+		for z = b.von + 40, b.bis - 10, 12 do
+			local s = if (z // 12) % 2 == 0 then -1 else 1
+			local x = s * rng:NextNumber(42, 46)
+			if frei(x, z, 3) then
+				if rng:NextNumber() < 0.4 then voxelBaum(f, V(x, 0, z), rng:NextNumber(0.6, 0.8)) else meshDeko("Blumenbusch", f, V(x, 0, z), rng:NextNumber(1.6, 2.2)) end
+				belege(x, z, 3)
+			end
+		end
+		for z = b.von + 10, b.bis - 8, 6 do
+			for _ = 1, 6 do
+				local x = seitenX(16, 47)
+				x += rng:NextNumber(-2, 2)
+				local zz = z + rng:NextNumber(-3, 3)
+				if math.abs(x) > 39 and zz > 12 and zz < 32 then continue end -- Becken der Wasserfaelle
+				if not frei(x, zz, 1.5) then continue end
+				local r = rng:NextNumber()
+				if r < 0.22 then
+					for _ = 1, rng:NextInteger(4, 7) do meshDeko("Blumen", f, V(x + rng:NextNumber(-3, 3), 0, zz + rng:NextNumber(-3, 3)), rng:NextNumber(0.8, 1.05)) end
+				elseif r < 0.34 then meshDeko("Blumenbusch", f, V(x, 0, zz), rng:NextNumber(1.2, 1.7))
+				elseif r < 0.57 then meshDeko(if r < 0.47 then "Gras_A" else "Gras_B", f, V(x, 0, zz), rng:NextNumber(0.75, 1))
+				elseif r < 0.65 then meshDeko("Klee", f, V(x, 0, zz), 1)
+				elseif r < 0.71 then meshDeko("Kiesel", f, V(x, 0, zz), 1)
+				elseif r < 0.75 then meshDeko("Stein", f, V(x, 0, zz), rng:NextNumber(1.2, 1.8))
+				elseif r < 0.79 and frei(x, zz, 5) then
+					setzeTeil("Baumstamm", f, CF(x, -0.2, zz) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), rng:NextNumber(1.2, 1.6))
+					belege(x, zz, 5)
+				end
+			end
+			-- Mitte nur ganz sparsam
+			if rng:NextNumber() < 0.35 then meshDeko(if rng:NextNumber() < 0.5 then "Klee" else "Gras_B", f, V(rng:NextNumber(-15, 15), 0, z), 0.6) end
+			if z % 70 < 7 then task.wait() end
+		end
+	end
+
+	-- ---------- Pilzwald ----------
+	do
+		local b = BIOME[2]
+		local f = ordner("BodenDeko", Tal[b.id])
+		-- Wandfuss: grosse Pilze abwechselnd links/rechts
+		for z = b.von + 8, b.bis - 8, 9 do
+			local s = if (z // 9) % 2 == 0 then -1 else 1
+			local x = s * rng:NextNumber(40, 46)
+			local r = rng:NextNumber()
+			if r < 0.4 then meshDeko("Pilz_Lila", f, V(x, 0, z), rng:NextNumber(1.1, 1.7))
+			elseif r < 0.7 then meshDeko("Pilz_Rot", f, V(x, 0, z), rng:NextNumber(1.6, 2.4))
+			else meshDeko("Pilz_Braun", f, V(x, 0, z), rng:NextNumber(1.6, 2.2)) end
+			meshDeko("Farn", f, V(x - s * 4, 0, z + rng:NextNumber(-3, 3)), rng:NextNumber(0.8, 1.1))
+			belege(x, z, 4)
+		end
+		task.wait()
+		-- Pfuetzen mit Seerosen (Kreise, nie ueberlappend)
+		for _ = 1, 14 do
+			local r = rng:NextNumber(2.5, 4.5)
+			local x = seitenX(18 + r, 38 - r)
+			local z = rng:NextNumber(b.von + 15, b.bis - 15)
+			if frei(x, z, r + 1) then
+				wasserKreis(f, x, z, r, rgb(70, 150, 200))
+				belege(x, z, r + 1)
+				local sr = vorlage("Seerose")
+				if sr then
+					local c = sr:Clone()
+					c.CFrame = CF(x + rng:NextNumber(-r / 2, r / 2), 0.2 + c.Size.Y / 2 - 0.3, z + rng:NextNumber(-r / 2, r / 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
+					c.Parent = f
+				end
+				for k = 0, 3 do
+					local w = k / 4 * math.pi * 2 + rng:NextNumber(0, 1)
+					meshDeko(if k % 2 == 0 then "Moosstein" else "Farn", f, V(x + math.cos(w) * (r + 1), 0, z + math.sin(w) * (r + 1)), 0.45)
+				end
+			end
+		end
+		-- Seiten: Leuchtpilze (teils mit Licht), Farne, moosige Staemme + Steine, kleine Pilzkreise
+		local lichter = 0
+		for z = b.von + 10, b.bis - 8, 6 do
+			for _ = 1, 4 do
+				local x = seitenX(16, 37)
+				local zz = z + rng:NextNumber(-3, 3)
+				if not frei(x, zz, 1.5) then continue end
+				local r = rng:NextNumber()
+				if r < 0.2 then
+					meshDeko("Pilz_Leucht", f, V(x, 0, zz), rng:NextNumber(0.7, 1))
+					if lichter < 40 and rng:NextNumber() < 0.35 then
+						lichter += 1
+						local l = deko(f, "Leuchten", V(0.5, 0.5, 0.5), CF(x, 1.5, zz), rgb(120, 240, 255), nil, { Transparency = 1 })
+						local pl = Instance.new("PointLight")
+						pl.Color, pl.Range, pl.Brightness = rgb(110, 230, 255), 10, 1.2
+						pl.Parent = l
+					end
+				elseif r < 0.42 then meshDeko("Farn", f, V(x, 0, zz), rng:NextNumber(0.7, 1))
+				elseif r < 0.52 then meshDeko("Moosstein", f, V(x, 0, zz), rng:NextNumber(0.5, 0.9))
+				elseif r < 0.58 and frei(x, zz, 6) then
+					setzeTeil("Moosstamm", f, CF(x, -0.2, zz) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), rng:NextNumber(0.8, 1))
+					belege(x, zz, 6)
+				elseif r < 0.64 then
+					for k = 0, 4 do
+						local w = k / 5 * math.pi * 2
+						meshDeko(if k % 2 == 0 then "Pilz_Rot" else "Pilz_Braun", f, V(x + math.cos(w) * 2, 0, zz + math.sin(w) * 2), 0.45)
+					end
+				elseif r < 0.74 then meshDeko("Gras_B", f, V(x, 0, zz), 0.6)
+				end
+			end
+			if rng:NextNumber() < 0.25 then meshDeko("Pilz_Leucht", f, V(rng:NextNumber(-14, 14), 0, z), 0.5) end
+			if z % 70 < 7 then task.wait() end
+		end
+		-- Gluehwuermchen + Sporen in der Luft
+		partikel(f, b.von, b.bis, 5, 8, {
+			Rate = 5, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.3, 1), SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new(0.35), LightEmission = 1, Color = ColorSequence.new(rgb(220, 255, 130)),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.1), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+		})
+	end
+
+	-- ---------- Sumpf ----------
+	do
+		local b = BIOME[3]
+		local f = ordner("BodenDeko", Tal[b.id])
+		local SUMPFWASSER = rgb(62, 98, 82)
+		-- Tuempel (Kreise, nie ueberlappend) mit Schilf, Seerosen, Froeschen
+		local tuempel = {}
+		for _ = 1, 160 do
+			if #tuempel >= 48 then break end
+			local r = rng:NextNumber(4, 8.5)
+			local x = seitenX(15 + r * 0.5, 47 - r)
+			local z = rng:NextNumber(b.von + 15, b.bis - 15)
+			if frei(x, z, r + 2) then
+				wasserKreis(f, x, z, r, SUMPFWASSER)
+				belege(x, z, r + 2)
+				table.insert(tuempel, { x, z, r })
+			end
+		end
+		for i, t in tuempel do
+			local x, z, r = t[1], t[2], t[3]
+			for k = 0, rng:NextInteger(3, 5) do
+				local w = rng:NextNumber(0, math.pi * 2)
+				meshDeko(if k % 3 == 0 then "Gras_B" else "Schilf", f, V(x + math.cos(w) * (r + 0.6), 0, z + math.sin(w) * (r + 0.6)), rng:NextNumber(1.2, 1.7))
+			end
+			for k = 1, rng:NextInteger(1, 3) do
+				local name = if k == 1 and i % 3 == 0 then "Frosch" else "Seerose"
+				local v = vorlage(name)
+				if v then
+					local c = v:Clone()
+					c.CFrame = CF(x + rng:NextNumber(-r / 2, r / 2), 0.2 + c.Size.Y / 2 - 0.3, z + rng:NextNumber(-r / 2, r / 2)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
+					c.Parent = f
+				end
+			end
+			if i % 4 == 1 then -- Steg am Tuempel entlang
+				local sx = if x < 0 then x + r + 2 else x - r - 2
+				if math.abs(sx) > 14 then
+					for k = -1, 0 do setzeTeil("Steg", f, CF(sx, 0, z + k * 8 + 4), 1) end
+				end
+			end
+		end
+		task.wait()
+		-- Wandfuss: tote Baeume mit Haengemoos, moosige Steine
+		for z = b.von + 10, b.bis - 10, 10 do
+			local s = if (z // 10) % 2 == 0 then -1 else 1
+			local x = s * rng:NextNumber(42, 46)
+			if frei(x, z, 3) then
+				setzeTeil("Toter_Baum", f, CF(x, -0.3, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), rng:NextNumber(1.6, 2.2))
+				belege(x, z, 3)
+			end
+			meshDeko("Moosstein", f, V(-s * rng:NextNumber(40, 46), 0, z + 7), rng:NextNumber(0.6, 1))
+		end
+		-- Seiten: Gras, Klee, Kiesel, Schilf
+		for z = b.von + 10, b.bis - 8, 6 do
+			for _ = 1, 4 do
+				local x = seitenX(16, 45)
+				local zz = z + rng:NextNumber(-3, 3)
+				if not frei(x, zz, 1.5) then continue end
+				local r = rng:NextNumber()
+				if r < 0.28 then meshDeko("Gras_B", f, V(x, 0, zz), rng:NextNumber(0.8, 1))
+				elseif r < 0.45 then meshDeko("Schilf", f, V(x, 0, zz), rng:NextNumber(1.1, 1.5))
+				elseif r < 0.5 then meshDeko("Farn", f, V(x, 0, zz), rng:NextNumber(0.7, 0.9))
+				elseif r < 0.53 then meshDeko("Moosstein", f, V(x, 0, zz), rng:NextNumber(0.5, 0.8))
+				elseif r < 0.55 then meshDeko("Kiesel", f, V(x, 0, zz), 0.9)
+				elseif r < 0.62 then meshDeko("Klee", f, V(x, 0, zz), 1) end
+			end
+			if z % 80 < 8 then task.wait() end
+		end
+		-- leichter Bodennebel
+		partikel(f, b.von, b.bis, 1.5, 2, {
+			Rate = 3, Lifetime = NumberRange.new(8, 12), Speed = NumberRange.new(0.2, 0.6), SpreadAngle = Vector2.new(180, 10),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 8), NumberSequenceKeypoint.new(1, 16) }),
+			Color = ColorSequence.new(rgb(225, 235, 225)),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.82), NumberSequenceKeypoint.new(0.7, 0.82), NumberSequenceKeypoint.new(1, 1) }),
+		})
+	end
 end
 
 -- ===== Schlucht-Waende: Terrassen je Biom =====
