@@ -108,6 +108,16 @@ local function voxelBaum(f, pos, s, gruen)
 		deko(f, "Laub", V(r, r, r), CF(mitte + off) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0), zufall(gruen or GRUEN))
 	end
 end
+-- Voxel-Baum mit eigener Palette (Pilzwald: dunkles Blaugruen, Sumpf: Oliv); Paletten = umgefaerbte Wiesen-Palette
+local BAUM_PILZWALD, BAUM_SUMPF = "rbxassetid://92317318388731", "rbxassetid://72366011102480"
+local function paletteBaum(f, pos, s, textur)
+	if not (BAUM_VORLAGEN and BAUM_VORLAGEN[1]) then return voxelBaum(f, pos, s) end
+	local b = BAUM_VORLAGEN[rng:NextInteger(1, #BAUM_VORLAGEN)]:Clone()
+	b.Size = b.Size * (s * 1.5)
+	b.CFrame = CF(pos + V(0, b.Size.Y / 2 - 0.2, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+	b.TextureID = textur
+	b.Parent = f
+end
 -- Blender-Deko (Pilze, Sonnenblume, Blumenbusch, Stein; gleiche Wuerfelgroesse wie die Baeume)
 local function meshDeko(name, f, pos, skala)
 	local v = DEKO and DEKO:FindFirstChild(name)
@@ -439,16 +449,14 @@ do
 			deko(d, "Punkt", V(s * 0.25, 0.1, s * 0.25), CF(x + s * 0.2, y + s + s * 0.33, z - s * 0.15), rgb(255, 255, 255))
 		end
 	end
-	for i = 1, 60 do
+	for i = 1, 60 do -- oben am Rand: Voxel-Baeume + grosse Pilze + Leuchtpilze
 		local x, z = randPos(b)
-		if i % 2 == 0 then
-			local h = rng:NextNumber(14, 26)
-			deko(d, "Stamm", V(2.5, h, 2.5), CF(x, RAND + h / 2, z), rgb(90, 65, 45))
-			local k = rng:NextNumber(10, 16)
-			deko(d, "Krone", V(k, k * 0.7, k), CF(x, RAND + h + k * 0.2, z), rgb(40, 95, 60))
-		else
-			pilz(x, RAND, z, rng:NextNumber(3, 10))
-		end
+		local oben = V(x, RAND, z)
+		local r = rng:NextNumber()
+		if r < 0.5 then paletteBaum(d, oben, rng:NextNumber(1.1, 1.6), BAUM_PILZWALD)
+		elseif r < 0.85 then
+			meshDeko(if r < 0.65 then "Pilz_Lila" elseif r < 0.75 then "Pilz_Rot" else "Pilz_Braun", d, oben, rng:NextNumber(2, 3))
+		else meshDeko("Pilz_Leucht", d, oben, rng:NextNumber(1.2, 1.6)) end
 		if i % 20 == 0 then task.wait() end
 	end
 	local lm = ordner("Landmarke", f)
@@ -483,19 +491,14 @@ do
 		end
 	end
 	task.wait()
-	for i = 1, 60 do
+	for i = 1, 60 do -- oben am Rand: Voxel-Baeume (Oliv), tote Baeume, Schilf
 		local x, z = randPos(b)
-		if i % 2 == 0 then
-			local h = rng:NextNumber(12, 22)
-			local neig = CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), 0, math.rad(rng:NextNumber(-12, 12)))
-			local stamm = deko(d, "Stamm", V(2.5, h, 2.5), CF(x, RAND + h / 2, z) * neig, rgb(85, 75, 60))
-			local top = stamm.CFrame * CF(0, h / 2, 0)
-			deko(d, "Krone", V(12, 6, 12), CF(top.Position), rgb(95, 120, 70))
-			for j = 1, 3 do
-				deko(d, "Moos", V(0.6, 6, 0.6), CF(top.Position + V(rng:NextNumber(-5, 5), -5, rng:NextNumber(-5, 5))), rgb(120, 140, 90))
-			end
+		local oben = V(x, RAND, z)
+		local r = rng:NextNumber()
+		if r < 0.45 then paletteBaum(d, oben, rng:NextNumber(1.1, 1.6), BAUM_SUMPF)
+		elseif r < 0.75 then meshDeko("Toter_Baum", d, oben, rng:NextNumber(1.8, 2.6))
 		else
-			schilf(x, RAND, z)
+			for _ = 1, 3 do meshDeko("Schilf", d, oben + V(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3)), rng:NextNumber(1.3, 1.8)) end
 		end
 		if i % 20 == 0 then task.wait() end
 	end
@@ -795,25 +798,25 @@ do
 		Wiese = { gruen = GRUEN, abstand = 20, blumen = 1 },
 		Pilzwald = {
 			gruen = { rgb(60, 150, 85), rgb(50, 135, 75), rgb(75, 165, 95) }, abstand = 20, blumen = 1,
-			deko = function(f, pos)
-				if rng:NextNumber() < 0.6 then
-					voxelPilz(f, pos, rng:NextNumber(1, 1.8), PILZ_KAPPEN[rng:NextInteger(1, #PILZ_KAPPEN)])
-				else
-					voxelBaum(f, pos, rng:NextNumber(0.9, 1.2), { rgb(40, 110, 70), rgb(50, 125, 80) })
-				end
+			deko = function(f, pos) -- Voxel: Baeume (Pilzwald-Gruen), grosse Pilze, Leuchtpilze, Farne
+				local r = rng:NextNumber()
+				if r < 0.35 then paletteBaum(f, pos, rng:NextNumber(0.9, 1.3), BAUM_PILZWALD)
+				elseif r < 0.65 then
+					local name = if r < 0.47 then "Pilz_Lila" elseif r < 0.57 then "Pilz_Rot" else "Pilz_Braun"
+					meshDeko(name, f, pos, if name == "Pilz_Lila" then rng:NextNumber(1.1, 1.7) else rng:NextNumber(1.5, 2.3))
+				elseif r < 0.8 then meshDeko("Pilz_Leucht", f, pos, rng:NextNumber(1, 1.3))
+				else meshDeko("Farn", f, pos, rng:NextNumber(1, 1.3)) end
 			end,
 		},
 		Sumpf = {
 			gruen = { rgb(115, 145, 70), rgb(100, 130, 62), rgb(125, 155, 80) }, abstand = 22, blumen = 0,
-			deko = function(f, pos)
-				if rng:NextNumber() < 0.7 then
-					voxelBaum(f, pos, rng:NextNumber(0.9, 1.3), { rgb(95, 125, 65), rgb(110, 135, 72) })
-				else
-					for j = 1, 3 do
-						local hh = rng:NextNumber(3, 6)
-						deko(f, "Schilf", V(0.4, hh, 0.4), CF(pos + V(rng:NextNumber(-1.5, 1.5), hh / 2, rng:NextNumber(-1.5, 1.5))), rgb(110, 150, 60))
-					end
-				end
+			deko = function(f, pos) -- Voxel: Baeume (Oliv), tote Baeume, Schilf, moosige Steine
+				local r = rng:NextNumber()
+				if r < 0.4 then paletteBaum(f, pos, rng:NextNumber(0.9, 1.3), BAUM_SUMPF)
+				elseif r < 0.65 then meshDeko("Toter_Baum", f, pos, rng:NextNumber(1.4, 2))
+				elseif r < 0.85 then
+					for _ = 1, 2 do meshDeko("Schilf", f, pos + V(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2)), rng:NextNumber(1.2, 1.6)) end
+				else meshDeko("Moosstein", f, pos, rng:NextNumber(0.7, 1.1)) end
 			end,
 		},
 	}
