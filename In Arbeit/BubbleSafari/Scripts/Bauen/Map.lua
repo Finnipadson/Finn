@@ -626,16 +626,23 @@ do
 	do
 		local b = BIOME[2]
 		local f = ordner("BodenDeko", Tal[b.id])
-		-- Wandfuss: grosse Pilze abwechselnd links/rechts
-		for z = b.von + 8, b.bis - 8, 9 do
-			local s = if (z // 9) % 2 == 0 then -1 else 1
-			local x = s * rng:NextNumber(40, 46)
-			local r = rng:NextNumber()
-			if r < 0.4 then meshDeko("Pilz_Lila", f, V(x, 0, z), rng:NextNumber(1.1, 1.7))
-			elseif r < 0.7 then meshDeko("Pilz_Rot", f, V(x, 0, z), rng:NextNumber(1.6, 2.4))
-			else meshDeko("Pilz_Braun", f, V(x, 0, z), rng:NextNumber(1.6, 2.2)) end
-			meshDeko("Farn", f, V(x - s * 4, 0, z + rng:NextNumber(-3, 3)), rng:NextNumber(0.8, 1.1))
-			belege(x, z, 4)
+		-- Wandfuss: Pilzgruppen in unregelmaessigen Abstaenden (1 grosser + 0-2 kleine), je Seite eigener Zufall
+		for _, s in { -1, 1 } do
+			local z = b.von + rng:NextNumber(5, 30)
+			while z < b.bis - 10 do
+				local x = s * rng:NextNumber(36, 46)
+				if frei(x, z, 4) then
+					local r = rng:NextNumber()
+					local name = if r < 0.4 then "Pilz_Lila" elseif r < 0.7 then "Pilz_Rot" else "Pilz_Braun"
+					meshDeko(name, f, V(x, 0, z), if name == "Pilz_Lila" then rng:NextNumber(1, 1.7) else rng:NextNumber(1.4, 2.4))
+					for _ = 1, rng:NextInteger(0, 2) do
+						meshDeko(if rng:NextNumber() < 0.5 then "Pilz_Braun" else name, f, V(x + rng:NextNumber(-4, 4), 0, z + rng:NextNumber(-5, 5)), rng:NextNumber(0.5, 0.9))
+					end
+					if rng:NextNumber() < 0.5 then meshDeko("Farn", f, V(x - s * rng:NextNumber(3, 6), 0, z + rng:NextNumber(-4, 4)), rng:NextNumber(0.8, 1.1)) end
+					belege(x, z, 4)
+				end
+				z += rng:NextNumber(14, 45)
+			end
 		end
 		task.wait()
 		-- Pfuetzen mit Seerosen (Kreise, nie ueberlappend)
@@ -740,15 +747,20 @@ do
 			end
 		end
 		task.wait()
-		-- Wandfuss: tote Baeume mit Haengemoos, moosige Steine
-		for z = b.von + 10, b.bis - 10, 10 do
-			local s = if (z // 10) % 2 == 0 then -1 else 1
-			local x = s * rng:NextNumber(42, 46)
-			if frei(x, z, 3) then
-				setzeTeil("Toter_Baum", f, CF(x, -0.3, z) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), rng:NextNumber(1.6, 2.2))
-				belege(x, z, 3)
+		-- Wandfuss: tote Baeume einzeln oder zu zweit in unregelmaessigen Abstaenden, dazwischen moosige Steine
+		for _, s in { -1, 1 } do
+			local z = b.von + rng:NextNumber(5, 40)
+			while z < b.bis - 10 do
+				for _ = 1, if rng:NextNumber() < 0.3 then 2 else 1 do
+					local x, zz = s * rng:NextNumber(38, 46), z + rng:NextNumber(-4, 4)
+					if frei(x, zz, 3) then
+						setzeTeil("Toter_Baum", f, CF(x, -0.3, zz) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), rng:NextNumber(1.3, 2.2))
+						belege(x, zz, 3)
+					end
+				end
+				if rng:NextNumber() < 0.6 then meshDeko("Moosstein", f, V(s * rng:NextNumber(38, 46), 0, z + rng:NextNumber(8, 16)), rng:NextNumber(0.6, 1)) end
+				z += rng:NextNumber(22, 60)
 			end
-			meshDeko("Moosstein", f, V(-s * rng:NextNumber(40, 46), 0, z + 7), rng:NextNumber(0.6, 1))
 		end
 		-- Seiten: Gras, Klee, Kiesel, Schilf
 		for z = b.von + 10, b.bis - 8, 6 do
