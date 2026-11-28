@@ -777,15 +777,14 @@ local function bordstein(x, z1, z2)
 	texturiere(P(Wege, "Bordstein", V(1.5, 0.7, z2 - z1), CF(x, 0.35, (z1 + z2) / 2), rgb(160, 154, 142)), BORD_GRAU, 4, ALLE_SEITEN)
 end
 -- Plaetze um die Laeden (statt der Neon-Ringe) und Seitenwege vom Hauptweg (Seite -1 = links, 1 = rechts)
-local PLAETZE = { { -32, -40, 16 }, { 32, -40, 16 }, { -34, -78, 16 }, { 20, -86, 11 } }
-local SEITENWEGE = { { -1, -43.5, -36.5, -16.5 }, { 1, -43.5, -36.5, 16.5 }, { -1, -81.5, -74.5, -18.5 }, { 1, -89.5, -82.5, 9.5 } }
-local TRAINING = { 54, 120, -47, -22 } -- Trainingsplatz (x1, x2, z1, z2), Maschinen siehe Trainingsplatz-Abschnitt
+local PLAETZE = { { -32, -40, 16 }, { 32, -56, 14 }, { -34, -78, 16 }, { 20, -86, 11 } }
+local SEITENWEGE = { { -1, -43.5, -36.5, -16.5 }, { 1, -42, -32, 124 }, { -1, -81.5, -74.5, -18.5 }, { 1, -89.5, -82.5, 9.5 } } -- rechts oben: breiter Weg Index -> Trainingsplatz
+local TRAINING = { 54, 120, -64, -42 } -- hinter dem Trainingsweg, Pedale zum Weg -- Trainingsplatz (x1, x2, z1, z2), Maschinen siehe Trainingsplatz-Abschnitt
 for i, pl in PLAETZE do rundPlatz("Platz" .. i, pl[1], pl[2], pl[3]) end
 for _, sw in SEITENWEGE do
 	wegStueck("Seitenweg", math.min(sw[1] * 6, sw[4]), math.max(sw[1] * 6, sw[4]), sw[2], sw[3])
 end
 texturiere(P(Wege, "Trainingsplatz", V(TRAINING[2] - TRAINING[1], 0.4, TRAINING[4] - TRAINING[3]), CF((TRAINING[1] + TRAINING[2]) / 2, 0.2, (TRAINING[3] + TRAINING[4]) / 2), WEG_FARBE), BEIGE_PFLASTER, 8, { Enum.NormalId.Top })
-wegStueck("Seitenweg", 47, 55, -43.5, -36.5) -- Index-Platz -> Trainingsplatz
 local function inSeitenweg(seite, z, rand)
 	for _, sw in SEITENWEGE do
 		if sw[1] == seite and z > sw[2] - rand and z < sw[3] + rand then return true end
@@ -1014,7 +1013,7 @@ local function ladenVoxel(vorlagenName, modellName, pos, blick, cfg)
 end
 
 -- Tier-Index (Sternwarte): Teleskop dreht sich, darueber kreist ein Karussell aus Blasen mit Tieren
-local indexLaden = ladenVoxel("IndexLaden", "IndexStand", V(32, 0, -40), V(-1, 0, -0.25), {
+local indexLaden = ladenVoxel("IndexLaden", "IndexStand", V(32, 0, -57), V(0, 0, 1), {
 	theke = { V(1.75, 2.5, -2.75), V(5, 5, 1.5) },
 	kollision = { V(-1, 5.5, 1.75), V(14, 11, 7) },
 	schild = { V(-1, 13.25, -3.8), V(9.6, 2.4, 0.1), "TIER-INDEX" },
@@ -1181,8 +1180,8 @@ do
 		for i, x in { 62, 78, 94, 110 } do
 			local m = vorlage:Clone()
 			m.Name = "Maschine" .. i
-			local pos = V(x, 0.4, -33.5)
-			local piv = CFrame.lookAt(pos, pos + V(0, 0, 1)) -- Duese (lokal -Z) zeigt zur Schlucht
+			local pos = V(x, 0.4, -52.2)
+			local piv = CFrame.lookAt(pos, pos + V(0, 0, -1)) -- Duese (lokal -Z) zeigt nach hinten, Pedal (lokal +Z) zum Weg
 			m:PivotTo(piv)
 			m:SetAttribute("Nutzer", 0)
 			m:SetAttribute("Stufe", 1)
@@ -1211,8 +1210,8 @@ do
 			local s = sv:Clone()
 			s.Name = "AufwertenSchild"
 			s.Size = s.Size * 0.9
-			local sp = V(51, 0, -30)
-			s.CFrame = CFrame.lookAt(sp, sp + V(-1, 0, 0)) * CF(0, s.Size.Y / 2, 0)
+			local sp = V(50.5, 0.3, -44)
+			s.CFrame = CFrame.lookAt(sp, sp + V(0, 0, 1)) * CF(0, s.Size.Y / 2, 0)
 			s.CanCollide = true
 			s.CanQuery = true
 			s.Parent = T
@@ -1235,7 +1234,7 @@ local function blasenstabVoxel()
 	P(m, "Kollision", V(9, 3, 9), CF(0, 1.5, 0), rgb(255, 255, 255), nil, { Transparency = 1, CanQuery = false })
 	m.WorldPivot = CFrame.new()
 	m:ScaleTo(1.2)
-	local pos = V(72, 0, -58)
+	local pos = V(100, 0, -80)
 	m:PivotTo(CFrame.lookAt(pos, pos + V(-72, 0, -37)))
 	m.Parent = Hub
 	return true
@@ -1244,7 +1243,7 @@ if not blasenstabVoxel() then
 do
 	local m = Instance.new("Model")
 	m.Name = "Blasenstab"
-	local basis = V(72, 0, -58)
+	local basis = V(100, 0, -80)
 	P(m, "Sockel", V(10, 2, 10), CF(basis + V(0, 1, 0)), rgb(250, 248, 240))
 	local griff = deko(m, "Griff", V(2.4, 22, 2.4), CF(basis + V(0, 12, 0)) * CFrame.Angles(0, 0, math.rad(-12)), rgb(255, 120, 180))
 	local spitze = (griff.CFrame * CF(0, 11, 0)).Position
@@ -1272,8 +1271,8 @@ do
 	local f = ordner("Wiese", Gelaende)
 	local ERDE = "rbxassetid://93347798983630"
 	local SPERR = { -- x1, x2, z1, z2: Hauptweg, Querplatz + Gehege, Deck, Trainingsplatz, Verbindungsweg, Waeldchen, Blasenstab, Kesselrand
-		{ -10, 10, -98, -26 }, { -150, 150, -200, -93 }, { -17, 17, -33, 3 }, { 50, 124, -51, -18 }, { 44, 58, -46, -34 },
-		{ -96, -56, -78, -42 }, { 60, 83, -68, -46 }, { -150, -138, -200, 5 }, { 138, 150, -200, 5 },
+		{ -10, 10, -98, -26 }, { -150, 150, -200, -93 }, { -17, 17, -33, 3 }, { 48, 126, -68, -30 },
+		{ -96, -56, -78, -42 }, { 90, 110, -90, -70 }, { -150, -138, -200, 5 }, { 138, 150, -200, 5 },
 		{ -150, -86, -31, -5 }, -- Teich + Bach
 	}
 	local function abstand(ax, az, bx, bz) return math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2) end
@@ -1399,21 +1398,7 @@ do
 			c.Parent = f
 		end
 	end
-	-- Erdflecken (ausgetretene Stellen): neben dem Deck + ein paar in der Wiese, nie ueberlappend
-	local flecken = { { -12, -29, 2.6 }, { 12, -29, 2.6 } }
-	for _ = 1, 60 do
-		if #flecken >= 10 then break end
-		local x, z, r = rng:NextNumber(-130, 130), rng:NextNumber(-90, -8), rng:NextNumber(2, 3.5)
-		local ok = frei(x, z, r + 1)
-		for _, e in flecken do
-			if abstand(x, z, e[1], e[2]) < r + e[3] + 2 then ok = false end
-		end
-		if ok then table.insert(flecken, { x, z, r }) end
-	end
-	for _, e in flecken do
-		local p = deko(f, "Erdfleck", V(0.12, e[3] * 2, e[3] * 2), CF(e[1], 0.06, e[2]) * CFrame.Angles(0, 0, math.rad(90)), rgb(140, 108, 70), nil, { Shape = Enum.PartType.Cylinder })
-		texturiere(p, ERDE, 8, { Enum.NormalId.Right })
-	end
+	local flecken = {} -- Erdflecken entfernt (flackerten)
 	-- Streu-Deko auf einem Raster mit Zufallsversatz
 	for gx = -136, 136, 6 do
 		for gz = -92, -5, 6 do
