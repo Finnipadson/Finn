@@ -87,3 +87,6 @@ Fehlt (Client.client.lua `pusteAnimation` / `sequenz`):
 - Normal: (3) Ausholen – Oberkörper zurücklehnen, Stab zur Brust (Waist/Root-Transform in Stepped); (5) weißer Ring + Funken beim Lösen, Körper federt nach; (6) Speed-Linien am Bildrand + Glücks-„x“ über der Blase; (7) Blase quetscht beim Aufprall, platzt mit Wasserspritzer.
 - MAX: (1) Leiste blitzt golden; (2/3) goldene Wirbelringe, Funken spiralen in die Blase; (4) goldener Kometenschweif (Trail); (5) Iris-Übergang: schwarzer Screen mit aufgehendem Kreis (runder Frame + riesiger schwarzer UIStroke); (6) goldene Voxel-Krone über dem Tier + Regenbogenstrahlen.
 Reihenfolge: erst normal, dann MAX, je Commit. Schätzung 2–3 h.
+
+## Biom-Richtung ab Biom 7 (28.11., User-Entscheidung)
+Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall; Konzepte in `Konzepte/`). Ab Biom 7 jedes Biom „krasser“: dunkler, gefährlicher, epischer. Tiere dort NICHT mehr süß, sondern cool/gefährlich (leuchtende Augen, Hörner, Rüstung, Flammen, Narben; Voxel-Stil, kinderfreundlich aber einschüchternd). Vorschlag: 7 Vulkan, 8 Gruselwald, 9 Gewitterberge, 10 Tiefsee-Graben, 11 Ruinen, 12 Void. Tier-Prompt-Baustein: "fierce epic voxel creatures, glowing eyes, sharp horns and claws, armor plates, battle scars, menacing poses, dramatic lighting, still blocky Roblox style, kid-friendly but intimidating".
