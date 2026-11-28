@@ -80,3 +80,10 @@ Fang-und-Gehege-Spiel: Blasebalg treten → Seifenblase pusten → Blase treibt 
 - **Leiste** (waagerecht, `pustLeiste`): Zeiger 0..1, Mitte = MAX. `D.LEISTE` = halbe Zonenbreiten (max 0.025, perfekt 0.09, gut 0.26). `D.qualitaet(z)` → Multi, Text, Zone: x1 SCHWACH / x2 GUT / x3 PERFEKT / x5 MAX. **Multi erhöht nur das Glück** (seltene Tiere + GROSS/RIESIG), Weite = nur Pustkraft × Seife (`D.weite(stufe, seife)`). Serie +10 % zählt bei PERFEKT und MAX. Eingabe: Linksklick, Leertaste, Tippen, E, Enter.
 - **Animation** (`pusteAnimation`): Blasenstab aus Voxel-Blöcken an der rechten Hand, Arm hebt sich, Luftholen, Blase wächst am Ring, fliegt zu (0, 9, 0); `sequenz(res, pos, blase, innen)` übernimmt die Blase. Neue Avatare haben `AnimationConstraint` (C0 nur lesbar!) → Arm per `Transform` in `RunService.Stepped` (nach dem Animator); Motor6D über C0. MAX: goldene Aura-Kugel, Lichtring, viele Funken, Wind, „MAX! x5 Glück“, Druckwelle + Kamerawackeln + Konfetti beim Loslassen. PERFEKT: grüne Funken.
 - Studio-Test: Attribut `TestZeiger` (0..1) am Spieler erzwingt den Zeigerwert (nur `RunService:IsStudio()`).
+
+## Offen: Puste-Animationen nach Storyboard (28.11.)
+User hat 2 Storyboards geliefert (normal 8 Panels, MAX 6 Panels; Vorbild TVA/n1tro/vnsa-TikToks). Schon da: Kreis, Leiste, Blase am Ring, Flug-Kamera, Landung federn, Silhouette, Strahlen, Konfetti, Aura/Bodenring/Druckwelle.
+Fehlt (Client.client.lua `pusteAnimation` / `sequenz`):
+- Normal: (3) Ausholen – Oberkörper zurücklehnen, Stab zur Brust (Waist/Root-Transform in Stepped); (5) weißer Ring + Funken beim Lösen, Körper federt nach; (6) Speed-Linien am Bildrand + Glücks-„x“ über der Blase; (7) Blase quetscht beim Aufprall, platzt mit Wasserspritzer.
+- MAX: (1) Leiste blitzt golden; (2/3) goldene Wirbelringe, Funken spiralen in die Blase; (4) goldener Kometenschweif (Trail); (5) Iris-Übergang: schwarzer Screen mit aufgehendem Kreis (runder Frame + riesiger schwarzer UIStroke); (6) goldene Voxel-Krone über dem Tier + Regenbogenstrahlen.
+Reihenfolge: erst normal, dann MAX, je Commit. Schätzung 2–3 h.
