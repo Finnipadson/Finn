@@ -1177,7 +1177,7 @@ do
 	local vorlage = DEKO and DEKO:FindFirstChild("Trainingsmaschine")
 	if vorlage then
 		local WURFKREIS = "rbxassetid://75076206160843"
-		for i, x in { 62, 78, 94, 110 } do
+		for i, x in { 62, 78.5, 95, 111.5 } do -- 15.6 breit, je ~1 Stud Luecke
 			local m = vorlage:Clone()
 			m.Name = "Maschine" .. i
 			local pos = V(x, -0.9, -53.2) -- Sockel (1.2 hoch) im Boden, Grasoberkante 0.1 unter dem Pflaster (0.4): Maschine steht eben, kein Flimmern
