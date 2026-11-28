@@ -8,6 +8,10 @@ PAL = {
     "laub0": "#4a5a24", "laub1": "#57692b", "laub2": "#667a33", "laub3": "#78903d",
     "moos0": "#7a8f5a", "moos1": "#93a86e", "moos2": "#a9bd84",
     "pilz": "#d9c27a", "gluehen": "#e9f59a",
+    "rp_stiel0": "#e6dcc8", "rp_stiel1": "#f3ecdc", "rp_stiel2": "#d4c8b0", "rp_ring": "#ece2f5",
+    "rp_kappe0": "#6a2fa0", "rp_kappe1": "#8443c0", "rp_kappe2": "#9d5cd8", "rp_kappe3": "#b67ae8",
+    "rp_lamelle0": "#c9b2dc", "rp_lamelle1": "#dccbea", "rp_punkt0": "#7fe8ff", "rp_punkt1": "#c4f6ff",
+    "rp_moos0": "#2f6a52", "rp_moos1": "#3f8466",
 }
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voxelladen_basis.py"), encoding="utf-8").read())
 
@@ -79,9 +83,59 @@ def baue_sumpfriese():
             Z[(int(bx) + dx, int(by), z)] = "pilz"
     return Z
 
+def baue_riesenpilz():
+    """Riesiger lila Pilz: leicht gebogener Stiel mit Manschette, breite Kuppel mit Leuchtpunkten, Lamellen, kleine Pilze am Fuss."""
+    Z = {}
+    for z in range(0, 36):
+        ox = 2.5 * math.sin(z / 14)
+        r = 4.6 - z * 0.03 + (1.4 if z < 4 else 0) * (4 - z) / 4
+        zyl(Z, ox, 0, r, z, z + 1, "rp_stiel")
+    for z in (24, 25):  # Manschette
+        for x in range(-9, 9):
+            for y in range(-9, 9):
+                d = math.hypot(x + 0.5 - 2.5 * math.sin(z / 14), y + 0.5)
+                if 4.4 < d <= 7 - (z - 24) * 1.5: Z[(x, y, z - (1 if d > 6 else 0))] = "rp_ring"
+    top_x = 2.5 * math.sin(36 / 14)
+    R, H = 22, 11
+    for z in range(H):  # Kuppel
+        rz = R * math.sqrt(max(0.0, 1 - (z / H) ** 2)) + 0.4
+        for x in range(int(top_x - rz) - 1, int(top_x + rz) + 2):
+            for y in range(int(-rz) - 1, int(rz) + 2):
+                d2 = (x + 0.5 - top_x) ** 2 + (y + 0.5) ** 2
+                if d2 <= rz * rz:
+                    Z[(x, y, 35 + z)] = "rp_lamelle" if z == 0 and d2 > 25 else "rp_kappe"
+    for z in range(1, 3):  # Rand haengt etwas herunter
+        for x in range(int(top_x - R) - 1, int(top_x + R) + 2):
+            for y in range(-R - 1, R + 2):
+                d = math.hypot(x + 0.5 - top_x, y + 0.5)
+                if R - 1.6 < d <= R + 0.4: Z[(x, y, 35 - z)] = "rp_kappe"
+    oben = {}
+    for (x, y, z), lab in Z.items():
+        if lab == "rp_kappe" and (x, y, z + 1) not in Z: oben[(x, y)] = z
+    for (x, y), z in oben.items():  # Leuchtpunkte (2x2-Flecken)
+        if hsh(x // 3, y // 3, 7) > 0.8 and (x % 3) < 2 and (y % 3) < 2: Z[(x, y, z)] = "rp_punkt"
+    for k in range(9):  # kleine Pilze + Moos am Fuss
+        w = k / 9 * math.pi * 2
+        cx, cy = math.cos(w) * 9, math.sin(w) * 9
+        h = 2 + int(hsh(k, 1, 2) * 4)
+        zyl(Z, cx, cy, 0.8, 0, h, "rp_stiel")
+        for x in range(int(cx) - 2, int(cx) + 3):
+            for y in range(int(cy) - 2, int(cy) + 3):
+                if math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= 1.9: Z[(x, y, h)] = "rp_kappe"
+        for x in range(int(cx) - 3, int(cx) + 4):
+            for y in range(int(cy) - 3, int(cy) + 4):
+                if (x, y, 0) not in Z and hsh(x, y, 11) > 0.5: Z[(x, y, 0)] = "rp_moos"
+    return Z
+
 def farbe(lab, k, n):
     x, y, z = k
     r = hsh(x, y, z, 1)
+    if lab == "rp_stiel": return ["rp_stiel0", "rp_stiel1", "rp_stiel2"][int(hsh(x // 2, y // 2, z // 3, 4) * 3)]
+    if lab == "rp_ring": return "rp_ring"
+    if lab == "rp_kappe": return ["rp_kappe0", "rp_kappe1", "rp_kappe2", "rp_kappe3"][min(3, int(r * 3) + (1 if n[2] > 0 else 0))]
+    if lab == "rp_lamelle": return "rp_lamelle1" if r > 0.5 else "rp_lamelle0"
+    if lab == "rp_punkt": return "rp_punkt1" if r > 0.4 else "rp_punkt0"
+    if lab == "rp_moos": return "rp_moos1" if r > 0.5 else "rp_moos0"
     if lab == "rinde": return ["rinde0", "rinde1", "rinde2", "rinde3"][int(hsh(x // 2, y // 2, z // 3, 2) * 4)]
     if lab == "laub": return ["laub0", "laub1", "laub2", "laub3"][min(3, int(r * 3) + (1 if n[2] > 0 else 0))]
     if lab == "moos": return ["moos0", "moos1", "moos2"][int(r * 3)]
@@ -95,4 +149,10 @@ if __name__ == "__main__":
     stamm = {k: v for k, v in Z.items() if v in ("rinde", "pilz")}
     krone = {k: v for k, v in Z.items() if v not in ("rinde", "pilz")}
     teile = [mesh_aus("Sumpfriese_Stamm", stamm, mat), mesh_aus("Sumpfriese_Krone", krone, mat)]
-    fertig_machen(teile, [((0, -48, 16), (0, 0, 10), "landmarke_vorne.png")])
+    P = baue_riesenpilz()
+    kappe = {k: v for k, v in P.items() if k[2] >= 33}
+    stiel = {k: v for k, v in P.items() if k[2] < 33}
+    rp = [mesh_aus("Riesenpilz_Stiel", stiel, mat), mesh_aus("Riesenpilz_Kappe", kappe, mat)]
+    for o in rp: o.location = (40, 0, 0)
+    teile += rp
+    fertig_machen(teile, [((0, -48, 16), (0, 0, 10), "landmarke_vorne.png"), ((40, -60, 22), (40, 0, 12), "riesenpilz_vorne.png")])

@@ -461,19 +461,32 @@ do
 	end
 	local lm = ordner("Landmarke", f)
 	local lx, lz = -(SB + AUSSEN + 32), 1100
-	deko(lm, "Stiel", V(12, 60, 12), CF(lx, RAND + 30, lz), rgb(235, 225, 210))
-	deko(lm, "Kappe", V(60, 16, 60), CF(lx, RAND + 66, lz), rgb(170, 90, 230))
-	deko(lm, "Kappe", V(42, 8, 42), CF(lx, RAND + 78, lz), rgb(185, 110, 240))
-	for i = 1, 8 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(6, 24)
-		deko(lm, "Punkt", V(6, 2, 6), CF(lx + math.cos(a) * r, RAND + 75, lz + math.sin(a) * r), rgb(120, 250, 255), Enum.Material.Neon)
+	local rp = DEKO and DEKO:FindFirstChild("Riesenpilz")
+	if rp then -- Voxel-Riesenpilz (voxel_landmarke.py), x3 skaliert, ~70 Studs hoch, lila Licht unter der Kappe
+		local m = rp:Clone()
+		m:PivotTo(CFrame.new(lx, RAND, lz) * CFrame.Angles(0, math.rad(30), 0))
+		m:ScaleTo(3)
+		m.Parent = lm
+		local k = m:FindFirstChild("Riesenpilz_Kappe")
+		local lp = deko(lm, "Licht", V(1, 1, 1), CF(k.Position - V(0, k.Size.Y / 2 + 4, 0)), rgb(255, 255, 255), nil, { Transparency = 1 })
+		local licht = Instance.new("PointLight")
+		licht.Color, licht.Range, licht.Brightness = rgb(170, 110, 255), 60, 2
+		licht.Parent = lp
+	else
+		deko(lm, "Stiel", V(12, 60, 12), CF(lx, RAND + 30, lz), rgb(235, 225, 210))
+		deko(lm, "Kappe", V(60, 16, 60), CF(lx, RAND + 66, lz), rgb(170, 90, 230))
+		deko(lm, "Kappe", V(42, 8, 42), CF(lx, RAND + 78, lz), rgb(185, 110, 240))
+		for i = 1, 8 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = rng:NextNumber(6, 24)
+			deko(lm, "Punkt", V(6, 2, 6), CF(lx + math.cos(a) * r, RAND + 75, lz + math.sin(a) * r), rgb(120, 250, 255), Enum.Material.Neon)
+		end
+		local licht = Instance.new("PointLight")
+		licht.Color = rgb(170, 110, 255)
+		licht.Range = 60
+		licht.Brightness = 2
+		licht.Parent = lm.Kappe
 	end
-	local licht = Instance.new("PointLight")
-	licht.Color = rgb(170, 110, 255)
-	licht.Range = 60
-	licht.Brightness = 2
-	licht.Parent = lm.Kappe
 	task.wait()
 end
 
