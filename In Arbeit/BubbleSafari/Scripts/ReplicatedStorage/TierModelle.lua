@@ -863,6 +863,36 @@ function T.bauen(artId, groesse, material)
 		end
 	end
 
+	-- Voxel-Mesh aus Blender (ReplicatedStorage.TierMeshes.<Art>, Blender/_Skripte/voxel_tiere_*.py) ersetzt die Bloecke.
+	-- Hoehe = Hoehe des Block-Modells, damit Gehege, Blase und Kamera gleich bleiben. Vorne = -Z wie bei den Bloecken.
+	local ordnerMeshes = script.Parent:FindFirstChild("TierMeshes")
+	local vorlage = ordnerMeshes and ordnerMeshes:FindFirstChild(artId)
+	if vorlage then
+		local _, groesseBlock = m:GetBoundingBox()
+		local h = groesseBlock.Y
+		for _, p in m:GetChildren() do
+			if p ~= wurzel then p:Destroy() end
+		end
+		local mp = vorlage:Clone()
+		mp.Name = "Koerper"
+		mp.Size = mp.Size * (h / mp.Size.Y)
+		mp.CFrame = CFrame.new(0, mp.Size.Y / 2, 0)
+		mp.Anchored, mp.CanCollide, mp.CanQuery, mp.CanTouch = true, false, false, false
+		mp.Parent = m
+		if s.partikel == "flaum" then
+			local pe = Instance.new("ParticleEmitter")
+			pe.Color = ColorSequence.new(WEISS)
+			pe.Size = NumberSequence.new(0.25)
+			pe.Rate = 4
+			pe.Lifetime = NumberRange.new(2, 3)
+			pe.Speed = NumberRange.new(1, 2)
+			pe.SpreadAngle = Vector2.new(180, 180)
+			pe.Acceleration = V(0, 0.5, 0)
+			pe.Parent = mp
+		end
+		m:SetAttribute("Mesh", true)
+	end
+
 	if s.partikel == "nebel" then
 		local koerper = m:FindFirstChild("Koerper")
 		local pe = Instance.new("ParticleEmitter")
@@ -906,6 +936,7 @@ function T.bauen(artId, groesse, material)
 		for _, p in m:GetDescendants() do
 			if p:IsA("BasePart") and p.Name ~= "Wurzel" and p.Name ~= "Pupille" and p.Name ~= "Auge" and p.Name ~= "Braue" then
 				i += 1
+				if p:IsA("MeshPart") then p.TextureID = "" end -- Textur wuerde die Materialfarbe verdecken
 				if material == 2 then
 					p.Color = GOLD:Lerp(p.Color, 0.25); p.Material = Enum.Material.Metal
 				elseif material == 3 then

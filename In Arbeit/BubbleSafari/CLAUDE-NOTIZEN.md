@@ -117,3 +117,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `ServerScriptService/Tierschau.server.lua` (in `Deploy.lua`): baut beim Serverstart `Workspace.Tierschau` bei (2000, 0, 0) – alle Tiere aus `D.TierListe` mit `TierModelle`, je Biom eine Reihe (Gewöhnlich links → Mythisch rechts), Sockel in Seltenheitsfarbe, Namensschild (Billboard, MaxDistance 60), Biom-Schild.
 - Hin: blaues Neon-Feld „TIERSCHAU“ auf der Wiese bei (−80, −80) vor dem Querplatz (vom User gewählt, Deko darunter wird beim Start entfernt); zurück: gelbes Feld „ZURÜCK“ auf der Plattform. Teleport per Touched, 2 s Sperre.
 - Zeigt immer den aktuellen Stand der Modelle → nach Änderungen an `TierModelle.lua` nur deployen + Playtest.
+
+## Tiere als Blender-Voxel-Meshes (29.11.2026, Start mit Biom 1)
+- Bau: `Blender/_Skripte/voxel_tiere_wiese.py` (Voxel V=0.2, Helfer ell/kette/auge/kranz/oberflaeche_blueten; Palette max. 64 Farben!). Renders `Blender/VoxelBaum/Renders/tier_<Id>.png`. Model 75679692413573, Palette 91753931321975.
+- In Studio: `ReplicatedStorage.TierMeshes.<ArtId>` (MeshPart, Textur = Palette, Front −Z). `TierModelle.bauen` baut erst das Block-Modell, misst die Höhe, ersetzt dann die Teile durch das Mesh als „Koerper“ (gleiche Höhe → Gehege/Blase/Kamera unverändert; Attribut `Mesh`). Partikel/Licht hängen am Koerper. Gold/Diamant/Regenbogen: TextureID wird entfernt.
+- Client: Silhouetten (Enthüllung + Index) entfernen die TextureID kurz. Flügelschlag (Teile „Fluegel“) entfällt bei Mesh-Tieren.
+- Geprüft: Tierschau (frontal), Index mit Silhouetten. Weitere Biome: gleiches Skript-Muster `voxel_tiere_<biom>.py`, gleiche Einbindung.

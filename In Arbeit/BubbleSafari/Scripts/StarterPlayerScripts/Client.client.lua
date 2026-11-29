@@ -778,7 +778,8 @@ local function sequenz(res, startPos, blase, innen)
 	local farben, effekte = {}, {}
 	for _, p in tier:GetDescendants() do
 		if p:IsA("BasePart") and p.Transparency < 1 then
-			farben[p] = { p.Color, p.Material }
+			farben[p] = { p.Color, p.Material, p:IsA("MeshPart") and p.TextureID or nil }
+			if p:IsA("MeshPart") then p.TextureID = "" end
 			p.Color = rgb(15, 15, 25)
 			p.Material = Enum.Material.SmoothPlastic
 		elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
@@ -787,7 +788,10 @@ local function sequenz(res, startPos, blase, innen)
 		end
 	end
 	local function farbeZurueck()
-		for p, f in farben do p.Color, p.Material = f[1], f[2] end
+		for p, f in farben do
+			p.Color, p.Material = f[1], f[2]
+			if f[3] then p.TextureID = f[3] end
+		end
 		for e in effekte do e.Enabled = true end
 	end
 
@@ -1438,6 +1442,7 @@ local function vorschau(parent, artId, silhouette)
 	if silhouette then
 		for _, p in m:GetDescendants() do
 			if p:IsA("BasePart") then
+				if p:IsA("MeshPart") then p.TextureID = "" end
 				p.Color = rgb(25, 25, 35)
 				p.Material = Enum.Material.SmoothPlastic
 			elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
