@@ -8,7 +8,7 @@ local D = require(RS:WaitForChild("Daten"))
 local T = require(RS:WaitForChild("TierModelle"))
 
 local SCHAU_POS = Vector3.new(2000, 0, 0) -- weit weg von Kessel und Schlucht
-local EINGANG = Vector3.new(-22, 0, -80) -- im Kessel, links neben dem Spawn
+local EINGANG = Vector3.new(-80, 0, -80) -- im Kessel auf der Wiese links vom Querplatz (Wunsch des Users)
 local ABSTAND, REIHE = 16, 26 -- Tiere nebeneinander / Reihen hintereinander
 
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
@@ -142,6 +142,15 @@ local function feld(name, pos, farbe, beschriftung)
 	pe.Parent = f
 	return f
 end
+-- kleine Deko (Blumen, Gras) unter dem Eingangsfeld entfernen
+local map = workspace:FindFirstChild("Map")
+if map then
+	for _, p in map:GetDescendants() do
+		if p:IsA("BasePart") and p.Position.Y < 8 and p.Size.Magnitude < 20 and math.abs(p.Position.X - EINGANG.X) < 8 and math.abs(p.Position.Z - EINGANG.Z) < 9 then
+			p:Destroy()
+		end
+	end
+end
 local hin = feld("ZurTierschau", EINGANG, rgb(120, 220, 255), "TIERSCHAU")
 local zurueckPos = SCHAU_POS + Vector3.new(0, 0, -36)
 local zurueck = feld("ZurueckZumKessel", zurueckPos, rgb(255, 210, 90), "ZURÜCK")
@@ -159,7 +168,7 @@ local function verbinden(f, ziel, blick)
 end
 -- Ankunft neben dem Rueckweg-Feld, Blick auf die Tierreihen; zurueck neben dem Eingang, Blick zum Spawn
 verbinden(hin, zurueckPos + Vector3.new(12, 0, 0), SCHAU_POS + Vector3.new(12, 0, 20))
-verbinden(zurueck, EINGANG + Vector3.new(10, 0, 0), Vector3.new(0, 0, -95))
+verbinden(zurueck, EINGANG + Vector3.new(0, 0, -12), EINGANG + Vector3.new(0, 0, -30))
 Players.PlayerRemoving:Connect(function(pl) sperre[pl] = nil end)
 
 ordner.Parent = workspace
