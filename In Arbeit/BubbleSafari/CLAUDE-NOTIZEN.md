@@ -143,3 +143,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Fluegel: Ringe mit festen Farbbaendern (scharf), innen zu Rauten entlang der Fluegelachse gemischt, dunkle Linien zwischen den Baendern, breite Kristallklingen am Rand.
 - Export: `kristalldrache_export.py -- <VoxelBaum> KM kristallmotte`. Roblox: Model 137991447460275, Textur 122044014714689 (abgedunkelt). `TierMeshes.Kristallmotte` (Model), `Kristall` + `Haut` = Neon.
 - Geprueft in der Tierschau (vorne + schraeg): schaut nach vorne, Ringe/Kristalle sichtbar. Studio-Viewport bleibt im Playtest schwarz, wenn das Studio-Fenster im Hintergrund ist → User bitten, Studio nach vorne zu holen.
+
+## Restliche 5 Kristall-Tiere als Blender-Meshes (29.11.2026)
+- Konzepte: `Konzepte/detailblatt-<tier>.webp` (Zeile 1 = 4 Ansichten, Zeile 2 = Kopf). Skripte `Blender/_Skripte/{kristallmaus,leuchtfledermaus,edelsteinschildkroete,kristallechse,kristallwolf}.py`, je Ordner `Blender/<Tier>/` mit .blend + Renders (`v*_ganz`, `v*_kopf`).
+- Neue gemeinsame Bausteine `kristall_tiere_hilfen.py` (nach `kristall_basis.py` laden): `rueckenreihe`, `krone`, `auge`, `zahn`/`zahnreihe`, `krallen`, `fellring`, `splitterfell` (Wolf-Maehne), `blatt` (facettierte Ohren mit Farbbaendern, `woelbung` negativ = nach vorne gewoelbt, sonst verdeckt die Rueckplatte die Mitte), `fledermausfluegel`, `ansichten_auto`.
+- Roblox (Model / Textur, abgedunkelt): Kristallmaus 102996111607266 / 139575928014275, Leuchtfledermaus 117361423537004 / 139400230515066, Edelsteinschildkroete 119113684441682 / 110728180890970, Kristallechse 134887092519471 / 137898889379573, Kristallwolf 123756346686875 / 85579977415534. Alle in `TierMeshes` als Model, `Kristall` = Neon.
+- Geprueft in der Tierschau: alle 7 Kristall-Tiere sind jetzt Blender-Meshes und schauen nach vorne (schraege Kamera taeuscht Seitenansicht vor).
+- Offen (Feinschliff nach User-Wunsch): Maus-Fell grober, Schildkroeten-Panzerplatten groesser, Wolf-Beine heller.
