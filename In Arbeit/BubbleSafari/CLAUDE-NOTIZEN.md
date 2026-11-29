@@ -91,3 +91,11 @@ Reihenfolge: erst normal, dann MAX, je Commit. Schätzung 2–3 h.
 ## Biom-Richtung ab Biom 7 (28.11., User-Entscheidung)
 Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall; Konzepte in `Konzepte/`). Ab Biom 7 jedes Biom „krasser“: dunkler, gefährlicher, epischer. Tiere dort NICHT mehr süß, sondern cool/gefährlich (leuchtende Augen, Hörner, Rüstung, Flammen, Narben; Voxel-Stil, kinderfreundlich aber einschüchternd). Vorschlag: 7 Vulkan, 8 Gruselwald, 9 Gewitterberge, 10 Tiefsee-Graben, 11 Ruinen, 12 Void. Tier-Prompt-Baustein: "fierce epic voxel creatures, glowing eyes, sharp horns and claws, armor plates, battle scars, menacing poses, dramatic lighting, still blocky Roblox style, kid-friendly but intimidating".
 - **Coolness-Kurve Tiere (28.11.):** Sprung süß → krass war zu hart. Stufen: Wiese süß · Pilzwald verspielt-abenteuerlich · Sumpf etwas wild · Wüste tough · Schnee wild/stark · Kristall magisch-gefährlich (Brücke zu Vulkan) · ab 7 krass. Innerhalb jedes Bioms steigt die Coolness mit der Seltenheit (Legendär/Mythisch majestätisch). Jedes Biom braucht 7 Tiere (Gewöhnlich ×2 … Mythisch) – Konzeptbilder 4–12 haben nur 6, je eins ergänzen.
+
+## UI-Umbau (Atlas-UI, 2026-11-29)
+- Konzeptbilder → `UI/atlas_bauen.py` → `UI/atlas_icons.png` (Asset 80373424440122) + `UI/atlas_rahmen.png` (Asset 94713894914950), Rechtecke in `UI/atlas_daten.lua`.
+- `ReplicatedStorage/UIStil.lua`: `U.icon("Name")`, `U.rahmen("Panel")`, `U.knopfBild(farbe)`, `U.KARTE[selten]`. Atlas neu bauen → neu hochladen → IDs in `U.ATLAS` ersetzen.
+- Ordner `BubbleSafari\UI` ist in Studio für Uploads freigegeben.
+- Playtest-Klicks: `user_mouse_input`-Koordinaten = GUI-AbsolutePosition (ohne Topbar-Inset), NICHT Screenshot-Pixel (Screenshot ist ~0,92× skaliert).
+- Geprüft: HUD, Seitenknöpfe, Tiere-, Seifen-, Index-Fenster, X-Knopf. Noch nicht geprüft: Puste-Leiste, Flug-HUD, Training-Leiste, Aktionsmenü.
+- Offen: Popups/Reveal-Karte (Band, Abzeichen) im neuen Stil.

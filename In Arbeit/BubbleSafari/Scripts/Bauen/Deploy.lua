@@ -6,6 +6,7 @@ local BASIS = "http://127.0.0.1:8765/"
 local liste = {
 	{ "ReplicatedStorage/Daten.lua", "ModuleScript", game.ReplicatedStorage, "Daten" },
 	{ "ReplicatedStorage/TierModelle.lua", "ModuleScript", game.ReplicatedStorage, "TierModelle" },
+	{ "ReplicatedStorage/UIStil.lua", "ModuleScript", game.ReplicatedStorage, "UIStil" },
 	{ "ServerScriptService/Spieldaten.lua", "ModuleScript", game.ServerScriptService, "Spieldaten" },
 	{ "ServerScriptService/Server.server.lua", "Script", game.ServerScriptService, "Server" },
 	{ "StarterPlayerScripts/Client.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "Client" },
