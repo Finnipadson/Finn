@@ -112,13 +112,20 @@ local meldungsFrame = neu("Frame", { Size = UDim2.fromOffset(600, 200), Position
 })
 local function meldung(t, art)
 	local farbe = if art == "gut" then rgb(120, 255, 140) elseif art == "schlecht" then rgb(255, 110, 110) else rgb(255, 255, 255)
-	local l = text({ Size = UDim2.fromOffset(600, 34), Text = t, TextColor3 = farbe, Parent = meldungsFrame })
+	-- Holz-Pille, Breite passt sich dem Text an
+	local box = neu("Frame", { Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = meldungsFrame })
+	local bild = U.rahmen("PilleHolz", { Size = UDim2.fromScale(1, 1), Parent = box })
+	local l = text({ Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, TextScaled = false, TextSize = 26, Text = t, TextColor3 = farbe, ZIndex = 2, Parent = box })
+	neu("UIPadding", { PaddingLeft = UDim.new(0, 26), PaddingRight = UDim.new(0, 26), Parent = l })
+	local sc = neu("UIScale", { Scale = 0.6, Parent = box })
+	TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(2.6, function()
 		TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+		TweenService:Create(bild, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play()
 		local st = l:FindFirstChildOfClass("UIStroke")
 		if st then TweenService:Create(st, TweenInfo.new(0.4), { Transparency = 1 }):Play() end
 		task.wait(0.4)
-		l:Destroy()
+		box:Destroy()
 	end)
 end
 R.Meldung.OnClientEvent:Connect(meldung)
@@ -417,8 +424,11 @@ end
 
 local function grosserText(t1, t2, farbe)
 	local f = neu("Frame", { Size = UDim2.fromOffset(700, 140), Position = UDim2.new(0.5, -350, 0.28, 0), BackgroundTransparency = 1, ZIndex = 35, Parent = gui })
-	local a = text({ Size = UDim2.new(1, 0, 0.6, 0), Text = t1, TextColor3 = farbe or rgb(255, 230, 80), ZIndex = 35, RandDicke = 4, Parent = f })
-	text({ Size = UDim2.new(1, 0, 0.35, 0), Position = UDim2.fromScale(0, 0.62), Text = t2 or "", ZIndex = 35, Parent = f })
+	local a = text({ Size = UDim2.new(1, 0, 0.6, 0), Text = t1, TextColor3 = farbe or rgb(255, 230, 80), ZIndex = 36, RandDicke = 4, Parent = f })
+	if t2 and t2 ~= "" then -- Untertitel auf goldenem Band
+		U.rahmen("Band", { Size = UDim2.new(0.7, 0, 0.56, 0), Position = UDim2.fromScale(0.15, 0.56), ScaleType = Enum.ScaleType.Stretch, ZIndex = 35, Parent = f })
+		text({ Size = UDim2.new(0.5, 0, 0.26, 0), Position = UDim2.fromScale(0.25, 0.6), Text = t2, ZIndex = 36, Parent = f })
+	end
 	local sc = neu("UIScale", { Scale = 0.3, Parent = f })
 	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(2.2, function()
@@ -484,11 +494,21 @@ local flugBiom = text({ Size = UDim2.new(0.54, 0, 0.26, 0), Position = UDim2.fro
 -- Enthuellungs-HUD
 local enthHUD = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 46, Parent = gui })
 local enthTitel = text({ Size = UDim2.fromOffset(600, 60), Position = UDim2.new(0.5, -300, 0, 40), Text = "", TextColor3 = rgb(255, 180, 60), ZIndex = 47, RandDicke = 4, Parent = enthHUD })
-local enthChance = text({ Size = UDim2.fromOffset(400, 44), Position = UDim2.new(0.5, -200, 0, 100), Text = "", ZIndex = 47, Parent = enthHUD })
+local function hinterText(label, bild) -- Bild nur zeigen, wenn das Label Text hat
+	bild.Visible = false
+	label:GetPropertyChangedSignal("Text"):Connect(function() bild.Visible = label.Text ~= "" end)
+end
+hinterText(enthTitel, U.rahmen("Band", { Size = UDim2.fromOffset(520, 96), Position = UDim2.new(0.5, -260, 0, 22), ScaleType = Enum.ScaleType.Stretch, ZIndex = 46, Parent = enthHUD }))
+local enthChance = text({ Size = UDim2.fromOffset(300, 38), Position = UDim2.new(0.5, -150, 0, 126), Text = "", ZIndex = 47, Parent = enthHUD })
+hinterText(enthChance, U.rahmen("PilleBlase", { Size = UDim2.fromOffset(330, 56), Position = UDim2.new(0.5, -165, 0, 117), ZIndex = 46, Parent = enthHUD }))
 local enthWort = text({ Size = UDim2.fromOffset(700, 56), Position = UDim2.new(0.5, -350, 1, -230), Text = "", ZIndex = 47, RandDicke = 4, Parent = enthHUD })
-local enthInfo = text({ Size = UDim2.fromOffset(500, 34), Position = UDim2.new(0.5, -250, 1, -170), Text = "", TextColor3 = rgb(140, 255, 140), ZIndex = 47, Parent = enthHUD })
-local enthNeu = text({ Size = UDim2.fromOffset(220, 44), Position = UDim2.new(0.5, 150, 1, -270), Rotation = 12, Text = "", TextColor3 = rgb(255, 230, 60), ZIndex = 48, Parent = enthHUD })
-local enthWeiter = text({ Size = UDim2.fromOffset(400, 28), Position = UDim2.new(0.5, -200, 1, -128), Text = "", ZIndex = 47, Parent = enthHUD })
+local enthInfoBand = U.rahmen("Band", { Size = UDim2.fromOffset(540, 118), Position = UDim2.new(0.5, -270, 1, -200), ScaleType = Enum.ScaleType.Stretch, ZIndex = 46, Parent = enthHUD })
+local enthInfo = text({ Size = UDim2.fromOffset(340, 32), Position = UDim2.new(0.5, -170, 1, -190), Text = "", TextColor3 = rgb(255, 255, 255), ZIndex = 47, Parent = enthHUD })
+hinterText(enthInfo, enthInfoBand)
+local enthNeuBild = U.rahmen("Abzeichen", { Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, 190, 1, -320), Rotation = 12, ZIndex = 47, Parent = enthHUD })
+local enthNeu = text({ Size = UDim2.fromOffset(84, 40), Position = UDim2.new(0.5, 203, 1, -285), Rotation = 12, Text = "", TextColor3 = rgb(255, 80, 70), ZIndex = 48, RandDicke = 3, Parent = enthHUD })
+hinterText(enthNeu, enthNeuBild)
+local enthWeiter = text({ Size = UDim2.fromOffset(300, 22), Position = UDim2.new(0.5, -150, 1, -154), Text = "", ZIndex = 47, Parent = enthHUD })
 local enthGroesse = text({ Size = UDim2.fromOffset(300, 40), Position = UDim2.new(0.5, -150, 1, -272), Text = "", TextColor3 = rgb(255, 200, 50), ZIndex = 47, RandDicke = 3, Parent = enthHUD })
 local strahlen = neu("Frame", { Size = UDim2.fromOffset(420, 420), Position = UDim2.new(0.5, -210, 0, 70 - 210), BackgroundTransparency = 1, Visible = false, ZIndex = 46, Parent = enthHUD })
 for i = 0, 11 do
@@ -783,6 +803,7 @@ local function sequenz(res, startPos, blase, innen)
 	enthWort.TextColor3 = D.Seltenheit[res.selten].farbe
 	enthGroesse.Text = D.Groessen[res.groesse or 1].name
 	enthInfo.Text = D.Seltenheit[res.selten].name .. " · $" .. D.format(res.einkommen) .. "/s"
+	enthInfoBand.ImageColor3 = rgb(255, 255, 255):Lerp(D.Seltenheit[res.selten].farbe, 0.55)
 	enthNeu.Text = if res.neu then "NEU!" else ""
 	if res.chance >= 10 then konfetti() end
 	local zurueckPos = camPos + dir * (4 * k) + Vector3.new(0, 2 * k, 0)
@@ -827,27 +848,36 @@ end)
 local gespeichertTempo = 16
 
 local imKreis, mussRaus = false, false
-local pustLeiste = neu("Frame", { Size = UDim2.fromOffset(560, 46), Position = UDim2.new(0.5, -280, 1, -250), BackgroundColor3 = rgb(225, 80, 80), Visible = false, Parent = gui }, { ecke(14), rand(5, rgb(130, 72, 30)),
-	neu("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 255, 255), rgb(200, 200, 200)) }) })
+-- Leiste im Storyboard-Look: Holzrahmen (R_Balken), innen Farbzonen rot -> gelb -> gruen -> gold (Mitte = MAX), Zeiger mit Pfeil
+local pustLeiste = neu("Frame", { Size = UDim2.fromOffset(600, 50), Position = UDim2.new(0.5, -300, 1, -252), BackgroundTransparency = 1, Visible = false, Parent = gui })
+U.rahmen("Balken", { Size = UDim2.new(1, 28, 1, 28), Position = UDim2.fromOffset(-14, -14), ZIndex = 1, Parent = pustLeiste })
+local leisteInnen = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(235, 70, 60), BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2, Parent = pustLeiste }, { ecke(12) })
+neu("Frame", { Size = UDim2.fromScale(1, 0.4), BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 0.75, BorderSizePixel = 0, ZIndex = 4, Parent = leisteInnen }) -- Glanz oben
 for _, sx in { -1, 1 } do
-	U.icon("Blase", { Size = UDim2.fromOffset(74, 74), Position = UDim2.new(if sx < 0 then 0 else 1, -37, 0.5, -37), ZIndex = 5, Parent = pustLeiste })
+	U.icon("Blase", { Size = UDim2.fromOffset(78, 78), Position = UDim2.new(if sx < 0 then 0 else 1, -39 + sx * 16, 0.5, -39), ZIndex = 6, Parent = pustLeiste })
 end
-local function zone(halb, farbe)
-	neu("Frame", { Size = UDim2.new(halb * 2, 0, 1, 0), Position = UDim2.new(0.5 - halb, 0, 0, 0), BackgroundColor3 = farbe, BorderSizePixel = 0, Parent = pustLeiste })
+local function zone(halb, farbe, farbe2)
+	neu("Frame", { Size = UDim2.new(halb * 2, 0, 1, 0), Position = UDim2.new(0.5 - halb, 0, 0, 0), BackgroundColor3 = rgb(255, 255, 255), BorderSizePixel = 0, ZIndex = 3, Parent = leisteInnen }, {
+		neu("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, farbe), ColorSequenceKeypoint.new(0.5, farbe2), ColorSequenceKeypoint.new(1, farbe) }) }),
+	})
 end
-zone(D.LEISTE.gut, rgb(255, 205, 70))
-zone(D.LEISTE.perfekt, rgb(90, 225, 110))
-zone(D.LEISTE.max, rgb(255, 240, 120))
+neu("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(220, 45, 45)), ColorSequenceKeypoint.new(0.5, rgb(255, 120, 50)), ColorSequenceKeypoint.new(1, rgb(220, 45, 45)) }), Parent = leisteInnen })
+zone(D.LEISTE.gut, rgb(255, 150, 40), rgb(255, 215, 60))
+zone(D.LEISTE.perfekt, rgb(130, 215, 60), rgb(60, 205, 90))
+zone(D.LEISTE.max, rgb(255, 225, 90), rgb(255, 250, 190))
 local L = D.LEISTE
 for _, z in { { (0.5 + L.gut) / 2, "x1" }, { (L.gut + L.perfekt) / 2, "x2" }, { (L.perfekt + L.max) / 2, "x3" }, { 0, "x5" } } do
 	for _, s in (if z[1] == 0 then { 1 } else { -1, 1 }) do
-		text({ Size = UDim2.fromOffset(40, 22), Position = UDim2.new(0.5 + s * z[1], -20, 0, -26), Text = z[2], TextColor3 = rgb(255, 255, 255), ZIndex = 3, Parent = pustLeiste })
+		text({ Size = UDim2.fromOffset(44, 24), Position = UDim2.new(0.5 + s * z[1], -22, 0, -40), Text = z[2], TextColor3 = if z[1] == 0 then rgb(255, 225, 90) else rgb(255, 255, 255), ZIndex = 7, Parent = pustLeiste })
 	end
 end
-local zeiger = neu("Frame", { Size = UDim2.new(0, 10, 1, 24), Position = UDim2.new(0.5, -5, 0, -12), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 4, Parent = pustLeiste }, { ecke(5), rand(3, rgb(45, 28, 22)) })
-local serieText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.new(1, -200, 1, 8), Text = "", TextColor3 = rgb(140, 255, 160), Parent = pustLeiste })
-local pustHinweis = text({ Size = UDim2.fromOffset(560, 30), Position = UDim2.new(0, 0, 1, 8), Text = "Klick, Leertaste oder Tippen – triff die Mitte!", Parent = pustLeiste })
-local raus = knopf({ Size = UDim2.fromOffset(190, 56), Position = UDim2.new(1, -210, 1, -256), Text = "      Verlassen (Q)", Visible = false, Parent = gui }, rgb(240, 150, 60))
+local zeiger = neu("Frame", { Size = UDim2.new(0, 8, 1, 10), Position = UDim2.new(0.5, -4, 0, -5), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 8, Parent = pustLeiste }, { ecke(4), rand(2.5, rgb(45, 28, 22)) })
+U.icon("PfeilHoch", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, -17, 0, -36), Rotation = 180, ZIndex = 8, Parent = zeiger })
+local leisteBlitz = neu("Frame", { Size = UDim2.new(1, 40, 1, 40), Position = UDim2.fromOffset(-20, -20), BackgroundColor3 = rgb(255, 230, 120), BackgroundTransparency = 1, ZIndex = 9, Parent = pustLeiste }, { ecke(24) })
+local serieText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.new(1, -200, 1, 18), Text = "", TextColor3 = rgb(140, 255, 160), Parent = pustLeiste })
+local pustHinweis = text({ Size = UDim2.fromOffset(600, 30), Position = UDim2.new(0, 0, 1, 18), Text = "Klick, Leertaste oder Tippen – triff die Mitte!", Parent = pustLeiste })
+local raus = knopf({ Size = UDim2.fromOffset(190, 56), Position = UDim2.new(1, -210, 1, -256), Text = "Verlassen (Q)", Visible = false, Parent = gui }, rgb(240, 150, 60))
+do local bl = raus:FindFirstChild("Beschriftung"); bl.Position = UDim2.new(0, 58, 0.18, 0); bl.Size = UDim2.new(1, -72, 0.56, 0) end
 U.icon("Tuer", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(12, 5), ZIndex = 2, Parent = raus })
 
 local zeigerWert, zeigerRichtung = 0, 1
@@ -924,7 +954,7 @@ RunService.RenderStepped:Connect(function(dt)
 		zeigerWert += zeigerRichtung * dt * 1.35
 		if zeigerWert >= 1 then zeigerWert, zeigerRichtung = 1, -1 end
 		if zeigerWert <= 0 then zeigerWert, zeigerRichtung = 0, 1 end
-		zeiger.Position = UDim2.new(zeigerWert, -5, 0, -12)
+		zeiger.Position = UDim2.new(zeigerWert, -4, 0, -5)
 		-- Schulterkamera Richtung Schlucht
 		cam.CameraType = Enum.CameraType.Scriptable
 		local ziel = CFrame.lookAt(hrp.Position + Vector3.new(-3.5, 4.5, -10), hrp.Position + Vector3.new(0, 2, 30))
