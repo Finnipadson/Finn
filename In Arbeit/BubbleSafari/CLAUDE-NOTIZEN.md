@@ -81,7 +81,10 @@ Fang-und-Gehege-Spiel: Blasebalg treten → Seifenblase pusten → Blase treibt 
 - **Animation** (`pusteAnimation`): Blasenstab aus Voxel-Blöcken an der rechten Hand, Arm hebt sich, Luftholen, Blase wächst am Ring, fliegt zu (0, 9, 0); `sequenz(res, pos, blase, innen)` übernimmt die Blase. Neue Avatare haben `AnimationConstraint` (C0 nur lesbar!) → Arm per `Transform` in `RunService.Stepped` (nach dem Animator); Motor6D über C0. MAX: goldene Aura-Kugel, Lichtring, viele Funken, Wind, „MAX! x5 Glück“, Druckwelle + Kamerawackeln + Konfetti beim Loslassen. PERFEKT: grüne Funken.
 - Studio-Test: Attribut `TestZeiger` (0..1) am Spieler erzwingt den Zeigerwert (nur `RunService:IsStudio()`).
 
-## Offen: Puste-Animationen nach Storyboard (28.11.)
+## Erledigt (29.11.): Puste-Animationen nach Storyboard
+Umgesetzt in `Client.client.lua`: Ausholen über Waist (R15, +22° zurück / −10° vor, Rückstoß – per Messung geprüft), Lösen mit Neon-Scheibe + Funken, Speed-Linien (`speedLinienSetzen`) + Glücks-x-Billboard über der Blase, Landung Quetschen + `spritzer()`. MAX: Leiste blitzt golden (`leisteBlitzt`), 2 Wirbelringe + Funken nach innen, Kometen-Trail, Iris (`irisAuf`), Voxel-Krone (`kroneBauen`) + Regenbogenstrahlen. Iris und Wirbelringe nur im Code geprüft (Screenshots zu langsam), keine Fehler in der Konsole.
+
+### Alte Notiz (28.11.)
 User hat 2 Storyboards geliefert (normal 8 Panels, MAX 6 Panels; Vorbild TVA/n1tro/vnsa-TikToks). Schon da: Kreis, Leiste, Blase am Ring, Flug-Kamera, Landung federn, Silhouette, Strahlen, Konfetti, Aura/Bodenring/Druckwelle.
 Fehlt (Client.client.lua `pusteAnimation` / `sequenz`):
 - Normal: (3) Ausholen – Oberkörper zurücklehnen, Stab zur Brust (Waist/Root-Transform in Stepped); (5) weißer Ring + Funken beim Lösen, Körper federt nach; (6) Speed-Linien am Bildrand + Glücks-„x“ über der Blase; (7) Blase quetscht beim Aufprall, platzt mit Wasserspritzer.
@@ -97,5 +100,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `ReplicatedStorage/UIStil.lua`: `U.icon("Name")`, `U.rahmen("Panel")`, `U.knopfBild(farbe)`, `U.KARTE[selten]`. Atlas neu bauen → neu hochladen → IDs in `U.ATLAS` ersetzen.
 - Ordner `BubbleSafari\UI` ist in Studio für Uploads freigegeben.
 - Playtest-Klicks: `user_mouse_input`-Koordinaten = GUI-AbsolutePosition (ohne Topbar-Inset), NICHT Screenshot-Pixel (Screenshot ist ~0,92× skaliert).
-- Geprüft: HUD, Seitenknöpfe, Tiere-, Seifen-, Index-Fenster, X-Knopf. Noch nicht geprüft: Puste-Leiste, Flug-HUD, Training-Leiste, Aktionsmenü.
-- Offen: Popups/Reveal-Karte (Band, Abzeichen) im neuen Stil.
+- Geprüft: HUD, Seitenknöpfe, Tiere-, Seifen-, Index-Fenster, X-Knopf, Puste-Leiste (R_Balken + Farbzonen + Pfeil), Meldungen (Holz-Pille), grosserText (Band), Enthüllung (Band-Titel, Blasen-Pille, Seltenheits-Band, NEU-Abzeichen), Flug-HUD.
+- Noch nicht angesehen: Training-Leiste, Aktionsmenü.
