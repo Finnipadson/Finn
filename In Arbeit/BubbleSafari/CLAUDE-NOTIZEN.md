@@ -136,3 +136,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Roblox: Model 130037234673112, Textur 111248507073574 (`kristalldrache_atlas_dunkel.png`: Volltoene abgedunkelt, im Roblox-Licht wirkte der Panzer sonst hellblau). `ReplicatedStorage.TierMeshes.Kristalldrache` ist ein **Model** (WorldPivot ohne Drehung); Kristall = Neon + Textur (Verlauf bleibt sichtbar).
 - `TierModelle.bauen`: Vorlage darf jetzt ein Model sein → auf Block-Hoehe skaliert, Teile ins Tier, groesster `Panzer*`-Teil heisst „Koerper“. Front −Z stimmt ohne Drehung (Test: Kamera genau von vorne, nicht schraeg – schraeg hat getaeuscht).
 - Geprueft: Tierschau (vorne/schraeg). Offen: die anderen 6 Kristall-Tiere im selben Stil.
+
+## Kristallmotte als Blender-Mesh (29.11.2026)
+- Konzepte `turnaround-kristallmotte.webp` + `detailblatt-kristallmotte.webp`. Bau: `Blender/_Skripte/kristallmotte.py` (nutzt `kristall_basis.py`), Renders/Vergleiche `Blender/Kristallmotte/Renders/` (`v*_ganz`, `v*_kopf`).
+- `kristall_basis.py` = gemeinsame Bausteine aller Kristall-Tiere (Atlas, Materialien, Geo, kristall/buendel/schuppe, Metaball-Klasse `MB` mit `kbox`, `Oberflaeche` (Raycasts nur gegen den Koerper), `streuen` (Platten), `ketten_fluss`, `szene_rendern`). Vor dem exec `TIERNAME`, `PREFIX`, optional `EXTRA_GRAD`/`SEED` setzen.
+- Fluegel: Ringe mit festen Farbbaendern (scharf), innen zu Rauten entlang der Fluegelachse gemischt, dunkle Linien zwischen den Baendern, breite Kristallklingen am Rand.
+- Export: `kristalldrache_export.py -- <VoxelBaum> KM kristallmotte`. Roblox: Model 137991447460275, Textur 122044014714689 (abgedunkelt). `TierMeshes.Kristallmotte` (Model), `Kristall` + `Haut` = Neon.
+- Im Spiel noch nicht per Bild geprueft (Studio-Viewport blieb im Playtest schwarz); Daten stimmen (Tierschau: 6 Teile, Mesh=true).

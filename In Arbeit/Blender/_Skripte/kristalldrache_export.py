@@ -1,14 +1,17 @@
 # Export Kristalldrache fuer Roblox: alle KD_-Meshes vereinen, nach Material trennen
 # (Panzer / Kristall+Augen / Haut), je Teil max. 18000 Dreiecke, eine FBX + Atlas-PNG.
-# Headless: blender -b Kristalldrache/kristalldrache.blend --python kristalldrache_export.py -- <Zielordner>
+# Headless: blender -b <Tier>/<tier>.blend --python kristalldrache_export.py -- <Zielordner> [PREFIX tiername]
+# (gilt fuer alle Kristall-Tiere aus kristall_basis.py; Standard KD / kristalldrache)
 import bpy, bmesh, sys, os, shutil
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = ARGS[0]
+PREFIX = ARGS[1] if len(ARGS) > 1 else "KD"
+TIER = ARGS[2] if len(ARGS) > 2 else "kristalldrache"
 D = bpy.data; C = bpy.context
 GRENZE = 18000
 GRUPPE = {0: "Panzer", 1: "Kristall", 3: "Kristall", 2: "Haut"}
 
-quellen = [o for o in D.objects if o.type == "MESH" and o.name.startswith("KD_")]
+quellen = [o for o in D.objects if o.type == "MESH" and o.name.startswith(PREFIX + "_")]
 bm_g = {}
 for o in quellen:
     me = o.data
@@ -22,7 +25,7 @@ for o in quellen:
         bm_g.setdefault(g, []).append(([l.vert.co.copy() for l in f.loops], [l[uv].uv.copy() for l in f.loops]))
     bm.free()
 
-mat = D.materials.get("KD_Panzer")
+mat = D.materials.get(PREFIX + "_Panzer")
 neu = []
 for g, faces in bm_g.items():
     teile = [faces[i:i + GRENZE] for i in range(0, len(faces), GRENZE)]
@@ -45,7 +48,7 @@ for g, faces in bm_g.items():
 for o in C.scene.objects: o.select_set(False)
 for o in neu: o.select_set(True)
 C.view_layer.objects.active = neu[0]
-bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "kristalldrache.fbx"), use_selection=True,
+bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, TIER + ".fbx"), use_selection=True,
                          apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y")
-shutil.copy(os.path.join(os.path.dirname(D.filepath), "kristalldrache_atlas.png"), os.path.join(OUT, "kristalldrache_atlas.png"))
+shutil.copy(os.path.join(os.path.dirname(D.filepath), TIER + "_atlas.png"), os.path.join(OUT, TIER + "_atlas.png"))
 print("EXPORT FERTIG")
