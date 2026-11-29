@@ -98,6 +98,22 @@ local function attributeSetzen(p)
 	p:SetAttribute("Tutorial", d.Tutorial)
 end
 
+-- Nur in Studio: Test-Hilfe. Attribut "DevStufe" am Spieler setzt die Stufe (z. B. um weite Biome zu testen).
+if RunService:IsStudio() then
+	local function devHilfe(p)
+		p:GetAttributeChangedSignal("DevStufe"):Connect(function()
+			local d, st = Spieldaten.holen(p), p:GetAttribute("DevStufe")
+			if d and type(st) == "number" and st >= 1 then
+				d.Stufe, d.XP = math.floor(st), 0
+				attributeSetzen(p)
+				Spieldaten.speichern(p, false)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(devHilfe)
+	for _, p in Players:GetPlayers() do devHilfe(p) end
+end
+
 -- ===== Grundstueck: Anzeigen =====
 local function billboard(anker, name, groesse, offset)
 	local bb = anker:FindFirstChild(name)
