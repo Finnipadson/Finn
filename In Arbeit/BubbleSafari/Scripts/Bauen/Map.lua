@@ -192,7 +192,7 @@ end
 -- Hochebene ganz aussen: Erde + 3 Studs dicke Noppen-Grasdecke
 local function hochebene(x1, x2, z1, z2, oben, wand)
 	local mx, mz = (x1 + x2) / 2, (z1 + z2) / 2
-	erdTextur(P(Gelaende, "Hochebene", V(x2 - x1, RAND, z2 - z1), CF(mx, RAND / 2, mz), ERDE[1]), wand)
+	erdTextur(P(Gelaende, "Hochebene", V(x2 - x1, RAND, z2 - z1), CF(mx, RAND / 2, mz), if wand then oben else ERDE[1]), wand)
 	noppen(P(Gelaende, "HochGras", V(x2 - x1, 3, z2 - z1), CF(mx, RAND + 1.5, mz), oben or GRUEN[1]))
 end
 
@@ -219,7 +219,7 @@ local function terrasse(x1, x2, z1, z2, h0, innen, wackeln, stil, trimA, trimB)
 			local len = math.min(rest, 1600)
 			local a = start + len / 2
 			local c = if entlangX then V(a, 0, mz) else V(mx, 0, a)
-			erdTextur(P(Gelaende, "Terrasse", if entlangX then V(len, h0, tiefe) else V(tiefe, h0, len), CF(c + V(0, h0 / 2, 0)), ERDE[1]), stil.wand)
+			erdTextur(P(Gelaende, "Terrasse", if entlangX then V(len, h0, tiefe) else V(tiefe, h0, len), CF(c + V(0, h0 / 2, 0)), if stil.wand then gr[1] else ERDE[1]), stil.wand) -- neue Biome: Grundfarbe = Oberflaeche (sonst blitzt die Erd-Oberseite in der Ferne durch)
 			start += len
 			rest -= len
 		end
@@ -925,16 +925,39 @@ do
 				zufall(EISFARBEN), Enum.Material.Glass, { Transparency = 0.25 })
 		end
 	end
-	local KRISTALLE = { rgb(170, 110, 255), rgb(90, 230, 255), rgb(255, 120, 220), rgb(130, 160, 255) }
-	local function kristalle(f, pos, s, neon)
+	-- Kristalle im Voxel-Stil: Schaft + zwei Verjuengungen + Spitze, eine helle (teils leuchtende) und eine dunkle Kante,
+	-- um 45 Grad gedreht (Rauten-Umriss). Satte Farben statt ganz Neon, damit sie nicht weiss ueberstrahlen.
+	local KRISTALLE = { rgb(140, 70, 235), rgb(40, 190, 235), rgb(230, 80, 190), rgb(80, 110, 245) }
+	local function kristallSpitze(f, basis, h, g, farbe, leucht)
+		local hell, dunkel = farbe:Lerp(rgb(255, 255, 255), 0.5), farbe:Lerp(rgb(20, 10, 40), 0.45)
+		local cf = basis * CFrame.Angles(0, math.rad(45), 0)
+		local glanz = { Reflectance = 0.12 }
+		blk(f, "Kristall", V(g, h * 0.6, g), cf * CF(0, h * 0.3, 0), farbe, Enum.Material.SmoothPlastic, glanz)
+		blk(f, "Kante", V(g * 0.28, h * 0.56, g * 0.28), cf * CF(-g * 0.37, h * 0.31, -g * 0.37), hell, if leucht then Enum.Material.Neon else Enum.Material.SmoothPlastic)
+		blk(f, "Kante", V(g * 0.28, h * 0.56, g * 0.28), cf * CF(g * 0.37, h * 0.31, g * 0.37), dunkel)
+		blk(f, "Kristall", V(g * 0.72, h * 0.2, g * 0.72), cf * CF(0, h * 0.7, 0), farbe:Lerp(hell, 0.25), Enum.Material.SmoothPlastic, glanz)
+		blk(f, "Kristall", V(g * 0.42, h * 0.14, g * 0.42), cf * CF(0, h * 0.87, 0), hell, Enum.Material.SmoothPlastic, glanz)
+		blk(f, "Spitze", V(g * 0.18, h * 0.07, g * 0.18), cf * CF(0, h * 0.975, 0), rgb(255, 255, 255), if leucht then Enum.Material.Neon else Enum.Material.SmoothPlastic)
+	end
+	-- Gruppe: ein grosser Kristall in der Mitte, kleinere schraeg nach aussen; gross = mehr Kristalle (Wandfuss, Landmarke)
+	local function kristalle(f, pos, s, leucht, gross)
 		local farbe = zufall(KRISTALLE)
-		for k = 1, rng:NextInteger(3, 6) do
-			local h = rng:NextNumber(2.5, 8) * s
-			local g = rng:NextNumber(0.9, 1.8) * s
-			blk(f, "Kristall", V(g, h, g), CF(pos + V(rng:NextNumber(-2, 2) * s, h * 0.4, rng:NextNumber(-2, 2) * s)) * CFrame.Angles(math.rad(rng:NextNumber(-25, 25)), rng:NextNumber(0, 3), math.rad(rng:NextNumber(-25, 25))),
-				if k == 1 or not neon then farbe else farbe:Lerp(rgb(255, 255, 255), 0.3), if neon or k == 1 then Enum.Material.Neon else Enum.Material.Glass, { Transparency = if neon or k == 1 then 0.1 else 0.2 })
+		local akzent = if rng:NextNumber() < 0.35 then zufall(KRISTALLE) else farbe
+		kristallSpitze(f, CF(pos - V(0, 0.4 * s, 0)) * CFrame.Angles(math.rad(rng:NextNumber(-6, 6)), rng:NextNumber(0, 6), math.rad(rng:NextNumber(-6, 6))),
+			rng:NextNumber(6, 9) * s, rng:NextNumber(1.6, 2.2) * s, farbe, leucht)
+		local n = if gross then rng:NextInteger(2, 4) else rng:NextInteger(1, 2)
+		local w0 = rng:NextNumber(0, math.pi * 2)
+		for k = 1, n do
+			local w = w0 + k / n * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
+			local d = V(math.cos(w), 0, math.sin(w))
+			local neig = math.rad(rng:NextNumber(18, 38))
+			local basis = CFrame.lookAt(pos + d * 1.1 * s - V(0, 0.3 * s, 0), pos + d * 3 * s - V(0, 0.3 * s, 0)) * CFrame.Angles(-neig, 0, 0)
+			kristallSpitze(f, basis, rng:NextNumber(2.5, 5) * s, rng:NextNumber(0.9, 1.4) * s, if k % 2 == 0 then akzent else farbe, leucht and k == 1)
 		end
-		blk(f, "Sockel", V(3.5, 1, 3.5) * s, CF(pos + V(0, 0.3 * s, 0)) * dreh(), rgb(60, 55, 85))
+		for _ = 1, if gross then 3 else 2 do
+			local g = V(rng:NextNumber(1.5, 2.8), rng:NextNumber(0.8, 1.4), rng:NextNumber(1.5, 2.8)) * s
+			blk(f, "Sockel", g, CF(pos + V(rng:NextNumber(-1.2, 1.2) * s, g.Y / 2 - 0.3, rng:NextNumber(-1.2, 1.2) * s)) * dreh(), zufall({ rgb(60, 54, 88), rgb(72, 64, 104), rgb(50, 45, 75) }))
+		end
 	end
 	local function lichtPunkt(f, pos, farbe, reichweite)
 		local l = blk(f, "Leuchten", V(0.5, 0.5, 0.5), CF(pos), rgb(255, 255, 255), nil, { Transparency = 1 })
@@ -980,10 +1003,10 @@ do
 		end,
 	}
 	NEU_STILE.Kristall = {
-		gruen = { rgb(80, 70, 120), rgb(70, 62, 108), rgb(90, 80, 132) }, abstand = 24, blumen = 0, stueck = 32, wand = "rbxassetid://85024990201464",
+		gruen = { rgb(80, 70, 120), rgb(70, 62, 108), rgb(90, 80, 132) }, abstand = 34, blumen = 0, stueck = 32, wand = "rbxassetid://85024990201464",
 		deko = function(f, pos)
 			local r = rng:NextNumber()
-			if r < 0.6 then kristalle(f, pos, rng:NextNumber(0.8, 1.2), rng:NextNumber() < 0.3)
+			if r < 0.6 then kristalle(f, pos, rng:NextNumber(0.7, 1.1), rng:NextNumber() < 0.3)
 			elseif r < 0.8 then fels(f, pos, 1, HOEHLE)
 			else meshDeko("Pilz_Leucht", f, pos, rng:NextNumber(1, 1.4)) end
 		end,
@@ -1113,7 +1136,7 @@ do
 		local f = Tal[b.id]
 		local d = ordner("Deko", f)
 		local bd = ordner("BodenDeko", f)
-		for i = 1, 55 do
+		for i = 1, 40 do
 			local x, z = randPos(b)
 			NEU_STILE.Kristall.deko(d, V(x, RAND + 3, z))
 			if i % 15 == 0 then task.wait() end
@@ -1121,9 +1144,16 @@ do
 		-- Landmarke: Riesen-Kristall
 		local lm = ordner("Landmarke", f)
 		local kx, kz = SB + AUSSEN + 30, 5800
-		for k, e in { { 0, 70, 14, 0 }, { -9, 46, 9, 20 }, { 9, 52, 10, -18 }, { 3, 36, 8, 30 }, { -5, 30, 7, -28 } } do
-			local farbe = if k % 2 == 0 then rgb(90, 230, 255) else rgb(170, 110, 255)
-			blk(lm, "Kristall", V(e[3], e[2], e[3]), CF(kx + e[1], RAND + 3 + e[2] * 0.42, kz + e[1] * 0.6) * CFrame.Angles(math.rad(e[4] * 0.5), math.rad(45), math.rad(e[4])), farbe, if k == 1 then Enum.Material.Neon else Enum.Material.Glass, { Transparency = if k == 1 then 0.1 else 0.15 })
+		local lmBasis = V(kx, RAND + 3, kz)
+		kristallSpitze(lm, CF(lmBasis - V(0, 2, 0)) * CFrame.Angles(math.rad(4), 0.3, 0), 74, 15, rgb(140, 70, 235), true)
+		for k, e in { { 0.2, 30, 46, 10, rgb(40, 190, 235) }, { 1.5, 26, 40, 9, rgb(230, 80, 190) }, { 2.7, 34, 52, 11, rgb(40, 190, 235) }, { 4.0, 22, 34, 8, rgb(140, 70, 235) }, { 5.2, 28, 38, 9, rgb(80, 110, 245) } } do
+			local d = V(math.cos(e[1]), 0, math.sin(e[1]))
+			local basis = CFrame.lookAt(lmBasis + d * 8 - V(0, 1, 0), lmBasis + d * 20 - V(0, 1, 0)) * CFrame.Angles(-math.rad(e[2]), 0, 0)
+			kristallSpitze(lm, basis, e[3], e[4], e[5], k % 2 == 1)
+		end
+		for k = 1, 6 do
+			local w = k / 6 * math.pi * 2
+			blk(lm, "Sockel", V(14, 6, 14), CF(lmBasis + V(math.cos(w) * 12, 1.5, math.sin(w) * 12)) * dreh(), rgb(60, 54, 88))
 		end
 		lichtPunkt(lm, V(kx, RAND + 40, kz), rgb(150, 140, 255), 70)
 		-- Boden: Kristallgruppen am Wandfuss (teils mit Licht), Felsen, Leuchtpilze
@@ -1132,12 +1162,12 @@ do
 			local z = b.von + rng:NextNumber(5, 25)
 			while z < b.bis - 10 do
 				local p = V(s * rng:NextNumber(36, 45), 0, z)
-				kristalle(bd, p, rng:NextNumber(1.2, 2), rng:NextNumber() < 0.4)
+				kristalle(bd, p, rng:NextNumber(1, 1.5), rng:NextNumber() < 0.5, true)
 				if lichter < 40 and rng:NextNumber() < 0.5 then
 					lichter += 1
 					lichtPunkt(bd, p + V(0, 4, 0), zufall(KRISTALLE), 18)
 				end
-				z += rng:NextNumber(16, 40)
+				z += rng:NextNumber(26, 55)
 			end
 		end
 		task.wait()
@@ -1146,7 +1176,7 @@ do
 				local x = seiteX(17, 34)
 				local zz = z + rng:NextNumber(-4, 4)
 				local r = rng:NextNumber()
-				if r < 0.25 then kristalle(bd, V(x, 0, zz), rng:NextNumber(0.4, 0.8), false)
+				if r < 0.25 then kristalle(bd, V(x, 0, zz), rng:NextNumber(0.4, 0.7), rng:NextNumber() < 0.3)
 				elseif r < 0.4 then fels(bd, V(x, 0, zz), rng:NextNumber(0.6, 1), HOEHLE)
 				elseif r < 0.52 then meshDeko("Pilz_Leucht", bd, V(x, 0, zz), rng:NextNumber(0.6, 0.9)) end
 			end
