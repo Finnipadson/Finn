@@ -9,6 +9,7 @@ local liste = {
 	{ "ReplicatedStorage/UIStil.lua", "ModuleScript", game.ReplicatedStorage, "UIStil" },
 	{ "ServerScriptService/Spieldaten.lua", "ModuleScript", game.ServerScriptService, "Spieldaten" },
 	{ "ServerScriptService/Server.server.lua", "Script", game.ServerScriptService, "Server" },
+	{ "ServerScriptService/Tierschau.server.lua", "Script", game.ServerScriptService, "Tierschau" },
 	{ "StarterPlayerScripts/Client.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "Client" },
 	{ "StarterPlayerScripts/LadenAnimation.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "LadenAnimation" },
 }

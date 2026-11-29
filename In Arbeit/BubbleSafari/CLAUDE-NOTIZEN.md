@@ -112,3 +112,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Geprüft (Playtest, Kamera per `BindToRenderStep`): Wüste, Schnee, Kristall von oben in die Schlucht, alle 21 Tiere in einer Aufstellung. `screen_capture` im Edit-Modus lief in Timeout → im Playtest prüfen. Kristallhöhle hat noch Taghimmel (wirkt nicht wie eine Höhle).
 - **Kristalle neu (29.11.):** `kristallSpitze(f, basis, h, g, farbe, leucht)` = Schaft + 2 Verjüngungen + Spitze, helle (teils Neon) und dunkle Kante, 45° gedreht; `kristalle(f, pos, s, leucht, gross)` = großer Mittelkristall + schräge Nebenkristalle + Felssockel. Riesen-Kristall (Landmarke) aus denselben Spitzen (74 Studs). Taghimmel bleibt (User). Neue Biome: Erd-/Hochebenen-Grundfarbe = Oberflächenfarbe (sonst blitzte die braune Oberseite in der Ferne als oranger Streifen durch). Karte ~30,4k Teile (Kristall 8,4k).
 - Offen: eigene Bögen + Blender-Meshes für 4–6, Teilezahl ggf. senken (Streaming), Feinschliff nach Sichtprüfung.
+
+## Tierschau (29.11.2026)
+- `ServerScriptService/Tierschau.server.lua` (in `Deploy.lua`): baut beim Serverstart `Workspace.Tierschau` bei (2000, 0, 0) – alle Tiere aus `D.TierListe` mit `TierModelle`, je Biom eine Reihe (Gewöhnlich links → Mythisch rechts), Sockel in Seltenheitsfarbe, Namensschild (Billboard, MaxDistance 60), Biom-Schild.
+- Hin: blaues Neon-Feld „TIERSCHAU“ im Kessel bei (−22, −80) links neben dem Spawn; zurück: gelbes Feld „ZURÜCK“ auf der Plattform. Teleport per Touched, 2 s Sperre.
+- Zeigt immer den aktuellen Stand der Modelle → nach Änderungen an `TierModelle.lua` nur deployen + Playtest.
