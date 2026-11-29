@@ -642,133 +642,204 @@ S.Yeti = {
 	licht = EISNEON,
 }
 
-S.Kristallmaus = {
-	koerper = V(1.2, 1.0, 1.6), kopf = V(1.1, 1.0, 1.0), farbe = rgb(150, 140, 175), bein = 0.3, dicke = 0.3,
-	blick = "boese", augenFarbe = VIOLETT, augenNeon = true,
-	extras = {
-		{ an = "kopf", g = V(0.7, 0.7, 0.15), p = V(-0.5, 0.65, 0.2), f = rgb(170, 160, 195) },
-		{ an = "kopf", g = V(0.7, 0.7, 0.15), p = V(0.5, 0.65, 0.2), f = rgb(170, 160, 195) },
-		{ an = "kopf", g = V(0.4, 0.4, 0.05), p = V(-0.5, 0.65, 0.11), f = rgb(220, 140, 255), neon = true },
-		{ an = "kopf", g = V(0.4, 0.4, 0.05), p = V(0.5, 0.65, 0.11), f = rgb(220, 140, 255), neon = true },
-		{ an = "kopf", g = V(0.22, 0.18, 0.1), p = V(0, -0.2, -0.55), f = rgb(255, 150, 200) },
-		{ an = "koerper", g = V(0.3, 0.7, 0.3), p = V(-0.2, 0.75, -0.2), f = VIOLETT, neon = true },
-		{ an = "koerper", g = V(0.25, 0.55, 0.25), p = V(0.25, 0.68, 0.3), f = CYAN, neon = true },
-		{ an = "koerper", g = V(0.15, 0.15, 1.4), p = V(0, -0.1, 1.45), f = rgb(170, 160, 195) },
-	},
-	partikel = { farbe = VIOLETT, groesse = 0.15, rate = 3 },
-}
+-- ===== Kristallhoehle im Noppen-Stil (Konzept vom User 29.11.: kantige Bloecke/Keile, Noppen auf allen Flaechen, leuchtende Kristalle) =====
+-- Diese Tiere nutzen s.teile: freie Teil-Liste { g = Groesse, cf = CFrame (Boden-Mitte = 0, vorne = -Z), f = Farbe, form = "Keil"/"Ball", neon, glanz, name }.
+local KT = {}
+do
+	local CF, A = CFrame.new, CFrame.Angles
+	local function rad(x, y, z) return A(math.rad(x or 0), math.rad(y or 0), math.rad(z or 0)) end
+	local function B(liste, g, cf, f, extra)
+		local e = { g = g, cf = cf, f = f }
+		if extra then for k, v in extra do e[k] = v end end
+		table.insert(liste, e)
+		return e
+	end
+	-- Kristall: Schaft (glaenzend, satt) + leuchtende Kappe + weisse Spitze, um 45 Grad gedreht
+	local function kristall(liste, basis, h, w, farbe)
+		local cf = basis * rad(0, 45, 0)
+		B(liste, V(w, h * 0.7, w), cf * CF(0, h * 0.35, 0), farbe, { glanz = true, glatt = true })
+		B(liste, V(w * 0.64, h * 0.24, w * 0.64), cf * CF(0, h * 0.8, 0), farbe:Lerp(WEISS, 0.35), { neon = true })
+		B(liste, V(w * 0.3, h * 0.1, w * 0.3), cf * CF(0, h * 0.96, 0), WEISS, { neon = true })
+	end
+	local CYAN2, VIO2, PINK2 = rgb(60, 220, 255), rgb(170, 90, 255), rgb(235, 110, 240)
+	KT.CYAN, KT.VIO = CYAN2, VIO2
 
-S.Leuchtfledermaus = {
-	koerper = V(1.2, 1.2, 1.1), kopf = V(1.2, 1.0, 1.0), farbe = rgb(70, 55, 95), beine = 0, bein = 1.2, schwebt = true,
-	blick = "boese", augenFarbe = CYAN, augenNeon = true,
-	extras = {
-		{ an = "koerper", g = V(1.6, 0.2, 1.0), p = V(-1.35, 0.2, 0), f = rgb(90, 70, 120), name = "Fluegel" },
-		{ an = "koerper", g = V(1.6, 0.2, 1.0), p = V(1.35, 0.2, 0), f = rgb(90, 70, 120), name = "Fluegel" },
-		{ an = "koerper", g = V(1.5, 0.08, 0.15), p = V(-1.4, 0.28, 0.45), f = CYAN, neon = true, name = "Fluegel" },
-		{ an = "koerper", g = V(1.5, 0.08, 0.15), p = V(1.4, 0.28, 0.45), f = CYAN, neon = true, name = "Fluegel" },
-		{ an = "kopf", g = V(0.3, 0.6, 0.2), p = V(-0.4, 0.75, 0.1) },
-		{ an = "kopf", g = V(0.3, 0.6, 0.2), p = V(0.4, 0.75, 0.1) },
-		{ an = "kopf", g = V(0.12, 0.2, 0.1), p = V(-0.2, -0.45, -0.52), f = WEISS },
-		{ an = "kopf", g = V(0.12, 0.2, 0.1), p = V(0.2, -0.45, -0.52), f = WEISS },
-	},
-	partikel = { farbe = CYAN, groesse = 0.15, rate = 4 },
-	licht = CYAN,
-}
+	-- 1 Kristallmaus (Gewoehnlich): grau-violett, grosse Ohren, Kristalle auf dem Ruecken, Ringelschwanz mit Kristall
+	do
+		local t, M, D2 = {}, rgb(110, 100, 165), rgb(85, 75, 130)
+		B(t, V(1.6, 1.3, 2.2), CF(0, 1.05, 0.2), M, { name = "Koerper" })
+		B(t, V(1.5, 1.3, 1.4), CF(0, 1.5, -1.3), M)
+		B(t, V(0.8, 0.6, 0.5), CF(0, 1.2, -2.15), rgb(140, 130, 195))
+		B(t, V(0.3, 0.22, 0.1), CF(0, 1.38, -2.44), rgb(240, 140, 200), { glatt = true })
+		for _, sx in { -1, 1 } do
+			B(t, V(0.95, 0.95, 0.2), CF(sx * 0.62, 2.4, -1.1) * rad(0, 0, sx * -12), M)
+			B(t, V(0.6, 0.6, 0.05), CF(sx * 0.62, 2.38, -1.22) * rad(0, 0, sx * -12), rgb(200, 140, 245), { glatt = true })
+			B(t, V(0.36, 0.42, 0.1), CF(sx * 0.38, 1.68, -2.02), rgb(200, 110, 255), { neon = true })
+			for _, z in { -0.6, 1.0 } do B(t, V(0.45, 0.5, 0.5), CF(sx * 0.55, 0.25, z), D2) end
+		end
+		kristall(t, CF(0, 1.55, 0) * rad(-10, 0, 8), 1.5, 0.5, VIO2)
+		kristall(t, CF(0.4, 1.55, 0.6) * rad(5, 0, -18), 1.1, 0.42, PINK2)
+		kristall(t, CF(-0.4, 1.55, 0.7) * rad(5, 0, 18), 1.0, 0.4, VIO2)
+		B(t, V(0.25, 0.25, 0.9), CF(0, 0.95, 1.7), D2)
+		B(t, V(0.25, 0.9, 0.25), CF(0, 1.3, 2.05), D2)
+		kristall(t, CF(0, 1.7, 2.05) * rad(-15, 0, 0), 0.7, 0.32, VIO2)
+		KT.Kristallmaus = { skala = 1.1, teile = t, partikel = { farbe = VIO2, groesse = 0.15, rate = 3 } }
+	end
 
-S.Edelsteinschildkroete = {
-	koerper = V(1.8, 0.8, 2.2), kopf = V(0.9, 0.8, 0.9), farbe = rgb(120, 150, 140), bein = 0.4, dicke = 0.5,
-	kopfY = 0.8, kopfZ = -1.55, blick = "boese", augenFarbe = rgb(255, 90, 130),
-	extras = {
-		{ an = "koerper", g = V(2.4, 1.1, 2.6), p = V(0, 0.75, 0), f = rgb(70, 80, 100) },
-		{ an = "koerper", g = V(2.5, 0.2, 2.7), p = V(0, 0.25, 0), f = rgb(50, 55, 75) },
-		{ an = "koerper", g = V(0.45, 0.6, 0.45), p = V(-0.6, 1.5, -0.6), f = rgb(255, 70, 110), neon = true },
-		{ an = "koerper", g = V(0.45, 0.7, 0.45), p = V(0.5, 1.55, -0.4), f = rgb(60, 230, 140), m = Enum.Material.Glass },
-		{ an = "koerper", g = V(0.5, 0.8, 0.5), p = V(0, 1.6, 0.3), f = rgb(80, 140, 255), neon = true },
-		{ an = "koerper", g = V(0.4, 0.55, 0.4), p = V(-0.6, 1.5, 0.8), f = VIOLETT, m = Enum.Material.Glass },
-		{ an = "koerper", g = V(0.4, 0.5, 0.4), p = V(0.65, 1.45, 0.75), f = rgb(255, 210, 60), neon = true },
-	},
-}
+	-- 2 Leucht-Fledermaus (Gewoehnlich): schwebt, dunkles Lila, kantige Fluegel mit Cyan-Kante, Spitzohren, Zaehnchen
+	do
+		local t, D2, W2 = {}, rgb(70, 55, 115), rgb(125, 70, 200)
+		B(t, V(1.4, 1.3, 1.2), CF(0, 2.2, 0), D2, { name = "Koerper" })
+		B(t, V(1.35, 1.15, 1.15), CF(0, 3.25, -0.15), D2)
+		for _, sx in { -1, 1 } do
+			B(t, V(0.45, 0.85, 0.5), CF(sx * 0.45, 4.2, -0.15) * rad(0, 90 * sx, 0), D2, { form = "Keil" })
+			B(t, V(0.32, 0.26, 0.1), CF(sx * 0.33, 3.35, -0.75), CYAN2, { neon = true })
+			B(t, V(0.13, 0.25, 0.1), CF(sx * 0.18, 2.78, -0.75), WEISS, { glatt = true })
+			B(t, V(1.7, 0.15, 1.2), CF(sx * 1.55, 2.65, 0.1) * rad(0, 0, sx * 20), W2, { name = "Fluegel" })
+			B(t, V(1.5, 0.15, 1.0), CF(sx * 3.0, 3.2, 0.1) * rad(0, 0, sx * 35), W2, { name = "Fluegel" })
+			B(t, V(1.6, 0.12, 0.12), CF(sx * 1.55, 2.67, -0.52) * rad(0, 0, sx * 20), CYAN2, { neon = true, name = "Fluegel" })
+			B(t, V(1.5, 0.12, 0.12), CF(sx * 3.0, 3.22, -0.42) * rad(0, 0, sx * 35), CYAN2, { neon = true, name = "Fluegel" })
+			B(t, V(0.3, 0.4, 0.3), CF(sx * 0.35, 1.4, 0.1), D2)
+		end
+		KT.Leuchtfledermaus = { skala = 1.0, teile = t, schwebt = true, partikel = { farbe = CYAN2, groesse = 0.15, rate = 4 }, licht = CYAN2 }
+	end
 
-S.Kristallechse = {
-	skala = 1.25, koerper = V(1.5, 1.0, 2.8), kopf = V(1.3, 0.9, 1.4), farbe = rgb(80, 90, 130), bein = 0.45, dicke = 0.4,
-	kopfY = 1.0, kopfZ = -2.0, blick = "boese", augenFarbe = VIOLETT, augenNeon = true,
-	extras = {
-		{ an = "koerper", g = V(0.6, 0.5, 2.2), p = V(0, -0.2, 2.4) },
-		{ an = "koerper", g = V(0.35, 0.6, 0.35), p = V(0, 0.1, 3.6), f = CYAN, neon = true },
-		{ an = "kopf", g = V(1.0, 0.1, 0.05), p = V(0, -0.3, -0.72), f = rgb(40, 45, 70) },
-	},
-	partikel = { farbe = CYAN, groesse = 0.2, rate = 4 },
-}
-for i, z in { -1.0, -0.4, 0.2, 0.8, 1.3 } do
-	table.insert(S.Kristallechse.extras, { an = "koerper", g = V(0.3, 0.5 + (i % 2) * 0.3, 0.3), p = V(0, 0.7 + (i % 2) * 0.15, z), f = if i % 2 == 0 then CYAN else VIOLETT, neon = true })
+	-- 3 Edelstein-Schildkroete (Ungewoehnlich): tuerkiser Koerper, dunkler Panzer mit grossen Edelsteinen
+	do
+		local t, T2, P2 = {}, rgb(40, 125, 115), rgb(75, 50, 115)
+		B(t, V(2.8, 1.0, 3.0), CF(0, 1.3, 0.2), P2, { name = "Koerper" })
+		B(t, V(2.2, 0.6, 2.4), CF(0, 2.05, 0.2), rgb(90, 62, 135))
+		B(t, V(3.0, 0.3, 3.2), CF(0, 0.85, 0.2), rgb(50, 35, 80))
+		B(t, V(1.0, 0.65, 1.0), CF(-0.5, 2.55, -0.25) * rad(0, 45, 0), rgb(255, 60, 85), { neon = true })
+		B(t, V(0.9, 0.6, 0.9), CF(0.6, 2.5, 0.45) * rad(0, 45, 0), rgb(60, 235, 110), { neon = true })
+		B(t, V(0.75, 0.55, 0.75), CF(-0.45, 2.45, 0.95) * rad(0, 45, 0), CYAN2, { neon = true })
+		B(t, V(0.65, 0.5, 0.65), CF(0.9, 1.7, -1.0) * rad(0, 45, 20), VIO2, { neon = true })
+		B(t, V(1.1, 0.9, 1.15), CF(0, 1.1, -1.9), T2)
+		B(t, V(0.9, 0.12, 0.1), CF(0, 0.85, -2.48), rgb(25, 60, 55), { glatt = true })
+		for _, sx in { -1, 1 } do
+			B(t, V(0.3, 0.26, 0.1), CF(sx * 0.3, 1.3, -2.48), rgb(80, 255, 140), { neon = true })
+			for _, z in { -0.9, 1.25 } do
+				B(t, V(0.75, 0.7, 0.75), CF(sx * 1.15, 0.35, z), T2)
+				B(t, V(0.2, 0.15, 0.2), CF(sx * 1.15, 0.08, z - 0.45), rgb(200, 255, 240), { glatt = true })
+			end
+		end
+		B(t, V(0.4, 0.35, 0.6), CF(0, 0.8, 1.95), T2)
+		KT.Edelsteinschildkroete = { skala = 1.0, teile = t }
+	end
+
+	-- 4 Kristall-Echse (Selten): dunkelblau, violetter Bauch, Kristallkamm, Kristall-Schwanzspitze
+	do
+		local t, Bl, Bauch = {}, rgb(45, 55, 125), rgb(125, 95, 195)
+		B(t, V(1.4, 1.0, 2.6), CF(0, 0.95, 0.1), Bl, { name = "Koerper" })
+		B(t, V(1.2, 0.3, 2.2), CF(0, 0.5, 0.1), Bauch)
+		B(t, V(1.25, 0.9, 1.4), CF(0, 1.2, -1.7), Bl)
+		B(t, V(0.9, 0.6, 0.6), CF(0, 1.05, -2.65), Bl)
+		B(t, V(0.8, 0.12, 0.1), CF(0, 0.85, -2.96), rgb(20, 25, 60), { glatt = true })
+		for _, sx in { -1, 1 } do
+			B(t, V(0.32, 0.32, 0.1), CF(sx * 0.36, 1.45, -2.42), rgb(230, 100, 255), { neon = true })
+			for _, z in { -0.7, 0.9 } do
+				B(t, V(0.42, 0.6, 0.5), CF(sx * 0.72, 0.3, z), Bl)
+				B(t, V(0.42, 0.12, 0.2), CF(sx * 0.72, 0.06, z - 0.32), CYAN2, { neon = true })
+			end
+		end
+		B(t, V(0.85, 0.65, 1.2), CF(0, 0.8, 1.95), Bl)
+		B(t, V(0.55, 0.45, 1.0), CF(0, 0.65, 2.95), Bl)
+		kristall(t, CF(0, 0.7, 3.45) * rad(65, 0, 0), 1.0, 0.35, PINK2)
+		for i, z in { -1.9, -1.0, -0.2, 0.6, 1.4, 2.1 } do
+			kristall(t, CF(0, if z < -1.5 then 1.6 else 1.4, z) * rad(15, 0, (i % 2 == 0) and 8 or -8), 0.6 + (i % 3) * 0.2, 0.3, if i % 2 == 0 then CYAN2 else VIO2)
+		end
+		KT.Kristallechse = { skala = 1.2, teile = t, partikel = { farbe = CYAN2, groesse = 0.2, rate = 4 } }
+	end
+
+	-- 5 Kristallwolf (Episch): dunkles Navy, grosse Kristallmaehne, offenes Maul, Cyan-Krallen
+	do
+		local t, N, N2 = {}, rgb(40, 50, 115), rgb(58, 70, 145)
+		B(t, V(1.8, 1.6, 3.0), CF(0, 2.0, 0.2), N, { name = "Koerper" })
+		B(t, V(1.6, 1.4, 0.6), CF(0, 1.9, -1.35), N)
+		B(t, V(1.5, 1.3, 1.4), CF(0, 2.9, -1.9), N)
+		B(t, V(0.9, 0.7, 0.9), CF(0, 2.55, -2.75), N2)
+		B(t, V(0.3, 0.22, 0.12), CF(0, 2.82, -3.22), rgb(20, 20, 30), { glatt = true })
+		B(t, V(0.8, 0.22, 0.12), CF(0, 2.22, -3.18), rgb(130, 30, 70), { glatt = true })
+		for _, sx in { -1, 1 } do
+			B(t, V(0.13, 0.25, 0.1), CF(sx * 0.26, 2.3, -3.22), WEISS, { glatt = true })
+			B(t, V(0.48, 0.85, 0.45), CF(sx * 0.5, 3.85, -1.7) * rad(0, 90 * sx, 0), N, { form = "Keil" })
+			B(t, V(0.36, 0.26, 0.1), CF(sx * 0.4, 3.05, -2.61), CYAN2, { neon = true })
+			B(t, V(0.4, 0.4, 0.1), CF(sx * 0.42, 2.15, -1.66), CYAN2, { neon = true })
+			for _, z in { -1.0, 1.25 } do
+				B(t, V(0.6, 1.3, 0.65), CF(sx * 0.6, 0.65, z), N)
+				B(t, V(0.6, 0.15, 0.22), CF(sx * 0.6, 0.08, z - 0.38), CYAN2, { neon = true })
+			end
+		end
+		kristall(t, CF(0, 3.3, -1.2) * rad(-15, 0, 0), 1.7, 0.55, CYAN2)
+		for _, sx in { -1, 1 } do
+			kristall(t, CF(sx * 0.65, 3.1, -1.35) * rad(-10, 0, sx * -30), 1.3, 0.45, CYAN2)
+			kristall(t, CF(sx * 0.85, 2.6, -1.65) * rad(-20, 0, sx * -55), 1.0, 0.4, VIO2)
+		end
+		kristall(t, CF(0, 2.75, 0.0) * rad(10, 0, 0), 1.0, 0.4, VIO2)
+		kristall(t, CF(0, 2.75, 0.9) * rad(15, 0, 0), 0.8, 0.35, CYAN2)
+		B(t, V(0.5, 0.5, 1.4), CF(0, 2.45, 2.2) * rad(-25, 0, 0), N)
+		kristall(t, CF(0, 2.75, 2.85) * rad(60, 0, 0), 0.9, 0.35, CYAN2)
+		KT.Kristallwolf = { skala = 1.35, teile = t, partikel = { farbe = CYAN2, groesse = 0.25, rate = 6 }, licht = CYAN2 }
+	end
+
+	-- 6 Kristallmotte (Legendaer): schwebt, flauschig hell-lavendel, grosse kantige Kristallfluegel, Fuehler mit Kristallen
+	do
+		local t, L = {}, rgb(200, 180, 240)
+		B(t, V(1.2, 1.4, 1.4), CF(0, 2.6, 0.2), L, { name = "Koerper" })
+		B(t, V(1.5, 0.5, 1.3), CF(0, 3.05, -0.15), rgb(235, 225, 255))
+		B(t, V(1.1, 1.0, 1.0), CF(0, 3.55, -0.45), L)
+		B(t, V(0.9, 1.0, 1.0), CF(0, 1.85, 0.6), rgb(175, 150, 225))
+		for _, sx in { -1, 1 } do
+			B(t, V(0.3, 0.36, 0.1), CF(sx * 0.27, 3.6, -0.96), rgb(255, 110, 220), { neon = true })
+			B(t, V(0.12, 0.9, 0.12), CF(sx * 0.3, 4.4, -0.55) * rad(0, 0, sx * -20), rgb(140, 110, 190))
+			kristall(t, CF(sx * 0.48, 4.8, -0.55) * rad(0, 0, sx * -20), 0.5, 0.25, VIO2)
+			B(t, V(2.3, 2.1, 0.15), CF(sx * 1.6, 3.7, 0.45) * rad(0, 0, sx * -15), rgb(165, 115, 240), { name = "Fluegel", glatt = true, glanz = true, t = 0.1 })
+			B(t, V(1.7, 1.5, 0.15), CF(sx * 1.3, 2.2, 0.45) * rad(0, 0, sx * 20), rgb(130, 165, 250), { name = "Fluegel", glatt = true, glanz = true, t = 0.1 })
+			B(t, V(0.5, 0.5, 0.06), CF(sx * 1.9, 4.0, 0.35) * rad(0, 0, 45), CYAN2, { neon = true, name = "Fluegel" })
+			B(t, V(0.4, 0.4, 0.06), CF(sx * 1.2, 3.3, 0.35) * rad(0, 0, 45), VIO2, { neon = true, name = "Fluegel" })
+			B(t, V(0.4, 0.4, 0.06), CF(sx * 1.4, 2.1, 0.35) * rad(0, 0, 45), CYAN2, { neon = true, name = "Fluegel" })
+			B(t, V(0.15, 0.6, 0.15), CF(sx * 0.35, 1.7, 0), rgb(140, 110, 190))
+		end
+		KT.Kristallmotte = { skala = 1.3, teile = t, schwebt = true, partikel = { farbe = rgb(210, 160, 255), groesse = 0.3, rate = 10 }, licht = VIO2 }
+	end
+
+	-- 7 Kristalldrache (Mythisch): grosser violetter Drache, riesige Fluegel mit Cyan-Kante, Kristallkamm, Kristallhoerner
+	do
+		local t, P2, PD = {}, rgb(100, 55, 170), rgb(78, 42, 135)
+		B(t, V(2.4, 2.2, 3.6), CF(0, 3.0, 0.4), P2, { name = "Koerper" })
+		B(t, V(2.0, 2.0, 0.8), CF(0, 3.2, -1.5), P2)
+		B(t, V(1.6, 0.6, 3.0), CF(0, 1.95, 0.3), rgb(130, 90, 200))
+		B(t, V(1.2, 1.9, 1.2), CF(0, 4.6, -1.95) * rad(20, 0, 0), P2)
+		B(t, V(1.6, 1.3, 1.8), CF(0, 5.6, -2.5), P2)
+		B(t, V(1.2, 0.9, 1.1), CF(0, 5.3, -3.6), P2)
+		B(t, V(1.0, 0.2, 0.12), CF(0, 4.95, -4.16), rgb(40, 20, 60), { glatt = true })
+		for _, sx in { -1, 1 } do
+			B(t, V(0.14, 0.3, 0.1), CF(sx * 0.35, 5.0, -4.17), WEISS, { glatt = true })
+			B(t, V(0.38, 0.26, 0.1), CF(sx * 0.45, 5.85, -3.41), CYAN2, { neon = true })
+			kristall(t, CF(sx * 0.5, 6.1, -2.1) * rad(-35, 0, sx * -15), 1.3, 0.4, CYAN2)
+			B(t, V(0.8, 2.0, 0.9), CF(sx * 1.0, 1.0, -1.3), P2)
+			B(t, V(1.0, 1.6, 1.4), CF(sx * 1.15, 2.1, 1.4), P2)
+			B(t, V(0.8, 1.3, 0.9), CF(sx * 1.15, 0.65, 1.7), P2)
+			for _, z in { -1.3, 1.7 } do B(t, V(0.8, 0.16, 0.25), CF(sx * (if z < 0 then 1.0 else 1.15), 0.08, z - 0.5), CYAN2, { neon = true }) end
+			-- Fluegel quer (breit in X), leicht nach hinten geneigt, damit sie von vorne gross wirken
+			B(t, V(3.0, 2.6, 0.2), CF(sx * 2.6, 5.4, 1.0) * rad(-15, 0, sx * 22), rgb(135, 75, 215), { name = "Fluegel" })
+			B(t, V(2.4, 2.2, 0.2), CF(sx * 4.6, 6.8, 1.3) * rad(-15, 0, sx * 40), rgb(150, 90, 230), { name = "Fluegel" })
+			B(t, V(3.1, 0.16, 0.16), CF(sx * 2.6, 6.7, 0.65) * rad(-15, 0, sx * 22), CYAN2, { neon = true, name = "Fluegel" })
+			B(t, V(2.5, 0.16, 0.16), CF(sx * 4.6, 7.9, 1.0) * rad(-15, 0, sx * 40), CYAN2, { neon = true, name = "Fluegel" })
+			kristall(t, CF(sx * 5.6, 8.0, 1.3) * rad(-10, 0, sx * -35), 1.0, 0.35, CYAN2)
+		end
+		for i, z in { -1.2, -0.3, 0.6, 1.5, 2.3 } do
+			kristall(t, CF(0, 3.9, z) * rad(12, 0, (i % 2 == 0) and 6 or -6), 1.5 - i * 0.15, 0.5, if i % 2 == 0 then CYAN2 else VIO2)
+		end
+		B(t, V(1.0, 0.9, 1.8), CF(0, 2.8, 3.0), P2)
+		B(t, V(0.7, 0.6, 1.6), CF(0, 2.5, 4.6), PD)
+		B(t, V(0.45, 0.45, 1.2), CF(0, 2.45, 5.9), PD)
+		kristall(t, CF(0, 2.5, 6.5) * rad(70, 0, 0), 1.2, 0.45, CYAN2)
+		KT.Kristalldrache = { skala = 1.25, teile = t, partikel = { farbe = rgb(140, 220, 255), groesse = 0.4, rate = 12 }, licht = CYAN2 }
+	end
 end
-
-S.Kristallwolf = {
-	skala = 1.5, koerper = V(1.7, 1.6, 3.0), kopf = V(1.5, 1.4, 1.5), farbe = rgb(60, 65, 95), beinFarbe = rgb(50, 55, 80),
-	bein = 1.1, dicke = 0.45, blick = "boese", augenFarbe = CYAN, augenNeon = true,
-	extras = {
-		{ an = "kopf", g = V(0.7, 0.6, 0.7), p = V(0, -0.3, -0.95) },
-		{ an = "kopf", g = V(0.25, 0.2, 0.1), p = V(0, -0.1, -1.32), f = SCHWARZ },
-		{ an = "kopf", g = V(0.45, 0.7, 0.2), p = V(-0.5, 0.95, 0.2) },
-		{ an = "kopf", g = V(0.45, 0.7, 0.2), p = V(0.5, 0.95, 0.2) },
-		{ an = "kopf", g = V(0.12, 0.3, 0.1), p = V(-0.2, -0.65, -1.2), f = WEISS },
-		{ an = "kopf", g = V(0.12, 0.3, 0.1), p = V(0.2, -0.65, -1.2), f = WEISS },
-		{ an = "koerper", g = V(0.5, 0.5, 1.6), p = V(0, 0.4, 2.2) },
-		{ an = "koerper", g = V(0.4, 0.7, 0.4), p = V(0, 0.6, 3.1), f = CYAN, neon = true },
-	},
-	partikel = { farbe = CYAN, groesse = 0.25, rate = 6 },
-	licht = CYAN,
-}
-for i, z in { -1.3, -0.8, -0.2, 0.4, 1.0 } do -- Kristallmaehne/-ruecken
-	local h = if i <= 2 then 1.1 else 0.7
-	table.insert(S.Kristallwolf.extras, { an = "koerper", g = V(0.4, h, 0.4), p = V(0, 0.8 + h / 2 - 0.1, z), f = if i % 2 == 0 then VIOLETT else CYAN, neon = true })
-end
-
-S.Kristallmotte = {
-	skala = 1.6, koerper = V(1.0, 1.0, 2.0), kopf = V(1.0, 1.0, 0.9), farbe = rgb(230, 220, 255), beine = 0, bein = 1.4, schwebt = true,
-	blick = "boese", augenFarbe = VIOLETT, augenNeon = true,
-	extras = {
-		{ an = "koerper", g = V(2.6, 0.15, 1.8), p = V(-1.8, 0.3, -0.2), f = rgb(200, 170, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
-		{ an = "koerper", g = V(2.6, 0.15, 1.8), p = V(1.8, 0.3, -0.2), f = rgb(200, 170, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
-		{ an = "koerper", g = V(1.8, 0.15, 1.2), p = V(-1.5, 0.15, 1.0), f = rgb(150, 230, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
-		{ an = "koerper", g = V(1.8, 0.15, 1.2), p = V(1.5, 0.15, 1.0), f = rgb(150, 230, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
-		{ an = "koerper", g = V(0.5, 0.2, 0.5), p = V(-2.2, 0.42, -0.3), f = VIOLETT, neon = true, name = "Fluegel" },
-		{ an = "koerper", g = V(0.5, 0.2, 0.5), p = V(2.2, 0.42, -0.3), f = VIOLETT, neon = true, name = "Fluegel" },
-		{ an = "koerper", g = V(0.4, 0.2, 0.4), p = V(-1.7, 0.27, 1.1), f = CYAN, neon = true, name = "Fluegel" },
-		{ an = "koerper", g = V(0.4, 0.2, 0.4), p = V(1.7, 0.27, 1.1), f = CYAN, neon = true, name = "Fluegel" },
-		{ an = "kopf", g = V(0.12, 0.9, 0.12), p = V(-0.3, 0.9, -0.2), f = rgb(120, 100, 160) },
-		{ an = "kopf", g = V(0.12, 0.9, 0.12), p = V(0.3, 0.9, -0.2), f = rgb(120, 100, 160) },
-		{ an = "kopf", g = V(0.25, 0.25, 0.25), p = V(-0.3, 1.4, -0.2), f = CYAN, neon = true },
-		{ an = "kopf", g = V(0.25, 0.25, 0.25), p = V(0.3, 1.4, -0.2), f = CYAN, neon = true },
-	},
-	partikel = { farbe = rgb(210, 160, 255), groesse = 0.3, rate = 10 },
-	licht = VIOLETT,
-}
-
-S.Kristalldrache = {
-	skala = 2.0, koerper = V(2.2, 1.9, 3.4), kopf = V(1.6, 1.3, 1.9), farbe = rgb(70, 60, 120), beinFarbe = rgb(55, 50, 95),
-	bein = 1.2, dicke = 0.6, kopfY = 4.3, kopfZ = -2.6, blick = "boese", augenFarbe = CYAN, augenNeon = true,
-	extras = {
-		{ an = "koerper", g = V(0.9, 1.6, 0.9), p = V(0, 1.2, -1.8) },
-		{ an = "kopf", g = V(1.1, 0.7, 1.0), p = V(0, -0.3, -1.3) },
-		{ an = "kopf", g = V(0.15, 0.3, 0.1), p = V(-0.35, -0.75, -1.65), f = WEISS },
-		{ an = "kopf", g = V(0.15, 0.3, 0.1), p = V(0.35, -0.75, -1.65), f = WEISS },
-		{ an = "kopf", g = V(0.3, 1.0, 0.3), p = V(-0.5, 1.0, 0.5), f = CYAN, neon = true },
-		{ an = "kopf", g = V(0.3, 1.0, 0.3), p = V(0.5, 1.0, 0.5), f = CYAN, neon = true },
-		{ an = "koerper", g = V(0.2, 2.4, 2.6), p = V(-1.4, 1.6, 0.2), f = rgb(120, 90, 200), name = "Fluegel" },
-		{ an = "koerper", g = V(0.2, 2.4, 2.6), p = V(1.4, 1.6, 0.2), f = rgb(120, 90, 200), name = "Fluegel" },
-		{ an = "koerper", g = V(0.3, 0.8, 0.3), p = V(-1.45, 3.0, -0.8), f = VIOLETT, neon = true, name = "Fluegel" },
-		{ an = "koerper", g = V(0.3, 0.8, 0.3), p = V(1.45, 3.0, -0.8), f = VIOLETT, neon = true, name = "Fluegel" },
-		{ an = "koerper", g = V(0.8, 0.7, 2.4), p = V(0, -0.1, 2.8) },
-		{ an = "koerper", g = V(0.5, 0.5, 1.4), p = V(0, -0.2, 4.6) },
-		{ an = "koerper", g = V(0.5, 0.8, 0.5), p = V(0, 0.1, 5.4), f = CYAN, neon = true },
-		{ an = "koerper", g = V(1.8, 1.3, 0.1), p = V(0, -0.2, -1.71), f = rgb(110, 95, 170) },
-	},
-	partikel = { farbe = rgb(140, 220, 255), groesse = 0.4, rate = 12 },
-	licht = CYAN,
-}
-for i, z in { -0.9, -0.1, 0.7, 1.4 } do
-	table.insert(S.Kristalldrache.extras, { an = "koerper", g = V(0.45, 0.9 - i * 0.1, 0.45), p = V(0, 1.3 - i * 0.04, z), f = if i % 2 == 0 then VIOLETT else CYAN, neon = true })
+for id, spec in KT do
+	if type(spec) == "table" and spec.teile then S[id] = spec end
 end
 
 T.Specs = S
@@ -802,6 +873,31 @@ function T.bauen(artId, groesse, material)
 	local wurzel = teil(m, "Wurzel", V(1, 1, 1), CFrame.new(), WEISS, nil, nil, 1)
 	m.PrimaryPart = wurzel
 
+	if s.teile then -- freie Teil-Liste (Noppen-Stil, z. B. Kristallhoehle)
+		for _, e in s.teile do
+			local p
+			if e.form == "Keil" then
+				p = Instance.new("WedgePart")
+			else
+				p = Instance.new("Part")
+				if e.form == "Ball" then p.Shape = Enum.PartType.Ball end
+			end
+			p.Name = e.name or "Deko"
+			p.Size, p.CFrame, p.Color = e.g, e.cf, e.f
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+			p.Transparency = e.t or 0
+			if e.neon then
+				p.Material = Enum.Material.Neon
+			elseif e.glatt then
+				p.Material = Enum.Material.SmoothPlastic
+				if e.glanz then p.Reflectance = 0.15 end
+			else -- Noppen auf allen Flaechen wie bei Bausteinen
+				p.Material = Enum.Material.Plastic
+				for _, f in { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" } do p[f] = Enum.SurfaceType.Studs end
+			end
+			p.Parent = m
+		end
+	else
 	local k, kp = s.koerper, s.kopf
 	local bein = s.bein
 	local kFarbe = s.farbe
@@ -862,6 +958,7 @@ function T.bauen(artId, groesse, material)
 			pe.Parent = p
 		end
 	end
+	end -- Block-Bau
 
 	-- Voxel-Mesh aus Blender (ReplicatedStorage.TierMeshes.<Art>, Blender/_Skripte/voxel_tiere_*.py) ersetzt die Bloecke.
 	-- Hoehe = Hoehe des Block-Modells, damit Gehege, Blase und Kamera gleich bleiben. Vorne = -Z wie bei den Bloecken.

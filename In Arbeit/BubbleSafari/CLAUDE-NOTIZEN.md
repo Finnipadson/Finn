@@ -123,3 +123,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - In Studio: `ReplicatedStorage.TierMeshes.<ArtId>` (MeshPart, Textur = Palette, Front −Z). `TierModelle.bauen` baut erst das Block-Modell, misst die Höhe, ersetzt dann die Teile durch das Mesh als „Koerper“ (gleiche Höhe → Gehege/Blase/Kamera unverändert; Attribut `Mesh`). Partikel/Licht hängen am Koerper. Gold/Diamant/Regenbogen: TextureID wird entfernt.
 - Client: Silhouetten (Enthüllung + Index) entfernen die TextureID kurz. Flügelschlag (Teile „Fluegel“) entfällt bei Mesh-Tieren.
 - Geprüft: Tierschau (frontal), Index mit Silhouetten. Weitere Biome: gleiches Skript-Muster `voxel_tiere_<biom>.py`, gleiche Einbindung.
+
+## Kristall-Tiere im Noppen-Stil (29.11.2026)
+- User-Konzept: kantige Blöcke/Keile, Roblox-Noppen auf allen Flächen, leuchtende Kristalle (Vorbild: Pets aus anderen Roblox-Spielen, Bild im Chat).
+- `TierModelle.lua`: Specs mit `teile = { {g, cf, f, form="Keil"/"Ball", neon, glatt, glanz, t, name}, ... }` werden frei gebaut (Plastic + `SurfaceType.Studs` auf allen 6 Seiten, außer neon/glatt). Ein Teil heißt „Koerper“ (Partikel/Licht). Hilfen im Block `KT`: `B(...)`, `kristall(liste, basisCF, h, w, farbe)` (Schaft glänzend + Neon-Kappe + weiße Spitze).
+- Alle 7 Kristall-Tiere neu (alte Block-Specs entfernt). Drachenflügel quer (X-breit), sonst von vorne nur Striche. Geprüft in der Tierschau.
+- Offen: entscheiden, ob alle Biome diesen Stil bekommen (Wiese hat Blender-Voxel-Meshes).
