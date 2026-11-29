@@ -142,4 +142,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `kristall_basis.py` = gemeinsame Bausteine aller Kristall-Tiere (Atlas, Materialien, Geo, kristall/buendel/schuppe, Metaball-Klasse `MB` mit `kbox`, `Oberflaeche` (Raycasts nur gegen den Koerper), `streuen` (Platten), `ketten_fluss`, `szene_rendern`). Vor dem exec `TIERNAME`, `PREFIX`, optional `EXTRA_GRAD`/`SEED` setzen.
 - Fluegel: Ringe mit festen Farbbaendern (scharf), innen zu Rauten entlang der Fluegelachse gemischt, dunkle Linien zwischen den Baendern, breite Kristallklingen am Rand.
 - Export: `kristalldrache_export.py -- <VoxelBaum> KM kristallmotte`. Roblox: Model 137991447460275, Textur 122044014714689 (abgedunkelt). `TierMeshes.Kristallmotte` (Model), `Kristall` + `Haut` = Neon.
-- Im Spiel noch nicht per Bild geprueft (Studio-Viewport blieb im Playtest schwarz); Daten stimmen (Tierschau: 6 Teile, Mesh=true).
+- Geprueft in der Tierschau (vorne + schraeg): schaut nach vorne, Ringe/Kristalle sichtbar. Studio-Viewport bleibt im Playtest schwarz, wenn das Studio-Fenster im Hintergrund ist → User bitten, Studio nach vorne zu holen.
