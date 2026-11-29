@@ -379,7 +379,7 @@ for _, b in BIOME do
 	local pf, bk, sd = DEKO and DEKO:FindFirstChild("Pfeiler_" .. bogenId), DEKO and DEKO:FindFirstChild("Balken_" .. bogenId), DEKO and DEKO:FindFirstChild("Schild_" .. bogenId)
 	if pf and bk and sd then
 		local S, Y0 = 2.4, RAND / STUFEN -- Skala, Pfeiler stehen auf der ersten Terrasse
-		local MITTE = { Wiese = 2.0, Pilzwald = 2.25, Sumpf = 0.75 } -- Mesh-Mitte ueber Balken-Unterkante (Blender, Studs)
+		local MITTE = { Wiese = 2.0, Pilzwald = 2.25, Sumpf = 0.75, Wueste = 1.75, Schnee = 1.25, Kristall = 2.75 } -- Mesh-Mitte ueber Balken-Unterkante (Blender, Studs)
 		for _, sx in { -1, 1 } do
 			local c = pf:Clone()
 			c.Size = c.Size * S
