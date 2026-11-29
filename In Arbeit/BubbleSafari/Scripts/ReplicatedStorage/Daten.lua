@@ -2,7 +2,7 @@
 -- Werte = Startwerte aus bubblesafari-plan.md; Aenderungen dort nachtragen.
 local D = {}
 
-D.TAL_ENDE = 2400 -- Phase 1: Tal endet nach dem Sumpf
+D.TAL_ENDE = 6600 -- Tal endet nach der Kristallhoehle (Biom 6)
 D.RUCKSACK = 10
 D.START_PLAETZE = 6
 D.WDH_ZEIT = 0.8 -- Sekunden pro Blasebalg-Tritt
@@ -11,6 +11,9 @@ D.Biome = {
 	{ id = "Wiese", name = "Blumenwiese", von = 0, bis = 600, gVon = 1, gBis = 2, basis = 1 },
 	{ id = "Pilzwald", name = "Pilzwald", von = 600, bis = 1400, gVon = 2, gBis = 4, basis = 6 },
 	{ id = "Sumpf", name = "Sumpf", von = 1400, bis = 2400, gVon = 4, gBis = 7, basis = 40 },
+	{ id = "Wueste", name = "Wüstenoase", von = 2400, bis = 3600, gVon = 7, gBis = 11, basis = 250 },
+	{ id = "Schnee", name = "Schneegipfel", von = 3600, bis = 5000, gVon = 11, gBis = 16, basis = 1600 },
+	{ id = "Kristall", name = "Kristallhöhle", von = 5000, bis = 6600, gVon = 16, gBis = 22, basis = 10000 },
 }
 
 D.Seltenheit = {
@@ -46,6 +49,28 @@ D.TierListe = {
 	{ id = "Seerosenkrokodil", name = "Seerosen-Krokodil", biom = "Sumpf", selten = "Episch" },
 	{ id = "Irrlichtreiher", name = "Irrlicht-Reiher", biom = "Sumpf", selten = "Legendaer" },
 	{ id = "Nebelschlange", name = "Nebelschlange", biom = "Sumpf", selten = "Mythisch" },
+	-- Biom 4-6 (Konzepte/tiere-v2-*.webp): Coolness steigt - Wueste tough, Schnee wild/stark, Kristall magisch-gefaehrlich
+	{ id = "Fennek", name = "Fennek", biom = "Wueste", selten = "Gewoehnlich" },
+	{ id = "Kamel", name = "Kamel", biom = "Wueste", selten = "Gewoehnlich" },
+	{ id = "Chamaeleon", name = "Chamäleon", biom = "Wueste", selten = "Ungewoehnlich" },
+	{ id = "Wuestenschildkroete", name = "Wüstenschildkröte", biom = "Wueste", selten = "Selten" },
+	{ id = "Karakal", name = "Karakal", biom = "Wueste", selten = "Episch" },
+	{ id = "Panzerskorpion", name = "Panzer-Skorpion", biom = "Wueste", selten = "Legendaer" },
+	{ id = "Sphinxkatze", name = "Sphinx-Katze", biom = "Wueste", selten = "Mythisch" },
+	{ id = "Pinguin", name = "Pinguin", biom = "Schnee", selten = "Gewoehnlich" },
+	{ id = "Schneeeule", name = "Schneeeule", biom = "Schnee", selten = "Gewoehnlich" },
+	{ id = "Polarfuchs", name = "Polarfuchs", biom = "Schnee", selten = "Ungewoehnlich" },
+	{ id = "Robbe", name = "Robbe", biom = "Schnee", selten = "Selten" },
+	{ id = "Schneeleopard", name = "Schneeleopard", biom = "Schnee", selten = "Episch" },
+	{ id = "Eisrentier", name = "Eis-Rentier", biom = "Schnee", selten = "Legendaer" },
+	{ id = "Yeti", name = "Yeti", biom = "Schnee", selten = "Mythisch" },
+	{ id = "Kristallmaus", name = "Kristallmaus", biom = "Kristall", selten = "Gewoehnlich" },
+	{ id = "Leuchtfledermaus", name = "Leucht-Fledermaus", biom = "Kristall", selten = "Gewoehnlich" },
+	{ id = "Edelsteinschildkroete", name = "Edelstein-Schildkröte", biom = "Kristall", selten = "Ungewoehnlich" },
+	{ id = "Kristallechse", name = "Kristall-Echse", biom = "Kristall", selten = "Selten" },
+	{ id = "Kristallwolf", name = "Kristallwolf", biom = "Kristall", selten = "Episch" },
+	{ id = "Kristallmotte", name = "Kristallmotte", biom = "Kristall", selten = "Legendaer" },
+	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Mythisch" },
 }
 D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end
@@ -165,7 +190,7 @@ function D.zaunStuecke(cx, cz, plaetze)
 end
 
 -- Belohnung fuer ein volles Biom im Index
-D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000 }
+D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000, Wueste = 2.5e6, Schnee = 25e6, Kristall = 250e6 }
 D.Materialien = { { name = "", mult = 1 }, { name = "GOLD", mult = 4 }, { name = "DIAMANT", mult = 15 }, { name = "REGENBOGEN", mult = 50 } }
 
 function D.pustkraft(stufe)

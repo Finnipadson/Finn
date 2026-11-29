@@ -102,3 +102,12 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Playtest-Klicks: `user_mouse_input`-Koordinaten = GUI-AbsolutePosition (ohne Topbar-Inset), NICHT Screenshot-Pixel (Screenshot ist ~0,92× skaliert).
 - Geprüft: HUD, Seitenknöpfe, Tiere-, Seifen-, Index-Fenster, X-Knopf, Puste-Leiste (R_Balken + Farbzonen + Pfeil), Meldungen (Holz-Pille), grosserText (Band), Enthüllung (Band-Titel, Blasen-Pille, Seltenheits-Band, NEU-Abzeichen), Flug-HUD.
 - Noch nicht angesehen: Training-Leiste, Aktionsmenü.
+
+## Biome 4–6 (29.11.2026, erster Stand)
+- `Daten.lua`: Wüstenoase 2400–3600 (7→11X, Basis 250), Schneegipfel 3600–5000 (11→16X, 1.600), Kristallhöhle 5000–6600 (16→22X, 10K); `TAL_ENDE` 6600; Index-Belohnung 2,5M / 25M / 250M. 21 Tiere nach `Konzepte/tiere-v2-*` (Reihenfolge = Seltenheit).
+- `TierModelle.lua`: neue Spec-Felder `blick = "boese"` (schmale Pupille + schräge `Braue`), `augenFarbe`, `augenNeon`. Eis-Rentier-Nase ist braun.
+- `Map.lua`: `ENDE` 6620, `BIOME[4..6]`, Abschnitt „Biome 4-6“ vor den Terrassen (`NEU_STILE` mit `wand`/`stueck = 32`). Deko aus Bauteilen (kaktus, palme, fels, knochen, tanne, eiszacken, kristalle), Landmarken Stufenpyramide (x 138, z 2950), Eiskristall-Turm (x −133, z 4300), Riesen-Kristall (x 128, z 5800). Bögen 4–6 nutzen vorerst den Wiesen-Bogen. Karte jetzt ~25,6k Teile.
+- Texturen (`Texturen/biome456_texturen.py`, PNGs in `Blender/VoxelBaum`): Boden Sand 123495037105096, Schnee 109017034644542, Kristall 127605618865440; Wand Wüste 86855674908560, Schnee 117612587348233, Kristall 85024990201464.
+- Client: `BIOM_TINT`/`BIOM_FARBE` für die neuen Biome (nach Map-Neubau noch per Deploy einspielen!).
+- Geprüft: Wüste im Flug (Wände, Sand, Kakteen, Knochen, Oase, Bogen), Chamäleon gefangen. **Nicht im Bild geprüft:** Schnee, Kristall, Tier-Modelle 4–6 einzeln (`screen_capture` im Edit-Modus lief in Timeout).
+- Offen: eigene Bögen + Blender-Meshes für 4–6, Teilezahl ggf. senken (Streaming), Feinschliff nach Sichtprüfung.

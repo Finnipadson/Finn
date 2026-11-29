@@ -461,7 +461,7 @@ for i, e in { { 0.78, 0.82 }, { 0.92, 0.6 }, { 1.06, 0.3 } } do
 end
 
 local farbKorrektur = neu("ColorCorrectionEffect", { Name = "BiomFarbe", Parent = Lighting })
-local BIOM_TINT = { Wiese = rgb(255, 255, 255), Pilzwald = rgb(215, 205, 255), Sumpf = rgb(220, 235, 210) }
+local BIOM_TINT = { Wiese = rgb(255, 255, 255), Pilzwald = rgb(215, 205, 255), Sumpf = rgb(220, 235, 210), Wueste = rgb(255, 240, 215), Schnee = rgb(232, 242, 255), Kristall = rgb(215, 200, 255) }
 
 -- Flug-HUD
 local flugHUD = neu("Frame", { Size = UDim2.fromOffset(460, 100), Position = UDim2.new(0.5, -230, 0, 50), BackgroundTransparency = 1, Visible = false, Parent = gui })
@@ -475,7 +475,7 @@ end
 local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = UDim2.new(0, 140, 0.5, -160), BackgroundTransparency = 1, Visible = false, Parent = gui }, {
 	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
 local function zonenLeiste(aktiv)
 	zonenFrame.Visible = true
 	for _, c in zonenFrame:GetChildren() do

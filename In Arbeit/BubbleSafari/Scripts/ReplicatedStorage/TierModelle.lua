@@ -364,6 +364,413 @@ for i = 1, 7 do -- Koerper-Segmente im Zickzack
 	table.insert(S.Nebelschlange.extras, { an = "koerper", g = V(g, g * 0.9, 1.2), p = V(math.sin(i * 1.1) * 0.7, -0.5 + g * 0.45, 0.6 + i * 1.05) })
 end
 
+-- ===== Biome 4-6 (Konzepte/tiere-v2-wueste/schnee/kristall.webp) =====
+-- blick = "boese": schraege Augenbrauen + farbige Augen (augenFarbe), Coolness steigt mit der Seltenheit
+local SAND, SANDHELL, SANDDUNKEL = rgb(225, 175, 100), rgb(245, 230, 200), rgb(110, 70, 45)
+local GELBAUGE = rgb(255, 205, 40)
+local EIS, EISNEON = rgb(185, 230, 255), rgb(140, 225, 255)
+local VIOLETT, CYAN = rgb(180, 110, 255), rgb(80, 235, 255)
+
+S.Fennek = {
+	skala = 1.1, koerper = V(1.4, 1.2, 2.2), kopf = V(1.4, 1.2, 1.2), farbe = SAND, beinFarbe = SANDDUNKEL, bein = 0.6, dicke = 0.35,
+	blick = "boese", augenFarbe = GELBAUGE,
+	extras = {
+		{ an = "kopf", g = V(0.6, 1.4, 0.2), p = V(-0.55, 1.15, 0.15) },
+		{ an = "kopf", g = V(0.6, 1.4, 0.2), p = V(0.55, 1.15, 0.15) },
+		{ an = "kopf", g = V(0.35, 1.0, 0.05), p = V(-0.55, 1.1, 0.03), f = rgb(240, 165, 150) },
+		{ an = "kopf", g = V(0.35, 1.0, 0.05), p = V(0.55, 1.1, 0.03), f = rgb(240, 165, 150) },
+		{ an = "kopf", g = V(0.6, 0.45, 0.5), p = V(0, -0.3, -0.75), f = SANDHELL },
+		{ an = "kopf", g = V(0.2, 0.18, 0.1), p = V(0, -0.15, -1.02), f = SCHWARZ },
+		{ an = "koerper", g = V(1.0, 0.8, 0.1), p = V(0, -0.1, -1.12), f = SANDHELL },
+		{ an = "koerper", g = V(0.5, 0.5, 1.4), p = V(0, 0.3, 1.7) },
+		{ an = "koerper", g = V(0.55, 0.55, 0.5), p = V(0, 0.35, 2.55), f = SANDHELL },
+	},
+}
+
+S.Kamel = {
+	skala = 1.4, koerper = V(1.8, 1.6, 3.0), kopf = V(1.0, 1.0, 1.5), farbe = rgb(205, 155, 95), beinFarbe = rgb(170, 120, 70),
+	bein = 1.8, dicke = 0.45, kopfY = 4.6, kopfZ = -2.0, blick = "boese", augenFarbe = GELBAUGE,
+	extras = {
+		{ an = "koerper", g = V(0.7, 1.8, 0.7), p = V(0, 1.3, -1.35) },
+		{ an = "kopf", g = V(0.9, 0.6, 0.6), p = V(0, -0.25, -0.85), f = rgb(225, 185, 130) },
+		{ an = "kopf", g = V(1.05, 0.12, 0.1), p = V(0, -0.1, -0.77), f = rgb(120, 60, 40) },
+		{ an = "kopf", g = V(0.25, 0.3, 0.2), p = V(-0.35, 0.6, 0.4) },
+		{ an = "kopf", g = V(0.25, 0.3, 0.2), p = V(0.35, 0.6, 0.4) },
+		{ an = "koerper", g = V(1.4, 0.9, 1.4), p = V(0, 1.15, 0.2) },
+		{ an = "koerper", g = V(1.9, 0.15, 1.8), p = V(0, 0.82, 0.2), f = rgb(170, 50, 40) },
+		{ an = "koerper", g = V(0.1, 0.9, 1.6), p = V(-0.96, 0.3, 0.2), f = rgb(170, 50, 40) },
+		{ an = "koerper", g = V(0.1, 0.9, 1.6), p = V(0.96, 0.3, 0.2), f = rgb(170, 50, 40) },
+		{ an = "koerper", g = V(0.2, 0.3, 0.2), p = V(-0.99, -0.25, -0.4), f = GOLDTON },
+		{ an = "koerper", g = V(0.2, 0.3, 0.2), p = V(-0.99, -0.25, 0.8), f = GOLDTON },
+		{ an = "koerper", g = V(0.2, 0.3, 0.2), p = V(0.99, -0.25, -0.4), f = GOLDTON },
+		{ an = "koerper", g = V(0.2, 0.3, 0.2), p = V(0.99, -0.25, 0.8), f = GOLDTON },
+		{ an = "koerper", g = V(0.3, 0.8, 0.3), p = V(0, 0.2, 1.6) },
+	},
+}
+
+S.Chamaeleon = {
+	koerper = V(1.4, 1.3, 2.2), kopf = V(1.2, 1.1, 1.2), farbe = rgb(90, 180, 70), beinFarbe = rgb(50, 120, 60), bein = 0.5, dicke = 0.35,
+	blick = "boese", augenFarbe = GELBAUGE,
+	extras = {
+		{ an = "koerper", g = V(1.42, 1.32, 0.3), p = V(0, 0, -0.5), f = rgb(40, 125, 95) },
+		{ an = "koerper", g = V(1.42, 1.32, 0.3), p = V(0, 0, 0.2), f = rgb(40, 125, 95) },
+		{ an = "koerper", g = V(1.42, 1.32, 0.3), p = V(0, 0, 0.85), f = rgb(40, 125, 95) },
+		{ an = "kopf", g = V(0.3, 0.5, 0.8), p = V(0, 0.7, 0.2), f = rgb(40, 150, 110) },
+		{ an = "koerper", g = V(0.5, 0.5, 0.8), p = V(0, 0.1, 1.5), f = rgb(40, 150, 130) },
+		{ an = "koerper", g = V(0.45, 0.6, 0.45), p = V(0, 0.5, 2.0), f = rgb(40, 150, 130) },
+		{ an = "koerper", g = V(0.4, 0.5, 0.4), p = V(0, 1.0, 2.15), f = rgb(60, 170, 120) },
+		{ an = "koerper", g = V(0.4, 0.4, 0.4), p = V(0, 1.3, 1.85), f = rgb(40, 150, 130) },
+		{ an = "koerper", g = V(0.3, 0.3, 0.3), p = V(0, 1.05, 1.65), f = rgb(60, 170, 120) },
+	},
+}
+
+S.Wuestenschildkroete = {
+	skala = 1.2, koerper = V(1.8, 0.8, 2.2), kopf = V(0.9, 0.8, 0.9), farbe = rgb(195, 150, 95), bein = 0.45, dicke = 0.55,
+	kopfY = 0.85, kopfZ = -1.55, blick = "boese", augenFarbe = GELBAUGE,
+	extras = {
+		{ an = "koerper", g = V(2.5, 1.2, 2.7), p = V(0, 0.8, 0), f = rgb(130, 85, 50) },
+		{ an = "koerper", g = V(2.6, 0.25, 2.8), p = V(0, 0.25, 0), f = rgb(95, 60, 35) },
+		{ an = "koerper", g = V(0.8, 0.2, 0.8), p = V(-0.5, 1.45, -0.5), f = rgb(155, 105, 60) },
+		{ an = "koerper", g = V(0.8, 0.2, 0.8), p = V(0.5, 1.45, 0.5), f = rgb(155, 105, 60) },
+	},
+}
+for _, p in { V(-0.75, 1.6, -0.7), V(0.75, 1.6, -0.7), V(0, 1.7, 0.1), V(-0.75, 1.6, 0.9), V(0.75, 1.6, 0.9) } do
+	table.insert(S.Wuestenschildkroete.extras, { an = "koerper", g = V(0.3, 0.55, 0.3), p = p, f = rgb(235, 220, 180) })
+end
+
+S.Karakal = {
+	skala = 1.4, koerper = V(1.6, 1.5, 2.8), kopf = V(1.5, 1.3, 1.3), farbe = rgb(200, 125, 60), beinFarbe = rgb(170, 105, 50),
+	bein = 1.0, dicke = 0.4, blick = "boese", augenFarbe = GELBAUGE,
+	extras = {
+		{ an = "kopf", g = V(0.45, 0.9, 0.2), p = V(-0.5, 1.05, 0.2) },
+		{ an = "kopf", g = V(0.45, 0.9, 0.2), p = V(0.5, 1.05, 0.2) },
+		{ an = "kopf", g = V(0.15, 0.6, 0.15), p = V(-0.5, 1.75, 0.2), f = rgb(40, 30, 25) },
+		{ an = "kopf", g = V(0.15, 0.6, 0.15), p = V(0.5, 1.75, 0.2), f = rgb(40, 30, 25) },
+		{ an = "kopf", g = V(0.7, 0.5, 0.4), p = V(0, -0.3, -0.75), f = rgb(245, 230, 200) },
+		{ an = "kopf", g = V(0.2, 0.15, 0.1), p = V(0, -0.12, -0.97), f = rgb(150, 80, 70) },
+		{ an = "kopf", g = V(0.9, 0.05, 0.05), p = V(-0.6, -0.35, -0.85), f = WEISS },
+		{ an = "kopf", g = V(0.9, 0.05, 0.05), p = V(0.6, -0.35, -0.85), f = WEISS },
+		{ an = "koerper", g = V(1.0, 0.9, 0.1), p = V(0, -0.1, -1.42), f = rgb(245, 230, 200) },
+		{ an = "koerper", g = V(0.4, 0.1, 0.4), p = V(-0.4, 0.76, -0.5), f = rgb(140, 80, 40) },
+		{ an = "koerper", g = V(0.4, 0.1, 0.4), p = V(0.35, 0.76, 0.3), f = rgb(140, 80, 40) },
+		{ an = "koerper", g = V(0.4, 0.1, 0.4), p = V(-0.2, 0.76, 1.0), f = rgb(140, 80, 40) },
+		{ an = "koerper", g = V(0.35, 0.35, 1.0), p = V(0, 0.4, 1.8) },
+		{ an = "koerper", g = V(0.38, 0.38, 0.35), p = V(0, 0.4, 2.4), f = rgb(40, 30, 25) },
+	},
+	partikel = { farbe = rgb(240, 200, 120), groesse = 0.25, rate = 4, auftrieb = 0.2 },
+}
+
+S.Panzerskorpion = {
+	skala = 1.5, koerper = V(2.2, 0.9, 2.6), kopf = V(1.6, 0.8, 1.2), farbe = rgb(110, 60, 70), beine = 0, bein = 0.5,
+	kopfY = 0.95, kopfZ = -1.7, blick = "boese", augenFarbe = rgb(255, 170, 40), augenNeon = true,
+	extras = {
+		{ an = "koerper", g = V(0.4, 0.4, 1.0), p = V(-1.0, -0.1, -2.0) },
+		{ an = "koerper", g = V(0.4, 0.4, 1.0), p = V(1.0, -0.1, -2.0) },
+		{ an = "koerper", g = V(0.8, 0.6, 0.9), p = V(-1.2, -0.05, -2.8), f = rgb(130, 75, 80) },
+		{ an = "koerper", g = V(0.8, 0.6, 0.9), p = V(1.2, -0.05, -2.8), f = rgb(130, 75, 80) },
+		{ an = "koerper", g = V(0.25, 0.3, 0.6), p = V(-1.45, -0.05, -3.5), f = rgb(240, 180, 60) },
+		{ an = "koerper", g = V(0.25, 0.3, 0.6), p = V(-0.95, -0.05, -3.5), f = rgb(240, 180, 60) },
+		{ an = "koerper", g = V(0.25, 0.3, 0.6), p = V(1.45, -0.05, -3.5), f = rgb(240, 180, 60) },
+		{ an = "koerper", g = V(0.25, 0.3, 0.6), p = V(0.95, -0.05, -3.5), f = rgb(240, 180, 60) },
+		{ an = "koerper", g = V(0.8, 0.7, 0.8), p = V(0, 0.6, 1.6) },
+		{ an = "koerper", g = V(0.75, 0.75, 0.75), p = V(0, 1.3, 2.0), f = rgb(200, 140, 60) },
+		{ an = "koerper", g = V(0.7, 0.75, 0.7), p = V(0, 2.1, 2.1) },
+		{ an = "koerper", g = V(0.65, 0.7, 0.65), p = V(0, 2.85, 1.85), f = rgb(200, 140, 60) },
+		{ an = "koerper", g = V(0.6, 0.6, 0.7), p = V(0, 3.4, 1.3) },
+		{ an = "koerper", g = V(0.4, 0.5, 0.6), p = V(0, 3.3, 0.65), f = rgb(255, 160, 40), neon = true },
+		{ an = "koerper", g = V(2.25, 0.1, 0.3), p = V(0, 0.46, -0.6), f = rgb(200, 140, 60) },
+		{ an = "koerper", g = V(2.25, 0.1, 0.3), p = V(0, 0.46, 0.4), f = rgb(200, 140, 60) },
+	},
+	partikel = { farbe = rgb(255, 170, 60), groesse = 0.25, rate = 5 },
+	licht = rgb(255, 160, 60),
+}
+for _, z in { -0.8, -0.2, 0.4, 1.0 } do -- 4 Beinpaare
+	for _, sx in { -1, 1 } do
+		table.insert(S.Panzerskorpion.extras, { an = "koerper", g = V(0.9, 0.25, 0.25), p = V(sx * 1.45, -0.15, z), f = rgb(70, 40, 50) })
+		table.insert(S.Panzerskorpion.extras, { an = "koerper", g = V(0.25, 0.75, 0.25), p = V(sx * 1.85, -0.55, z), f = rgb(70, 40, 50) })
+	end
+end
+
+S.Sphinxkatze = {
+	skala = 1.8, koerper = V(1.9, 1.7, 2.8), kopf = V(1.6, 1.5, 1.4), farbe = rgb(225, 180, 90), bein = 0.8, dicke = 0.55,
+	blick = "boese", augenFarbe = rgb(255, 215, 60), augenNeon = true,
+	extras = {
+		{ an = "kopf", g = V(1.8, 0.4, 1.5), p = V(0, 0.85, 0.05), f = rgb(240, 195, 60) },
+		{ an = "kopf", g = V(0.4, 0.6, 0.2), p = V(-0.55, 1.25, 0.2) },
+		{ an = "kopf", g = V(0.4, 0.6, 0.2), p = V(0.55, 1.25, 0.2) },
+		{ an = "kopf", g = V(0.35, 0.35, 0.1), p = V(0, 0.52, -0.73), f = rgb(60, 230, 255), neon = true },
+		{ an = "kopf", g = V(0.7, 0.5, 0.4), p = V(0, -0.35, -0.75), f = rgb(240, 205, 130) },
+		{ an = "kopf", g = V(0.22, 0.15, 0.1), p = V(0, -0.18, -0.97), f = rgb(150, 80, 70) },
+		{ an = "koerper", g = V(1.95, 0.4, 0.6), p = V(0, 0.5, -1.15), f = rgb(40, 70, 160) },
+		{ an = "koerper", g = V(1.97, 0.15, 0.62), p = V(0, 0.75, -1.15), f = rgb(240, 195, 60) },
+		{ an = "koerper", g = V(0.4, 0.5, 0.1), p = V(0, 0.2, -1.46), f = rgb(60, 230, 255), neon = true },
+		{ an = "koerper", g = V(0.4, 0.4, 0.6), p = V(0, 0.3, 1.6) },
+		{ an = "koerper", g = V(0.4, 0.6, 0.4), p = V(0, 0.8, 1.9), f = rgb(40, 70, 160) },
+		{ an = "koerper", g = V(0.4, 0.4, 0.4), p = V(0, 1.3, 1.8), f = rgb(240, 195, 60) },
+	},
+	partikel = { farbe = rgb(255, 215, 110), groesse = 0.4, rate = 12, auftrieb = 0.4 },
+	licht = rgb(255, 205, 90),
+}
+for i, y in { 0.45, 0.05, -0.35, -0.75 } do -- Kopftuch-Streifen blau/gold
+	for _, sx in { -1, 1 } do
+		table.insert(S.Sphinxkatze.extras, { an = "kopf", g = V(0.32, 0.4, 1.0), p = V(sx * 0.95, y, 0.2), f = if i % 2 == 1 then rgb(40, 70, 160) else rgb(240, 195, 60) })
+	end
+end
+
+S.Pinguin = {
+	koerper = V(1.5, 1.9, 1.4), kopf = V(1.2, 1.0, 1.1), farbe = rgb(40, 45, 60), beinFarbe = rgb(245, 150, 40),
+	beine = 2, bein = 0.3, dicke = 0.35, kopfY = 2.65, kopfZ = -0.1, blick = "boese",
+	extras = {
+		{ an = "koerper", g = V(1.1, 1.5, 0.1), p = V(0, -0.1, -0.71), f = WEISS },
+		{ an = "kopf", g = V(0.9, 0.55, 0.06), p = V(0, -0.05, -0.56), f = WEISS },
+		{ an = "kopf", g = V(0.35, 0.25, 0.5), p = V(0, -0.28, -0.75), f = rgb(245, 150, 40) },
+		{ an = "koerper", g = V(0.2, 1.1, 0.6), p = V(-0.85, 0.0, 0), name = "Fluegel" },
+		{ an = "koerper", g = V(0.2, 1.1, 0.6), p = V(0.85, 0.0, 0), name = "Fluegel" },
+		{ an = "koerper", g = V(1.55, 0.3, 1.45), p = V(0, 0.75, 0), f = rgb(210, 50, 50) },
+		{ an = "koerper", g = V(0.4, 0.7, 0.15), p = V(0.45, 0.35, -0.75), f = rgb(210, 50, 50) },
+	},
+}
+
+S.Schneeeule = {
+	skala = 1.1, koerper = V(1.6, 1.8, 1.4), kopf = V(1.6, 1.3, 1.2), farbe = rgb(240, 242, 248), beinFarbe = rgb(60, 60, 70),
+	beine = 2, bein = 0.4, dicke = 0.3, kopfY = 2.85, kopfZ = -0.15, schwebt = true, blick = "boese", augenFarbe = GELBAUGE,
+	extras = {
+		{ an = "kopf", g = V(0.3, 0.35, 0.3), p = V(0, -0.3, -0.65), f = rgb(60, 60, 70) },
+		{ an = "kopf", g = V(0.35, 0.45, 0.3), p = V(-0.55, 0.8, 0) },
+		{ an = "kopf", g = V(0.35, 0.45, 0.3), p = V(0.55, 0.8, 0) },
+		{ an = "koerper", g = V(0.3, 1.4, 1.2), p = V(-0.95, 0.1, 0), f = rgb(225, 228, 238), name = "Fluegel" },
+		{ an = "koerper", g = V(0.3, 1.4, 1.2), p = V(0.95, 0.1, 0), f = rgb(225, 228, 238), name = "Fluegel" },
+	},
+}
+for _, p in { V(-0.4, 0.4, -0.71), V(0.3, 0.1, -0.71), V(-0.2, -0.3, -0.71), V(0.45, -0.5, -0.71) } do
+	table.insert(S.Schneeeule.extras, { an = "koerper", g = V(0.25, 0.2, 0.05), p = p, f = rgb(150, 150, 165) })
+end
+
+S.Polarfuchs = {
+	skala = 1.15, koerper = V(1.5, 1.3, 2.5), kopf = V(1.5, 1.3, 1.3), farbe = rgb(240, 245, 250), beinFarbe = rgb(220, 225, 235),
+	bein = 0.7, dicke = 0.38, blick = "boese", augenFarbe = rgb(120, 200, 255),
+	extras = {
+		{ an = "kopf", g = V(0.45, 0.6, 0.2), p = V(-0.5, 0.9, 0.2) },
+		{ an = "kopf", g = V(0.45, 0.6, 0.2), p = V(0.5, 0.9, 0.2) },
+		{ an = "kopf", g = V(0.25, 0.4, 0.05), p = V(-0.5, 0.88, 0.08), f = rgb(190, 200, 215) },
+		{ an = "kopf", g = V(0.25, 0.4, 0.05), p = V(0.5, 0.88, 0.08), f = rgb(190, 200, 215) },
+		{ an = "kopf", g = V(0.6, 0.5, 0.6), p = V(0, -0.3, -0.85) },
+		{ an = "kopf", g = V(0.22, 0.18, 0.1), p = V(0, -0.12, -1.17), f = SCHWARZ },
+		{ an = "koerper", g = V(0.8, 0.8, 1.6), p = V(0, 0.4, 2.0) },
+		{ an = "koerper", g = V(0.85, 0.85, 0.5), p = V(0, 0.45, 2.9), f = rgb(215, 235, 255) },
+	},
+	partikel = { farbe = WEISS, groesse = 0.2, rate = 3, auftrieb = -0.5 },
+}
+
+S.Robbe = {
+	skala = 1.3, koerper = V(1.8, 1.3, 3.2), kopf = V(1.4, 1.3, 1.3), farbe = rgb(150, 160, 175), beine = 0, bein = 0,
+	kopfY = 1.6, kopfZ = -1.8, blick = "boese", augenFarbe = rgb(40, 40, 50),
+	extras = {
+		{ an = "koerper", g = V(0.4, 0.1, 0.4), p = V(-0.4, 0.66, -0.6), f = rgb(110, 120, 135) },
+		{ an = "koerper", g = V(0.4, 0.1, 0.4), p = V(0.5, 0.66, 0.4), f = rgb(110, 120, 135) },
+		{ an = "koerper", g = V(0.4, 0.1, 0.4), p = V(-0.2, 0.66, 1.2), f = rgb(110, 120, 135) },
+		{ an = "kopf", g = V(0.8, 0.5, 0.4), p = V(0, -0.3, -0.75), f = rgb(200, 205, 215) },
+		{ an = "kopf", g = V(0.25, 0.18, 0.1), p = V(0, -0.15, -0.97), f = SCHWARZ },
+		{ an = "kopf", g = V(1.0, 0.05, 0.05), p = V(-0.6, -0.35, -0.9), f = WEISS },
+		{ an = "kopf", g = V(1.0, 0.05, 0.05), p = V(0.6, -0.35, -0.9), f = WEISS },
+		{ an = "koerper", g = V(0.8, 0.2, 0.6), p = V(-1.2, -0.5, -0.9), f = rgb(120, 130, 145) },
+		{ an = "koerper", g = V(0.8, 0.2, 0.6), p = V(1.2, -0.5, -0.9), f = rgb(120, 130, 145) },
+		{ an = "koerper", g = V(1.4, 0.2, 0.6), p = V(0, -0.45, 1.9), f = rgb(120, 130, 145) },
+		{ an = "koerper", g = V(1.85, 0.25, 0.5), p = V(0, 0.2, -1.0), f = rgb(70, 130, 220) },
+	},
+	partikel = { farbe = WEISS, groesse = 0.2, rate = 3, auftrieb = -0.5 },
+}
+
+S.Schneeleopard = {
+	skala = 1.45, koerper = V(1.7, 1.5, 3.0), kopf = V(1.5, 1.3, 1.4), farbe = rgb(225, 228, 235), bein = 1.0, dicke = 0.45,
+	blick = "boese", augenFarbe = rgb(140, 220, 255),
+	extras = {
+		{ an = "kopf", g = V(0.4, 0.4, 0.2), p = V(-0.55, 0.75, 0.2) },
+		{ an = "kopf", g = V(0.4, 0.4, 0.2), p = V(0.55, 0.75, 0.2) },
+		{ an = "kopf", g = V(0.7, 0.5, 0.4), p = V(0, -0.3, -0.8), f = rgb(250, 250, 252) },
+		{ an = "kopf", g = V(0.22, 0.16, 0.1), p = V(0, -0.12, -1.02), f = rgb(220, 130, 140) },
+		{ an = "koerper", g = V(0.55, 0.55, 2.2), p = V(0, 0.3, 2.5) },
+	},
+	partikel = { farbe = WEISS, groesse = 0.2, rate = 4, auftrieb = -0.5 },
+}
+for _, p in { V(-0.5, 0.76, -1.0), V(0.4, 0.76, -0.4), V(-0.3, 0.76, 0.3), V(0.5, 0.76, 0.9), V(-0.4, 0.76, 1.2), V(0, 0.76, 2.7), V(0, 0.76, -1.4) } do
+	table.insert(S.Schneeleopard.extras, { an = "koerper", g = V(0.35, 0.1, 0.35), p = p - (if p.Z > 2 then V(0, 0.18, 0) else V(0, 0, 0)), f = rgb(70, 75, 90) })
+end
+for _, p in { V(-0.86, 0.2, -0.6), V(-0.86, -0.2, 0.5), V(0.86, 0.1, -0.2), V(0.86, -0.3, 0.9) } do
+	table.insert(S.Schneeleopard.extras, { an = "koerper", g = V(0.05, 0.3, 0.3), p = p, f = rgb(70, 75, 90) })
+end
+
+S.Eisrentier = {
+	skala = 1.7, koerper = V(1.8, 1.8, 3.2), kopf = V(1.3, 1.4, 1.5), farbe = rgb(150, 110, 80), beinFarbe = rgb(120, 85, 60),
+	bein = 1.8, dicke = 0.4, blick = "boese", augenFarbe = EISNEON, augenNeon = true,
+	extras = {
+		{ an = "kopf", g = V(0.8, 0.6, 0.6), p = V(0, -0.3, -0.9), f = rgb(190, 150, 115) },
+		{ an = "kopf", g = V(0.3, 0.25, 0.12), p = V(0, -0.15, -1.25), f = rgb(80, 50, 35) },
+		{ an = "kopf", g = V(0.6, 0.3, 0.25), p = V(-0.75, 0.5, 0.2) },
+		{ an = "kopf", g = V(0.6, 0.3, 0.25), p = V(0.75, 0.5, 0.2) },
+		{ an = "kopf", g = V(0.25, 1.6, 0.25), p = V(-0.45, 1.4, 0.2), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.25, 1.6, 0.25), p = V(0.45, 1.4, 0.2), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.8, 0.22, 0.22), p = V(-0.75, 1.75, 0.2), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.8, 0.22, 0.22), p = V(0.75, 1.75, 0.2), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.22, 0.7, 0.22), p = V(-1.15, 2.1, 0.2), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.22, 0.7, 0.22), p = V(1.15, 2.1, 0.2), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.4, 0.5, 0.4), p = V(-0.45, 2.4, 0.2), f = EISNEON, neon = true },
+		{ an = "kopf", g = V(0.4, 0.5, 0.4), p = V(0.45, 2.4, 0.2), f = EISNEON, neon = true },
+		{ an = "koerper", g = V(1.4, 1.2, 0.4), p = V(0, 0.0, -1.6), f = rgb(240, 240, 245) },
+		{ an = "koerper", g = V(0.5, 0.6, 0.3), p = V(0, 0.5, 1.7), f = rgb(240, 240, 245) },
+	},
+	partikel = { farbe = EISNEON, groesse = 0.3, rate = 8 },
+	licht = EISNEON,
+}
+
+S.Yeti = {
+	skala = 2.0, koerper = V(2.4, 2.4, 1.8), kopf = V(1.8, 1.6, 1.6), farbe = rgb(235, 240, 248), beine = 2, bein = 1.2, dicke = 0.7,
+	kopfY = 4.2, kopfZ = -0.2, blick = "boese", augenFarbe = EISNEON, augenNeon = true,
+	extras = {
+		{ an = "kopf", g = V(1.3, 1.0, 0.1), p = V(0, -0.1, -0.81), f = rgb(120, 150, 190) },
+		{ an = "kopf", g = V(0.35, 0.8, 0.35), p = V(-0.8, 1.0, 0), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.35, 0.8, 0.35), p = V(0.8, 1.0, 0), f = EIS, m = Enum.Material.Ice },
+		{ an = "kopf", g = V(0.15, 0.3, 0.1), p = V(-0.3, -0.55, -0.88), f = WEISS },
+		{ an = "kopf", g = V(0.15, 0.3, 0.1), p = V(0.3, -0.55, -0.88), f = WEISS },
+		{ an = "koerper", g = V(0.7, 2.2, 0.7), p = V(-1.55, -0.3, -0.1) },
+		{ an = "koerper", g = V(0.7, 2.2, 0.7), p = V(1.55, -0.3, -0.1) },
+		{ an = "koerper", g = V(0.9, 0.8, 0.9), p = V(-1.55, -1.6, -0.1), f = rgb(120, 150, 190) },
+		{ an = "koerper", g = V(0.9, 0.8, 0.9), p = V(1.55, -1.6, -0.1), f = rgb(120, 150, 190) },
+		{ an = "koerper", g = V(1.2, 1.0, 0.1), p = V(0, 0.3, -0.91), f = EISNEON, neon = true },
+	},
+	partikel = { farbe = WEISS, groesse = 0.5, rate = 12, auftrieb = -0.6 },
+	licht = EISNEON,
+}
+
+S.Kristallmaus = {
+	koerper = V(1.2, 1.0, 1.6), kopf = V(1.1, 1.0, 1.0), farbe = rgb(150, 140, 175), bein = 0.3, dicke = 0.3,
+	blick = "boese", augenFarbe = VIOLETT, augenNeon = true,
+	extras = {
+		{ an = "kopf", g = V(0.7, 0.7, 0.15), p = V(-0.5, 0.65, 0.2), f = rgb(170, 160, 195) },
+		{ an = "kopf", g = V(0.7, 0.7, 0.15), p = V(0.5, 0.65, 0.2), f = rgb(170, 160, 195) },
+		{ an = "kopf", g = V(0.4, 0.4, 0.05), p = V(-0.5, 0.65, 0.11), f = rgb(220, 140, 255), neon = true },
+		{ an = "kopf", g = V(0.4, 0.4, 0.05), p = V(0.5, 0.65, 0.11), f = rgb(220, 140, 255), neon = true },
+		{ an = "kopf", g = V(0.22, 0.18, 0.1), p = V(0, -0.2, -0.55), f = rgb(255, 150, 200) },
+		{ an = "koerper", g = V(0.3, 0.7, 0.3), p = V(-0.2, 0.75, -0.2), f = VIOLETT, neon = true },
+		{ an = "koerper", g = V(0.25, 0.55, 0.25), p = V(0.25, 0.68, 0.3), f = CYAN, neon = true },
+		{ an = "koerper", g = V(0.15, 0.15, 1.4), p = V(0, -0.1, 1.45), f = rgb(170, 160, 195) },
+	},
+	partikel = { farbe = VIOLETT, groesse = 0.15, rate = 3 },
+}
+
+S.Leuchtfledermaus = {
+	koerper = V(1.2, 1.2, 1.1), kopf = V(1.2, 1.0, 1.0), farbe = rgb(70, 55, 95), beine = 0, bein = 1.2, schwebt = true,
+	blick = "boese", augenFarbe = CYAN, augenNeon = true,
+	extras = {
+		{ an = "koerper", g = V(1.6, 0.2, 1.0), p = V(-1.35, 0.2, 0), f = rgb(90, 70, 120), name = "Fluegel" },
+		{ an = "koerper", g = V(1.6, 0.2, 1.0), p = V(1.35, 0.2, 0), f = rgb(90, 70, 120), name = "Fluegel" },
+		{ an = "koerper", g = V(1.5, 0.08, 0.15), p = V(-1.4, 0.28, 0.45), f = CYAN, neon = true, name = "Fluegel" },
+		{ an = "koerper", g = V(1.5, 0.08, 0.15), p = V(1.4, 0.28, 0.45), f = CYAN, neon = true, name = "Fluegel" },
+		{ an = "kopf", g = V(0.3, 0.6, 0.2), p = V(-0.4, 0.75, 0.1) },
+		{ an = "kopf", g = V(0.3, 0.6, 0.2), p = V(0.4, 0.75, 0.1) },
+		{ an = "kopf", g = V(0.12, 0.2, 0.1), p = V(-0.2, -0.45, -0.52), f = WEISS },
+		{ an = "kopf", g = V(0.12, 0.2, 0.1), p = V(0.2, -0.45, -0.52), f = WEISS },
+	},
+	partikel = { farbe = CYAN, groesse = 0.15, rate = 4 },
+	licht = CYAN,
+}
+
+S.Edelsteinschildkroete = {
+	koerper = V(1.8, 0.8, 2.2), kopf = V(0.9, 0.8, 0.9), farbe = rgb(120, 150, 140), bein = 0.4, dicke = 0.5,
+	kopfY = 0.8, kopfZ = -1.55, blick = "boese", augenFarbe = rgb(255, 90, 130),
+	extras = {
+		{ an = "koerper", g = V(2.4, 1.1, 2.6), p = V(0, 0.75, 0), f = rgb(70, 80, 100) },
+		{ an = "koerper", g = V(2.5, 0.2, 2.7), p = V(0, 0.25, 0), f = rgb(50, 55, 75) },
+		{ an = "koerper", g = V(0.45, 0.6, 0.45), p = V(-0.6, 1.5, -0.6), f = rgb(255, 70, 110), neon = true },
+		{ an = "koerper", g = V(0.45, 0.7, 0.45), p = V(0.5, 1.55, -0.4), f = rgb(60, 230, 140), m = Enum.Material.Glass },
+		{ an = "koerper", g = V(0.5, 0.8, 0.5), p = V(0, 1.6, 0.3), f = rgb(80, 140, 255), neon = true },
+		{ an = "koerper", g = V(0.4, 0.55, 0.4), p = V(-0.6, 1.5, 0.8), f = VIOLETT, m = Enum.Material.Glass },
+		{ an = "koerper", g = V(0.4, 0.5, 0.4), p = V(0.65, 1.45, 0.75), f = rgb(255, 210, 60), neon = true },
+	},
+}
+
+S.Kristallechse = {
+	skala = 1.25, koerper = V(1.5, 1.0, 2.8), kopf = V(1.3, 0.9, 1.4), farbe = rgb(80, 90, 130), bein = 0.45, dicke = 0.4,
+	kopfY = 1.0, kopfZ = -2.0, blick = "boese", augenFarbe = VIOLETT, augenNeon = true,
+	extras = {
+		{ an = "koerper", g = V(0.6, 0.5, 2.2), p = V(0, -0.2, 2.4) },
+		{ an = "koerper", g = V(0.35, 0.6, 0.35), p = V(0, 0.1, 3.6), f = CYAN, neon = true },
+		{ an = "kopf", g = V(1.0, 0.1, 0.05), p = V(0, -0.3, -0.72), f = rgb(40, 45, 70) },
+	},
+	partikel = { farbe = CYAN, groesse = 0.2, rate = 4 },
+}
+for i, z in { -1.0, -0.4, 0.2, 0.8, 1.3 } do
+	table.insert(S.Kristallechse.extras, { an = "koerper", g = V(0.3, 0.5 + (i % 2) * 0.3, 0.3), p = V(0, 0.7 + (i % 2) * 0.15, z), f = if i % 2 == 0 then CYAN else VIOLETT, neon = true })
+end
+
+S.Kristallwolf = {
+	skala = 1.5, koerper = V(1.7, 1.6, 3.0), kopf = V(1.5, 1.4, 1.5), farbe = rgb(60, 65, 95), beinFarbe = rgb(50, 55, 80),
+	bein = 1.1, dicke = 0.45, blick = "boese", augenFarbe = CYAN, augenNeon = true,
+	extras = {
+		{ an = "kopf", g = V(0.7, 0.6, 0.7), p = V(0, -0.3, -0.95) },
+		{ an = "kopf", g = V(0.25, 0.2, 0.1), p = V(0, -0.1, -1.32), f = SCHWARZ },
+		{ an = "kopf", g = V(0.45, 0.7, 0.2), p = V(-0.5, 0.95, 0.2) },
+		{ an = "kopf", g = V(0.45, 0.7, 0.2), p = V(0.5, 0.95, 0.2) },
+		{ an = "kopf", g = V(0.12, 0.3, 0.1), p = V(-0.2, -0.65, -1.2), f = WEISS },
+		{ an = "kopf", g = V(0.12, 0.3, 0.1), p = V(0.2, -0.65, -1.2), f = WEISS },
+		{ an = "koerper", g = V(0.5, 0.5, 1.6), p = V(0, 0.4, 2.2) },
+		{ an = "koerper", g = V(0.4, 0.7, 0.4), p = V(0, 0.6, 3.1), f = CYAN, neon = true },
+	},
+	partikel = { farbe = CYAN, groesse = 0.25, rate = 6 },
+	licht = CYAN,
+}
+for i, z in { -1.3, -0.8, -0.2, 0.4, 1.0 } do -- Kristallmaehne/-ruecken
+	local h = if i <= 2 then 1.1 else 0.7
+	table.insert(S.Kristallwolf.extras, { an = "koerper", g = V(0.4, h, 0.4), p = V(0, 0.8 + h / 2 - 0.1, z), f = if i % 2 == 0 then VIOLETT else CYAN, neon = true })
+end
+
+S.Kristallmotte = {
+	skala = 1.6, koerper = V(1.0, 1.0, 2.0), kopf = V(1.0, 1.0, 0.9), farbe = rgb(230, 220, 255), beine = 0, bein = 1.4, schwebt = true,
+	blick = "boese", augenFarbe = VIOLETT, augenNeon = true,
+	extras = {
+		{ an = "koerper", g = V(2.6, 0.15, 1.8), p = V(-1.8, 0.3, -0.2), f = rgb(200, 170, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
+		{ an = "koerper", g = V(2.6, 0.15, 1.8), p = V(1.8, 0.3, -0.2), f = rgb(200, 170, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
+		{ an = "koerper", g = V(1.8, 0.15, 1.2), p = V(-1.5, 0.15, 1.0), f = rgb(150, 230, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
+		{ an = "koerper", g = V(1.8, 0.15, 1.2), p = V(1.5, 0.15, 1.0), f = rgb(150, 230, 255), m = Enum.Material.Glass, t = 0.15, name = "Fluegel" },
+		{ an = "koerper", g = V(0.5, 0.2, 0.5), p = V(-2.2, 0.42, -0.3), f = VIOLETT, neon = true, name = "Fluegel" },
+		{ an = "koerper", g = V(0.5, 0.2, 0.5), p = V(2.2, 0.42, -0.3), f = VIOLETT, neon = true, name = "Fluegel" },
+		{ an = "koerper", g = V(0.4, 0.2, 0.4), p = V(-1.7, 0.27, 1.1), f = CYAN, neon = true, name = "Fluegel" },
+		{ an = "koerper", g = V(0.4, 0.2, 0.4), p = V(1.7, 0.27, 1.1), f = CYAN, neon = true, name = "Fluegel" },
+		{ an = "kopf", g = V(0.12, 0.9, 0.12), p = V(-0.3, 0.9, -0.2), f = rgb(120, 100, 160) },
+		{ an = "kopf", g = V(0.12, 0.9, 0.12), p = V(0.3, 0.9, -0.2), f = rgb(120, 100, 160) },
+		{ an = "kopf", g = V(0.25, 0.25, 0.25), p = V(-0.3, 1.4, -0.2), f = CYAN, neon = true },
+		{ an = "kopf", g = V(0.25, 0.25, 0.25), p = V(0.3, 1.4, -0.2), f = CYAN, neon = true },
+	},
+	partikel = { farbe = rgb(210, 160, 255), groesse = 0.3, rate = 10 },
+	licht = VIOLETT,
+}
+
+S.Kristalldrache = {
+	skala = 2.0, koerper = V(2.2, 1.9, 3.4), kopf = V(1.6, 1.3, 1.9), farbe = rgb(70, 60, 120), beinFarbe = rgb(55, 50, 95),
+	bein = 1.2, dicke = 0.6, kopfY = 4.3, kopfZ = -2.6, blick = "boese", augenFarbe = CYAN, augenNeon = true,
+	extras = {
+		{ an = "koerper", g = V(0.9, 1.6, 0.9), p = V(0, 1.2, -1.8) },
+		{ an = "kopf", g = V(1.1, 0.7, 1.0), p = V(0, -0.3, -1.3) },
+		{ an = "kopf", g = V(0.15, 0.3, 0.1), p = V(-0.35, -0.75, -1.65), f = WEISS },
+		{ an = "kopf", g = V(0.15, 0.3, 0.1), p = V(0.35, -0.75, -1.65), f = WEISS },
+		{ an = "kopf", g = V(0.3, 1.0, 0.3), p = V(-0.5, 1.0, 0.5), f = CYAN, neon = true },
+		{ an = "kopf", g = V(0.3, 1.0, 0.3), p = V(0.5, 1.0, 0.5), f = CYAN, neon = true },
+		{ an = "koerper", g = V(0.2, 2.4, 2.6), p = V(-1.4, 1.6, 0.2), f = rgb(120, 90, 200), name = "Fluegel" },
+		{ an = "koerper", g = V(0.2, 2.4, 2.6), p = V(1.4, 1.6, 0.2), f = rgb(120, 90, 200), name = "Fluegel" },
+		{ an = "koerper", g = V(0.3, 0.8, 0.3), p = V(-1.45, 3.0, -0.8), f = VIOLETT, neon = true, name = "Fluegel" },
+		{ an = "koerper", g = V(0.3, 0.8, 0.3), p = V(1.45, 3.0, -0.8), f = VIOLETT, neon = true, name = "Fluegel" },
+		{ an = "koerper", g = V(0.8, 0.7, 2.4), p = V(0, -0.1, 2.8) },
+		{ an = "koerper", g = V(0.5, 0.5, 1.4), p = V(0, -0.2, 4.6) },
+		{ an = "koerper", g = V(0.5, 0.8, 0.5), p = V(0, 0.1, 5.4), f = CYAN, neon = true },
+		{ an = "koerper", g = V(1.8, 1.3, 0.1), p = V(0, -0.2, -1.71), f = rgb(110, 95, 170) },
+	},
+	partikel = { farbe = rgb(140, 220, 255), groesse = 0.4, rate = 12 },
+	licht = CYAN,
+}
+for i, z in { -0.9, -0.1, 0.7, 1.4 } do
+	table.insert(S.Kristalldrache.extras, { an = "koerper", g = V(0.45, 0.9 - i * 0.1, 0.45), p = V(0, 1.3 - i * 0.04, z), f = if i % 2 == 0 then VIOLETT else CYAN, neon = true })
+end
+
 T.Specs = S
 
 local function teil(modell, name, groesse, cf, farbe, material, form, transp)
@@ -425,9 +832,17 @@ function T.bauen(artId, groesse, material)
 			teil(m, "Pupille", V(0.3, 0.3, 0.1), hc * CFrame.new(x, kp.Y / 2 + 0.25, -kp.Z * 0.2 - 0.31), SCHWARZ)
 		end
 	else
+		local boese = s.blick == "boese"
 		for _, x in { -kp.X * 0.24, kp.X * 0.24 } do
-			teil(m, "Auge", V(kp.X * 0.24, kp.Y * 0.3, 0.1), hc * CFrame.new(x, kp.Y * 0.1, -kp.Z / 2 - 0.06), WEISS)
-			teil(m, "Pupille", V(kp.X * 0.13, kp.Y * 0.18, 0.1), hc * CFrame.new(x, kp.Y * 0.07, -kp.Z / 2 - 0.12), SCHWARZ)
+			teil(m, "Auge", V(kp.X * 0.24, kp.Y * 0.3, 0.1), hc * CFrame.new(x, kp.Y * 0.1, -kp.Z / 2 - 0.06), s.augenFarbe or WEISS, if s.augenNeon then Enum.Material.Neon else nil)
+			if boese then -- schmale Pupille + schraege Augenbraue (innen tiefer)
+				teil(m, "Pupille", V(kp.X * 0.07, kp.Y * 0.22, 0.1), hc * CFrame.new(x, kp.Y * 0.08, -kp.Z / 2 - 0.12), SCHWARZ)
+				local braue = teil(m, "Braue", V(kp.X * 0.32, kp.Y * 0.08, 0.14), hc * CFrame.new(x, kp.Y * 0.3, -kp.Z / 2 - 0.1) * CFrame.Angles(0, 0, math.rad(if x < 0 then -20 else 20)),
+					(s.beinFarbe or kopfFarbe):Lerp(SCHWARZ, 0.6))
+				braue.Transparency = t
+			else
+				teil(m, "Pupille", V(kp.X * 0.13, kp.Y * 0.18, 0.1), hc * CFrame.new(x, kp.Y * 0.07, -kp.Z / 2 - 0.12), SCHWARZ)
+			end
 		end
 	end
 
@@ -489,7 +904,7 @@ function T.bauen(artId, groesse, material)
 	if material > 1 then
 		local i = 0
 		for _, p in m:GetDescendants() do
-			if p:IsA("BasePart") and p.Name ~= "Wurzel" and p.Name ~= "Pupille" and p.Name ~= "Auge" then
+			if p:IsA("BasePart") and p.Name ~= "Wurzel" and p.Name ~= "Pupille" and p.Name ~= "Auge" and p.Name ~= "Braue" then
 				i += 1
 				if material == 2 then
 					p.Color = GOLD:Lerp(p.Color, 0.25); p.Material = Enum.Material.Metal

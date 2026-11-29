@@ -2,7 +2,7 @@
 -- Aufbau wie ein Kessel mit Schlucht: Boden ueberall Y=0, Klippen Y=0..RAND ringsum.
 --   Kessel (Grundstuecke, Spawn, Laden): X -150..150, Z -190..0
 --   Wurfplatz in der Mitte am Schlucht-Eingang (0, 0, -12)
---   Schlucht: X -50..50, Z 0..2420 (+Z = Flugrichtung), Biome hintereinander
+--   Schlucht: X -50..50, Z 0..6620 (+Z = Flugrichtung), 6 Biome hintereinander
 local rng = Random.new(42)
 local V, CF = Vector3.new, CFrame.new
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
@@ -11,7 +11,7 @@ local RAND = 81 -- Hoehe der Klippen-Oberkante (3 Stufen a 27)
 local SB = 50 -- halbe Schluchtbreite (Schlucht 100 breit)
 local DATEN = require(game:GetService("ReplicatedStorage"):WaitForChild("Daten"):Clone())
 local KX, KZ = 150, -190 -- Kessel: X -KX..KX, Z KZ..0 (hinten 6 Studs hinter dem voll ausgebauten Gehege)
-local ENDE = 2420
+local ENDE = 6620 -- Tal-Ende (Daten.TAL_ENDE + 20); Biome 1-3 bis 2400, 4-6 bis 6600
 
 local alt = workspace:FindFirstChild("Map")
 if alt then alt:Destroy() end
@@ -177,11 +177,11 @@ end
 -- Pixel-Erdtextur (Variante B "Schichten", Texturen/erde_varianten.py) auf die Seitenflaechen der Erdbloecke.
 -- Bloecke laufen am Stueck durch (Laenge Vielfaches von 16 = Kachelbreite), damit die Baender ohne Versatz/Fugen weiterlaufen.
 local WAND_TEXTUR = "rbxassetid://116301489467986"
-local function erdTextur(p)
+local function erdTextur(p, textur)
 	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back, Enum.NormalId.Left, Enum.NormalId.Right } do
 		local t = Instance.new("Texture")
 		t.Name = "ErdTextur"
-		t.Texture = WAND_TEXTUR
+		t.Texture = textur or WAND_TEXTUR
 		t.Face = face
 		t.StudsPerTileU = 16
 		t.StudsPerTileV = 32
@@ -190,10 +190,10 @@ local function erdTextur(p)
 end
 
 -- Hochebene ganz aussen: Erde + 3 Studs dicke Noppen-Grasdecke
-local function hochebene(x1, x2, z1, z2)
+local function hochebene(x1, x2, z1, z2, oben, wand)
 	local mx, mz = (x1 + x2) / 2, (z1 + z2) / 2
-	erdTextur(P(Gelaende, "Hochebene", V(x2 - x1, RAND, z2 - z1), CF(mx, RAND / 2, mz), ERDE[1]))
-	noppen(P(Gelaende, "HochGras", V(x2 - x1, 3, z2 - z1), CF(mx, RAND + 1.5, mz), GRUEN[1]))
+	erdTextur(P(Gelaende, "Hochebene", V(x2 - x1, RAND, z2 - z1), CF(mx, RAND / 2, mz), ERDE[1]), wand)
+	noppen(P(Gelaende, "HochGras", V(x2 - x1, 3, z2 - z1), CF(mx, RAND + 1.5, mz), oben or GRUEN[1]))
 end
 
 -- Eine Terrassenstufe: Erdbloecke mit Pixel-Flecken, Graskappe mit Ueberhang, Gras-Tropfen, Deko oben
@@ -209,7 +209,7 @@ local function terrasse(x1, x2, z1, z2, h0, innen, wackeln, stil, trimA, trimB)
 	local entlangX = innen.X == 0
 	local laenge = if entlangX then x2 - x1 else z2 - z1
 	local tiefe = if entlangX then z2 - z1 else x2 - x1
-	local n = math.max(1, math.round(laenge / 16))
+	local n = math.max(1, math.round(laenge / (stil.stueck or 16)))
 	local stueck = laenge / n
 	local mx, mz = (x1 + x2) / 2, (z1 + z2) / 2
 	local seite = if entlangX then V(1, 0, 0) else V(0, 0, 1)
@@ -219,7 +219,7 @@ local function terrasse(x1, x2, z1, z2, h0, innen, wackeln, stil, trimA, trimB)
 			local len = math.min(rest, 1600)
 			local a = start + len / 2
 			local c = if entlangX then V(a, 0, mz) else V(mx, 0, a)
-			erdTextur(P(Gelaende, "Terrasse", if entlangX then V(len, h0, tiefe) else V(tiefe, h0, len), CF(c + V(0, h0 / 2, 0)), ERDE[1]))
+			erdTextur(P(Gelaende, "Terrasse", if entlangX then V(len, h0, tiefe) else V(tiefe, h0, len), CF(c + V(0, h0 / 2, 0)), ERDE[1]), stil.wand)
 			start += len
 			rest -= len
 		end
@@ -280,9 +280,17 @@ end
 hochebene(-KX - AUSSEN - 110, KX + AUSSEN + 110, KZ - AUSSEN - 110, KZ - AUSSEN) -- hinten
 hochebene(-KX - AUSSEN - 110, -KX - AUSSEN, KZ - AUSSEN, AUSSEN) -- links neben Kessel
 hochebene(KX + AUSSEN, KX + AUSSEN + 110, KZ - AUSSEN, AUSSEN) -- rechts neben Kessel
-hochebene(-KX - AUSSEN - 110, -SB - AUSSEN, AUSSEN, ENDE + 40) -- links der Schlucht
-hochebene(SB + AUSSEN, KX + AUSSEN + 110, AUSSEN, ENDE + 40) -- rechts der Schlucht
-hochebene(-SB, SB, ENDE, ENDE + 40) -- Schlucht-Ende
+local HOCH_ABSCHNITTE = { -- z von, z bis, Oberflaeche, Wandtextur
+	{ AUSSEN, 2400, nil, nil },
+	{ 2400, 3600, rgb(236, 196, 120), "rbxassetid://86855674908560" },
+	{ 3600, 5000, rgb(245, 248, 252), "rbxassetid://117612587348233" },
+	{ 5000, ENDE + 40, rgb(80, 70, 120), "rbxassetid://85024990201464" },
+}
+for _, h in HOCH_ABSCHNITTE do
+	hochebene(-KX - AUSSEN - 110, -SB - AUSSEN, h[1], h[2], h[3], h[4]) -- links der Schlucht
+	hochebene(SB + AUSSEN, KX + AUSSEN + 110, h[1], h[2], h[3], h[4]) -- rechts der Schlucht
+end
+hochebene(-SB, SB, ENDE, ENDE + 40, rgb(80, 70, 120), "rbxassetid://85024990201464") -- Schlucht-Ende
 task.wait()
 
 -- Boden: EIN Teil je Flaeche, Schachbrett (10er-Felder) + Pixelgras + gemalte Noppen stecken in der Textur
@@ -354,7 +362,10 @@ task.wait()
 local BIOME = {
 	{ id = "Wiese", name = "BLUMENWIESE", von = 0, bis = 600, b1 = rgb(90, 165, 62), b2 = rgb(112, 196, 86), textur = true },
 	{ id = "Pilzwald", name = "PILZWALD", von = 600, bis = 1400, b1 = rgb(50, 110, 88), b2 = rgb(60, 108, 80), textur = "rbxassetid://135632801020302" },
-	{ id = "Sumpf", name = "SUMPF", von = 1400, bis = ENDE, b1 = rgb(98, 110, 58), b2 = rgb(88, 103, 64), textur = "rbxassetid://119671364545496" },
+	{ id = "Sumpf", name = "SUMPF", von = 1400, bis = 2400, b1 = rgb(98, 110, 58), b2 = rgb(88, 103, 64), textur = "rbxassetid://119671364545496" },
+	{ id = "Wueste", name = "WÜSTENOASE", von = 2400, bis = 3600, b1 = rgb(230, 190, 120), textur = "rbxassetid://123495037105096" },
+	{ id = "Schnee", name = "SCHNEEGIPFEL", von = 3600, bis = 5000, b1 = rgb(240, 245, 250), textur = "rbxassetid://109017034644542" },
+	{ id = "Kristall", name = "KRISTALLHÖHLE", von = 5000, bis = ENDE, b1 = rgb(60, 52, 90), textur = "rbxassetid://127605618865440" },
 }
 local Tal = ordner("Tal")
 
@@ -364,7 +375,8 @@ for _, b in BIOME do
 	bodenFlaeche(boden, -SB, SB, b.von, b.bis, b.b1, b.textur)
 	-- Bogen mit Biom-Namen ueber der Schlucht: Voxel-Bogen (voxel_biombogen.py, Konzepte/biom-boegen.webp), sonst alte Holzteile
 	local bogenZ = if b.von > 0 then b.von else 45
-	local pf, bk, sd = DEKO and DEKO:FindFirstChild("Pfeiler_" .. b.id), DEKO and DEKO:FindFirstChild("Balken_" .. b.id), DEKO and DEKO:FindFirstChild("Schild_" .. b.id)
+	local bogenId = if DEKO and DEKO:FindFirstChild("Pfeiler_" .. b.id) then b.id else "Wiese"
+	local pf, bk, sd = DEKO and DEKO:FindFirstChild("Pfeiler_" .. bogenId), DEKO and DEKO:FindFirstChild("Balken_" .. bogenId), DEKO and DEKO:FindFirstChild("Schild_" .. bogenId)
 	if pf and bk and sd then
 		local S, Y0 = 2.4, RAND / STUFEN -- Skala, Pfeiler stehen auf der ersten Terrasse
 		local MITTE = { Wiese = 2.0, Pilzwald = 2.25, Sumpf = 0.75 } -- Mesh-Mitte ueber Balken-Unterkante (Blender, Studs)
@@ -378,7 +390,7 @@ for _, b in BIOME do
 		for k = 0, n - 1 do
 			local c = bk:Clone()
 			c.Size = V(breite / n, c.Size.Y * S, c.Size.Z * S)
-			c.CFrame = CF(-breite / 2 + (k + 0.5) * breite / n, unten + MITTE[b.id] * S, bogenZ)
+			c.CFrame = CF(-breite / 2 + (k + 0.5) * breite / n, unten + MITTE[bogenId] * S, bogenZ)
 			c.Parent = f
 		end
 		for _, seite in { -1 } do -- Schild nur vorne (Blickrichtung der Blase), Name als Text davor
@@ -841,6 +853,314 @@ do
 	end
 end
 
+-- ===== Biome 4-6: Wuestenoase, Schneegipfel, Kristallhoehle (Konzepte/biom-wueste/-schnee/-kristall.webp) =====
+-- Deko aus Bauteilen im Voxel-Stil (noch keine Blender-Meshes). Mitte |x| < 16 bleibt frei.
+local NEU_STILE = {}
+do
+	local function blk(f, name, size, cf, farbe, mat, extra) return deko(f, name, size, cf, farbe, mat, extra) end
+	local function dreh() return CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0) end
+
+	-- ---------- Bausteine ----------
+	local KAKTUS = { rgb(80, 170, 70), rgb(70, 155, 62), rgb(95, 185, 80) }
+	local function kaktus(f, pos, s)
+		local h = rng:NextNumber(5, 9) * s
+		local g = zufall(KAKTUS)
+		blk(f, "Kaktus", V(1.8, h, 1.8) * V(s, 1, s), CF(pos + V(0, h / 2, 0)), g)
+		for _, sx in { -1, 1 } do
+			if rng:NextNumber() < 0.75 then
+				local ay = rng:NextNumber(0.35, 0.6) * h
+				local al = rng:NextNumber(1.5, 2.5) * s
+				blk(f, "Kaktus", V(al, 1.2 * s, 1.2 * s), CF(pos + V(sx * (0.9 * s + al / 2), ay, 0)), g)
+				local ah = rng:NextNumber(1.5, 3) * s
+				blk(f, "Kaktus", V(1.2 * s, ah, 1.2 * s), CF(pos + V(sx * (0.9 * s + al - 0.6 * s), ay + ah / 2, 0)), g)
+			end
+		end
+		if rng:NextNumber() < 0.45 then blk(f, "Bluete", V(1, 0.6, 1) * s, CF(pos + V(0, h + 0.3 * s, 0)), rgb(255, 90, 160)) end
+	end
+	local function palme(f, pos, s)
+		local teile, p = rng:NextInteger(5, 7), pos
+		local neig = V(rng:NextNumber(-0.5, 0.5), 0, rng:NextNumber(-0.5, 0.5))
+		for i = 1, teile do
+			blk(f, "Stamm", V(1.4, 2, 1.4) * s, CF(p + V(0, 1 * s, 0)), if i % 2 == 0 then rgb(140, 95, 55) else rgb(120, 80, 45))
+			p += V(0, 2 * s, 0) + neig * s
+		end
+		for k = 0, 5 do
+			local w = k / 6 * math.pi * 2
+			local d = V(math.cos(w), 0, math.sin(w))
+			blk(f, "Wedel", V(4.5, 0.5, 1.4) * s, CFrame.lookAt(p + d * 2.4 * s, p + d * 5 * s) * CFrame.Angles(math.rad(-18), math.rad(90), 0), if k % 2 == 0 then rgb(80, 175, 60) else rgb(60, 150, 50))
+		end
+		blk(f, "Nuss", V(1, 1, 1) * s, CF(p - V(0, 0.6 * s, 0)), rgb(110, 75, 40))
+	end
+	local function fels(f, pos, s, farben)
+		local n = rng:NextInteger(2, 4)
+		for i = 1, n do
+			local g = V(rng:NextNumber(2, 4), rng:NextNumber(1.2, 2.4), rng:NextNumber(2, 4)) * s
+			blk(f, "Fels", g, CF(pos + V(rng:NextNumber(-1.5, 1.5) * s, g.Y / 2 + (i - 1) * 0.8 * s, rng:NextNumber(-1.5, 1.5) * s)) * dreh(), zufall(farben))
+		end
+	end
+	local function knochen(f, pos)
+		local c = rgb(240, 232, 215)
+		local cf = CF(pos) * dreh()
+		blk(f, "Knochen", V(0.6, 0.6, 5), cf * CF(0, 0.3, 0), c)
+		for k = -2, 2 do blk(f, "Rippe", V(3.2, 0.4, 0.4), cf * CF(0, 0.5 + (2 - math.abs(k)) * 0.15, k * 0.9) * CFrame.Angles(0, 0, math.rad(k % 2 == 0 and 8 or -8)), c) end
+		blk(f, "Schaedel", V(1.4, 1.2, 1.6), cf * CF(0, 0.6, -3.2), c)
+	end
+	local function tanne(f, pos, s)
+		local h = rng:NextNumber(0.9, 1.3) * s
+		blk(f, "Stamm", V(1.2, 2.5, 1.2) * h, CF(pos + V(0, 1.25 * h, 0)), rgb(95, 65, 40))
+		local y = 2.2 * h
+		for i, b in { 7, 5.4, 3.8, 2.2 } do
+			local g = b * h
+			blk(f, "Nadeln", V(g, 2.2 * h, g), CF(pos + V(0, y + 1.1 * h, 0)) * CFrame.Angles(0, math.rad(i * 20), 0), if i % 2 == 0 then rgb(40, 105, 75) else rgb(30, 90, 65))
+			blk(f, "Schnee", V(g * 0.82, 0.6 * h, g * 0.82), CF(pos + V(0, y + 2.4 * h, 0)) * CFrame.Angles(0, math.rad(i * 20), 0), rgb(245, 250, 255))
+			y += 2 * h
+		end
+	end
+	local EISFARBEN = { rgb(170, 225, 255), rgb(140, 210, 250), rgb(200, 240, 255) }
+	local function eiszacken(f, pos, s)
+		for k = 1, rng:NextInteger(3, 5) do
+			local h = rng:NextNumber(2, 6) * s
+			local g = rng:NextNumber(0.8, 1.6) * s
+			blk(f, "Eis", V(g, h, g), CF(pos + V(rng:NextNumber(-1.5, 1.5) * s, h / 2 - 0.3, rng:NextNumber(-1.5, 1.5) * s)) * CFrame.Angles(math.rad(rng:NextNumber(-15, 15)), rng:NextNumber(0, 3), math.rad(rng:NextNumber(-15, 15))),
+				zufall(EISFARBEN), Enum.Material.Glass, { Transparency = 0.25 })
+		end
+	end
+	local KRISTALLE = { rgb(170, 110, 255), rgb(90, 230, 255), rgb(255, 120, 220), rgb(130, 160, 255) }
+	local function kristalle(f, pos, s, neon)
+		local farbe = zufall(KRISTALLE)
+		for k = 1, rng:NextInteger(3, 6) do
+			local h = rng:NextNumber(2.5, 8) * s
+			local g = rng:NextNumber(0.9, 1.8) * s
+			blk(f, "Kristall", V(g, h, g), CF(pos + V(rng:NextNumber(-2, 2) * s, h * 0.4, rng:NextNumber(-2, 2) * s)) * CFrame.Angles(math.rad(rng:NextNumber(-25, 25)), rng:NextNumber(0, 3), math.rad(rng:NextNumber(-25, 25))),
+				if k == 1 or not neon then farbe else farbe:Lerp(rgb(255, 255, 255), 0.3), if neon or k == 1 then Enum.Material.Neon else Enum.Material.Glass, { Transparency = if neon or k == 1 then 0.1 else 0.2 })
+		end
+		blk(f, "Sockel", V(3.5, 1, 3.5) * s, CF(pos + V(0, 0.3 * s, 0)) * dreh(), rgb(60, 55, 85))
+	end
+	local function lichtPunkt(f, pos, farbe, reichweite)
+		local l = blk(f, "Leuchten", V(0.5, 0.5, 0.5), CF(pos), rgb(255, 255, 255), nil, { Transparency = 1 })
+		local pl = Instance.new("PointLight")
+		pl.Color, pl.Range, pl.Brightness = farbe, reichweite or 14, 1.4
+		pl.Parent = l
+	end
+	local function luftPartikel(f, z1, z2, y, hoehe, cfg)
+		for z = z1 + 40, z2 - 40, 80 do
+			local p = blk(f, "Partikel", V(SB * 2 - 8, hoehe, 80), CF(0, y, z), rgb(255, 255, 255), nil, { Transparency = 1 })
+			local e = Instance.new("ParticleEmitter")
+			e.Shape = Enum.ParticleEmitterShape.Box
+			for k, v in cfg do e[k] = v end
+			e.Parent = p
+		end
+	end
+	local function seiteX(innen, aussen)
+		local s = if rng:NextNumber() < 0.5 then -1 else 1
+		return s * rng:NextNumber(innen, aussen)
+	end
+
+	local SANDFELS = { rgb(214, 150, 90), rgb(196, 120, 72), rgb(228, 176, 112) }
+	local STEIN = { rgb(150, 150, 160), rgb(130, 132, 145), rgb(165, 168, 178) }
+	local HOEHLE = { rgb(70, 62, 100), rgb(58, 52, 85), rgb(82, 74, 115) }
+
+	-- Wand-/Randstile (werden unten bei den Terrassen benutzt)
+	NEU_STILE.Wueste = {
+		gruen = { rgb(236, 196, 120), rgb(228, 186, 110), rgb(242, 205, 132) }, abstand = 26, blumen = 0, stueck = 32, wand = "rbxassetid://86855674908560",
+		deko = function(f, pos)
+			local r = rng:NextNumber()
+			if r < 0.45 then kaktus(f, pos, rng:NextNumber(0.9, 1.3))
+			elseif r < 0.6 then palme(f, pos, rng:NextNumber(0.8, 1.1))
+			elseif r < 0.85 then fels(f, pos, 1, SANDFELS) end
+		end,
+	}
+	NEU_STILE.Schnee = {
+		gruen = { rgb(245, 248, 252), rgb(235, 241, 248), rgb(250, 252, 255) }, abstand = 24, blumen = 0, stueck = 32, wand = "rbxassetid://117612587348233",
+		deko = function(f, pos)
+			local r = rng:NextNumber()
+			if r < 0.55 then tanne(f, pos, rng:NextNumber(0.9, 1.3))
+			elseif r < 0.75 then eiszacken(f, pos, 1)
+			elseif r < 0.9 then fels(f, pos, 1, STEIN) end
+		end,
+	}
+	NEU_STILE.Kristall = {
+		gruen = { rgb(80, 70, 120), rgb(70, 62, 108), rgb(90, 80, 132) }, abstand = 24, blumen = 0, stueck = 32, wand = "rbxassetid://85024990201464",
+		deko = function(f, pos)
+			local r = rng:NextNumber()
+			if r < 0.6 then kristalle(f, pos, rng:NextNumber(0.8, 1.2), rng:NextNumber() < 0.3)
+			elseif r < 0.8 then fels(f, pos, 1, HOEHLE)
+			else meshDeko("Pilz_Leucht", f, pos, rng:NextNumber(1, 1.4)) end
+		end,
+	}
+
+	-- ---------- Wuestenoase ----------
+	do
+		local b = BIOME[4]
+		local f = Tal[b.id]
+		local d = ordner("Deko", f)
+		local bd = ordner("BodenDeko", f)
+		for i = 1, 45 do -- oben am Rand
+			local x, z = randPos(b)
+			NEU_STILE.Wueste.deko(d, V(x, RAND + 3, z))
+			if i % 15 == 0 then task.wait() end
+		end
+		-- Landmarke: Stufenpyramide am Rand
+		local lm = ordner("Landmarke", f)
+		local px, pz = SB + AUSSEN + 40, 2950
+		for k = 0, 9 do
+			local g = 70 - k * 7
+			blk(lm, "Pyramide", V(g, 7, g), CF(px, RAND + 3 + 3.5 + k * 7, pz), if k % 2 == 0 then rgb(232, 196, 130) else rgb(220, 182, 115))
+		end
+		blk(lm, "Spitze", V(4, 4, 4), CF(px, RAND + 3 + 72, pz), rgb(255, 210, 70), Enum.Material.Neon)
+		blk(lm, "Eingang", V(8, 10, 0.5), CF(px, RAND + 3 + 5, pz - 35.3), rgb(70, 45, 30))
+		-- Boden: Oasen-Teiche mit Palmen, Kakteen, Felsen, Knochen, Duenen
+		for _, oz in { 2560, 2900, 3300 } do
+			local ox = if oz == 2900 then -30 else 30
+			for _, r in { 9, 6 } do
+				deko(bd, "Wasser", V(0.2, r * 2, r * 2), CF(ox + (if r == 6 then (if ox < 0 then 6 else -6) else 0), 0.1 + (if r == 6 then 0.05 else 0), oz + (if r == 6 then 9 else 0)) * CFrame.Angles(0, 0, math.rad(90)),
+					rgb(70, 200, 225), Enum.Material.Glass, { Shape = Enum.PartType.Cylinder, Transparency = 0.1 })
+			end
+			for k = 0, 5 do
+				local w = k / 6 * math.pi * 2
+				local p = V(ox + math.cos(w) * 11, 0, oz + math.sin(w) * 11)
+				if math.abs(p.X) > 15 then
+					if k % 2 == 0 then palme(bd, p, rng:NextNumber(1, 1.3)) else meshDeko("Gras_B", bd, p, 1.2) end
+				end
+			end
+		end
+		for z = b.von + 15, b.bis - 10, 10 do
+			for _ = 1, 3 do
+				local x = seiteX(17, 46)
+				local zz = z + rng:NextNumber(-4, 4)
+				local nah = false
+				for _, oz in { 2560, 2900, 3300 } do if math.abs(zz - oz) < 22 then nah = true end end
+				if nah then continue end
+				local r = rng:NextNumber()
+				if r < 0.3 then kaktus(bd, V(x, 0, zz), rng:NextNumber(0.6, 1))
+				elseif r < 0.45 then fels(bd, V(x, 0, zz), rng:NextNumber(0.6, 1), SANDFELS)
+				elseif r < 0.52 then knochen(bd, V(x, 0, zz))
+				elseif r < 0.62 then blk(bd, "Duene", V(rng:NextNumber(6, 12), rng:NextNumber(0.8, 1.6), rng:NextNumber(8, 14)), CF(x, 0.3, zz) * dreh(), rgb(235, 190, 115))
+				elseif r < 0.7 then meshDeko("Kiesel", bd, V(x, 0, zz), 1) end
+			end
+			if z % 100 < 10 then task.wait() end
+		end
+		luftPartikel(bd, b.von, b.bis, 3, 4, { -- Sandwehen
+			Rate = 3, Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(20, 5), EmissionDirection = Enum.NormalId.Right,
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(1, 5) }), Color = ColorSequence.new(rgb(240, 210, 150)),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.75), NumberSequenceKeypoint.new(1, 1) }),
+		})
+		task.wait()
+	end
+
+	-- ---------- Schneegipfel ----------
+	do
+		local b = BIOME[5]
+		local f = Tal[b.id]
+		local d = ordner("Deko", f)
+		local bd = ordner("BodenDeko", f)
+		for i = 1, 55 do
+			local x, z = randPos(b)
+			NEU_STILE.Schnee.deko(d, V(x, RAND + 3, z))
+			if i % 15 == 0 then task.wait() end
+		end
+		-- Landmarke: Eiskristall-Turm
+		local lm = ordner("Landmarke", f)
+		local tx, tz = -(SB + AUSSEN + 35), 4300
+		blk(lm, "Sockel", V(30, 8, 30), CF(tx, RAND + 3 + 4, tz), rgb(150, 160, 175))
+		for k = 0, 6 do
+			local g = 14 - k * 1.6
+			blk(lm, "Turm", V(g, 12, g), CF(tx, RAND + 3 + 8 + 6 + k * 12, tz) * CFrame.Angles(0, math.rad(k * 12), 0), if k % 2 == 0 then rgb(170, 225, 255) else rgb(140, 205, 250), Enum.Material.Glass, { Transparency = 0.15 })
+		end
+		blk(lm, "Spitze", V(5, 10, 5), CF(tx, RAND + 3 + 8 + 89, tz) * CFrame.Angles(0, math.rad(45), 0), rgb(200, 245, 255), Enum.Material.Neon)
+		for k = 0, 5 do
+			local w = k / 6 * math.pi * 2
+			blk(lm, "Zacke", V(4, 22, 4), CF(tx + math.cos(w) * 12, RAND + 3 + 16, tz + math.sin(w) * 12) * CFrame.Angles(math.cos(w) * 0.35, 0, -math.sin(w) * 0.35), rgb(170, 225, 255), Enum.Material.Glass, { Transparency = 0.2 })
+		end
+		lichtPunkt(lm, V(tx, RAND + 60, tz), rgb(150, 220, 255), 60)
+		-- Boden: Eisseen, Tannen am Wandfuss, Schneehuegel, Felsen, Eiszacken
+		for _ = 1, 12 do
+			local r = rng:NextNumber(4, 8)
+			local x = seiteX(16 + r, 40 - r)
+			local z = rng:NextNumber(b.von + 20, b.bis - 20)
+			deko(bd, "Eis", V(0.2, r * 2, r * 2), CF(x, 0.1, z) * CFrame.Angles(0, 0, math.rad(90)), rgb(175, 220, 245), Enum.Material.Ice, { Shape = Enum.PartType.Cylinder })
+		end
+		for _, s in { -1, 1 } do
+			local z = b.von + rng:NextNumber(5, 25)
+			while z < b.bis - 10 do
+				tanne(bd, V(s * rng:NextNumber(38, 46), 0, z), rng:NextNumber(1, 1.5))
+				z += rng:NextNumber(14, 40)
+			end
+		end
+		task.wait()
+		for z = b.von + 15, b.bis - 10, 10 do
+			for _ = 1, 3 do
+				local x = seiteX(17, 36)
+				local zz = z + rng:NextNumber(-4, 4)
+				local r = rng:NextNumber()
+				if r < 0.25 then blk(bd, "Schneehuegel", V(rng:NextNumber(5, 10), rng:NextNumber(1, 2.2), rng:NextNumber(5, 10)), CF(x, 0.4, zz) * dreh(), rgb(245, 248, 252))
+				elseif r < 0.4 then fels(bd, V(x, 0, zz), rng:NextNumber(0.6, 1), STEIN)
+				elseif r < 0.5 then eiszacken(bd, V(x, 0, zz), rng:NextNumber(0.5, 0.8))
+				elseif r < 0.58 then tanne(bd, V(x, 0, zz), rng:NextNumber(0.5, 0.8)) end
+			end
+			if z % 100 < 10 then task.wait() end
+		end
+		luftPartikel(bd, b.von, b.bis, 40, 70, { -- Schneefall
+			Rate = 25, Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(15, 15), EmissionDirection = Enum.NormalId.Bottom,
+			Size = NumberSequence.new(0.35), Color = ColorSequence.new(rgb(255, 255, 255)), Transparency = NumberSequence.new(0.1),
+		})
+		task.wait()
+	end
+
+	-- ---------- Kristallhoehle ----------
+	do
+		local b = BIOME[6]
+		local f = Tal[b.id]
+		local d = ordner("Deko", f)
+		local bd = ordner("BodenDeko", f)
+		for i = 1, 55 do
+			local x, z = randPos(b)
+			NEU_STILE.Kristall.deko(d, V(x, RAND + 3, z))
+			if i % 15 == 0 then task.wait() end
+		end
+		-- Landmarke: Riesen-Kristall
+		local lm = ordner("Landmarke", f)
+		local kx, kz = SB + AUSSEN + 30, 5800
+		for k, e in { { 0, 70, 14, 0 }, { -9, 46, 9, 20 }, { 9, 52, 10, -18 }, { 3, 36, 8, 30 }, { -5, 30, 7, -28 } } do
+			local farbe = if k % 2 == 0 then rgb(90, 230, 255) else rgb(170, 110, 255)
+			blk(lm, "Kristall", V(e[3], e[2], e[3]), CF(kx + e[1], RAND + 3 + e[2] * 0.42, kz + e[1] * 0.6) * CFrame.Angles(math.rad(e[4] * 0.5), math.rad(45), math.rad(e[4])), farbe, if k == 1 then Enum.Material.Neon else Enum.Material.Glass, { Transparency = if k == 1 then 0.1 else 0.15 })
+		end
+		lichtPunkt(lm, V(kx, RAND + 40, kz), rgb(150, 140, 255), 70)
+		-- Boden: Kristallgruppen am Wandfuss (teils mit Licht), Felsen, Leuchtpilze
+		local lichter = 0
+		for _, s in { -1, 1 } do
+			local z = b.von + rng:NextNumber(5, 25)
+			while z < b.bis - 10 do
+				local p = V(s * rng:NextNumber(36, 45), 0, z)
+				kristalle(bd, p, rng:NextNumber(1.2, 2), rng:NextNumber() < 0.4)
+				if lichter < 40 and rng:NextNumber() < 0.5 then
+					lichter += 1
+					lichtPunkt(bd, p + V(0, 4, 0), zufall(KRISTALLE), 18)
+				end
+				z += rng:NextNumber(16, 40)
+			end
+		end
+		task.wait()
+		for z = b.von + 15, b.bis - 10, 10 do
+			for _ = 1, 3 do
+				local x = seiteX(17, 34)
+				local zz = z + rng:NextNumber(-4, 4)
+				local r = rng:NextNumber()
+				if r < 0.25 then kristalle(bd, V(x, 0, zz), rng:NextNumber(0.4, 0.8), false)
+				elseif r < 0.4 then fels(bd, V(x, 0, zz), rng:NextNumber(0.6, 1), HOEHLE)
+				elseif r < 0.52 then meshDeko("Pilz_Leucht", bd, V(x, 0, zz), rng:NextNumber(0.6, 0.9)) end
+			end
+			if z % 100 < 10 then task.wait() end
+		end
+		luftPartikel(bd, b.von, b.bis, 8, 12, { -- schwebende Kristallfunken
+			Rate = 6, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.3, 1), SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new(0.3), LightEmission = 1, Color = ColorSequence.new(rgb(170, 140, 255), rgb(120, 240, 255)),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.1), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+		})
+		task.wait()
+	end
+end
+
 -- ===== Schlucht-Waende: Terrassen je Biom =====
 do
 	local PILZ_KAPPEN = { rgb(225, 45, 45), rgb(160, 80, 220), rgb(70, 140, 235) }
@@ -871,7 +1191,7 @@ do
 		},
 	}
 	for _, bm in BIOME do
-		local stil = table.clone(stile[bm.id])
+		local stil = table.clone(stile[bm.id] or NEU_STILE[bm.id])
 		stil.ordner = Tal[bm.id]:FindFirstChild("Deko") or ordner("Deko", Tal[bm.id])
 		for k = 0, STUFEN - 1 do
 			local h = math.floor(RAND * (k + 1) / STUFEN)
