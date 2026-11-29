@@ -37,6 +37,7 @@ Render-Ausgabe der Szene auf `<Name>/Renders/Animation/` stellen.
 | Lavadrache | Lava-Drache: glatter Metaball-Körper + Skelett, Flügel-Armatures, Schuppenreihen, Stacheln, Kristallkrallen | 300 Frames @ 60 fps, Flügelschlag, Schwanzwelle, Feuerspucken (Frame ~140–246) |
 | Skorpion | Violetter Kristall-/Schatten-Skorpion: glatter Metaball-Körper + Skelett, Kristall-Sichelscheren, glühender Stachel, Panzerplatten, Ketten-Ringe, Splitter, Nebel, Runenkreis im Boden | 300 Frames @ 60 fps, Schwanz pendelt + Stich nach vorne über den Kopf (Frame ~170–250) mit Giftstrahl (207–234), Scheren-Schlag + Schockwelle im Boden (232–292), Scheren auf/zu, Beine tippeln, Ketten/Splitter kreisen. Daneben ein Ei: wackelt + Risse glühen (60–159), platzt bei Frame 160 auf (Stücke, Blitz, Funken), kleiner Skorpion (eigene Kopie `Skorpion_Baby`) hakt die Scheren über den Rand, zieht sich hoch, kippt raus und krabbelt weg |
 | VoxelBaum | Runder Voxel-Baum (TVA-Stil) für Bubble Safari: 0,5-Stud-Würfel, Wolken-Krone aus Ballen + Rauschen, Stamm mit Wurzeln/Ast; Farben über 8×8-Paletten-Textur (Biome per Palette tauschbar), FBX für Roblox | – |
+| Kristalldrache | Kristall-Drache fuer Bubble Safari nach Konzeptblatt: facettierter Metaball-Koerper, Panzerplatten, Kristalle mit Verlauf (Atlas), Fluegel; Export in Roblox-Teile ≤18k Dreiecke | – |
 | VoxelDrache | Block-/Voxel-Drache (Roblox-Look): 7-cm-Würfel auf Raster, ein Block-Mesh pro Körperteil, Marine/Blau/Türkis, Panzerplatten, Klingen-Flossen, Kopfkamm, Krallen, gezackte Flügel, Gitterboden | 300 Frames @ 60 fps, Atmen, Flügelschlag, Schwanzpendeln, Kopf/Kiefer, Glühen pulsiert |
 
 ## Skripte (`_Skripte/`)
@@ -73,6 +74,7 @@ In Blender ausführen mit `exec(open(r"...\_Skripte\<datei>.py", encoding="utf-8
 | `voxel_biomboden.py` | Schlucht-Boden: Pilz_Lila, Pilz_Leucht, Farn, Moosstamm, Moosstein, Trittstein, Brücke, Steg, toter Baum, Frosch – eine FBX |
 | `voxel_landmarke.py` | Landmarken: Sumpfbaum (Stamm + Krone) und Riesenpilz (Stiel + Kappe), je 2 Meshes wegen Dreiecksgrenze, in Roblox x3 |
 | `voxel_biombogen.py` | Biom-Bögen über der Schlucht: je Biom Pfeiler, kachelbares Balkenstück, leeres Schild mit Medaillon |
+| `kristalldrache.py` / `kristalldrache_export.py` | Kristalldrache bauen + rendern (`-- <Ordner> [kopf]`) bzw. aus der .blend nach Material getrennt als FBX exportieren |
 | `voxeldrache.py` | Voxel-Drache komplett: SDF-Formen → Würfel-Meshes (innere Flächen weg), Färbung pro Würfel, Klingen, Umgebung, Animation, Testrenders. Headless: `blender -b --factory-startup --python voxeldrache.py -- build <Bildordner>` |
 
 Die Skripte sind auf die Lavadrache-Namen zugeschnitten (z. B. `Schwanz_J*`, `Drachenkoerper`) –

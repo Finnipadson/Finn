@@ -129,3 +129,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `TierModelle.lua`: Specs mit `teile = { {g, cf, f, form="Keil"/"Ball", neon, glatt, glanz, t, name}, ... }` werden frei gebaut (Plastic + `SurfaceType.Studs` auf allen 6 Seiten, außer neon/glatt). Ein Teil heißt „Koerper“ (Partikel/Licht). Hilfen im Block `KT`: `B(...)`, `kristall(liste, basisCF, h, w, farbe)` (Schaft glänzend + Neon-Kappe + weiße Spitze).
 - Alle 7 Kristall-Tiere neu (alte Block-Specs entfernt). Drachenflügel quer (X-breit), sonst von vorne nur Striche. Geprüft in der Tierschau.
 - Offen: entscheiden, ob alle Biome diesen Stil bekommen (Wiese hat Blender-Voxel-Meshes).
+
+## Kristalldrache als Blender-Mesh (29.11.2026)
+- Nach `Konzepte/turnaround-kristalldrache.webp` + `Konzepte/detailblatt-kristalldrache.webp` neu gebaut: `Blender/_Skripte/kristalldrache.py` (Metaball-Koerper → facettiert, ~1.300 Panzerplatten per Dart-Throwing in „Fliessrichtung“, Bauchplatten, Kristall-Buendel/Reihen/Krone, Kopf aus Kisten-Metaballs mit ausgeschnittenem Maul, Fluegel mit Adern). Renders + Vergleichsbilder in `Blender/Kristalldrache/Renders/` (`vergleich_v*`, `kopfvergleich_v*`). Headless: `blender -b --factory-startup --python kristalldrache.py -- <Kristalldrache-Ordner> [kopf]` (`kopf` = nur Kopfansichten).
+- Export: `kristalldrache_export.py` (aus der .blend) → `VoxelBaum/kristalldrache.fbx`: Teile nach Material, je ≤18k Dreiecke: `Panzer_1..3`, `Kristall` (Neon), `Haut`. ~56k Dreiecke gesamt.
+- Roblox: Model 130037234673112, Textur 111248507073574 (`kristalldrache_atlas_dunkel.png`: Volltoene abgedunkelt, im Roblox-Licht wirkte der Panzer sonst hellblau). `ReplicatedStorage.TierMeshes.Kristalldrache` ist ein **Model** (WorldPivot ohne Drehung); Kristall = Neon + Textur (Verlauf bleibt sichtbar).
+- `TierModelle.bauen`: Vorlage darf jetzt ein Model sein → auf Block-Hoehe skaliert, Teile ins Tier, groesster `Panzer*`-Teil heisst „Koerper“. Front −Z stimmt ohne Drehung (Test: Kamera genau von vorne, nicht schraeg – schraeg hat getaeuscht).
+- Geprueft: Tierschau (vorne/schraeg). Offen: die anderen 6 Kristall-Tiere im selben Stil.

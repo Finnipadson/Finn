@@ -970,12 +970,33 @@ function T.bauen(artId, groesse, material)
 		for _, p in m:GetChildren() do
 			if p ~= wurzel then p:Destroy() end
 		end
-		local mp = vorlage:Clone()
-		mp.Name = "Koerper"
-		mp.Size = mp.Size * (h / mp.Size.Y)
-		mp.CFrame = CFrame.new(0, mp.Size.Y / 2, 0)
-		mp.Anchored, mp.CanCollide, mp.CanQuery, mp.CanTouch = true, false, false, false
-		mp.Parent = m
+		local mp
+		if vorlage:IsA("Model") then
+			-- mehrteiliges Mesh (z. B. Kristalldrache: Panzer_1..n, Kristall, Haut); groesster Panzer-Teil wird "Koerper"
+			local kopie = vorlage:Clone()
+			local _, gr = kopie:GetBoundingBox()
+			kopie:ScaleTo(kopie:GetScale() * (h / gr.Y))
+			local cf, gr2 = kopie:GetBoundingBox()   -- Vorlage hat WorldPivot ohne Drehung -> cf achsparallel
+			local groesst = 0
+			for _, p in kopie:GetChildren() do
+				if p:IsA("BasePart") then
+					p.CFrame = CFrame.new(0, gr2.Y / 2, 0) * (cf:Inverse() * p.CFrame)
+					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+					local vol = p.Size.X * p.Size.Y * p.Size.Z
+					if p.Name:sub(1, 6) == "Panzer" and vol > groesst then groesst, mp = vol, p end
+					p.Parent = m
+				end
+			end
+			kopie:Destroy()
+			if mp then mp.Name = "Koerper" end
+		else
+			mp = vorlage:Clone()
+			mp.Name = "Koerper"
+			mp.Size = mp.Size * (h / mp.Size.Y)
+			mp.CFrame = CFrame.new(0, mp.Size.Y / 2, 0)
+			mp.Anchored, mp.CanCollide, mp.CanQuery, mp.CanTouch = true, false, false, false
+			mp.Parent = m
+		end
 		if s.partikel == "flaum" then
 			local pe = Instance.new("ParticleEmitter")
 			pe.Color = ColorSequence.new(WEISS)
