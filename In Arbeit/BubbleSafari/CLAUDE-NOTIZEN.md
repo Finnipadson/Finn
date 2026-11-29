@@ -150,3 +150,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Roblox (Model / Textur, abgedunkelt): Kristallmaus 102996111607266 / 139575928014275, Leuchtfledermaus 117361423537004 / 139400230515066, Edelsteinschildkroete 119113684441682 / 110728180890970, Kristallechse 134887092519471 / 137898889379573, Kristallwolf 123756346686875 / 85579977415534. Alle in `TierMeshes` als Model, `Kristall` = Neon.
 - Geprueft in der Tierschau: alle 7 Kristall-Tiere sind jetzt Blender-Meshes und schauen nach vorne (schraege Kamera taeuscht Seitenansicht vor).
 - Offen (Feinschliff nach User-Wunsch): Maus-Fell grober, Schildkroeten-Panzerplatten groesser, Wolf-Beine heller.
+
+## Wuestenoase-Tiere als Blender-Meshes (29.11.2026)
+- Konzepte `Konzepte/detailblatt-{fennek,kamel,chamaeleon,wuestenschildkroete,karakal,panzerskorpion,sphinxkatze}.webp`, Skripte gleichnamig in `Blender/_Skripte/`, Ordner `Blender/<Tier>/`.
+- Stil-Datei `wueste_stil.py` (VOR `kristall_basis.py` per exec laden): Farb-Overrides (Sand/Braun/Gold, `kcyan` = Tuerkis, `kmag` = Bernstein, `kmix` = Gold-Bernstein) + Bausteine `band`, `fassung`, `quaste`, `ring`, `ohrring`, `ankh`, `kragen`, `streifenfaecher`, `stufenpyramide`, `federfluegel`/`feder`, `ruestung`. `PLATTE_HELL`/`PLATTE_DUNKEL` = Fell ohne Goldkanten (Gold nur an Schmuck).
+- Gold: `GOLD_NAMEN` (p2–p4) → Flaechen bekommen automatisch Material 4 (`_Gold`, metallisch); Export-Gruppe `Gold` → in Roblox `Material = Metal`, Reflectance 0.1. `kristall_basis.py`: `schuppe(..., farben=(oben, oben2, fase))`, `SOLID_OVERRIDE`/`GRAD_OVERRIDE`.
+- Roblox (Model / Textur): Fennek 106308162758014 / 109643395307096, Kamel 128250600801620 / 116763930135236, Chamaeleon 137312743063835 / 102236532143782, Wuestenschildkroete 88066747414744 / 123743482292427, Karakal 80888697130737 / 113916327172851, Panzerskorpion 82772581977223 / 117423913533781, Sphinxkatze 84740006527175 / 78507780022762. Textur-Volltoene x0.8 abgedunkelt (Gold nicht).
+- Geprueft in der Tierschau (Reihe z = 78). Skorpion ~53k Dreiecke (schwer). Offen: Fell ruhiger, Skorpion-Beine gebogener, Pyramide mit Ziegelmuster.

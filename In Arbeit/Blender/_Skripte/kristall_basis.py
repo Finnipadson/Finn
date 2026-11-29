@@ -25,6 +25,8 @@ GRAD = {"kcyan": ["#1b2a8f", "#2f5fff", "#38c8ff", "#8aeaff"],
         "haut": ["#1c1350", "#33208f", "#7a2fe0", "#ff45e6"],
         "auge": ["#2fd0ff", "#8ff0ff", "#ffffff", "#ffffff"],
         "rachen": ["#5a0f66", "#ff3ad8", "#ff8af0", "#ffd0fa"]}
+SOLID.update(globals().get("SOLID_OVERRIDE", {}))
+GRAD.update(globals().get("GRAD_OVERRIDE", {}))
 GRAD.update(globals().get("EXTRA_GRAD", {}))
 assert len(GRAD) <= 8, "max. 8 Verlaeufe im Atlas"
 SN = list(SOLID); GN = list(GRAD)
@@ -69,12 +71,13 @@ def atlas():
 IMG = atlas()
 
 
-def material(name, emission=0.0, rough=0.45, back=False):
+def material(name, emission=0.0, rough=0.45, back=False, metall=0.0):
     m = D.materials.new(name); m.use_nodes = True; nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     t = nt.nodes.new("ShaderNodeTexImage"); t.image = IMG; t.interpolation = "Linear"
     nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metall
     if emission > 0:
         nt.links.new(t.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = emission
     m.use_backface_culling = False
@@ -85,7 +88,8 @@ M_PANZER = material(PREFIX + "_Panzer", rough=0.38)
 M_GLOW = material(PREFIX + "_Kristall", emission=0.75, rough=0.15)
 M_HAUT = material(PREFIX + "_Haut", emission=0.35, rough=0.6)
 M_AUGE = material(PREFIX + "_Auge", emission=4.0, rough=0.2)
-MATS = [M_PANZER, M_GLOW, M_HAUT, M_AUGE]
+M_GOLD = material(PREFIX + "_Gold", rough=0.25, metall=1.0)
+MATS = [M_PANZER, M_GLOW, M_HAUT, M_AUGE, M_GOLD]
 
 
 # ---------------------------------------------------------------- Geometrie-Sammler
@@ -102,6 +106,9 @@ class Geo:
 
     def obj(s, grenze=18000):
         """Ein Objekt je max. 'grenze' Dreiecke (Roblox-Grenze pro MeshPart ~20k)."""
+        gold = {tuple(round(c, 5) for c in uv_s(g)) for g in globals().get("GOLD_NAMEN", ())}
+        if gold:
+            s.f = [(f[0], f[1], 4) if f[2] == 0 and all(tuple(round(c, 5) for c in u) in gold for u in f[1]) else f for f in s.f]
         teile, akt, n = [], [], 0
         for f in s.f:
             t = len(f[0]) - 2
@@ -175,7 +182,7 @@ def buendel(g, basis, richtung, L, r, grad, flach=1.0, versenkt=0.15):
                  "kcyan" if grad != "kcyan" else "kmag", flach, versenkt)
 
 
-def schuppe(g, p, nrm, vor, L, B, H, basis):
+def schuppe(g, p, nrm, vor, L, B, H, basis, farben=None):
     """Flache Panzerplatte wie ein Dachziegel: 6-eckiger Umriss, helle Fase rundum, dunkle Oberseite mit Mittelgrat.
     Spitze zeigt in Fliessrichtung und hebt sich leicht ab."""
     n = V(nrm).normalized(); f = V(vor) - n * V(vor).dot(n)
@@ -189,9 +196,10 @@ def schuppe(g, p, nrm, vor, L, B, H, basis):
     innen = p - n * 0.3
     for k in range(6):
         k2 = (k + 1) % 6
-        g.face([um[k], um[k2], ob[k2], ob[k]], uv_s(f"p{min(4, basis + 2)}"), 0, innen=innen)   # Fase hell
+        g.face([um[k], um[k2], ob[k2], ob[k]], uv_s(farben[2]) if farben else uv_s(f"p{min(4, basis + 2)}"), 0, innen=innen)   # Fase hell
     grat_v = p + f * (L * -0.34) + n * (H * 1.5); grat_h = p + f * (L * 0.5) + n * (H * 2.3)
     top = uv_s(f"p{basis}"); top2 = uv_s(f"p{min(4, basis + 1)}")
+    if farben: top, top2 = uv_s(farben[0]), uv_s(farben[1])
     g.face([ob[0], ob[1], ob[2], grat_h, grat_v], top, 0, innen=innen)
     g.face([ob[2], ob[3], grat_h], top, 0, innen=innen)
     g.face([ob[0], grat_v, grat_h, ob[4], ob[5]], top2, 0, innen=innen)

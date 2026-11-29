@@ -9,7 +9,7 @@ PREFIX = ARGS[1] if len(ARGS) > 1 else "KD"
 TIER = ARGS[2] if len(ARGS) > 2 else "kristalldrache"
 D = bpy.data; C = bpy.context
 GRENZE = 18000
-GRUPPE = {0: "Panzer", 1: "Kristall", 3: "Kristall", 2: "Haut"}
+GRUPPE = {0: "Panzer", 1: "Kristall", 3: "Kristall", 2: "Haut", 4: "Gold"}
 
 quellen = [o for o in D.objects if o.type == "MESH" and o.name.startswith(PREFIX + "_")]
 bm_g = {}
