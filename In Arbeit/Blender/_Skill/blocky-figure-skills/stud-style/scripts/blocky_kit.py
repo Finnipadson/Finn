@@ -456,6 +456,29 @@ def contact_sheet(name, path, views=((-32, 16), (60, 12), (180, 14)), size=480):
     sc.render.resolution_x, sc.render.resolution_y = old[0], old[1]; sc.camera.location, sc.camera.rotation_euler = old[2], old[3]
     return path
 
+def prepare_viewport(shading='MATERIAL'):
+    """Call before saving a .blend for the user: every 3D view opens in Material Preview (RENDERED is not restored
+    on load!) using scene lights + world + compositor = looks like the EEVEE render (shaders, studs,
+    glow, outline culling) with scene lights/world, compositor (bloom) on and looking through the camera.
+    Without this, Blender opens in Solid mode: no studs, no glow, outline hulls drawn as black shells."""
+    n = 0
+    for scr in bpy.data.screens:
+        for area in scr.areas:
+            if area.type != 'VIEW_3D': continue
+            sp = area.spaces.active; sh = sp.shading
+            try: sh.type = shading
+            except TypeError: sh.type = 'MATERIAL'
+            sh.use_scene_lights = True; sh.use_scene_world = True
+            sh.use_scene_lights_render = True; sh.use_scene_world_render = True
+            try: sh.use_compositor = 'ALWAYS'
+            except (TypeError, AttributeError): pass
+            sh.show_backface_culling = True               # also hides outline hulls in Solid mode
+            if sp.region_3d is not None and bpy.context.scene.camera is not None:
+                sp.region_3d.view_perspective = 'CAMERA'
+            sp.overlay.show_relationship_lines = False; sp.overlay.show_extras = False
+            n += 1
+    return n
+
 # ----------------------------------------------------------------------------- showcase animation
 def controller(name, wild=0.5):
     """Empty holding the calm<->wild knob (0..1). All drivers read ['wild']."""

@@ -130,6 +130,9 @@ def run(out_dir, mode="sheet", preset=None, wild=0.5):
     if mode in ("clip", "all"):
         animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_loop.mp4"), frames=120, fps=30))
     if mode in ("export", "all"): print(bk.export_roblox(NAME, os.path.join(out_dir, "roblox"), height_studs=8.0)[1])
+    if mode in ("blend", "all"):
+        import bpy; animate(wild); bk.prepare_viewport()      # opens in Rendered view, through the camera
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, f"{NAME}.blend"))
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]

@@ -43,6 +43,8 @@ rebuilds everything from scratch, and verify with renders after every change.
 - MUST: one script, rerunnable, STEPS list, parts list first.
 - MUST: render-check after each step group; never claim a look you have not rendered.
 - MUST: keep user data safe - only `BK_<name>` collections are cleared; save the .blend as `<Model>/<model>.blend`.
+- MUST: call `bk.prepare_viewport()` right before saving a .blend - otherwise Blender opens it in Solid mode
+  (no studs, no glow, black outline shells) and the user thinks the model differs from the renders.
 - SHOULD: one change per iteration (attribution of improvements/regressions).
 
 ## Files

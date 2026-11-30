@@ -181,7 +181,7 @@ def run(out_dir, mode="sheet", preset=None, wild=0.5):
         animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), 120, 30))
     if mode in ("export", "all"): print(bk.export_roblox(NAME, os.path.join(HERE, "roblox"), height_studs=8.0)[1])
     if mode in ("blend", "all"):
-        import bpy; animate(wild)
+        import bpy; animate(wild); bk.prepare_viewport()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallskorpion.blend")); print("BLEND saved")
 
 if __name__ == "__main__" and "--" in sys.argv:
