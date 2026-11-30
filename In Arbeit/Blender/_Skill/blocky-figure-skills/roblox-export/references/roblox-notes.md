@@ -29,6 +29,16 @@ for _, p in model:GetDescendants() do
 end
 ```
 
+## Verified import (Kristallskorpion, 2026-11-30)
+- Open Cloud upload (rbx-import-asset skill) of the kit FBX: approved within ~10 s, 9 MeshParts, every part got its
+  stud texture as `TextureID` automatically (no extra Image uploads needed), height exactly as exported (12.0 studs).
+- Inserted as a **package**, rotated by an arbitrary yaw (-45°) and placed near the camera focus.
+- After zeroing the yaw the model's FRONT faces **-Z**; rotate 180° about Y so it faces +Z (e.g. toward a spawn at the origin).
+- Parts arrive unanchored → anchor all. Glow parts: `Material = Neon` + colour from the manifest; the texture can stay.
+- Stud tiles are 256 px (`_stud_tile`): smaller textures get downscaled by graphics quality and colours smear.
+- After `screen_capture` with a camera position: `workspace.CurrentCamera:Destroy()` so the user can move the Studio camera again.
+- Pedestal export: `export_roblox(..., with_pedestal=True)`; `height_studs` is then the total height.
+
 ## Untested points (be honest when reporting)
-- UV tiling > 1 on MeshPart textures relies on Roblox texture wrap = repeat (assumed, not verified in Studio).
+- UV tiling > 1 on MeshPart textures: verified - studs repeat correctly in Studio.
 - Embedded FBX textures: if the importer ignores them, upload the PNGs from `textures/` and set `TextureID` per part.

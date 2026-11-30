@@ -1,0 +1,87 @@
+{
+  "name": "Kristallskorpion",
+  "height_studs": 12.0,
+  "parts": [
+    {
+      "mesh": "Kristallskorpion_PedBase",
+      "color": "#3F3850",
+      "neon": false,
+      "studs": true,
+      "tris": 588,
+      "texture": "textures\\Kristallskorpion_PedBase.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_PedGlow",
+      "color": "#FF89ED",
+      "neon": true,
+      "studs": false,
+      "tris": 480,
+      "texture": "textures\\Kristallskorpion_PedGlow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_PedTile",
+      "color": "#433552",
+      "neon": false,
+      "studs": true,
+      "tris": 108,
+      "texture": "textures\\Kristallskorpion_PedTile.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_PedGold",
+      "color": "#FFCE27",
+      "neon": false,
+      "studs": false,
+      "tris": 252,
+      "texture": "textures\\Kristallskorpion_PedGold.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_PedFloor",
+      "color": "#503F61",
+      "neon": false,
+      "studs": true,
+      "tris": 252,
+      "texture": "textures\\Kristallskorpion_PedFloor.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Main",
+      "color": "#1E1530",
+      "neon": false,
+      "studs": true,
+      "tris": 2580,
+      "texture": "textures\\Kristallskorpion_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Second",
+      "color": "#3A2466",
+      "neon": false,
+      "studs": true,
+      "tris": 432,
+      "texture": "textures\\Kristallskorpion_Second.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Accent",
+      "color": "#9A3CF5",
+      "neon": false,
+      "studs": true,
+      "tris": 1436,
+      "texture": "textures\\Kristallskorpion_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Glow",
+      "color": "#FF4FF5",
+      "neon": true,
+      "studs": false,
+      "tris": 856,
+      "texture": "textures\\Kristallskorpion_Glow.png",
+      "over_limit": false
+    }
+  ]
+}

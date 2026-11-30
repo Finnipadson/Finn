@@ -544,27 +544,29 @@ def render_clip(path, frames=120, fps=30):
     return sc.render.filepath
 
 # ----------------------------------------------------------------------------- roblox export
-def _stud_tile(path, color, studs, px=32):
-    """Bakes the printed stud of one cell into a small tileable PNG (sRGB)."""
+def _stud_tile(path, color, studs, px=256):
+    """Bakes the printed stud of one cell into a tileable PNG (sRGB). 256 px: Roblox downscales tiny
+    textures by graphics quality and then the colours smear - keep tiles >= 256 px."""
     import numpy as np
-    c = list(color[:3]); dark = [x * 0.72 for x in c]; light = [min(1, x * 1.18 + 0.01) for x in c]
-    a = np.zeros((px, px, 4), dtype=np.float32); a[..., 3] = 1
-    for y in range(px):
-        for x in range(px):
-            d = max(abs((x + 0.5) / px - 0.5), abs((y + 0.5) / px - 0.5))
-            col = c if (not studs or d >= 0.36) else (dark if d >= 0.30 else light)
-            a[y, x, :3] = [_lin2srgb(v) for v in col]
+    c = np.array(color[:3], dtype=np.float32); dark = c * 0.72; light = np.minimum(1, c * 1.18 + 0.01)
+    u = (np.arange(px) + 0.5) / px - 0.5; d = np.maximum(np.abs(u)[None, :], np.abs(u)[:, None])
+    col = np.empty((px, px, 3), np.float32); col[:] = c
+    if studs:
+        col[(d < 0.36)] = dark; col[(d < 0.30)] = light
+    srgb = np.where(col <= 0.0031308, col * 12.92, 1.055 * np.power(np.clip(col, 0, 1), 1 / 2.4) - 0.055)
+    a = np.concatenate([srgb, np.ones((px, px, 1), np.float32)], axis=2)
     img = bpy.data.images.new(os.path.basename(path), px, px); img.pixels.foreach_set(a.ravel())
     img.filepath_raw = path; img.file_format = 'PNG'; img.save()
     return img
 
-def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_tris=20000):
+def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_tris=20000, with_pedestal=False):
     """Bakes the figure to Roblox-ready meshes: modifiers applied (outline dropped), split by material,
     scaled so the figure is `height_studs` tall (1 BU = 1 stud in the FBX), bottom at 0,
     one tiny stud-tile texture per colour (UVs tile 1 cell = 1 texture repeat), FBX + manifest.json.
-    include: list of objects (default: every mesh in BK_<name> except the pedestal)."""
+    include: list of objects (default: every mesh in BK_<name>; pedestal only with with_pedestal=True).
+    height_studs = total height of everything exported (with pedestal: figure + base)."""
     os.makedirs(out_dir, exist_ok=True); tex_dir = os.path.join(out_dir, "textures"); os.makedirs(tex_dir, exist_ok=True)
-    src = include or [o for o in bpy.data.collections[f"BK_{name}"].all_objects if o.type == 'MESH' and not o.name.endswith("_Pedestal")]
+    src = include or [o for o in bpy.data.collections[f"BK_{name}"].all_objects if o.type == 'MESH' and (with_pedestal or not o.name.endswith("_Pedestal"))]
     for o in src:
         for md in o.modifiers:
             if md.type == 'SOLIDIFY' and md.name.startswith("BK_Outline"): md.show_viewport = False

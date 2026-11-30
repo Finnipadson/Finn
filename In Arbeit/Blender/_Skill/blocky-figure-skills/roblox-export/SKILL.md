@@ -8,7 +8,7 @@ description: Export a stud-style / blocky Blender model into Roblox Studio at th
 ## Inputs
 - Model in `BK_<name>` (kit-built) or a list of mesh objects.
 - Target height in studs (default: prop 4-6, pet 3-5, character 6-8, boss/landmark 12-30).
-- Include pedestal? Default no (pedestal is presentation only).
+- Include pedestal? Default no (pedestal is presentation only); for display statues pass `with_pedestal=True`.
 
 ## Workflow
 1. Decide height in studs (ask only if the role in the game is unknown and size matters for gameplay).
