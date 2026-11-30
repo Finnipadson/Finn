@@ -11,9 +11,11 @@ reconstruction reports are German.
 | `blocky-animals` | blocky creatures, pets, bosses | `blocky-animals/SKILL.md` |
 | `showcase` | loop clip, turntable, glow presets, calm↔wild | `showcase/SKILL.md` |
 | `roblox-export` | getting the model into Roblox Studio | `roblox-export/SKILL.md` |
+| `/blockfigur` (command only) | `konzept` → detailed image-AI prompt for a multi-view concept sheet; `bau` → build from that sheet | `blockfigur/SKILL.md` |
+| `/blockclip` (command only) | looping showcase video: preset, calm/wild, length, format, static/turntable | `blockclip/SKILL.md` |
 
 ## Install (Claude Code)
-Copy the five skill folders (keep them siblings - the others load `../stud-style/scripts/blocky_kit.py`)
+Copy the seven skill folders (keep them siblings - the others load `../stud-style/scripts/blocky_kit.py`)
 into `~/.claude/skills/` or a project's `.claude/skills/`. `tests/` and `reconstruction/` are documentation only.
 
 ## Quick test (headless)

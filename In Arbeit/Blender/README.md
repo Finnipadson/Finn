@@ -85,4 +85,4 @@ für neue Modelle als Vorlage kopieren und anpassen.
 `_Skill/blocky-figure-skills/` (+ `.zip`): 5 Agent-Skills für Block-Figuren im „stud-style“ (aus Screenshots rekonstruiert):
 stud-style (Stilregeln + Bibliothek `blocky_kit.py`), plan-first (Teileliste → STEPS-Build-Skript → Look-Fix-Schleife),
 blocky-animals, showcase (Loop-Clip, Presets, calm↔wild), roblox-export (FBX nach Farbe, Noppen-Texturen, Manifest).
-Bericht: `reconstruction/rekonstruktionsbericht.md`. Test: `blender -b --factory-startup --python plan-first/scripts/build_template.py -- <Ordner> all`.
+Befehle: `/blockfigur konzept|bau`, `/blockclip`. Installiert in `~/.claude/skills/`. Bericht: `reconstruction/rekonstruktionsbericht.md`. Test: `blender -b --factory-startup --python plan-first/scripts/build_template.py -- <Ordner> all`.
