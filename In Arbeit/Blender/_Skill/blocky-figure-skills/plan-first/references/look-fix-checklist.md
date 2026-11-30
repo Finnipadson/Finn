@@ -1,0 +1,44 @@
+# Look → find what's off → fix · repeat - checklist
+
+Go top to bottom; the first failing item is the next fix. One fix per iteration.
+
+## A. Construction (broken builds - like a part flipped upright or flying off)
+- [ ] Every part is where the plan says: no part rotated 90° wrong, none floating away, none sunk into the base.
+- [ ] Children follow parents (wing/head move with body) - check `ob.parent`.
+- [ ] Nothing pierces the pedestal floor; feet/base sit exactly on `top_z`.
+- [ ] Symmetric parts are mirrored, not duplicated on one side.
+
+## B. Silhouette and proportion
+- [ ] Subject recognisable from the silhouette in all 3 views.
+- [ ] Head/face large and readable (creatures: head ≈ 30-45% of body height - toy proportions).
+- [ ] Back view is not an empty box: add plates, spikes, tail, moss, crystals.
+- [ ] Figure fills ~60-75% of frame height in the hero render.
+
+## C. Style rules (from stud-style)
+- [ ] Studs visible on main surfaces, not stretched; none modelled.
+- [ ] 3-5 colours + glow; main colour clearly dominant.
+- [ ] Ink outline visible on silhouette.
+- [ ] Glow only on accents; bloom not washing out the figure.
+- [ ] Edges crisp; no smooth blobs.
+
+## D. Face (creatures)
+- [ ] Eyes readable from the 3/4 hero angle (pupils face camera side).
+- [ ] Expression matches brief (cute: big eyes, small mouth; boss: brows angled, teeth, glowing eyes).
+
+## E. Presentation
+- [ ] Pedestal style matches theme; 2-4 story props.
+- [ ] Background gradient + preset consistent with glow colour.
+- [ ] No clipping camera, no black frame.
+
+## F. Technical
+- [ ] Script reruns from scratch without errors.
+- [ ] Block count reasonable (< ~3000 per Part); render time OK.
+- [ ] Export target? → run roblox-export checks.
+
+## Diagnosis hints
+| Symptom | Usual cause |
+|---|---|
+| Part appears at world origin | child location set as world coords - use pivot difference (Part does this) |
+| Part in wrong place only after animation | driver expression overwrote rest value - expressions must start with the rest value |
+| Bounds/camera wrong | stale matrices - `view_layer.update()` before reading `matrix_world` |
+| Holes between tilted blocks | missing core box - `block_cloud` adds one; raise `shell` or lower `tilt` |

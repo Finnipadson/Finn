@@ -1,0 +1,71 @@
+---
+name: stud-style
+description: Visual style rules + shared Blender toolkit for chunky "stud-style" block models - collectible-figure look with chunky blocks, crisp edges, bright colours, flat printed studs (no 3D bumps), 3-5 colour palette (60/30/10), dark ink outline, glowing accents and a display pedestal. Use whenever building or reviewing any blocky / toy-brick / Roblox-style model, prop, building or creature in Blender, and as the base for the plan-first, blocky-animals, showcase and roblox-export skills. Not for realistic, smooth-organic or sculpted models.
+---
+
+# stud-style
+
+Base skill of the blocky-figure pack. It defines how every model looks and ships `scripts/blocky_kit.py`,
+the shared bpy toolkit used by all other skills of the pack.
+
+## When to use / not use
+- USE: user wants a blocky, toy-brick, voxel-ish, "Roblox-look", collectible-figure or pedestal-diorama model in Blender.
+- USE: reviewing such a model ("why does it look off?") - check against the rules below.
+- DO NOT USE: realistic/PBR scans, smooth organic creatures (use metaball/sculpt workflows), pure 2D pixel art.
+
+## Prerequisites
+- Blender 4.2+ (tested: 5.3), EEVEE. Python access via Blender MCP (`execute_blender_code`) or headless
+  `blender -b --factory-startup --python script.py -- args`.
+- Load the kit: `sys.path.insert(0, r"<pack>/stud-style/scripts"); import blocky_kit as bk`.
+
+## Hard rules (MUST)
+| # | Rule | How (kit) | Check |
+|---|------|-----------|-------|
+| S1 | Shapes are chunky boxes, prisms, pyramids. No subdivision, no smooth shading. | `Part.box/prism/spike` | no Subsurf modifier; polygons flat |
+| S2 | Crisp edges: one tiny bevel segment only. | `BEVEL=0.008`, 1 segment, angle limit | edges catch a highlight line, corners stay square |
+| S3 | Studs are PRINTED (texture), never geometry. No bump. | `stud_mat()` UV pattern, cell `CELL=0.1` | zero stud meshes; flat faces show square grid |
+| S4 | 3-5 colours per model: 60% main, 30% second, 10% accent (+ 1 glow colour). | `bk.palette(main, second, accent, glow, extra)` | count materials; estimate area share in the hero render |
+| S5 | Dark ink outline around every solid part. | inverted hull: Solidify, flip normals, back-face-culled `BK_Outline` | outline visible on silhouette at 1080 px |
+| S6 | Glow only on accents (runes, gems, eyes, dashes, rims) - never whole bodies. | `glow_mat()` + compositor Bloom | glow area < 10% of model |
+| S7 | Model faces -Y, stands on z=0 (or on the pedestal top). | conventions in kit | front view shows face |
+| S8 | Studs/stripes follow the block: UVs are per-face in BU, so tilted blocks carry tilted studs. | automatic in `Part.box` | grid aligned to each block |
+
+## Recommended (SHOULD)
+- Present on a collector pedestal (`bk.pedestal`): octagon (stone/fortress themes) or round with segmented
+  outer ring (creatures/bosses), dark plinth, gold band, studded themed floor, dashed glow marks, scattered tiles.
+- Gold/yellow (#FFC21A) as the default accent for trims, bands, crowns, rims.
+- Add 2-4 "story props" on the base (pillars, rocks, treasure chest, coins, crystals) that match the theme.
+- Detach and float secondary parts (fists, gems, rings) with dashed orbit rings for a magical read.
+- Material colours on shader inputs; `diffuse_color` is viewport only.
+
+## Colour recipe
+1. Pick the theme's main hue (60%) - it covers the body.
+2. Second colour (30%) = darker/neutral partner (slate, cream, brown) for belly, armour plates, limbs.
+3. Accent (10%) = gold by default; used on bands, trims, crown, claws.
+4. Glow = complementary saturated colour (cyan on warm models, orange on dark, pink on purple).
+5. Optional extra = darker shade of main for stripes/feathers. Never more than 5 + glow.
+Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
+
+## Default parameters (change only with reason)
+`CELL 0.10 BU` (stud cell) · `BEVEL 0.008` · `OUTLINE 0.02` (~1% of figure height; scale with model size)
+· figure height 2-4 BU · pedestal radius ≈ 0.5-0.6 × figure height · Bloom strength 0.3-0.8 by preset.
+
+## Toolkit map (`scripts/blocky_kit.py`)
+| Function | Use |
+|---|---|
+| `begin(name)` / `isolate(name)` | (re)build only inside `BK_<name>`; never touches other user data |
+| `palette`, `stud_mat`, `glow_mat`, `outline_mat`, `hex2lin` | materials |
+| `Part(name, pivot, parent, outline, bevel)` + `.box/.prism/.spike/.finish` | one animatable object made of many blocks |
+| `block_cloud` | organic mass from many small tilted blocks |
+| `dash_ring`, `sparkles`, `eyes`, `mouth` | effects + faces |
+| `pedestal(name, preset, style)` | display base, returns (part, top_z) |
+| `setup_stage`, `orbit_camera`, `render_still`, `contact_sheet` | lighting, camera, look-loop renders |
+| `controller`, `animate`, `pulse`, `render_clip` | showcase loops (see showcase skill) |
+| `export_roblox` | Roblox export (see roblox-export skill) |
+
+## References (read only when needed)
+- `references/style-rules.md` - detailed visual analysis, part vocabulary, outline/glow technique choices,
+  failure gallery. Read when designing a new model type or when a render "looks wrong".
+
+## Definition of done
+All MUST rules pass in a 3-view contact sheet (`bk.contact_sheet`) and a 1080 px hero render was inspected.

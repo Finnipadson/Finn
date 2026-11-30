@@ -79,3 +79,10 @@ In Blender ausführen mit `exec(open(r"...\_Skripte\<datei>.py", encoding="utf-8
 
 Die Skripte sind auf die Lavadrache-Namen zugeschnitten (z. B. `Schwanz_J*`, `Drachenkoerper`) –
 für neue Modelle als Vorlage kopieren und anpassen.
+
+## Skill-Paket (`_Skill/`)
+
+`_Skill/blocky-figure-skills/` (+ `.zip`): 5 Agent-Skills für Block-Figuren im „stud-style“ (aus Screenshots rekonstruiert):
+stud-style (Stilregeln + Bibliothek `blocky_kit.py`), plan-first (Teileliste → STEPS-Build-Skript → Look-Fix-Schleife),
+blocky-animals, showcase (Loop-Clip, Presets, calm↔wild), roblox-export (FBX nach Farbe, Noppen-Texturen, Manifest).
+Bericht: `reconstruction/rekonstruktionsbericht.md`. Test: `blender -b --factory-startup --python plan-first/scripts/build_template.py -- <Ordner> all`.
