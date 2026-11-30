@@ -8,7 +8,7 @@
 
 ## Limits (check current docs if in doubt)
 - ~20,000 triangles per MeshPart (kit flags `over_limit`).
-- Textures are downscaled to max 1024 px; the 32 px stud tiles are far below.
+- Textures are downscaled to max 1024 px (and further by graphics quality); stud tiles are 256 px.
 - No emission in Roblox meshes → use `Material.Neon` (+ Bloom in Lighting) for glow parts.
 
 ## Post-import Luau (run in Studio command bar / MCP execute_luau)

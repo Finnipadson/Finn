@@ -15,7 +15,7 @@ description: Export a stud-style / blocky Blender model into Roblox Studio at th
 2. `fbx, manifest = bk.export_roblox(NAME, out_dir, height_studs=H)`. It:
    - evaluates every mesh with modifiers (bevel kept, outline Solidify disabled → outline is NOT exported),
    - merges by material → one mesh per colour (`<name>_<Role>`), bottom at y=0, centred, 1 BU = 1 stud,
-   - bakes a 32 px tileable stud tile per colour (`textures/`), UVs tile 1 stud cell per repeat,
+   - bakes a 256 px tileable stud tile per colour (`textures/`), UVs tile 1 stud cell per repeat,
    - exports FBX (`FBX_SCALE_UNITS`, forward -Z, up Y, textures embedded) + `<name>_manifest.json`
      (mesh, hex colour, neon flag, triangle count, over_limit flag).
 3. Check the manifest: every part `over_limit == false` (Roblox mesh limit ≈ 20k triangles); otherwise raise
