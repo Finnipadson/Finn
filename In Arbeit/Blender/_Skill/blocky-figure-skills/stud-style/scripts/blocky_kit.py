@@ -559,36 +559,51 @@ def _stud_tile(path, color, studs, px=256):
     img.filepath_raw = path; img.file_format = 'PNG'; img.save()
     return img
 
-def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_tris=20000, with_pedestal=False):
+def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_tris=20000, with_pedestal=False, groups=None):
     """Bakes the figure to Roblox-ready meshes: modifiers applied (outline dropped), split by material,
     scaled so the figure is `height_studs` tall (1 BU = 1 stud in the FBX), bottom at 0,
-    one tiny stud-tile texture per colour (UVs tile 1 cell = 1 texture repeat), FBX + manifest.json.
+    one stud-tile texture per colour (UVs tile 1 cell = 1 texture repeat), FBX + manifest.json.
     include: list of objects (default: every mesh in BK_<name>; pedestal only with with_pedestal=True).
-    height_studs = total height of everything exported (with pedestal: figure + base)."""
+    height_studs = total height of everything exported (with pedestal: figure + base).
+    groups: optional {group: [object names]} to split by BODY PART as well (for per-limb animation in Roblox).
+      Meshes are then named <name>_<group>_<colour>; objects in no group go to group "Static".
+      For every group a tiny marker mesh <name>_Pivot_<group> is exported at the pivot (origin) of the
+      group's FIRST object (its joint) - in Roblox read the marker's Position, then hide it."""
     os.makedirs(out_dir, exist_ok=True); tex_dir = os.path.join(out_dir, "textures"); os.makedirs(tex_dir, exist_ok=True)
     src = include or [o for o in bpy.data.collections[f"BK_{name}"].all_objects if o.type == 'MESH' and (with_pedestal or not o.name.endswith("_Pedestal"))]
+    group_of, pivots = {}, {}
+    if groups:
+        for g, names in groups.items():
+            for n in names: group_of[n] = g
     for o in src:
         for md in o.modifiers:
             if md.type == 'SOLIDIFY' and md.name.startswith("BK_Outline"): md.show_viewport = False
     bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
-    per_mat = {}
+    if groups:
+        for g, names in groups.items():
+            ob0 = bpy.data.objects.get(names[0])
+            if ob0 is not None: pivots[g] = ob0.matrix_world.translation.copy()
+    per_key = {}
     for o in src:
+        g = group_of.get(o.name, "Static") if groups else None
         me = bpy.data.meshes.new_from_object(o.evaluated_get(deps)); me.transform(o.matrix_world)
         bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active
         for f in bm.faces:
             mat = me.materials[f.material_index] if f.material_index < len(me.materials) else None
             if mat is None or mat.name == "BK_Outline": continue
-            per_mat.setdefault(mat.name, []).append(
+            per_key.setdefault((g, mat.name), []).append(
                 [(l.vert.co.copy(), tuple(l[uvl].uv) if uvl else (0, 0)) for l in f.loops])
         bm.free(); bpy.data.meshes.remove(me)
     for o in src:
         for md in o.modifiers:
             if md.type == 'SOLIDIFY' and md.name.startswith("BK_Outline"): md.show_viewport = True
-    allp = [p for faces in per_mat.values() for f in faces for p, _ in f]
+    allp = [p for faces in per_key.values() for f in faces for p, _ in f]
     lo = Vector([min(p[i] for p in allp) for i in range(3)]); hi = Vector([max(p[i] for p in allp) for i in range(3)])
     k = height_studs / max(hi.z - lo.z, 1e-6); off = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-    tmp_coll = _coll(f"BK_{name}_Export", clear=True); objs, manifest = [], {"name": name, "height_studs": height_studs, "parts": []}
-    for mname, faces in per_mat.items():
+    tmp_coll = _coll(f"BK_{name}_Export", clear=True); objs = []
+    manifest = {"name": name, "height_studs": height_studs, "parts": [], "pivots": {}}
+    mats = {}
+    for (g, mname), faces in per_key.items():
         src_mat = bpy.data.materials[mname]; color = tuple(src_mat.get("bk_color", (0.5, 0.5, 0.5)))
         studs = bool(src_mat.get("bk_studs", 0)); glow = bool(src_mat.get("bk_glow", 0))
         bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); tris = 0
@@ -600,14 +615,23 @@ def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_
             for l, (_, uv) in zip(nf.loops, f): l[uvl].uv = (uv[0] / cell, uv[1] / cell)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         short = mname[len(name) + 1:] if mname.startswith(name + "_") else mname
-        me = bpy.data.meshes.new(f"{name}_{short}"); bm.to_mesh(me); bm.free()
-        tex = os.path.join(tex_dir, f"{name}_{short}.png"); img = _stud_tile(tex, color, studs)
-        em = bpy.data.materials.new(f"RBX_{name}_{short}"); em.use_nodes = True; bs = _principled(em)
-        it = em.node_tree.nodes.new('ShaderNodeTexImage'); it.image = img; em.node_tree.links.new(it.outputs['Color'], bs.inputs['Base Color'])
-        me.materials.append(em); ob = bpy.data.objects.new(f"{name}_{short}", me); tmp_coll.objects.link(ob); objs.append(ob)
+        mesh_name = f"{name}_{g}_{short}" if g else f"{name}_{short}"
+        me = bpy.data.meshes.new(mesh_name); bm.to_mesh(me); bm.free()
+        if short not in mats:   # one texture + export material per colour, shared by all groups
+            tex = os.path.join(tex_dir, f"{name}_{short}.png"); img = _stud_tile(tex, color, studs)
+            em = bpy.data.materials.new(f"RBX_{name}_{short}"); em.use_nodes = True; bs = _principled(em)
+            it = em.node_tree.nodes.new('ShaderNodeTexImage'); it.image = img; em.node_tree.links.new(it.outputs['Color'], bs.inputs['Base Color'])
+            mats[short] = (em, tex)
+        em, tex = mats[short]
+        me.materials.append(em); ob = bpy.data.objects.new(mesh_name, me); tmp_coll.objects.link(ob); objs.append(ob)
         hexcol = '#%02X%02X%02X' % tuple(int(round(_lin2srgb(v) * 255)) for v in color)
-        manifest["parts"].append({"mesh": ob.name, "color": hexcol, "neon": glow, "studs": studs, "tris": tris,
+        manifest["parts"].append({"mesh": ob.name, "group": g, "color": hexcol, "neon": glow, "studs": studs, "tris": tris,
                                   "texture": os.path.relpath(tex, out_dir), "over_limit": tris > max_tris})
+    for g, pv in pivots.items():   # joint markers (tiny cubes) - Roblox keeps their world position
+        pm = bpy.data.meshes.new(f"{name}_Pivot_{g}"); bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=0.05); bmesh.ops.translate(bm, verts=bm.verts, vec=(pv - off) * k)
+        bm.to_mesh(pm); bm.free(); ob = bpy.data.objects.new(pm.name, pm); tmp_coll.objects.link(ob); objs.append(ob)
+        manifest["pivots"][g] = ob.name
     bpy.ops.object.select_all(action='DESELECT')
     for ob in objs: ob.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
@@ -618,5 +642,6 @@ def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_
         json.dump(manifest, fh, indent=2)
     for ob in objs:
         me = ob.data; bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
+    for em, _ in mats.values(): bpy.data.materials.remove(em)
     bpy.data.collections.remove(tmp_coll)
     return fbx, manifest

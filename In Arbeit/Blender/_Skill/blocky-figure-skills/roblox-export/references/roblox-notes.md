@@ -40,12 +40,15 @@ end
 - Pedestal export: `export_roblox(..., with_pedestal=True)`; `height_studs` is then the total height.
 
 ## Idle animation in Roblox
-- The export merges parts BY COLOUR, so body parts can't move separately in Roblox. Quick idle = whole figure:
-  client LocalScript moving the figure's MeshParts relative to a pivot at its feet (lift + lean + slow yaw) and
-  lerping the Neon colour for a glow pulse. Example: `Kristallskorpion/roblox/KristallskorpionIdle.client.lua`.
+- Default export merges parts BY COLOUR -> the figure can only move as a whole (lift/lean/yaw + glow pulse).
+- Per-limb idle: export with `groups={"Body": [body, legs...], "Head": [...], "ClawL": [...], ...}`
+  (first object of each group = joint). Meshes become `<name>_<Group>_<Colour>`, plus invisible markers
+  `<name>_Pivot_<Group>` at the joints. Client LocalScript: body delta around the Body pivot, every limb =
+  body delta * rotation about its own pivot; parts keep their rest CFrame. Small angles (3-12 deg) so limbs
+  never visibly detach. Verified with Kristallskorpion (29 parts + 5 pivots, `KristallskorpionIdle.client.lua`).
+- After insert: hide pivot markers (Transparency 1, CanCollide/CanQuery/CanTouch false, no shadow).
 - StreamingEnabled games: set the model to `ModelStreamingMode = Persistent` and wait for the parts in the script,
   otherwise the script finds the model without parts and silently does nothing.
-- Per-limb idle (head, claws, tail moving separately) needs an export split by body part (or a rig) - not built yet.
 
 ## Untested points (be honest when reporting)
 - UV tiling > 1 on MeshPart textures: verified - studs repeat correctly in Studio.

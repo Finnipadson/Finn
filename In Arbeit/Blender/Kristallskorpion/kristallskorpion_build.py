@@ -169,6 +169,15 @@ def animate(wild=0.5, frames=120):
     bk.pulse(M["glow"], c, frames)
     return c
 
+# body parts for per-limb animation in Roblox (first object of each group = its joint/pivot); legs ride with the body
+EXPORT_GROUPS = {
+    "Body": [f"{NAME}_Body"] + [f"{NAME}_Leg{s}{i}" for s in "LR" for i in range(1, 5)],
+    "Head": [f"{NAME}_Head"],
+    "ClawL": [f"{NAME}_ClawL"],
+    "ClawR": [f"{NAME}_ClawR"],
+    "Tail": [f"{NAME}_Tail"],
+}
+
 def run(out_dir, mode="sheet", preset=None, wild=0.5):
     if preset: PLAN["preset"] = preset
     os.makedirs(out_dir, exist_ok=True)
@@ -179,7 +188,7 @@ def run(out_dir, mode="sheet", preset=None, wild=0.5):
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
     if mode in ("clip", "all"):
         animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), 120, 30))
-    if mode in ("export", "all"): print(bk.export_roblox(NAME, os.path.join(HERE, "roblox"), height_studs=12.0, with_pedestal=True)[1])
+    if mode in ("export", "all"): print(bk.export_roblox(NAME, os.path.join(HERE, "roblox"), height_studs=12.0, with_pedestal=True, groups=EXPORT_GROUPS)[1])
     if mode in ("blend", "all"):
         import bpy; animate(wild); bk.prepare_viewport()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallskorpion.blend")); print("BLEND saved")
