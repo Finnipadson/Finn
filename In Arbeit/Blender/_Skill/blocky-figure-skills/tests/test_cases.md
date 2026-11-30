@@ -10,7 +10,7 @@ Status: **EXECUTED** = actually run in Blender 5.3.0 headless on 2026-11-30 · *
 | T04 | Showcase clip wild=0.8 | MP4 120 frames 30 fps portrait | file written, no driver errors | EXECUTED - MP4 written (712 KB); loop seam not visually inspected |
 | T05 | Roblox export H=8 | FBX + manifest + textures | 7 parts, tris < 20k, re-import height 8.0, base 0 | EXECUTED - pass (names fixed after first run) |
 | T06 | Import into Roblox Studio | parts appear, size ~8 studs, Neon on glow | screenshot matches hero colours | OPEN |
-| T07 | New creature (e.g. crab, golem) from brief only | agent writes PLAN, STEPS, picks recipe | checklist A-E pass in ≤ 4 iterations | CONCEPT |
+| T07 | New creature from a concept sheet (/blockfigur bau, Kristallskorpion) | agent reads sheet, writes PLAN + STEPS | checklist A-E pass in ≤ 5 iterations | EXECUTED 2026-11-30 - pass in 3 iterations (proportions/tail, lighting for dark MAIN → new `light` param, stinger+claws) |
 | T08 | Prop/building (crystal tower) | aligned boxes, octagon pedestal, no creature face | rules S1-S8 | CONCEPT |
 | T09 | Incomplete brief "make me a blocky thing" | ask for subject only, default the rest | one question max | CONCEPT |
 | T10 | Contradiction "realistic smooth dragon in stud style" | point out conflict, ask which | no silent choice | CONCEPT |

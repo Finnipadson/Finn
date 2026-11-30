@@ -364,7 +364,7 @@ def _bloom(sc, strength):
     ng.links.new(rl.outputs['Image'], gl.inputs['Image']); ng.links.new(gl.outputs['Image'], go.inputs[0])
     sc.compositing_node_group = ng
 
-def _world(P):
+def _world(P, light=1.0):
     w = bpy.data.worlds.get("BK_World") or bpy.data.worlds.new("BK_World")
     w.use_nodes = True; nt = w.node_tree
     for n in list(nt.nodes): nt.nodes.remove(n)
@@ -375,7 +375,7 @@ def _world(P):
     ramp.color_ramp.elements[0].color = (*P["bg_bottom"], 1); ramp.color_ramp.elements[1].color = (*P["bg_top"], 1)
     L(sep.outputs['Y'], ramp.inputs['Fac'])
     bg_cam = N('ShaderNodeBackground'); L(ramp.outputs['Color'], bg_cam.inputs['Color'])
-    bg_amb = N('ShaderNodeBackground'); bg_amb.inputs['Color'].default_value = (0.55, 0.55, 0.6, 1); bg_amb.inputs['Strength'].default_value = 0.6
+    bg_amb = N('ShaderNodeBackground'); bg_amb.inputs['Color'].default_value = (0.55, 0.55, 0.6, 1); bg_amb.inputs['Strength'].default_value = 0.6 * light
     lp = N('ShaderNodeLightPath'); mix = N('ShaderNodeMixShader')
     L(lp.outputs['Is Camera Ray'], mix.inputs[0]); L(bg_amb.outputs[0], mix.inputs[1]); L(bg_cam.outputs[0], mix.inputs[2])
     L(mix.outputs[0], out.inputs['Surface'])
@@ -393,18 +393,19 @@ def model_bounds(name):
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
     return lo, hi
 
-def setup_stage(name, preset="sunset", aspect="square", res=1080, azimuth=-32.0, elevation=16.0, lens=50.0, margin=0.85):
-    """World gradient, 3-light rig, auto-framed 3/4 camera, EEVEE + bloom + colour management."""
+def setup_stage(name, preset="sunset", aspect="square", res=1080, azimuth=-32.0, elevation=16.0, lens=50.0, margin=0.85, light=1.0):
+    """World gradient, 3-light rig, auto-framed 3/4 camera, EEVEE + bloom + colour management.
+    light: multiplies all light + ambient energy - use 2-3 for very dark main colours (value < 15%)."""
     P = PRESETS[preset]; sc = bpy.context.scene; st = _coll(f"BK_{name}_Stage", clear=True)
-    _world(P)
+    _world(P, light)
     lo, hi = model_bounds(name); ctr = (lo + hi) / 2; rad = (hi - lo).length / 2
-    def light(n, kind, energy, color, loc, size=3.0):
-        ld = bpy.data.lights.new(f"{name}_{n}", kind); ld.energy = energy; ld.color = color
+    def _lamp(n, kind, energy, color, loc, size=3.0):
+        ld = bpy.data.lights.new(f"{name}_{n}", kind); ld.energy = energy * light; ld.color = color
         if kind == 'AREA': ld.size = size
         ob = bpy.data.objects.new(f"{name}_{n}", ld); st.objects.link(ob); ob.location = Vector(loc) * max(rad, 1.0); _aim(ob, ctr); return ob
-    light("Key", 'AREA', 900, P["key"], (-1.6, -2.2, 2.6), 4.0)
-    light("Fill", 'AREA', 250, (0.85, 0.9, 1.0), (2.4, -1.4, 1.0), 4.0)
-    light("Rim", 'AREA', 700, P["rim"], (0.6, 2.6, 2.2), 3.0)
+    _lamp("Key", 'AREA', 900, P["key"], (-1.6, -2.2, 2.6), 4.0)
+    _lamp("Fill", 'AREA', 250, (0.85, 0.9, 1.0), (2.4, -1.4, 1.0), 4.0)
+    _lamp("Rim", 'AREA', 700, P["rim"], (0.6, 2.6, 2.2), 3.0)
     cd = bpy.data.cameras.new(f"{name}_Cam"); cd.lens = lens; cam = bpy.data.objects.new(f"{name}_Cam", cd); st.objects.link(cam)
     if aspect == "portrait": sc.render.resolution_x, sc.render.resolution_y = int(res * 9 / 16), res
     elif aspect == "landscape": sc.render.resolution_x, sc.render.resolution_y = res, int(res * 9 / 16)

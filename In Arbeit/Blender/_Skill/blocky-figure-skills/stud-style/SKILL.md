@@ -48,7 +48,7 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 
 ## Default parameters (change only with reason)
 `CELL 0.10 BU` (stud cell) · `BEVEL 0.008` · `OUTLINE 0.02` (~1% of figure height; scale with model size)
-· figure height 2-4 BU · pedestal radius ≈ 0.5-0.6 × figure height · Bloom strength 0.3-0.8 by preset.
+· figure height 2-4 BU · pedestal radius ≈ 0.5-0.6 × figure height · Bloom strength 0.3-0.8 by preset · `setup_stage(light=2.5)` for very dark main colours (otherwise they read as black).
 
 ## Toolkit map (`scripts/blocky_kit.py`)
 | Function | Use |
