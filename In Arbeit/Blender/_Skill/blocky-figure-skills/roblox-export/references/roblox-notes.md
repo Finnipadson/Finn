@@ -50,6 +50,18 @@ end
 - StreamingEnabled games: set the model to `ModelStreamingMode = Persistent` and wait for the parts in the script,
   otherwise the script finds the model without parts and silently does nothing.
 
+## Generic idle script
+`roblox-export/scripts/BlockIdle.client.lua` (LocalScript in StarterPlayerScripts) drives ALL exported figures from one
+FIGURES table: per group `lift/pitch/yaw/roll = {amplitude, period, phase}` and optional `parent`. Add a figure =
+add one table entry; no new script. Replaces the per-model idle scripts.
+
+## Upload failures ("Unknown Error")
+Hoehlendrache (2026-11-30): the operation finished with `{"code":"Unknown","message":"Unknown Error"}` for the FBX,
+a GLB of the same model AND a pedestal-only FBX, after 2 successful model uploads the same evening. The files were
+clean (re-import: no NaN, no zero-area faces, max 5.8k tris). Conclusion: service/quota side, not content.
+Don't keep retrying (each try is a request on the user's account); fall back to Studio's own importer
+(File > Import 3D / Avatar tab > Import 3D) with the same FBX, or retry later. The kit's FBX imports the same way.
+
 ## Untested points (be honest when reporting)
 - UV tiling > 1 on MeshPart textures: verified - studs repeat correctly in Studio.
 - Embedded FBX textures: if the importer ignores them, upload the PNGs from `textures/` and set `TextureID` per part.
