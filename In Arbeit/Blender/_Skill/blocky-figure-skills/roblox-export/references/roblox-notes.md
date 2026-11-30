@@ -39,6 +39,14 @@ end
 - After `screen_capture` with a camera position: `workspace.CurrentCamera:Destroy()` so the user can move the Studio camera again.
 - Pedestal export: `export_roblox(..., with_pedestal=True)`; `height_studs` is then the total height.
 
+## Idle animation in Roblox
+- The export merges parts BY COLOUR, so body parts can't move separately in Roblox. Quick idle = whole figure:
+  client LocalScript moving the figure's MeshParts relative to a pivot at its feet (lift + lean + slow yaw) and
+  lerping the Neon colour for a glow pulse. Example: `Kristallskorpion/roblox/KristallskorpionIdle.client.lua`.
+- StreamingEnabled games: set the model to `ModelStreamingMode = Persistent` and wait for the parts in the script,
+  otherwise the script finds the model without parts and silently does nothing.
+- Per-limb idle (head, claws, tail moving separately) needs an export split by body part (or a rig) - not built yet.
+
 ## Untested points (be honest when reporting)
 - UV tiling > 1 on MeshPart textures: verified - studs repeat correctly in Studio.
 - Embedded FBX textures: if the importer ignores them, upload the PNGs from `textures/` and set `TextureID` per part.
