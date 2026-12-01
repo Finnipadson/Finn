@@ -108,7 +108,7 @@
       "color": "#141C4A",
       "neon": false,
       "studs": true,
-      "tris": 2736,
+      "tris": 2712,
       "texture": "textures\\Kristallhai_Main.png",
       "over_limit": false
     },
@@ -168,7 +168,7 @@
       "color": "#3FA9FF",
       "neon": false,
       "studs": false,
-      "tris": 364,
+      "tris": 252,
       "texture": "textures\\Kristallhai_Accent.png",
       "over_limit": false
     },

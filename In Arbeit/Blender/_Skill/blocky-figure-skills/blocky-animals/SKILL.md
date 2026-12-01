@@ -47,9 +47,10 @@ Multiple heads (hydra) = repeat the neck+head chain with mirrored phase.
   socket - randomly tilted blocks can otherwise still poke in front of the eye from some angles.
   Check the face in a FRONT close-up every time the head changes.
 - Eye mood decides the build: CUTE = big white blocks, square pupils, white highlight. SCARY / creepy / boss =
-  narrow slanted glowing SLITS (inner end lower) in a deep dark socket, a heavy brow hanging over the upper half,
-  a white-hot thin core instead of a highlight, own stronger glow material (emission ~16) so they burn out of the
-  shadow. Big glowing rectangles with a highlight read as cute/robotic, not creepy (user feedback on Kristallhai).
+  narrow slanted glowing SLITS (inner end lower) in a free dark socket under the armour edge, a white-hot thin core
+  instead of a highlight, own stronger glow material (emission ~16) so they burn out of the shadow.
+  NO separate brow slabs: big brow plates stuck on top look cartoonish / "ridiculous" (user feedback) - the hood comes
+  from the skull blocks around the free socket. Big glowing rectangles with a highlight read as cute/robotic.
 - Crystals never get studs; make them two-tone (accent body + light facet blade on both faces).
 - Fins, wings and blades: flat side toward the view in which the concept shows them broad. One flat fan is always an
   edge in one of the views - when the concept shows a fin broad from the FRONT and the SIDE, build a TWISTED 3-D fan:
