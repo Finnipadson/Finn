@@ -58,7 +58,7 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 1116,
+      "tris": 3120,
       "texture": "textures\\Kristallskorpion_Main.png",
       "over_limit": false
     },
@@ -68,7 +68,7 @@
       "color": "#3A2466",
       "neon": false,
       "studs": true,
-      "tris": 288,
+      "tris": 768,
       "texture": "textures\\Kristallskorpion_Second.png",
       "over_limit": false
     },
@@ -77,19 +77,19 @@
       "group": "Body",
       "color": "#9A3CF5",
       "neon": false,
-      "studs": true,
-      "tris": 392,
+      "studs": false,
+      "tris": 1232,
       "texture": "textures\\Kristallskorpion_Accent.png",
       "over_limit": false
     },
     {
-      "mesh": "Kristallskorpion_Body_Glow",
+      "mesh": "Kristallskorpion_Body_Facet",
       "group": "Body",
-      "color": "#FF4FF5",
-      "neon": true,
+      "color": "#D58CFF",
+      "neon": false,
       "studs": false,
-      "tris": 168,
-      "texture": "textures\\Kristallskorpion_Glow.png",
+      "tris": 784,
+      "texture": "textures\\Kristallskorpion_Facet.png",
       "over_limit": false
     },
     {
@@ -98,28 +98,28 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 36,
+      "tris": 948,
       "texture": "textures\\Kristallskorpion_Main.png",
       "over_limit": false
     },
     {
-      "mesh": "Kristallskorpion_Head_Second",
+      "mesh": "Kristallskorpion_Head_Black",
       "group": "Head",
-      "color": "#3A2466",
+      "color": "#212127",
       "neon": false,
-      "studs": true,
-      "tris": 12,
-      "texture": "textures\\Kristallskorpion_Second.png",
+      "studs": false,
+      "tris": 36,
+      "texture": "textures\\Kristallskorpion_Black.png",
       "over_limit": false
     },
     {
-      "mesh": "Kristallskorpion_Head_Glow",
+      "mesh": "Kristallskorpion_Head_EyeGlow",
       "group": "Head",
       "color": "#FF4FF5",
       "neon": true,
       "studs": false,
-      "tris": 164,
-      "texture": "textures\\Kristallskorpion_Glow.png",
+      "tris": 24,
+      "texture": "textures\\Kristallskorpion_EyeGlow.png",
       "over_limit": false
     },
     {
@@ -127,9 +127,19 @@
       "group": "Head",
       "color": "#9A3CF5",
       "neon": false,
-      "studs": true,
-      "tris": 252,
+      "studs": false,
+      "tris": 280,
       "texture": "textures\\Kristallskorpion_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Head_Facet",
+      "group": "Head",
+      "color": "#D58CFF",
+      "neon": false,
+      "studs": false,
+      "tris": 224,
+      "texture": "textures\\Kristallskorpion_Facet.png",
       "over_limit": false
     },
     {
@@ -138,7 +148,7 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 660,
+      "tris": 636,
       "texture": "textures\\Kristallskorpion_Main.png",
       "over_limit": false
     },
@@ -148,18 +158,18 @@
       "color": "#3A2466",
       "neon": false,
       "studs": true,
-      "tris": 12,
+      "tris": 36,
       "texture": "textures\\Kristallskorpion_Second.png",
       "over_limit": false
     },
     {
-      "mesh": "Kristallskorpion_ClawL_Accent",
+      "mesh": "Kristallskorpion_ClawL_Facet",
       "group": "ClawL",
-      "color": "#9A3CF5",
+      "color": "#D58CFF",
       "neon": false,
-      "studs": true,
-      "tris": 160,
-      "texture": "textures\\Kristallskorpion_Accent.png",
+      "studs": false,
+      "tris": 188,
+      "texture": "textures\\Kristallskorpion_Facet.png",
       "over_limit": false
     },
     {
@@ -168,8 +178,18 @@
       "color": "#FF4FF5",
       "neon": true,
       "studs": false,
-      "tris": 104,
+      "tris": 48,
       "texture": "textures\\Kristallskorpion_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_ClawL_Accent",
+      "group": "ClawL",
+      "color": "#9A3CF5",
+      "neon": false,
+      "studs": false,
+      "tris": 444,
+      "texture": "textures\\Kristallskorpion_Accent.png",
       "over_limit": false
     },
     {
@@ -178,7 +198,7 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 660,
+      "tris": 636,
       "texture": "textures\\Kristallskorpion_Main.png",
       "over_limit": false
     },
@@ -188,18 +208,18 @@
       "color": "#3A2466",
       "neon": false,
       "studs": true,
-      "tris": 12,
+      "tris": 36,
       "texture": "textures\\Kristallskorpion_Second.png",
       "over_limit": false
     },
     {
-      "mesh": "Kristallskorpion_ClawR_Accent",
+      "mesh": "Kristallskorpion_ClawR_Facet",
       "group": "ClawR",
-      "color": "#9A3CF5",
+      "color": "#D58CFF",
       "neon": false,
-      "studs": true,
-      "tris": 160,
-      "texture": "textures\\Kristallskorpion_Accent.png",
+      "studs": false,
+      "tris": 188,
+      "texture": "textures\\Kristallskorpion_Facet.png",
       "over_limit": false
     },
     {
@@ -208,8 +228,18 @@
       "color": "#FF4FF5",
       "neon": true,
       "studs": false,
-      "tris": 104,
+      "tris": 48,
       "texture": "textures\\Kristallskorpion_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_ClawR_Accent",
+      "group": "ClawR",
+      "color": "#9A3CF5",
+      "neon": false,
+      "studs": false,
+      "tris": 444,
+      "texture": "textures\\Kristallskorpion_Accent.png",
       "over_limit": false
     },
     {
@@ -218,8 +248,18 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 96,
+      "tris": 252,
       "texture": "textures\\Kristallskorpion_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Tail_Black",
+      "group": "Tail",
+      "color": "#212127",
+      "neon": false,
+      "studs": false,
+      "tris": 84,
+      "texture": "textures\\Kristallskorpion_Black.png",
       "over_limit": false
     },
     {
@@ -228,18 +268,18 @@
       "color": "#3A2466",
       "neon": false,
       "studs": true,
-      "tris": 96,
+      "tris": 444,
       "texture": "textures\\Kristallskorpion_Second.png",
       "over_limit": false
     },
     {
-      "mesh": "Kristallskorpion_Tail_Accent",
+      "mesh": "Kristallskorpion_Tail_Facet",
       "group": "Tail",
-      "color": "#9A3CF5",
+      "color": "#D58CFF",
       "neon": false,
-      "studs": true,
-      "tris": 332,
-      "texture": "textures\\Kristallskorpion_Accent.png",
+      "studs": false,
+      "tris": 220,
+      "texture": "textures\\Kristallskorpion_Facet.png",
       "over_limit": false
     },
     {
@@ -248,8 +288,18 @@
       "color": "#FF4FF5",
       "neon": true,
       "studs": false,
-      "tris": 176,
+      "tris": 24,
       "texture": "textures\\Kristallskorpion_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Tail_Accent",
+      "group": "Tail",
+      "color": "#9A3CF5",
+      "neon": false,
+      "studs": false,
+      "tris": 348,
+      "texture": "textures\\Kristallskorpion_Accent.png",
       "over_limit": false
     },
     {
@@ -258,18 +308,8 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 12,
+      "tris": 48,
       "texture": "textures\\Kristallskorpion_Main.png",
-      "over_limit": false
-    },
-    {
-      "mesh": "Kristallskorpion_Static_Second",
-      "group": "Static",
-      "color": "#3A2466",
-      "neon": false,
-      "studs": true,
-      "tris": 12,
-      "texture": "textures\\Kristallskorpion_Second.png",
       "over_limit": false
     },
     {
@@ -277,9 +317,19 @@
       "group": "Static",
       "color": "#9A3CF5",
       "neon": false,
-      "studs": true,
-      "tris": 140,
+      "studs": false,
+      "tris": 196,
       "texture": "textures\\Kristallskorpion_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Static_Facet",
+      "group": "Static",
+      "color": "#D58CFF",
+      "neon": false,
+      "studs": false,
+      "tris": 196,
+      "texture": "textures\\Kristallskorpion_Facet.png",
       "over_limit": false
     },
     {
@@ -288,7 +338,7 @@
       "color": "#FF4FF5",
       "neon": true,
       "studs": false,
-      "tris": 140,
+      "tris": 196,
       "texture": "textures\\Kristallskorpion_Glow.png",
       "over_limit": false
     }

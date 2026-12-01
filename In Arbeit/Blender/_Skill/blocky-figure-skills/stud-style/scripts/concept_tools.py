@@ -63,8 +63,9 @@ def _bbox(m):
     ys, xs = np.nonzero(m)
     return (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(xs) else (0, 0, m.shape[1], m.shape[0])
 
-def find_views(rgb, fg):
-    """Top row of the sheet -> list of boxes (x0, y0, x1, y1), left to right."""
+def find_views(rgb, fg, n=4):
+    """Top row of the sheet -> list of boxes (x0, y0, x1, y1), left to right. n = number of views in the top row
+    (rim pieces split by the dark marker blocks on the rim are merged at their smallest gaps until n remain)."""
     H, W = fg.shape; occ = fg.mean(1)
     start = int(np.argmax(occ > 0.002)); end = int(0.58 * H)
     for r in range(int(0.35 * H), int(0.75 * H)):
@@ -81,7 +82,10 @@ def find_views(rgb, fg):
             gap += 1
             if gap > 0.02 * W: gsegs.append((s0, x - gap + 1)); inside = False
     if inside: gsegs.append((s0, W))
-    gsegs = [s for s in gsegs if s[1] - s[0] > 0.06 * W]
+    gsegs = [s for s in gsegs if s[1] - s[0] > 0.03 * W]
+    while n and len(gsegs) > n:                                         # merge the closest neighbours
+        i = min(range(len(gsegs) - 1), key=lambda k: gsegs[k + 1][0] - gsegs[k][1])
+        gsegs[i:i + 2] = [(gsegs[i][0], gsegs[i + 1][1])]
     if len(gsegs) >= 3:
         cuts = [0] + [(gsegs[i][1] + gsegs[i + 1][0]) // 2 for i in range(len(gsegs) - 1)] + [W]
         return [((cuts[i], start, cuts[i + 1], end), (gsegs[i][0] - cuts[i], gsegs[i][1] - cuts[i])) for i in range(len(gsegs))]
@@ -140,8 +144,8 @@ def ground_row(mask, rgb, gold="#FFC21A"):
     rows = np.nonzero(g.sum(1) > 0.02 * mask.shape[1])[0]
     if not len(rows): return mask.shape[0]
     rim = rows.min(); width = mask.sum(1); rim_w = width[rim:].max()
-    r = rim
-    while r > 0 and width[r - 1] >= 0.55 * rim_w: r -= 1
+    r = rim; floor_top = max(0, rim - int(0.12 * rim_w))       # the visible floor disc is flat: wide-legged figures
+    while r > floor_top and width[r - 1] >= 0.55 * rim_w: r -= 1   # (crabs, scorpions) must not count as floor
     while r > 0 and width[r - 1] == 0: r -= 1          # floating figure: skip the empty gap
     return r if width[:r].sum() > 0 else rim
 
@@ -384,10 +388,13 @@ def score_views(name, sheet, out_png, views=("front", "side", "back"), exclude=(
 
 
 # ----------------------------------------------------------------------------- detail comparison
-def find_callouts(path, tol=0.11):
+def find_callouts(path, tol=0.11, boxes=None):
     """Bottom row of the sheet (the close-up boxes) -> list of rgb crops, left to right (last one is usually the
-    colour swatches). Box frames are found by background gaps between them."""
-    rgb = load_rgb(path); fg, _ = fg_mask(rgb, tol=tol); H, W = fg.shape
+    colour swatches). Box frames are found by background gaps between them. Check the count! Boxes with very thin
+    gaps merge - then pass boxes=[(x0, y0, x1, y1), ...] read from the sheet."""
+    rgb = load_rgb(path)
+    if boxes: return [rgb[y0:y1, x0:x1] for x0, y0, x1, y1 in boxes]
+    fg, _ = fg_mask(rgb, tol=tol); H, W = fg.shape
     tops = [b for b, _ in find_views(rgb, fg)]
     y0 = max(b[3] for b in tops) if tops else int(0.55 * H)
     occ = fg[y0:].mean(1); start = y0 + int(np.argmax(occ > 0.01))
@@ -422,10 +429,10 @@ def render_closeups(shots, size=360):
     sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.render.film_transparent = old
     return tiles
 
-def detail_sheet(concept_path, shots, out_png, size=320):
+def detail_sheet(concept_path, shots, out_png, size=320, boxes=None):
     """The detail check: row 1 = the concept's close-up boxes, row 2 = model close-ups from matching angles.
     shots: one (target, azimuth, elevation, distance, lens) per callout box, same order (None = skip that box)."""
-    calls = find_callouts(concept_path)
+    calls = find_callouts(concept_path, boxes=boxes)
     pairs = [(c, s) for c, s in zip(calls, shots) if s is not None]
     tiles = render_closeups([s for _, s in pairs], size)
     def fit(img):
@@ -436,4 +443,17 @@ def detail_sheet(concept_path, shots, out_png, size=320):
     top = np.concatenate([np.pad(fit(c), ((4, 4), (4, 4), (0, 0)), constant_values=1) for c, _ in pairs], axis=1)
     bot = np.concatenate([np.pad(fit(t), ((4, 4), (4, 4), (0, 0)), constant_values=1) for t in tiles], axis=1)
     save_rgb(out_png, np.concatenate([top, bot], axis=0))
+    return out_png
+
+
+def face_check(target, out_png, dist=2.4, size=320, extra=()):
+    """Face check from every angle a viewer actually uses - the face must read in ALL of them:
+    front, 3/4 left, 3/4 right, side, from below (low viewport / game camera), far + level (Blender viewport).
+    Call after bk.setup_stage. Eyes buried in blocks, a mouth gone flat from the side, glow bars reading as a grin
+    from below - all show up here, not in the hero shot."""
+    t = tuple(target)
+    shots = [(t, 0, 6, dist, 50), (t, 35, 12, dist, 50), (t, -35, 12, dist, 50), (t, 80, 6, dist, 50),
+             (t, 0, -25, dist, 50), (t, 15, 0, dist * 1.9, 50)] + list(extra)
+    tiles = render_closeups(shots, size)
+    save_rgb(out_png, np.concatenate([np.pad(x, ((3, 3), (3, 3), (0, 0)), constant_values=1) for x in tiles], axis=1))
     return out_png

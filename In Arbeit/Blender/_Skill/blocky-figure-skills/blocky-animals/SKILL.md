@@ -12,8 +12,10 @@ Creatures are the hardest stud-style subject: organic shapes must read as built 
 1. Classify the creature → pick the body recipe (table below) and category (`creature` or `boss`).
 2. Plan parts with joints: body, head (+jaw), limbs, wings, tail, floating parts. Each animatable part = own `Part` with pivot at the joint.
 3. Build body masses with `bk.block_cloud(part, center, radii, mat, cell, tilt)`; add flat plates (belly/armour) and bands on top.
-4. Build the face with `bk.eyes` + `bk.mouth` (face rules below). Faces point to -Y.
-5. Add species signatures (horns, crest, fins, claws, shell, trident...) from spikes and boxes.
+4. Build the face (face rules below): CUTE = `bk.eyes` + `bk.mouth`; SCARY = free sockets (`avoid`) + small glowing
+   wedges (`bk.blade` with the `eyeglow` material). Faces point to -Y. Check with `ct.face_check` from 6 angles.
+5. Add species signatures (horns, crest, fins, claws, shell, trident...) with `bk.seg` (segments), `bk.blade` (flat
+   blades, two-tone with `facet=`) and `bk.crystal` (spikes with glow tip) - materials from `bk.crystal_mats`.
 6. Add theme effects (glow lines, dash rings, sparkles) and the pedestal with 2-4 story props.
 7. Look-fix loop until the checklist (plan-first) passes, including face check from the hero angle.
 
@@ -24,6 +26,7 @@ Creatures are the hardest stud-style subject: organic shapes must read as built 
 | Quadruped / pet | horizontal `block_cloud` torso, 4 short box legs, big head box | ears (tapered boxes), tail chain of tilted blocks |
 | Bird | upright `block_cloud` torso, stepped feather-block wings, block beak (`spike`) | crest, belly plate, feet as 3 small boxes |
 | Crab / bug | wide flat box body, legs = 2-3 thin tilted boxes each, big claw boxes | eye stalks with big block eyes |
+| Scorpion / arachnid | tall `block_cloud` carapace (z radius ~0.4) + stepped plates + 3 crystal rows; 8 CHUNKY legs (0.24) with knees HIGH (~0.37 H) | arms rise to a HIGH hand, pincers = `crystal_chain` curving down to the floor; tail = chunky cubes with recessed joints, DEEP (side) but narrow (front), stinger = big `crystal_chain` |
 | Serpent / dragon | chain of tilted segments along a curve (each a small `block_cloud` or box), long box snout | horns, spine spikes, membrane wings (thin boxes / planes with glow edges) |
 | Sea creature / whale | long `block_cloud` with arching back, tail fluke = stepped blocks | white belly blocks, spout, water/ice blocks on base |
 | Octopus / kraken | big cube head, tentacles = chains of tilted boxes with glow dots | crown, trident prop, angry teeth |

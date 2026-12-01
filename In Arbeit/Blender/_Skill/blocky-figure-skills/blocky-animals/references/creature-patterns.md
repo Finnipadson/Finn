@@ -25,3 +25,14 @@ phase = i × 0.5 - creates a travelling wave that still loops perfectly.
 ## Wings
 Bird: 4-6 stepped feather boxes, increasing tilt. Dragon: arm bones as thin boxes from the wing root,
 membrane as thin dark boxes (or triangles) between them, glow edge lines (thin glow boxes) along the bones.
+
+## Scorpion (measured on Kristallskorpion v2: 70/51/67 % -> 79/74/79 % IoU front/side/back)
+- Concept proportions (H = top of tail above floor): width 0.97 H, length 1.04 H, body + crystals up to 0.44 H,
+  knees 0.37 H, tail column 0.2 H wide, arch top 0.95 H, stinger tip 0.65 H hanging over the body front.
+- Biggest wins: tail 0.44-0.5 DEEP but only 0.42 wide (a square tail made front/back 3 points worse);
+  claw hand HIGH (0.3 H) with pincers curling down (pincers pointing straight forward made the side 40 % too long);
+  tail crystals short and pointing up (long ones pushed the back edge out); taller carapace.
+- Tail segments: chunky cube + black recessed joint core + second-colour rim + outer top plate - reads as separate
+  blocks like the concept; one long studded band does not.
+- Crystals: violet body + light facet, NO glowing tips everywhere (dots of light read as lamps); glow only on eyes,
+  pincer/stinger veins and pedestal props.

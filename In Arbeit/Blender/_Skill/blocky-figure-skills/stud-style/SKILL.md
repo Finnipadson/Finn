@@ -57,7 +57,12 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | `palette`, `stud_mat`, `glow_mat`, `outline_mat`, `hex2lin` | materials |
 | `Part(name, pivot, parent, outline, bevel)` + `.box/.prism/.spike/.finish` | one animatable object made of many blocks |
 | `block_cloud` | organic mass from many small tilted blocks; `avoid=[(centre, r)]` keeps sockets free for eyes/gems |
-| `dash_ring`, `sparkles`, `eyes`, `mouth` | effects + faces |
+| `seg(part, a, b, t, mat)` | box from point a to b: limb, tail and bone segments |
+| `blade(part, base, d, length, width, mat, n, facet=)` | flat tapering crystal blade (fins, claw blades, teeth); flat side faces `n`; returns the tip |
+| `crystal(part, base, dir, r, h, mat, tip_mat=, facet=)` | faceted crystal spike, optional glowing tip + light facet |
+| `crystal_chain(part, root, dirs, length, r0, mat, facet=, vein=)` | big curved solid crystal (stinger, pincer blade, horn): tapering n-gon frustums + tip; reads solid from every view |
+| `crystal_mats(prefix, accent, facet, glow)` | crystal materials WITHOUT studs + `eyeglow` (emission 16) for scary eyes |
+| `dash_ring`, `sparkles`, `eyes`, `mouth` | effects + faces (`eyes` = CUTE eyes only; scary eyes see blocky-animals) |
 | `pedestal(name, preset, style)` | display base, returns (part, top_z) |
 | `setup_stage`, `orbit_camera`, `render_still`, `contact_sheet` | lighting, camera, look-loop renders |
 | `controller`, `animate`, `pulse`, `render_clip` | showcase loops (see showcase skill) |
@@ -68,6 +73,7 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 |---|---|
 | `analyze_sheet(path, out_dir, boxes=None, grounds=None)` | split the concept sheet into FRONT/SIDE/BACK/3-4 (gold pedestal rims), figure masks without pedestal/props/neighbour pieces, debug png |
 | `find_callouts(path)`, `detail_sheet(path, shots, out_png)` | concept close-up boxes vs model close-ups from matching angles - the detail check |
+| `face_check(target, out_png, dist)` | face from 6 viewer angles (front, both 3/4, side, below, far) - eyes must read in all |
 | `score_views(name, sheet, out_png)` | orthographic silhouettes vs concept: IoU, aspect, 3x3 missing/extra zones + diff png - the measuring stick of every fix round |
 | `visual_hull`, `color_voxels`, `hull_to_parts` | voxel mass carved from the silhouettes, coloured from the concept - proportion reference only, looks like a voxel blob as final geometry |
 

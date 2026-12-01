@@ -272,6 +272,73 @@ def block_cloud(part, center, radii, mat, cell=0.16, tilt=7.0, jitter=0.12, seed
                 part.box((s, s, s), c + p, m, rot)
     return part
 
+# ----------------------------------------------------------------------------- crystal / segment helpers
+# (proven on Kristallhai + Kristallskorpion v2 - use these instead of re-writing them per figure)
+def crystal_mats(prefix, accent, facet, glow, eye_strength=16.0):
+    """Crystal materials: accent + facet WITHOUT studs (crystals never get studs), light facet for the two-tone look,
+    and a stronger 'eyeglow' so scary eyes glow out of their dark socket. Merge into the palette dict."""
+    return {"accent": stud_mat(f"{prefix}_Accent", hex2lin(accent), studs=False, rough=0.25),
+            "facet": stud_mat(f"{prefix}_Facet", hex2lin(facet), studs=False, rough=0.2),
+            "eyeglow": glow_mat(f"{prefix}_EyeGlow", hex2lin(glow), eye_strength)}
+
+def _rot_to(d):
+    return [math.degrees(x) for x in Vector(d).normalized().to_track_quat('Z', 'Y').to_euler()]
+
+def seg(part, a, b, t, mat, w=None, taper=1.0):
+    """Box from point a to point b (thickness t, width w) - limb segments, tail segments, bones."""
+    a, b = Vector(a), Vector(b)
+    part.box((w or t, t, (b - a).length), (a + b) / 2, mat, _rot_to(b - a), taper=taper)
+
+def blade(part, base, d, length, width, mat, n=(1, 0, 0), thick=0.05, taper=0.06, facet=None):
+    """Flat crystal blade (fins, claws, teeth, wing membranes): length along d, flat side facing n, tapering to a point.
+    facet = material for a light facet strip on both faces (two-tone crystal look)."""
+    u = Vector(d).normalized(); nv = Vector(n); v = nv.cross(u)
+    if v.length < 1e-4: v = Vector((0, 0, 1)).cross(u)
+    if v.length < 1e-4: v = Vector((1, 0, 0)).cross(u)
+    v.normalize(); nv = u.cross(v)
+    rot = [math.degrees(x) for x in Matrix((v, nv, u)).transposed().to_euler('XYZ')]
+    part.box((width, thick, length), Vector(base) + u * (length / 2), mat, rot, taper=taper)
+    if facet is not None:
+        for sgn in (1, -1):
+            part.box((width * 0.42, thick * 0.35, length * 0.82), Vector(base) + u * (length * 0.41) + v * (width * 0.12)
+                     + nv * (sgn * thick * 0.55), facet, rot, taper=taper)
+    return Vector(base) + u * length
+
+def crystal(part, base, direction, r, h, mat, tip_mat=None, facet=None, sides=4):
+    """Faceted crystal spike: body in `mat`, optional glowing tip and a light facet pyramid on one side."""
+    base, dv = Vector(base), Vector(direction).normalized(); rot = _rot_to(dv)
+    part.spike(r, h * 0.8, base, mat, rot, sides=sides)
+    if facet is not None:
+        side = dv.cross(Vector((0, 0, 1)) if abs(dv.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        part.spike(r * 0.45, h * 0.62, base + side * r * 0.42, facet, rot, sides=sides)
+    if tip_mat is not None:
+        part.spike(r * 0.38, h * 0.32, base + dv * (h * 0.66), tip_mat, rot, sides=sides)
+
+def crystal_chain(part, root, dirs, length, r0, mat, facet=None, vein=None, side=(0, 0, 1), sides=6, taper=0.72):
+    """Big curved crystal (stinger, pincer blade, horn, tusk): chain of faceted n-gon frustums following `dirs`,
+    each one thinner, ending in a pointed tip. facet = light strip on the `side` face (two-tone look),
+    vein = thin glowing line on top of it. Returns the tip position. Reads as ONE solid crystal from every view,
+    unlike a flat blade (edge-on in one view) or a chain of boxes (reads as bricks)."""
+    p = Vector(root); n = len(dirs); L = length / n; r = r0; sd = Vector(side).normalized()
+    for i, d in enumerate(dirs):
+        d = Vector(d).normalized(); rot = _rot_to(d)
+        off = (sd - d * sd.dot(d)); off = off.normalized() if off.length > 1e-4 else Vector((0, 0, 1))
+        if i < n - 1:
+            r1 = r * taper
+            part.prism(sides, r, L * 1.06, p - d * L * 0.03, mat, rot, top_radius=r1)
+            if facet is not None:
+                seg(part, p + off * r * 0.78, p + d * L + off * r1 * 0.78, r * 0.25, facet, w=r * 0.8)
+            if vein is not None:
+                seg(part, p + off * r * 0.92, p + d * L + off * r1 * 0.92, r * 0.1, vein, w=r * 0.16)
+            r = r1
+        else:
+            part.spike(r, L * 1.5, p, mat, rot, sides=sides, phase=0.0)
+            if facet is not None:
+                part.spike(r * 0.45, L * 1.1, p + off * r * 0.55, facet, rot, sides=4)
+            p = p + d * L * 1.5; break
+        p = p + d * L
+    return p
+
 def dash_ring(part, center, radius, count, mats, size=(0.12, 0.04, 0.04), fill=0.6, tilt=(0, 0, 0), jitter=0.0, seed=3):
     """Ring of dashes (orbit rings, glow halos, dashed rim marks). mats cycles (e.g. [glow, accent])."""
     rnd = random.Random(seed); c = Vector(center)

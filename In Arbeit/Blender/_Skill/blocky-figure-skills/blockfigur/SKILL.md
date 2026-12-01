@@ -133,6 +133,9 @@ import concept_tools as ct
 sheet = ct.analyze_sheet(CONCEPT, out_dir)          # -> out_dir/concept_views_debug.png
 ```
 - Open `concept_views_debug.png`: green = what counts as the figure, red line = ground. Check every view:
+  - wrong number of views (dark marker blocks on the gold rim split one rim into several) -> pass `boxes`;
+  - wide, low figures (scorpion, crab, spider): the red line may sit on the floor disc or on the legs ->
+    pass `grounds` = the row where the feet meet the floor (the floor disc between the legs must stay out);
   - neighbour pieces reaching into a crop (long tails/wings across the view gap) -> pass `boxes={view: (x0,y0,x1,y1)}`
     (start from `ct.find_views`, then move the edge) and re-run;
   - props on the pedestal counted as figure, or the figure cut at the wrong height -> pass `grounds={view: row}`.
@@ -175,12 +178,14 @@ conflict down and tell the user in the final message.
 3. DETAIL CHECK (the user's top priority): `ct.detail_sheet(CONCEPT, shots, out_png)` puts every close-up box of the
    concept (top row) above a model close-up from the matching angle (bottom row). `shots` = one
    `(target_xyz, azimuth, elevation, distance, lens)` per box, same order as `ct.find_callouts` (None = skip, e.g. the
-   swatch box). Compare box by box: shape of each detail, count, size relative to its part, colours, glow placement.
+   swatch box; if `find_callouts` returns fewer boxes than the sheet has, pass `boxes=[...]` read from the sheet). Compare box by box: shape of each detail, count, size relative to its part, colours, glow placement.
    Fix details here even when the IoU is already fine - the silhouette score cannot see teeth, eyes or facets.
-4. Contact sheet with the concept angles: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
+4. FACE CHECK (creatures): `ct.face_check(head_centre, out_png)` after every head change - the user looks from low and
+   far viewport angles, not only from the hero angle. Eyes must be visible and keep their mood in all 6 tiles.
+5. Contact sheet with the concept angles: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
    (model faces -Y; azimuth +90 = sees the model's LEFT side like the concept SIDE view; +32 = 3/4 showing its left side).
    Check by eye what numbers can't see: PARTS LIST counts, colours, face, patterns, asymmetries.
-5. Rerun the whole build script, measure again. Keep a table of IoU/aspect per round; if a change makes the numbers
+6. Rerun the whole build script, measure again. Keep a table of IoU/aspect per round; if a change makes the numbers
    worse, revert it.
 Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, every PARTS LIST item present, every
 close-up box recognisable in the model close-up.
@@ -189,6 +194,12 @@ body hidden behind fins) - judge those with the detail sheet. A view whose IoU s
 different kind of fix (proportion, posture, a missing big part), not more small parts.
 Stop when the targets are met or 2 rounds bring < 2 points; at most ~6 rounds. Report the final numbers honestly,
 with the remaining differences (zones) in words.
+
+### B4b. User feedback rounds
+- The user judges from screenshots of the Blender viewport: render the SAME angle (`render_closeups`) before and after.
+- A part the user calls odd/ridiculous is REMOVED or rebuilt in a different shape - never just scaled or recoloured.
+- One complaint = one targeted fix + a close-up of exactly that area; do not touch areas the user did not mention.
+- Save the .blend with `bk.prepare_viewport()` (Material Preview) - in Solid mode the ink outline shells look black.
 
 ### B5. Deliver (German, short)
 Hero render (1080 px), contact sheet, score png, detail sheet (before/after), IoU/aspect table per round, list of resolved conflicts, remaining

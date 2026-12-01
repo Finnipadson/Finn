@@ -29,6 +29,8 @@ Go top to bottom; the first failing item is the next fix. One fix per iteration.
 - [ ] Edges crisp; no smooth blobs.
 
 ## D. Face (creatures)
+- [ ] `ct.face_check` run after the last head change: eyes visible in all 6 tiles (incl. from below and far).
+- [ ] Eyes not buried in `block_cloud` (sockets via `avoid`), no glow strip that reads as a grin/lamp, no cartoon brow slabs on scary faces.
 - [ ] Eyes readable from the 3/4 hero angle (pupils face camera side).
 - [ ] Expression matches brief (cute: big eyes, small mouth; boss: brows angled, teeth, glowing eyes).
 
