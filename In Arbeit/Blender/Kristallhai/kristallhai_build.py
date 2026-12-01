@@ -153,13 +153,25 @@ def _jaw():
     P["jaw"] = j
 
 def _fins():
+    """Pectoral fins after the FIN close-up: a layered fan of jagged crystal blades under the front body,
+    sweeping from down-outward to back-outward; a second, shorter layer in front makes the jagged edge;
+    a root plate + small crystals hide the joint. Fan plane faces front-outward (broad in FRONT and SIDE)."""
     zc = ZC[0]
     for sx, side in ((1, "L"), (-1, "R")):
-        f = Part(f"{NAME}_Fin{side}", pivot=(sx * 0.4, -0.75, zc - 0.25), parent=P["body"])
-        base = Vector((sx * 0.4, -0.75, zc - 0.25))
-        for i in range(5):
-            blade(f, base + Vector((0, i * 0.06, 0)), (sx * 1.0, 0.12 + 0.24 * i, -0.85 + 0.08 * i),
-                  1.22 - i * 0.12, 0.4, M["accent"], n=(sx * 0.5, -0.8, 0.3), thick=0.06)
+        root = Vector((sx * 0.46, -0.72, zc - 0.14))                                       # fin root at mid body height
+        f = Part(f"{NAME}_Fin{side}", pivot=root, parent=P["body"])
+        d0, d1 = Vector((sx * 0.8, 0.22, -0.42)), Vector((sx * 0.28, 0.5, -0.9))         # fan: out-down -> down-back
+        n_front = d0.cross(d1).normalized() * sx                                          # faces the FRONT view
+        n_side = Vector((sx, 0, 0.15)).normalized()                                       # faces the SIDE view
+        for i, L in enumerate((0.95, 0.9, 0.84, 0.76, 0.68, 0.58)):                       # main layer: twisted 3-D fan
+            f_ = i / 5; d = d0.lerp(d1, f_).normalized(); n = n_front.lerp(n_side, f_).normalized()
+            blade(f, root + Vector((0, i * 0.045, -i * 0.02)), d, L, 0.38 - i * 0.015, M["accent"], n=tuple(n), thick=0.06)
+        for i, L in enumerate((0.6, 0.5, 0.42)):                                          # shorter front layer (jagged edge)
+            f_ = 0.1 + i * 0.35; d = d0.lerp(d1, f_).normalized(); n = n_front.lerp(n_side, f_).normalized()
+            blade(f, root + Vector((sx * 0.04, -0.06 + i * 0.05, 0.03)) + n * 0.04, d, L, 0.28, M["accent"], n=tuple(n), thick=0.05)
+        f.box((0.22, 0.3, 0.16), root + Vector((-sx * 0.04, 0.05, 0.05)), M["main"], (0, sx * -20, 0))   # root plate
+        for k in range(2):                                                                # small root crystals
+            crystal(f, root + Vector((sx * 0.06, 0.1 + k * 0.12, 0.08)), (sx * 0.6, 0.4, 0.5), 0.05, 0.22)
         P[f"fin{side}"] = f
 
 def _tail():
