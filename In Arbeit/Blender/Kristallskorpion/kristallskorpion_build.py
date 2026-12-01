@@ -134,9 +134,9 @@ def _head():
 def _claws():
     z = TOP[0]
     for sx, side in ((1, "L"), (-1, "R")):
-        sh = Vector((sx * 0.36, -0.9, z + 0.52))
+        sh = Vector((sx * 0.52, -0.52, z + 0.56))
         c = Part(f"{NAME}_Claw{side}", pivot=sh, parent=P["body"])
-        el = Vector((sx * 0.98, -1.02, z + 0.8)); wr = Vector((sx * 0.92, -1.24, z + 0.46))
+        el = Vector((sx * 1.06, -0.98, z + 0.8)); wr = Vector((sx * 0.94, -1.24, z + 0.46))
         bk.seg(c, sh, el, 0.24, M["main"], w=0.26); bk.seg(c, el, wr, 0.22, M["main"], w=0.24)
         c.box((0.28, 0.1, 0.28), el, M["second"]); c.box((0.26, 0.08, 0.26), wr, M["second"], (-30, 0, 0))   # joint bands
         cr(c, el + Vector((0, 0, 0.12)), (sx * 0.3, 0.15, 1), 0.09, 0.42)                  # 3 crystals on the arm

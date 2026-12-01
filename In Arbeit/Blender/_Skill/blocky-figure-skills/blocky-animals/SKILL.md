@@ -26,7 +26,7 @@ Creatures are the hardest stud-style subject: organic shapes must read as built 
 | Quadruped / pet | horizontal `block_cloud` torso, 4 short box legs, big head box | ears (tapered boxes), tail chain of tilted blocks |
 | Bird | upright `block_cloud` torso, stepped feather-block wings, block beak (`spike`) | crest, belly plate, feet as 3 small boxes |
 | Crab / bug | wide flat box body, legs = 2-3 thin tilted boxes each, big claw boxes | eye stalks with big block eyes |
-| Scorpion / arachnid | tall `block_cloud` carapace (z radius ~0.4) + stepped plates + 3 crystal rows; 8 CHUNKY legs (0.24) with knees HIGH (~0.37 H) | arms rise to a HIGH hand, pincers = `crystal_chain` curving down to the floor; tail = chunky cubes with recessed joints, DEEP (side) but narrow (front), stinger = big `crystal_chain` |
+| Scorpion / arachnid | tall `block_cloud` carapace (z radius ~0.4) + stepped plates + 3 crystal rows; 8 CHUNKY legs (0.24) with knees HIGH (~0.37 H) | arms start at the body's FRONT CORNER (not the side, not the head) and run diagonally out-forward, hand low in front, pincers = flat C-shaped `crystal_chain` - check from ABOVE; tail = chunky cubes with recessed joints, DEEP (side) but narrow (front), stinger = big `crystal_chain` |
 | Serpent / dragon | chain of tilted segments along a curve (each a small `block_cloud` or box), long box snout | horns, spine spikes, membrane wings (thin boxes / planes with glow edges) |
 | Sea creature / whale | long `block_cloud` with arching back, tail fluke = stepped blocks | white belly blocks, spout, water/ice blocks on base |
 | Octopus / kraken | big cube head, tentacles = chains of tilted boxes with glow dots | crown, trident prop, angry teeth |

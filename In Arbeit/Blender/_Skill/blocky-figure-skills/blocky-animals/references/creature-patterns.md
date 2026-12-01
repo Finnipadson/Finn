@@ -32,11 +32,13 @@ membrane as thin dark boxes (or triangles) between them, glow edge lines (thin g
 - Biggest wins: tail 0.44-0.5 DEEP but only 0.42 wide (a square tail made front/back 3 points worse);
   claw hand HIGH (0.3 H) with pincers curling down (pincers pointing straight forward made the side 40 % too long);
   tail crystals short and pointing up (long ones pushed the back edge out); taller carapace.
-- TOP VIEW (user feedback, 2 rounds): the claw arm must leave the body at the HEAD corner (shoulder ~x 0.36, beside
-  the head) and run DIAGONALLY out-forward to the elbow (~x 1.0, in front of the head), with open floor behind it.
-  An arm starting at the body side runs flat over the front legs and melts into the body from above - even when the
-  hand itself is far out. Move the first leg pair back so arm and leg do not overlap. When the concept TOP VIEW and
-  SIDE view disagree about how far the claws reach forward, follow the TOP VIEW (side IoU drops a few points).
+- TOP VIEW (user feedback, 3 rounds - the user drew the arm line): the claw arm starts at the FRONT CORNER OF THE
+  BODY, behind/beside the head (shoulder ~x 0.52, y at the head's back edge), and runs DIAGONALLY out-forward to the
+  elbow (~x 1.05, in front of the head); the head stands free between the two arms.
+  Wrong 1: shoulder on the body side -> upper arm lies flat over the front legs and melts into the body from above.
+  Wrong 2: shoulder at the head -> the arms look like they grow out of the head.
+  Move the first leg pair back so arm and leg do not overlap. When the concept TOP VIEW and SIDE view disagree about
+  how far the claws reach forward, follow the TOP VIEW (side IoU drops a few points).
 - Tail segments: chunky cube + black recessed joint core + second-colour rim + outer top plate - reads as separate
   blocks like the concept; one long studded band does not.
 - Crystals: violet body + light facet, NO glowing tips everywhere (dots of light read as lamps); glow only on eyes,
