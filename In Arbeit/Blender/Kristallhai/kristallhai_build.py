@@ -88,18 +88,21 @@ def _pedestal():
 def _body():
     zc = ZC[0]
     b = Part(f"{NAME}_Body", pivot=(0, -0.3, zc))
-    radii = [0.56, 0.53, 0.5, 0.45]
-    for i, r in enumerate(radii):                                                       # segments 1-4
-        segment(b, -0.92 + i * 0.27, 0.27, r, zc + i * 0.015)
-    for i, (y, h) in enumerate(((-0.85, 0.9), (-0.55, 0.92), (-0.25, 0.8), (0.05, 0.66), (0.35, 0.5))):
-        blade(b, (0, y, zc + 0.44), (0, 0.75, 1), h, 0.34 - i * 0.02, M["accent"], thick=0.07)         # 5 dorsal blades
+    radii = [0.62, 0.6, 0.56, 0.5]
+    for i, r in enumerate(radii):                                                       # segments 1-4 (deeper body)
+        segment(b, -0.92 + i * 0.27, 0.27, r, zc - 0.04 + i * 0.015)
+    for i, (y, h) in enumerate(((-0.95, 1.12), (-0.62, 1.12), (-0.3, 1.0), (0.02, 0.84), (0.32, 0.64))):
+        blade(b, (0, y, zc + 0.46), (0, 0.6, 1), h, 0.6 - i * 0.04, M["accent"], thick=0.07, taper=0.14)
+        if i < 4:                                                                         # in-between crystals: dense crest
+            blade(b, (0, y + 0.16, zc + 0.45), (0, 0.7, 1), h * 0.62, 0.36, M["accent"], thick=0.06, taper=0.12)         # 5 dorsal blades
         for sx in (-1, 1):                                                                   # side blades -> wide crest
             blade(b, (sx * 0.12, y + 0.05, zc + 0.42), (sx * 0.42, 0.6, 1), h * 0.5, 0.2, M["accent"], n=(1, 0, -sx * 0.4), thick=0.06)
     for sx in (-1, 1):                                                                   # pelvic fins
-        blade(b, (sx * 0.22, 0.05, zc - 0.36), (sx * 0.5, 0.7, -1), 0.36, 0.14, M["accent"], n=(sx, 0, 0.3))
+        blade(b, (sx * 0.22, 0.0, zc - 0.4), (sx * 0.35, 0.8, -1), 0.72, 0.3, M["accent"], n=(sx, 0, 0.3), thick=0.06)
+        blade(b, (sx * 0.2, 0.12, zc - 0.38), (sx * 0.25, 1.1, -0.8), 0.5, 0.22, M["accent"], n=(sx, 0, 0.3), thick=0.05)
     P["body"] = b
 
-MOUTH = {"yf": -1.92, "rx": 0.52, "rz_up": 0.38, "rz_low": 0.46, "depth": 0.62}
+MOUTH = {"yf": -1.92, "rx": 0.52, "rz_up": 0.38, "rz_low": 0.62, "depth": 0.62}
 
 def jaw_arc(upper, n=11):
     """3-D rim of a jaw: front centre at the snout, running back to the mouth corners (hinge).
@@ -130,7 +133,7 @@ def jaw_teeth(part, upper, n=8, size=0.21):
 def _head():
     zc = ZC[0]; m = MOUTH
     h = Part(f"{NAME}_Head", pivot=(0, -0.92, zc), parent=P["body"])
-    bk.block_cloud(h, (0, -1.32, zc + 0.4), (0.62, 0.56, 0.3), M["main"], cell=0.13, tilt=6, seed=31)   # skull / upper jaw
+    bk.block_cloud(h, (0, -1.3, zc + 0.48), (0.62, 0.58, 0.36), M["main"], cell=0.13, tilt=6, seed=31)   # skull / upper jaw
     h.box((0.92, 0.55, 0.12), (0, -1.62, zc + 0.28), M["main"], (-14, 0, 0))               # snout plate over the upper rim
     h.box((0.78, 0.4, 0.62), (0, -1.3, zc - 0.02), M["second"])                           # throat (dark blue)
     for gx in (-0.2, 0, 0.2):
@@ -140,16 +143,16 @@ def _head():
         bk.block_cloud(h, (sx * 0.55, -1.3, zc + 0.06), (0.16, 0.34, 0.34), M["main"], cell=0.12, tilt=6, seed=40 + sx)   # cheeks
         h.box((0.18, 0.05, 0.07), (sx * 0.38, -1.72, zc + 0.47), M["glow"], (0, sx * -35, sx * 12))    # glowing eye (front-side)
         h.box((0.24, 0.1, 0.07), (sx * 0.39, -1.71, zc + 0.56), M["main"], (0, sx * -35, sx * 20))     # brow plate
-    for x, ht in ((0, 0.55), (-0.17, 0.46), (0.17, 0.46), (-0.34, 0.4), (0.34, 0.4), (-0.5, 0.34), (0.5, 0.34), (-0.62, 0.26), (0.62, 0.26)):   # crown fan
-        crystal(h, (x, -1.25, zc + 0.72 - abs(x) * 0.3), (x * 1.5, 0.45, 1), 0.08, ht)
+    for x, ht in ((0, 0.72), (-0.17, 0.56), (0.17, 0.56), (-0.34, 0.4), (0.34, 0.4), (-0.5, 0.34), (0.5, 0.34), (-0.62, 0.26), (0.62, 0.26)):   # crown fan
+        crystal(h, (x, -1.22, zc + 0.84 - abs(x) * 0.3), (x * 1.5, 0.45, 1), 0.08, ht)
     P["head"] = h
 
 def _jaw():
     zc = ZC[0]
     j = Part(f"{NAME}_Jaw", pivot=(0, -1.3, zc - 0.05), parent=P["head"])
     jaw_rim(j, False, M["white"]); jaw_teeth(j, False)
-    bk.block_cloud(j, (0, -1.58, zc - 0.42), (0.48, 0.36, 0.13), M["main"], cell=0.12, tilt=6, seed=44)    # lower jaw shell
-    j.box((0.7, 0.4, 0.12), (0, -1.45, zc - 0.54), M["main"], (-14, 0, 0))                # chin plate
+    bk.block_cloud(j, (0, -1.58, zc - 0.5), (0.48, 0.36, 0.14), M["main"], cell=0.12, tilt=6, seed=44)    # lower jaw shell
+    j.box((0.7, 0.4, 0.12), (0, -1.45, zc - 0.62), M["main"], (-14, 0, 0))                # chin plate
     P["jaw"] = j
 
 def _fins():
@@ -177,9 +180,12 @@ def _fins():
 def _tail():
     zc = ZC[0]
     t1 = Part(f"{NAME}_Tail1", pivot=(0, 0.16, zc + 0.06), parent=P["body"])
-    for i, r in enumerate((0.4, 0.34)):                                                  # segments 5-6
+    for i, r in enumerate((0.44, 0.37)):                                                 # segments 5-6
         segment(t1, 0.16 + i * 0.26, 0.26, r, zc + 0.06 + i * 0.015)
-    blade(t1, (0, 0.6, zc - 0.22), (0, 0.9, -1), 0.3, 0.14, M["accent"])                 # anal fin
+    blade(t1, (0, 0.5, zc - 0.28), (0, 0.9, -1), 0.62, 0.3, M["accent"], thick=0.06)      # anal fin
+    for k, (yy, hh) in enumerate(((0.3, 0.5), (0.56, 0.4))):                             # crest continues on the tail
+        blade(t1, (0, yy, zc + 0.06 + 0.4 - k * 0.05), (0, 0.8, 1), hh, 0.3, M["accent"], thick=0.06, taper=0.12)
+    blade(t1, (0, 0.62, zc - 0.26), (0, 1.3, -0.8), 0.42, 0.22, M["accent"], thick=0.05)
     t2 = Part(f"{NAME}_Tail2", pivot=(0, 0.68, zc + 0.09), parent=t1)
     for i, r in enumerate((0.28, 0.23)):                                                 # segments 7-8
         segment(t2, 0.68 + i * 0.24, 0.24, r, zc + 0.09 + i * 0.015)
@@ -187,7 +193,7 @@ def _tail():
     t2.box((0.2, 0.16, 0.26), end, M["main"])                                            # tail stem block
     for d, L in (((0, 0.45, 1), 1.05), ((0, 0.85, 1), 0.92), ((0, 1.3, 1), 0.72)):        # upper lobe (bigger)
         blade(t2, end, d, L, 0.34, M["accent"], thick=0.07)
-    for d, L in (((0, 0.55, -1), 0.82), ((0, 0.95, -1), 0.66), ((0, 1.4, -1), 0.5)):     # lower lobe
+    for d, L in (((0, 0.5, -1), 0.95), ((0, 0.9, -1), 0.78), ((0, 1.4, -1), 0.58)):      # lower lobe
         blade(t2, end, d, L, 0.3, M["accent"], thick=0.07)
     P["tail1"], P["tail2"] = t1, t2
 

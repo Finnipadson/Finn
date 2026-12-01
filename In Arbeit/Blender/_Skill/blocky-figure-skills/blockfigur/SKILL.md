@@ -184,6 +184,9 @@ conflict down and tell the user in the final message.
    worse, revert it.
 Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, every PARTS LIST item present, every
 close-up box recognisable in the model close-up.
+Unchanged scores after a change are not a bug: the change lies INSIDE the silhouette (crystals between bigger ones,
+body hidden behind fins) - judge those with the detail sheet. A view whose IoU stays flat for 2 rounds needs a
+different kind of fix (proportion, posture, a missing big part), not more small parts.
 Stop when the targets are met or 2 rounds bring < 2 points; at most ~6 rounds. Report the final numbers honestly,
 with the remaining differences (zones) in words.
 

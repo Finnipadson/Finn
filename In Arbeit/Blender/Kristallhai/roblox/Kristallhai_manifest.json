@@ -78,7 +78,7 @@
       "color": "#3FA9FF",
       "neon": false,
       "studs": false,
-      "tris": 204,
+      "tris": 276,
       "texture": "textures\\Kristallhai_Accent.png",
       "over_limit": false
     },
@@ -88,7 +88,7 @@
       "color": "#9EDCFF",
       "neon": false,
       "studs": false,
-      "tris": 408,
+      "tris": 552,
       "texture": "textures\\Kristallhai_Facet.png",
       "over_limit": false
     },
@@ -108,7 +108,7 @@
       "color": "#141C4A",
       "neon": false,
       "studs": true,
-      "tris": 2256,
+      "tris": 2760,
       "texture": "textures\\Kristallhai_Main.png",
       "over_limit": false
     },
@@ -168,7 +168,7 @@
       "color": "#141C4A",
       "neon": false,
       "studs": true,
-      "tris": 288,
+      "tris": 432,
       "texture": "textures\\Kristallhai_Main.png",
       "over_limit": false
     },
@@ -278,7 +278,7 @@
       "color": "#3FA9FF",
       "neon": false,
       "studs": false,
-      "tris": 12,
+      "tris": 48,
       "texture": "textures\\Kristallhai_Accent.png",
       "over_limit": false
     },
@@ -288,7 +288,7 @@
       "color": "#9EDCFF",
       "neon": false,
       "studs": false,
-      "tris": 24,
+      "tris": 96,
       "texture": "textures\\Kristallhai_Facet.png",
       "over_limit": false
     },
