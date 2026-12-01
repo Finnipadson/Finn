@@ -128,7 +128,7 @@
       "color": "#19E0FF",
       "neon": true,
       "studs": false,
-      "tris": 336,
+      "tris": 288,
       "texture": "textures\\Kristallhai_Glow.png",
       "over_limit": false
     },
@@ -153,12 +153,22 @@
       "over_limit": false
     },
     {
+      "mesh": "Kristallhai_Head_EyeGlow",
+      "group": "Head",
+      "color": "#19E0FF",
+      "neon": true,
+      "studs": false,
+      "tris": 48,
+      "texture": "textures\\Kristallhai_EyeGlow.png",
+      "over_limit": false
+    },
+    {
       "mesh": "Kristallhai_Head_Accent",
       "group": "Head",
       "color": "#3FA9FF",
       "neon": false,
       "studs": false,
-      "tris": 252,
+      "tris": 364,
       "texture": "textures\\Kristallhai_Accent.png",
       "over_limit": false
     },
