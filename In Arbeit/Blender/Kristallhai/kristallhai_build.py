@@ -141,8 +141,14 @@ def _head():
     jaw_rim(h, True, M["white"]); jaw_teeth(h, True)
     for sx in (-1, 1):
         bk.block_cloud(h, (sx * 0.55, -1.3, zc + 0.06), (0.16, 0.34, 0.34), M["main"], cell=0.12, tilt=6, seed=40 + sx)   # cheeks
-        h.box((0.18, 0.05, 0.07), (sx * 0.38, -1.72, zc + 0.47), M["glow"], (0, sx * -35, sx * 12))    # glowing eye (front-side)
-        h.box((0.24, 0.1, 0.07), (sx * 0.39, -1.71, zc + 0.56), M["main"], (0, sx * -35, sx * 20))     # brow plate
+        # eyes ON the face (the skull block cloud reaches y = -1.95; anything behind that is hidden):
+        # dark socket, slanted glowing eye (inner end lower = fierce), heavy brow above, eye slit on the side of the head
+        ex, ez, ey = sx * 0.33, zc + 0.5, -2.0
+        h.box((0.3, 0.06, 0.16), (ex, ey + 0.03, ez), M["black"], (0, sx * 18, 0))                     # socket
+        h.box((0.24, 0.05, 0.09), (ex, ey, ez), M["glow"], (0, sx * 18, 0))                            # glowing eye
+        h.box((0.06, 0.06, 0.05), (ex - sx * 0.06, ey - 0.02, ez + 0.01), M["white"], (0, sx * 18, 0)) # highlight
+        h.box((0.34, 0.1, 0.09), (ex + sx * 0.01, ey - 0.02, ez + 0.12), M["main"], (0, sx * 24, 0))  # brow plate
+        h.box((0.04, 0.26, 0.08), (sx * 0.7, -1.62, zc + 0.46), M["glow"], (0, 0, sx * -12))          # eye slit on the side
     for x, ht in ((0, 0.72), (-0.17, 0.56), (0.17, 0.56), (-0.34, 0.4), (0.34, 0.4), (-0.5, 0.34), (0.5, 0.34), (-0.62, 0.26), (0.62, 0.26)):   # crown fan
         crystal(h, (x, -1.22, zc + 0.84 - abs(x) * 0.3), (x * 1.5, 0.45, 1), 0.08, ht)
     P["head"] = h

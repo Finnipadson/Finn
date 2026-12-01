@@ -41,6 +41,9 @@ Multiple heads (hydra) = repeat the neck+head chain with mirrored phase.
 - Teeth on such rims = FLAT triangular blades (wide base, flat side facing outward/front), biggest at the front,
   spaced so the background shows between them; thin spikes read as lines, dense big spikes merge into a white disc.
 - Eyes sit in front of / on the face frame (visible from the front AND the side), brows angled toward the snout.
+  `block_cloud` surfaces reach centre +- radius + half a cell (plus jitter): put eyes, mouths and other face parts
+  OUTSIDE that, or they end up buried (Kristallhai: eyes at y -1.72 inside a skull reaching -1.95 were invisible).
+  Check the face in a FRONT close-up every time the head changes.
 - Crystals never get studs; make them two-tone (accent body + light facet blade on both faces).
 - Fins, wings and blades: flat side toward the view in which the concept shows them broad. One flat fan is always an
   edge in one of the views - when the concept shows a fin broad from the FRONT and the SIDE, build a TWISTED 3-D fan:

@@ -128,7 +128,7 @@
       "color": "#19E0FF",
       "neon": true,
       "studs": false,
-      "tris": 312,
+      "tris": 336,
       "texture": "textures\\Kristallhai_Glow.png",
       "over_limit": false
     },
@@ -138,8 +138,18 @@
       "color": "#E3ECFF",
       "neon": false,
       "studs": false,
-      "tris": 228,
+      "tris": 252,
       "texture": "textures\\Kristallhai_White.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Head_Black",
+      "group": "Head",
+      "color": "#212127",
+      "neon": false,
+      "studs": false,
+      "tris": 24,
+      "texture": "textures\\Kristallhai_Black.png",
       "over_limit": false
     },
     {
