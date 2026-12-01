@@ -75,18 +75,27 @@ def _materials():
     M.update(bk.palette(**PLAN["palette"], prefix=NAME))
     M.update(bk.crystal_mats(NAME, "#9A3CF5", "#D58CFF", "#FF4FF5"))
 
+PED = {"style": "round", "radius": 1.35, "seed": 5}           # start radius; fit_pedestal resizes it to the figure
+
 def _pedestal():
-    ped, top = bk.pedestal(NAME, PLAN["preset"], style="round", radius=1.35, seed=5)
+    ped, top = bk.pedestal(NAME, PLAN["preset"], **PED)
     TOP[0] = top
-    pr = Part(f"{NAME}_Props", outline=True)
-    z = top
-    for (x, y, s) in ((1.0, -0.75, 1.0), (1.12, -0.5, 0.7), (0.86, -0.95, 0.6)):       # crystal cluster front-left (+X)
+
+def _props(R):
+    """Pedestal props, placed relative to the FITTED radius R (positions were designed for r 1.35)."""
+    pr = Part(f"{NAME}_Props", outline=True); k = R / 1.35
+    z = TOP[0]
+    for (x, y, s) in ((1.0, -0.75, 1.0), (1.12, -0.5, 0.7), (0.86, -0.95, 0.6)):
+        x, y = x * k, y * k       # crystal cluster front-left (+X)
         cr(pr, (x, y, z), (x * 0.3, y * 0.2, 1), 0.07 * s, 0.38 * s, tip=True)
-    for (x, y, s) in ((-1.0, -0.78, 0.8), (-1.1, -0.55, 0.55)):                          # cluster front-right (-X)
+    for (x, y, s) in ((-1.0, -0.78, 0.8), (-1.1, -0.55, 0.55)):
+        x, y = x * k, y * k                          # cluster front-right (-X)
         cr(pr, (x, y, z), (-0.3, -0.1, 1), 0.06 * s, 0.32 * s, tip=True)
-    for (x, y, s) in ((-0.95, 0.85, 0.7), (0.9, 0.9, 0.6)):                              # small clusters at the back
+    for (x, y, s) in ((-0.95, 0.85, 0.7), (0.9, 0.9, 0.6)):
+        x, y = x * k, y * k                              # small clusters at the back
         cr(pr, (x, y, z), (x * 0.2, 0.2, 1), 0.06 * s, 0.3 * s, tip=True)
     for (x, y, sz, rz) in ((-0.55, -1.05, 0.16, 20), (0.45, -1.1, 0.12, -15), (0.0, 1.1, 0.14, 35), (-1.15, 0.2, 0.12, 0)):
+        x, y = x * k, y * k
         pr.box((sz, sz * 0.85, sz * 0.6), (x, y, z + sz * 0.3), M["main"], (0, 0, rz))    # dark rocks
     P["props"] = pr
 
@@ -192,9 +201,11 @@ def build():
     bk.begin(NAME); M.clear(); P.clear()
     for label, fn in STEPS:
         fn(); print(f"[build] {label}")
-    order = ["body", "head", "clawL", "clawR"] + [f"leg{s}{i}" for s in "LR" for i in range(1, 5)] + ["tail", "props"]
+    order = ["body", "head", "clawL", "clawR"] + [f"leg{s}{i}" for s in "LR" for i in range(1, 5)] + ["tail"]
     for k in order:
         if P[k].obj is None: P[k].finish()
+    R = bk.fit_pedestal(NAME, PLAN["preset"], **PED)              # plate fits the finished figure
+    _props(R); P["props"].finish()
     return P
 
 def animate(wild=0.5, frames=120):

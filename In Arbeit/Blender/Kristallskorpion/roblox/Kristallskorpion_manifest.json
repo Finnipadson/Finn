@@ -3,56 +3,6 @@
   "height_studs": 12.0,
   "parts": [
     {
-      "mesh": "Kristallskorpion_Static_PedBase",
-      "group": "Static",
-      "color": "#3F3850",
-      "neon": false,
-      "studs": true,
-      "tris": 588,
-      "texture": "textures\\Kristallskorpion_PedBase.png",
-      "over_limit": false
-    },
-    {
-      "mesh": "Kristallskorpion_Static_PedGlow",
-      "group": "Static",
-      "color": "#FF89ED",
-      "neon": true,
-      "studs": false,
-      "tris": 480,
-      "texture": "textures\\Kristallskorpion_PedGlow.png",
-      "over_limit": false
-    },
-    {
-      "mesh": "Kristallskorpion_Static_PedTile",
-      "group": "Static",
-      "color": "#433552",
-      "neon": false,
-      "studs": true,
-      "tris": 108,
-      "texture": "textures\\Kristallskorpion_PedTile.png",
-      "over_limit": false
-    },
-    {
-      "mesh": "Kristallskorpion_Static_PedGold",
-      "group": "Static",
-      "color": "#FFCE27",
-      "neon": false,
-      "studs": false,
-      "tris": 252,
-      "texture": "textures\\Kristallskorpion_PedGold.png",
-      "over_limit": false
-    },
-    {
-      "mesh": "Kristallskorpion_Static_PedFloor",
-      "group": "Static",
-      "color": "#503F61",
-      "neon": false,
-      "studs": true,
-      "tris": 252,
-      "texture": "textures\\Kristallskorpion_PedFloor.png",
-      "over_limit": false
-    },
-    {
       "mesh": "Kristallskorpion_Body_Main",
       "group": "Body",
       "color": "#1E1530",
@@ -300,6 +250,56 @@
       "studs": false,
       "tris": 348,
       "texture": "textures\\Kristallskorpion_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Static_PedBase",
+      "group": "Static",
+      "color": "#3F3850",
+      "neon": false,
+      "studs": true,
+      "tris": 588,
+      "texture": "textures\\Kristallskorpion_PedBase.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Static_PedGlow",
+      "group": "Static",
+      "color": "#FF89ED",
+      "neon": true,
+      "studs": false,
+      "tris": 480,
+      "texture": "textures\\Kristallskorpion_PedGlow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Static_PedTile",
+      "group": "Static",
+      "color": "#433552",
+      "neon": false,
+      "studs": true,
+      "tris": 108,
+      "texture": "textures\\Kristallskorpion_PedTile.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Static_PedGold",
+      "group": "Static",
+      "color": "#FFCE27",
+      "neon": false,
+      "studs": false,
+      "tris": 252,
+      "texture": "textures\\Kristallskorpion_PedGold.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallskorpion_Static_PedFloor",
+      "group": "Static",
+      "color": "#503F61",
+      "neon": false,
+      "studs": true,
+      "tris": 252,
+      "texture": "textures\\Kristallskorpion_PedFloor.png",
       "over_limit": false
     },
     {

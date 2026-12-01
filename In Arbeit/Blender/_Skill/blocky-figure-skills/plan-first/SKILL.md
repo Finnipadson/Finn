@@ -19,7 +19,9 @@ rebuilds everything from scratch, and verify with renders after every change.
    - silhouette: 3-8 primary blocks with rough sizes in BU and pivots (joints for animation),
    - secondary parts, faces, story props, effects, pedestal style,
    - palette with roles (main/second/accent/glow/extra), preset, category.
-   Order parts bottom-up and parent-before-child: pedestal → body → limbs → head → props → fx.
+   Order parts bottom-up and parent-before-child: pedestal → body → limbs → head → fx; then `bk.fit_pedestal`
+   (plate size from the finished figure - wide figures like scorpions, crabs, dragons with spread wings need a bigger
+   plate) and only THEN the pedestal props, placed relative to the fitted radius.
 2. **Script.** Copy `scripts/build_template.py` to `<Model>/<model>_build.py`. One function per part,
    registered in `STEPS = [("label", _fn), ...]`. `build()` calls `bk.begin(NAME)` first, so the script is
    idempotent - rerun it after every change instead of patching objects by hand.

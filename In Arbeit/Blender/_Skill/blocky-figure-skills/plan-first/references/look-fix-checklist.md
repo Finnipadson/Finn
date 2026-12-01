@@ -37,6 +37,7 @@ Go top to bottom; the first failing item is the next fix. One fix per iteration.
 - [ ] Expression matches brief (cute: big eyes, small mouth; boss: brows angled, teeth, glowing eyes).
 
 ## E. Presentation
+- [ ] Pedestal fits the figure (`bk.fit_pedestal` ran): every foot/low part stands on the floor, nothing hangs far over the rim, no huge empty plate.
 - [ ] Pedestal style matches theme; 2-4 story props.
 - [ ] Background gradient + preset consistent with glow colour.
 - [ ] No clipping camera, no black frame.

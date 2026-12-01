@@ -385,26 +385,28 @@ def sparkles(part, count, radius, z_range, mats, size=0.05, seed=7):
     return part
 
 # ----------------------------------------------------------------------------- pedestal
-def pedestal(name, preset="sunset", style="octagon", radius=1.6, deco=True, seed=11, floor_mat=None):
+def pedestal(name, preset="sunset", style="octagon", radius=1.6, deco=True, seed=11, floor_mat=None, height_radius=None):
     """Collector-figure display base: dark plinth, gold band, studded floor, (round) segmented outer
-    ring with glowing marks, scattered floor tiles. Top surface at z = 0.32 * (radius/1.6). Returns (part, top_z)."""
-    P = PRESETS[preset]; k = radius / 1.6
+    ring with glowing marks, scattered floor tiles. Top surface at z = 0.32 * (height_radius or radius)/1.6.
+    height_radius keeps the plinth height of another radius (fit_pedestal resizes without moving the figure).
+    Returns (part, top_z)."""
+    P = PRESETS[preset]; k = radius / 1.6; kh = (height_radius or radius) / 1.6
     base = stud_mat(f"{name}_PedBase", P["base"]); gold = stud_mat(f"{name}_PedGold", P["accent"], studs=False, rough=0.3)
     floor = floor_mat or stud_mat(f"{name}_PedFloor", P["floor"]); glow = glow_mat(f"{name}_PedGlow", P["glow"], 5.0)
     sides = 8 if style == "octagon" else 32; ph = math.pi / 8 if style == "octagon" else 0
     pt = Part(f"{name}_Pedestal")
-    pt.prism(sides, radius, 0.16 * k, (0, 0, 0), base, phase=ph)
-    pt.prism(sides, radius * 1.015, 0.06 * k, (0, 0, 0.16 * k), gold, phase=ph)
-    pt.prism(sides, radius * 0.97, 0.10 * k, (0, 0, 0.22 * k), floor, phase=ph)
-    top = 0.32 * k
+    pt.prism(sides, radius, 0.16 * kh, (0, 0, 0), base, phase=ph)
+    pt.prism(sides, radius * 1.015, 0.06 * kh, (0, 0, 0.16 * kh), gold, phase=ph)
+    pt.prism(sides, radius * 0.97, 0.10 * kh, (0, 0, 0.22 * kh), floor, phase=ph)
+    top = 0.32 * kh
     rnd = random.Random(seed)
     if style != "octagon":   # segmented outer ring ("gear") with T-shaped glow marks
         n = 28
         for i in range(n):
             t = 2 * math.pi * (i + 0.5) / n; r = radius * 1.04
-            pt.box((0.30 * k, 0.12 * k, 0.12 * k), (r * math.cos(t), r * math.sin(t), 0.06 * k), base, (0, 0, math.degrees(t) + 90))
+            pt.box((0.30 * k, 0.12 * k, 0.12 * kh), (r * math.cos(t), r * math.sin(t), 0.06 * kh), base, (0, 0, math.degrees(t) + 90))
             if i % 3 == 0:
-                gp = Vector(((r + 0.065 * k) * math.cos(t), (r + 0.065 * k) * math.sin(t), 0.08 * k))
+                gp = Vector(((r + 0.065 * k) * math.cos(t), (r + 0.065 * k) * math.sin(t), 0.08 * kh))
                 pt.box((0.14 * k, 0.01, 0.025 * k), gp, glow, (0, 0, math.degrees(t) + 90))
                 pt.box((0.025 * k, 0.01, 0.07 * k), gp + Vector((0, 0, -0.03 * k)), glow, (0, 0, math.degrees(t) + 90))
     if deco:   # flat floor tiles in the accent-ish second floor colour + dashed glow marks on the rim
@@ -415,6 +417,28 @@ def pedestal(name, preset="sunset", style="octagon", radius=1.6, deco=True, seed
         dash_ring(pt, (0, 0, top + 0.01 * k), radius * 0.9, 24, [glow], size=(0.12 * k, 0.03 * k, 0.015 * k), fill=0.5, seed=seed)
     pt.finish()
     return pt, top
+
+def fit_pedestal(name, preset="sunset", style="octagon", radius=1.6, seed=11, floor_mat=None, deco=True,
+                 ground=0.45, pad=0.15, overhang=0.85, min_radius=0.8):
+    """Resize the pedestal to the finished figure (call AFTER the figure is built, BEFORE the props).
+    Footprint = horizontal reach of all figure parts (pedestal/props ignored):
+      - everything within `ground` BU above the floor (feet, low tail, low claws) must stand ON the floor: r >= reach + pad
+      - upper parts may overhang a little: r >= overhang * total reach
+    The plinth keeps the height of `radius` (the figure is not moved). Returns the new radius - place props with it."""
+    bpy.context.view_layer.update()
+    old = bpy.data.objects.get(f"{name}_Pedestal")
+    top = 0.32 * radius / 1.6; low = full = 0.0
+    for ob in bpy.data.collections[f"BK_{name}"].all_objects:
+        if ob.type != 'MESH' or ob is old or ob.name.endswith(("_Pedestal", "_Props")): continue
+        for v in ob.data.vertices:
+            w = ob.matrix_world @ v.co; r = math.hypot(w.x, w.y); full = max(full, r)
+            if w.z < top + ground: low = max(low, r)
+    new_r = max(min_radius, low + pad, overhang * full)
+    if old is not None:
+        me = old.data; bpy.data.objects.remove(old); bpy.data.meshes.remove(me)
+    pedestal(name, preset, style, new_r, deco, seed, floor_mat, height_radius=radius)
+    print(f"[fit_pedestal] feet reach {low:.2f}, total reach {full:.2f} -> radius {radius:.2f} -> {new_r:.2f}")
+    return new_r
 
 # ----------------------------------------------------------------------------- stage / render
 def _engine(sc):

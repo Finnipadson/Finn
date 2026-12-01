@@ -48,7 +48,7 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 
 ## Default parameters (change only with reason)
 `CELL 0.10 BU` (stud cell) · `BEVEL 0.008` · `OUTLINE 0.02` (~1% of figure height; scale with model size)
-· figure height 2-4 BU · pedestal radius ≈ 0.5-0.6 × figure height · Bloom strength 0.3-0.8 by preset · `setup_stage(light=2.5)` for very dark main colours (otherwise they read as black).
+· figure height 2-4 BU · pedestal radius ≈ 0.5-0.6 × figure height as a start value - the final radius comes from `bk.fit_pedestal` (the figure's footprint) · Bloom strength 0.3-0.8 by preset · `setup_stage(light=2.5)` for very dark main colours (otherwise they read as black).
 
 ## Toolkit map (`scripts/blocky_kit.py`)
 | Function | Use |
@@ -64,6 +64,7 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | `crystal_mats(prefix, accent, facet, glow)` | crystal materials WITHOUT studs + `eyeglow` (emission 16) for scary eyes |
 | `dash_ring`, `sparkles`, `eyes`, `mouth` | effects + faces (`eyes` = CUTE eyes only; scary eyes see blocky-animals) |
 | `pedestal(name, preset, style)` | display base, returns (part, top_z) |
+| `fit_pedestal(name, preset, style, radius)` | ALWAYS after the figure is finished: resizes the plate so feet/low parts stand on it (+pad) and upper parts overhang at most ~15 %; keeps the plinth height; returns the radius for placing props |
 | `setup_stage`, `orbit_camera`, `render_still`, `contact_sheet` | lighting, camera, look-loop renders |
 | `controller`, `animate`, `pulse`, `render_clip` | showcase loops (see showcase skill) |
 | `export_roblox` | Roblox export (see roblox-export skill) |

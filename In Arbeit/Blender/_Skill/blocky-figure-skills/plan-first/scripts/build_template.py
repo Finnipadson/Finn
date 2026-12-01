@@ -31,8 +31,10 @@ TOP = [0.0]  # pedestal top z
 def _materials():
     M.update(bk.palette(**PLAN["palette"], prefix=NAME))
 
+PED = {"style": "round", "radius": 1.3}     # start radius; build() fits it to the finished figure (bk.fit_pedestal)
+
 def _pedestal():
-    ped, top = bk.pedestal(NAME, PLAN["preset"], style="round", radius=1.3)
+    ped, top = bk.pedestal(NAME, PLAN["preset"], **PED)
     P["pedestal"] = ped; TOP[0] = top
 
 def _body():
@@ -106,6 +108,7 @@ def build():
     order = ["body", "wingL", "wingR", "head", "lantern", "fx"]                 # parents before children
     for key in order:
         if key in P and P[key].obj is None: P[key].finish()
+    R = bk.fit_pedestal(NAME, PLAN["preset"], **PED)     # plate fits the figure; build pedestal props AFTER this with R
     return P
 
 def animate(wild=0.5, frames=120):
