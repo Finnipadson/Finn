@@ -134,7 +134,9 @@ def jaw_teeth(part, upper, n=8, size=0.21):
 def _head():
     zc = ZC[0]; m = MOUTH
     h = Part(f"{NAME}_Head", pivot=(0, -0.92, zc), parent=P["body"])
-    bk.block_cloud(h, (0, -1.3, zc + 0.48), (0.62, 0.58, 0.36), M["main"], cell=0.13, tilt=6, seed=31)   # skull / upper jaw
+    eyes_at = [(sx * 0.33, -1.95, zc + 0.5) for sx in (-1, 1)]
+    bk.block_cloud(h, (0, -1.3, zc + 0.48), (0.62, 0.58, 0.36), M["main"], cell=0.13, tilt=6, seed=31,
+                   avoid=[(e, 0.17) for e in eyes_at])                                    # skull with free eye sockets   # skull / upper jaw
     h.box((0.92, 0.55, 0.12), (0, -1.62, zc + 0.28), M["main"], (-14, 0, 0))               # snout plate over the upper rim
     h.box((0.78, 0.4, 0.62), (0, -1.3, zc - 0.02), M["second"])                           # throat (dark blue)
     for gx in (-0.2, 0, 0.2):
@@ -144,11 +146,11 @@ def _head():
         bk.block_cloud(h, (sx * 0.55, -1.3, zc + 0.06), (0.16, 0.34, 0.34), M["main"], cell=0.12, tilt=6, seed=40 + sx)   # cheeks
         # creepy eyes ON the face (the skull block cloud reaches y = -1.95): deep dark socket, narrow slanted
         # glowing slit with a white-hot core, heavy brow hanging over the upper half -> hooded, menacing look
-        ex, ez, ey = sx * 0.33, zc + 0.5, -2.0
-        h.box((0.32, 0.1, 0.16), (ex, ey + 0.04, ez), M["black"], (0, sx * 20, 0))                      # deep socket
-        h.box((0.24, 0.03, 0.045), (ex, ey - 0.005, ez - 0.012), M["eyeglow"], (0, sx * 20, 0))          # narrow slit
-        h.box((0.13, 0.02, 0.014), (ex - sx * 0.02, ey - 0.02, ez - 0.012), M["white"], (0, sx * 20, 0)) # white-hot core
-        h.box((0.38, 0.18, 0.1), (ex + sx * 0.01, ey - 0.06, ez + 0.05), M["main"], (-18, sx * 26, 0))  # heavy brow, hanging over
+        ex, ez, ey = sx * 0.33, zc + 0.5, -1.95                                                       # inside the free socket
+        h.box((0.34, 0.06, 0.2), (ex, ey + 0.1, ez), M["black"], (0, sx * 20, 0))                       # back of the socket
+        h.box((0.26, 0.03, 0.05), (ex, ey + 0.02, ez - 0.01), M["eyeglow"], (0, sx * 20, 0))             # narrow glowing slit
+        h.box((0.14, 0.02, 0.016), (ex - sx * 0.02, ey + 0.002, ez - 0.012), M["white"], (0, sx * 20, 0)) # white-hot core
+        h.box((0.38, 0.16, 0.09), (ex + sx * 0.01, ey - 0.02, ez + 0.11), M["main"], (-14, sx * 26, 0))  # heavy brow over the socket
         for k in (-1, 1):                                                                                # small brow spikes
             crystal(h, (ex + sx * (0.08 + 0.08 * k), ey - 0.04, ez + 0.1), (sx * 0.4, -0.3, 1), 0.035, 0.16, tip=False)
         h.box((0.03, 0.24, 0.035), (sx * 0.7, -1.62, zc + 0.46), M["eyeglow"], (0, 0, sx * -14))      # thin eye slit on the side

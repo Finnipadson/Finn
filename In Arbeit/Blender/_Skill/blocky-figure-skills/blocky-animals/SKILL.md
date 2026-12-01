@@ -43,6 +43,8 @@ Multiple heads (hydra) = repeat the neck+head chain with mirrored phase.
 - Eyes sit in front of / on the face frame (visible from the front AND the side), brows angled toward the snout.
   `block_cloud` surfaces reach centre +- radius + half a cell (plus jitter): put eyes, mouths and other face parts
   OUTSIDE that, or they end up buried (Kristallhai: eyes at y -1.72 inside a skull reaching -1.95 were invisible).
+  Better: keep sockets free with `bk.block_cloud(..., avoid=[(eye_centre, 0.15-0.2)])` and put the eye INTO the
+  socket - randomly tilted blocks can otherwise still poke in front of the eye from some angles.
   Check the face in a FRONT close-up every time the head changes.
 - Eye mood decides the build: CUTE = big white blocks, square pupils, white highlight. SCARY / creepy / boss =
   narrow slanted glowing SLITS (inner end lower) in a deep dark socket, a heavy brow hanging over the upper half,

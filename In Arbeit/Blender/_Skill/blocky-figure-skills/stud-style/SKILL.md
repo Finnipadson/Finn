@@ -56,7 +56,7 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | `begin(name)` / `isolate(name)` | (re)build only inside `BK_<name>`; never touches other user data |
 | `palette`, `stud_mat`, `glow_mat`, `outline_mat`, `hex2lin` | materials |
 | `Part(name, pivot, parent, outline, bevel)` + `.box/.prism/.spike/.finish` | one animatable object made of many blocks |
-| `block_cloud` | organic mass from many small tilted blocks |
+| `block_cloud` | organic mass from many small tilted blocks; `avoid=[(centre, r)]` keeps sockets free for eyes/gems |
 | `dash_ring`, `sparkles`, `eyes`, `mouth` | effects + faces |
 | `pedestal(name, preset, style)` | display base, returns (part, top_z) |
 | `setup_stage`, `orbit_camera`, `render_still`, `contact_sheet` | lighting, camera, look-loop renders |

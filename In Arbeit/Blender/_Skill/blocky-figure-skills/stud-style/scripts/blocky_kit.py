@@ -251,9 +251,11 @@ class Part:
         return ob
 
 # ----------------------------------------------------------------------------- shape helpers
-def block_cloud(part, center, radii, mat, cell=0.16, tilt=7.0, jitter=0.12, seed=1, shell=0.55, alt_mat=None, alt_ratio=0.0):
+def block_cloud(part, center, radii, mat, cell=0.16, tilt=7.0, jitter=0.12, seed=1, shell=0.55, alt_mat=None, alt_ratio=0.0, avoid=None):
     """'Many small tilted blocks, never a smooth blob': fills an ellipsoid with slightly rotated,
-    slightly size-jittered cubes. A solid core box closes the gaps between shell blocks."""
+    slightly size-jittered cubes. A solid core box closes the gaps between shell blocks.
+    avoid: list of (centre, radius) spheres kept free of blocks - sockets for eyes, mouths, gems, so face parts
+    are never buried by randomly protruding tilted blocks. The rest of the cloud stays identical (same seed)."""
     rnd = random.Random(seed); c = Vector(center); rx, ry, rz = radii
     part.box((rx * 1.5, ry * 1.5, rz * 1.5), c, mat)   # core
     nx, ny, nz = [max(1, int(r / cell)) for r in radii]
@@ -266,6 +268,7 @@ def block_cloud(part, center, radii, mat, cell=0.16, tilt=7.0, jitter=0.12, seed
                 s = cell * (1.0 + rnd.uniform(-jitter, jitter))
                 rot = [rnd.uniform(-tilt, tilt) for _ in range(3)]
                 m = alt_mat if (alt_mat is not None and rnd.random() < alt_ratio) else mat
+                if avoid and any((c + p - Vector(ac)).length < ar + s * 0.5 for ac, ar in avoid): continue
                 part.box((s, s, s), c + p, m, rot)
     return part
 
