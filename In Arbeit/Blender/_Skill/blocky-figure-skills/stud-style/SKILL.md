@@ -67,6 +67,7 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | Function | Use |
 |---|---|
 | `analyze_sheet(path, out_dir, boxes=None, grounds=None)` | split the concept sheet into FRONT/SIDE/BACK/3-4 (gold pedestal rims), figure masks without pedestal/props/neighbour pieces, debug png |
+| `find_callouts(path)`, `detail_sheet(path, shots, out_png)` | concept close-up boxes vs model close-ups from matching angles - the detail check |
 | `score_views(name, sheet, out_png)` | orthographic silhouettes vs concept: IoU, aspect, 3x3 missing/extra zones + diff png - the measuring stick of every fix round |
 | `visual_hull`, `color_voxels`, `hull_to_parts` | voxel mass carved from the silhouettes, coloured from the concept - proportion reference only, looks like a voxel blob as final geometry |
 

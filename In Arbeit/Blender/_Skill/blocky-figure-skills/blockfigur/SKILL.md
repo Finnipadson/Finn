@@ -172,17 +172,23 @@ conflict down and tell the user in the final message.
 2. Read the diff image + zones and name concrete causes ("side top-left 55 % missing = head top too low",
    "front mid-left missing = pectoral fin seen edge-on"). Fix the biggest red/blue areas first; aspect errors > 10 %
    before anything else (they shift everything).
-3. Contact sheet with the concept angles: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
+3. DETAIL CHECK (the user's top priority): `ct.detail_sheet(CONCEPT, shots, out_png)` puts every close-up box of the
+   concept (top row) above a model close-up from the matching angle (bottom row). `shots` = one
+   `(target_xyz, azimuth, elevation, distance, lens)` per box, same order as `ct.find_callouts` (None = skip, e.g. the
+   swatch box). Compare box by box: shape of each detail, count, size relative to its part, colours, glow placement.
+   Fix details here even when the IoU is already fine - the silhouette score cannot see teeth, eyes or facets.
+4. Contact sheet with the concept angles: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
    (model faces -Y; azimuth +90 = sees the model's LEFT side like the concept SIDE view; +32 = 3/4 showing its left side).
    Check by eye what numbers can't see: PARTS LIST counts, colours, face, patterns, asymmetries.
-4. Rerun the whole build script, measure again. Keep a table of IoU/aspect per round; if a change makes the numbers
+5. Rerun the whole build script, measure again. Keep a table of IoU/aspect per round; if a change makes the numbers
    worse, revert it.
-Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, every PARTS LIST item present.
+Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, every PARTS LIST item present, every
+close-up box recognisable in the model close-up.
 Stop when the targets are met or 2 rounds bring < 2 points; at most ~6 rounds. Report the final numbers honestly,
 with the remaining differences (zones) in words.
 
 ### B5. Deliver (German, short)
-Hero render (1080 px), contact sheet, score png, IoU/aspect table per round, list of resolved conflicts, remaining
+Hero render (1080 px), contact sheet, score png, detail sheet (before/after), IoU/aspect table per round, list of resolved conflicts, remaining
 differences, file paths.
 Offer next steps: `/blockclip` for a video, `roblox-export` for Roblox. Commit if the workspace uses git.
 

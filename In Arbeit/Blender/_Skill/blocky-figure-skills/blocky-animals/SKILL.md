@@ -35,6 +35,14 @@ Multiple heads (hydra) = repeat the neck+head chain with mirrored phase.
 - Mouth: dark slab with square teeth (`bk.mouth`); boss = more/larger teeth, open jaw part.
 - Mouth or face may be printed on the body itself (crab, chest) - still blocks, not textures.
 - The face must be readable from the 3/4 hero angle (azimuth ≈ -30°).
+- Open jaws = two 3-D rim ARCS, not a flat ring: each rim runs from the snout tip back to the mouth corner (hinge).
+  From the front the two arcs form the oval mouth, from the side they form the open V wedge. A ring facing forward
+  looks like a tyre from the side (measured on Kristallhai: side view lost the jaw completely).
+- Teeth on such rims = FLAT triangular blades (wide base, flat side facing outward/front), biggest at the front,
+  spaced so the background shows between them; thin spikes read as lines, dense big spikes merge into a white disc.
+- Eyes sit in front of / on the face frame (visible from the front AND the side), brows angled toward the snout.
+- Crystals never get studs; make them two-tone (accent body + light facet blade on both faces).
+- Fins, wings and blades: flat side toward the view in which the concept shows them broad.
 
 ## Rules
 - MUST: no smooth spheres/metaballs; organic = `block_cloud` with tilt 5-10° and size jitter ~10%.

@@ -381,3 +381,59 @@ def score_views(name, sheet, out_png, views=("front", "side", "back"), exclude=(
     for v, r in res.items():
         print(f"SCORE {name} {v:5s} IoU {r['iou']:.0%}  aspect x{r['aspect']:.2f}  best-fit size x{r['size']:.2f}  " + "; ".join(f"{k}: {t}" for k, t in r["zones"].items()))
     return res
+
+
+# ----------------------------------------------------------------------------- detail comparison
+def find_callouts(path, tol=0.11):
+    """Bottom row of the sheet (the close-up boxes) -> list of rgb crops, left to right (last one is usually the
+    colour swatches). Box frames are found by background gaps between them."""
+    rgb = load_rgb(path); fg, _ = fg_mask(rgb, tol=tol); H, W = fg.shape
+    tops = [b for b, _ in find_views(rgb, fg)]
+    y0 = max(b[3] for b in tops) if tops else int(0.55 * H)
+    occ = fg[y0:].mean(1); start = y0 + int(np.argmax(occ > 0.01))
+    col = fg[start:].mean(0) > 0.02
+    segs, inside, s0, gap = [], False, 0, 0
+    for x in range(W):
+        if col[x]:
+            if not inside: inside, s0 = True, x
+            gap = 0
+        elif inside:
+            gap += 1
+            if gap > 0.002 * W: segs.append((s0, x - gap + 1)); inside = False
+    if inside: segs.append((s0, W))
+    return [rgb[start:H, a:b] for a, b in segs if b - a > 0.05 * W]
+
+def render_closeups(shots, size=360):
+    """shots: list of (target (x,y,z), azimuth, elevation, distance, lens). Uses the current stage (call
+    bk.setup_stage first). Returns list of rgb tiles."""
+    sc = bpy.context.scene; old_cam = sc.camera
+    old = (sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.render.film_transparent)
+    sc.render.resolution_x = sc.render.resolution_y = size; sc.render.film_transparent = False
+    cd = bpy.data.cameras.new("CT_Close"); cam = bpy.data.objects.new("CT_Close", cd); sc.collection.objects.link(cam)
+    tiles = []
+    for i, (tgt, az, el, dist, lens) in enumerate(shots):
+        cd.lens = lens; t = Vector(tgt); a, e = math.radians(az), math.radians(el)
+        cam.location = t + dist * Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+        cam.rotation_euler = (t - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = cam
+        tmp = os.path.join(bpy.app.tempdir or os.environ.get("TEMP", "."), f"ct_close{i}.png")
+        sc.render.filepath = tmp; sc.render.image_settings.file_format = 'PNG'
+        bpy.ops.render.render(write_still=True); tiles.append(load_rgb(tmp))
+    sc.camera = old_cam; bpy.data.objects.remove(cam); bpy.data.cameras.remove(cd)
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.render.film_transparent = old
+    return tiles
+
+def detail_sheet(concept_path, shots, out_png, size=320):
+    """The detail check: row 1 = the concept's close-up boxes, row 2 = model close-ups from matching angles.
+    shots: one (target, azimuth, elevation, distance, lens) per callout box, same order (None = skip that box)."""
+    calls = find_callouts(concept_path)
+    pairs = [(c, s) for c, s in zip(calls, shots) if s is not None]
+    tiles = render_closeups([s for _, s in pairs], size)
+    def fit(img):
+        h, w = img.shape[:2]; k = size / max(h, w)
+        r = img[(np.arange(int(h * k)) / k).astype(int)][:, (np.arange(int(w * k)) / k).astype(int)]
+        out = np.ones((size, size, 3), np.float32); oy, ox = (size - r.shape[0]) // 2, (size - r.shape[1]) // 2
+        out[oy:oy + r.shape[0], ox:ox + r.shape[1]] = r; return out
+    top = np.concatenate([np.pad(fit(c), ((4, 4), (4, 4), (0, 0)), constant_values=1) for c, _ in pairs], axis=1)
+    bot = np.concatenate([np.pad(fit(t), ((4, 4), (4, 4), (0, 0)), constant_values=1) for t in tiles], axis=1)
+    save_rgb(out_png, np.concatenate([top, bot], axis=0))
+    return out_png

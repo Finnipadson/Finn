@@ -35,6 +35,16 @@ def blade(part, base, d, length, width, mat, n=(1, 0, 0), thick=0.05, taper=0.06
     v.normalize(); nv = u.cross(v)
     rot = [math.degrees(x) for x in Matrix((v, nv, u)).transposed().to_euler('XYZ')]
     part.box((width, thick, length), Vector(base) + u * (length / 2), mat, rot, taper=taper)
+    if mat is M.get("accent"):                                   # light facet on both faces (concept: two-tone crystals)
+        for sgn in (1, -1):
+            part.box((width * 0.42, thick * 0.35, length * 0.82), Vector(base) + u * (length * 0.41) + v * (width * 0.12)
+                     + nv * (sgn * thick * 0.55), M["facet"], rot, taper=taper)
+
+def seg(part, a, b, t, mat, w=None, taper=1.0):
+    """Box from point a to point b (thickness t, width w)."""
+    a, b = Vector(a), Vector(b); d = b - a
+    rot = [math.degrees(x) for x in d.to_track_quat('Z', 'Y').to_euler()]
+    part.box((w or t, t, d.length), (a + b) / 2, mat, rot, taper=taper)
 
 def crystal(part, base, direction, r, h, tip=True):
     base, dv = Vector(base), Vector(direction).normalized()
@@ -47,15 +57,20 @@ def segment(part, y0, length, r, z, glow=True):
     ap = r * math.cos(math.radians(22.5))
     part.prism(8, r, length * 0.92, (0, y0 + length * 0.04, z), M["main"], rot=(-90, 0, 0), phase=math.radians(22.5))
     part.prism(8, r * 1.05, length * 0.1, (0, y0, z), M["second"], rot=(-90, 0, 0), phase=math.radians(22.5))
+    part.box((r * 0.85, length * 0.7, 0.07), (0, y0 + length * 0.52, z + ap + 0.02), M["main"])          # raised top plate
     if glow:
         for sx in (-1, 1):
-            q = min(length * 0.42, r * 0.42)
-            part.box((0.02, q, q), (sx * (ap + 0.008), y0 + length * 0.52, z + r * 0.05), M["glow"])
+            q = min(length * 0.6, r * 0.6)
+            part.box((0.02, q, q), (sx * (ap + 0.008), y0 + length * 0.52, z + r * 0.08), M["glow"])        # big glow square
+            d = q * 0.28
+            part.box((0.02, d, d), (sx * (ap * 0.8 + 0.008), y0 + length * 0.52, z - r * 0.62), M["glow"])  # small glow dot
 
 # ---------------------------------------------------------------- steps
 def _materials():
     M.update(bk.palette(**PLAN["palette"], prefix=NAME))
     M["white"] = bk.stud_mat(f"{NAME}_White", bk.hex2lin("#E3ECFF"), studs=False, rough=0.35)
+    M["accent"] = bk.stud_mat(f"{NAME}_Accent", bk.hex2lin("#3FA9FF"), studs=False, rough=0.25)      # crystals: no studs
+    M["facet"] = bk.stud_mat(f"{NAME}_Facet", bk.hex2lin("#9EDCFF"), studs=False, rough=0.2)
 
 def _pedestal():
     ped, top = bk.pedestal(NAME, PLAN["preset"], style="round", radius=1.15, seed=12)
@@ -73,7 +88,7 @@ def _pedestal():
 def _body():
     zc = ZC[0]
     b = Part(f"{NAME}_Body", pivot=(0, -0.3, zc))
-    radii = [0.5, 0.48, 0.45, 0.41]
+    radii = [0.56, 0.53, 0.5, 0.45]
     for i, r in enumerate(radii):                                                       # segments 1-4
         segment(b, -0.92 + i * 0.27, 0.27, r, zc + i * 0.015)
     for i, (y, h) in enumerate(((-0.85, 0.9), (-0.55, 0.92), (-0.25, 0.8), (0.05, 0.66), (0.35, 0.5))):
@@ -84,39 +99,57 @@ def _body():
         blade(b, (sx * 0.22, 0.05, zc - 0.36), (sx * 0.5, 0.7, -1), 0.36, 0.14, M["accent"], n=(sx, 0, 0.3))
     P["body"] = b
 
+MOUTH = {"yf": -1.92, "rx": 0.52, "rz_up": 0.38, "rz_low": 0.46, "depth": 0.62}
+
+def jaw_arc(upper, n=11):
+    """3-D rim of a jaw: front centre at the snout, running back to the mouth corners (hinge).
+    From the front the two arcs form the oval mouth, from the side they form the open V wedge."""
+    zc = ZC[0] - 0.02; m = MOUTH; pts = []
+    for i in range(n + 1):
+        t = math.pi * i / n                                   # 0 = shark's right corner ... pi = left corner
+        sx = math.sin(t)
+        z = zc + (m["rz_up"] if upper else -m["rz_low"]) * sx
+        pts.append((Vector((-m["rx"] * math.cos(t), m["yf"] + m["depth"] * (1 - sx), z)), t))
+    return pts
+
+def jaw_rim(part, upper, mat):
+    pts = jaw_arc(upper)
+    for (a, _), (b, _) in zip(pts, pts[1:]):
+        seg(part, a, b, 0.11, mat, w=0.13)
+
+def jaw_teeth(part, upper, n=8, size=0.21):
+    """Flat triangular teeth along the rim, flat side facing outward (front teeth face the front)."""
+    pts = jaw_arc(upper, n * 2)
+    for i in range(1, n * 2, 2):
+        p, t = pts[i]
+        k = 0.7 + 0.45 * math.sin(t)                          # front teeth biggest
+        d = Vector((0.25 * math.cos(t), 0.15, -1 if upper else 1))
+        nrm = Vector((-math.cos(t), -max(math.sin(t), 0.2), 0))
+        blade(part, p, d, size * k, size * 0.62 * k, M["white"], n=nrm, thick=0.05, taper=0.04)
+
 def _head():
-    zc = ZC[0]
+    zc = ZC[0]; m = MOUTH
     h = Part(f"{NAME}_Head", pivot=(0, -0.92, zc), parent=P["body"])
-    bk.block_cloud(h, (0, -1.28, zc + 0.32), (0.54, 0.46, 0.45), M["main"], cell=0.13, tilt=6, seed=31)   # skull
-    h.box((0.98, 0.62, 0.34), (0, -1.55, zc + 0.12), M["main"], (-16, 0, 0))            # upper jaw
-    h.box((0.82, 0.7, 0.5), (0, -1.35, zc - 0.12), M["second"])                          # mouth inside
-    for gx in (-0.22, 0, 0.22):
-        h.box((0.04, 0.5, 0.02), (gx, -1.4, zc - 0.36), M["glow"])                        # 3 glow lines on the mouth floor
-    # white upper rim + 10 upper teeth along a U (4 front, 3 per side)
-    h.box((0.98, 0.07, 0.07), (0, -1.86, zc - 0.07), M["white"], (-10, 0, 0))
+    bk.block_cloud(h, (0, -1.32, zc + 0.4), (0.62, 0.56, 0.3), M["main"], cell=0.13, tilt=6, seed=31)   # skull / upper jaw
+    h.box((0.92, 0.55, 0.12), (0, -1.62, zc + 0.28), M["main"], (-14, 0, 0))               # snout plate over the upper rim
+    h.box((0.78, 0.4, 0.62), (0, -1.3, zc - 0.02), M["second"])                           # throat (dark blue)
+    for gx in (-0.2, 0, 0.2):
+        h.box((0.04, 0.02, 0.44), (gx, -1.52, zc - 0.04), M["glow"])                       # glow lines in the throat
+    jaw_rim(h, True, M["white"]); jaw_teeth(h, True)
     for sx in (-1, 1):
-        h.box((0.07, 0.62, 0.07), (sx * 0.47, -1.55, zc - 0.07), M["white"], (-10, 0, 0))
-    up = [(x, -1.84) for x in (-0.3, -0.1, 0.1, 0.3)] + [(sx * 0.44, y) for sx in (-1, 1) for y in (-1.68, -1.5, -1.32)]
-    for x, y in up:
-        h.spike(0.055, 0.2, (x, y, zc - 0.08), M["white"], (180, 0, 0), sides=4)
-    for sx in (-1, 1):                                                                   # eyes + brows
-        h.box((0.03, 0.15, 0.09), (sx * 0.51, -1.42, zc + 0.26), M["glow"])
-        h.box((0.08, 0.22, 0.08), (sx * 0.49, -1.44, zc + 0.36), M["main"], (sx * -20, 0, 0))
-    for x, ht in ((0, 0.55), (-0.16, 0.45), (0.16, 0.45), (-0.32, 0.38), (0.32, 0.38), (-0.45, 0.3), (0.45, 0.3)):   # crown fan
-        crystal(h, (x, -1.22, zc + 0.7 - abs(x) * 0.35), (x * 1.2, 0.45, 1), 0.08, ht)
+        bk.block_cloud(h, (sx * 0.55, -1.3, zc + 0.06), (0.16, 0.34, 0.34), M["main"], cell=0.12, tilt=6, seed=40 + sx)   # cheeks
+        h.box((0.18, 0.05, 0.07), (sx * 0.38, -1.72, zc + 0.47), M["glow"], (0, sx * -35, sx * 12))    # glowing eye (front-side)
+        h.box((0.24, 0.1, 0.07), (sx * 0.39, -1.71, zc + 0.56), M["main"], (0, sx * -35, sx * 20))     # brow plate
+    for x, ht in ((0, 0.55), (-0.17, 0.46), (0.17, 0.46), (-0.34, 0.4), (0.34, 0.4), (-0.5, 0.34), (0.5, 0.34), (-0.62, 0.26), (0.62, 0.26)):   # crown fan
+        crystal(h, (x, -1.25, zc + 0.72 - abs(x) * 0.3), (x * 1.5, 0.45, 1), 0.08, ht)
     P["head"] = h
 
 def _jaw():
     zc = ZC[0]
-    j = Part(f"{NAME}_Jaw", pivot=(0, -1.0, zc - 0.25), parent=P["head"])
-    j.box((0.9, 0.85, 0.24), (0, -1.43, zc - 0.42), M["main"], (11, 0, 0))              # lower jaw (OPEN)
-    j.box((0.92, 0.07, 0.1), (0, -1.84, zc - 0.47), M["white"], (11, 0, 0))             # white rim
-    for sx in (-1, 1):
-        j.box((0.07, 0.8, 0.1), (sx * 0.44, -1.43, zc - 0.36), M["white"], (11, 0, 0))
-    low = [(x, -1.8) for x in (-0.3, -0.1, 0.1, 0.3)] + [(sx * 0.41, y) for sx in (-1, 1) for y in (-1.64, -1.46, -1.28)]
-    for x, y in low:
-        zz = zc - 0.3 + (y + 1.43) * 0.194 - 0.02          # top surface of the jaw (tilted 11 deg)
-        j.spike(0.055, 0.22, (x, y, zz), M["white"], (0, 0, 0), sides=4)
+    j = Part(f"{NAME}_Jaw", pivot=(0, -1.3, zc - 0.05), parent=P["head"])
+    jaw_rim(j, False, M["white"]); jaw_teeth(j, False)
+    bk.block_cloud(j, (0, -1.58, zc - 0.42), (0.48, 0.36, 0.13), M["main"], cell=0.12, tilt=6, seed=44)    # lower jaw shell
+    j.box((0.7, 0.4, 0.12), (0, -1.45, zc - 0.54), M["main"], (-14, 0, 0))                # chin plate
     P["jaw"] = j
 
 def _fins():
@@ -132,11 +165,11 @@ def _fins():
 def _tail():
     zc = ZC[0]
     t1 = Part(f"{NAME}_Tail1", pivot=(0, 0.16, zc + 0.06), parent=P["body"])
-    for i, r in enumerate((0.36, 0.31)):                                                 # segments 5-6
+    for i, r in enumerate((0.4, 0.34)):                                                  # segments 5-6
         segment(t1, 0.16 + i * 0.26, 0.26, r, zc + 0.06 + i * 0.015)
     blade(t1, (0, 0.6, zc - 0.22), (0, 0.9, -1), 0.3, 0.14, M["accent"])                 # anal fin
     t2 = Part(f"{NAME}_Tail2", pivot=(0, 0.68, zc + 0.09), parent=t1)
-    for i, r in enumerate((0.26, 0.21)):                                                 # segments 7-8
+    for i, r in enumerate((0.28, 0.23)):                                                 # segments 7-8
         segment(t2, 0.68 + i * 0.24, 0.24, r, zc + 0.09 + i * 0.015)
     end = Vector((0, 1.16, zc + 0.12))
     t2.box((0.2, 0.16, 0.26), end, M["main"])                                            # tail stem block
