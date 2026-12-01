@@ -134,9 +134,9 @@ def jaw_teeth(part, upper, n=8, size=0.21):
 def _head():
     zc = ZC[0]; m = MOUTH
     h = Part(f"{NAME}_Head", pivot=(0, -0.92, zc), parent=P["body"])
-    eyes_at = [(sx * 0.33, -1.95, zc + 0.5) for sx in (-1, 1)]
+    eyes_at = [(sx * 0.42, -1.9, zc + 0.44) for sx in (-1, 1)]                           # upper outer face corners
     bk.block_cloud(h, (0, -1.3, zc + 0.48), (0.62, 0.58, 0.36), M["main"], cell=0.13, tilt=6, seed=31,
-                   avoid=[(e, 0.17) for e in eyes_at])                                    # skull with free eye sockets   # skull / upper jaw
+                   avoid=[(e, 0.14) for e in eyes_at])                                    # skull with free eye sockets
     h.box((0.92, 0.55, 0.12), (0, -1.62, zc + 0.28), M["main"], (-14, 0, 0))               # snout plate over the upper rim
     h.box((0.78, 0.4, 0.62), (0, -1.3, zc - 0.02), M["second"])                           # throat (dark blue)
     for gx in (-0.2, 0, 0.2):
@@ -144,13 +144,14 @@ def _head():
     jaw_rim(h, True, M["white"]); jaw_teeth(h, True)
     for sx in (-1, 1):
         bk.block_cloud(h, (sx * 0.55, -1.3, zc + 0.06), (0.16, 0.34, 0.34), M["main"], cell=0.12, tilt=6, seed=40 + sx)   # cheeks
-        # eyes glow out of a free socket under the armour edge (concept: no separate brows - the skull blocks
-        # above the socket give the hooded, menacing look); slanted slit, inner end lower, white-hot core
-        ex, ez, ey = sx * 0.33, zc + 0.5, -1.95
-        h.box((0.34, 0.06, 0.2), (ex, ey + 0.1, ez), M["black"], (0, sx * 20, 0))                       # back of the socket
-        h.box((0.27, 0.03, 0.07), (ex, ey + 0.02, ez - 0.01), M["eyeglow"], (0, sx * 20, sx * -12))      # glowing slit, slanted
-        h.box((0.15, 0.02, 0.022), (ex - sx * 0.02, ey + 0.002, ez - 0.01), M["white"], (0, sx * 20, sx * -12))  # white-hot core
-        h.box((0.03, 0.24, 0.035), (sx * 0.7, -1.62, zc + 0.46), M["eyeglow"], (0, 0, sx * -14))      # thin eye slit on the side
+        # eyes after the HEAD close-up: small angular glowing WEDGES at the upper outer corner of the face, just above
+        # the mouth rim, turned to the corner so the SAME eye reads from the front and from the side; thick outer end,
+        # pointed inner end slanting down (fierce); no white core (a bright bar reads as a lamp / a grin)
+        e = Vector(eyes_at[0 if sx < 0 else 1])
+        face = Vector((sx * 0.55, -1.0, 0)).normalized()                                 # corner normal (front + side)
+        h.box((0.2, 0.05, 0.13), e - face * 0.06, M["black"], (0, 0, sx * -28))            # dark socket back (behind the eye)
+        blade(h, e + Vector((sx * 0.08, 0, 0.035)) + face * 0.01, (-sx, 0, -0.55), 0.19, 0.085,
+              M["eyeglow"], n=tuple(face), thick=0.035, taper=0.15)                       # glowing wedge
     for x, ht in ((0, 0.72), (-0.17, 0.56), (0.17, 0.56), (-0.34, 0.4), (0.34, 0.4), (-0.5, 0.34), (0.5, 0.34), (-0.62, 0.26), (0.62, 0.26)):   # crown fan
         crystal(h, (x, -1.22, zc + 0.84 - abs(x) * 0.3), (x * 1.5, 0.45, 1), 0.08, ht)
     P["head"] = h
