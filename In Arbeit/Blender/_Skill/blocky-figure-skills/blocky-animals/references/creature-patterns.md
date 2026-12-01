@@ -37,6 +37,8 @@ membrane as thin dark boxes (or triangles) between them, glow edge lines (thin g
   elbow (~x 1.05, in front of the head); the head stands free between the two arms.
   Wrong 1: shoulder on the body side -> upper arm lies flat over the front legs and melts into the body from above.
   Wrong 2: shoulder at the head -> the arms look like they grow out of the head.
+  SIDE (user drawing, 4th round): arm SHORT and STRAIGHT - hand at elbow height, pincers lying horizontal and pointing
+  straight forward. A wrist that bends down to a low hand with pincers curling to the floor looked wrong.
   Move the first leg pair back so arm and leg do not overlap. When the concept TOP VIEW and SIDE view disagree about
   how far the claws reach forward, follow the TOP VIEW (side IoU drops a few points).
 - Tail segments: chunky cube + black recessed joint core + second-colour rim + outer top plate - reads as separate
