@@ -63,6 +63,13 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | `controller`, `animate`, `pulse`, `render_clip` | showcase loops (see showcase skill) |
 | `export_roblox` | Roblox export (see roblox-export skill) |
 
+### `scripts/concept_tools.py` (concept accuracy)
+| Function | Use |
+|---|---|
+| `analyze_sheet(path, out_dir, boxes=None, grounds=None)` | split the concept sheet into FRONT/SIDE/BACK/3-4 (gold pedestal rims), figure masks without pedestal/props/neighbour pieces, debug png |
+| `score_views(name, sheet, out_png)` | orthographic silhouettes vs concept: IoU, aspect, 3x3 missing/extra zones + diff png - the measuring stick of every fix round |
+| `visual_hull`, `color_voxels`, `hull_to_parts` | voxel mass carved from the silhouettes, coloured from the concept - proportion reference only, looks like a voxel blob as final geometry |
+
 ## References (read only when needed)
 - `references/style-rules.md` - detailed visual analysis, part vocabulary, outline/glow technique choices,
   failure gallery. Read when designing a new model type or when a render "looks wrong".

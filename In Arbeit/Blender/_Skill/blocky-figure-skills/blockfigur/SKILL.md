@@ -121,38 +121,71 @@ PROP/BUILDING callouts: door/lid, windows/details, roof/top, one material close-
 
 ---
 
-## Mode B - `bau`: build from the concept sheet
+## Mode B - `bau`: build from the concept sheet - MEASURED, not eyeballed
 
-Load and follow the skills `stud-style` (rules + `scripts/blocky_kit.py`), `plan-first` (workflow) and, for creatures/bosses,
-`blocky-animals`. The kit lives in the sibling folder `../stud-style/scripts/`.
+Load and follow the skills `stud-style` (rules + `scripts/blocky_kit.py` + `scripts/concept_tools.py`), `plan-first`
+(workflow) and, for creatures/bosses, `blocky-animals`. The kit lives in the sibling folder `../stud-style/scripts/`.
+Goal: the build must look like the concept, verified by numbers (silhouette overlap per view) AND by eye.
 
-### B1. Read the sheet (write the result into the PLAN of the build script)
-- Palette: take hex codes from the swatches (exact). Map MAIN/SECOND/ACCENT/EXTRA/GLOW → `bk.palette(...)`.
-- Proportions: measure in the FRONT and SIDE views relative to total height (ground line → top): head, body, limbs,
-  widths and depths. Convert to BU with the target height (default: creature 2.5 BU above the pedestal, boss 3.5 BU).
-- Counts and asymmetries: list them and check every view.
-- Callouts: use for face, hands/claws, special items.
-- Pedestal: shape, floor colour, props and positions.
+### B1. Analyse the sheet with concept_tools (before writing any geometry)
+```python
+import concept_tools as ct
+sheet = ct.analyze_sheet(CONCEPT, out_dir)          # -> out_dir/concept_views_debug.png
+```
+- Open `concept_views_debug.png`: green = what counts as the figure, red line = ground. Check every view:
+  - neighbour pieces reaching into a crop (long tails/wings across the view gap) -> pass `boxes={view: (x0,y0,x1,y1)}`
+    (start from `ct.find_views`, then move the edge) and re-run;
+  - props on the pedestal counted as figure, or the figure cut at the wrong height -> pass `grounds={view: row}`.
+- Copy the concept into `<Name>/Konzept/`, the original idea image too.
+- Palette: hex codes from the swatches (exact). Map MAIN/SECOND/ACCENT/EXTRA/GLOW -> `bk.palette(...)`.
+- Write a **PARTS LIST** into the PLAN: every element visible in the four views AND every callout box, each with its count
+  (teeth, segments, fin blades, crystals, glow squares, ...). This list is the detail checklist for B4.
+- Proportions: measure, don't guess. From the masks (`sheet[v]["mask"]`) read bbox width/height per view and the
+  positions of landmarks (head front, eye row, fin roots, tail tip) as fractions of the figure bbox; convert to BU with
+  the target height (creature 2.5 BU, boss 3.5 BU). Put the numbers into the PLAN comments.
+
 ### B2. Conflicts between views
 Priority: 3/4 view > FRONT > SIDE > BACK > callouts (callouts win only for small details).
-Majority vote for counts. Write every resolved conflict down and tell the user in the final message
-(e.g. "Rückansicht zeigte die Kiste geschlossen - ich habe sie offen gebaut wie in den anderen Ansichten").
-### B3. Build
+Majority vote for counts. The sheet wins over the prompt (e.g. no pillar drawn -> no pillar). Write every resolved
+conflict down and tell the user in the final message.
+
+### B3. Build (clean kit parts, sized by the measurements)
 - Model folder: `Games/In Arbeit/Blender/<Name>/` if that project exists, else `./<Name>/`; script `<name>_build.py`
   copied from `plan-first/scripts/build_template.py`; renders in `<Name>/Renders/`.
-- Blender: if the Blender MCP is connected (`get_addon_status`), build in the live scene (only `BK_<Name>` collections are touched)
-  and save `<Name>/<name>.blend`; otherwise run headless `blender -b --factory-startup --python <script> -- <Renders> sheet`.
-- Preset: from the arguments, else derived from the theme (warm/earth → sunset, water/ice → abyss, shadow/magic → void,
-  fire → lava, light background sheet without theme → sunset).
-### B4. Look-fix loop
-Contact sheet with the same angles as the concept: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
-(model faces -Y; azimuth +90 = camera on +X = sees the model's LEFT side like the concept SIDE view; +32 = 3/4 showing its left side) and compare
-view by view with the concept: silhouette, proportions, counts, asymmetries, colours, face. Use the plan-first checklist.
-One fix per iteration, max ~5 iterations, then report what still differs.
+- Build with kit parts (`Part.box/prism/spike`, `block_cloud`, blades, segments) - NOT with the voxel hull as final
+  geometry: `ct.visual_hull` + `ct.color_voxels` + `ct.hull_to_parts` match the silhouette (80-90 %) but look like a
+  noisy voxel blob and lose teeth, segments and patterns. Use the hull only as a proportion reference or for one
+  organic mass that has no clean primitive shape.
+- Thin parts (fins, wings, blades, ears): orient their FLAT side toward the views where the concept shows them broad;
+  a blade seen edge-on is a line and loses the whole area (measured: pectoral fins seen edge-on = -20 % front IoU).
+- Detail density: every PARTS LIST entry gets geometry; every main part gets >= 3 secondary details (bands, plates,
+  rings, crystals, rivets as printed studs, glow squares). Callout boxes are built 1:1 (shape, count, colour).
+- Blender: if the Blender MCP is connected (`get_addon_status`), build in the live scene (only `BK_<Name>` collections
+  are touched) and save `<Name>/<name>.blend`; otherwise run headless `blender -b --factory-startup --python <script> -- <Renders> sheet`.
+- Preset: from the arguments, else derived from the theme (warm/earth -> sunset, water/ice -> abyss, shadow/magic -> void,
+  fire -> lava, light background sheet without theme -> sunset). Dark MAIN colour -> `setup_stage(light=2.0-2.5)`.
+
+### B4. Measured fix loop (repeat until done)
+1. `res = ct.score_views(NAME, sheet, out_png)` -> per view: IoU (silhouette overlap after best-fit overlay),
+   aspect (model width/height relative to the concept; >1 = too wide) and zones (3x3 grid in IMAGE coordinates of that
+   view with > 15 % missing / extra area). The png shows concept | model | diff (grey both, RED missing, BLUE extra).
+2. Read the diff image + zones and name concrete causes ("side top-left 55 % missing = head top too low",
+   "front mid-left missing = pectoral fin seen edge-on"). Fix the biggest red/blue areas first; aspect errors > 10 %
+   before anything else (they shift everything).
+3. Contact sheet with the concept angles: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
+   (model faces -Y; azimuth +90 = sees the model's LEFT side like the concept SIDE view; +32 = 3/4 showing its left side).
+   Check by eye what numbers can't see: PARTS LIST counts, colours, face, patterns, asymmetries.
+4. Rerun the whole build script, measure again. Keep a table of IoU/aspect per round; if a change makes the numbers
+   worse, revert it.
+Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, every PARTS LIST item present.
+Stop when the targets are met or 2 rounds bring < 2 points; at most ~6 rounds. Report the final numbers honestly,
+with the remaining differences (zones) in words.
+
 ### B5. Deliver (German, short)
-Hero render (1080 px), contact sheet, list of resolved conflicts, remaining differences, file paths.
+Hero render (1080 px), contact sheet, score png, IoU/aspect table per round, list of resolved conflicts, remaining
+differences, file paths.
 Offer next steps: `/blockclip` for a video, `roblox-export` for Roblox. Commit if the workspace uses git.
 
 ## Rules
 - Mode A never touches Blender; Mode B never invents parts that contradict the sheet - additions only where the sheet is silent, and say so.
-- Never claim the build matches the sheet without having compared renders.
+- Never claim the build matches the sheet without the measured scores AND a visual comparison of the renders.

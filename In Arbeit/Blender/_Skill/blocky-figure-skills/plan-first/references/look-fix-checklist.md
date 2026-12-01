@@ -2,6 +2,13 @@
 
 Go top to bottom; the first failing item is the next fix. One fix per iteration.
 
+## 0. Measure first (when a concept sheet exists)
+- [ ] `concept_tools.score_views` run this round; IoU/aspect table updated.
+- [ ] Aspect within +-10 % in every view (else fix proportions before anything else).
+- [ ] Biggest RED (missing) and BLUE (extra) zones named with a concrete cause and fixed.
+- [ ] Thin parts (fins, wings, blades) face the view in which the concept shows them broad.
+- [ ] A change that lowered the numbers is reverted.
+
 ## A. Construction (broken builds - like a part flipped upright or flying off)
 - [ ] Every part is where the plan says: no part rotated 90° wrong, none floating away, none sunk into the base.
 - [ ] Children follow parents (wing/head move with body) - check `ob.parent`.
