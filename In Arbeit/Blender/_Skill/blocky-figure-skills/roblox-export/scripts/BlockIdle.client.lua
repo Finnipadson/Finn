@@ -25,6 +25,15 @@ local FIGURES = {
 		Tail1 = { yaw = { 6, 6.0 } },
 		Tail2 = { parent = "Tail1", yaw = { 10, 6.0, -1.0 } },
 	},
+	Kristallhai = {   -- floats above its pedestal: big bob, swim wave through the tail, snapping jaw
+		Body  = { lift = { 0.8, 4.0 }, pitch = { 2, 4.0, 1.0 }, roll = { 2, 6.0 }, yaw = { 4, 8.0 } },
+		Head  = { yaw = { 5, 2.4, 0.6 } },
+		Jaw   = { parent = "Head", pitch = { 8, 2.6 } },
+		FinL  = { roll = { 12, 2.4 } },
+		FinR  = { roll = { -12, 2.4 } },
+		Tail1 = { yaw = { 8, 2.4 } },
+		Tail2 = { parent = "Tail1", yaw = { 14, 2.4, -1.2 } },
+	},
 }
 local GLOW_COLOURS = { Glow = true, PedGlow = true }
 

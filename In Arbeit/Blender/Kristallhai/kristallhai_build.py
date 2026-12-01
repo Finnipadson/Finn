@@ -1,0 +1,194 @@
+"""Kristallhai - crystal deep-sea shark, built with the blocky-figure skills (/blockfigur bau) from Konzept/kristallhai_konzept.webp.
+
+Headless: blender -b --factory-startup --python kristallhai_build.py -- <Renders> [sheet|still|clip|export|all|blend] [preset] [wild]
+"""
+import sys, os, math, importlib
+KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
+sys.path.insert(0, os.path.abspath(KIT_DIR))
+import blocky_kit as bk; importlib.reload(bk)
+from blocky_kit import Part
+from mathutils import Vector, Matrix
+
+NAME = "Kristallhai"
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+
+# ---------------------------------------------------------------- PLAN (read from the concept sheet)
+# category creature (menacing, kid-friendly); preset abyss; round pedestal r 1.15; the shark FLOATS above it (sheet: no pillar)
+# palette (swatches): MAIN #141C4A armour · SECOND #2448C8 mouth inside / segment rings · ACCENT #3FA9FF crystal fins
+#                     EXTRA white #E3ECFF teeth + jaw rims · EXTRA gold #FFC21A pedestal rim · GLOW #19E0FF eyes, body squares, mouth lines
+# counts: 2 eyes, 10 upper + 10 lower teeth, head + 8 body segments, ONE big glow square per segment side (sheet),
+#         5 dorsal blades + 3 crown crystals, 2 pectoral fins x 4 blades, 2 pelvic fins, 1 anal fin, tail 2 lobes x 3 blades
+# proportions (side view, 1 px = 0.00615 BU): length 3.6 (head -1.85 .. tail fin 1.8), body centre 1.2 above the pedestal,
+#         head 1.0 wide/high, segments taper 0.5 -> 0.2 radius, fins up to 2.3 above the pedestal
+# fixed states: jaws OPEN, pectoral fins SPREAD, body straight. Model faces -Y; shark's LEFT = +X.
+PLAN = {"category": "creature", "preset": "abyss",
+        "palette": dict(main="#141C4A", second="#2448C8", accent="#3FA9FF", glow="#19E0FF")}
+M, P, TOP = {}, {}, [0.0]
+ZC = [0.0]   # body centre height
+
+# ---------------------------------------------------------------- helpers
+def blade(part, base, d, length, width, mat, n=(1, 0, 0), thick=0.05, taper=0.06):
+    """Flat crystal blade: length along d, lying in the plane with normal n, tapering to a point."""
+    u = Vector(d).normalized(); nv = Vector(n)
+    v = nv.cross(u)
+    if v.length < 1e-4: v = Vector((0, 0, 1)).cross(u)
+    v.normalize(); nv = u.cross(v)
+    rot = [math.degrees(x) for x in Matrix((v, nv, u)).transposed().to_euler('XYZ')]
+    part.box((width, thick, length), Vector(base) + u * (length / 2), mat, rot, taper=taper)
+
+def crystal(part, base, direction, r, h, tip=True):
+    base, dv = Vector(base), Vector(direction).normalized()
+    rot = [math.degrees(x) for x in dv.to_track_quat('Z', 'Y').to_euler()]
+    part.spike(r, h * 0.8, base, M["accent"], rot, sides=4)
+    if tip: part.spike(r * 0.38, h * 0.32, base + dv * (h * 0.66), M["glow"], rot, sides=4)
+
+def segment(part, y0, length, r, z, glow=True):
+    """Octagonal armour ring along +Y (flat top), second-colour joint ring, one glow square per side."""
+    ap = r * math.cos(math.radians(22.5))
+    part.prism(8, r, length * 0.92, (0, y0 + length * 0.04, z), M["main"], rot=(-90, 0, 0), phase=math.radians(22.5))
+    part.prism(8, r * 1.05, length * 0.1, (0, y0, z), M["second"], rot=(-90, 0, 0), phase=math.radians(22.5))
+    if glow:
+        for sx in (-1, 1):
+            q = min(length * 0.42, r * 0.42)
+            part.box((0.02, q, q), (sx * (ap + 0.008), y0 + length * 0.52, z + r * 0.05), M["glow"])
+
+# ---------------------------------------------------------------- steps
+def _materials():
+    M.update(bk.palette(**PLAN["palette"], prefix=NAME))
+    M["white"] = bk.stud_mat(f"{NAME}_White", bk.hex2lin("#E3ECFF"), studs=False, rough=0.35)
+
+def _pedestal():
+    ped, top = bk.pedestal(NAME, PLAN["preset"], style="round", radius=1.15, seed=12)
+    TOP[0] = top; ZC[0] = top + 1.2; z = top
+    pr = Part(f"{NAME}_Props")
+    for (x, y, s) in ((0.78, -0.62, 1.0), (0.92, -0.42, 0.7), (0.6, -0.8, 0.6)):      # ice cluster front-left (+X)
+        crystal(pr, (x, y, z), (x * 0.3, y * 0.2, 1), 0.07 * s, 0.42 * s)
+    for (x, y, s) in ((-0.8, 0.6, 0.8), (-0.62, 0.78, 0.55)):                          # cluster back-right (-X) + coral block
+        crystal(pr, (x, y, z), (-0.3, 0.2, 1), 0.06 * s, 0.34 * s)
+    pr.box((0.26, 0.22, 0.16), (-0.9, 0.38, z + 0.08), M["main"], (0, 0, 15))
+    pr.box((0.18, 0.15, 0.1), (-0.85, -0.6, z + 0.05), M["main"], (0, 0, 25))           # rocks front-right (-X)
+    pr.box((0.12, 0.1, 0.07), (-0.66, -0.8, z + 0.035), M["second"], (8, 0, -15))
+    P["props"] = pr
+
+def _body():
+    zc = ZC[0]
+    b = Part(f"{NAME}_Body", pivot=(0, -0.3, zc))
+    radii = [0.5, 0.48, 0.45, 0.41]
+    for i, r in enumerate(radii):                                                       # segments 1-4
+        segment(b, -0.92 + i * 0.27, 0.27, r, zc + i * 0.015)
+    for i, (y, h) in enumerate(((-0.8, 0.78), (-0.53, 0.72), (-0.26, 0.62), (0.01, 0.52), (0.28, 0.42))):
+        blade(b, (0, y, zc + 0.44), (0, 0.5, 1), h, 0.32 - i * 0.02, M["accent"], thick=0.07)          # 5 dorsal blades
+    for sx in (-1, 1):                                                                   # pelvic fins
+        blade(b, (sx * 0.22, 0.05, zc - 0.36), (sx * 0.5, 0.7, -1), 0.36, 0.14, M["accent"], n=(sx, 0, 0.3))
+    P["body"] = b
+
+def _head():
+    zc = ZC[0]
+    h = Part(f"{NAME}_Head", pivot=(0, -0.92, zc), parent=P["body"])
+    bk.block_cloud(h, (0, -1.3, zc + 0.18), (0.5, 0.42, 0.3), M["main"], cell=0.13, tilt=6, seed=31)   # skull
+    h.box((0.98, 0.62, 0.22), (0, -1.55, zc + 0.02), M["main"], (-10, 0, 0))            # upper jaw
+    h.box((0.82, 0.7, 0.5), (0, -1.35, zc - 0.12), M["second"])                          # mouth inside
+    for gx in (-0.22, 0, 0.22):
+        h.box((0.04, 0.5, 0.02), (gx, -1.4, zc - 0.36), M["glow"])                        # 3 glow lines on the mouth floor
+    # white upper rim + 10 upper teeth along a U (4 front, 3 per side)
+    h.box((0.98, 0.07, 0.07), (0, -1.86, zc - 0.07), M["white"], (-10, 0, 0))
+    for sx in (-1, 1):
+        h.box((0.07, 0.62, 0.07), (sx * 0.47, -1.55, zc - 0.07), M["white"], (-10, 0, 0))
+    up = [(x, -1.84) for x in (-0.3, -0.1, 0.1, 0.3)] + [(sx * 0.44, y) for sx in (-1, 1) for y in (-1.68, -1.5, -1.32)]
+    for x, y in up:
+        h.spike(0.055, 0.2, (x, y, zc - 0.08), M["white"], (180, 0, 0), sides=4)
+    for sx in (-1, 1):                                                                   # eyes + brows
+        h.box((0.03, 0.15, 0.09), (sx * 0.51, -1.42, zc + 0.26), M["glow"])
+        h.box((0.08, 0.22, 0.08), (sx * 0.49, -1.44, zc + 0.36), M["main"], (sx * -20, 0, 0))
+    for x, ht in ((0, 0.42), (-0.16, 0.3), (0.16, 0.3)):                                # crown crystals
+        crystal(h, (x, -1.25, zc + 0.44), (x * 1.5, 0.5, 1), 0.07, ht)
+    P["head"] = h
+
+def _jaw():
+    zc = ZC[0]
+    j = Part(f"{NAME}_Jaw", pivot=(0, -1.0, zc - 0.25), parent=P["head"])
+    j.box((0.92, 0.85, 0.2), (0, -1.43, zc - 0.42), M["main"], (11, 0, 0))              # lower jaw (OPEN)
+    j.box((0.94, 0.07, 0.1), (0, -1.84, zc - 0.47), M["white"], (11, 0, 0))             # white rim
+    for sx in (-1, 1):
+        j.box((0.07, 0.8, 0.1), (sx * 0.45, -1.43, zc - 0.37), M["white"], (11, 0, 0))
+    low = [(x, -1.8) for x in (-0.3, -0.1, 0.1, 0.3)] + [(sx * 0.42, y) for sx in (-1, 1) for y in (-1.64, -1.46, -1.28)]
+    for x, y in low:
+        zz = zc - 0.32 + (y + 1.43) * 0.194 - 0.02          # top surface of the jaw (tilted 11 deg)
+        j.spike(0.055, 0.22, (x, y, zz), M["white"], (0, 0, 0), sides=4)
+    P["jaw"] = j
+
+def _fins():
+    zc = ZC[0]
+    for sx, side in ((1, "L"), (-1, "R")):
+        f = Part(f"{NAME}_Fin{side}", pivot=(sx * 0.42, -0.6, zc - 0.22), parent=P["body"])
+        base = Vector((sx * 0.42, -0.6, zc - 0.22))
+        for i in range(4):
+            blade(f, base + Vector((0, i * 0.05, 0)), (sx * 1.0, 0.25 + 0.28 * i, -0.45 - 0.05 * i),
+                  0.82 - i * 0.1, 0.3, M["accent"], n=(sx * 1.0, 0, 1), thick=0.06)
+        P[f"fin{side}"] = f
+
+def _tail():
+    zc = ZC[0]
+    t1 = Part(f"{NAME}_Tail1", pivot=(0, 0.16, zc + 0.06), parent=P["body"])
+    for i, r in enumerate((0.36, 0.31)):                                                 # segments 5-6
+        segment(t1, 0.16 + i * 0.26, 0.26, r, zc + 0.06 + i * 0.015)
+    blade(t1, (0, 0.6, zc - 0.22), (0, 0.9, -1), 0.3, 0.14, M["accent"])                 # anal fin
+    t2 = Part(f"{NAME}_Tail2", pivot=(0, 0.68, zc + 0.09), parent=t1)
+    for i, r in enumerate((0.26, 0.21)):                                                 # segments 7-8
+        segment(t2, 0.68 + i * 0.24, 0.24, r, zc + 0.09 + i * 0.015)
+    end = Vector((0, 1.16, zc + 0.12))
+    t2.box((0.2, 0.16, 0.26), end, M["main"])                                            # tail stem block
+    for d, L in (((0, 0.35, 1), 0.95), ((0, 0.75, 1), 0.8), ((0, 1.2, 1), 0.6)):         # upper lobe (bigger)
+        blade(t2, end, d, L, 0.34, M["accent"], thick=0.07)
+    for d, L in (((0, 0.55, -1), 0.62), ((0, 0.95, -1), 0.52), ((0, 1.4, -1), 0.4)):     # lower lobe
+        blade(t2, end, d, L, 0.3, M["accent"], thick=0.07)
+    P["tail1"], P["tail2"] = t1, t2
+
+STEPS = [("materials", _materials), ("pedestal", _pedestal), ("body", _body), ("head", _head),
+         ("jaw", _jaw), ("fins", _fins), ("tail", _tail)]
+
+def build():
+    bk.begin(NAME); M.clear(); P.clear()
+    for label, fn in STEPS:
+        fn(); print(f"[build] {label}")
+    for k in ["body", "head", "jaw", "finL", "finR", "tail1", "tail2", "props"]:
+        if P[k].obj is None: P[k].finish()
+    return P
+
+def animate(wild=0.5, frames=120):
+    c = bk.controller(NAME, wild)
+    bk.animate(P["body"].obj, "bob", c, frames, amp=1.5)
+    bk.animate(P["head"].obj, "look", c, frames, amp=0.3)
+    bk.animate(P["jaw"].obj, "nod", c, frames, amp=1.2)
+    bk.animate(P["finL"].obj, "flap", c, frames, amp=0.3, sign=1)
+    bk.animate(P["finR"].obj, "flap", c, frames, amp=0.3, sign=-1)
+    bk.animate(P["tail1"].obj, "sway", c, frames, amp=0.5)
+    bk.animate(P["tail2"].obj, "sway", c, frames, amp=0.8, phase=-1.2)
+    bk.pulse(M["glow"], c, frames)
+    return c
+
+# body parts for per-limb animation in Roblox (first object of each group = joint/pivot)
+EXPORT_GROUPS = {
+    "Body": [f"{NAME}_Body"], "Head": [f"{NAME}_Head"], "Jaw": [f"{NAME}_Jaw"],
+    "FinL": [f"{NAME}_FinL"], "FinR": [f"{NAME}_FinR"], "Tail1": [f"{NAME}_Tail1"], "Tail2": [f"{NAME}_Tail2"],
+}
+
+def run(out_dir, mode="sheet", preset=None, wild=0.5):
+    if preset: PLAN["preset"] = preset
+    os.makedirs(out_dir, exist_ok=True)
+    build(); bk.isolate(NAME)
+    bk.setup_stage(NAME, PLAN["preset"], light=2.0, azimuth=32.0, aspect="portrait" if mode == "clip" else "square", res=1920 if mode == "clip" else 1080)
+    if mode in ("sheet", "all"):
+        print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16)), size=400))
+    if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode in ("clip", "all"):
+        animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), 120, 30))
+    if mode in ("export", "all"):
+        print(bk.export_roblox(NAME, os.path.join(HERE, "roblox"), height_studs=14.0, with_pedestal=True, groups=EXPORT_GROUPS)[1])
+    if mode in ("blend", "all"):
+        import bpy; animate(wild); bk.prepare_viewport()
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallhai.blend")); print("BLEND saved")
+
+if __name__ == "__main__" and "--" in sys.argv:
+    a = sys.argv[sys.argv.index("--") + 1:]
+    run(a[0], a[1] if len(a) > 1 else "sheet", a[2] if len(a) > 2 else None, float(a[3]) if len(a) > 3 else 0.5)

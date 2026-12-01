@@ -1,0 +1,315 @@
+{
+  "name": "Kristallhai",
+  "height_studs": 14.0,
+  "parts": [
+    {
+      "mesh": "Kristallhai_Static_PedBase",
+      "group": "Static",
+      "color": "#454B61",
+      "neon": false,
+      "studs": true,
+      "tris": 588,
+      "texture": "textures\\Kristallhai_PedBase.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_PedGlow",
+      "group": "Static",
+      "color": "#59EDFF",
+      "neon": true,
+      "studs": false,
+      "tris": 504,
+      "texture": "textures\\Kristallhai_PedGlow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_PedTile",
+      "group": "Static",
+      "color": "#28527E",
+      "neon": false,
+      "studs": true,
+      "tris": 108,
+      "texture": "textures\\Kristallhai_PedTile.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_PedGold",
+      "group": "Static",
+      "color": "#FFCE27",
+      "neon": false,
+      "studs": false,
+      "tris": 252,
+      "texture": "textures\\Kristallhai_PedGold.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_PedFloor",
+      "group": "Static",
+      "color": "#306195",
+      "neon": false,
+      "studs": true,
+      "tris": 252,
+      "texture": "textures\\Kristallhai_PedFloor.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Body_Glow",
+      "group": "Body",
+      "color": "#19E0FF",
+      "neon": true,
+      "studs": false,
+      "tris": 96,
+      "texture": "textures\\Kristallhai_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Body_Accent",
+      "group": "Body",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 84,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Body_Main",
+      "group": "Body",
+      "color": "#141C4A",
+      "neon": false,
+      "studs": true,
+      "tris": 368,
+      "texture": "textures\\Kristallhai_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Body_Second",
+      "group": "Body",
+      "color": "#2448C8",
+      "neon": false,
+      "studs": true,
+      "tris": 368,
+      "texture": "textures\\Kristallhai_Second.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Head_Main",
+      "group": "Head",
+      "color": "#141C4A",
+      "neon": false,
+      "studs": true,
+      "tris": 984,
+      "texture": "textures\\Kristallhai_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Head_Second",
+      "group": "Head",
+      "color": "#2448C8",
+      "neon": false,
+      "studs": true,
+      "tris": 12,
+      "texture": "textures\\Kristallhai_Second.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Head_Glow",
+      "group": "Head",
+      "color": "#19E0FF",
+      "neon": true,
+      "studs": false,
+      "tris": 144,
+      "texture": "textures\\Kristallhai_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Head_White",
+      "group": "Head",
+      "color": "#E3ECFF",
+      "neon": false,
+      "studs": false,
+      "tris": 316,
+      "texture": "textures\\Kristallhai_White.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Head_Accent",
+      "group": "Head",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 84,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Jaw_Main",
+      "group": "Jaw",
+      "color": "#141C4A",
+      "neon": false,
+      "studs": true,
+      "tris": 12,
+      "texture": "textures\\Kristallhai_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Jaw_White",
+      "group": "Jaw",
+      "color": "#E3ECFF",
+      "neon": false,
+      "studs": false,
+      "tris": 316,
+      "texture": "textures\\Kristallhai_White.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_FinL_Accent",
+      "group": "FinL",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 48,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_FinR_Accent",
+      "group": "FinR",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 48,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail1_Glow",
+      "group": "Tail1",
+      "color": "#19E0FF",
+      "neon": true,
+      "studs": false,
+      "tris": 48,
+      "texture": "textures\\Kristallhai_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail1_Accent",
+      "group": "Tail1",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 12,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail1_Main",
+      "group": "Tail1",
+      "color": "#141C4A",
+      "neon": false,
+      "studs": true,
+      "tris": 184,
+      "texture": "textures\\Kristallhai_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail1_Second",
+      "group": "Tail1",
+      "color": "#2448C8",
+      "neon": false,
+      "studs": true,
+      "tris": 184,
+      "texture": "textures\\Kristallhai_Second.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail2_Glow",
+      "group": "Tail2",
+      "color": "#19E0FF",
+      "neon": true,
+      "studs": false,
+      "tris": 48,
+      "texture": "textures\\Kristallhai_Glow.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail2_Main",
+      "group": "Tail2",
+      "color": "#141C4A",
+      "neon": false,
+      "studs": true,
+      "tris": 196,
+      "texture": "textures\\Kristallhai_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail2_Accent",
+      "group": "Tail2",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 72,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Tail2_Second",
+      "group": "Tail2",
+      "color": "#2448C8",
+      "neon": false,
+      "studs": true,
+      "tris": 184,
+      "texture": "textures\\Kristallhai_Second.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_Main",
+      "group": "Static",
+      "color": "#141C4A",
+      "neon": false,
+      "studs": true,
+      "tris": 24,
+      "texture": "textures\\Kristallhai_Main.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_Second",
+      "group": "Static",
+      "color": "#2448C8",
+      "neon": false,
+      "studs": true,
+      "tris": 12,
+      "texture": "textures\\Kristallhai_Second.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_Accent",
+      "group": "Static",
+      "color": "#3FA9FF",
+      "neon": false,
+      "studs": true,
+      "tris": 140,
+      "texture": "textures\\Kristallhai_Accent.png",
+      "over_limit": false
+    },
+    {
+      "mesh": "Kristallhai_Static_Glow",
+      "group": "Static",
+      "color": "#19E0FF",
+      "neon": true,
+      "studs": false,
+      "tris": 140,
+      "texture": "textures\\Kristallhai_Glow.png",
+      "over_limit": false
+    }
+  ],
+  "pivots": {
+    "Body": "Kristallhai_Pivot_Body",
+    "Head": "Kristallhai_Pivot_Head",
+    "Jaw": "Kristallhai_Pivot_Jaw",
+    "FinL": "Kristallhai_Pivot_FinL",
+    "FinR": "Kristallhai_Pivot_FinR",
+    "Tail1": "Kristallhai_Pivot_Tail1",
+    "Tail2": "Kristallhai_Pivot_Tail2"
+  }
+}
