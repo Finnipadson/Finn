@@ -134,9 +134,9 @@ def _head():
 def _claws():
     z = TOP[0]
     for sx, side in ((1, "L"), (-1, "R")):
-        sh = Vector((sx * 0.45, -0.62, z + 0.5))
+        sh = Vector((sx * 0.36, -0.9, z + 0.52))
         c = Part(f"{NAME}_Claw{side}", pivot=sh, parent=P["body"])
-        el = Vector((sx * 1.02, -0.75, z + 0.9)); wr = Vector((sx * 0.96, -1.02, z + 0.46))
+        el = Vector((sx * 0.98, -1.02, z + 0.8)); wr = Vector((sx * 0.92, -1.24, z + 0.46))
         bk.seg(c, sh, el, 0.24, M["main"], w=0.26); bk.seg(c, el, wr, 0.22, M["main"], w=0.24)
         c.box((0.28, 0.1, 0.28), el, M["second"]); c.box((0.26, 0.08, 0.26), wr, M["second"], (-30, 0, 0))   # joint bands
         cr(c, el + Vector((0, 0, 0.12)), (sx * 0.3, 0.15, 1), 0.09, 0.42)                  # 3 crystals on the arm
@@ -157,7 +157,7 @@ def _claws():
 def _legs():
     z = TOP[0]
     for sx, side in ((1, "L"), (-1, "R")):
-        for i, (y, fan) in enumerate(((-0.32, -0.5), (-0.05, -0.15), (0.22, 0.22), (0.48, 0.7))):
+        for i, (y, fan) in enumerate(((-0.26, -0.3), (-0.02, -0.08), (0.24, 0.24), (0.48, 0.7))):
             hip = Vector((sx * 0.48, y, z + 0.46))
             g = Part(f"{NAME}_Leg{side}{i + 1}", pivot=hip, parent=P["body"])
             knee = Vector((sx * 0.95, y + fan * 0.4, z + 0.92)); ankle = Vector((sx * 1.18, y + fan * 0.75, z + 0.38))
