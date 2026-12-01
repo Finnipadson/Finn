@@ -23,7 +23,8 @@ rebuilds everything from scratch, and verify with renders after every change.
 2. **Script.** Copy `scripts/build_template.py` to `<Model>/<model>_build.py`. One function per part,
    registered in `STEPS = [("label", _fn), ...]`. `build()` calls `bk.begin(NAME)` first, so the script is
    idempotent - rerun it after every change instead of patching objects by hand.
-3. **Look.** `bk.contact_sheet(NAME, path)` → 3 views (front 3/4, side, back) in one small PNG. Inspect it
+3. **Look.** `bk.contact_sheet(NAME, path)` → 4 views (front 3/4, side, back, TOP) in one small PNG. Inspect it -
+   ALWAYS including the top view: spacing of limbs, claws, wings and tail is only visible from above.
    (MCP `look`, or read the PNG). Also render one 1080 px hero when the shape is settled.
 4. **Find what's off.** Go through `references/look-fix-checklist.md` in order. Write down concrete
    defects ("left wing floats 0.1 BU off the body", "pupils not visible from 3/4 view").

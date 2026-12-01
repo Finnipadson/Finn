@@ -17,6 +17,7 @@ Go top to bottom; the first failing item is the next fix. One fix per iteration.
 
 ## B. Silhouette and proportion
 - [ ] Subject recognisable from the silhouette in all 3 views.
+- [ ] TOP VIEW checked: arms/claws/legs/wings stand away from the body as in the concept (not hugging the head), symmetric, evenly spread.
 - [ ] Head/face large and readable (creatures: head ≈ 30-45% of body height - toy proportions).
 - [ ] Back view is not an empty box: add plates, spikes, tail, moss, crystals.
 - [ ] Figure fills ~60-75% of frame height in the hero render.

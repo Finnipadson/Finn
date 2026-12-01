@@ -72,7 +72,9 @@ LAYOUT (one 16:9 landscape sheet, clean light grey background, even soft studio 
 soft contact shadows only, no dramatic shadows, no rim glow):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the character's LEFT side, facing image-left) | BACK view | 3/4 FRONT view (turned to its right, ~20% larger)
-- BOTTOM ROW: close-up callouts of: {1) face ... 2) ... 3) ... 4) ...}
+- BOTTOM ROW: close-up callouts of: {1) face ... 2) ... 3) ...}, and ALWAYS one TOP VIEW box: the whole figure seen
+  straight from above (orthographic, no pedestal needed), its front pointing to the image BOTTOM - shows how far
+  arms, claws, legs, wings and tail stand away from the body
 - bottom-right: colour swatches labelled MAIN / SECOND / ACCENT / {EXTRA /} GLOW with their hex codes
 - the figure stands on a display pedestal: {round | octagonal} base, {floor description} studded floor,
   chunky gold rim band, {outer ring of separate small blocks with tiny glowing marks}, props: {props with positions,
@@ -102,8 +104,10 @@ CONSISTENCY - KNOWN WEAKNESSES OF IMAGE AIs, AVOID THEM:
 12. Pedestal and its props identical in every view, in the same positions.
 13. Expression identical in every view and matching the FACE line (watch the brow angle).
 14. No text except view labels and swatch labels; no watermark, no logo, no signature.
+15. The TOP VIEW box is a true top-down view of the SAME figure (same counts, same pose, same spread of limbs) -
+    not a 3/4 view and not a different pose.
 
-FINAL SELF-CHECK BEFORE OUTPUT: count {key counts} in each of the 4 views; verify the EXACT POSITIONS table in the
+FINAL SELF-CHECK BEFORE OUTPUT: count {key counts} in each of the 4 views and in the TOP VIEW; verify the EXACT POSITIONS table in the
 BACK view; verify the FIXED STATES in the BACK view; verify the brows. Fix any mismatch before finishing.
 
 QUALITY: highest detail, sharp edges, clean readable silhouettes, high resolution, 16:9 landscape.
@@ -182,12 +186,19 @@ conflict down and tell the user in the final message.
    Fix details here even when the IoU is already fine - the silhouette score cannot see teeth, eyes or facets.
 4. FACE CHECK (creatures): `ct.face_check(head_centre, out_png)` after every head change - the user looks from low and
    far viewport angles, not only from the hero angle. Eyes must be visible and keep their mood in all 6 tiles.
-5. Contact sheet with the concept angles: `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16)))`
-   (model faces -Y; azimuth +90 = sees the model's LEFT side like the concept SIDE view; +32 = 3/4 showing its left side).
+5. Contact sheet with the concept angles PLUS the top view:
+   `bk.contact_sheet(NAME, path, views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)))`
+   (model faces -Y; azimuth +90 = sees the model's LEFT side like the concept SIDE view; +32 = 3/4 showing its left side;
+   elevation 89 = straight from above, front at the image bottom).
+   TOP CHECK - every round, not only at the end: compare the model from above with the concept's TOP VIEW box
+   (`ct.detail_sheet(CONCEPT, [(centre, 0, 89.9, dist, 50)], out_png, boxes=[top_box])`). The front/side/back
+   silhouettes cannot show depth placement: how far arms/claws stand away from the head, the spread of the legs,
+   wing and tail angles (Kristallskorpion: claws hugged the head although all 3 scores were fine - the user saw it
+   from above). No TOP VIEW in the sheet -> still render it and check spacing and symmetry against the 3/4 view.
    Check by eye what numbers can't see: PARTS LIST counts, colours, face, patterns, asymmetries.
 6. Rerun the whole build script, measure again. Keep a table of IoU/aspect per round; if a change makes the numbers
    worse, revert it.
-Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, every PARTS LIST item present, every
+Targets: IoU >= 80 % front and side, >= 75 % back, aspect within +-10 %, top view matches the limb spacing, every PARTS LIST item present, every
 close-up box recognisable in the model close-up.
 Unchanged scores after a change are not a bug: the change lies INSIDE the silhouette (crystals between bigger ones,
 body hidden behind fins) - judge those with the detail sheet. A view whose IoU stays flat for 2 rounds needs a

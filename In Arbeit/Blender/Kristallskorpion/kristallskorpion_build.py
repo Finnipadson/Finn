@@ -134,23 +134,23 @@ def _head():
 def _claws():
     z = TOP[0]
     for sx, side in ((1, "L"), (-1, "R")):
-        sh = Vector((sx * 0.45, -0.6, z + 0.45))
+        sh = Vector((sx * 0.45, -0.62, z + 0.5))
         c = Part(f"{NAME}_Claw{side}", pivot=sh, parent=P["body"])
-        el = Vector((sx * 0.8, -0.55, z + 0.92)); wr = Vector((sx * 0.78, -0.82, z + 0.74))
+        el = Vector((sx * 1.02, -0.75, z + 0.9)); wr = Vector((sx * 0.96, -1.02, z + 0.46))
         bk.seg(c, sh, el, 0.24, M["main"], w=0.26); bk.seg(c, el, wr, 0.22, M["main"], w=0.24)
         c.box((0.28, 0.1, 0.28), el, M["second"]); c.box((0.26, 0.08, 0.26), wr, M["second"], (-30, 0, 0))   # joint bands
         cr(c, el + Vector((0, 0, 0.12)), (sx * 0.3, 0.15, 1), 0.09, 0.42)                  # 3 crystals on the arm
         cr(c, el + Vector((sx * 0.12, 0.06, 0.06)), (sx * 0.9, 0.1, 0.7), 0.07, 0.3)
         cr(c, (el + wr) / 2 + Vector((sx * 0.08, 0, 0.1)), (sx * 0.5, 0, 1), 0.06, 0.24)
         hand = wr + Vector((0, -0.1, -0.04))
-        bk.block_cloud(c, hand, (0.27, 0.28, 0.25), M["main"], cell=0.1, tilt=8, seed=10 + sx)
+        bk.block_cloud(c, hand, (0.3, 0.3, 0.26), M["main"], cell=0.1, tilt=8, seed=10 + sx)
         c.box((0.36, 0.12, 0.3), hand + Vector((0, 0.12, 0)), M["second"])               # wrist band
         # OPEN pincer: big outer + smaller inner solid crystal, both hooking inward and down toward the floor
         bk.crystal_chain(c, hand + Vector((sx * 0.1, -0.12, 0.04)),
-                         [(sx * 0.05, -1, -0.25), (-sx * 0.2, -0.7, -0.85), (-sx * 0.5, -0.15, -1)], 0.78, 0.14,
+                         [(-sx * 0.1, -1, -0.12), (-sx * 0.55, -0.85, -0.2), (-sx * 1.0, -0.25, -0.3)], 0.84, 0.16,
                          M["accent"], facet=M["facet"], vein=M["glow"], side=(sx * 0.4, -0.2, 1))
-        bk.crystal_chain(c, hand + Vector((-sx * 0.1, -0.12, -0.06)),
-                         [(-sx * 0.3, -1, -0.4), (-sx * 0.05, -0.6, -1), (sx * 0.45, -0.1, -1)], 0.6, 0.1,
+        bk.crystal_chain(c, hand + Vector((-sx * 0.16, -0.12, -0.04)),
+                         [(-sx * 0.25, -1, -0.1), (sx * 0.15, -1, -0.15), (sx * 0.6, -0.6, -0.25)], 0.56, 0.115,
                          M["accent"], facet=M["facet"], vein=M["glow"], side=(-sx * 0.4, -0.2, 1))
         P[f"claw{side}"] = c
 
@@ -222,7 +222,7 @@ def run(out_dir, mode="sheet", preset=None, wild=0.5):
     build(); bk.isolate(NAME)
     bk.setup_stage(NAME, PLAN["preset"], light=2.5, azimuth=32.0, aspect="portrait" if mode == "clip" else "square", res=1920 if mode == "clip" else 1080)
     if mode in ("sheet", "all"):
-        print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16)), size=400))
+        print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=400))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
     if mode in ("clip", "all"):
         animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), 120, 30))

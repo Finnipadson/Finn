@@ -230,7 +230,7 @@ def run(out_dir, mode="sheet", preset=None, wild=0.5):
     build(); bk.isolate(NAME)
     bk.setup_stage(NAME, PLAN["preset"], light=2.0, azimuth=32.0, aspect="portrait" if mode == "clip" else "square", res=1920 if mode == "clip" else 1080)
     if mode in ("sheet", "all"):
-        print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16)), size=400))
+        print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=400))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
     if mode in ("clip", "all"):
         animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), 120, 30))

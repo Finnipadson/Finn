@@ -82,4 +82,4 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
   failure gallery. Read when designing a new model type or when a render "looks wrong".
 
 ## Definition of done
-All MUST rules pass in a 3-view contact sheet (`bk.contact_sheet`) and a 1080 px hero render was inspected.
+All MUST rules pass in a 4-view contact sheet (`bk.contact_sheet`, incl. the top view) and a 1080 px hero render was inspected.

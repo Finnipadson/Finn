@@ -502,14 +502,15 @@ def orbit_camera(name, azimuth, elevation=16.0, margin=0.85):
     ar = sc.render.resolution_x / sc.render.resolution_y
     fov_big = 2 * math.atan(18 / cam.data.lens); fov_small = 2 * math.atan(math.tan(fov_big / 2) * min(ar, 1 / ar))
     dist = rad / math.sin(fov_small / 2) * margin; az, el = math.radians(azimuth), math.radians(elevation)
-    cam.location = ctr + dist * Vector((math.sin(az), -math.cos(az), math.sin(el))); _aim(cam, ctr)
+    cam.location = ctr + dist * Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); _aim(cam, ctr)
 
 def render_still(path):
     sc = bpy.context.scene; sc.render.filepath = path
     sc.render.image_settings.file_format = 'PNG'
     bpy.ops.render.render(write_still=True); return path
 
-def contact_sheet(name, path, views=((-32, 16), (60, 12), (180, 14)), size=480):
+def contact_sheet(name, path, views=((-32, 16), (60, 12), (180, 14), (0, 89)), size=480):
+    """Last default view = TOP (elevation 89): limb spacing is only visible from above - always look at it."""
     """The 'look' step: renders several views small and stitches them into ONE png (cheap to inspect)."""
     import numpy as np
     sc = bpy.context.scene; old = (sc.render.resolution_x, sc.render.resolution_y, sc.camera.location.copy(), sc.camera.rotation_euler.copy())

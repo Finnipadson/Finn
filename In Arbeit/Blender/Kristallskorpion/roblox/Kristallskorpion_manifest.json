@@ -148,7 +148,7 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 636,
+      "tris": 684,
       "texture": "textures\\Kristallskorpion_Main.png",
       "over_limit": false
     },
@@ -198,7 +198,7 @@
       "color": "#1E1530",
       "neon": false,
       "studs": true,
-      "tris": 636,
+      "tris": 684,
       "texture": "textures\\Kristallskorpion_Main.png",
       "over_limit": false
     },
