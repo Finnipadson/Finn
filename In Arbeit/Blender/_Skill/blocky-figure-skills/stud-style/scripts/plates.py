@@ -930,3 +930,66 @@ def animate_forest_shrine(pl, ctrl, frames=180, hit=104, impacts=(), speed=24, s
         ld = bpy.data.lights.new(f"{nm}_ShrineLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (0.6, 0.2, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (H * x, H * y, Z + 0.5)
         bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 45), (hit + 18, 22), (hit + 46, 0)], ctrl)
     return tl
+
+# ----------------------------------------------------------------------------- theme: royal shrine (Pfauenkoenig)
+ROYAL = dict(stone="#66627C", stone2="#57546C", wall="#372F58", gold="#DDA03A", gold2="#F0BE5C")
+
+def royal_shrine(name, half, colors=None, seed=15):
+    """Octagonal stone throne that repeats every 90 degrees: step, dark violet wall, overhanging rim, tiled floor; on the 4 main sides a gold crown with a lilac gem
+    and two glowing eye ornaments, on the 4 diagonal sides a block with a large crystal in a gold holder. Floor height 0.76. half = half width of the rim.
+    Returns mark (glowing ornaments), cry, gem, crystals, crowns, floor, base."""
+    import blocky_parts as bp
+    C = dict(ROYAL, **(colors or {})); rnd = random.Random(seed); H, Z = half, 0.76; V = Vector; up = V((0, 0, 1)); CUT = 0.36                       # share of the half width that the corner cut takes
+    mk = lambda k, c, r=0.75: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=r)
+    st, st2, wall, gold, gold2, ink = mk("Stone", C["stone"]), mk("Stone2", C["stone2"]), mk("Wall", C["wall"]), mk("Gold", C["gold"], 0.32), mk("Gold2", C["gold2"], 0.32), mk("Ink", "#100E13", 0.9)
+    def glow(k, col, e, base):
+        m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    mark = glow("Mark", (0.5, 0.06, 1.0), 1.2, (0.1, 0.01, 0.16)); cw, cl, cc, cv = glow("CryW", (0.8, 0.65, 1.0), 0.45, (0.8, 0.65, 0.95)), glow("CryL", (0.5, 0.28, 0.95), 0.4, (0.45, 0.28, 0.85)), glow("CryC", (0.08, 0.6, 0.9), 0.45, (0.08, 0.55, 0.8)), glow("CryV", (0.26, 0.1, 0.8), 0.4, (0.24, 0.1, 0.65))
+    pl, pm = glow("GemL", (0.75, 0.3, 1.0), 0.6, (0.6, 0.25, 0.85)), glow("GemM", (0.42, 0.06, 1.0), 0.5, (0.35, 0.06, 0.75)); out = dict(name=name, half=H, floor=Z, mark=mark, cry=(cw, cl, cc, cv), gem=(pl, pm), crystals=[], crowns=[])
+    b = Part(f"{name}_Pedestal"); pick = lambda: st if rnd.random() < 0.62 else st2
+    def poly(h): k = h * (1 - CUT); return [V(p) for p in ((-k, -h, 0), (k, -h, 0), (h, -k, 0), (h, k, 0), (k, h, 0), (-k, h, 0), (-h, k, 0), (-h, -k, 0))]
+    def course(h0, h1, z0, z1, n, n2, mat, ch=0.018):
+        I, O, T = poly(h0), poly(h1), poly(h1 - ch)
+        for e in range(8):
+            m, f = (n, n2)[e % 2], (e + 1) % 8; g = (O[f] - O[e]).normalized() * 0.005
+            for i in range(m): P = lambda K, t: K[e] + (K[f] - K[e]) * t; a, c = i / m, (i + 1) / m; z = z1 - rnd.uniform(0, 0.006); q = [P(I, a) + g, P(I, c) - g, P(O, c) - g, P(O, a) + g]; t = [P(I, a) + g, P(I, c) - g, P(T, c) - g, P(T, a) + g]; bp.hexa(b, [x + up * z0 for x in q], [x + up * z for x in t], mat())
+    bp.loft(b, [[p + up * z for p in poly(H * 0.9)] for z in (0.02, Z - 0.05)], ink); course(H * 0.75, H * 1.08, 0.0, 0.19, 3, 1, pick); course(H * 0.75, H * 0.95, 0.19, 0.56, 1, 1, lambda: wall, 0.004); course(H * 0.82, H, 0.56, Z, 3, 2, pick, 0.03)
+    R = H * 0.82; T = 7; w = 2 * R / T
+    def clip(pts, n, d):
+        o = []
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            a, c = n.dot(p) - d, n.dot(q) - d
+            if a <= 0: o.append(p)
+            if a * c < 0: o.append(p + (q - p) * (a / (a - c)))
+        return o
+    for i in range(T):
+        for k in range(T):
+            x, y = -R + w * i, -R + w * k; q = [V((x + 0.006, y + 0.006, 0)), V((x + w - 0.006, y + 0.006, 0)), V((x + w - 0.006, y + w - 0.006, 0)), V((x + 0.006, y + w - 0.006, 0))]
+            for sx in (1, -1):
+                for sy in (1, -1): q = clip(q, V((sx, sy, 0)), R * (2 - CUT)) if q else q
+            if len(q) > 2: z = Z - 0.006 - rnd.uniform(0, 0.006); bp.loft(b, [[p + up * (Z - 0.12) for p in q], [p + up * z for p in q]], pick())
+    for d in (0, 90, 180, 270):
+        a = math.radians(d); e, t = V((math.sin(a), -math.cos(a), 0)), V((math.cos(a), math.sin(a), 0)); F = lambda x, z, o=0.0: t * x + e * (H * 0.95 + o) + up * z
+        # gold crown: band, 3 points with blocks, gem
+        c = Part(f"{name}_Crown{d // 90 + 1}_Pedestal", pivot=F(0, 0.2, 0.05)); S = lambda pts, o0, o1, m, k=0.94: bp.loft(c, [[F(x, z, o0) for x, z in pts], [F(x, z, o1 - 0.02) for x, z in pts], [F(x * k, 0.4 + (z - 0.4) * k, o1) for x, z in pts]], m)
+        S([(-0.31, 0.195), (0.31, 0.195), (0.33, 0.29), (-0.33, 0.29)], -0.02, 0.135, gold2, 0.97)
+        for s in (1, -1): S([(s * x, z) for x, z in ((0.1, 0.26), (0.34, 0.26), (0.46, 0.58), (0.3, 0.56), (0.17, 0.4))][::s], -0.02, 0.12, gold, 0.98); S([(s * x, z) for x, z in ((0.29, 0.5), (0.4, 0.44), (0.48, 0.64), (0.3, 0.57))][::s], -0.02, 0.14, gold2, 0.97); S([(s * x, z) for x, z in ((0.0, 0.27), (0.21, 0.27), (0.2, 0.4), (0.07, 0.6), (0.0, 0.6))][::s], -0.02, 0.115, gold)
+        dm = lambda k, z, rx, rz, o: [F(0, z - rz * k, o), F(rx * k, z, o), F(0, z + rz * k, o), F(-rx * k, z, o)]
+        bp.loft(c, [dm(1, 0.66, 0.1, 0.11, 0.0), dm(1, 0.66, 0.1, 0.11, 0.12), dm(0.1, 0.66, 0.1, 0.11, 0.17)], lambda j: (gold, gold2)[j % 2]); bp.loft(c, [dm(1, 0.38, 0.125, 0.17, 0.02), dm(1, 0.38, 0.125, 0.17, 0.13), dm(0.04, 0.38, 0.125, 0.17, 0.21)], lambda j: (pm, pl, cw, pm)[j]); c.finish(); out["crowns"].append(c)
+        # glowing eye + swirl on both sides
+        m = Part(f"{name}_Mark{d // 90 + 1}_Pedestal", outline=False, bevel=False)
+        for s in (1, -1):
+            def line(pts, cl=False):
+                for (x0, z0, w0), (x1, z1, w1) in zip(pts, pts[1:]): u = V((x1 - x0, 0, z1 - z0)).normalized(); n = V((-u.z, 0, u.x)); Q = [(x0 + n.x * w0, z0 + n.z * w0), (x1 + n.x * w1, z1 + n.z * w1), (x1 - n.x * w1, z1 - n.z * w1), (x0 - n.x * w0, z0 - n.z * w0)]; bp.hexa(m, [F(s * x, z, -0.01) for x, z in Q], [F(s * x, z, 0.012) for x, z in Q], mark)
+            G = H * (1 - CUT) * 0.95; X = lambda x: 0.4 + (G - 0.42) * x
+            line([(X(1.0), 0.4, 0.004), (X(0.86), 0.48, 0.012), (X(0.66), 0.505, 0.016), (X(0.44), 0.47, 0.02), (X(0.24), 0.38, 0.016), (X(0.04), 0.25, 0.003)]); line([(X(1.0), 0.4, 0.004), (X(0.88), 0.31, 0.014), (X(0.74), 0.28, 0.02), (X(0.58), 0.31, 0.018), (X(0.4), 0.39, 0.01), (X(0.22), 0.37, 0.003)])
+            for cx, cz, rx, rz, n in ((0.74, 0.395, 0.042, 0.06, 8), (0.33, 0.27, 0.034, 0.034, 8)): line([(X(cx) + rx * math.cos(2 * math.pi * i / n), cz + rz * math.sin(2 * math.pi * i / n), 0.011) for i in range(n + 1)])
+        m.finish()
+        # diagonal: block, gold holder, crystal
+        c2, t2 = (e + t).normalized(), (t - e).normalized(); k0 = H * (2 - CUT) / math.sqrt(2); K = lambda x, r, z: c2 * (k0 + r) + t2 * x + up * z; O8 = lambda h, z, r=0.2, c_=0.3: [K(x * h, r + y * h, z) for x, y in ((-1 + c_, -1), (1 - c_, -1), (1, -1 + c_), (1, 1 - c_), (1 - c_, 1), (-1 + c_, 1), (-1, 1 - c_), (-1, -1 + c_))]
+        bp.loft(b, [O8(0.32, 0.0), O8(0.32, 0.25), O8(0.3, 0.27)], st2); bp.loft(b, [O8(0.23, 0.26), O8(0.235, 0.36), O8(0.22, 0.38)], gold)
+        for sx, sr in ((1, 1), (-1, 1), (1, -1), (-1, -1)): q = [(0.11, 0.235), (0.235, 0.11)]; bx = lambda o, z, k=1.0: [K(sx * x * k, 0.2 + sr * r * k, z) for x, r in ((0.1, 0.22), (0.22, 0.22), (0.22, 0.1), (0.14, 0.14))]; bp.loft(b, [bx(0, 0.33), bx(0, 0.43), [x + up * 0.0 for x in bx(0, 0.5, 1.1)]], gold2)
+        p = K(0, 0.2, 0.36); q = Part(f"{name}_PoolCrystal{d // 90 + 1}_Pedestal", pivot=p); hx = lambda r, z: [p + V((r * math.cos(x), r * math.sin(x), z)) for x in [math.pi * (i + 0.5) / 3 for i in range(6)]]
+        bp.loft(q, [hx(0.17, 0), hx(0.18, 0.15)], lambda j: (cc, cv, cl)[j % 3]); bp.loft(q, [hx(0.18, 0.15), hx(0.185, 0.36)], lambda j: (cl, pl, cv)[j % 3]); bp.loft(q, [hx(0.185, 0.36), hx(0.006, 0.6)], lambda j: (cw, cl, cw)[j % 3]); q.finish(); out["crystals"].append(q)
+    b.finish(); out["base"] = b
+    return out
