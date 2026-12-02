@@ -8,7 +8,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | sea | fish, shark, whale | gold drum with posts + corals, stepped pool with water rings and crystals in the middle | ring waves, splash blocks when it dives | built: `plates.ocean_shrine` + `animate_ocean_shrine` (Walhai) |
 | deep sea / trident | kraken, sea king | stone drum with gold bands, 7 posts + trident pillar, wave panels, glow rings round a crystal rock | glow runs round the wave panels, crystals pulse, corals sway | built: `plates.trident_shrine` + `animate_trident_shrine` (Kraken: light rings over the floor, bubble burst, posts jump front to back) |
 | frost shrine | mammoth, ice beasts | gold-banded drum, 4 snowflake hexagons, 12 posts with crystals, wave panels, glow ring | snowflakes pulse, light runs round the panels, crystals jump on a stomp | built: `plates.frost_shrine` + `animate_frost_shrine` (Mammut: snowfall, light rings, 16 ice spikes front to back, snow at the feet) |
-| lava shrine | lava lobster, fire bosses | dark stone drum, 4 gold octagons with trident, 8 lava falls, moat, raised disc, crystal clusters | lava flows, crystals pulse, trident flashes on a hit | plate built: `plates.lava_shrine` (Hummerkoenig; returns `lava, hot, mark, cry, falls, crystals, floor, base`); animation open |
+| lava shrine | lava lobster, fire bosses | dark stone drum, 4 gold octagons with trident, 8 lava falls, moat, raised disc, crystal clusters | lava flows, crystals pulse, trident flashes on a hit | built: `plates.lava_shrine` + `animate_lava_shrine` (Hummerkoenig: lava blocks flow down the falls, moat bubbles, embers; blow = light rings, spurts, glowing trident fields) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -78,3 +78,10 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Trunk: 4 parts; each lower part gets a ball joint (dome in the body colour inside the part above), then 20-30 deg per joint show no gap.
 - Raising the trunk reveals what the sheet never shows (chest, lower jaw) - close it with simple blocks before rendering.
 - In the stamp the trunk swings forward, not back, otherwise it hits the crystals in front (BVH check against the plate).
+
+## Lessons from the Hummerkoenig (claws)
+- Claw = Shoulder > Arm > Claw > Finger. The finger turns round its own hinge axis: `rotation_mode = 'AXIS_ANGLE'`, axis = claw plane normal, drive only the angle (mirrored side: x of the axis AND the angle flip).
+- Beat: left snap, right snap (open 9 frames, shut in 5), then both arms rise to a threat pose beside the head (arm -54, claw -24, 16 deg outward, finger +27) and slam shut in 9 frames. -30 deg looks like pointing at the camera.
+- Put small solo moves on the shoulder and the big blow on the arm: two short drivers instead of one over 255 characters. Solo lift 9 deg + 11 deg outward, otherwise the claw crystals cut the feelers.
+- Flowing blocks on a fixed path: piecewise linear driver per axis (`min(max((U-a)/b,0),1)` terms), no parent needed.
+- Flash of a field BEHIND a gold emblem stays red-orange; yellow hides the emblem.

@@ -748,3 +748,50 @@ def lava_shrine(name, radius, colors=None, seed=12):
         for s in (1, -1): T(((s * 1.5, -11), (s * 12, -11), (s * 17, -5), (s * 1.5, -6))); T(((s * 12.2, -10.5), (s * 17.2, -5), (s * 17, 6), (s * 12.8, 6))); T(((s * 9.5, 5), (s * 20.5, 5), (s * 15.4, 17), (s * 14.6, 17)), 0.165)
     b.finish(); g.finish(); out["base"] = b
     return out
+
+def animate_lava_shrine(pl, ctrl, frames=180, hit=104, impacts=(), speed=24, seed=8):
+    """Calm: lava blocks flow down the 8 falls, blobs bubble in the moat, embers rise. At `hit` two light rings run over the floor, lava spurts from the
+    moat and at `impacts` = [(point, direction)], crystals jump from the front to the back, the fields behind the tridents light up. Returns the timeline."""
+    import blocky_parts as bp
+    nm, R, L, Z, rnd, V = pl["name"], pl["radius"], frames, pl["floor"], random.Random(seed), Vector; tl = {}
+    assert hit > 24 and hit + speed + 48 <= L, "the reaction must start and end inside the loop"
+    F = ((0.0, 0.8, Z - 0.03), (0.2, 0.99, Z - 0.07), (0.66, 1.035, 0.2), (0.82, 1.09, 0.06), (1.0, 1.27, 0.0))                              # flow path: share of the time, radius / R, height
+    for f, (fall, t) in enumerate(pl["falls"]):
+        e, s = V((math.sin(t), -math.cos(t), 0)), V((math.cos(t), math.sin(t), 0))
+        for i in range(6):
+            w = rnd.uniform(0.05, 0.09); x = (-0.085, 0.07, -0.02, 0.09, -0.06, 0.02)[i]; p = e * (R * 0.8) + s * x + V((0, 0, Z)); q = Part(f"{nm}_Flow{f + 1}{i + 1}_Pedestal", pivot=p, outline=False, bevel=False)
+            q.box((w, 0.055, w * 1.5), p, pl["hot"], (0, 0, math.degrees(t))); q.finish(); U = f"fmod((frame-1)/{L / 3:g}+{(i + 0.37 * (f % 3)) / 6:.3f},1)"
+            lin = lambda k, m, o: f"{F[0][k] * m + o:.3f}" + "".join(f"{(b[k] - a[k]) * m:+.3f}*min(max(({U}-{a[0]:g})/{b[0] - a[0]:.2g},0),1)" for a, b in zip(F, F[1:]) if abs((b[k] - a[k]) * m) > 0.03)
+            for ax in range(3):
+                ex = lin(1, R * e[ax], s[ax] * x) if ax < 2 else lin(2, 1.0, 0.0); assert len(ex) < 256, len(ex); bk._drv(q.obj, "location", ax, ex, ctrl); bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.86,1,{U}))", ctrl)
+    for i in range(16):                                                                                    # bubbles in the moat
+        t = math.radians(22.5 * i + rnd.uniform(-6, 6)); r = R * rnd.uniform(0.565, 0.61); w = rnd.uniform(0.07, 0.12); p = V((r * math.sin(t), -r * math.cos(t), Z - 0.13)); q = Part(f"{nm}_Blob{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False)
+        q.box((w, w, 0.1), p, pl["hot"] if i % 2 else pl["lava"], (0, 0, rnd.uniform(0, 90))); q.finish(); a = hit + 2 + abs(math.degrees((t + math.pi) % (2 * math.pi) - math.pi)) / 12
+        bk.drive_keys(q.obj, "location", 2, p.z, [(a - 2, 0), (a + 4, 0.16), (a + 12, 0.0)], ctrl, idle=(0.045, 2 + i % 3, 2.4 * i, L))
+    for i in range(22):                                                                                    # embers
+        t = 2.39996 * i; r = R * rnd.uniform(0.6, 1.2); p = V((r * math.cos(t), r * math.sin(t), 0.5)); s = rnd.uniform(0.028, 0.05); q = Part(f"{nm}_Ember{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False); q.box((s, s, s), p, pl["hot"] if i % 3 else pl["lava"], (30, 20, i * 40)); q.finish()
+        U = f"fmod((frame-1)/{L / (1 + i % 2):g}+{i * 7 % 22 / 22:.4f},1)"; bk._drv(q.obj, "location", 2, f"0.55+{rnd.uniform(2.6, 3.8):.3f}*{U}", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.13*sin({6.2832 * (2 + i % 2):.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl); bk._drv(q.obj, "rotation_euler", ax, f"{6.2832 * (1 + ax):.4f}*{U}", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.1,{U})*(1-smoothstep(0.55,1,{U}))", ctrl)
+    for k in range(2):                                                                                     # light rings
+        q = Part(f"{nm}_Pulse{k + 1}_Pedestal", pivot=(0, 0, 0.6), outline=False, bevel=False); e = lambda a, r, h: V((r * math.cos(a), r * math.sin(a), h)); w = (0.06, 0.032)[k]
+        for i in range(48): a, b = 2 * math.pi * i / 48, 2 * math.pi * (i + 0.85) / 48; bp.hexa(q, [e(a, 1 - w, 0.57), e(b, 1 - w, 0.57), e(b, 1, 0.57), e(a, 1, 0.57)], [e(a, 1 - w, 0.6), e(b, 1 - w, 0.6), e(b, 1, 0.6), e(a, 1, 0.6)], pl["hot"])
+        q.finish(); a = hit + 9 * k; U = f"min(max((frame-{a})/{speed},0),1)"; tl[q.name] = (a, a + speed)
+        for ax in (0, 1): bk._drv(q.obj, "scale", ax, f"{R * 0.15:.3f}+{R * 0.8:.3f}*{U}", ctrl)
+        bk._drv(q.obj, "location", 2, f"0.6+{Z - 0.6 + 0.02:.3f}*smoothstep(0,0.1,{U})*(1-smoothstep(0.88,1,{U}))", ctrl)
+    up = [(V((R * 0.59 * math.sin(a), -R * 0.59 * math.cos(a), Z - 0.1)), V((0.35 * math.sin(a), -0.35 * math.cos(a), 1))) for a in [math.radians(x) for x in (45, -45, 135, -135, 100, -100, 160, -160)]]
+    snow_puff(nm, "SpurtA", up, hit + 2, ctrl, pl["hot"], n=32, spread=0.22, reach=1.35, seed=seed, drop=1.0, stagger=12); snow_puff(nm, "SpurtB", up, hit + 2, ctrl, pl["lava"], n=32, spread=0.3, reach=1.15, seed=seed + 1, drop=0.95, stagger=14)
+    if impacts: snow_puff(nm, "ImpactA", impacts, hit - 1, ctrl, pl["hot"], n=24, spread=0.7, reach=0.95, seed=seed + 2, drop=0.5, stagger=4); snow_puff(nm, "ImpactB", impacts, hit - 1, ctrl, pl["lava"], n=18, spread=0.8, reach=0.85, seed=seed + 3, drop=0.5, stagger=5)
+    for i, q in enumerate(pl["crystals"]):
+        a = hit + 2 + abs(math.degrees(math.atan2(q.obj.location[0], -q.obj.location[1]))) / 9; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 3, 0), (a + 4, 0.12), (a + 12, 0.04), (a + 28, 0)], ctrl)
+    em = bk.glow_mat(f"{nm}_PedEmblem", (1.0, 0.07, 0.0), 0.0); bk._principled(em).inputs["Base Color"].default_value = (*bk.hex2lin(VOLCANO["wall"])[:3], 1); q = Part(f"{nm}_Emblem_Pedestal", outline=False, bevel=False)
+    for d in (0, 90, 180, 270):                                                                            # glowing field behind each trident
+        a = math.radians(d); e, t = V((math.sin(a), -math.cos(a), 0)), V((math.cos(a), math.sin(a), 0)); O = [(0.31 * math.cos(math.radians(22.5 + 45 * i)), 0.31 * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
+        bp.loft(q, [[e * (R * 1.02 + o) + t * x + V((0, 0, 0.43 + z)) for x, z in O] for o in (0.08, 0.106)], em)
+    q.finish(); glow_keys(em, [(hit - 3, 0), (hit + 4, 0.85), (hit + 18, 0.6), (hit + 50, 0)], ctrl, 0.0)
+    fl = lambda a, v: [(a - 3, 0), (a + 3, v), (a + 16, v * 0.6), (a + 46, 0)]
+    for m, v, u, d in (("Mark", 1.0, 0.25, 2), ("Lava", 0.6, 0.12, 3), ("Hot", 0.5, 0.15, 3), ("CryY", 0.2, 0.15, 5), ("CryO", 0.14, 0.3, 5), ("CryR", 0.14, 0.3, 5), ("CryD", 0.14, 0.25, 5)): glow_keys(bpy.data.materials[f"{nm}_Ped{m}"], fl(hit + d, v), ctrl, u, idle=(0.07, 3, 0.5 * d, L))
+    for i, (x, y) in enumerate(((0, -0.95), (0.9, 0.2), (-0.9, 0.2))):
+        ld = bpy.data.lights.new(f"{nm}_ShrineLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (1.0, 0.35, 0.06); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (R * x, R * y, Z + 0.5)
+        bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 55), (hit + 18, 28), (hit + 46, 0)], ctrl)
+    return tl

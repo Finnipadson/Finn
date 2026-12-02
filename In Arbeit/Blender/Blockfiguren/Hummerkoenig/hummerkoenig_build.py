@@ -1,7 +1,7 @@
 """Hummerkoenig - crowned lava lobster king (boss), built with the blocky-figure skills (/blockfigur bau) from
 Konzept/hummerkoenig_konzept.webp (4 views, top view, 5 boxes) and Konzept/hummerkoenig_details.webp (8 detail boxes).
 
-Headless: blender -b --factory-startup --python hummerkoenig_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python hummerkoenig_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -371,6 +371,35 @@ def build():
     PL.update(plates.lava_shrine(NAME, 1.72))
     return P
 
+FRAMES, HIT, REAR, OPEN = 180, 104, 5.0, 1                     # OPEN = sign that opens the finger
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: breathes, antennae and fan sway; the left claw snaps, then the right one, both rise wide open and slam shut at HIT - the shrine erupts."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
+    rot = lambda k, ax, keys, idle=None: bk.drive_keys(P[k].obj, "rotation_euler", ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L) if idle else None)
+    # body: rises before the blow; the legs get the opposite move, so the feet stay planted
+    th = [(H - 50, 0), (H - 22, -REAR), (H - 9, -REAR), (H, 1.6), (H + 26, 0)]; lift = [(H - 50, 0), (H - 22, 0.05), (H - 9, 0.05), (H, -0.05), (H + 26, 0)]
+    rot("Body", 0, th); bk.drive_keys(b, "location", 2, b.location[2], lift, c, idle=(0.016, 2, 0, L)); bk.drive_keys(b, "location", 0, 0.0, none, c, idle=(0.018, 1, 0.5, L))
+    for k in [f"Leg{i}{s}" for i in (1, 2, 3, 4) for s in "LR"]:
+        o = P[k].obj; y, z = o.location[1], o.location[2]; rot(k, 0, [(f, -v) for f, v in th]); bk.drive_keys(o, "location", 0, o.location[0], none, c, idle=(-0.018, 1, 0.5, L))
+        bk.drive_keys(o, "location", 1, y, [(f, z * r(v)) for f, v in th], c); bk.drive_keys(o, "location", 2, z, [(f, -y * r(v) - u) for (f, v), (_, u) in zip(th, lift)], c, idle=(-0.016, 2, 0, L))
+    rot("Head", 0, [(H - 46, 0), (H - 20, -5), (H - 9, -5), (H + 1, 6), (H + 12, -2), (H + 32, 0)], (1.2, 2, 1.0)); rot("Head", 2, [(6, 0), (18, 8), (30, 8), (44, -8), (56, -8), (68, 0)], (1.2, 1, 1.2)); rot("Head", 1, none, (1.0, 1, 2.4))
+    for s, t0, v in (("L", 14, 1), ("R", 40, -1)):
+        rot(f"Shoulder{s}", 0, [(t0 - 6, 0), (t0 + 8, -9), (t0 + 13, -9), (t0 + 30, 0)], (0.9, 2, 0.5 + 0.6 * v)); rot(f"Shoulder{s}", 2, [(t0 - 6, 0), (t0 + 5, 11 * v), (t0 + 15, 11 * v), (t0 + 30, 0)]); rot(f"Arm{s}", 0, [(H - 52, 0), (H - 20, -50), (H - 9, -54), (H, 1), (H + 8, -3), (H + 28, 0)], (1.0, 1, 0.8 * v))
+        rot(f"Arm{s}", 2, [(H - 52, 0), (H - 20, 16 * v), (H - 9, 16 * v), (H, 0)], (1.1 * v, 2, 1.4)); rot(f"Claw{s}", 0, [(H - 46, 0), (H - 18, -20), (H - 8, -24), (H + 1, 1), (H + 10, -2), (H + 30, 0)], (1.6, 2, 2.0))
+        o = P[f"Finger{s}"].obj; o.rotation_mode = 'AXIS_ANGLE'; o.rotation_axis_angle = (0, v * CN.x, CN.y, CN.z)      # the finger turns round its hinge
+        bk.drive_keys(o, "rotation_axis_angle", 0, 0.0, [(f, r(x) * v * OPEN) for f, x in ((t0 - 2, 0), (t0 + 9, 24), (t0 + 14, 0), (H - 44, 0), (H - 18, 27), (H - 4, 27), (H, 0))], c)
+        for k, (kx, ky) in enumerate(((2.0, 2.2), (2.6, 3.0), (3.2, 3.6), (3.8, 4.2))):      # antennae: wave from the root to the tip, whip at the blow
+            e = 3 * k; rot(f"Antenna{k + 1}{s}", 0, [(H - 44 + e, 0), (H - 12 + e, 3.5), (H + 2 + e, -5), (H + 12 + e, 4), (H + 22 + e, -1.5), (H + 40 + e, 0)], (kx, 2, 0.6 - 0.8 * k + 0.5 * v)); rot(f"Antenna{k + 1}{s}", 1, none, (ky * v, 1, 1.2 - 0.8 * k))
+        for j, f in enumerate("AB"): rot(f"Feeler{f}{s}", 0, [(H - 30, 0), (H - 12, -7), (H + 3, 8), (H + 14, -3), (H + 32, 0)], (3.2, 3, 1.1 * j + 0.8 * v)); rot(f"Feeler{f}{s}", 1, none, (2.4 * v, 2, 0.9 * j))
+    rot("Tail", 0, [(H - 48, 0), (H - 20, -7), (H - 8, -7), (H + 3, 6), (H + 14, -2), (H + 34, 0)], (1.8, 2, 0.4)); rot("Tail", 2, none, (2.6, 1, 0.3)); rot("Fan", 0, [(H - 44, 0), (H - 16, -9), (H - 6, -9), (H + 5, 8), (H + 16, -3), (H + 38, 0)], (2.6, 2, -0.5)); rot("Fan", 2, none, (3.0, 1, -0.5))
+    for k, v, g, d in (("eye", 0.8, 0.12, -10), ("hot", 0.7, 0.2, 2), ("glow", 1.2, 0.2, 2), ("pane", 0.8, 0.16, 8), ("cy", 0.2, 0.15, 5), ("co", 0.14, 0.3, 5), ("cm", 0.14, 0.3, 5), ("cr", 0.14, 0.3, 5)): plates.glow_keys(M[k], [(H + d - 6, 0), (H + d + 3, v), (H + d + 18, v * 0.6), (H + d + 46, 0)], c, g, idle=(0.1, 2, 0.5 * d, L))
+    return plates.animate_lava_shrine(PL, c, L, H, [(C3(s, 35, 60, 0), V((s * 0.2, -0.7, 0.9))) for s in (1, -1)])
+
+def stage_clip(res=1080):
+    """Square clip with room for the raised claws."""
+    import bpy
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=26.0, elevation=9.0, lens=85, res=res, margin=0.85); cam = bpy.context.scene.camera.data; cam.shift_x, cam.shift_y = -0.055, 0.01
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
@@ -379,6 +408,10 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"):
+        stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "hummerkoenig.blend")); print("BLEND saved")
 
