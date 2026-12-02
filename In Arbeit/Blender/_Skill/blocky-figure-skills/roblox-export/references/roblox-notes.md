@@ -1,5 +1,8 @@
 # Roblox notes
 
+> Open: figures with a themed plate export every moving piece as its own group (Kristallskorpion: 143 meshes). `BlockIdle`
+> only knows sine waves - strike + plate wave still need a key-based version (same numbers as `animate_crystal_cave`).
+
 ## Scale
 - The kit writes 1 BU = 1 stud (FBX `FBX_SCALE_UNITS`, axis -Z forward / Y up) - the same settings that
   worked in earlier projects of this workspace (VoxelBaum, Kristalldrache). Verify after import: a default

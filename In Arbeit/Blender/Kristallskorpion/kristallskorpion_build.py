@@ -6,6 +6,7 @@ import sys, os, math, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
 sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
+import plates; importlib.reload(plates)
 from blocky_kit import Part
 from mathutils import Vector
 
@@ -31,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 # model faces -Y; its LEFT side is +X
 PLAN = {"category": "creature", "preset": "void",
         "palette": dict(main="#1E1530", second="#3A2466", accent="#9A3CF5", glow="#FF4FF5")}
-M, P, TOP = {}, {}, [0.0]
+M, P, PL, TOP = {}, {}, {}, [0.0]          # materials, parts, plate, floor height
 
 # ---------------------------------------------------------------- helpers
 def cr(part, base, d, r, h, facet=True, tip=False):
@@ -75,29 +76,8 @@ def _materials():
     M.update(bk.palette(**PLAN["palette"], prefix=NAME))
     M.update(bk.crystal_mats(NAME, "#9A3CF5", "#D58CFF", "#FF4FF5"))
 
-PED = {"style": "round", "radius": 1.35, "seed": 5}           # start radius; fit_pedestal resizes it to the figure
-
-def _pedestal():
-    ped, top = bk.pedestal(NAME, PLAN["preset"], **PED)
-    TOP[0] = top
-
-def _props(R):
-    """Pedestal props, placed relative to the FITTED radius R (positions were designed for r 1.35)."""
-    pr = Part(f"{NAME}_Props", outline=True); k = R / 1.35
-    z = TOP[0]
-    for (x, y, s) in ((1.0, -0.75, 1.0), (1.12, -0.5, 0.7), (0.86, -0.95, 0.6)):
-        x, y = x * k, y * k       # crystal cluster front-left (+X)
-        cr(pr, (x, y, z), (x * 0.3, y * 0.2, 1), 0.07 * s, 0.38 * s, tip=True)
-    for (x, y, s) in ((-1.0, -0.78, 0.8), (-1.1, -0.55, 0.55)):
-        x, y = x * k, y * k                          # cluster front-right (-X)
-        cr(pr, (x, y, z), (-0.3, -0.1, 1), 0.06 * s, 0.32 * s, tip=True)
-    for (x, y, s) in ((-0.95, 0.85, 0.7), (0.9, 0.9, 0.6)):
-        x, y = x * k, y * k                              # small clusters at the back
-        cr(pr, (x, y, z), (x * 0.2, 0.2, 1), 0.06 * s, 0.3 * s, tip=True)
-    for (x, y, sz, rz) in ((-0.55, -1.05, 0.16, 20), (0.45, -1.1, 0.12, -15), (0.0, 1.1, 0.14, 35), (-1.15, 0.2, 0.12, 0)):
-        x, y = x * k, y * k
-        pr.box((sz, sz * 0.85, sz * 0.6), (x, y, z + sz * 0.3), M["main"], (0, 0, rz))    # dark rocks
-    P["props"] = pr
+def _floor():
+    TOP[0] = plates.TOP_Z                 # the crystal-cave plate is built AFTER the figure (size = footprint)
 
 def _body():
     z = TOP[0]
@@ -155,10 +135,13 @@ def _claws():
         bk.block_cloud(c, hand, (0.3, 0.3, 0.26), M["main"], cell=0.1, tilt=8, seed=10 + sx)
         c.box((0.36, 0.12, 0.3), hand + Vector((0, 0.12, 0)), M["second"])               # wrist band
         # OPEN pincer: big outer + smaller inner solid crystal, both hooking inward and down toward the floor
-        bk.crystal_chain(c, hand + Vector((sx * 0.1, -0.12, 0.04)),
+        po, pi_ = hand + Vector((sx * 0.1, -0.12, 0.04)), hand + Vector((-sx * 0.16, -0.12, -0.04))
+        co = P[f"pinO{side}"] = Part(f"{NAME}_PinO{side}", pivot=po + Vector((0, 0.06, 0)), parent=c)
+        ci = P[f"pinI{side}"] = Part(f"{NAME}_PinI{side}", pivot=pi_ + Vector((0, 0.06, 0)), parent=c)
+        bk.crystal_chain(co, po,
                          [(-sx * 0.1, -1, 0.0), (-sx * 0.5, -0.9, -0.02), (-sx * 1.0, -0.35, -0.04)], 0.8, 0.16,
                          M["accent"], facet=M["facet"], vein=M["glow"], side=(sx * 0.4, -0.2, 1))
-        bk.crystal_chain(c, hand + Vector((-sx * 0.16, -0.12, -0.04)),
+        bk.crystal_chain(ci, pi_,
                          [(-sx * 0.25, -1, -0.02), (sx * 0.15, -1, -0.04), (sx * 0.6, -0.6, -0.06)], 0.54, 0.115,
                          M["accent"], facet=M["facet"], vein=M["glow"], side=(-sx * 0.4, -0.2, 1))
         P[f"claw{side}"] = c
@@ -182,65 +165,91 @@ def _legs():
 TAIL_PTS = ((0.7, 0.7), (0.92, 1.05), (0.98, 1.5), (0.9, 1.92), (0.7, 2.24), (0.4, 2.44), (0.06, 2.45), (-0.16, 2.27))
 
 def _tail():
+    """One Part per segment (each pivots at its joint, parented to the previous one) so the tail can really strike."""
     z = TOP[0]
-    pts = [Vector((0, y, z + h)) for y, h in TAIL_PTS]
-    t = Part(f"{NAME}_Tail", pivot=pts[0], parent=P["body"])
+    pts = [Vector((0, y, z + h)) for y, h in TAIL_PTS]; parent = P["body"]
     for i in range(len(pts) - 1):
+        t = P[f"tail{i + 1}"] = Part(f"{NAME}_Tail{i + 1}", pivot=pts[i], parent=parent); parent = t
         tail_segment(t, pts[i], pts[i + 1], 0.5 - i * 0.015, i)
     end = pts[-1]; tan = (pts[-1] - pts[-2]).normalized()
+    t = P["sting"] = Part(f"{NAME}_Sting", pivot=end, parent=parent)
     bk.block_cloud(t, end + tan * 0.12 + Vector((0, 0, -0.02)), (0.2, 0.2, 0.2), M["second"], cell=0.1, tilt=6, seed=21)   # venom bulb
-    # big hooked two-tone stinger: down and forward, tip at y -0.38, 1.62 above the floor (measured)
+    M["sting"] = bk.stud_mat(f"{NAME}_Sting", bk.hex2lin("#9A3CF5"), studs=False, rough=0.25)        # own material: charges up
+    bk._principled(M["sting"]).inputs['Emission Color'].default_value = (*bk.hex2lin("#FF4FF5")[:3], 1)
+    bk._principled(M["sting"]).inputs['Emission Strength'].default_value = 0.0
+    M["stingvein"] = bk.glow_mat(f"{NAME}_StingVein", bk.hex2lin("#FF4FF5"), 6.0)
     bk.crystal_chain(t, end + tan * 0.16 + Vector((0, 0, -0.1)), [(0, -0.6, -1), (0, -0.2, -1), (0, 0.3, -1)], 0.6, 0.2,
-                     M["accent"], facet=M["facet"], vein=M["glow"], side=(0, -1, 0.2))
-    P["tail"] = t
+                     M["sting"], facet=M["facet"], vein=M["stingvein"], side=(0, -1, 0.2))
 
-STEPS = [("materials", _materials), ("pedestal", _pedestal), ("body", _body), ("head", _head),
+STEPS = [("materials", _materials), ("floor", _floor), ("body", _body), ("head", _head),
          ("claws", _claws), ("legs", _legs), ("tail", _tail)]
 
 def build():
     bk.begin(NAME); M.clear(); P.clear()
     for label, fn in STEPS:
         fn(); print(f"[build] {label}")
-    order = ["body", "head", "clawL", "clawR"] + [f"leg{s}{i}" for s in "LR" for i in range(1, 5)] + ["tail"]
+    order = (["body", "head", "clawL", "clawR", "pinOL", "pinIL", "pinOR", "pinIR"] + [f"leg{s}{i}" for s in "LR" for i in range(1, 5)]
+             + [f"tail{i}" for i in range(1, 8)] + ["sting"])
     for k in order:
         if P[k].obj is None: P[k].finish()
-    R = bk.fit_pedestal(NAME, PLAN["preset"], **PED)              # plate fits the finished figure
-    _props(R); P["props"].finish()
+    R = bk.footprint(NAME, TOP[0], pad=0.32)                       # feet stay clear of the crystal clusters
+    PL.clear(); PL.update(plates.crystal_cave(NAME, R))
     return P
 
-def animate(wild=0.5, frames=120):
-    c = bk.controller(NAME, wild)
-    bk.animate(P["body"].obj, "breathe", c, frames)
-    bk.animate(P["head"].obj, "look", c, frames, amp=0.4)
-    bk.animate(P["clawL"].obj, "sway", c, frames, amp=0.35, phase=0.0)
-    bk.animate(P["clawR"].obj, "sway", c, frames, amp=0.35, phase=3.14)
-    bk.animate(P["tail"].obj, "nod", c, frames, amp=0.6, phase=1.0)
-    bk.pulse(M["glow"], c, frames)
-    return c
+FRAMES, HIT = 150, 66            # 5 s loop at 30 fps; HIT = the moment the stinger snaps forward and the plate answers
+# joint angles of the strike (deg, root -> stinger), solved numerically: tip in front of the face, tail clears crown and back
+STRIKE = (20.0, 15.2, 7.8, -0.5, -7.3, -12.5, -15.0, -16.1)
+WINDUP = (-5.0, -5.0, -4.0, -2.0, 3.0, 6.0, 8.0, 10.0)
 
-# body parts for per-limb animation in Roblox (first object of each group = its joint/pivot); legs ride with the body
-EXPORT_GROUPS = {
-    "Body": [f"{NAME}_Body"] + [f"{NAME}_Leg{s}{i}" for s in "LR" for i in range(1, 5)],
-    "Head": [f"{NAME}_Head"],
-    "ClawL": [f"{NAME}_ClawL"],
-    "ClawR": [f"{NAME}_ClawR"],
-    "Tail": [f"{NAME}_Tail"],
-}
+def animate(wild=0.5, frames=FRAMES):
+    """Idle (breathing, looking, swaying, snapping pincers) + once per loop: wind-up -> strike -> energy wave in the plate."""
+    c, L, H, r = bk.controller(NAME, wild), frames, HIT, math.radians
+    bk.animate(P["body"].obj, "breathe", c, L, amp=0.6)
+    bk.animate(P["head"].obj, "look", c, L, amp=0.35)
+    for i, (w, k) in enumerate(zip(WINDUP, STRIKE)):
+        ob = P[f"tail{i + 1}"].obj if i < 7 else P["sting"].obj; d = i * 0.4                    # whip: the tip follows the root
+        bk.drive_keys(ob, "rotation_euler", 0, 0.0, [(22 + d, 0), (H - 12 + d, r(w)), (H - 5 + d, r(w)), (H + 1 + d * 0.5, r(k)),
+                                                     (H + 10, r(k * 0.95)), (H + 36, 0)], c, idle=(0.012, 2, -0.35 * i, L))
+        if i < 7: bk._drv(ob, "rotation_euler", 2, f"0.018*(0.5+w)*sin(2*pi*frame/{L}-{0.4 * i:.2f})", c)
+    for ax in range(3):                                                                           # tail stretches into the strike
+        bk.drive_keys(P["tail1"].obj, "scale", ax, 1.0, [(H - 5, 0), (H + 1, 0.12), (H + 9, 0.1), (H + 26, 0)], c)
+    for side, sx in (("L", 1), ("R", -1)):
+        bk._drv(P[f"claw{side}"].obj, "rotation_euler", 2, f"{0.05 * sx:.3f}*(0.4+w)*sin(2*pi*frame/{L}{'+0.8' if sx > 0 else ''})", c)
+        for k, sg in (("pinO", -1), ("pinI", 1)):                                               # snap twice, open wide in the strike
+            bk.drive_keys(P[k + side].obj, "rotation_euler", 2, 0.0,
+                          [(8, 0), (12, sg * sx * 0.16), (18, 0), (H - 8, -sg * sx * 0.12), (H + 2, sg * sx * 0.16), (H + 26, 0)], c)
+    gl = lambda m: bk._principled(M[m]).inputs['Emission Strength']
+    bk.drive_keys(gl("sting"), "default_value", None, 0.0, [(H - 34, 0), (H - 4, 1.2), (H + 2, 3.0), (H + 12, 1.5), (H + 40, 0)], c)
+    bk.drive_keys(gl("stingvein"), "default_value", None, 5.0, [(H - 34, 0), (H - 4, 6), (H + 2, 14), (H + 40, 0)], c)
+    bk.drive_keys(gl("eyeglow"), "default_value", None, 14.0, [(H - 20, 0), (H, 14), (H + 40, 0)], c, idle=(2.0, 2, 0, L))
+    bk.pulse(M["glow"], c, L)
+    return plates.animate_crystal_cave(PL, c, L, HIT)
+
+# moving pieces for Roblox (first object of each group = its joint/pivot); legs ride with the body
+def export_groups():
+    g = {"Body": [f"{NAME}_Body"] + [f"{NAME}_Leg{s}{i}" for s in "LR" for i in range(1, 5)]}
+    for n in ["Head", "ClawL", "ClawR", "PinOL", "PinIL", "PinOR", "PinIR"] + [f"Tail{i}" for i in range(1, 8)] + ["Sting"]:
+        g[n] = [f"{NAME}_{n}"]
+    g.update(plates.export_groups_crystal_cave(PL)); return g
 
 def run(out_dir, mode="sheet", preset=None, wild=0.5):
     if preset: PLAN["preset"] = preset
     os.makedirs(out_dir, exist_ok=True)
     build(); bk.isolate(NAME)
-    bk.setup_stage(NAME, PLAN["preset"], light=2.5, azimuth=32.0, aspect="portrait" if mode == "clip" else "square", res=1920 if mode == "clip" else 1080)
+    bk.setup_stage(NAME, PLAN["preset"], light=2.5, azimuth=32.0, aspect="square", res=1080)
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=400))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode in ("export", "all"):                       # before animate(): the export must see the rest pose
+        print(bk.export_roblox(NAME, os.path.join(HERE, "roblox"), height_studs=12.0, with_pedestal=True, groups=export_groups())[0])
+    if mode not in ("clip", "blend", "all"): return
+    animate(wild)
     if mode in ("clip", "all"):
-        animate(wild); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), 120, 30))
-    if mode in ("export", "all"): print(bk.export_roblox(NAME, os.path.join(HERE, "roblox"), height_studs=12.0, with_pedestal=True, groups=EXPORT_GROUPS)[1])
+        bk.setup_stage(NAME, PLAN["preset"], light=2.5, azimuth=32.0, aspect="portrait", res=1920, margin=0.66)
+        print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
-        import bpy; animate(wild); bk.prepare_viewport()
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallskorpion.blend")); print("BLEND saved")
+        import bpy; bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, FRAMES; bpy.context.scene.frame_set(1)
+        bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallskorpion.blend")); print("BLEND saved")
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]

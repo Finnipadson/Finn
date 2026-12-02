@@ -215,7 +215,7 @@ with the remaining differences (zones) in words.
 ### B5. Deliver (German, short)
 Hero render (1080 px), contact sheet, score png, detail sheet (before/after), IoU/aspect table per round, list of resolved conflicts, remaining
 differences, file paths.
-Offer next steps: `/blockclip` for a video, `roblox-export` for Roblox. Commit if the workspace uses git.
+Offer next steps: a themed animated plate (showcase `references/plates.md`), `/blockclip` for a video, `roblox-export` for Roblox. Commit if the workspace uses git.
 
 ## Rules
 - Mode A never touches Blender; Mode B never invents parts that contradict the sheet - additions only where the sheet is silent, and say so.

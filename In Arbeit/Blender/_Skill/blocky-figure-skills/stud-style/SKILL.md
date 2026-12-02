@@ -66,8 +66,13 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | `pedestal(name, preset, style)` | display base, returns (part, top_z) |
 | `fit_pedestal(name, preset, style, radius)` | ALWAYS after the figure is finished: resizes the plate so feet/low parts stand on it (+pad) and upper parts overhang at most ~15 %; keeps the plinth height; returns the radius for placing props |
 | `setup_stage`, `orbit_camera`, `render_still`, `contact_sheet` | lighting, camera, look-loop renders |
+| `footprint(name, top, pad)` | plate radius the finished figure needs (used by `fit_pedestal` and `plates.py`) |
+| `drive_keys` | one-shot animation beat as a loop-safe driver |
 | `controller`, `animate`, `pulse`, `render_clip` | showcase loops (see showcase skill) |
 | `export_roblox` | Roblox export (see roblox-export skill) |
+
+### `scripts/plates.py`
+Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `animate_crystal_cave`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
 
 ### `scripts/concept_tools.py` (concept accuracy)
 | Function | Use |

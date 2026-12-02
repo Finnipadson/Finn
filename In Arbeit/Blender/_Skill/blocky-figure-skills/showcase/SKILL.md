@@ -24,15 +24,18 @@ description: Turn a finished stud-style / blocky Blender model into an animated,
    | `bob` | floating fists, gems, props | different `phase` per item |
    | `spin` | dash rings, halos, sparkles | integer `turns` → perfect loop |
    `bk.pulse(glow_mat, ctrl, frames)` makes the glow breathe.
+   One-shot beats (strike, jump, flash): `bk.drive_keys(...)`. Themed plate that reacts to the creature: `references/plates.md`.
 4. Check: render frames 1, frames/4, frames/2 as stills (or a contact sheet) - poses plausible, nothing intersects badly.
 5. `bk.render_clip(path.mp4, frames, fps)` (H.264; PNG sequence fallback).
 
 ## Rules
-- MUST: perfect loop - every motion is a sine with an integer number of cycles per `frames`, spins use integer turns; render frames 1..frames (frame frames+1 == frame 1).
+- MUST: perfect loop - every motion is a sine with an integer number of cycles per `frames` or a `drive_keys` beat that returns to its start value, spins use integer turns; render frames 1..frames (frame frames+1 == frame 1).
+- MUST: export to Roblox BEFORE animating and call `animate()` only once per build (a second call reads the moved pose as rest).
 - MUST: drivers start from the rest value (`rest + amp*...`); never overwrite the rest pose.
 - MUST: drivers use only simple expressions (`sin`, `pi`, `frame`, variable `w`) - they run without Python autorun.
 - SHOULD: wild scales amplitudes (`(0.4+w)`) - calm = 0.0-0.3, default 0.5, wild = 0.8-1.0; for wild also raise spin `turns` to 2 and bloom.
 - SHOULD: stagger phases so not everything peaks together.
 
 ## Files
+- `references/plates.md` - themed animated plates (crystal cave, ideas for sea/lava), beats, lessons, concept prompt recipe.
 - `references/presets-and-motion.md` - preset colour tables, how to add a preset, camera move options, troubleshooting.

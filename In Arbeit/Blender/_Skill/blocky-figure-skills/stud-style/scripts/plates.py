@@ -1,0 +1,194 @@
+"""plates.py - themed, ANIMATED display plates for the blocky-figure skills (used together with blocky_kit).
+
+A plate = static base (plinth, gold band, ring of blocks) + moving parts (slabs, crystals, splinters ...), each its own
+Part with the pivot at its own centre, so Blender drivers and Roblox scripts move the very same pieces.
+
+    import plates
+    TOP[0] = plates.TOP_Z                              # floor height is constant - build the figure on it first
+    ... build + finish the figure ...
+    R = bk.footprint(NAME, plates.TOP_Z, pad=0.3)      # plate size from the finished figure
+    PL = plates.crystal_cave(NAME, R, colors)
+    plates.animate_crystal_cave(PL, ctrl, frames, hit) # energy wave from the centre to the rim, starting at frame `hit`
+
+Every object name ends with "_Pedestal", so scoring, footprint and export treat it as the base.
+"""
+import math, random
+from mathutils import Vector
+import blocky_kit as bk
+from blocky_kit import Part
+
+TOP_Z = 0.42                     # top of the floor slabs (all themes)
+CAVE = dict(stone="#1E1530", edge="#3A2466", crystal="#9A3CF5", facet="#D58CFF", gold="#FFC21A", glow="#FF4FF5", slab="#33284F", slab_edge="#5A3FA0")
+
+# ----------------------------------------------------------------------------- geometry
+def _clip(poly, m, n, d):
+    """Keep the side of a convex polygon where (p - m).n <= -d."""
+    out = []
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        fa = (a[0] - m[0]) * n[0] + (a[1] - m[1]) * n[1] + d; fb = (b[0] - m[0]) * n[0] + (b[1] - m[1]) * n[1] + d
+        if fa <= 0: out.append(a)
+        if fa * fb < 0:
+            t = fa / (fa - fb); out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+    return out
+
+def broken_floor(radius, seeds, gap=0.09, sides=48):
+    """Break a disc into one straight-edged slab per seed point (Voronoi cells) with cracks of even width `gap`."""
+    disc = [(radius * math.cos(2 * math.pi * i / sides), radius * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
+    cells = []
+    for i, s in enumerate(seeds):
+        poly = disc
+        for j, o in enumerate(seeds):
+            if i == j: continue
+            dx, dy = o[0] - s[0], o[1] - s[1]; L = math.hypot(dx, dy)
+            poly = _clip(poly, ((s[0] + o[0]) / 2, (s[1] + o[1]) / 2), (dx / L, dy / L), gap / 2)
+        cells.append(poly)
+    return cells
+
+def poly_prism(part, poly, z0, z1, mat, edge_mat, chamfer=0.055):
+    """Convex slab from a 2-D polygon (counter-clockwise) with a light chamfered top edge."""
+    pv = part.pivot; inset = []; m = len(poly)
+    for i, (x, y) in enumerate(poly):                                    # true offset: chamfer equally wide on every side
+        (ax, ay), (bx, by) = poly[i - 1], poly[(i + 1) % m]
+        u = Vector((x - ax, y - ay)).normalized(); w = Vector((bx - x, by - y)).normalized()
+        n1, n2 = Vector((-u.y, u.x)), Vector((-w.y, w.x)); q = (n1 + n2) * (chamfer / max(0.2, 1 + n1.dot(n2)))
+        inset.append((x + q.x, y + q.y))
+    rings = [[part.bm.verts.new(Vector((x, y, z)) - pv) for x, y in r] for r, z in ((poly, z0), (poly, z1 - chamfer), (inset, z1))]
+    mi, ei, n = part._mi(mat), part._mi(edge_mat), len(poly)
+    def face(vs, m):
+        f = part.bm.faces.new(vs); f.material_index = m
+        for l in f.loops: l[part.uv].uv = (l.vert.co.x, l.vert.co.y + l.vert.co.z)
+    for i in range(n):
+        j = (i + 1) % n
+        face((rings[0][i], rings[0][j], rings[1][j], rings[1][i]), mi); face((rings[1][i], rings[1][j], rings[2][j], rings[2][i]), ei)
+    face(rings[2], mi); face(rings[0][::-1], mi)
+
+def flat_ring(part, r0, r1, z, mat, sides=48):
+    """Flat annulus facing up (light under the cracks)."""
+    mi, pv = part._mi(mat), part.pivot
+    P = lambda r, i: part.bm.verts.new(Vector((r * math.cos(2 * math.pi * i / sides), r * math.sin(2 * math.pi * i / sides), z)) - pv)
+    for i in range(sides):
+        vs = (P(r0, i), P(r1, i), P(r1, i + 1), P(r0, i + 1)) if r0 > 1e-4 else (P(0, 0), P(r1, i), P(r1, i + 1))
+        f = part.bm.faces.new(vs); f.material_index = mi
+        for l in f.loops: l[part.uv].uv = (l.vert.co.x, l.vert.co.y)
+
+# ----------------------------------------------------------------------------- theme: crystal cave
+def crystal_cave(name, radius, colors=None, seed=5, n_rings=6, cluster_angles=(-90, -35, 35, 90, 145, 215), splinters=8):
+    """Broken stone floor (1 centre + 4 inner + 8 outer slabs) over a glowing crystal vein, gold band, ring of 20 stone
+    blocks with 10 T marks, 6 crystal clusters that can shoot up, floating splinters. Returns a dict for the animation."""
+    C = dict(CAVE, **(colors or {})); lin = bk.hex2lin; rnd = random.Random(seed); R, z = radius, TOP_Z
+    stone = bk.stud_mat(f"{name}_PedStone", lin(C["stone"]), studs=False, rough=0.6)
+    slab = bk.stud_mat(f"{name}_PedSlab", lin(C["slab"]), studs=False, rough=0.75)     # lighter than the plinth, reads as stone
+    sedge = bk.stud_mat(f"{name}_PedSlabEdge", lin(C["slab_edge"]), studs=False, rough=0.5)
+    edge = bk.stud_mat(f"{name}_PedEdge", lin(C["edge"]), studs=False, rough=0.5)
+    gold = bk.stud_mat(f"{name}_PedGold", lin(C["gold"]), studs=False, rough=0.3)
+    cry = bk.stud_mat(f"{name}_PedCrystal", lin(C["crystal"]), studs=False, rough=0.25)
+    facet = bk.stud_mat(f"{name}_PedFacet", lin(C["facet"]), studs=False, rough=0.2)
+    ink = bk.stud_mat(f"{name}_PedInk", (0.004, 0.003, 0.008), studs=False, rough=0.9)
+    tmark = bk.glow_mat(f"{name}_PedMark", lin(C["glow"]), 3.0)
+    vein = [bk.glow_mat(f"{name}_PedVein{i + 1}", lin(C["glow"]), 1.0) for i in range(n_rings)]
+    for m in vein: bk._principled(m).inputs['Base Color'].default_value = (0.02, 0.0, 0.02, 1)   # only emission: calm = dim ember, not lit pink
+    out = dict(name=name, radius=R, vein=vein, tmark=tmark, slabs=[], clusters=[], splinters=[])
+
+    # static base
+    b = Part(f"{name}_Pedestal")
+    b.prism(48, R * 0.97, 0.26, (0, 0, 0), stone)
+    b.prism(48, R * 1.015, 0.07, (0, 0, 0.23), gold)
+    b.prism(48, R * 0.93, z - 0.13 - 0.28, (0, 0, 0.28), stone)
+    n = 20
+    for i in range(n):
+        t = 2 * math.pi * (i + 0.5) / n - math.pi / 2; a = math.degrees(t) + 90; r = R * 1.03; w = 2 * math.pi * r / n * 0.9
+        c = Vector((r * math.cos(t), r * math.sin(t), 0.115))
+        b.box((w, 0.2, 0.23), c, stone, (0, 0, a)); b.box((w * 0.9, 0.17, 0.03), c + Vector((0, 0, 0.12)), edge, (0, 0, a))
+        if i % 2 == 0:
+            g = c + Vector((math.cos(t), math.sin(t), 0)) * 0.104
+            b.box((w * 0.42, 0.012, 0.045), g + Vector((0, 0, 0.045)), tmark, (0, 0, a)); b.box((w * 0.14, 0.012, 0.1), g + Vector((0, 0, -0.02)), tmark, (0, 0, a))
+    b.finish(); out["base"] = b
+
+    # light under the cracks: concentric rings, one material each, so a wave can travel outward
+    v = Part(f"{name}_Vein_Pedestal", outline=False, bevel=False); rv = R * 0.935
+    for i, m in enumerate(vein): flat_ring(v, rv * i / n_rings, rv * (i + 1) / n_rings, z - 0.05, m)
+    v.prism(48, rv, 0.07, (0, 0, z - 0.125), vein[-1])                 # side of the light layer (seen under raised slabs)
+    v.finish(); out["vein_part"] = v
+
+    # slabs
+    seeds = [(0.0, 0.0)]
+    for cnt, rr, off, jit in ((4, 0.46, 0, 0.03), (8, 0.86, 0, 0.035)):
+        for i in range(cnt):
+            t = 2 * math.pi * i / cnt - math.pi / 2 + off
+            seeds.append((R * (rr * math.cos(t) + rnd.uniform(-jit, jit)), R * (rr * math.sin(t) + rnd.uniform(-jit, jit))))
+    for i, poly in enumerate(broken_floor(R * 0.965, seeds)):
+        cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
+        s = Part(f"{name}_Slab{i + 1:02d}_Pedestal", pivot=(cx, cy, z - 0.06), bevel=False)
+        poly_prism(s, poly, z - 0.11, z, slab, sedge); s.finish()
+        ht = Part(f"{name}_Hair{i + 1:02d}_Pedestal", pivot=(cx, cy, z - 0.06), parent=s, outline=False, bevel=False)
+        p = Vector((cx, cy, z)); a = rnd.uniform(0, 360)                # one short hairline crack per slab
+        for _ in range(3):
+            q = p + Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)) * rnd.uniform(0.07, 0.13) * R / 2
+            bk.seg(ht, p, q, 0.012, ink, w=0.012); p = q; a += rnd.uniform(-60, 60)
+        ht.finish(); out["slabs"].append((s, math.hypot(cx, cy) / R, math.atan2(cy, cx), i < 5, ht))
+
+    # crystal clusters (collar is static, crystals are one part with the pivot on the floor)
+    for i, deg in enumerate(cluster_angles):
+        t = math.radians(deg); c = Vector((R * 0.9 * math.cos(t), R * 0.9 * math.sin(t), z))
+        k = Part(f"{name}_Collar{i + 1}_Pedestal"); k.prism(6, 0.17, 0.05, c - Vector((0, 0, 0.005)), stone, top_radius=0.15); k.finish()
+        g = Part(f"{name}_Cluster{i + 1}_Pedestal", pivot=c + Vector((0, 0, 0.02)))
+        for dx, dy, r, h in ((0, 0, 0.075, 0.36), (0.1, 0.03, 0.055, 0.22), (-0.09, -0.05, 0.05, 0.18)):
+            u = Vector((dx * math.sin(t) + dy * math.cos(t), -dx * math.cos(t) + dy * math.sin(t), 0))
+            full_crystal(g, c + u + Vector((0, 0, 0.02)), (u.x * 2.2, u.y * 2.2, 1), r, h, cry, facet)
+        g.finish(); out["clusters"].append((g, k))
+
+    # floating splinters
+    for i in range(splinters):
+        t = 2 * math.pi * (i + 0.5) / splinters + rnd.uniform(-0.12, 0.12); r = R * rnd.uniform(0.98, 1.06)
+        c = Vector((r * math.cos(t), r * math.sin(t), z + rnd.uniform(0.3, 0.5))); h = rnd.uniform(0.08, 0.12)
+        f = Part(f"{name}_Splinter{i + 1}_Pedestal", pivot=c)
+        f.spike(h * 0.38, h, c, cry if i % 2 else facet); f.spike(h * 0.38, h * 0.8, c, facet if i % 2 else cry, (180, 0, 0)); f.finish()
+        out["splinters"].append(f)
+    return out
+
+def full_crystal(part, base, d, r, h, mat, facet):
+    """Natural crystal: six-sided column that widens slightly, then a pointed cap (not a plain cone); light front facets."""
+    dv = Vector(d).normalized(); rot = bk._rot_to(dv); hb = h * 0.58; r1 = r * 1.15
+    part.prism(6, r * 0.85, hb, base, mat, rot, top_radius=r1)
+    part.spike(r1, h - hb, Vector(base) + dv * hb, mat, rot, sides=6, phase=0.0)
+    side = (Vector((0, -1, 0)) - dv * dv.dot(Vector((0, -1, 0)))).normalized()
+    bk.seg(part, Vector(base) + side * r * 0.78, Vector(base) + dv * hb + side * r1 * 0.88, r * 0.12, facet, w=r * 0.55)
+
+def animate_crystal_cave(pl, ctrl, frames=150, hit=70, speed=20):
+    """Calm: the floor breathes, the vein glows weakly, splinters float. At frame `hit` an energy wave starts in the
+    centre and runs to the rim in `speed` frames: light, slabs, T marks and crystals follow one after the other.
+    Returns the timeline (frame, value) per piece - the Roblox script uses the same numbers."""
+    L, tl = frames, {}
+    assert hit - 8 > 1 and hit + speed + 55 < L, "wave must start and end inside the loop"
+    for i, m in enumerate(pl["vein"]):
+        a = hit + speed * i / len(pl["vein"])
+        tl[f"Vein{i + 1}"] = ks = [(a - 3, 0), (a + 2, 9.0 - 0.8 * i), (a + 14, 4.0 - 0.3 * i), (a + 44, 0)]
+        bk.drive_keys(bk._principled(m).inputs['Emission Strength'], "default_value", None, 0.3, ks, ctrl, idle=(0.12, 2, -0.7 * i, L))
+    tl["Mark"] = ks = [(hit + speed - 3, 0), (hit + speed + 3, 9.0), (hit + speed + 16, 4.0), (hit + speed + 50, 0)]
+    bk.drive_keys(bk._principled(pl["tmark"]).inputs['Emission Strength'], "default_value", None, 0.9, ks, ctrl, idle=(0.25, 2, 0, L))
+    for i, (s, r, t, inner, _) in enumerate(pl["slabs"]):
+        a = hit + speed * r; up = 0.13 if inner else 0.15
+        tl[f"Slab{i + 1:02d}"] = ks = [(a - 1, 0), (a + 5, up), (a + 14, up * 0.45), (a + 32, 0)]
+        ob = s.obj; bk.drive_keys(ob, "location", 2, ob.location[2], ks, ctrl, idle=(0.012, 1, 1.9 * i, L))
+        if not inner:                                                    # outer slabs tip outward while they are up
+            for ax, v in ((0, math.cos(t - math.pi / 2)), (1, math.sin(t - math.pi / 2))):
+                bk.drive_keys(ob, "rotation_euler", ax, 0.0, [(f, -0.5 * v * q) for f, q in ks], ctrl)
+    for i, (g, _) in enumerate(pl["clusters"]):
+        a = hit + speed - 1 + (i * 5 % 6) * 0.8
+        tl[f"Cluster{i + 1}"] = ks = [(a, 0), (a + 5, 1.2), (a + 10, 1.0), (a + 22, 1.0), (a + 46, 0)]
+        for ax, amp in ((0, 0.3), (1, 0.3), (2, 1.0)): bk.drive_keys(g.obj, "scale", ax, 1.0, [(f, amp * q) for f, q in ks], ctrl)
+    for i, f in enumerate(pl["splinters"]):
+        a = hit + speed
+        tl[f"Splinter{i + 1}"] = ks = [(a, 0), (a + 9, 0.28), (a + 48, 0)]
+        bk.drive_keys(f.obj, "location", 2, f.obj.location[2], ks, ctrl, idle=(0.04, 2, 2.1 * i, L))
+        bk._drv(f.obj, "rotation_euler", 2, f"2*pi*{1 if i % 2 else -1}*frame/{L}", ctrl)
+    return tl
+
+def export_groups_crystal_cave(pl):
+    """Groups for bk.export_roblox: every moving piece separately; base + vein are addressed by colour name."""
+    n = pl["name"]; g = {}
+    for i, (s, *_r, h) in enumerate(pl["slabs"]): g[f"Slab{i + 1:02d}"] = [s.name, h.name]
+    for i, (c, _) in enumerate(pl["clusters"]): g[f"Cluster{i + 1}"] = [c.name]
+    for i, f in enumerate(pl["splinters"]): g[f"Splinter{i + 1}"] = [f.name]
+    return g

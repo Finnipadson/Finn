@@ -418,6 +418,18 @@ def pedestal(name, preset="sunset", style="octagon", radius=1.6, deco=True, seed
     pt.finish()
     return pt, top
 
+def footprint(name, top, ground=0.45, pad=0.15, overhang=0.85, min_radius=0.8):
+    """Plate radius the FINISHED figure needs (see fit_pedestal); top = height of the floor."""
+    bpy.context.view_layer.update(); low = full = 0.0
+    for ob in bpy.data.collections[f"BK_{name}"].all_objects:
+        if ob.type != 'MESH' or ob.name.endswith(("_Pedestal", "_Props")): continue
+        for v in ob.data.vertices:
+            w = ob.matrix_world @ v.co; r = math.hypot(w.x, w.y); full = max(full, r)
+            if w.z < top + ground: low = max(low, r)
+    new_r = max(min_radius, low + pad, overhang * full)
+    print(f"[footprint] feet reach {low:.2f}, total reach {full:.2f} -> radius {new_r:.2f}")
+    return new_r
+
 def fit_pedestal(name, preset="sunset", style="octagon", radius=1.6, seed=11, floor_mat=None, deco=True,
                  ground=0.45, pad=0.15, overhang=0.85, min_radius=0.8):
     """Resize the pedestal to the finished figure (call AFTER the figure is built, BEFORE the props).
@@ -425,19 +437,11 @@ def fit_pedestal(name, preset="sunset", style="octagon", radius=1.6, seed=11, fl
       - everything within `ground` BU above the floor (feet, low tail, low claws) must stand ON the floor: r >= reach + pad
       - upper parts may overhang a little: r >= overhang * total reach
     The plinth keeps the height of `radius` (the figure is not moved). Returns the new radius - place props with it."""
-    bpy.context.view_layer.update()
     old = bpy.data.objects.get(f"{name}_Pedestal")
-    top = 0.32 * radius / 1.6; low = full = 0.0
-    for ob in bpy.data.collections[f"BK_{name}"].all_objects:
-        if ob.type != 'MESH' or ob is old or ob.name.endswith(("_Pedestal", "_Props")): continue
-        for v in ob.data.vertices:
-            w = ob.matrix_world @ v.co; r = math.hypot(w.x, w.y); full = max(full, r)
-            if w.z < top + ground: low = max(low, r)
-    new_r = max(min_radius, low + pad, overhang * full)
+    new_r = footprint(name, 0.32 * radius / 1.6, ground, pad, overhang, min_radius)
     if old is not None:
         me = old.data; bpy.data.objects.remove(old); bpy.data.meshes.remove(me)
     pedestal(name, preset, style, new_r, deco, seed, floor_mat, height_radius=radius)
-    print(f"[fit_pedestal] feet reach {low:.2f}, total reach {full:.2f} -> radius {radius:.2f} -> {new_r:.2f}")
     return new_r
 
 # ----------------------------------------------------------------------------- stage / render
@@ -592,6 +596,19 @@ def _drv(id_, path, idx, expr, ctrl):
     v.targets[0].id = ctrl; v.targets[0].data_path = '["wild"]'
     d.expression = expr
     return fc
+
+def drive_keys(id_, path, idx, rest, keys, ctrl, idle=None):
+    """One-shot beats (strike, jump, flash) as a DRIVER: rest + smooth steps between keys [(frame, offset), ...] + optional
+    idle sine (amp, cycles, phase, frames). First and last offset must be equal, so the loop stays perfect.
+    Blender drivers allow 255 characters - about 6 keys per channel."""
+    assert abs(keys[0][1] - keys[-1][1]) < 1e-9, "first and last offset must be equal (perfect loop)"
+    g = lambda v: f"{v:.4g}"
+    e = g(rest + keys[0][1])
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if v1 != v0: e += f"{v1 - v0:+.3g}*smoothstep({g(f0)},{g(f1)},frame)"
+    if idle: e += f"{idle[0]:+.3g}*sin(2*pi*{idle[1]}*frame/{idle[3]}{idle[2]:+.3g})"
+    assert len(e) < 256, f"driver expression too long ({len(e)})"
+    return _drv(id_, path, idx, e, ctrl)
 
 def animate(ob, role, ctrl, frames=120, amp=1.0, phase=0.0, sign=1, turns=1):
     """Perfect-loop motion roles. Every term is periodic in `frames`, so frame frames+1 == frame 1.
