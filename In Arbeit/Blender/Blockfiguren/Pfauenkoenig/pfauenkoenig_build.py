@@ -1,7 +1,7 @@
 """Pfauenkoenig - crowned peacock king (boss), built with the blocky-figure skills (/blockfigur bau) from
 Konzept/pfauenkoenig_konzept.webp (4 views, top view, pedestal, head) and Konzept/pfauenkoenig_details.webp (8 detail boxes).
 
-Headless: blender -b --factory-startup --python pfauenkoenig_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python pfauenkoenig_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -334,6 +334,54 @@ def build():
     PL.update(plates.royal_shrine(NAME, 1.36))
     return P
 
+FRAMES, HIT = 180, 104
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: breathes, looks round, scratches the floor twice with the left foot; then it bows and half closes the wheel, throws wheel and wings open at HIT with a cry;
+    the wheel quivers, its eyes light up from the middle to the edge and the throne answers."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
+    def rot(k, ax, keys, idle=None, ch="rotation_euler"): bk.drive_keys(P[k].obj, ch, ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L) if idle else None)
+    # body pitches and ducks; the legs get the opposite move, so the feet stay planted
+    T = (H - 52, H - 20, H - 7, H + 2, H + 10, H + 30); th = list(zip(T, (0, 4.0, 4.6, -2.6, -1.0, 0))); lift = list(zip(T, (0, -0.035, -0.045, 0.03, 0.01, 0)))
+    rot("Body", 0, th); bk.drive_keys(b, "location", 2, b.location[2], lift, c, idle=(0.012, 2, 0, L)); bk.drive_keys(b, "location", 0, 0.0, none, c, idle=(0.014, 1, 0.5, L))
+    for k in ("LegL", "LegR"):
+        o = P[k].obj; y, z = o.location[1], o.location[2]; rot(k, 0, [(f, -v) for f, v in th]); bk.drive_keys(o, "location", 0, o.location[0], none, c, idle=(-0.014, 1, 0.5, L))
+        bk.drive_keys(o, "location", 1, y, [(f, z * r(v)) for f, v in th], c); bk.drive_keys(o, "location", 2, z, [(f, -y * r(v) - u) for (f, v), (_, u) in zip(th, lift)], c, idle=(-0.012, 2, 0, L))
+    S = (10, 18, 25, 33, 40, 47); o = P["LegL"].obj; bk.drive_keys(o, "delta_rotation_euler", 0, 0.0, [(f, r(v)) for f, v in zip(S, (0, -13, 5, -13, 5, 0))], c); bk.drive_keys(o, "delta_location", 2, 0.0, list(zip(S, (0, 0.13, 0.05, 0.13, 0.05, 0))), c)
+    rot("Neck", 0, [(H - 52, 0), (H - 20, 10), (H - 8, 12), (H + 3, -9), (H + 24, -5), (H + 46, 0)], (1.0, 2, 0.6)); rot("Neck", 2, [(6, 0), (18, 7), (42, 7), (54, 0)], (1.3, 1, 1.0))
+    rot("Head", 0, [(H - 50, 0), (H - 18, 8), (H - 8, 10), (H + 4, -11), (H + 24, -6), (H + 47, 0)], (1.2, 2, 1.4)); rot("Head", 2, [(6, 0), (17, 11), (28, 8), (42, 13), (55, 0)], (1.8, 1, 1.6)); rot("Head", 1, [(H + 8, 0), (H + 14, 3), (H + 20, -3), (H + 26, 2), (H + 34, 0)], (1.2, 1, 2.4))
+    rot("Jaw", 0, [(H - 46, 0), (H - 20, -10), (H - 4, -10), (H + 3, 13), (H + 26, 10), (H + 40, 0)], (1.5, 2, 1.0))
+    for i, (k, a) in enumerate((("DropCrownL", 13), ("DropCrownR", 13), ("DropSideL", 9), ("DropSideR", 9), ("DropMid", 10))):       # pendants lag behind
+        t = H + 2 + i % 2; rot(k, 0, [(t - 22, 0), (t - 4, -5), (t + 5, a), (t + 14, -0.6 * a), (t + 23, 0.3 * a), (t + 34, 0)], (2.5, 3, 0.7 * i)); rot(k, 1, none, (3.0, 2, 0.9 * i))
+    rot("Tongue", 0, [(H - 4, 0), (H + 6, -6), (H + 16, 2), (H + 26, 0)], (1.0, 2, 0.8)); rot("Rump", 0, [(H - 4, 0), (H + 6, 5), (H + 16, 0)], (0.8, 2, 1.2))
+    for k, s in (("L", 1), ("R", -1)):
+        rot(f"Wing{k}", 1, [(H - 50, 0), (H - 20, 1.5 * s), (H - 7, 2 * s), (H + 4, -24 * s), (H + 13, -15 * s), (H + 28, -15 * s), (H + 54, 0)], (-0.9 * s, 2, 0.4)); rot(f"Flight{k}", 1, [(H - 4, 0), (H + 7, -11 * s), (H + 16, -4 * s), (H + 28, -5 * s), (H + 56, 0)], (-0.8 * s, 2, 1.0))
+        rot(f"Wing{k}", 0, [(H - 6, 0), (H + 5, -8), (H + 14, -4), (H + 28, -4), (H + 52, 0)], (0.5, 2, 0.9))
+    # wheel: every feather turns round the root; half closed = angles * 0.55, odd ones slide back so that they pass behind their neighbours
+    A = [math.degrees(math.atan2(x - FC[0], FC[2] - z)) for x, _, z in TIPS]; W_ = [(f"Fan{i}", i, A[i]) for i in range(6)] + [(f"Gap{i + 1}", i + 0.5, (A[i] + A[i + 1]) / 2) for i in range(5)]
+    for key, i, a in W_:
+        for s in ((1, -1) if i else (0,)):
+            k = key + {1: "L", -1: "R", 0: ""}[s]; t = H + 0.9 * i; f = 0.45 * a * s
+            if s: rot(k, 1, [(H - 52, 0), (H - 22 + i, -f), (t - 7, -1.06 * f), (t + 2, 0.13 * f), (t + 9, -0.05 * f), (t + 15, 0)], (0.5 * s, 2, -0.5 * i))
+            rot(k, 0, [(H - 52, 0), (H - 20, -5), (t - 7, -6), (t + 3, 6), (t + 11, 2), (t + 34, 0)], (0.5, 2, -0.45 * i))
+            n = [(H + 13, 0)] + [(H + 16 + 3 * j, (1.0 if (j + int(2 * i)) % 2 else -1.0) * (1 - j / 11)) for j in range(6)] + [(H + 36, 0)]; rot(k, 1, n, None, "delta_rotation_euler")       # quiver
+            if key.startswith("Fan") and i % 2: o = P[k].obj; bk.drive_keys(o, "location", 1, o.location[1], [(H - 52, 0), (H - 30, 0.13), (t - 4, 0.13), (t + 5, 0)], c)
+    o = P["WheelBack"].obj; bk.drive_keys(o, "location", 1, o.location[1], [(H - 54, 0), (H - 32, 0.17), (H - 2, 0.17), (H + 8, 0)], c)
+    for k, s in (("TuftL", 1), ("TuftR", -1)): rot(k, 1, [(H - 4, 0), (H + 4, 5 * s), (H + 14, 0)], (0.5 * s, 2, 0.6)); rot(k, 0, [(H - 4, 0), (H + 4, 3), (H + 14, 0)], (0.5, 2, 0.2))
+    import bpy
+    for i in range(6):                                              # own eye materials per ring: the light runs from the middle to the edge
+        for n, v, g in (("glow", 1.2, 0.07), ("eyel", 0.8, 0.14)):
+            m = M[f"{n}{i}"] = M[n].copy(); m.name = f"{NAME}_{n}{i}"
+            for k in ((f"Fan{i}",) if i == 0 else (f"Fan{i}L", f"Fan{i}R")):
+                for sl in D[k].obj.material_slots:
+                    if sl.material == M[n]: sl.material = m
+            t = H + 4 + 4 * i; plates.glow_keys(m, [(t - 3, 0), (t + 3, v), (t + 14, v * 0.5), (t + 40, 0)], c, g, idle=(0.22, 2, -0.8 * i, L))
+    for k, v, g, d in (("eye", 0.9, 0.05, -2), ("glow", 1.2, 0.08, -2), ("cl", 0.3, 0.1, 3), ("cv", 0.5, 0.05, 3), ("cc", 0.4, 0.1, 3), ("cb", 0.5, 0.1, 3), ("pl", 0.4, 0.1, 3), ("pm", 0.5, 0.06, 3)): plates.glow_keys(M[k], [(H + d - 5, 0), (H + d + 3, v), (H + d + 18, v * 0.6), (H + d + 48, 0)], c, g, idle=(0.06, 2, 0.5 * d, L))
+    return plates.animate_royal_shrine(PL, c, L, H, [(p3(s * 48, -58, 487), V((0.5 * s, -0.8, 0.8))) for s in (1, -1)])
+
+def stage_clip(res=1080):
+    """Square clip with room for the open wings and the feather whirl."""
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=30.0, elevation=8.0, lens=85, res=res, margin=0.84)
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
@@ -342,6 +390,10 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.88))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"):
+        stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "pfauenkoenig.blend")); print("BLEND saved")
 

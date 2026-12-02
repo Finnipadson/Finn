@@ -993,3 +993,61 @@ def royal_shrine(name, half, colors=None, seed=15):
         bp.loft(q, [hx(0.17, 0), hx(0.18, 0.15)], lambda j: (cc, cv, cl)[j % 3]); bp.loft(q, [hx(0.18, 0.15), hx(0.185, 0.36)], lambda j: (cl, pl, cv)[j % 3]); bp.loft(q, [hx(0.185, 0.36), hx(0.006, 0.6)], lambda j: (cw, cl, cw)[j % 3]); q.finish(); out["crystals"].append(q)
     b.finish(); out["base"] = b
     return out
+
+def animate_royal_shrine(pl, ctrl, frames=180, hit=104, impacts=(), speed=24, seed=15):
+    """Calm: violet and gold sparks rise, small feathers drift down, the crystals hover, the eye ornaments breathe. At `hit` two octagonal light rings run to the rim,
+    13 peacock plumes grow out of the rim from the front to the back, the crystals rise and spin once, the gold crowns jump, a whirl of feathers spirals up. Returns the timeline."""
+    import blocky_parts as bp
+    nm, H, L, Z, rnd, V = pl["name"], pl["half"], frames, pl["floor"], random.Random(seed), Vector; tl = {}; up = V((0, 0, 1)); (cw, cl, cc, cv), (gl, gm), mark = pl["cry"], pl["gem"], pl["mark"]
+    assert hit > 24 and hit + speed + 48 <= L, "the reaction must start and end inside the loop"
+    def glow(k, col, e, base): m = bk.glow_mat(f"{nm}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    ring, spark = glow("Ring", (0.5, 0.06, 1.0), 1.2, (0.12, 0.02, 0.2)), glow("Spark", (1.0, 0.55, 0.08), 1.3, (0.4, 0.2, 0.02)); mk = lambda k, c, r=0.6: bk.stud_mat(f"{nm}_Ped{k}", bk.hex2lin(c), studs=False, rough=r)
+    te, te2, pu, pu2, bl, bl2, gd, gd2, nv = mk("Teal", "#36B09C"), mk("Teal2", "#1D7A6C"), mk("Purp", "#9A62CE"), mk("Purp2", "#6238A0"), mk("Blue", "#3D7DCB"), mk("Blue2", "#26559A"), mk("GoldA", "#F2BF5E", 0.3), mk("GoldB", "#DDA03A", 0.3), mk("Navy", "#3D3362")
+    out = lambda x, y: abs(math.degrees(math.atan2(x, -y)))                                                  # 0 = front, 180 = back
+    def feather(key, p, s, m, m2):
+        q = Part(f"{nm}_{key}_Pedestal", pivot=p, outline=False, bevel=False); t = V((0, 0, 0.09 * s)); R = [(-1, 0.02, 0), (-0.4, 0.2, 0.04), (0.5, 0.3, 0.1), (1.05, 0.01, 0.28)]
+        for sx, mm in ((1, m), (-1, m2)): bp.loft(q, [[p + V((0, y, z)) * s, p + V((sx * w, y, z + 0.1 * w)) * s, p + V((sx * w, y, z + 0.1 * w)) * s + t, p + V((0, y, z)) * s + t] for y, w, z in R], mm)
+        q.finish(); return q.obj
+    for i in range(26):                                                                                      # sparks
+        t = 2.39996 * i; r = H * rnd.uniform(0.8, 1.35); p = V((r * math.cos(t), r * math.sin(t), Z)); s = rnd.uniform(0.03, 0.05); q = Part(f"{nm}_Fly{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False); q.box((s, s, s), p, ring if i % 3 else spark, (30, 20, i * 40)); q.finish()
+        U = f"fmod((frame-1)/{L}+{i * 7 % 26 / 26:.4f},1)"; bk._drv(q.obj, "location", 2, f"0.5+{rnd.uniform(2.6, 4.2):.3f}*{U}", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.17*sin({6.2832 * (2 + i % 2):.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.12,{U})*(1-smoothstep(0.7,1,{U}))*(1+0.35*sin({6.2832 * 6:.4f}*{U}+{i}))", ctrl)
+    cols = ((te, te2), (pu, pu2), (bl, bl2))
+    for i in range(9):                                                                                       # drifting feathers
+        t = 2.39996 * i + 1; r = H * rnd.uniform(1.15, 1.5); p = V((r * math.cos(t), r * math.sin(t), Z)); o = feather(f"Drift{i + 1:02d}", p, rnd.uniform(0.11, 0.15), *cols[i % 3]); U = f"fmod((frame-1)/{L}+{i * 5 % 9 / 9:.4f},1)"
+        bk._drv(o, "location", 2, f"{Z + 4.2:.3f}-4.6*{U}", ctrl)
+        for ax in (0, 1): bk._drv(o, "location", ax, f"{p[ax]:.4f}+0.26*sin({6.2832 * 2:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl); bk._drv(o, "rotation_euler", ax, f"0.6*sin({6.2832 * 3:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
+        for ax in range(3): bk._drv(o, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.92,1,{U}))", ctrl)
+    for k in range(2):                                                                                       # light rings in the shape of the plate
+        q = Part(f"{nm}_Pulse{k + 1}_Pedestal", pivot=(0, 0, 0.5), outline=False, bevel=False); w = (0.07, 0.04)[k]; c = 0.64; P = lambda h: [V((x * h, y * h, 0.5)) for x, y in ((-c, -1), (c, -1), (1, -c), (1, c), (c, 1), (-c, 1), (-1, c), (-1, -c))]; I, O = P(1 - w), P(1); u = V((0, 0, 0.02))
+        for j in range(8): n = (j + 1) % 8; bp.hexa(q, [I[j], I[n], O[n], O[j]], [x + u for x in (I[j], I[n], O[n], O[j])], (ring, spark)[k])
+        q.finish(); a = hit + 9 * k; U = f"min(max((frame-{a})/{speed},0),1)"; tl[q.name] = (a, a + speed)
+        for ax in (0, 1): bk._drv(q.obj, "scale", ax, f"{H * 0.15:.3f}+{H * 0.73:.3f}*{U}", ctrl)
+        bk._drv(q.obj, "location", 2, f"0.5+{Z - 0.5 + 0.008:.3f}*smoothstep(0,0.1,{U})*(1-smoothstep(0.88,1,{U}))", ctrl)
+    sp = [(x, -0.9) for x in (-0.5, -0.25, 0, 0.25, 0.5)] + [(s * 0.9, y) for s in (1, -1) for y in (-0.48, -0.16, 0.16, 0.48)]
+    for i, (x, y) in enumerate(sp):                                                                          # plumes: teal feather, gold tip, violet eye
+        e = V((x if abs(x) > abs(y) else 0, y if abs(y) > abs(x) else 0, 0)).normalized(); t = V((-e.y, e.x, 0)); h = (0.64, 0.5)[(i if i < 5 else i + 1) % 2]; p = V((x * H, y * H, Z - h - 0.1)); q = Part(f"{nm}_Plume{i + 1:02d}_Pedestal", pivot=p); F = lambda a, b, o: p + t * a + up * (b * h) + e * o; b1, b2 = cols[i % 2]
+        bp.loft(q, [[F(-w, z, -0.025), F(w, z, -0.025), F(w, z, 0.02), F(0, z, 0.035), F(-w, z, 0.02)] for z, w in ((0, 0.03), (0.45, 0.085), (0.72, 0.125), (0.98, 0.006))], lambda j: (b1 if j in (3, 4) else b2))
+        for s in (1, -1): Q = [(s * 0.132, 0.7), (0, 1.04), (0, 0.88), (s * 0.085, 0.7)]; bp.hexa(q, [F(a, b, -0.04) for a, b in Q], [F(a, b, 0.045) for a, b in Q], (gd, gd2)[s > 0])
+        for s in (1, -1): D = lambda k, o: [F(0, 0.62 - 0.17 * k, o * s), F(0.07 * k, 0.62, o * s), F(0, 0.62 + 0.17 * k, o * s), F(-0.07 * k, 0.62, o * s)]; bp.loft(q, [D(1, 0.01), D(1, 0.05)], gd); bp.loft(q, [D(0.7, 0.04), D(0.66, 0.06)], mark); bp.loft(q, [D(0.28, 0.05), D(0.24, 0.07)], nv)
+        q.finish(); a = hit + 4 + out(x, y) / 9; tl[q.name] = (a, a + 46); bk.drive_keys(q.obj, "location", 2, p.z, [(a, 0), (a + 5, h + 0.15), (a + 10, h + 0.06), (a + 24, h + 0.06), (a + 46, 0)], ctrl)
+    for i in range(30):                                                                                      # whirl
+        t = 2.39996 * i; r = rnd.uniform(1.9, 2.5); p = V((r * math.cos(t), r * math.sin(t), Z)); o = feather(f"Whirl{i + 1:02d}", p, rnd.uniform(0.13, 0.2), *cols[i % 3]); a = hit + 3 + i % 10; U = f"min(max((frame-{a})/58,0),1)"; z1 = rnd.uniform(1.2, 4.0)
+        for ax, fn in ((0, "cos"), (1, "sin")): bk._drv(o, "location", ax, f"{r:.3f}*{fn}({t % 6.2832:.3f}+6.4*{U}*(2-{U}))", ctrl); bk._drv(o, "rotation_euler", ax, f"{7 + 3 * ax + i % 4}*{U}+{i}", ctrl)
+        bk._drv(o, "location", 2, f"{Z + 0.1:.2f}+{z1:.3f}*{U}*(2-{U})", ctrl)
+        for ax in range(3): bk._drv(o, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.7,1,{U}))", ctrl)
+    if impacts: snow_puff(nm, "ImpactA", impacts, hit - 1, ctrl, spark, n=9, spread=0.75, reach=0.85, seed=seed, drop=0.5, stagger=4); snow_puff(nm, "ImpactB", impacts, hit - 1, ctrl, ring, n=8, spread=0.8, reach=1.0, seed=seed + 1, drop=0.4, stagger=5)
+    for i, q in enumerate(pl["crystals"]):
+        o = q.obj; a = hit + 2 + out(o.location[0], o.location[1]) / 9; bk.drive_keys(o, "location", 2, o.location[2] + 0.05, [(a - 2, 0), (a + 8, 0.42), (a + 24, 0.36), (a + 44, 0)], ctrl, idle=(0.03, 2, 1.57 * i, L)); bk._drv(o, "rotation_euler", 2, f"6.283185*smoothstep({a - 2:.2f},{a + 42:.2f},frame)", ctrl)
+    for q in pl["crowns"]:
+        o = q.obj; a = hit + 1 + out(o.location[0], o.location[1]) / 9; e = V((o.location[0], o.location[1], 0)).normalized()
+        bk.drive_keys(o, "location", 2, o.location[2], [(a - 2, 0), (a + 4, 0.13), (a + 10, -0.02), (a + 15, 0)], ctrl)
+        for ax in (0, 1):
+            if abs(e[ax]) > 0.5: bk.drive_keys(o, "location", ax, o.location[ax], [(a - 2, 0), (a + 3, 0.07 * e[ax]), (a + 14, 0)], ctrl)
+    fl = lambda a, v: [(a - 3, 0), (a + 3, v), (a + 16, v * 0.6), (a + 46, 0)]
+    for m, v, u, d in (("CryW", 0.2, 0.05, 5), ("CryL", 0.4, 0.1, 5), ("CryC", 0.4, 0.1, 5), ("CryV", 0.5, 0.05, 5), ("GemL", 0.5, 0.1, 2), ("GemM", 0.7, 0.1, 2), ("Mark", 0.6, 0.08, 0)): glow_keys(bpy.data.materials[f"{nm}_Ped{m}"], fl(hit + d, v), ctrl, u, idle=(0.25 if m == "Mark" else 0.06, 2, 0.5 * d, L))
+    for i, (x, y) in enumerate(((0, -1.05), (1.0, 0.1), (-1.0, 0.1))):
+        ld = bpy.data.lights.new(f"{nm}_ShrineLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (0.6, 0.2, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (H * x, H * y, Z + 0.5)
+        bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 45), (hit + 18, 22), (hit + 46, 0)], ctrl)
+    return tl

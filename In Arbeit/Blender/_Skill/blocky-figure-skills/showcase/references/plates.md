@@ -10,7 +10,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | frost shrine | mammoth, ice beasts | gold-banded drum, 4 snowflake hexagons, 12 posts with crystals, wave panels, glow ring | snowflakes pulse, light runs round the panels, crystals jump on a stomp | built: `plates.frost_shrine` + `animate_frost_shrine` (Mammut: snowfall, light rings, 16 ice spikes front to back, snow at the feet) |
 | lava shrine | lava lobster, fire bosses | dark stone drum, 4 gold octagons with trident, 8 lava falls, moat, raised disc, crystal clusters | lava flows, crystals pulse, trident flashes on a hit | built: `plates.lava_shrine` + `animate_lava_shrine` (Hummerkoenig: lava blocks flow down the falls, moat bubbles, embers; blow = light rings, spurts, glowing trident fields) |
 | forest shrine | forest stag, nature bosses | SQUARE stone altar with cut corners, step, brick wall, tiled floor, 4 gold antler emblems with gem, 8 forked roots, moss with drips, 4 x 5 violet crystals | crystals and gems pulse, fireflies | built: `plates.forest_shrine` + `animate_forest_shrine` (Hirschkoenig: fireflies, drifting leaves; stamp = light rings in plate shape, crystal + leaf shoots along the rim, leaf whirl) |
-| royal shrine | peacock king, crowned bosses | OCTAGON stone throne, dark violet wall, overhanging rim, tiled floor, 4 gold crowns with lilac gem, 8 glowing eye ornaments, 4 upright crystals in gold holders | - | built: `plates.royal_shrine` (Pfauenkoenig; returns `mark, cry, gem, crystals, crowns, floor, base`); animation open |
+| royal shrine | peacock king, crowned bosses | OCTAGON stone throne, dark violet wall, overhanging rim, tiled floor, 4 gold crowns with lilac gem, 8 glowing eye ornaments, 4 upright crystals in gold holders | - | built: `plates.royal_shrine` + `animate_royal_shrine` (Pfauenkoenig: rising sparks, hovering crystals; hit = octagon light rings, plumes along the rim, crystals rise and spin, crowns jump, feather whirl) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -95,3 +95,10 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - A light ring parked inside the plate must be smaller than the WALL, not only than the rim, else it shows through the wall after the pulse.
 - Small flying leaves need a lighter green than the plate moss and 0.13-0.2 BU, else they vanish on a green background.
 - The build script loads the INSTALLED kit (`~/.claude/skills`): copy the skills there before rendering the clip with the script itself.
+
+## Lessons from the Pfauenkoenig (bird with a wheel)
+- Beat: look round + scratch twice with one foot, bow and half close the wheel, then throw wheel, wings and beak open in 9 frames; the wheel quivers (alternating +-1 deg per feather in `delta_rotation_euler`), the eyes light up from the middle to the edge.
+- Closing a fan: every feather turns round the common root by 0.45 x its own angle; every second feather slides 0.13 BU back, so neighbours pass behind each other; the small back wheel slides back too, else the feathers cut through it.
+- Light that travels over equal parts needs own material copies per ring (copy BEFORE adding drivers).
+- Flash of violet glows: strength +0.6..0.9 and colour shift <= 0.12, more turns them white-grey.
+- `drive_keys` needs equal first and last values; a full 360 deg turn = `bk._drv(o, "rotation_euler", 2, "6.283185*smoothstep(a,b,frame)")`.
