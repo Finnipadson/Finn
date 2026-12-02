@@ -577,7 +577,7 @@ def frost_shrine(name, radius, colors=None, seed=9):
     def glow(k, col, e, base=(0.0, 0.03, 0.05)):
         m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
     mark, flake = glow("Mark", (0.03, 0.78, 1.0), 1.1), glow("Flake", (0.2, 0.85, 1.0), 1.25, (0.02, 0.1, 0.14)); cry = [glow("Cry2", (0.12, 0.95, 1.0), 0.85, (0.05, 0.5, 0.6)), glow("Cry", (0.0, 0.62, 0.95), 0.6, (0.005, 0.35, 0.5)), glow("Cry3", (0.0, 0.36, 0.8), 0.55, (0.0, 0.2, 0.38))]; cry = [cry[0], cry[1], cry[2], cry[1]]
-    out = dict(name=name, radius=R, mark=mark, flake=flake, posts=[], crystals=[], corals=[], floor=Z)
+    out = dict(name=name, radius=R, mark=mark, flake=flake, snow=mk("Snow", "#EAF6FF", 0.6), posts=[], crystals=[], corals=[], floor=Z)
     er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); et = lambda d: V((math.cos(math.radians(d)), math.sin(math.radians(d)), 0))
     def wedge(q, a, b, r0, r1, z0, z1, mat, ch=0.0):
         f = lambda d, r, h: er(d) * r + up * h
@@ -624,3 +624,46 @@ def frost_shrine(name, radius, colors=None, seed=9):
         for o, k in ((-15, 0.85), (15, 1.0)): p = er(d + o) * R * 0.815; branch(V((p.x, p.y, Z - 0.05)), k, d + o)
     b.finish(); g.finish(); out["base"] = b
     return out
+
+def snow_puff(name, key, sources, start, ctrl, mat, n=20, spread=0.6, reach=1.2, seed=1, drop=0.5, stagger=9):
+    """One-shot cloud of small snow blocks: sources = [(world point, direction)]; scale 0 outside its life, so the rest pose stays clean."""
+    rnd = random.Random(seed)
+    for i in range(n):
+        p, d = sources[i % len(sources)]; v = (d.normalized() + Vector([rnd.uniform(-1, 1) * spread for _ in range(3)])) * reach * rnd.uniform(0.55, 1.0); s = rnd.uniform(0.07, 0.16)
+        q = Part(f"{name}_{key}{i + 1:02d}_Pedestal", pivot=p, bevel=False); q.box((s, s, s), p, mat, [rnd.uniform(0, 90) for _ in range(3)]); q.finish()
+        a, T = start + rnd.uniform(0, stagger), rnd.uniform(22, 36); U = f"min(max((frame-{a:.1f})/{T:.1f},0),1)"; E = f"(1-pow(1-{U},2))"
+        for ax in range(3): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+{v[ax]:.4f}*{E}" + (f"-{drop:.2f}*{U}*{U}" if ax == 2 else ""), ctrl); bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.15,{U})*(1-smoothstep(0.5,1,{U}))", ctrl)
+        bk._drv(q.obj, "rotation_euler", i % 3, f"3*{U}", ctrl)
+
+def animate_frost_shrine(pl, ctrl, frames=180, hit=104, feet=(), speed=24, flakes=26, seed=6):
+    """Calm: snow falls, glow breathes, corals sway. At `hit` (stamp) two light rings run over the floor, ice spikes shoot up from the front to the back,
+    post crystals jump, snow flies up at `feet` = [(point, direction)]. Extra parts are hidden in the drum or scaled to 0. Returns the timeline."""
+    import blocky_parts as bp
+    nm, R, L, Z, rnd, V = pl["name"], pl["radius"], frames, pl["floor"], random.Random(seed), Vector; cry = [bpy.data.materials[f"{nm}_Ped{k}"] for k in ("Cry2", "Cry", "Cry3", "Cry")]; tl = {}
+    assert hit > 24 and hit + speed + 48 <= L, "the reaction must start and end inside the loop"
+    for k in range(2):
+        q = Part(f"{nm}_Pulse{k + 1}_Pedestal", pivot=(0, 0, 0.6), outline=False, bevel=False); e = lambda a, r, h: V((r * math.cos(a), r * math.sin(a), h)); w = (0.05, 0.028)[k]
+        for i in range(48): a, b = 2 * math.pi * i / 48, 2 * math.pi * (i + 0.85) / 48; bp.hexa(q, [e(a, 1 - w, 0.57), e(b, 1 - w, 0.57), e(b, 1, 0.57), e(a, 1, 0.57)], [e(a, 1 - w, 0.6), e(b, 1 - w, 0.6), e(b, 1, 0.6), e(a, 1, 0.6)], pl["mark"])
+        q.finish(); a = hit + 9 * k; U = f"min(max((frame-{a})/{speed},0),1)"; tl[q.name] = (a, a + speed)
+        for ax in (0, 1): bk._drv(q.obj, "scale", ax, f"{R * 0.2:.3f}+{R * 0.64:.3f}*{U}", ctrl)
+        bk._drv(q.obj, "location", 2, f"0.6+{Z - 0.6 + 0.02:.3f}*smoothstep(0,0.1,{U})*(1-smoothstep(0.88,1,{U}))", ctrl)
+    for i, d in enumerate([x + o for x in range(0, 360, 90) for o in (-29, -20.5, 20.5, 29)]):                     # ice spikes
+        t = math.radians(d); e = V((math.sin(t), -math.cos(t), 0)); h = rnd.uniform(0.5, 0.68); p = e * (R * 0.8) + V((0, 0, Z - h - 0.14)); q = Part(f"{nm}_Spike{i + 1:02d}_Pedestal", pivot=p)
+        bp.gem(q, p, e * 0.06 + V((0, 0, h)), 0.12, h, cry + cry[:2], waist=0.5); q.finish(); a = hit + 3 + abs((d + 180) % 360 - 180) / 9; tl[q.name] = (a, a + 46)
+        bk.drive_keys(q.obj, "location", 2, p.z, [(a, 0), (a + 5, h + 0.16), (a + 10, h + 0.06), (a + 24, h + 0.06), (a + 46, 0)], ctrl)
+    for i in range(flakes):                                                                                        # falling snow: flat hexagons round the figure
+        t, rr = 2.39996 * i, R * rnd.uniform(0.75, 1.25); p = V((rr * math.cos(t), rr * math.sin(t), Z)); s = rnd.uniform(0.035, 0.06); q = Part(f"{nm}_Flake{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False)
+        hx = lambda z: [p + V((s * math.cos(math.pi * j / 3), s * math.sin(math.pi * j / 3), z)) for j in range(6)]; bp.loft(q, [hx(-0.01), hx(0.01)], pl["snow"]); q.finish()
+        U = f"fmod((frame-1)/{L / (1 + i % 2):g}+{i * 7 % flakes / flakes:.4f},1)"; n = 2 + i % 2; bk._drv(q.obj, "location", 2, f"{Z + 4.6:.3f}-4.55*{U}", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.16*sin({6.2832 * n:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl); bk._drv(q.obj, "rotation_euler", ax, f"{0.6 + ax}+{6.2832 * (1 + ax):.4f}*{U}", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.92,1,{U}))", ctrl)
+    if feet: snow_puff(nm, "Puff", feet, hit - 1, ctrl, pl["snow"], n=32, spread=0.75, reach=1.25, seed=seed + 1, drop=0.35)
+    for i, q in enumerate(pl["crystals"]): a = hit + 4 + (0, 6, 12, 6)[i // 5 % 4]; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 3, 0), (a + 4, 0.13), (a + 12, 0.04), (a + 30, 0)], ctrl, idle=(0.008, 2, 0.9 * i, L))
+    for i, (q, t) in enumerate(pl["posts"]): d = math.degrees(abs((t + math.pi) % (2 * math.pi) - math.pi)); a = hit + speed * 0.5 + d / 11; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 3, 0), (a + 4, 0.13), (a + 11, 0.08), (a + 26, 0)], ctrl)
+    for i, q in enumerate(pl["corals"]):
+        for ax in (0, 1): v = (1, -1)[(i + ax) % 2]; bk.drive_keys((q[0] if isinstance(q, tuple) else q).obj, "rotation_euler", ax, 0.0, [(hit + 4, 0), (hit + 10, 0.16 * v), (hit + 20, -0.08 * v), (hit + 42, 0)], ctrl, idle=(0.035, 2, 0.8 * i + ax, L))
+    fl = lambda a, v: [(a - 3, 0), (a + 3, v), (a + 16, v * 0.6), (a + 46, 0)]
+    for m, v, u, d in (("Mark", 1.2, 0.15, 3), ("Flake", 1.4, 0.12, 0), ("Cry2", 0.5, 0.04, 0), ("Cry", 0.5, 0.18, 0), ("Cry3", 0.4, 0.18, 0)): glow_keys(bpy.data.materials[f"{nm}_Ped{m}"], fl(hit + d, v), ctrl, u, idle=(0.12, 3, 0, L))
+    ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.2, 0.75, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (0, -R * 0.85, Z + 0.6)
+    bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 60), (hit + 18, 30), (hit + 46, 0)], ctrl)
+    return tl

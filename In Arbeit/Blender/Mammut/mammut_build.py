@@ -1,7 +1,7 @@
 """Mammut - crowned ice mammoth king (boss), built with the blocky-figure skills (/blockfigur bau) from
 Konzept/mammut_konzept.webp (4 views, top view, boxes) and Konzept/mammut_details.webp (8 detail boxes).
 
-Headless: blender -b --factory-startup --python mammut_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python mammut_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -100,6 +100,7 @@ def _body():
             a, b = 360 / N * (j + 0.5 * (i % 2)), 360 / N * (j + 1 + 0.5 * (i % 2)); g = 0.5; e = 1.2 * ((i * 3 + j) % 3) - 1
             bp.hexa(q, [ring(y0 + 0.4, a + g, 0.84), ring(y0 + 0.4, b - g, 0.84), ring(y1 - 0.4, b - g, 0.84), ring(y1 - 0.4, a + g, 0.84)], [ring(y0 + 0.4, a + g, 1, e), ring(y0 + 0.4, b - g, 1, e), ring(y1 - 0.4, b - g, 1, e), ring(y1 - 0.4, a + g, 1, e)], m if (i * 5 + j) % 4 else dk)
     bp.loft(q, [[ring(y, 22.5 * j, 0.9) for j in range(N)] for y in ys], M["ink"])
+    for y0, k0, y1, k1, c in ((-111, 0.97, -118, 0.82, dk), (-117, 0.74, -123, 0.6, m), (-122, 0.5, -127, 0.36, dk)): bp.loft(q, [[ring(y0, 22.5 * j, k0) for j in range(N)], [ring(y1, 22.5 * j, k1) for j in range(N)]], c)      # chest (visible when the trunk is raised)
     # spine crystals: 9 in one row
     for y0, z0, y1, z1, r in ((-46, 168, -41, 129, 9), (-24, 170, 1, 115, 16), (14, 178, 62, 92, 23), (55, 182, 76, 137, 12.5), (83, 190, 122, 133, 18), (126, 204, 155, 160, 15.5), (149, 219, 172, 188, 13), (167, 235, 190, 210, 11.5), (180, 252, 203, 241, 10)):
         gem(q, (0, y0, z0), (0, y1, z1), r, 0.92)
@@ -256,11 +257,14 @@ def tube(q, c, w, n, mats, k=1.0, fr=None, flat=1.0, turn=0.5):
     bp.loft(q, R, mats)
 TRUNK = ((0, -172, 228, 50, 50), (0, -179, 251, 66, 55), (0, -183, 279, 64, 55), (0, -184, 306, 61, 54), (0, -184, 330, 58, 53), (0, -182, 350, 55, 52), (0, -179, 368, 51, 51), (0, -176, 380, 48, 50))
 def _trunk():
+    J = lambda y, z, w: [p3(w, y, z), p3(-w, y, z)]; h = P["Head"]                                          # lower jaw behind the trunk (the sheet is silent): only seen when it trumpets
+    for a, b, w0, w1, y0, y1, m in ((250, 281, 27, 25, -152, -112, "main"), (281, 296, 22, 15, -150, -122, "fur")): bp.hexa(h, J(y0, a, w0) + J(y1, a, w0)[::-1], J(y0 + 3, b, w1) + J(y1 - 4, b, w1)[::-1], M[m])
     n = 10; S = lambda y, z, w, t, k=1.0, off=0.0: [p3(w / 2 * k * math.copysign(abs(math.cos(a)) ** 0.75, math.cos(a)), y + t / 2 * k * math.copysign(abs(math.sin(a)) ** 0.75, math.sin(a)), z + off) for a in [2 * math.pi * (j + 0.5) / n for j in range(n)]]
     for i, (a, b) in enumerate(((0, 2), (2, 5), (5, 7), (7, 8))):
         y, z = TRUNK[a][1:3]; part(f"Trunk{i + 1}", (0, y, z), f"Trunk{i}" if i else "Head"); q = P[f"Trunk{i + 1}"]
         for j in range(a, min(b, 7)):
             (_, y0, z0, w0, t0), (_, y1, z1, w1, t1) = TRUNK[j], TRUNK[j + 1]; bp.loft(q, [S(y0, z0 + 0.6, w0, t0, 0.97), S(y0 + (y1 - y0) * 0.3, z0 + (z1 - z0) * 0.3, w0 if j else 63, t0, 1.035), S(y1, z1 - 0.6, w1, t1, 1.0)], M["main"] if j % 3 else M["mid"])
+        _, y, z, w, t = TRUNK[a]; bp.loft(q, [S(y, z - 13, w, t, 0.6), S(y, z - 6, w, t, 0.85), S(y, z + 2, w, t, 0.93)], M["mid"])      # ball joint: no gap when the trunk curls
         if i < 3: bp.loft(q, [S(TRUNK[j][1], TRUNK[j][2] - (3 if j == a else 0), TRUNK[j][3], TRUNK[j][4], 0.88) for j in range(a, b + 1)], M["ink"])
     q = P["Trunk4"]; bp.loft(q, [S(-176, 379, 50, 52, 1.06), S(-175, 394, 48, 51, 1.06)], M["gold"]); bp.loft(q, [S(-175, 390, 42, 45, 0.9), S(-174, 402, 42, 45, 1.0), S(-173, 421, 39, 42, 1.0), S(-173, 433, 26, 30, 0.95)], M["fur"])
 
@@ -317,6 +321,39 @@ def build():
     PL.update(plates.frost_shrine(NAME, 2.1))
     return P
 
+FRAMES, HIT, REAR = 180, 104, 19
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: breathes with planted feet, ears, trunk and tail swing; it crouches, rears up on the hind legs, trumpets a cloud of snow and stamps at HIT - the shrine answers."""
+    import bpy
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
+    rot = lambda k, ax, keys, idle, rest=0.0: bk.drive_keys(P[k].obj, "rotation_euler", ax, r(rest), [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L))
+    # rearing = rotation round the hind hips: the body pivot moves along, the hind legs turn back by the same angle -> their feet do not slide
+    A, hip = -r(REAR), P["LegBL"].pivot - P["Body"].pivot; hy, hz = hip.y, hip.z; dy, dz = hy - (hy * math.cos(A) - hz * math.sin(A)), hz - (hy * math.sin(A) + hz * math.cos(A)); up = lambda v: [(H - 42, 0), (H - 17, v), (H - 9, v), (H, 0)]
+    rot("Body", 0, up(-REAR), (0, 1, 0)); bk.drive_keys(b, "location", 1, b.location[1], up(dy), c)
+    bk.drive_keys(b, "location", 2, b.location[2], [(H - 58, 0), (H - 42, -0.05), (H - 17, dz), (H - 9, dz), (H, 0), (H + 6, -0.07), (H + 26, 0)], c, idle=(0.018, 2, 0, L)); bk.drive_keys(b, "location", 0, 0.0, none, c, idle=(0.02, 1, 0.5, L))
+    for k in ("LegFL", "LegFR", "LegBL", "LegBR"):
+        o = P[k].obj; bk.drive_keys(o, "location", 2, o.location[2], [(H - 58, 0), (H - 42, 0.05), (H - 17, 0), (H, 0), (H + 6, 0.07), (H + 26, 0)], c, idle=(-0.018, 2, 0, L)); bk.drive_keys(o, "location", 0, o.location[0], none, c, idle=(-0.02, 1, 0.5, L))
+        if k[3] == "B": rot(k, 0, up(REAR), (0, 1, 0))
+    rot("LegFL", 0, [(H - 40, 0), (H - 19, -12), (H - 9, 6), (H, 0)], (0, 1, 0)); rot("LegFR", 0, [(H - 40, 0), (H - 21, 14), (H - 9, -5), (H, 0)], (0, 1, 0))
+    rot("Head", 0, [(H - 58, 0), (H - 42, 4), (H - 17, -9), (H - 9, -9), (H + 2, 6), (H + 14, -2), (H + 34, 0)], (1.3, 2, 1.0)); rot("Head", 2, none, (3.5, 1, 1.2)); rot("Head", 1, none, (1.2, 1, 2.4))
+    for i, (u, d, w, t) in enumerate(((-20, -2, 1.5, 1.5), (-29, -5, 2.6, 2.6), (-30, -7, 3.6, 3.6), (-27, -7, 4.0, 4.0))):      # trunk: up (trumpet), down (stamp), idle forward / sideways
+        e = 2.5 * i; rot(f"Trunk{i + 1}", 0, [(H - 50 + e, 0), (H - 40 + e, -d * 0.5), (H - 20 + e, u), (H - 9 + e, u), (H + 3 + e, d), (H + 16 + e, -d * 0.5), (H + 38 + e, 0)], (w, 2, 1.0 - 0.8 * i)); rot(f"Trunk{i + 1}", 1, none, (t, 1, 0.8 - 0.8 * i))
+    for k, s in (("L", 1), ("R", -1)):
+        rot(f"Ear{k}", 2, [(H - 44, 0), (H - 19, -14 * s), (H - 9, -14 * s), (H + 3, -3 * s), (H + 12, -13 * s), (H + 36, 0)], (-4.0 * s, 3, 0.3 if s > 0 else 0.7), -4.5 * s)
+        rot(f"Banner{k}", 1, [(H - 4, 0), (H + 5, -11 * s), (H + 15, -2 * s), (H + 24, -5 * s), (H + 42, 0)], (-1.5 * s, 2, 0.6), -1.8 * s)
+    for i, v in enumerate((4.0, 5.5, 7.0)): e = 3 * i; rot(f"Tail{i + 1}", 1, none, (v, 2, 0.5 - 0.8 * i)); rot(f"Tail{i + 1}", 0, [(H - 40 + e, 0), (H - 16 + e, 7), (H - 8 + e, 7), (H + 4 + e, -2), (H + 14 + e, 5), (H + 40 + e, 0)], (1.2, 2, 0.4))
+    plates.glow_keys(M["eye"], [(H - 44, 0), (H - 16, 0.9), (H + 8, 1.0), (H + 44, 0)], c, 0.15, idle=(0.12, 2, 0, L)); plates.glow_keys(M["glow"], [(H - 4, 0), (H + 3, 1.5), (H + 16, 0.9), (H + 48, 0)], c, 0.18, idle=(0.2, 3, 0.6, L)); plates.glow_keys(M["flake"], [(H - 40, 0), (H - 14, 0.8), (H + 4, 1.1), (H + 44, 0)], c, 0.12, idle=(0.15, 2, 0, L))
+    for k, v in (("cry2", 0.35), ("cry", 0.35), ("cry3", 0.3)): plates.glow_keys(M[k], [(H - 4, 0), (H + 4, v), (H + 18, v * 0.6), (H + 46, 0)], c, 0.12, idle=(0.05, 3, -1.5, L))
+    # snow blown out of the raised trunk
+    sc = bpy.context.scene; sc.frame_set(H - 12); bpy.context.view_layer.update(); m = P["Trunk4"].obj.matrix_world; tip = m @ (p3(0, -173, 425) - P["Trunk4"].pivot); d = (tip - m @ (p3(0, -174, 395) - P["Trunk4"].pivot)).normalized(); sc.frame_set(1)
+    plates.snow_puff(NAME, "Breath", [(tip, d)], H - 20, c, PL["snow"], n=34, spread=0.45, reach=1.35, seed=3, stagger=14)
+    feet = [(p3(s * 72, -60, 470), V((s * 0.3, -0.8, 0.45))) for s in (1, -1)]
+    return plates.animate_frost_shrine(PL, c, L, H, feet)
+
+def stage_clip(res=1080):
+    """Square clip with room for the raised trunk."""
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=32.0, elevation=9.0, lens=85, res=res, margin=0.77)
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
@@ -325,6 +362,10 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"):
+        stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "mammut.blend")); print("BLEND saved")
 

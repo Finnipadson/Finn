@@ -7,7 +7,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | crystal cave | scorpion, golem, cave dragon | broken slabs over a glowing vein, crystal clusters, splinters | energy wave centre -> rim, slabs jump, crystals shoot up | built: `plates.crystal_cave` |
 | sea | fish, shark, whale | gold drum with posts + corals, stepped pool with water rings and crystals in the middle | ring waves, splash blocks when it dives | built: `plates.ocean_shrine` + `animate_ocean_shrine` (Walhai) |
 | deep sea / trident | kraken, sea king | stone drum with gold bands, 7 posts + trident pillar, wave panels, glow rings round a crystal rock | glow runs round the wave panels, crystals pulse, corals sway | built: `plates.trident_shrine` + `animate_trident_shrine` (Kraken: light rings over the floor, bubble burst, posts jump front to back) |
-| frost shrine | mammoth, ice beasts | gold-banded drum, 4 snowflake hexagons, 12 posts with crystals, wave panels, glow ring | snowflakes pulse, light runs round the panels, crystals jump on a stomp | plate built: `plates.frost_shrine` (Mammut; returns `posts, crystals, corals, mark, flake, base, floor`); animation open |
+| frost shrine | mammoth, ice beasts | gold-banded drum, 4 snowflake hexagons, 12 posts with crystals, wave panels, glow ring | snowflakes pulse, light runs round the panels, crystals jump on a stomp | built: `plates.frost_shrine` + `animate_frost_shrine` (Mammut: snowfall, light rings, 16 ice spikes front to back, snow at the feet) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -69,3 +69,11 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - A gold frame that bridges a joint limits that joint: at most ~6 deg curl, otherwise a dark gap opens beside it.
 - One glow material per joint index: the flash runs from the body to the tips.
 - Hanging tail blade between the rear tentacles: drawn in the concept, but odd once the tentacles do not cover it - close the underside with a shingle bowl.
+
+## Lessons from the Mammut (four-legged, standing)
+- Feet stay planted: legs are children of the body, so every body offset (breathing, weight shift, crouch) is driven on the legs with the opposite sign.
+- Rearing up = rotation round the hind hips: move the body pivot by `hip - R(angle) * hip` with the same keys and turn the hind legs back by the same angle.
+  Check: print the world position of the four foot soles per frame (drift < 0.01).
+- Trunk: 4 parts; each lower part gets a ball joint (dome in the body colour inside the part above), then 20-30 deg per joint show no gap.
+- Raising the trunk reveals what the sheet never shows (chest, lower jaw) - close it with simple blocks before rendering.
+- In the stamp the trunk swings forward, not back, otherwise it hits the crystals in front (BVH check against the plate).
