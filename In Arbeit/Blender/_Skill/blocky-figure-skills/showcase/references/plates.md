@@ -42,3 +42,11 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
   Necks, heads and jaws turn with AXIS_ANGLE around the sideways axis of THAT head (Euler angles tilt heads that look sideways).
 - Beat per head: rear up (-17..-2) -> thrust down with lifted head and open jaw (+4) -> hold -> back. Between the roars the jaw is ~12 deg less open.
 - Wide figures (wings): 4:5 clip (1080x1350); check the frame with the wings fully open against the image border.
+
+## Fire breath (`effects.py`, Hydra)
+- Origin = INSIDE the throat (in head coordinates, behind the teeth), direction = the middle between the OPEN upper and lower jaw (Hydra 25 deg down).
+  The flames are children of the head: they follow every move of the mouth.
+- Cubes stay small between the teeth (`mouth` < gap between the fangs) and grow + spread only behind them. The jaw stays open until `start + life * repeat`.
+- Aim: lift the head further (instead of changing the direction) when the jet would hit another neck / head. Check side, front and top close-ups per head.
+- Colour by object colour: yellow -> orange -> DARK red (lower R too; full red + emission = salmon). Faces shaded by their normal, no ink outline.
+- Many small cubes (40-60) look like fire, few big ones like a rock. Keep free space in the clip on the side the jet goes to.

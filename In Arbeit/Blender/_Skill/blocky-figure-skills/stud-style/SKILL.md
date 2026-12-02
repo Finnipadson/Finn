@@ -82,6 +82,10 @@ strength 1.0-1.4 (a bright lit base or strength > 2 turns orange into salmon / w
 ### `scripts/plates.py`
 Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `animate_crystal_cave`, `animate_lava_rift`, `glow_keys`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
 
+### `scripts/effects.py`
+`fire_breath(name, head, origin, direction, length, width, size, mouth, n)` + `animate_fire(fire, ctrl, start, life, repeat)`: jet of tilted cubes from a mouth
+(yellow -> orange -> dark red, own light). Rules in `../showcase/references/plates.md` (fire breath).
+
 ### `scripts/concept_tools.py` (concept accuracy)
 | Function | Use |
 |---|---|

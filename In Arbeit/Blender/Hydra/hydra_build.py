@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
 import plates; importlib.reload(plates)
+import effects; importlib.reload(effects)
 from mathutils import Vector, Matrix
 
 NAME = "Hydra"
@@ -28,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 bk.PRESETS["ember"] = dict(bk.PRESETS["lava"], bg_top=(0.025, 0.014, 0.02), bg_bottom=(0.27, 0.085, 0.035), bloom=0.35)   # warm dark: plum stands out
 PLAN = {"category": "boss", "preset": "ember"}
 COL = dict(main="#6E3A5C", sand="#C08C58", red="#A8241F", red2="#8E1C1B", dark="#5C5866", bone="#E8D8AA", glow="#FF6A1A", eye="#FFB31F")
-M, P, PL, TOP = {}, {}, {}, [plates.TOP_Z]
+M, P, PL, FIRE, TOP = {}, {}, {}, {}, [plates.TOP_Z]
 V = Vector
 
 def part(name, pivot=(0, 0, 0), parent=None, **k):
@@ -357,7 +358,16 @@ def build():
         if q.obj is None: q.finish()
     R = bk.footprint(NAME, TOP[0], pad=0.18, overhang=0.7)
     PL.update(plates.lava_rift(NAME, R))
+    _fire()
     return P
+
+MOUTH, MOUTH_DIR = V((0, -0.12, -0.215)), V((0, -math.cos(math.radians(25)), -math.sin(math.radians(25))))   # head coordinates: throat, middle between the open jaws
+def _fire():
+    """One fire jet per head: starts in the throat, child of the head, so it always follows the mouth."""
+    fm = effects.fire_mat(f"{NAME}_Fire")
+    for i, k in enumerate(HEADS):
+        h = P[f"head{k}"]; F = Matrix.Translation((0, 0, TOP[0])) @ h.frame; o = F @ MOUTH; d = (F @ (MOUTH + MOUTH_DIR)) - o; big = k == "A"
+        FIRE[k] = effects.fire_breath(f"{NAME}_{k}", h, o, d, *((2.1, 0.4, 0.27, 0.125, 60) if big else (1.45, 0.27, 0.19, 0.1, 38)), seed=11 + i, mat=fm)
 
 FRAMES, HIT = 180, 100           # 6 s loop; the four side heads roar one after the other, then A roars and the lava answers
 ROAR = {"D": 18, "E": 34, "B": 50, "C": 66, "A": 96}
@@ -372,16 +382,17 @@ def animate(wild=0.5, frames=FRAMES):
     c, L = bk.controller(NAME, wild), frames; r = math.radians
     bk.animate(P["body"].obj, "breathe", c, L, amp=0.3)
     for i, (k, t) in enumerate(ROAR.items()):
-        big = k == "A"; end = t + (56 if big else 34); hold = t + (30 if big else 15); g = 1.3 if big else 1.5; ph = 1.3 * i
+        big = k == "A"; end = t + (58 if big else 40); hold = t + (32 if big else 24); g = 1.3 if big else 1.5; ph = 1.3 * i
         ax = Matrix.Rotation(r(HEADS[k]["yaw"]), 3, 'Z') @ V((1, 0, 0))                          # + = head goes down / jaw opens
         beat = lambda w, q, d=0: [(t - 17 + d, 0), (t - 6 + d, w * g), (t - 2 + d, w * g), (t + 4 + d, q * g), (hold, q * g * 0.85), (end, 0)]
         turn(P[f"neck{k}2"].obj, ax, 0, beat(-5, 6), c, (0.022, 1, ph, L))
         turn(P[f"neck{k}3"].obj, ax, 0, beat(-8, 9, 1), c, (0.03, 2, ph + 0.6, L))
-        turn(P[f"head{k}"].obj, ax, 0, beat(9, -15, 1), c, (0.03, 2, ph + 2.2, L))
+        turn(P[f"head{k}"].obj, ax, 0, beat(9, {'A': -20, 'B': -24, 'C': -24}.get(k, -17), 1), c, (0.03, 2, ph + 2.2, L))
         turn(P[f"jaw{k}"].obj, ax, JAW_REST, [(t - 14, 0), (t - 4, -3), (t + 3, -JAW_REST + 13), (hold, -JAW_REST + 8), (end - 6, 0)], c, (0.03, 3, ph, L))
         bk._drv(P[f"neck{k}1"].obj, "rotation_euler", 2, f"{0.06 if big else 0.045}*(0.5+w)*sin(2*pi*frame/{L}+{ph:.2f})", c)
         fl = [(t - 14, 0), (t + 2, 0.9), (hold, 0.7), (end, 0)]
         for m, up in (("eyerim", 0.2), ("eye", 0.25), ("tongue", 0.3)): plates.glow_keys(M[m + k], fl, c, up, idle=(0.08, 2, ph, L))
+        effects.animate_fire(FIRE[k], c, t + 1, *((14, 2, 0.2, 110) if big else (11, 2, 0.12, 40)))                # fire while the jaw is open
     for m in ("glow", "hot"): plates.glow_keys(M[m], [(HIT - 34, 0), (HIT - 2, 0.6), (HIT + 4, 1.1), (HIT + 24, 0.6), (HIT + 60, 0)], c, 0.28, idle=(0.15, 2, 0, L))
     for side, sx in (("L", 1), ("R", -1)):                                                       # wings: slow beat, thrown open with the big roar
         w = [(HIT - 24, 0), (HIT - 6, sx * 0.07), (HIT + 4, -sx * 0.16), (HIT + 26, -sx * 0.12), (HIT + 62, 0)]
@@ -408,7 +419,7 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("blend", "all"):
         bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, FRAMES; bpy.context.scene.frame_set(1)
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "hydra.blend")); print("BLEND saved")
-LIGHT, CLIP_MARGIN = 2.3, 0.545
+LIGHT, CLIP_MARGIN = 2.3, 0.585
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]; run(a[0], a[1] if len(a) > 1 else "sheet", a[2] if len(a) > 2 else None)
