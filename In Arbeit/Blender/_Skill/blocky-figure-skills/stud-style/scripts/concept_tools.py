@@ -347,6 +347,15 @@ def _register(a, mm):
                 if iou > best[0]: best = (iou, b, sc, (dx / W, dy / H))
     return best
 
+def open_gaps(sheet, views=("front", "side", "back"), light=0.72, grey=0.07, sat=0.25):
+    """analyze_sheet fills every hole; on a light grey sheet that also fills the daylight between legs / under claws / inside an
+    antenna arc, and cuts thin tips. Take the background-grey pixels out again and add the thin saturated ones -> honest IoU."""
+    for v in views:
+        if v not in sheet: continue
+        c = sheet[v]["rgb"][..., :3]; m = sheet[v]["mask"]; hi, lo = c.max(-1), c.min(-1); gr = sheet[v]["ground"]
+        m2 = (m & ~((lo > light) & (hi - lo < grey))) | (hi - lo > sat); m2[int(gr) + 1:] = False; sheet[v]["mask"] = m2
+    return sheet
+
 def score_views(name, sheet, out_png, views=("front", "side", "back"), exclude=("_Pedestal", "_Props")):
     """Silhouette match of the built figure vs the concept, per view. The model silhouette is overlaid on the
     concept (centroid-aligned, best scale 0.8-1.2 and shift searched) -> IoU (shape) + aspect error (proportion). Diff image: grey = both,

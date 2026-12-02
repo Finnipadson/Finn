@@ -146,6 +146,7 @@ sheet = ct.analyze_sheet(CONCEPT, out_dir)          # -> out_dir/concept_views_d
   - neighbour pieces reaching into a crop (long tails/wings across the view gap) -> pass `boxes={view: (x0,y0,x1,y1)}`
     (start from `ct.find_views`, then move the edge) and re-run;
   - props on the pedestal counted as figure, or the figure cut at the wrong height -> pass `grounds={view: row}`.
+  - daylight between legs or under claws shown green, thin antenna tips not green -> `ct.open_gaps(sheet)` before `score_views`;
 - Copy the concept into `<Name>/Konzept/`, the original idea image too.
 - Palette: hex codes from the swatches (exact). Map MAIN/SECOND/ACCENT/EXTRA/GLOW -> `bk.palette(...)`.
 - Write a **PARTS LIST** into the PLAN: every element visible in the four views AND every callout box, each with its count

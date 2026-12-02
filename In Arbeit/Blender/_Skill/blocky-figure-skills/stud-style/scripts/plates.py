@@ -667,3 +667,84 @@ def animate_frost_shrine(pl, ctrl, frames=180, hit=104, feet=(), speed=24, flake
     ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.2, 0.75, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (0, -R * 0.85, Z + 0.6)
     bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 60), (hit + 18, 30), (hit + 46, 0)], ctrl)
     return tl
+
+# ----------------------------------------------------------------------------- theme: lava shrine (Hummerkoenig)
+VOLCANO = dict(stone="#64494F", stone2="#523A42", wall="#41292F", gold="#F0A012", floor="#8E1E28", floor2="#A82833")
+
+def lava_shrine(name, radius, colors=None, seed=12):
+    """Round drum of volcanic rock that repeats every 90 degrees: 4 gold octagons with a trident, 8 lava falls between rock pillars, lava moat and
+    raised disc on the floor, stepped foot with 8 small red crystals and 4 x 2 big fire crystal clusters on the diagonals. Floor height 0.80.
+    radius = drum; the foot reaches radius * 1.34."""
+    import blocky_parts as bp
+    C = dict(VOLCANO, **(colors or {})); rnd = random.Random(seed); R, Z = radius, 0.8; V = Vector; up = V((0, 0, 1))
+    mk = lambda k, c, r=0.7: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=r)
+    st, st2, wall, gold, fl, fl2, ink = mk("Stone", C["stone"]), mk("Stone2", C["stone2"]), mk("Wall", C["wall"]), mk("Gold", C["gold"], 0.32), mk("Floor", C["floor"]), mk("Floor2", C["floor2"]), mk("Ink", "#12080B", 0.9)
+    def glow(k, col, e, base):
+        m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    lava, hot, mark = glow("Lava", (1.0, 0.17, 0.0), 0.95, (0.08, 0.01, 0.0)), glow("Hot", (1.0, 0.43, 0.0), 1.0, (0.1, 0.03, 0.0)), glow("Mark", (1.0, 0.13, 0.0), 1.0, (0.05, 0.006, 0.0))
+    cy, co, cr, gm = glow("CryY", (1.0, 0.42, 0.0), 0.7, (0.5, 0.16, 0.0)), glow("CryO", (1.0, 0.17, 0.0), 0.6, (0.5, 0.08, 0.0)), glow("CryR", (1.0, 0.045, 0.005), 0.5, (0.5, 0.03, 0.005)), glow("CryD", (0.95, 0.03, 0.012), 0.45, (0.5, 0.015, 0.008))
+    out = dict(name=name, radius=R, lava=lava, hot=hot, mark=mark, cry=(cy, co, cr, gm), falls=[], crystals=[], floor=Z)
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); et = lambda d: V((math.cos(math.radians(d)), math.sin(math.radians(d)), 0))
+    def wedge(q, a, b, r0, r1, z0, z1, mat, ch=0.0, z2=None):
+        f = lambda d, r, h: er(d) * r + up * h; z2 = z1 if z2 is None else z2
+        bp.hexa(q, [f(a, r0, z0), f(b, r0, z0), f(b, r1, z0), f(a, r1, z0)], [f(a, r0, z1), f(b, r0, z1), f(b, r1 - ch, z2), f(a, r1 - ch, z2)], mat)
+    def crystal(c, d, r, h, small=False):
+        q = Part(f"{name}_PoolCrystal{len(out['crystals']) + 1:02d}_Pedestal", pivot=c); d = V(d).normalized(); s = d.cross(V((0, 1, 0)) if abs(d.y) < 0.9 else V((1, 0, 0))).normalized(); u = d.cross(s)
+        ring = lambda t, k: [c + d * h * t + (s * math.cos(x) + u * math.sin(x)) * r * k for x in [math.pi * (i + 0.5) / 3 for i in range(6)]]; m = (co, cr, gm, cr) if small else (cy, co, co, cr)
+        bp.loft(q, [ring(-0.1, 0.72), ring(0.28, 0.9)], lambda j: m[0] if j % 3 else m[1]); bp.loft(q, [ring(0.28, 0.9), ring(0.55, 1.0)], lambda j: m[0] if j % 3 == 1 else m[1]); bp.loft(q, [ring(0.55, 1.0), ring(1.0, 0.03)], lambda j: m[2] if j % 2 else m[3]); q.finish(); out["crystals"].append(q)
+    b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Print_Pedestal", outline=False, bevel=False); pick = lambda: st if rnd.random() < 0.6 else st2
+    b.prism(48, R * 0.93, Z - 0.1, (0, 0, 0), ink)
+    # floor: raised disc, moat, rim of big blocks with lava gaps
+    for r0, r1, n, o, h, m in ((0.0, 0.13, 6, 0, 0.0, fl2), (0.13, 0.28, 12, 8, 0.0, fl), (0.28, 0.4, 16, 0, 0.0, fl2), (0.4, 0.53, 20, 6, 0.0, None)):
+        for i in range(n): a = o + 360 * i / n; e = 0.28 / max(r1, 0.2); wedge(b, a + e, a + 360 / n - e, max(R * r0 + 0.004, 0.012), R * r1 - 0.004, Z - 0.14, Z + h - rnd.uniform(0, 0.006), m or pick(), 0.01)
+    for i in range(48): wedge(g, 7.5 * i, 7.5 * i + 7.5, R * 0.52, R * 0.97, Z - 0.16, Z - 0.075, lava)
+    for i in range(16): a = 22.5 * i + rnd.uniform(-5, 5); wedge(g, a, a + rnd.uniform(8, 14), R * 0.56, R * 0.615, Z - 0.09, Z - 0.068, hot)
+    for i in range(16): a = 22.5 * i + 11.25; wedge(g, a - 1.0, a + 1.0, R * 0.4, R * 0.415, Z - 0.05, Z + 0.004, mark)
+    for r in (0.275,):
+        for i in range(48): wedge(g, 7.5 * i, 7.5 * i + 7.5, R * r - 0.01, R * r + 0.01, Z - 0.05, Z + 0.003, mark)
+    F0 = 33.0                                                                                              # angle of the lava falls next to an emblem
+    for i in range(28):
+        a = 360 / 28 * i; e = 0.5; wedge(b, a + e, a + 360 / 28 - e, R * 0.645, R * 0.795, Z - 0.2, Z - rnd.uniform(0, 0.006), pick(), 0.012)
+    falls = [d + s * F0 for d in (0, 90, 180, 270) for s in (1, -1)]
+    edges = sorted((f % 360) for f in falls); spans = []
+    for i, f in enumerate(edges): n = edges[(i + 1) % 8] + (360 if i == 7 else 0); spans.append((f + 5.2, n - 5.2))
+    for a0, a1 in spans:
+        n = 5 if a1 - a0 > 30 else 1; k = (a1 - a0) / n
+        for i in range(n): wedge(b, a0 + k * i + 0.3, a0 + k * (i + 1) - 0.3, R * 0.8, R * (1.0 if n > 1 else 1.0) + rnd.uniform(0, 0.02), Z - 0.17, Z - rnd.uniform(0, 0.008), pick(), 0.02)
+        n = max(2, round((a1 - a0) / 9)); k = (a1 - a0) / n
+        for j, (z0, z1) in enumerate(((0.02, 0.36), (0.36, 0.63))):
+            for i in range(n): wedge(b, a0 + k * i + 0.15, a0 + k * (i + 1) - 0.15, R * 0.84, R * 0.955, z0 + 0.004, z1 - 0.004, wall if (i + j) % 2 else st2)
+    # lava falls between pillars
+    for f in falls:
+        q = Part(f"{name}_Fall{len(out['falls']) + 1}_Pedestal", pivot=er(f) * R + up * Z, outline=False, bevel=False); e, t = er(f), et(f); S = [(0.78, Z - 0.06, 0.135), (0.94, Z - 0.055, 0.135), (1.0, Z - 0.11, 0.13), (1.02, 0.5, 0.13), (1.035, 0.2, 0.14), (1.08, 0.06, 0.17), (1.2, 0.03, 0.2), (1.3, 0.015, 0.12)]
+        row = lambda s, o=0.0, k=1.0, x=0.0: [e * (R * s[0] + o) + up * (s[1] + o * 0.6) + t * ((w + x) * s[2] * k) for w in (-1, 1)]
+        for s0, s1 in zip(S, S[1:]):
+            bp.hexa(q, [*row(s0, -0.05), *row(s1, -0.05)[::-1]], [*row(s0), *row(s1)[::-1]], lava)
+            for x, k in ((-1.4, 0.3), (0.5, 0.34), (2.6, 0.2)): bp.hexa(q, [*row(s0, 0.0, k, x), *row(s1, 0.0, k, x)[::-1]], [*row(s0, 0.012, k, x), *row(s1, 0.012, k, x)[::-1]], hot)
+        q.finish(); out["falls"].append((q, math.radians(f)))
+        for s in (1, -1): c = e * R * 0.965 + t * (s * 0.205); b.box((0.12, 0.25, 0.66), c + up * 0.33, st, (0, 0, f), taper=0.95); b.box((0.155, 0.3, 0.13), c + up * 0.7, st2 if s > 0 else st, (0, 0, f + s * 3))
+    # stepped foot
+    for d in (0, 90, 180, 270):
+        for i, (a, w) in enumerate(((-18.5, 7.5), (-9.2, 8.5), (0, 7.5), (9.2, 8.5), (18.5, 7.5))): wedge(b, d + a - w / 2 - 0.6, d + a + w / 2 + 0.6, R * 0.9, R * 1.16 + 0.02 * (i % 2), 0.0, 0.25 - 0.06 * (i == 2), pick(), 0.025)
+        for a in (40.6, 49.4): wedge(b, d + a - 4.1, d + a + 4.1, R * 0.9, R * 1.34, 0.0, 0.26, pick(), 0.03)
+        for a in (41.0, 49.0): wedge(b, d + a - 3.7, d + a + 3.7, R * 0.9, R * 1.15, 0.26, 0.47, pick(), 0.025)
+        wedge(g, d + 38.5, d + 51.5, R * 1.1, R * 1.2, 0.2, 0.275, lava); wedge(g, d + 41, d + 47, R * 1.15, R * 1.185, 0.24, 0.285, hot)
+        # crystal clusters: big one on the upper step, small one on the lower step, red ones beside the emblem
+        e, t = er(d + 45), et(d + 45); K = 1.0 if d in (90, 180) else 0.8
+        for x, o, r, h, lx, lo in ((0, 0, 0.1, 0.46, 0, 0.1), (0.14, 0.03, 0.08, 0.32, 0.3, 0.15), (-0.14, 0.02, 0.08, 0.34, -0.3, 0.15), (0.05, 0.11, 0.06, 0.2, 0.1, 0.5), (-0.08, 0.11, 0.05, 0.16, -0.2, 0.5)): crystal(e * (R * 1.04 + o) + t * x + up * 0.45, up + t * lx + e * lo, r * K, h * K)
+        for x, o, r, h, lx in ((0.18, 0, 0.065, 0.26, 0.35), (0.1, 0.05, 0.05, 0.17, 0.0), (-0.2, 0.02, 0.055, 0.19, -0.35)): crystal(e * (R * 1.25 + o) + t * x + up * 0.25, up + t * lx + e * 0.15, r, h)
+        for s in (1, -1):
+            e, t = er(d + s * 19.5), et(d + s * 19.5)
+            for x, o, r, h, lx in ((0, 0, 0.065, 0.27, 0), (0.095, 0.02, 0.05, 0.18, 0.4), (-0.095, 0.02, 0.05, 0.18, -0.4), (0.03, 0.07, 0.035, 0.1, 0.2)): crystal(e * (R * 1.05 + o) + t * x + up * 0.24, up + t * lx + e * 0.1, r, h, True)
+            f = lambda a, z: er(d + s * a) * (R * 0.958) + up * z
+            for p in (((14, 0.5), (16, 0.55), (18, 0.48), (20, 0.53)), ((21.5, 0.46), (23.5, 0.55), (25.5, 0.5))):
+                for x, y in zip(p, p[1:]): bp.bar(g, f(*x), f(*y), er(d + s * (x[0] + y[0]) / 2), 0.026, 0.03, mark)
+        # gold octagon with trident
+        e, t = er(d), et(d); rr = R * 1.02; F = lambda x, z, o: e * (rr + o) + t * x + up * (0.43 + z); H = lambda k: [(0.37 * k / 0.924 * math.cos(math.radians(22.5 + 45 * i)), 0.37 * k / 0.924 * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
+        for i in range(8): j = (i + 1) % 8; O, I = H(1), H(0.78); k = [O[i], O[j], I[j], I[i]]; bp.hexa(b, [F(*x, -0.15) for x in k], [F(x[0] * 0.98, x[1] * 0.98, 0.15) for x in k], gold)
+        bp.loft(b, [[F(*x, -0.15) for x in H(0.79)], [F(*x, 0.1) for x in H(0.79)]], wall)
+        T = lambda pts, o=0.15: bp.hexa(b, [F(x / 100, z / 100, 0.06) for x, z in pts], [F(x / 100, z / 100, o) for x, z in pts], gold)
+        T(((-2.2, -17), (2.2, -17), (2.2, 10), (-2.2, 10))); T(((0, -25), (6, -17), (0, -10), (-6, -17)), 0.17); T(((-6, 9), (6, 9), (0.4, 24), (-0.4, 24)), 0.165)
+        for s in (1, -1): T(((s * 1.5, -11), (s * 12, -11), (s * 17, -5), (s * 1.5, -6))); T(((s * 12.2, -10.5), (s * 17.2, -5), (s * 17, 6), (s * 12.8, 6))); T(((s * 9.5, 5), (s * 20.5, 5), (s * 15.4, 17), (s * 14.6, 17)), 0.165)
+    b.finish(); g.finish(); out["base"] = b
+    return out
