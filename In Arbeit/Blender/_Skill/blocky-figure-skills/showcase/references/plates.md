@@ -102,3 +102,11 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Light that travels over equal parts needs own material copies per ring (copy BEFORE adding drivers).
 - Flash of violet glows: strength +0.6..0.9 and colour shift <= 0.12, more turns them white-grey.
 - `drive_keys` needs equal first and last values; a full 360 deg turn = `bk._drv(o, "rotation_euler", 2, "6.283185*smoothstep(a,b,frame)")`.
+
+## Lessons from the Kristallhai (rebuild of an early figure)
+- An early figure built with `block_cloud` + thin blades is not worth patching: rebuild it from the same sheet in sheet pixels (first round 86/84/80 %).
+- Crystal fins: `bp.leaf`, crystals in their own child part with a BLUE outline (swap the last material slot after `finish`); colour steps from dark (root, front) to light (tip, rear), never alternating = chessboard.
+- Bow of a fin: check the side diff (red on the leading edge, blue behind = bend has the wrong sign).
+- Grey shine on dark blocks at flat angles: `Specular IOR Level` 0-0.05.
+- Eyes must be seen from the front: skull narrower than the lip band in front of the eye, brow edge above it, shelf between lip and skull flat.
+- `bp.loft` as a ring needs `caps=False` and the first ring again at the end, else the cap covers the floor.

@@ -625,11 +625,11 @@ def frost_shrine(name, radius, colors=None, seed=9):
     b.finish(); g.finish(); out["base"] = b
     return out
 
-def snow_puff(name, key, sources, start, ctrl, mat, n=20, spread=0.6, reach=1.2, seed=1, drop=0.5, stagger=9):
+def snow_puff(name, key, sources, start, ctrl, mat, n=20, spread=0.6, reach=1.2, seed=1, drop=0.5, stagger=9, size=(0.07, 0.16)):
     """One-shot cloud of small snow blocks: sources = [(world point, direction)]; scale 0 outside its life, so the rest pose stays clean."""
     rnd = random.Random(seed)
     for i in range(n):
-        p, d = sources[i % len(sources)]; v = (d.normalized() + Vector([rnd.uniform(-1, 1) * spread for _ in range(3)])) * reach * rnd.uniform(0.55, 1.0); s = rnd.uniform(0.07, 0.16)
+        p, d = sources[i % len(sources)]; v = (d.normalized() + Vector([rnd.uniform(-1, 1) * spread for _ in range(3)])) * reach * rnd.uniform(0.55, 1.0); s = rnd.uniform(*size)
         q = Part(f"{name}_{key}{i + 1:02d}_Pedestal", pivot=p, bevel=False); q.box((s, s, s), p, mat, [rnd.uniform(0, 90) for _ in range(3)]); q.finish()
         a, T = start + rnd.uniform(0, stagger), rnd.uniform(22, 36); U = f"min(max((frame-{a:.1f})/{T:.1f},0),1)"; E = f"(1-pow(1-{U},2))"
         for ax in range(3): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+{v[ax]:.4f}*{E}" + (f"-{drop:.2f}*{U}*{U}" if ax == 2 else ""), ctrl); bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.15,{U})*(1-smoothstep(0.5,1,{U}))", ctrl)
@@ -1051,3 +1051,71 @@ def animate_royal_shrine(pl, ctrl, frames=180, hit=104, impacts=(), speed=24, se
         ld = bpy.data.lights.new(f"{nm}_ShrineLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (0.6, 0.2, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (H * x, H * y, Z + 0.5)
         bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 45), (hit + 18, 22), (hit + 46, 0)], ctrl)
     return tl
+
+# ----------------------------------------------------------------------------- theme: tide shrine (Kristallhai)
+TIDE = dict(stone="#2B3060", stone2="#434A86", wall="#1B1E3C", gold="#FFC21A")
+
+def tide_shrine(name, radius, colors=None, seed=21):
+    """Low round drum: dark wall, 12 posts with a glowing T, 12 gold lamps, thick gold rim, floor of broken slabs over a dim light, border stones,
+    one big crystal cluster in front (-X -Y), a rock pile with crystals behind (+X +Y). Floor height 0.42."""
+    import blocky_parts as bp
+    C = dict(TIDE, **(colors or {})); rnd = random.Random(seed); R, Z, V = radius, TOP_Z, Vector; up = V((0, 0, 1))
+    mk = lambda k, c, r=0.7: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=r)
+    st, st2, wall, gold, ink = mk("Stone", C["stone"]), mk("Stone2", C["stone2"]), mk("Wall", C["wall"]), mk("Gold", C["gold"], 0.3), mk("Ink", "#05060F", 0.9)
+    def glow(k, col, e, base=(0.0, 0.03, 0.05)):
+        m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    mark, vein, lamp = glow("Mark", (0.02, 0.8, 1.0), 1.2), glow("Vein", (0.0, 0.4, 1.0), 0.7), glow("Lamp", (1.0, 0.5, 0.02), 1.3, (0.3, 0.15, 0.0))
+    cry = [glow("Cry2", (0.1, 0.85, 1.0), 0.75, (0.05, 0.45, 0.6)), glow("Cry", (0.0, 0.42, 1.0), 0.6, (0.0, 0.22, 0.5)), glow("Cry3", (0.0, 0.12, 0.85), 0.55, (0.0, 0.07, 0.4))]; cry = [cry[0], cry[1], cry[2], cry[1], cry[0], cry[2]]
+    out = dict(name=name, radius=R, floor=Z, mark=mark, vein=vein, lamp=lamp, slabs=[], posts=[], crystals=[])
+    er = lambda d, r, h=0.0: V((math.sin(math.radians(d)) * r, -math.cos(math.radians(d)) * r, h))
+    def wedge(q, a, b, r0, r1, z0, z1, m, ch=0.0): bp.hexa(q, [er(a, r0, z0), er(b, r0, z0), er(b, r1, z0), er(a, r1, z0)], [er(a, r0, z1), er(b, r0, z1), er(b, r1 - ch, z1), er(a, r1 - ch, z1)], m)
+    b = Part(f"{name}_Pedestal"); g = Part(f"{name}_Print_Pedestal", outline=False, bevel=False)
+    b.prism(48, R * 0.9, 0.3, (0, 0, 0), ink); g.prism(48, R * 0.8, 0.015, (0, 0, 0.3), vein)
+    for i in range(24): a = 15 * i; wedge(b, a + 0.25, a + 14.75, R * 0.8, R * 0.955, 0.0, 0.23, wall, 0.01)
+    gr = lambda r, z: [er(7.5 * i, R * r, z) for i in range(48)]; bp.loft(b, [gr(0.955, 0.225), gr(0.99, 0.24), gr(0.99, 0.335), gr(0.96, 0.4), gr(0.85, 0.4), gr(0.85, 0.225), gr(0.955, 0.225)], gold, caps=False)
+    for i in range(12):                                                         # posts with a T, lamps between them
+        d = 30 * i; e, t = er(d, 1), V((math.cos(math.radians(d)), math.sin(math.radians(d)), 0)); c = e * (R * 0.985); q = Part(f"{name}_Post{i + 1:02d}_Pedestal", pivot=c)
+        q.box((0.2, 0.12, 0.33), c + e * 0.05 + up * 0.185, wall, (0, 0, d)); q.finish(); w = Part(f"{name}_PostPrint{i + 1:02d}_Pedestal", pivot=c, parent=q, outline=False, bevel=False)
+        w.box((0.115, 0.016, 0.04), c + e * 0.112 + up * 0.255, mark, (0, 0, d)); w.box((0.04, 0.016, 0.16), c + e * 0.112 + up * 0.16, mark, (0, 0, d)); w.finish(); out["posts"].append((q, math.radians(d)))
+        e = er(d + 15, 1); t = V((math.cos(math.radians(d + 15)), math.sin(math.radians(d + 15)), 0)); c = e * R * 0.945
+        f = lambda x, h, o: c + t * x + up * h + e * o; bp.hexa(g, [f(-0.05, 0.15, 0), f(0.05, 0.15, 0), f(0.03, 0.09, 0), f(-0.03, 0.09, 0)], [f(-0.05, 0.15, 0.035), f(0.05, 0.15, 0.035), f(0.03, 0.09, 0.035), f(-0.03, 0.09, 0.035)], lamp)
+    a = 0.0; ws = [rnd.uniform(0.6, 1.4) for _ in range(30)]; k = 360 / sum(ws)                      # border stones
+    for w in ws: wedge(b, a + 0.4, a + w * k - 0.4, R * 0.775, R * 0.86, 0.3, 0.43 + rnd.uniform(0, 0.035), rnd.choice((st, st2)), 0.012); a += w * k
+    seeds = [(0.0, 0.05)] + [(R * r * math.cos(x), R * r * math.sin(x)) for r, n, o in ((0.34, 6, 0.2), (0.64, 11, 0.5)) for x in [2 * math.pi * (i + o + rnd.uniform(-0.16, 0.16)) / n for i in range(n)]]
+    for i, poly in enumerate(broken_floor(R * 0.765, seeds, gap=0.062, sides=44)):
+        poly = [p for j, p in enumerate(poly) if math.hypot(p[0] - poly[j - 1][0], p[1] - poly[j - 1][1]) > 0.012]; x, y = [sum(p[j] for p in poly) / len(poly) for j in (0, 1)]
+        q = Part(f"{name}_Slab{i + 1:02d}_Pedestal", pivot=(x, y, 0.36), bevel=False); poly_prism(q, poly, 0.32, Z - 0.005 + rnd.uniform(-0.008, 0.008), st, st2, 0.018); q.finish(); out["slabs"].append((q, math.hypot(x, y), rnd.uniform(0.8, 1.2)))
+    def gems(c, items):
+        for x, y, tx, ty, r, h in items:
+            p = V((c[0] + x, c[1] + y, Z - 0.02)); q = Part(f"{name}_PoolCrystal{len(out['crystals']) + 1:02d}_Pedestal", pivot=p); bp.gem(q, p, V((tx, ty, 1)), r, h, cry, turn=rnd.random(), waist=0.55); q.finish(); out["crystals"].append(q)
+    A, B = (-0.85, -0.98), (0.86, 0.98)
+    gems(A, ((0, 0, 0.0, 0.0, 0.165, 0.8), (-0.17, 0.1, -0.3, 0.16, 0.12, 0.58), (0.17, -0.12, 0.3, -0.18, 0.12, 0.58), (-0.15, -0.16, -0.22, -0.26, 0.105, 0.42), (0.14, 0.15, 0.26, 0.28, 0.1, 0.42), (-0.28, 0.0, -0.55, -0.05, 0.075, 0.3), (0.04, -0.27, 0.05, -0.5, 0.075, 0.28), (0.3, 0.02, 0.6, 0.0, 0.07, 0.26), (-0.04, 0.27, -0.1, 0.6, 0.065, 0.25)))
+    gems(B, ((0.14, 0.1, 0.16, 0.1, 0.12, 0.66), (0.2, -0.14, 0.45, -0.28, 0.09, 0.42), (-0.12, 0.2, -0.35, 0.4, 0.09, 0.42), (-0.28, -0.22, -0.1, -0.1, 0.055, 0.25), (-0.35, -0.14, -0.4, 0.05, 0.045, 0.17), (-0.22, -0.3, 0.1, -0.5, 0.045, 0.17)))
+    def rock(x, y, r, h, m): b.prism(6, r, h, (x, y, Z - 0.03), m, (rnd.uniform(-7, 7), rnd.uniform(-7, 7), rnd.uniform(0, 60)), top_radius=r * 0.7)
+    for x, y, r, h, m in ((0, 0, 0.21, 0.34, st2), (0.02, -0.25, 0.13, 0.17, st2), (-0.2, 0.06, 0.12, 0.16, st), (0.16, -0.33, 0.09, 0.1, st), (0.28, 0.02, 0.1, 0.13, st)): rock(B[0] + x, B[1] + y, r, h, m)
+    for i in range(9):
+        t = 2 * math.pi * i / 9; x, y = A[0] + 0.4 * math.cos(t), A[1] + 0.4 * math.sin(t); r, h = rnd.uniform(0.07, 0.11), rnd.uniform(0.07, 0.11)
+        if math.hypot(x, y) < R * 0.8: rock(x, y, r, h, cry[2] if i % 3 == 0 else st2)
+    for x, y, r, h in ((-1.15, 0.6, 0.12, 0.13), (-1.0, 0.78, 0.08, 0.09), (1.22, -0.55, 0.11, 0.11), (1.12, -0.74, 0.07, 0.08)): rock(x * R / 1.78, y * R / 1.78, r, h, st2)
+    b.finish(); g.finish(); out["base"] = b; return out
+
+def animate_tide_shrine(pl, ctrl, frames=180, hit=104, speed=22, bubbles=12, seed=21, bite=None):
+    """Calm: light under the slabs breathes, bubbles rise from the cracks. At `hit` a wave runs through the slabs from the centre to the rim, the light flashes,
+    crystals jump and lose splinters, the posts jump one after the other. bite = point of the jaws (sparks). Everything extra is hidden in the rest pose."""
+    import blocky_parts as bp
+    nm, R, L, rnd, V = pl["name"], pl["radius"], frames, random.Random(seed), Vector; tl = {}; g = lambda k: bpy.data.materials[f"{nm}_Ped{k}"]; assert hit > 30 and hit + speed + 50 <= L
+    for q, r, k in pl["slabs"]:
+        a = hit + 1 + speed * r / R; ks = [(a - 2, 0), (a + 5, 0.11 * k), (a + 13, -0.02), (a + 26, 0)]; tl[q.name] = ks; o = q.obj; bk.drive_keys(o, "location", 2, o.location[2], ks, ctrl); x, y = o.location[0], o.location[1]
+        if r > 0.1: [bk.drive_keys(o, "rotation_euler", ax, 0.0, [(a - 2, 0), (a + 4, v * 0.1 / r), (a + 12, -v * 0.05 / r), (a + 24, 0)], ctrl) for ax, v in ((0, y), (1, -x))]
+    for i, q in enumerate(pl["crystals"]): a = hit + 4 + i % 4; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(hit - 24, 0), (a - 5, -0.05), (a + 4, 0.1), (a + 14, 0.02), (a + 32, 0)], ctrl, idle=(0.008, 2, 0.9 * i, L))
+    for q, t in pl["posts"]: a = hit + speed * 0.8 + abs((math.degrees(t) + 180) % 360 - 180) / 14; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 3, 0), (a + 4, 0.09), (a + 11, 0.06), (a + 26, 0)], ctrl)
+    for k, v, u in (("Mark", 1.0, 0.15), ("Vein", 1.6, 0.5), ("Lamp", 0.6, 0.1), ("Cry2", 0.6, 0.05), ("Cry", 0.6, 0.15), ("Cry3", 0.45, 0.15)): glow_keys(g(k), [(hit - 22, 0), (hit - 4, 0.25 * v), (hit + 6, v), (hit + 20, 0.6 * v), (hit + 48, 0)], ctrl, u, idle=(0.1, 3, 0, L))
+    for i in range(bubbles):
+        t = 2.39996 * i; c = V((R * rnd.uniform(0.35, 0.7) * math.cos(t), R * rnd.uniform(0.35, 0.7) * math.sin(t), 0.22)); s = rnd.uniform(0.04, 0.08); q = Part(f"{nm}_Bubble{i + 1:02d}_Pedestal", pivot=c, bevel=False); q.box((s, s, s), c, g(("Cry2", "Cry")[i % 2]), [rnd.uniform(0, 90) for _ in range(3)]); q.finish()
+        U = f"fmod((frame-1)/{L / 2}+{i * 5 % bubbles / bubbles:.4f},1)"; bk._drv(q.obj, "location", 2, f"0.22+{rnd.uniform(0.75, 1.0):.3f}*{U}", ctrl); bk._drv(q.obj, "location", 0, f"{c.x:.4f}+0.04*sin(9*{U}+{i})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"(0.5+0.6*{U})*(1-smoothstep(0.8,1,{U}))", ctrl)
+    out = lambda q: (q.pivot + V((0, 0, 0.25)), V((q.pivot.x, q.pivot.y, 0)).normalized() * 0.7 + V((0, 0, 1)))
+    snow_puff(nm, "Splinter", [out(q) for q in pl["crystals"]], hit + 4, ctrl, g("Cry2"), n=30, spread=0.4, reach=0.75, seed=seed, drop=0.5, stagger=8, size=(0.04, 0.11))
+    if bite: snow_puff(nm, "Bite", [(bite + V((s * 0.5, d, 0)), V((s, -0.7, 0.2))) for s, d in ((1, 0), (-1, 0), (0.6, -0.15), (-0.6, -0.15))], hit - 1, ctrl, g("Cry2"), n=18, spread=0.6, reach=0.8, seed=seed + 1, drop=0.3, stagger=3, size=(0.03, 0.08))
+    ld = bpy.data.lights.new(f"{nm}_TideLight", 'POINT'); ld.energy = 0.0; ld.color = (0.1, 0.55, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (0, 0, 0.8)
+    bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 5, 55), (hit + 18, 30), (hit + 46, 0)], ctrl); return tl

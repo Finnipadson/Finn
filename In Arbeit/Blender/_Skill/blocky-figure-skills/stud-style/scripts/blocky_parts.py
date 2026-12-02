@@ -175,3 +175,24 @@ def finish_edges(part, mats, edge_mat, width=0.012):
     if b: b.width = width; b.material = e
     if t: t.finish()
     return ob
+
+# ---- added with the Kristallhai
+def leaf(q, base, tip, w, n, th, mats, bend=0.0, rim=0.15, root=0.62, pale=False):
+    """Cut crystal blade (fin ray, dorsal fin, crest): bright rim, two-tone facets inside, raised ridge on both faces.
+    w = width, th = half thickness at the ridge, n = direction the broad face looks, bend = sideways bow (part of the length),
+    mats = dict(rim, deep, deep2, mid, mid2, pale) from dark to light; pale=True: bright point. Closed solid, so the outline stays clean."""
+    b, t = Vector(base), Vector(tip); L = (t - b).length; u = (t - b) / L; n = Vector(n); n = (n - u * n.dot(u)).normalized(); v = n.cross(u)
+    T, K = (0.0, 0.2, 0.48, 0.76), (root, 1.0, 0.86, 0.48); c = lambda x: b + u * (L * x) + v * (bend * L * 4 * x * (1 - x)); r = rim * w
+    P = lambda i, s, off, h: c(T[i]) + v * (s * (w / 2 * K[i] - off)) + n * h
+    e, m = th * 0.16, th * 0.66; zi = [m * x for x in (1.0, 1.0, 0.86, 0.6)]; zs = [th * x for x in (1.0, 1.0, 0.8, 0.5)]; ti = 0.76 + 0.24 * max(0.15, 1 - 2 * r / (w * 0.48))
+    f = lambda co, k, o: _face(q, _tf(q, co), mats[k], _tf(q, [o])[0])
+    for s in (1, -1):
+        for g in (1, -1):
+            for i in range(3):
+                o = c((T[i] + T[i + 1]) / 2); f([P(i, s, 0, g * e), P(i + 1, s, 0, g * e), P(i + 1, s, r, g * zi[i + 1]), P(i, s, r, g * zi[i])], "pale" if pale and i == 2 else "rim", o)
+                a, d = P(i, s, r, g * zi[i]), P(i + 1, s, r, g * zi[i + 1]); C0, C1 = c(T[i]) + n * g * zs[i], c(T[i + 1]) + n * g * zs[i + 1]; k = i + (s > 0); lv = ("deep", "deep2", "mid", "mid2")
+                f([a, d, C1], lv[k], o); f([a, C1, C0], lv[max(k - 1, 0)], o)
+            o = c(0.84); it = c(ti) + n * g * th * 0.3; f([P(3, s, 0, g * e), t + n * g * e * 0.3, it, P(3, s, r, g * zi[3])], "pale" if pale else "rim", o); f([P(3, s, r, g * zi[3]), it, c(T[3]) + n * g * zs[3]], "pale" if pale else "mid2", o)
+        for i in range(3): f([P(i, s, 0, e), P(i + 1, s, 0, e), P(i + 1, s, 0, -e), P(i, s, 0, -e)], "rim", c((T[i] + T[i + 1]) / 2))
+        f([P(3, s, 0, e), t + n * e * 0.3, t - n * e * 0.3, P(3, s, 0, -e)], "rim", c(0.84))
+        f([P(0, s, 0, e), P(0, s, r, zi[0]), c(0) + n * zs[0], c(0) - n * zs[0], P(0, s, r, -zi[0]), P(0, s, 0, -e)], "deep", c(0.3))
