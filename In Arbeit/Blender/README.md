@@ -1,50 +1,59 @@
 # Blender-Modelle
 
-Alle Blender-Szenen, die per Blender-MCP gebaut werden. Blender 5.3, Eevee.
+Alle Blender-Szenen (Blender 5.3, Eevee), nach Gruppen sortiert.
 
 ## Ordnerstruktur
 
 ```
 Blender/
-├── README.md            ← diese Datei
-├── .gitignore           ← ignoriert Blender-Backups (*.blend1)
-├── _Skripte/            ← wiederverwendbare Python-Bauskripte (für neue Modelle)
-├── Steinwolf/
-│   ├── steinwolf.blend
-│   └── Renders/         ← Testbilder; Animationen landen in Renders/Animation/
-├── Lavadrache/
-│   ├── lavadrache.blend
-│   └── Renders/
-├── Skorpion/
-│   ├── skorpion.blend
-│   └── Renders/
-├── VoxelDrache/
-│   ├── voxeldrache.blend
-│   └── Renders/
-└── VoxelBaum/            ← Deko für Bubble Safari (1 Einheit = 1 Stud)
-    ├── voxelbaum_<biom>.blend / .fbx + palette_<biom>.png
-    └── Renders/
+├── Blockfiguren/     ← Figuren im stud-style, gebaut mit /blockfigur
+│   └── <Name>/       <name>_build.py, <name>.blend, Konzept/, Renders/, evtl. roblox/
+├── BubbleSafari/     ← Tiere + Deko für das Roblox-Spiel „Bubble Safari“
+│   ├── VoxelBaum/    Deko, Läden, Böden, Texturen und ALLE FBX-Exporte (1 Einheit = 1 Stud)
+│   └── <Tier>/       <tier>.blend, <tier>_atlas.png, Renders/
+├── Einzelmodelle/    ← ältere, einzeln gebaute Figuren (60-fps-Loops)
+├── _Skripte/         ← Bauskripte für BubbleSafari/ und Einzelmodelle/
+├── _Skill/           ← Quelle der Block-Figuren-Skills (+ zip)
+└── README.md
 ```
 
-**Neues Modell:** eigenen Ordner `<Name>/` mit `<name>.blend` und `Renders/` anlegen,
-Render-Ausgabe der Szene auf `<Name>/Renders/Animation/` stellen.
+**Neues Modell:** Ordner `<Gruppe>/<Name>/` mit `<name>.blend` und `Renders/` anlegen.
+**Ordnung halten:** Nur die letzte Testrunde (`v<N>_…`, `…_v<N>`) in `Renders/` behalten, ältere vor dem Commit löschen.
+Video-Ausgabe in der .blend relativ eintragen (`//Renders/…`), dann überlebt sie das Verschieben. `*.blend1` ist ignoriert.
 
-## Modelle
+## Blockfiguren
+
+| Modell | Inhalt | Animation |
+|---|---|---|
+| Mammut | Eis-Mammut mit Schneeflocken-Krone im stud-style aus `Konzept/mammut_konzept.webp` + `mammut_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 94/88/87 %. Kopf, Ohren, 4 Rüssel- und 3 Schwanzteile, Beine und Banner einzeln bewegbar; Platte `plates.frost_shrine`. Bau: `Mammut/mammut_build.py` | 180 Frames @ 30 fps: atmet, bäumt sich auf, trompetet Schnee, stampft; Lichtringe + Eisspitzen aus der Platte (`plates.animate_frost_shrine`). `Mammut/Renders/Mammut_frost.mp4` |
+| Kraken | Kraken-König mit Krone und 8 Tentakeln im stud-style aus `Konzept/kraken_konzept.webp` + `kraken_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 86/65/84 % (Seitenansicht des Blatts widerspricht den anderen Ansichten). Körper, Schnabel, Ohren und 4 Teile je Tentakel einzeln bewegbar; Platte `plates.trident_shrine`. Bau: `Kraken/kraken_build.py` | 180 Frames @ 30 fps: schwebt mit schlängelnden Tentakeln, bäumt sich auf, schlägt zu; Lichtringe + Blasen aus der Platte (`plates.animate_trident_shrine`). `Kraken/Renders/Kraken_deep.mp4` |
+| Walhai | Walhai mit Dreizack-Wappen im stud-style aus `Konzept/walhai_konzept.webp` + `walhai_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 90/92/88 %. Kopf, Kiefer, Brustflossen, 2 Rumpf- und 3 Schwanzteile sind einzeln bewegbar; Ozean-Platte `plates.ocean_shrine`. Bau: `Walhai/walhai_build.py` | 180 Frames @ 30 fps: schwimmt, bäumt sich auf, schnappt zu; Wasserwelle + Spritzer aus dem Becken (`plates.animate_ocean_shrine`). `Walhai/Renders/Walhai_deep.mp4` |
+| Hydra | Fünfköpfiger Lavadrache (Boss) im stud-style aus `Konzept/hydra_konzept.webp` + `hydra_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 83/84/81 %. Köpfe, Kiefer, Hälse, Flügel, Beine und Schwanz sind einzelne Teile mit Gelenk; Lava-Platte `plates.lava_rift`. Bau: `Hydra/hydra_build.py` | 180 Frames @ 30 fps: vier Köpfe speien nacheinander Feuer aus dem Maul (`effects.fire_breath`), dann der große + Lava-Welle in der Platte (`Renders/Hydra_ember.mp4`); kein Roblox-Export |
+| Hoehlendrache | Kristallhöhlen-Drache im stud-style per `/blockfigur bau` aus `Konzept/hoehlendrache_konzept.webp` (Preset crystalcave = void + Cyan-Glow, light 2.0); Export nach Körperteilen (Body, Head, WingL/R, Tail1/2) für Roblox, 18 Studs mit Sockel | Loop-Treiber (Atmen, Kopf, Flügelschlag, Schwanzwelle, Glow-Puls) in der .blend; Roblox-Idle über `BlockIdle.client.lua` |
+| Kristallhai | Kristall-Tiefseehai im stud-style per `/blockfigur bau` aus `Konzept/kristallhai_konzept.webp` (Preset abyss, light 2.0); schwebt über dem Sockel (Konzept ohne Säule); Export nach Körperteilen (Body, Head, Jaw, FinL/R, Tail1/2), 14 Studs mit Sockel | Loop-Treiber (Schweben, Kopf, Zuschnappen, Flossen, Schwanzwelle, Glow-Puls) in der .blend; Roblox-Idle über `BlockIdle.client.lua` |
+| Kristallskorpion | Kristall-Skorpion im stud-style aus `Konzept/kristallskorpion_konzept.webp`; v2 (01.12.2026) komplett neu und vermessen gebaut: IoU vorne/Seite/hinten 70/51/67 % → 79/74/79 % (`Renders/score_vorher|nachher.png`, `details_vorher|nachher.png`); Build-Skript `kristallskorpion_build.py` (Preset void, light 2.5); seit 02.12.2026 animierte Kristallhöhlen-Platte (`plates.py`, Konzept `Konzept/kristallskorpion_platte_konzept.webp`) | Loop 150 Bilder: Idle + Stachel-Stich bei Bild 66 → Energiewelle in der Platte; Roblox (dort noch das ALTE Modell): Asset 139350540621903 (mit Sockel, 12 Studs, nach Körperteilen getrennt + Gelenk-Marker) in „Pets Testen“, Idle-LocalScript `roblox/KristallskorpionIdle.client.lua` |
+
+## Bubble Safari
+
+Details (Upload-IDs, Export): `../BubbleSafari/CLAUDE-NOTIZEN.md`. Bauskript je Tier: `_Skripte/<tier>.py`, Konzepte: `../BubbleSafari/Konzepte/`.
+
+| Modell | Inhalt | Animation |
+|---|---|---|
+| VoxelBaum | Runder Voxel-Baum (TVA-Stil) für Bubble Safari: 0,5-Stud-Würfel, Wolken-Krone aus Ballen + Rauschen, Stamm mit Wurzeln/Ast; Farben über 8×8-Paletten-Textur (Biome per Palette tauschbar), FBX für Roblox | – |
+| Kristalldrache | Kristall-Drache fuer Bubble Safari nach Konzeptblatt: facettierter Metaball-Koerper, Panzerplatten, Kristalle mit Verlauf (Atlas), Fluegel; Export in Roblox-Teile ≤18k Dreiecke | – |
+
+| Biom | Tiere (Seltenheit) |
+|---|---|
+| Kristallhöhle | Kristallmaus, Leuchtfledermaus (gewöhnlich), Edelsteinschildkroete (ungewöhnlich), Kristallechse (selten), Kristallwolf (episch), Kristallmotte (legendär; `Kristallmotte_Paket` = Szene mit Vergleichsbildern dazu), Kristalldrache |
+| Wüstenoase | Fennek, Kamel (gewöhnlich), Chamaeleon (ungewöhnlich), Wuestenschildkroete (selten), Karakal (episch), Panzerskorpion (legendär), Sphinxkatze (mythisch) |
+
+## Einzelmodelle
 
 | Modell | Inhalt | Animation |
 |---|---|---|
 | Steinwolf | Stein-/Lava-Wolf, Glüh-Risse, Spiralen, Energiebänder, Blitze | 300 Frames @ 60 fps, Atmen/Knurren, Angriffssprung |
 | Lavadrache | Lava-Drache: glatter Metaball-Körper + Skelett, Flügel-Armatures, Schuppenreihen, Stacheln, Kristallkrallen | 300 Frames @ 60 fps, Flügelschlag, Schwanzwelle, Feuerspucken (Frame ~140–246) |
 | Skorpion | Violetter Kristall-/Schatten-Skorpion: glatter Metaball-Körper + Skelett, Kristall-Sichelscheren, glühender Stachel, Panzerplatten, Ketten-Ringe, Splitter, Nebel, Runenkreis im Boden | 300 Frames @ 60 fps, Schwanz pendelt + Stich nach vorne über den Kopf (Frame ~170–250) mit Giftstrahl (207–234), Scheren-Schlag + Schockwelle im Boden (232–292), Scheren auf/zu, Beine tippeln, Ketten/Splitter kreisen. Daneben ein Ei: wackelt + Risse glühen (60–159), platzt bei Frame 160 auf (Stücke, Blitz, Funken), kleiner Skorpion (eigene Kopie `Skorpion_Baby`) hakt die Scheren über den Rand, zieht sich hoch, kippt raus und krabbelt weg |
-| VoxelBaum | Runder Voxel-Baum (TVA-Stil) für Bubble Safari: 0,5-Stud-Würfel, Wolken-Krone aus Ballen + Rauschen, Stamm mit Wurzeln/Ast; Farben über 8×8-Paletten-Textur (Biome per Palette tauschbar), FBX für Roblox | – |
-| Kristalldrache | Kristall-Drache fuer Bubble Safari nach Konzeptblatt: facettierter Metaball-Koerper, Panzerplatten, Kristalle mit Verlauf (Atlas), Fluegel; Export in Roblox-Teile ≤18k Dreiecke | – |
-| Kristallhai | Kristall-Tiefseehai im stud-style per `/blockfigur bau` aus `Konzept/kristallhai_konzept.webp` (Preset abyss, light 2.0); schwebt über dem Sockel (Konzept ohne Säule); Export nach Körperteilen (Body, Head, Jaw, FinL/R, Tail1/2), 14 Studs mit Sockel | Loop-Treiber (Schweben, Kopf, Zuschnappen, Flossen, Schwanzwelle, Glow-Puls) in der .blend; Roblox-Idle über `BlockIdle.client.lua` |
-| Hoehlendrache | Kristallhöhlen-Drache im stud-style per `/blockfigur bau` aus `Konzept/hoehlendrache_konzept.webp` (Preset crystalcave = void + Cyan-Glow, light 2.0); Export nach Körperteilen (Body, Head, WingL/R, Tail1/2) für Roblox, 18 Studs mit Sockel | Loop-Treiber (Atmen, Kopf, Flügelschlag, Schwanzwelle, Glow-Puls) in der .blend; Roblox-Idle über `BlockIdle.client.lua` |
-| Kristallskorpion | Kristall-Skorpion im stud-style aus `Konzept/kristallskorpion_konzept.webp`; v2 (01.12.2026) komplett neu und vermessen gebaut: IoU vorne/Seite/hinten 70/51/67 % → 79/74/79 % (`Renders/score_vorher|nachher.png`, `details_vorher|nachher.png`); Build-Skript `kristallskorpion_build.py` (Preset void, light 2.5); seit 02.12.2026 animierte Kristallhöhlen-Platte (`plates.py`, Konzept `Konzept/kristallskorpion_platte_konzept.webp`) | Loop 150 Bilder: Idle + Stachel-Stich bei Bild 66 → Energiewelle in der Platte; Roblox (dort noch das ALTE Modell): Asset 139350540621903 (mit Sockel, 12 Studs, nach Körperteilen getrennt + Gelenk-Marker) in „Pets Testen“, Idle-LocalScript `roblox/KristallskorpionIdle.client.lua` |
-| Hydra | Fünfköpfiger Lavadrache (Boss) im stud-style aus `Konzept/hydra_konzept.webp` + `hydra_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 83/84/81 %. Köpfe, Kiefer, Hälse, Flügel, Beine und Schwanz sind einzelne Teile mit Gelenk; Lava-Platte `plates.lava_rift`. Bau: `Hydra/hydra_build.py` | 180 Frames @ 30 fps: vier Köpfe speien nacheinander Feuer aus dem Maul (`effects.fire_breath`), dann der große + Lava-Welle in der Platte (`Renders/Hydra_ember.mp4`); kein Roblox-Export |
-| Walhai | Walhai mit Dreizack-Wappen im stud-style aus `Konzept/walhai_konzept.webp` + `walhai_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 90/92/88 %. Kopf, Kiefer, Brustflossen, 2 Rumpf- und 3 Schwanzteile sind einzeln bewegbar; Ozean-Platte `plates.ocean_shrine`. Bau: `Walhai/walhai_build.py` | 180 Frames @ 30 fps: schwimmt, bäumt sich auf, schnappt zu; Wasserwelle + Spritzer aus dem Becken (`plates.animate_ocean_shrine`). `Walhai/Renders/Walhai_deep.mp4` |
-| Kraken | Kraken-König mit Krone und 8 Tentakeln im stud-style aus `Konzept/kraken_konzept.webp` + `kraken_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 86/65/84 % (Seitenansicht des Blatts widerspricht den anderen Ansichten). Körper, Schnabel, Ohren und 4 Teile je Tentakel einzeln bewegbar; Platte `plates.trident_shrine`. Bau: `Kraken/kraken_build.py` | 180 Frames @ 30 fps: schwebt mit schlängelnden Tentakeln, bäumt sich auf, schlägt zu; Lichtringe + Blasen aus der Platte (`plates.animate_trident_shrine`). `Kraken/Renders/Kraken_deep.mp4` |
-| Mammut | Eis-Mammut mit Schneeflocken-Krone im stud-style aus `Konzept/mammut_konzept.webp` + `mammut_details.webp`; gemessen gebaut, IoU vorne/Seite/hinten 94/88/87 %. Kopf, Ohren, 4 Rüssel- und 3 Schwanzteile, Beine und Banner einzeln bewegbar; Platte `plates.frost_shrine`. Bau: `Mammut/mammut_build.py` | 180 Frames @ 30 fps: atmet, bäumt sich auf, trompetet Schnee, stampft; Lichtringe + Eisspitzen aus der Platte (`plates.animate_frost_shrine`). `Mammut/Renders/Mammut_frost.mp4` |
 | VoxelDrache | Block-/Voxel-Drache (Roblox-Look): 7-cm-Würfel auf Raster, ein Block-Mesh pro Körperteil, Marine/Blau/Türkis, Panzerplatten, Klingen-Flossen, Kopfkamm, Krallen, gezackte Flügel, Gitterboden | 300 Frames @ 60 fps, Atmen, Flügelschlag, Schwanzpendeln, Kopf/Kiefer, Glühen pulsiert |
 
 ## Skripte (`_Skripte/`)

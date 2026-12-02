@@ -8,7 +8,7 @@ import bpy, bmesh, math, sys, os
 from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\VoxelBaum"
+OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\BubbleSafari\VoxelBaum"
 V = 0.5
 D = bpy.data
 os.makedirs(os.path.join(OUT, "Renders"), exist_ok=True)

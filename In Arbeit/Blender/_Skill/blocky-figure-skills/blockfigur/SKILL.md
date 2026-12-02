@@ -160,7 +160,7 @@ Majority vote for counts. The sheet wins over the prompt (e.g. no pillar drawn -
 conflict down and tell the user in the final message.
 
 ### B3. Build (clean kit parts, sized by the measurements)
-- Model folder: `Games/In Arbeit/Blender/<Name>/` if that project exists, else `./<Name>/`; script `<name>_build.py`
+- Model folder: `Games/In Arbeit/Blender/Blockfiguren/<Name>/` if that project exists, else `./<Name>/`; script `<name>_build.py`
   copied from `plan-first/scripts/build_template.py`; renders in `<Name>/Renders/`.
 - Build with kit parts (`Part.box/prism/spike`, `block_cloud`, blades, segments) - NOT with the voxel hull as final
   geometry: `ct.visual_hull` + `ct.color_voxels` + `ct.hull_to_parts` match the silhouette (80-90 %) but look like a

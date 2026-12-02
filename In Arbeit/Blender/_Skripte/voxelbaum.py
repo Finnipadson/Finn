@@ -7,7 +7,7 @@ import bpy, bmesh, math, sys, os
 from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\VoxelBaum"
+OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\BubbleSafari\VoxelBaum"
 BIOM = ARGS[1] if len(ARGS) > 1 else "wiese"
 VARIANTE = ARGS[2] if len(ARGS) > 2 else "rund"  # rund | hoch | breit
 GROB = len(ARGS) > 3 and ARGS[3] == "grob"  # gröbere Version: 1,5x so große Würfel, ruhigere Farben

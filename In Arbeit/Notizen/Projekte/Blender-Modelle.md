@@ -1,7 +1,7 @@
 # Blender-Modelle
 
 **Art:** 3D-Modelle + Animationen in Blender 5.3 (per Blender-MCP gebaut)
-**Ordner:** `Blender/` (Übersicht in `Blender/README.md`)
+**Ordner:** `Blender/` mit `Blockfiguren/`, `BubbleSafari/`, `Einzelmodelle/` (sortiert am 02.12.2026; Übersicht in `Blender/README.md`)
 **Stand:** Steinwolf und Lavadrache fertig animiert (60 fps, 300-Frame-Loop)
 
 ## Modelle

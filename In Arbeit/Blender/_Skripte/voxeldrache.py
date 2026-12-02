@@ -6,7 +6,7 @@ import bpy, bmesh, math, random, sys
 from mathutils import Vector, Matrix, Euler
 D = bpy.data; C = bpy.context; sc = C.scene
 V = 0.07                        # Kantenlaenge eines Wuerfels (feiner = mehr Details)
-OUT = r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\VoxelDrache"
+OUT = r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\Einzelmodelle\VoxelDrache"
 CYAN = (0.05, 0.95, 1.0, 1.0)
 
 # ---------------------------------------------------------------- Formen (SDF)

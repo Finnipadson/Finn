@@ -6,7 +6,7 @@ import bpy, bmesh, math, sys, os
 from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\VoxelBaum"  # gleicher Ordner wie die Baeume (in Studio fuer Uploads freigegeben)
+OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\BubbleSafari\VoxelBaum"  # gleicher Ordner wie die Baeume (Upload-Ordner fuer Studio)
 V = 0.75
 D = bpy.data
 os.makedirs(os.path.join(OUT, "Renders"), exist_ok=True)

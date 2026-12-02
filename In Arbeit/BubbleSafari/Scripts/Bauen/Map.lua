@@ -88,7 +88,7 @@ end
 local Gelaende = ordner("Gelaende")
 local KDeko = ordner("KesselDeko", Gelaende)
 
--- Blender-Baeume (ServerStorage.BS_Deko, je 1 MeshPart mit Paletten-Textur; Quelle Blender/VoxelBaum)
+-- Blender-Baeume (ServerStorage.BS_Deko, je 1 MeshPart mit Paletten-Textur; Quelle Blender/BubbleSafari/VoxelBaum)
 local DEKO = game:GetService("ServerStorage"):FindFirstChild("BS_Deko")
 local BAUM_VORLAGEN = DEKO and { DEKO:FindFirstChild("Baum_Rund"), DEKO:FindFirstChild("Baum_Hoch"), DEKO:FindFirstChild("Baum_Breit") }
 local function voxelBaum(f, pos, s, gruen)

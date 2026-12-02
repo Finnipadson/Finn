@@ -11,7 +11,7 @@ from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\Kristalldrache"
+OUT = ARGS[0] if ARGS else r"C:\Users\finns\OneDrive\Desktop\Claude\Games\In Arbeit\Blender\BubbleSafari\Kristalldrache"
 os.makedirs(os.path.join(OUT, "Renders"), exist_ok=True)
 D = bpy.data; C = bpy.context
 K = 1.0 / 0.574
