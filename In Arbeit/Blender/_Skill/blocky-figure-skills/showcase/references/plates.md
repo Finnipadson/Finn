@@ -5,7 +5,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | Theme | Fits | Floor | Reaction | Status |
 |---|---|---|---|---|
 | crystal cave | scorpion, golem, cave dragon | broken slabs over a glowing vein, crystal clusters, splinters | energy wave centre -> rim, slabs jump, crystals shoot up | built: `plates.crystal_cave` |
-| sea | fish, shark, whale | gold drum with posts + corals, stepped pool with water rings and crystals in the middle | ring waves, splash blocks when it dives | plate built: `plates.ocean_shrine` (Walhai; returns `water, crystals, posts, corals, mark, water_mat, foam`); animation open |
+| sea | fish, shark, whale | gold drum with posts + corals, stepped pool with water rings and crystals in the middle | ring waves, splash blocks when it dives | built: `plates.ocean_shrine` + `animate_ocean_shrine` (Walhai) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -50,3 +50,12 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Aim: lift the head further (instead of changing the direction) when the jet would hit another neck / head. Check side, front and top close-ups per head.
 - Colour by object colour: yellow -> orange -> DARK red (lower R too; full red + emission = salmon). Faces shaded by their normal, no ink outline.
 - Many small cubes (40-60) look like fire, few big ones like a rock. Keep free space in the clip on the side the jet goes to.
+
+## Lessons from the Walhai (sea, swimming)
+- `ocean_water(pl, free=)` adds wave blocks, splash cubes and bubbles hidden inside the drum - call it only for the animation, the still keeps the concept look.
+  Calm = low ripples running outward (4 per loop); hit = high wave + half as high second wave, drops, corals bend, belly lights.
+- A wide body hides a splash in the middle: drops fly on the DIAGONALS and over the rim, low under the belly. `free` = floor points with open space above for bubbles.
+- Swimming: yaw wave head -> tail, 3 cycles per 6 s, amplitude 2 / 3 / 5 / 7 / 9 deg, lag 0.65 rad per segment; head counter-sways 1.6 deg.
+- Beat: rear up (-9 deg, jaw +9) 12 frames before the hit, snap (jaw -31) ON the hit, the wave lifts the body 12-18 frames later. Fins only move upwards (tips are close to the plate).
+- Glow rings: one material per ring, flashes run head -> tail 6 frames apart.
+- Check with BVH overlap figure x plate parts at ~12 frames (0 hits), and the nose against the image border at every beat (long figure: square clip, `shift_x`).

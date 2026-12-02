@@ -1,7 +1,7 @@
 """Walhai - armoured whale shark leviathan (boss), built with the blocky-figure skills (/blockfigur bau) from
 Konzept/walhai_konzept.webp (4 views, top view, 5 boxes) and Konzept/walhai_details.webp (8 detail boxes).
 
-Headless: blender -b --factory-startup --python walhai_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python walhai_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -45,6 +45,7 @@ def _materials():
     def glow(k, col, e, base):
         m = M[k] = bk.glow_mat(f"{NAME}_{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1)
     glow("glow", (0.02, 0.8, 1.0), 1.15, (0.0, 0.03, 0.05)); glow("eye", (0.03, 0.8, 1.0), 1.4, (0.0, 0.03, 0.05))
+    for i in range(4): glow(f"ring{i}", (0.02, 0.8, 1.0), 1.15, (0.0, 0.03, 0.05))          # one per body ring: light runs from head to tail
     glow("cry", (0.0, 0.62, 0.95), 0.6, (0.005, 0.35, 0.5)); glow("cry2", (0.12, 0.95, 1.0), 0.85, (0.05, 0.5, 0.6)); glow("cry3", (0.0, 0.36, 0.8), 0.55, (0.0, 0.2, 0.38))
 
 # ---------------------------------------------------------------- shared shapes
@@ -87,7 +88,7 @@ def course(key, y0, y1, squares=(0, 1), size=13, flare=2.2, extra=()):
             f = [ring(Y0, A), ring(Y0, B), ring(Y1, B, 1, flare), ring(Y1, A, 1, flare)]; c = sum(f, V()) / 4; n = (f[2] - f[0]).cross(f[3] - f[1]); n = n if n.dot(c - ring((Y0 + Y1) / 2, 0, 0)) > 0 else -n
             square(d, c, f[3] - f[0] + f[2] - f[1], None, n, size * (1 if row < 2 else 0.9), M["white"])
 def glowring(key, y0, y1):
-    loft(D[key], [[ring(y, a, 1.0, 0.6) for a in ANG] for y in (y0, y1)], M["glow"])
+    loft(D[key], [[ring(y, a, 1.0, 0.6) for a in ANG] for y in (y0, y1)], M[f"ring{int(y0 > 600) + int(y0 > 700) + int(y0 > 790)}"])
 def core(key, ys): loft(P[key], [[ring(y, a, 0.9) for a in ANG] for y in ys], M["ink"])
 def surf(y, z, s, e=0.0):
     """Point on the flank at side-view (y, z), facets included; s = side, e = pixels above the surface."""
@@ -308,6 +309,29 @@ def build():
     PL.update(plates.ocean_shrine(NAME, 1.74))
     return P
 
+FRAMES, HIT = 180, 104
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: swims calmly (body wave head -> tail), rears up with an open mouth, snaps shut at HIT - the sea breaks out of the pool and lifts it."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians
+    rot = lambda k, ax, keys, idle: bk.drive_keys(P[k].obj, "rotation_euler", ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L))
+    none = [(1, 0), (2, 0)]; b = P["Body"].obj                                                        # + around X = nose down / jaw open / tail up
+    bk.drive_keys(b, "location", 2, b.location[2], [(H - 44, 0), (H - 12, 0.2), (H - 6, 0.2), (H + 1, 0.04), (H + 18, 0.26), (H + 62, 0)], c, idle=(0.045, 1, 0, L))
+    rot("Body", 0, [(H - 44, 0), (H - 12, -9), (H - 6, -9), (H + 1, 3), (H + 18, -3), (H + 60, 0)], (1.2, 1, 1.4))
+    rot("Body", 1, none, (1.8, 1, 0.6)); rot("Body", 2, none, (2.2, 3, 0))
+    for i, (k, a) in enumerate((("Body2", 3.0), ("Tail1", 5.0), ("Tail2", 7.0), ("Tail3", 9.0))):
+        rot(k, 2, none, (a, 3, -0.9 - 0.65 * i)); d = 2 * i
+        rot(k, 0, [(H - 40, 0), (H - 12 + d, -2.5), (H - 5 + d, -2.5), (H + 3 + d, 4), (H + 18 + d, -1.5), (H + 50, 0)], (0.6, 1, 0.5 * i))
+    rot("Head", 0, [(H - 40, 0), (H - 12, -7), (H - 6, -7), (H, 3), (H + 14, 0)], (1.0, 1, 2.0)); rot("Head", 2, none, (1.6, 3, 1.2))
+    rot("Jaw", 0, [(H - 38, 0), (H - 10, 9), (H - 5, 9), (H, -31), (H + 8, -29), (H + 40, 0)], (1.6, 2, 0.5))
+    for k, s in (("FinL", -1), ("FinR", 1)):                                                          # wings: only upwards, the tips are close to the plate
+        P[k].obj.rotation_euler[1] = 0; bk.drive_keys(P[k].obj, "rotation_euler", 1, s * 0.07, [(H - 44, 0), (H - 12, s * 0.36), (H - 5, s * 0.36), (H + 3, s * 0.02), (H + 20, s * 0.3), (H + 64, 0)], c, idle=(s * 0.07, 2, 0, L))
+        rot(k, 0, none, (3.0, 2, -1.4))
+    for i in range(4): a = H + 2 + 6 * i; plates.glow_keys(M[f"ring{i}"], [(a - 5, 0), (a + 3, 1.6), (a + 12, 0.9), (a + 34, 0)], c, 0.2, idle=(0.25, 3, -0.9 * i, L))
+    plates.glow_keys(M["eye"], [(H - 34, 0), (H - 10, 1.0), (H + 10, 0.8), (H + 44, 0)], c, 0.2, idle=(0.12, 2, 0, L))
+    plates.glow_keys(M["glow"], [(H - 30, 0), (H - 2, 0.5), (H + 14, 0.5), (H + 44, 0)], c, 0.15, idle=(0.15, 3, 0.6, L))
+    plates.ocean_water(PL, free=[(1.2, -0.95), (-1.2, -0.95), (1.1, 1.28), (-1.1, 1.28)])
+    return plates.animate_ocean_shrine(PL, c, L, H)
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
@@ -316,8 +340,17 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.92))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"):
+        stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "walhai.blend")); print("BLEND saved")
+
+def stage_clip(res=1080):
+    """Square clip, the long body needs width."""
+    import bpy
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=48.0, elevation=12.0, lens=85, res=res, margin=0.73); bpy.context.scene.camera.data.shift_x = -0.025
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]; run(a[0], a[1] if len(a) > 1 else "sheet", a[2] if len(a) > 2 else None)

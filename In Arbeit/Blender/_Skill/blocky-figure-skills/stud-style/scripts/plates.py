@@ -382,3 +382,62 @@ def ocean_shrine(name, radius, colors=None, seed=5):
         c = V((0, 0, 0.64)) if i == 0 else V((0.15 * math.cos(math.pi * (i - 1) / 3), 0.15 * math.sin(math.pi * (i - 1) / 3), 0.64))
         q = Part(f"{name}_PoolCrystal{i + 1}_Pedestal", pivot=c); bp.gem(q, c, V((c.x * 2.6, c.y * 2.6, 1)), 0.15 if i == 0 else 0.11, 0.36 if i == 0 else 0.26, cry); q.finish(); out["crystals"].append(q)
     return out
+
+OCEAN_RINGS = ((0.275, 0.355, 0.665, 10, 0.2), (0.4, 0.55, 0.555, 16, 0.32), (0.585, 0.71, 0.46, 22, 0.36), (0.748, 0.895, 0.445, 28, 0.34))     # r0, r1 (x R), floor height, blocks, wave height
+
+def ocean_water(pl, drops=44, bubbles=12, seed=3, free=None):
+    """Moving water for `ocean_shrine`, hidden inside the drum in the rest pose: 4 rings of water blocks with foam crests, splash cubes,
+    bubbles. Call it only for the animation. free = [(x, y), ...] floor points with open space above (bubbles rise there)."""
+    import blocky_parts as bp
+    nm, R, rnd = pl["name"], pl["radius"], random.Random(seed); V = Vector; er = lambda d, r, h: V((math.sin(math.radians(d)) * r, -math.cos(math.radians(d)) * r, h))
+    def mat(k, col, e, base):
+        m = bk.glow_mat(f"{nm}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    blue = [mat("Wave1", (0.0, 0.22, 0.75), 0.4, (0.0, 0.12, 0.38)), mat("Wave2", (0.0, 0.32, 0.85), 0.5, (0.0, 0.17, 0.45))]; foam = mat("WaveFoam", (0.1, 0.85, 1.0), 0.8, (0.1, 0.5, 0.6)); cry = bpy.data.materials[f"{nm}_PedCry2"]
+    pl.update(waves=[], drops=[], bubbles=[], lights=[])
+    for k, (r0, r1, top, n, up) in enumerate(OCEAN_RINGS):
+        for i in range(n):
+            a, b = 360 * i / n + 0.5 + 5 * k, 360 * (i + 1) / n - 0.5 + 5 * k; m = (a + b) / 2; z1 = top - 0.035; h = up + 0.05
+            q = bk.Part(f"{nm}_Wave{k + 1}_{i + 1:02d}_Pedestal", pivot=er(m, R * (r0 + r1) / 2, z1 - h), outline=True); rm = r0 + (r1 - r0) * 0.45
+            bl = lambda ra, rb, za, zb, c, mt: bp.hexa(q, [er(a, R * ra, za), er(b, R * ra, za), er(b, R * rb, za), er(a, R * rb, za)], [er(a, R * ra + c, zb), er(b, R * ra + c, zb), er(b, R * rb - c, zb), er(a, R * rb - c, zb)], mt)
+            bl(r0, r1, z1 - h, z1 - 0.07, 0.0, blue[i % 2]); bl(rm, r1 + 0.008, z1 - 0.07, z1, 0.012, foam)
+            q.finish(); pl["waves"].append((q, k, (r0 + r1) / 2, up * (1.0 if i % 2 else 0.8) * rnd.uniform(0.92, 1.08)))
+    for i in range(drops):
+        t = 2.39996 * i; diag = math.sin(2 * t) ** 2; r = R * rnd.uniform(0.1, 0.24); c = V((r * math.cos(t), r * math.sin(t), 0.5)); s = rnd.uniform(0.06, 0.135); e = R * (rnd.uniform(0.95, 1.3) if diag > 0.5 and i % 3 else rnd.uniform(0.45, 0.86))
+        q = bk.Part(f"{nm}_Drop{i + 1:02d}_Pedestal", pivot=c, outline=True, bevel=False); q.box((s, s, s), c, (foam, blue[1], cry)[i % 3], [rnd.uniform(0, 90) for _ in range(3)]); q.finish()
+        pl["drops"].append((q, V((e * math.cos(t), e * math.sin(t), 0.22 if e < R * 0.9 else -0.1)) - c, (0.28 + 0.75 * diag) * rnd.uniform(0.8, 1.1), rnd.uniform(0, 7)))
+    free = free or [(R * 0.65 * math.cos(a), R * 0.65 * math.sin(a)) for a in (0.8, 2.3, 3.9, 5.4)]
+    for i in range(bubbles):
+        x, y = free[i % len(free)]; c = V((x + rnd.uniform(-0.09, 0.09), y + rnd.uniform(-0.12, 0.12), 0.25)); s = rnd.uniform(0.045, 0.09)
+        q = bk.Part(f"{nm}_Bubble{i + 1:02d}_Pedestal", pivot=c, outline=True, bevel=False); q.box((s, s, s), c, (cry, foam)[i % 2], [rnd.uniform(0, 90) for _ in range(3)]); q.finish(); pl["bubbles"].append((q, i / bubbles, rnd.uniform(1.5, 2.3)))
+    for i in range(3):                                                          # light of the splash on the belly
+        ld = bpy.data.lights.new(f"{nm}_SeaLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (0.1, 0.7, 1.0); ld.shadow_soft_size = 0.3
+        lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = ((0, R * 0.6, -R * 0.6)[i], (-R * 0.35, 0.1, 0.1)[i], 0.85); pl["lights"].append(ld)
+    return pl
+
+def animate_ocean_shrine(pl, ctrl, frames=180, hit=104, speed=16):
+    """Calm: low ripples wash over the floor from the pool to the rim, bubbles rise, corals sway. At frame `hit` the sea breaks out of the pool:
+    splash cubes fly and fall back, a high and a smaller second wave run to the rim, corals bend, post crystals jump. Returns the timeline."""
+    L, tl = frames, {}; assert hit > 8 and hit + speed + 48 <= L, "wave must start and end inside the loop"
+    if "waves" not in pl: ocean_water(pl)
+    for i, q in enumerate(pl["water"]): bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(hit - 22, 0), (hit - 4, -0.07), (hit + 4, 0.07), (hit + 16, -0.02), (hit + 34, 0)], ctrl, idle=(0.012, 4, -1.3 * i, L))
+    for q, k, r, up in pl["waves"]:
+        a = hit + speed * (r - 0.3) / 0.55; ks = [(a - 2, 0), (a + 5, up), (a + 15, up * 0.12), (a + 23, up * 0.5), (a + 40, 0)]; tl[q.name] = ks
+        bk.drive_keys(q.obj, "location", 2, q.obj.location[2], ks, ctrl, idle=(0.06, 4, -1.5 * k + (0.5 if up < OCEAN_RINGS[k][4] * 0.9 else 0), L))
+    for q, d, h, dt in pl["drops"]:
+        a, T = hit + dt, 20 + 9 * min(h, 1.4); U = f"min(max((frame-{a:.2f})/{T:.1f},0),1)"; o = q.obj.location.copy(); tl[q.name] = [(a, 0), (a + T / 2, h), (a + T, 0)]
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{o[ax]:.4f}+{d[ax]:.4f}*{U}", ctrl)
+        bk._drv(q.obj, "location", 2, f"{o[2]:.4f}+{U}*({d[2]:.4f}+{4 * h:.4f}*(1-{U}))", ctrl); bk._drv(q.obj, "rotation_euler", int(dt) % 3, f"5*{U}", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"1-smoothstep(0.86,1,{U})", ctrl)
+    for i, (q, ph, h) in enumerate(pl["bubbles"]):
+        U = f"fmod((frame-1)/{L / 2}+{ph:.4f},1)"; o = q.obj.location.copy(); bk._drv(q.obj, "location", 2, f"{o[2]:.4f}+{h + 0.2:.3f}*{U}", ctrl); bk._drv(q.obj, "location", 0, f"{o[0]:.4f}+0.05*sin(9*{U}+{i})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"(0.5+0.6*{U})*(1-smoothstep(0.88,1,{U}))", ctrl)
+    for i, q in enumerate(pl["crystals"]): bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(hit - 22, 0), (hit - 4, -0.1), (hit + 5, 0.12), (hit + 18, 0.02), (hit + 34, 0)], ctrl, idle=(0.01, 2, 0.9 * i, L))
+    for i, (q, _) in enumerate(pl["posts"]):
+        a = hit + speed + 2; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 2, 0), (a + 5, 0.15), (a + 12, 0.1), (a + 26, 0)], ctrl, idle=(0.008, 2, 0.8 * i, L))
+    for i, (q, t) in enumerate(pl["corals"]):
+        a = hit + speed * 0.8
+        for ax, v in ((0, -math.sin(t)), (1, math.cos(t))): bk.drive_keys(q.obj, "rotation_euler", ax, 0.0, [(a, 0), (a + 7, 0.3 * v), (a + 17, -0.12 * v), (a + 27, 0.06 * v), (a + 40, 0)], ctrl, idle=(0.05, 2, 0.8 * i + ax, L))
+    fl = lambda a, v: [(a - 4, 0), (a + 3, v), (a + 16, v * 0.6), (a + 44, 0)]
+    for m, v, u in (("Mark", 0.7, 0.15), ("Foam", 0.6, 0.1), ("Water", 0.5, 0.2), ("Cry2", 0.5, 0.05), ("Cry", 0.5, 0.2), ("Cry3", 0.4, 0.2)): glow_keys(bpy.data.materials[f"{pl['name']}_Ped{m}"], fl(hit + (speed if m == "Mark" else 0), v), ctrl, u, idle=(0.08, 4, 0, L))
+    for i, ld in enumerate(pl["lights"]): bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 5, 45), (hit + 18, 28), (hit + 46, 0)], ctrl)
+    return tl
