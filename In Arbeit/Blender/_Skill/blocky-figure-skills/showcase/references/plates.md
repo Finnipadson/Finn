@@ -6,6 +6,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 |---|---|---|---|---|
 | crystal cave | scorpion, golem, cave dragon | broken slabs over a glowing vein, crystal clusters, splinters | energy wave centre -> rim, slabs jump, crystals shoot up | built: `plates.crystal_cave` |
 | sea | fish, shark, whale | gold drum with posts + corals, stepped pool with water rings and crystals in the middle | ring waves, splash blocks when it dives | built: `plates.ocean_shrine` + `animate_ocean_shrine` (Walhai) |
+| deep sea / trident | kraken, sea king | stone drum with gold bands, 7 posts + trident pillar, wave panels, glow rings round a crystal rock | glow runs round the wave panels, crystals pulse, corals sway | plate built: `plates.trident_shrine` (Kraken; returns `posts, crystals, corals, mark, base`); animation open |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
