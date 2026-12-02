@@ -152,6 +152,15 @@ def trident(q, c, u, v, n, s, mat):
         t = [f(x - 0.11 * k, y), f(x + 0.11 * k, y), f(x + 0.008, y + 0.2 * k), f(x - 0.008, y + 0.2 * k)]
         hexa(q, [p - n * 0.008 for p in t], [p + n * 0.008 for p in t], mat)
 
+def snowflake(q, c, u, v, n, r, mat, th=0.03, w=0.1):
+    """Six-armed snowflake on a plane (centre c, right u, up v, normal n), r = radius; two pairs of branches per arm."""
+    c, v, n = Vector(c), Vector(v).normalized(), Vector(n).normalized(); u = v.cross(n)
+    f = lambda a, d, s=0.0: c + (u * math.cos(a) + v * math.sin(a)) * d * r + (v * math.cos(a) - u * math.sin(a)) * s * r
+    for k in range(6):
+        a = math.pi * (k / 3 + 0.5); bar(q, f(a, 0.0), f(a, 0.97), n, w * r, th, mat)
+        for d, e in ((0.42, 0.24), (0.7, 0.3)):
+            for s in (1, -1): bar(q, f(a, d), f(a, d + e * 0.85, s * e), n, w * r * 0.88, th * 0.96, mat)
+
 def finish_edges(part, mats, edge_mat, width=0.012):
     """finish() + light edge highlights: blocks made of `mats` (e.g. the main colour) stay in the part, their bevel faces get
     `edge_mat`; all other blocks move to a child object <name>_Trim with the normal bevel. Dark figures read much better."""

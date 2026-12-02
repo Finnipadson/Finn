@@ -84,7 +84,7 @@ build script (blocks become closed solids: real bevels, unbroken ink corners). W
 without outline and bevel, oriented by the face normal (a guessed normal cuts through the face).
 
 ### `scripts/plates.py`
-Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `ocean_shrine` (gold drum, posts, corals, stepped pool), `ocean_water`, `animate_ocean_shrine`, `trident_shrine` (Kraken: stone drum, wave panels, trident pillar, crystal rock), `animate_trident_shrine`, `animate_crystal_cave`, `animate_lava_rift`, `glow_keys`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
+Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `ocean_shrine` (gold drum, posts, corals, stepped pool), `ocean_water`, `animate_ocean_shrine`, `trident_shrine` (Kraken: stone drum, wave panels, trident pillar, crystal rock), `animate_trident_shrine`, `frost_shrine` (Mammut: snowflake hexagons, crystal posts, wave panels; repeats every 90 deg; static so far; emblem helper `bp.snowflake`), `animate_crystal_cave`, `animate_lava_rift`, `glow_keys`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
 
 ### `scripts/effects.py`
 `fire_breath(name, head, origin, direction, length, width, size, mouth, n)` + `animate_fire(fire, ctrl, start, life, repeat)`: jet of tilted cubes from a mouth

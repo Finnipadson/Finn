@@ -563,3 +563,64 @@ def animate_trident_shrine(pl, ctrl, frames=180, hit=106, speed=26, bubbles=12, 
     ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.1, 0.7, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (0, -0.3, Z + 0.75)
     bk.drive_keys(ld, "energy", None, 0.0, [(hit - 3, 0), (hit + 4, 60), (hit + 18, 35), (hit + 46, 0)], ctrl)
     return tl
+
+# ----------------------------------------------------------------------------- theme: frost shrine (Mammut)
+FROST = dict(stone="#3C4166", stone2="#4F557F", wall="#2B2F50", gold="#E9A02A", coral="#A0149A")
+
+def frost_shrine(name, radius, colors=None, seed=9):
+    """Round drum that repeats every 90 degrees: 4 gold hexagons with a snowflake, 8 small + 4 large posts with crystals, 8 wave panels, gold bands,
+    stone floor with a raised disc and a glow ring, 4 crystal clusters behind the hexagons, 8 corals beside the large posts. Floor height 0.86."""
+    import blocky_parts as bp
+    C = dict(FROST, **(colors or {})); rnd = random.Random(seed); R, Z = radius, 0.86; V = Vector; up = V((0, 0, 1))
+    mk = lambda k, c, r=0.7: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=r)
+    st, st2, wall, gold, coral, ink = mk("Stone", C["stone"]), mk("Stone2", C["stone2"]), mk("Wall", C["wall"]), mk("Gold", C["gold"], 0.32), mk("Coral", C["coral"], 0.5), mk("Ink", "#0A0C20", 0.9)
+    def glow(k, col, e, base=(0.0, 0.03, 0.05)):
+        m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    mark, flake = glow("Mark", (0.03, 0.78, 1.0), 1.1), glow("Flake", (0.2, 0.85, 1.0), 1.25, (0.02, 0.1, 0.14)); cry = [glow("Cry2", (0.12, 0.95, 1.0), 0.85, (0.05, 0.5, 0.6)), glow("Cry", (0.0, 0.62, 0.95), 0.6, (0.005, 0.35, 0.5)), glow("Cry3", (0.0, 0.36, 0.8), 0.55, (0.0, 0.2, 0.38))]; cry = [cry[0], cry[1], cry[2], cry[1]]
+    out = dict(name=name, radius=R, mark=mark, flake=flake, posts=[], crystals=[], corals=[], floor=Z)
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); et = lambda d: V((math.cos(math.radians(d)), math.sin(math.radians(d)), 0))
+    def wedge(q, a, b, r0, r1, z0, z1, mat, ch=0.0):
+        f = lambda d, r, h: er(d) * r + up * h
+        bp.hexa(q, [f(a, r0, z0), f(b, r0, z0), f(b, r1, z0), f(a, r1, z0)], [f(a, r0, z1), f(b, r0, z1), f(b, r1 - ch, z1), f(a, r1 - ch, z1)], mat)
+    b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Print_Pedestal", outline=False, bevel=False); pick = lambda: st if rnd.random() < 0.62 else st2
+    b.prism(48, R * 0.93, Z - 0.05, (0, 0, 0), ink)
+    for i in range(32):
+        a = 11.25 * i; wedge(b, a + 0.1, a + 11.15, R * 0.86, R * 0.955, 0.2, 0.68, wall); wedge(b, a + 0.1, a + 11.15, R * 0.84, R, 0.67, 0.83, gold, 0.02); wedge(b, a + 0.1, a + 11.15, R * 0.84, R, 0.07, 0.21, gold, 0.02); wedge(b, a + 0.1, a + 11.15, R * 0.84, R * 1.02, 0.0, 0.075, st)
+    # floor: tiles in rings, raised disc with glow ring
+    for r0, r1, n, o, h in ((0.0, 0.2, 8, 0, 0.0), (0.2, 0.4, 14, 9, 0.0), (0.4, 0.6, 22, 3, 0.0), (0.6, 0.73, 28, 0, 0.0), (0.73, 0.89, 34, 5, -0.04)):
+        for i in range(n): a = o + 360 * i / n; e = 0.25 / max(r1, 0.2); wedge(b, a + e, a + 360 / n - e, max(R * r0 + 0.004, 0.012), R * r1 - 0.004, Z - 0.12, Z + h - rnd.uniform(0, 0.006), pick(), 0.008)
+    for i in range(60): wedge(g, 6 * i, 6 * i + 6, R * 0.645, R * 0.69, Z - 0.05, Z + 0.006, mark)
+    def obelisk(q, c, e, t, r, h):
+        hx = lambda k, z: [c + (e * math.cos(a) + t * math.sin(a)) * k + up * z for a in [math.pi * j / 3 for j in range(6)]]; bp.loft(q, [hx(r * 0.94, -0.02), hx(r, h * 0.55), hx(0.005, h)], lambda j: cry[j % 4])
+    # posts
+    for d in range(0, 360, 90):
+        for a, k in ((d + 45, 1.0), (d + 20.5, 0.7), (d - 20.5, 0.7)):
+            e, t = er(a), et(a); bx = lambda r, z, sz, m, q=b: q.box(sz, e * r + up * z, m, (0, 0, a)); big = k == 1.0; w = 0.4 if big else 0.28; rr = R * 0.975; hi = 0.12 if big else 0.02
+            bx(rr, 0.4, (w * 0.84, 0.22, 0.7), st2); bx(rr, 0.76 + hi / 2, (w, 0.3, 0.16 + hi), gold); bx(rr, 0.86 + hi, (w * 0.8, 0.25, 0.06), gold); bx(rr, 0.13, (w, 0.3, 0.17), st); bx(rr + 0.02, 0.135, (w * 0.72, 0.3, 0.11), gold); bx(rr + 0.01, 0.025, (w * 1.12, 0.33, 0.05), st)
+            p = e * (rr + 0.112) + up * 0.44; h = 0.14 if big else 0.13; v = [p + t * x + up * y for x, y in ((-0.026, -h), (0.026, -h), (0.026, h), (-0.026, h))]; bp.hexa(g, [x - e * 0.02 for x in v], [x + e * 0.012 for x in v], mark)
+            c = e * rr + up * (0.88 + hi); q = Part(f"{name}_Post{len(out['posts']) + 1:02d}_Pedestal", pivot=c); obelisk(q, c, e, t, 0.125 if big else 0.095, 0.42 if big else 0.3); q.finish(); out["posts"].append((q, math.radians(a)))
+        # hexagon emblem
+        e, t = er(d), et(d); rr = R * 1.0; F = lambda x, z, o: e * (rr + o) + t * x + up * (0.49 + z); H = lambda k: [(0, 0.5 * k), (0.4 * k, 0.24 * k), (0.4 * k, -0.22 * k), (0, -0.48 * k), (-0.4 * k, -0.22 * k), (-0.4 * k, 0.24 * k)]
+        for i in range(6): j = (i + 1) % 6; O, I = H(1), H(0.72); k = [O[i], O[j], I[j], I[i]]; bp.hexa(b, [F(*x, -0.12) for x in k], [F(x[0] * 0.98, x[1] * 0.98, 0.13) for x in k], gold)
+        bp.loft(b, [[F(*x, -0.12) for x in H(0.73)], [F(*x, 0.05) for x in H(0.73)]], wall); bp.snowflake(g, F(0, 0.01, 0.06), t, up, e, 0.265, flake, 0.04)
+        # wave panels
+        for a in (d + 32.2, d - 32.2):
+            f = lambda x, y: er(a + math.degrees(x / R)) * (R * 0.963) + up * (0.44 + y); s = 1 if a > d else -1
+            W = [(-0.22, 0.02), (-0.16, 0.07), (-0.09, 0.07), (0.0, 0.0), (0.08, -0.06), (0.15, -0.06), (0.22, 0.0)]
+            for (x0, y0), (x1, y1) in zip(W, W[1:]): A, B = f(s * x0, y0), f(s * x1, y1); n = er(a); bp.bar(g, A, B, n, 0.05, 0.03, mark)
+            for x, y in ((-0.07, -0.06), (0.07, 0.07)): p = f(s * x, y); n = er(a); h = [p + et(a) * (0.024 * math.cos(i * math.pi / 3)) + up * (0.024 * math.sin(i * math.pi / 3)) for i in range(6)]; bp.loft(g, [[x - n * 0.02 for x in h], [x + n * 0.016 for x in h]], mark)
+        # crystal cluster behind the emblem
+        for x, o, r, h, ln in ((0, 0, 0.14, 0.52, 0), (0.18, 0.03, 0.1, 0.34, 0.05), (-0.18, 0.03, 0.1, 0.34, -0.05), (0.32, 0.05, 0.065, 0.18, 0.05), (-0.32, 0.05, 0.065, 0.18, -0.05)):
+            c = e * (R * 0.8 + o) + t * x + up * (Z - 0.05); q = Part(f"{name}_PoolCrystal{len(out['crystals']) + 1:02d}_Pedestal", pivot=c); bp.gem(q, c, t * ln + up * h, r, h, cry + cry[:2], waist=0.55); q.finish(); out["crystals"].append(q)
+        for x in (-0.36, -0.25, -0.1, 0.1, 0.25, 0.36): c = e * (R * 0.8 - 0.1) + t * x; b.box((0.13, 0.11, 0.09), c + up * Z, pick(), (0, 0, d + rnd.uniform(-15, 15)))
+    # corals beside the large posts
+    def branch(c, k, a):
+        q = Part(f"{name}_Coral{len(out['corals']) + 1}_Pedestal", pivot=c); u = V((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)); nn = up.cross(u); f = lambda x, z: c + u * x * k + up * z * k; w = 0.07 * k
+        def bm(p0, p1, w0=w): A, B = f(*p0), f(*p1); v = (B - A).normalized(); x = v.cross(nn); r = lambda o: [o + x * i * w0 / 2 + nn * j * w0 / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; bp.hexa(q, r(A), r(B), coral)
+        bm((0, -0.03), (0, 0.4), w * 1.15); bm((0, 0.14), (-0.15, 0.14)); bm((-0.15, 0.11), (-0.15, 0.27)); bm((0, 0.19), (0.16, 0.19)); bm((0.16, 0.16), (0.16, 0.31)); bm((-0.02, 0.1), (0.0, 0.12))
+        for x, z in ((0, 0.43), (-0.15, 0.28), (0.16, 0.32)): q.box((w * 1.5, w * 1.5, w * 1.5), f(x, z), coral, (0, 0, a))
+        q.finish(); out["corals"].append((q, math.atan2(c.y, c.x)))
+    for d in range(45, 405, 90):
+        for o, k in ((-15, 0.85), (15, 1.0)): p = er(d + o) * R * 0.815; branch(V((p.x, p.y, Z - 0.05)), k, d + o)
+    b.finish(); g.finish(); out["base"] = b
+    return out

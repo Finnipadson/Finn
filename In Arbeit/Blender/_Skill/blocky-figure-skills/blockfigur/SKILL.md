@@ -121,6 +121,7 @@ PROP/BUILDING callouts: door/lid, windows/details, roof/top, one material close-
 2. The complete prompt in ONE code block.
    For figures with many small details (bosses, several heads) add a SECOND short prompt for the same chat: a DETAIL SHEET of the same figure,
    8 equal boxes (face front, face side, limbs, armour, wing, tail tip ...), no redesign. In Mode B pass it to `ct.detail_sheet(..., boxes=)`.
+   Ask for FRONT / SIDE / BACK WITHOUT the pedestal and for the pedestal in its own box: the masks are clean at once (Mammut: 95/87/86 % in the first round).
 3. Tips: use ChatGPT (GPT-Image) or Gemini; attach the reference image; if one view is wrong, reply to the image AI
    with the exact fix in English ("the BACK view shows the open claw on the image right - move it to the image left").
 4. "Schick mir das Konzeptbild mit `/blockfigur bau`."
