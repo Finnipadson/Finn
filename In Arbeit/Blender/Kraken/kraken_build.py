@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 # category boss, floats over a round shrine. Model faces -Y, its LEFT = +X, perfectly mirror-symmetrical.
 # ALL COORDINATES ARE SHEET PIXELS (100 px = 1 BU): x = pixels from the centre line (front view, centre 242), y = column of the side
 #   view - 647 (minus = front), z = row of the front view (ground of the figure plane = row 450).
-# PARTS LIST: skull of 6 shingle courses + spikes, 3 crystals on the back, hanging tail blade, 2 brows, 2 eyes, 4 runes, 2 cheek plates,
+# PARTS LIST: skull of 6 shingle courses + spikes, 3 crystals on the back, closed bowl underneath, 2 brows, 2 eyes, 4 runes, 2 cheek plates,
 #   plum upper beak, 6 gold fangs + beak tip, lower beak with gold point, crown (band, diamond + gem, 2 spikes, 2 prongs, 3 crystals),
 #   2 fin ears with 4 spines + 3 membranes; 8 tentacles (4 mirrored pairs A-D) each 12 segments, 9 suckers, seams, rivets, buckle, braces, crystals;
 #   plate: 7 posts + trident, 8 wave panels, 2 glow rings, rock pile with 9 crystals, 4 + 4 corals, rocks, stepped foot
@@ -43,6 +43,7 @@ def _materials():
     def glow(k, col, e, base):
         m = M[k] = bk.glow_mat(f"{NAME}_{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1)
     glow("glow", (0.02, 0.8, 1.0), 1.15, (0.0, 0.03, 0.05)); glow("eye", (0.05, 0.85, 1.0), 1.5, (0.0, 0.03, 0.05))
+    for i in range(4): glow(f"seam{i}", (0.02, 0.8, 1.0), 1.15, (0.0, 0.03, 0.05))                 # one per tentacle part: light runs from the body to the tips
     glow("cry", (0.0, 0.62, 0.95), 0.6, (0.005, 0.35, 0.5)); glow("cry2", (0.12, 0.95, 1.0), 0.85, (0.05, 0.5, 0.6)); glow("cry3", (0.0, 0.36, 0.8), 0.55, (0.0, 0.2, 0.38))
 
 def CRY(): return [M[c] for c in ("cry2", "cry", "cry3", "cry", "cry2", "cry")]
@@ -83,11 +84,11 @@ def _skull():
         ((27, -8, 78, -6, 47, 17), (26, 26, 78, 34, 49, 17), (50, -6, 92, -2, 64, 15), (49, 30, 92, 40, 63, 15), (62, 10, 100, 14, 72, 12),
          (28, 55, 110, 73, 78, 11), (55, 34, 128, 58, 98, 11), (30, 56, 142, 75, 112, 11), (57, 33, 160, 57, 132, 10))])
     gem(q, (0, 16, 66), (0, 14, 17), 13.5); [bp.loft(q, [[p3(x * k, y, z0 + (z1 - z0) * (0.5 + v * 0.5 * k)) for x, v in ((0, -1), (w, 0.15), (0, 1), (-w, 0.15))] for y, k in ((yy - 12, 1.0), (yy, 1.0), (yy + 8, 0.06))], lambda j: CRY()[j]) for yy, z0, z1, w in ((74, 84, 127, 12), (69, 131, 163, 9))]      # 3 crystals on the back line
-    # neck: dark core, hanging tail blade of 3 shingles + point
-    ell = lambda row, w, f, b: [p3(w * math.cos(t), (f + b) / 2 + (b - f) / 2 * math.sin(t), row) for t in [2 * math.pi * k / 10 for k in range(10)]]
-    bp.loft(q, [ell(176, 48, -36, 40), ell(200, 40, -30, 34), ell(222, 20, -14, 22)], M["dark"])
-    for r0, r1, w0, w1 in ((180, 204, 20, 19), (200, 226, 19, 17.5), (222, 246, 17, 13)): bp.loft(q, [ell(r0, w0, 22 - w0, 22 + w0 * 0.9), ell(r1, w1, 22 - w1, 22 + w1 * 0.9)], m)
-    bp.loft(q, [ell(240, 14, 8, 33), ell(252, 10, 12, 30), ell(271, 0.6, 18, 19)], m)
+    # closed underside: flat bowl of 2 shingle courses + cap plates (the concept hangs a tail blade here - removed, the user found it odd)
+    bowl = ((178, 47, -36, 41), (201, 41, -31, 36), (217, 24, -15, 24), (223, 5, 1, 8)); pt = lambda c, t, k=1.0: p3(c[1] * k * math.cos(t), (c[2] + c[3]) / 2 + (c[3] - c[2]) / 2 * k * math.sin(t), c[0])
+    bp.loft(q, [[pt(c, 2 * math.pi * k / 24, 0.9) + V((0, 0, 0.02)) for k in range(24)] for c in bowl], M["ink"])
+    for i, (c0, c1) in enumerate(zip(bowl, bowl[1:])):
+        for j in range(12): A, B = [2 * math.pi * (j + i / 2 + e) / 12 for e in (0.02, 0.98)]; up = V((0, 0, 0.09)); bp.hexa(q, [pt(c0, A, 0.8) + up, pt(c0, B, 0.8) + up, pt(c1, B, 0.8) + up, pt(c1, A, 0.8) + up], [pt(c0, A), pt(c0, B), pt(c1, B, 1.05), pt(c1, A, 1.05)], m)
 
 # ---------------------------------------------------------------- face
 def _face():
@@ -206,11 +207,12 @@ class Tube:
         c, u, n, s, w = self.at(t); x, y, e = w / 2 * k, w * 0.46 * k, w * 0.2 * k
         return [c + s * p + n * q for p, q in ((-x + e, -y), (x - e, -y), (x, -y + e), (x, y - e), (x - e, y), (-x + e, y), (-x, y - e), (-x, -y + e))]
 
+JOINT = {}
 def _tentacle(key, s):
     T = TENT[key]; tb = Tube(T, s); nm = f"{key}{'L' if s > 0 else 'R'}"; N = 4
     ts = [1 - (1 - i / SEG) ** 1.12 for i in range(SEG + 1)]; cut = [ts[3 * i] for i in range(N)] + [1.01]
     for i in range(N):
-        c = tb.f(ts[3 * i]); part(f"{nm}{i + 1}", (c.x * 100, c.y * 100, G - c.z * 100), f"{nm}{i}" if i else "Body")
+        c = tb.f(ts[3 * i]); part(f"{nm}{i + 1}", (c.x * 100, c.y * 100, G - c.z * 100), f"{nm}{i}" if i else "Body"); JOINT[f"{nm}{i + 1}"] = (tb.at(ts[3 * i])[3], tb.at(ts[3 * i])[2])
     def where(t): i = max(k for k in range(N) if t >= cut[k] - 1e-6); return P[f"{nm}{i + 1}"], D[f"{nm}{i + 1}"]
     for i in range(SEG):                                                                               # armour segments, mitred at the joints
         q, _ = where(ts[i]); a, b = ts[i] + 0.0022, ts[i + 1] - 0.0022; m = M["main"]
@@ -231,7 +233,7 @@ def _tentacle(key, s):
     g, g2 = M["gold"], M["gold2"]
     for it in T["items"]:
         kind, t = it[:2]; q, d = where(t); c, u, n, sd, w = tb.at(t); L = (tb.f(1) - tb.f(0)).length; dt = lambda px: px / 100 / tb_len(tb)
-        if kind == "seam": bp.loft(d, [tb.ring(t - dt(1.5), 1.05), tb.ring(t + dt(1.5), 1.05)], M["glow"])
+        if kind == "seam": bp.loft(d, [tb.ring(t - dt(1.5), 1.05), tb.ring(t + dt(1.5), 1.05)], M[f"seam{int(q.name[-1]) - 1}"])
         elif kind == "buckle":
             z = w * 0.4; top = c + n * (w * 0.46); cr = lambda k, o: [top + u * x * z * k + sd * y * z * 1.02 * k + n * o for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             O, I, O2, I2 = cr(1, -0.03), cr(0.5, -0.03), cr(0.94, 0.05), cr(0.5, 0.045)
@@ -272,6 +274,29 @@ def build():
     PL.update(plates.trident_shrine(NAME, 1.57))
     return P
 
+FRAMES, HIT = 180, 104
+# beat per tentacle pair in degrees per joint (root .. tip): wind-up (+ = opens away from the suckers), strike (- = curls in); phase of the idle wave
+BEAT = {"A": ((5, 9, 9, 8), (-3, -7, -9, -9), 0.0), "B": ((8, 7, 8, 8), (-2, -5, -8, -10), 1.5), "C": ((8, 7, 7, 8), (0, -4, -8, -6), 3.0), "D": ((8, 6, 6, 8), (1, -4, -8, -5), 4.4)}
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: floats, waves run down the eight tentacles; it rises, spreads them and opens the beak, strikes at HIT - the shrine answers with a pulse of light."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; none = [(1, 0), (2, 0)]; b = P["Body"].obj
+    rot = lambda k, ax, keys, idle: bk.drive_keys(P[k].obj, "rotation_euler", ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L))
+    bk.drive_keys(b, "location", 2, b.location[2] + 0.07, [(H - 46, 0), (H - 12, 0.2), (H - 5, 0.2), (H + 3, 0.05), (H + 18, 0.17), (H + 64, 0)], c, idle=(0.05, 2, 0, L))
+    rot("Body", 0, [(H - 46, 0), (H - 12, -7), (H - 5, -7), (H + 2, 5), (H + 20, -2), (H + 56, 0)], (1.2, 2, 1.2)); rot("Body", 1, none, (1.6, 1, 0.4)); rot("Body", 2, none, (3.0, 1, 1.6))
+    rot("Beak", 0, [(H - 40, 0), (H - 12, 13), (H - 4, 13), (H + 1, -15), (H + 8, -12), (H + 36, 0)], (2.2, 2, 0.4))
+    for k, s in (("EarL", 1), ("EarR", -1)): rot(k, 2, [(H - 40, 0), (H - 12, s * 13), (H - 5, s * 13), (H + 3, s * -9), (H + 40, 0)], (4.0, 4, 0.3 if s > 0 else 0.3 + math.pi))
+    for key, (op, st, ph) in BEAT.items():
+        for s in (1, -1):
+            for i in range(4):
+                k = f"{key}{'L' if s > 0 else 'R'}{i + 1}"; sd, n = JOINT[k]; d = 2.5 * i; p = ph + (0.7 if s < 0 else 0) - 0.85 * i
+                for ax in range(3):                                                                    # curl (around sd) + sideways sway (around n) as one sine per axis
+                    A, B = sd[ax] * (1.6, 3.2, 4.8, 4.8)[i], s * n[ax] * (1.2, 2.0, 3.2, 3.6)[i]; x, y = A * math.cos(p) + B * math.cos(p + 1.3), A * math.sin(p) + B * math.sin(p + 1.3)
+                    rot(k, ax, [(H - 46 + d, 0), (H - 14 + d, op[i] * sd[ax]), (H - 5 + d, op[i] * sd[ax]), (H + 3 + d, st[i] * sd[ax]), (H + 12 + d, st[i] * sd[ax]), (H + 50 + d, 0)], (math.hypot(x, y), 2, math.atan2(y, x)))
+    for i in range(4): a = H - 2 + 5 * i; plates.glow_keys(M[f"seam{i}"], [(a - 5, 0), (a + 2, 1.5), (a + 12, 0.9), (a + 36, 0)], c, 0.2, idle=(0.3, 3, -1.0 * i, L))
+    plates.glow_keys(M["eye"], [(H - 34, 0), (H - 10, 1.0), (H + 10, 0.8), (H + 44, 0)], c, 0.2, idle=(0.12, 2, 0, L)); plates.glow_keys(M["glow"], [(H - 34, 0), (H - 8, 1.2), (H + 12, 1.0), (H + 44, 0)], c, 0.2, idle=(0.2, 3, 0.6, L))
+    for k, v in (("cry2", 0.35), ("cry", 0.35), ("cry3", 0.3)): plates.glow_keys(M[k], [(H - 4, 0), (H + 6, v), (H + 18, v * 0.6), (H + 46, 0)], c, 0.15, idle=(0.05, 3, -1.5, L))
+    return plates.animate_trident_shrine(PL, c, L, H + 2)
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
@@ -280,8 +305,16 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.8))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"):
+        stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kraken.blend")); print("BLEND saved")
+
+def stage_clip(res=1080):
+    """Square clip with room for the spread tentacles."""
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=20.0, elevation=11.0, lens=85, res=res, margin=0.8)
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]; run(a[0], a[1] if len(a) > 1 else "sheet", a[2] if len(a) > 2 else None)

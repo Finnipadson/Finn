@@ -6,7 +6,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 |---|---|---|---|---|
 | crystal cave | scorpion, golem, cave dragon | broken slabs over a glowing vein, crystal clusters, splinters | energy wave centre -> rim, slabs jump, crystals shoot up | built: `plates.crystal_cave` |
 | sea | fish, shark, whale | gold drum with posts + corals, stepped pool with water rings and crystals in the middle | ring waves, splash blocks when it dives | built: `plates.ocean_shrine` + `animate_ocean_shrine` (Walhai) |
-| deep sea / trident | kraken, sea king | stone drum with gold bands, 7 posts + trident pillar, wave panels, glow rings round a crystal rock | glow runs round the wave panels, crystals pulse, corals sway | plate built: `plates.trident_shrine` (Kraken; returns `posts, crystals, corals, mark, base`); animation open |
+| deep sea / trident | kraken, sea king | stone drum with gold bands, 7 posts + trident pillar, wave panels, glow rings round a crystal rock | glow runs round the wave panels, crystals pulse, corals sway | built: `plates.trident_shrine` + `animate_trident_shrine` (Kraken: light rings over the floor, bubble burst, posts jump front to back) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -60,3 +60,11 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Beat: rear up (-9 deg, jaw +9) 12 frames before the hit, snap (jaw -31) ON the hit, the wave lifts the body 12-18 frames later. Fins only move upwards (tips are close to the plate).
 - Glow rings: one material per ring, flashes run head -> tail 6 frames apart.
 - Check with BVH overlap figure x plate parts at ~12 frames (0 hits), and the nose against the image border at every beat (long figure: square clip, `shift_x`).
+
+## Lessons from the Kraken (tentacles)
+- Bend each joint in the tentacle's OWN plane: `JOINT[part] = (side axis, outside axis)` from the moving frame; + around the side axis opens, - curls towards the suckers,
+  also for the mirrored side. Small angles: write axis * angle into the 3 Euler channels; curl + sway of equal frequency merge into one sine per axis (255-character limit).
+- 4 parts per tentacle, idle 1.6 / 3.2 / 4.8 / 4.8 deg, lag 0.85 rad per joint, other phase per pair, right side 0.7 rad later (perfect symmetry looks mechanical).
+- A gold frame that bridges a joint limits that joint: at most ~6 deg curl, otherwise a dark gap opens beside it.
+- One glow material per joint index: the flash runs from the body to the tips.
+- Hanging tail blade between the rear tentacles: drawn in the concept, but odd once the tentacles do not cover it - close the underside with a shingle bowl.

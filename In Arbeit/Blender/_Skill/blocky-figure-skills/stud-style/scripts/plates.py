@@ -527,3 +527,39 @@ def trident_shrine(name, radius, colors=None, seed=7):
         c = V((x, y, Z + 0.05)); q = Part(f"{name}_PoolCrystal{i + 1}_Pedestal", pivot=c); bp.gem(q, c, V((tx - x, ty - y, h)), r, h, cry + cry[:2], waist=0.62); q.finish(); out["crystals"].append(q)
     b.finish(); g.finish(); out["base"] = b
     return out
+
+def animate_trident_shrine(pl, ctrl, frames=180, hit=106, speed=26, bubbles=12, burst=26, seed=4, free=None):
+    """Calm: glow breathes, crystals hover, corals sway, bubbles rise. At `hit` the crystal rock jumps and flashes, two light rings run over the floor,
+    a burst of bubbles shoots up, post crystals jump from the front to the back. Extra parts are hidden inside the drum in the rest pose. Returns the timeline."""
+    import blocky_parts as bp
+    nm, R, L, rnd, V = pl["name"], pl["radius"], frames, random.Random(seed), Vector; Z = 0.78; mark = bpy.data.materials[f"{nm}_PedMark"]; cry = [bpy.data.materials[f"{nm}_Ped{k}"] for k in ("Cry2", "Cry")]; tl = {}
+    assert hit > 24 and hit + speed + 40 <= L, "the pulse must start and end inside the loop"
+    for k in range(2):                                                          # light rings, radius 1 -> scaled
+        q = bk.Part(f"{nm}_Pulse{k + 1}_Pedestal", pivot=(0, 0, 0.6), outline=False, bevel=False); e = lambda a, r, h: V((r * math.cos(a), r * math.sin(a), h))
+        for i in range(40): a, b = 2 * math.pi * i / 40, 2 * math.pi * (i + 0.82) / 40; w = (0.045, 0.025)[k]; bp.hexa(q, [e(a, 1 - w, 0.57), e(b, 1 - w, 0.57), e(b, 1, 0.57), e(a, 1, 0.57)], [e(a, 1 - w, 0.6), e(b, 1 - w, 0.6), e(b, 1, 0.6), e(a, 1, 0.6)], mark)
+        q.finish(); a = hit + 9 * k; U = f"min(max((frame-{a})/{speed},0),1)"; tl[q.name] = (a, a + speed)
+        for ax in (0, 1): bk._drv(q.obj, "scale", ax, f"{R * 0.22:.3f}+{R * 0.6:.3f}*{U}", ctrl)
+        bk._drv(q.obj, "location", 2, f"0.6+{Z - 0.6 + 0.035:.3f}*smoothstep(0,0.12,{U})*(1-smoothstep(0.85,1,{U}))", ctrl)
+    free = free or [(0.42 * R, 0.5 * R), (-0.42 * R, 0.5 * R), (0.0, 0.62 * R), (0.5 * R, 0.0), (-0.5 * R, 0.0), (0.0, -0.5 * R)]
+    def cube(n, c, s, m): q = bk.Part(f"{nm}_{n}_Pedestal", pivot=c, outline=True, bevel=False); q.box((s, s, s), c, m, [rnd.uniform(0, 90) for _ in range(3)]); q.finish(); return q
+    for i in range(bubbles):
+        x, y = free[i % len(free)]; c = V((x + rnd.uniform(-0.1, 0.1), y + rnd.uniform(-0.1, 0.1), 0.55)); q = cube(f"Bubble{i + 1:02d}", c, rnd.uniform(0.045, 0.085), cry[i % 2]); U = f"fmod((frame-1)/{L / 2}+{i * 5 % bubbles / bubbles:.4f},1)"
+        bk._drv(q.obj, "location", 2, f"0.55+{rnd.uniform(1.0, 1.5):.3f}*{U}", ctrl); bk._drv(q.obj, "location", 0, f"{c.x:.4f}+0.05*sin(9*{U}+{i})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"(0.5+0.6*{U})*(1-smoothstep(0.85,1,{U}))", ctrl)
+    for i in range(burst):
+        t = 2.39996 * i; c = V((0.2 * math.cos(t), 0.2 * math.sin(t), 0.6)); q = cube(f"Burst{i + 1:02d}", c, rnd.uniform(0.05, 0.11), cry[i % 2]); a, T, e, h = hit + rnd.uniform(0, 6), rnd.uniform(26, 40), R * rnd.uniform(0.25, 0.6), rnd.uniform(0.7, 1.3)
+        U = f"min(max((frame-{a:.1f})/{T:.1f},0),1)"; E = f"(1-pow(1-{U},2))"
+        for ax, v in ((0, math.cos(t)), (1, math.sin(t))): bk._drv(q.obj, "location", ax, f"{c[ax]:.4f}+{e * v:.4f}*{E}", ctrl)
+        bk._drv(q.obj, "location", 2, f"0.6+{h:.3f}*{E}", ctrl); bk._drv(q.obj, "rotation_euler", i % 3, f"4*{U}", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"1-smoothstep(0.55,1,{U})", ctrl)
+    for i, q in enumerate(pl["crystals"]): bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(hit - 24, 0), (hit - 4, -0.08), (hit + 4, 0.12), (hit + 16, 0.02), (hit + 34, 0)], ctrl, idle=(0.01, 2, 0.9 * i, L))
+    for i, (q, t) in enumerate(pl["posts"]):
+        d = math.degrees(abs((t + math.pi) % (2 * math.pi) - math.pi)); a = hit + speed * 0.6 + d / 12; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 3, 0), (a + 4, 0.13), (a + 11, 0.09), (a + 26, 0)], ctrl, idle=(0.008, 2, 0.8 * i, L))
+    for i, (q, t) in enumerate(pl["corals"]):
+        a = hit + speed * 0.7
+        for ax, v in ((0, -math.sin(t)), (1, math.cos(t))): bk.drive_keys(q.obj, "rotation_euler", ax, 0.0, [(a, 0), (a + 7, 0.2 * v), (a + 17, -0.09 * v), (a + 40, 0)], ctrl, idle=(0.045, 2, 0.8 * i + ax, L))
+    fl = lambda a, v: [(a - 4, 0), (a + 3, v), (a + 16, v * 0.6), (a + 44, 0)]
+    for m, v, u, d in (("Mark", 1.0, 0.18, 4), ("Cry2", 0.6, 0.05, 0), ("Cry", 0.6, 0.2, 0), ("Cry3", 0.45, 0.2, 0)): glow_keys(bpy.data.materials[f"{nm}_Ped{m}"], fl(hit + d, v), ctrl, u, idle=(0.12, 3, 0, L))
+    ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.1, 0.7, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (0, -0.3, Z + 0.75)
+    bk.drive_keys(ld, "energy", None, 0.0, [(hit - 3, 0), (hit + 4, 60), (hit + 18, 35), (hit + 46, 0)], ctrl)
+    return tl
