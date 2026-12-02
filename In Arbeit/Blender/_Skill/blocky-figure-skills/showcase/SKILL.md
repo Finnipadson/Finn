@@ -39,3 +39,10 @@ description: Turn a finished stud-style / blocky Blender model into an animated,
 ## Files
 - `references/plates.md` - themed animated plates (crystal cave, ideas for sea/lava), beats, lessons, concept prompt recipe.
 - `references/presets-and-motion.md` - preset colour tables, how to add a preset, camera move options, troubleshooting.
+
+## Legs that move like real legs (user feedback 2026-12-02: rigid legs looked unnatural)
+- NEVER turn a whole leg as one stiff piece from the hip. Build every walking leg as thigh -> shank -> foot (pivots hip, knee, ankle; knee pivot 2-5 px off the line towards its bend side: birds and hind legs back, front legs of mammals forward) and close the knee with a roll or let one block sit on the pivot.
+- Use `leg_rig.solve(body, legs, frames, floor)` (stud-style/scripts/leg_rig.py) AFTER the body has its drivers: planted feet stay exact, knees bend when the body ducks, gestures follow a foot path `(frame, dy, dz, pitch)`.
+- Scratch / paw path: lift with toes hanging (pitch 40-50) -> reach forward (pitch 12) -> touch down (pitch -4) -> long drag back, heel rising (pitch 14) -> lift again. Second stroke smaller than the first, about 30 frames per stroke.
+- Weight first: 8-10 frames before the foot lifts, the body shifts to the other leg (-0.10..-0.13 BU), rolls 2-3 deg, the neck counter-rolls; small body pitch against every drag.
+- `drive_keys` uses smoothstep between keys = full stop at every key, fine for single beats, jerky for paths with many keys. `leg_rig.smooth` runs through in-between keys.

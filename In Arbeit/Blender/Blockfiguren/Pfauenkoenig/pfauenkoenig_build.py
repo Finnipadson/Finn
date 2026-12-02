@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
 import plates; importlib.reload(plates)
+import leg_rig; importlib.reload(leg_rig)
 bk.WELD = True
 from mathutils import Vector
 
@@ -182,9 +183,11 @@ def _legs():
         for z, L, n, w, e, mt, o in ((372, 34, 8, 22, 4, NAVY, 10), (350, 46, 8, 24, 9, TEAL, 32), (322, 48, 8, 24, 14, BLUE, 10)):
             for i in range(n): a = o + 360 / n * i; blade(q, pt(z, a, -2), pt(z + L * (1 if i % 2 else 0.84), a + 2, e), O(a), w, mt[i % len(mt)], 5, 1.5, 13, 0.75)
         B = lambda x0, x1, y0, y1, z0, z1, m, c=4: bp.loft(q, [[f(X + x, y, z) for x, y in ((x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c))] for z in (z1, z0)], m)
+        q = part(f"Shank{"L" if s > 0 else "R"}", (s * 42, 5, 415), f"Leg{"L" if s > 0 else "R"}")[0]                              # joints: hip, gold knee (bends back like a bird), ankle
         B(-17, 17, -22, 24, 403, 427, M["gold"]); kn = [(-13, 406), (13, 406), (17, 413), (8, 424), (-8, 424), (-17, 413)]; bp.loft(q, [[f(X + x, -21, z) for x, z in kn], [f(X + x * 0.85, -27, 414 + (z - 414) * 0.85) for x, z in kn]], M["gold2"]); stud4(q, f(X + 1, -26.5, 414), V((0, -1, 0)), V((0, 0, 1)), 0.05, 0.065, 0.04, ("cc", "cb", "cb", "cc"))
         oc = [(-14, 405), (14, 405), (19, 414), (12, 425), (-12, 425), (-19, 414)]; bp.loft(q, [[f(X + 16, 1 + y, z) for y, z in oc], [f(X + 20, 1 + y * 0.8, 414 + (z - 414) * 0.8) for y, z in oc]], M["gold2"]); stud4(q, f(X + 19.8, 1, 414), V((s, 0, 0)), V((0, 0, 1)), 0.055, 0.07, 0.035, ("cc", "cb", "cb", "cc"))
-        B(-12.5, 12, -13, 15, 426, 442, M["gold2"]); B(-14, 13.5, -15.5, 17, 442.5, 459, M["gold"]); B(-19, 20, -26, 23, 458, 474, M["gold2"]); B(-17, 20, -20, 25, 472, 484, M["gold"]); B(-20, 24, -20, 26, 483, 493, M["dark"], 3)
+        B(-12.5, 12, -13, 15, 426, 442, M["gold2"]); B(-14, 13.5, -15.5, 17, 442.5, 466, M["gold"])
+        q = part(f"Foot{"L" if s > 0 else "R"}", (s * 42, 0, 464), f"Shank{"L" if s > 0 else "R"}")[0]; B(-19, 20, -26, 23, 458, 474, M["gold2"]); B(-17, 20, -20, 25, 472, 484, M["gold"]); B(-20, 24, -20, 26, 483, 493, M["dark"], 3)
         for (tx, ty), w in (((-33, -49), 18), ((3, -70), 19), ((39, -49), 18), ((14, 47), 18)):      # 3 front toes + 1 back toe: knuckle block, drop block, big dark claw
             A, T = V((2 + tx * 0.2, (-10 if ty < 0 else 12), 0)), V((tx, ty, 0)); L = (T - A).length; u = (T - A) / L; n = V((-u.y, u.x, 0)) * w / 2; K = lambda a, z, k=1.0: [f(X + (A + u * (L * a) + n * m * k).x, (A + u * (L * a) + n * m * k).y, z) for m in (-1, 1)]
             bx = lambda R, m: bp.loft(q, [K(a, t, k) + K(a2, b, k)[::-1] for a, t, a2, b, k in R], m)
@@ -341,12 +344,13 @@ def animate(wild=0.5, frames=FRAMES):
     c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
     def rot(k, ax, keys, idle=None, ch="rotation_euler"): bk.drive_keys(P[k].obj, ch, ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L) if idle else None)
     # body pitches and ducks; the legs get the opposite move, so the feet stay planted
-    T = (H - 52, H - 20, H - 7, H + 2, H + 10, H + 30); th = list(zip(T, (0, 4.0, 4.6, -2.6, -1.0, 0))); lift = list(zip(T, (0, -0.035, -0.045, 0.03, 0.01, 0)))
+    T = (H - 52, H - 20, H - 7, H + 2, H + 10, H + 30); th = list(zip(T, (0, 4.0, 4.6, -2.6, -1.0, 0))); lift = list(zip(T, (0, -0.12, -0.145, 0.02, 0.0, 0)))
     rot("Body", 0, th); bk.drive_keys(b, "location", 2, b.location[2], lift, c, idle=(0.012, 2, 0, L)); bk.drive_keys(b, "location", 0, 0.0, none, c, idle=(0.014, 1, 0.5, L))
-    for k in ("LegL", "LegR"):
-        o = P[k].obj; y, z = o.location[1], o.location[2]; rot(k, 0, [(f, -v) for f, v in th]); bk.drive_keys(o, "location", 0, o.location[0], none, c, idle=(-0.014, 1, 0.5, L))
-        bk.drive_keys(o, "location", 1, y, [(f, z * r(v)) for f, v in th], c); bk.drive_keys(o, "location", 2, z, [(f, -y * r(v) - u) for (f, v), (_, u) in zip(th, lift)], c, idle=(-0.012, 2, 0, L))
-    S = (10, 18, 25, 33, 40, 47); o = P["LegL"].obj; bk.drive_keys(o, "delta_rotation_euler", 0, 0.0, [(f, r(v)) for f, v in zip(S, (0, -13, 5, -13, 5, 0))], c); bk.drive_keys(o, "delta_location", 2, 0.0, list(zip(S, (0, 0.13, 0.05, 0.13, 0.05, 0))), c)
+    sh = [(3, 0), (12, 1), (58, 1), (71, 0)]                        # weight on the right foot while the left one scratches
+    bk.drive_keys(b, "delta_location", 0, 0.0, [(f, -0.13 * v) for f, v in sh], c); rot("Body", 1, [(f, -3.0 * v) for f, v in sh]); rot("Neck", 1, [(f + 3, 3.5 * v) for f, v in sh])
+    rot("Body", 0, [(12, 0), (21, -1.4), (33, 1.6), (45, -1.2), (57, 1.4), (69, 0)], None, "delta_rotation_euler")
+    S = [(5, 0, 0, 0), (13, 0.10, 0.20, 40), (20, -0.20, 0.19, 12), (25, -0.30, 0, -3), (35, 0.10, 0, 14), (41, 0.09, 0.17, 40), (47, -0.19, 0.16, 12), (51, -0.27, 0, -3), (60, 0.05, 0, 10), (65, 0.05, 0.07, 16), (71, 0, 0, 0)]
+    fl = PL["floor"]; leg_rig.solve(P["Body"], [dict(hip=P[f"Leg{k}"], knee=P[f"Shank{k}"], foot=P[f"Foot{k}"], sole=[(p3(0, y, 0).y, fl) for y in (-76, 52)], path=S if k == "L" else None) for k in "LR"], L, fl)
     rot("Neck", 0, [(H - 52, 0), (H - 20, 10), (H - 8, 12), (H + 3, -9), (H + 24, -5), (H + 46, 0)], (1.0, 2, 0.6)); rot("Neck", 2, [(6, 0), (18, 7), (42, 7), (54, 0)], (1.3, 1, 1.0))
     rot("Head", 0, [(H - 50, 0), (H - 18, 8), (H - 8, 10), (H + 4, -11), (H + 24, -6), (H + 47, 0)], (1.2, 2, 1.4)); rot("Head", 2, [(6, 0), (17, 11), (28, 8), (42, 13), (55, 0)], (1.8, 1, 1.6)); rot("Head", 1, [(H + 8, 0), (H + 14, 3), (H + 20, -3), (H + 26, 2), (H + 34, 0)], (1.2, 1, 2.4))
     rot("Jaw", 0, [(H - 46, 0), (H - 20, -10), (H - 4, -10), (H + 3, 13), (H + 26, 10), (H + 40, 0)], (1.5, 2, 1.0))

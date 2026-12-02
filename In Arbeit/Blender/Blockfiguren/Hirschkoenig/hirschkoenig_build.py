@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
 import plates; importlib.reload(plates)
+import leg_rig; importlib.reload(leg_rig)
 bk.WELD = True
 from mathutils import Vector
 
@@ -177,16 +178,21 @@ def _legs():
     g = ("gold2", "gold"); N = 12
     def side(s, f):
         for k, T in LG.items():
-            q, d = part(f"Leg{k}{'L' if s > 0 else 'R'}", (s * T[1][1], T[1][2], T[1][0] + 10), "Body"); T2 = [(r[0],) + r[1:] for r in T]
+            q, d = part(f"Leg{k}{'L' if s > 0 else 'R'}", (s * 50, (-74, 70)[k == "B"], (272, 270)[k == "B"]), "Body"); T2 = [(r[0],) + r[1:] for r in T]
             def pt(a, z, m=1.0, e=0.0): cx, cy, hx, hy = lerp(T2, z); c, n = math.cos(math.radians(a)), math.sin(math.radians(a)); return f(cx + sg(c, 0.72) * (hx * m + e), cy + sg(n, 0.72) * (hy * m + e), z)
-            zs = [r[0] for r in T if r[0] <= 412]; R = [[pt(30 * (j + 0.5), z) for j in range(N)] for z in zs]; skin(q, R, lambda i, j: M["bark"] if (i * 5 + j * 3) % 4 else M["bark2"], 0.75, 0.005, 0.8, seed=11, wide=(1, 2, 2))
+            zk, yk = ((344, -82), (368, 88))[k == "B"]; zs = [r[0] for r in T if r[0] <= 412]; Z1, Z2 = [z for z in zs if z <= zk], [z for z in zs if z >= zk]; bark = lambda i, j: M["bark"] if (i * 5 + j * 3) % 4 else M["bark2"]
+            R = [[pt(30 * (j + 0.5), z) for j in range(N)] for z in Z1]; skin(q, R, bark, 0.75, 0.005, 0.8, seed=11, wide=(1, 2, 2)); up = q
             if k == "B": bp.loft(q, [R[0], [sum(R[0], V()) / N + (x - sum(R[0], V()) / N) * 0.6 + V((0, 0, 0.05)) for x in R[0]]], M["bark2"])
+            cx, cy, hx, hy = lerp(T2, zk); J = lambda x, m: [f(cx + x, cy + math.cos(t) * hy * m, zk + math.sin(t) * hy * m) for t in [math.pi * (j + 0.5) / 5 for j in range(10)]]; bp.loft(q, [J(-hx * 0.9, 0.7), J(-hx * 0.8, 0.9), J(hx * 0.8, 0.9), J(hx * 0.9, 0.7)], lambda j: M["bark2" if j % 2 else "bark"])      # knee roll closes the gap when the leg bends
+            q = part(f"Shank{k}{'L' if s > 0 else 'R'}", (s * 50, yk, zk), f"Leg{k}{'L' if s > 0 else 'R'}")[0]; skin(q, [[pt(30 * (j + 0.5), z) for j in range(N)] for z in Z2], bark, 0.75, 0.005, 0.8, seed=11, wide=(1, 2, 2))
             skin(q, [[pt(30 * (j + 0.5), z) for j in range(N)] for z in (412, 431, 450)], lambda i, j: M["stone"] if (i + j) % 3 else M["stone2"], 0.75, 0.004, 0.8, seed=12, wide=(1, 2))
             cx, cy = 50, (-82, 81)[k == "B"]; oc = lambda hx, hy, z, y=0.0: [f(cx + sg(math.cos(t), 0.6) * hx, cy + y + sg(math.sin(t), 0.6) * hy, z) for t in [math.pi * (j + 0.5) / 6 for j in range(12)]]
+            sk = q; q = part(f"Foot{k}{'L' if s > 0 else 'R'}", (s * 50, cy, 452), f"Shank{k}{'L' if s > 0 else 'R'}")[0]; bp.loft(q, [oc(17, 20, 440), oc(19, 22, 452)], M["stone2"])
             bp.loft(q, [oc(22, 24.5, 449), oc(22.8, 25.5, 464)], lambda j: M[g[(j // 2) % 2]]); bp.loft(q, [oc(19, 22, 463), oc(19.5, 23, 467)], M["dark"])
             for m in (-1, 1):                                   # split hoof: two front toes + heel block
                 X = lambda x, y, z: f(cx + m * x, cy + y, z); bp.loft(q, [[X(1, -26, 466), X(14, -25, 466), X(22, -17, 466), X(22, -3, 466), X(1, -3, 466)], [X(1.5, -38, 488), X(17, -36, 488), X(27, -25, 488), X(26, -2, 488), X(1.5, -2, 488)]], M["stone2"])
                 bp.loft(q, [[X(1, -2, 466), X(22, -2, 466), X(22, 15, 466), X(15, 23, 466), X(1, 23, 466)], [X(1.5, -1, 488), X(26, -1, 488), X(26, 18, 488), X(18, 27, 488), X(1.5, 27, 488)]], M["stone2"])
+            q = sk
             # guards on the front (front legs) and on the outer side: u = pixels across the face (+ = outward / backward)
             def guard(a0, um):
                 K = lambda u, z, e=1.5: (lambda c, hx, hy: (pt(c, z, 1.0, e), V((s * math.cos(math.radians(c)), math.sin(math.radians(c)), 0.05))))(a0 + um * u * 1.78, 0, 0)
@@ -311,13 +317,13 @@ def animate(wild=0.5, frames=FRAMES):
     c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
     rot = lambda k, ax, keys, idle=None: bk.drive_keys(P[k].obj, "rotation_euler", ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L) if idle else None)
     # body pitches a little; the legs get the opposite move, so the feet stay planted
-    K = (H - 50, H - 22, H - 9, H, H + 8, H + 30); th = list(zip(K, (0, -2.4, -2.6, 1.2, -0.8, 0))); lift = list(zip(K, (0, 0.03, 0.035, -0.05, 0.015, 0)))
+    K = (H - 50, H - 22, H - 9, H, H + 8, H + 30); th = list(zip(K, (0, -2.4, -2.6, 1.2, -0.8, 0))); lift = list(zip(K, (0, -0.03, -0.035, -0.07, 0.0, 0)))
     rot("Body", 0, th); bk.drive_keys(b, "location", 2, b.location[2], lift, c, idle=(0.014, 2, 0, L)); bk.drive_keys(b, "location", 0, 0.0, none, c, idle=(0.016, 1, 0.5, L))
-    for k in ("LegFL", "LegFR", "LegBL", "LegBR"):
-        o = P[k].obj; y, z = o.location[1], o.location[2]; rot(k, 0, [(f, -v) for f, v in th]); bk.drive_keys(o, "location", 0, o.location[0], none, c, idle=(-0.016, 1, 0.5, L))
-        bk.drive_keys(o, "location", 1, y, [(f, z * r(v)) for f, v in th], c); bk.drive_keys(o, "location", 2, z, [(f, -y * r(v) - u) for (f, v), (_, u) in zip(th, lift)], c, idle=(-0.014, 2, 0, L))
-    o = P["LegFL"].obj; T = (12, 21, 30, 38, 48, H - 48, H - 22, H - 9, H)                # paws twice, then raises the hoof and stamps (delta channels = on top of the planted foot)
-    bk.drive_keys(o, "delta_rotation_euler", 0, 0.0, [(f, r(v)) for f, v in zip(T, (0, -15, 7, -15, 0, 0, -30, -34, 0))], c); bk.drive_keys(o, "delta_location", 2, 0.0, list(zip(T, (0, 0.07, 0.035, 0.07, 0, 0, 0.06, 0.07, 0))), c)
+    sh = [(2, 0), (13, 1), (H - 8, 1), (H + 14, 0)]                 # weight on the right side while the left hoof works
+    bk.drive_keys(b, "delta_location", 0, 0.0, [(f, -0.10 * v) for f, v in sh], c); bk.drive_keys(b, "rotation_euler", 1, 0.0, [(f, r(-1.8 * v)) for f, v in sh], c); rot("Neck", 1, [(f + 3, 2.2 * v) for f, v in sh])
+    bk.drive_keys(b, "delta_rotation_euler", 0, 0.0, [(f, r(v)) for f, v in ((13, 0), (25, -0.8), (38, 1.0), (54, -0.7), (66, 0.8), (76, 0))], c)
+    S = [(4, 0, 0, 0), (13, 0.08, 0.27, 48), (21, -0.32, 0.23, 16), (27, -0.42, 0, -5), (39, 0.12, 0, 16), (46, 0.09, 0.24, 46), (53, -0.30, 0.2, 14), (58, -0.37, 0, -5), (69, 0.04, 0, 8), (76, 0, 0.06, 20), (89, -0.12, 0.40, 54), (H - 6, -0.16, 0.46, 56), (H - 3, -0.13, 0.30, 36), (H - 1, -0.06, 0.10, 12), (H, 0, 0, 0)]
+    fl = PL["floor"]; leg_rig.solve(P["Body"], [dict(hip=P[f"Leg{k}"], knee=P[f"Shank{k}"], foot=P[f"Foot{k}"], sole=[(P[f"Foot{k}"].pivot.y + y, fl) for y in (-0.37, 0.27)], path=S if k == "FL" else None) for k in ("FL", "FR", "BL", "BR")], L, fl)
     rot("Neck", 0, [(H - 52, 0), (H - 22, 12), (H - 9, 13), (H + 2, -6), (H + 14, -3), (H + 36, 0)], (0.8, 2, 0.6)); rot("Neck", 2, [(8, 0), (20, 6), (40, 6), (54, 0)], (1.2, 1, 1.0))
     rot("Head", 0, [(H - 50, 0), (H - 20, 13), (H - 8, 15), (H + 3, -9), (H + 15, -3), (H + 38, 0)], (1.0, 2, 1.4)); rot("Head", 2, [(8, 0), (21, 8), (40, 8), (55, 0)], (1.6, 1, 1.6)); rot("Head", 1, none, (1.1, 1, 2.4))
     for k, s in (("L", 1), ("R", -1)):
