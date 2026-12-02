@@ -110,3 +110,10 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Grey shine on dark blocks at flat angles: `Specular IOR Level` 0-0.05.
 - Eyes must be seen from the front: skull narrower than the lip band in front of the eye, brow edge above it, shelf between lip and skull flat.
 - `bp.loft` as a ring needs `caps=False` and the first ring again at the end, else the cap covers the floor.
+
+## Lessons from the Kristallskorpion (version 3)
+- `crystal_cave(..., mats=M)` = fine floor (1 + 6 + 11 slabs) + cut crystals on stone collars; `animate_crystal_cave(..., feet=, grow=, flash=)`: slabs under feet stay down.
+- Sheet views are often seen from ~10 deg above and the SIDE view is turned: read depth from that (row + 0.167 * y), and tilt the model the same way before `score_views`.
+- Crystals: `bp.cut` / `bp.claw` + bevel with a light material (width 0.01, angle 13 deg) = the white cut edges of the concept. Claws from 3 sections, not 6 (looks like a banana with a grid).
+- Studs on dark armour: own material outside the `finish_edges` list, else every stud gets a light frame and the armour looks like a wireframe.
+- Tail strike: solve the joint angles numerically (tip target, clearance over crown and back), and let the TIP joints open 3-4 frames before the root lands, else the stinger cuts through the head.

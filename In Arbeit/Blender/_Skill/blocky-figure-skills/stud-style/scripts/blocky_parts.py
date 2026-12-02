@@ -196,3 +196,29 @@ def leaf(q, base, tip, w, n, th, mats, bend=0.0, rim=0.15, root=0.62, pale=False
         for i in range(3): f([P(i, s, 0, e), P(i + 1, s, 0, e), P(i + 1, s, 0, -e), P(i, s, 0, -e)], "rim", c((T[i] + T[i + 1]) / 2))
         f([P(3, s, 0, e), t + n * e * 0.3, t - n * e * 0.3, P(3, s, 0, -e)], "rim", c(0.84))
         f([P(0, s, 0, e), P(0, s, r, zi[0]), c(0) + n * zs[0], c(0) - n * zs[0], P(0, s, r, -zi[0]), P(0, s, 0, -e)], "deep", c(0.3))
+
+# ---- added with the Kristallskorpion (version 3)
+def shell(q, rings, mats, key, caps=("deep", "deep")):
+    """Closed solid through rings of points; key(i, j) = material key (in mats) of the face in section i, side j."""
+    r = [_tf(q, x) for x in rings]; n = len(r[0]); c = [sum(x, Vector()) / n for x in r]
+    for i in range(len(r) - 1):
+        for j in range(n): k = (j + 1) % n; _face(q, [r[i][j], r[i][k], r[i + 1][k], r[i + 1][j]], mats[key(i, j)], (c[i] + c[i + 1]) / 2)
+    for e, i in ((0, 0), (1, -1)): _face(q, r[i], mats[caps[e]], sum(c, Vector()) / len(c))
+
+GEM = (("mid2", "deep2", "deep", "deep", "mid", "mid2"), ("mid", "deep2", "deep2", "mid", "rim", "pale"))      # (foot, point): six facets, starting at the ridge
+def cut(q, base, tip, w, n, mats, cols=GEM, waist=0.42, foot=0.66, th=0.8):
+    """Cut crystal like in the concept sheets: narrow foot, widest at `waist`, long point, a ridge looks to n, light side on image left.
+    Give the part light edges afterwards: bevel modifier width 0.01, angle 13 deg, material = a light glow (see kristallskorpion_build.build)."""
+    b, t = Vector(base), Vector(tip); u = (t - b).normalized(); n = Vector(n); n = (n - u * n.dot(u)).normalized(); v = u.cross(n); v = v if v.x + v.y * 0.5 > 0 else -v; r = w / 2 / 0.866
+    ring = lambda x, k: [b + (t - b) * x + (n * math.cos(a) * th + v * math.sin(a)) * r * k for a in [math.pi / 3 * j for j in range(6)]]
+    shell(q, [ring(0, foot), ring(waist, 1.0), ring(1.0, 0.015)], mats, lambda i, j: cols[i][j], (cols[0][2], cols[1][0]))
+
+BLADE = (("rim", "pale", "fine"), ("mid", "mag", "hot"), ("deep", "deep2", "mag"), ("deep", "deep2", "mid"), ("deep2", "mid", "mag"), ("mid2", "rim", "pale"))
+def claw(q, pts, w, th, n, mats, cols=BLADE, prof=(0.84, 1.0, 0.66, 0.015), sec=((1, 0), (0.55, 0.8), (-0.4, 1.0), (-1, 0), (-0.4, -0.9), (0.55, -0.8))):
+    """Curved crystal claw / stinger / pincer along pts: light strip on the outer edge, colour steps from root to tip. The broad face lies in the plane of the
+    curve (n only picks the side). Few sections (3) = clear facets, many = a boring smooth banana."""
+    c = resample([Vector(p) for p in pts], len(prof) - 1); R = []; o = c[len(c) // 2] - (c[0] + c[-1]) / 2; N = (c[-1] - c[0]).cross(o); n = Vector(n); n = n if N.length < 1e-4 else N if N.dot(n) > 0 else -N
+    for i, p in enumerate(c):
+        u = (c[min(i + 1, len(c) - 1)] - c[max(i - 1, 0)]).normalized(); f = (n - u * n.dot(u)).normalized(); v = u.cross(f); v = v if v.dot(o) > 0 else -v
+        R.append([p + (v * a * w + f * b * th) / 2 * prof[i] for a, b in sec])
+    shell(q, R, mats, lambda i, j: cols[j][min(i, len(cols[j]) - 1)], (cols[2][0], cols[0][-1])); return c

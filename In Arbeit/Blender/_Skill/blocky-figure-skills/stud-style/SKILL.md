@@ -78,7 +78,7 @@ Shapes for concepts with chamfered blocks and overlapping plates (proven on the 
 rings around a sideways axis look like a snail shell), `horn` (curved horn/claw), `spike_dir`, `bar` (crack/vein strip on a surface), `resample`, `polyline`.
 Many small plates need a calm print: `stud_mat(cell=0.2, stud=0.4, contrast=0.5)`. Saturated glow: base colour almost black, emission colour saturated,
 strength 1.0-1.4 (a bright lit base or strength > 2 turns orange into salmon / white).
-Also (Walhai): `loft` (closed shell through rings), `gem` (big clean faceted crystal), `trident`, `leaf` (Kristallhai: cut crystal blade for fins, crests, tail lobes: bright rim, 4 blue steps inside, ridge, bow), and `finish_edges(part, mats, edge_mat)`
+Also (Walhai): `loft` (closed shell through rings), `gem` (big clean faceted crystal), `trident`, `leaf` (Kristallhai: cut crystal blade for fins, crests, tail lobes: bright rim, 4 blue steps inside, ridge, bow), `cut` (Kristallskorpion: six-sided cut crystal, dark -> light facets), `claw` (curved crystal claw / stinger from 3 sections), and `finish_edges(part, mats, edge_mat)`
 = finish + lighter bevel edges on the main-colour blocks - use it for every DARK main colour. It needs `bk.WELD = True` at the top of the
 build script (blocks become closed solids: real bevels, unbroken ink corners). White squares / glow lines go into a `<part>_Print` child
 without outline and bevel, oriented by the face normal (a guessed normal cuts through the face).
@@ -105,3 +105,5 @@ Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_r
 
 ## Definition of done
 All MUST rules pass in a 4-view contact sheet (`bk.contact_sheet`, incl. the top view) and a 1080 px hero render was inspected.
+
+Sideways legs (scorpion, crab, spider): `leg_rig.solve_side(body, legs, frames)` keeps the claw tips planted while the body ducks, sways and lunges; returns the overreach (must be 0).

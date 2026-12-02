@@ -39,3 +39,22 @@ def solve(body, legs, frames, floor, soft=0.05):
             for q, e_, loc in ((g["hip"], (n(r1), b, 0.0), g["off"] + shift), (g["knee"], (n(r2), 0.0, 0.0), None), (g["foot"], tuple(F.to_euler('XYZ')), None)):
                 o = q.obj; o.rotation_euler = e_; o.keyframe_insert("rotation_euler", frame=f)
                 if loc is not None: o.location = loc; o.keyframe_insert("location", frame=f)
+
+def solve_side(body, legs, frames):
+    """Legs that stand out sideways (scorpion, crab, spider): two bones in 3D, the claw tip stays planted or follows its path.
+    legs = [dict(hip=Part, knee=Part, tip=world point, path=[(frame, dx, dy, dz)] or None)]; everything below the knee turns as one piece."""
+    sc = bpy.context.scene; frame_ = lambda a, n: Matrix((a.normalized(), n.normalized(), a.cross(n).normalized())).transposed(); worst = 0.0
+    for g in legs:
+        h, k, t = g["hip"].pivot, g["knee"].pivot, Vector(g["tip"]); g["v"], g["t"], g["off"] = (k - h, t - k, t - h), t, h - body.pivot; g["m"] = g["v"][2].cross(g["v"][0]).normalized()
+        g["f"] = [smooth([(p[0], p[i]) for p in g["path"]]) for i in (1, 2, 3)] if g.get("path") else None
+        for q in (g["hip"], g["knee"]): q.obj.rotation_mode = 'QUATERNION'
+    for f in range(1, frames + 2):
+        x = f if f <= frames else 1; sc.frame_set(x); bpy.context.view_layer.update(); B = body.obj.matrix_world; R = B.to_3x3().normalized()
+        for g in legs:
+            T = g["t"] + (Vector([q(x) for q in g["f"]]) if g["f"] else Vector()); d = R.transposed() @ (T - B @ g["off"]); v1, v2, d0 = g["v"]; l1, l2 = v1.length, v2.length
+            D = min(d.length, (l1 + l2) * 0.999); worst = max(worst, d.length - D); d = d.normalized() * D; m = d0.rotation_difference(d) @ g["m"]; m = (m - d.normalized() * m.dot(d.normalized())).normalized()
+            e = math.acos(max(-1, min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D)))); w1 = Matrix.Rotation(e, 3, m) @ d.normalized() * l1; w2 = d - w1
+            R1 = frame_(w1, m) @ frame_(v1, g["m"]).transposed(); R2 = frame_(w2, m) @ frame_(v2, g["m"]).transposed()
+            for o, M in ((g["hip"].obj, R1), (g["knee"].obj, R1.transposed() @ R2)):
+                q = M.to_quaternion(); q = q if q.w > 0 else -q; o.rotation_quaternion = q; o.keyframe_insert("rotation_quaternion", frame=f)
+    return worst                                     # > 0: the body moves further than the legs can reach
