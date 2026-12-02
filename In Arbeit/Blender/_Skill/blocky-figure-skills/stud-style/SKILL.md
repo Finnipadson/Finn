@@ -78,9 +78,13 @@ Shapes for concepts with chamfered blocks and overlapping plates (proven on the 
 rings around a sideways axis look like a snail shell), `horn` (curved horn/claw), `spike_dir`, `bar` (crack/vein strip on a surface), `resample`, `polyline`.
 Many small plates need a calm print: `stud_mat(cell=0.2, stud=0.4, contrast=0.5)`. Saturated glow: base colour almost black, emission colour saturated,
 strength 1.0-1.4 (a bright lit base or strength > 2 turns orange into salmon / white).
+Also (Walhai): `loft` (closed shell through rings), `gem` (big clean faceted crystal), `trident`, and `finish_edges(part, mats, edge_mat)`
+= finish + lighter bevel edges on the main-colour blocks - use it for every DARK main colour. It needs `bk.WELD = True` at the top of the
+build script (blocks become closed solids: real bevels, unbroken ink corners). White squares / glow lines go into a `<part>_Print` child
+without outline and bevel, oriented by the face normal (a guessed normal cuts through the face).
 
 ### `scripts/plates.py`
-Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `animate_crystal_cave`, `animate_lava_rift`, `glow_keys`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
+Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `ocean_shrine` (gold drum, posts, corals, stepped pool; static so far), `animate_crystal_cave`, `animate_lava_rift`, `glow_keys`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
 
 ### `scripts/effects.py`
 `fire_breath(name, head, origin, direction, length, width, size, mouth, n)` + `animate_fire(fire, ctrl, start, life, repeat)`: jet of tilted cubes from a mouth

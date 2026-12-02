@@ -295,3 +295,90 @@ def animate_lava_rift(pl, ctrl, frames=180, hit=100, speed=20, still=()):
         tl[f"Ember{i + 1:02d}"] = ks = [(a, 0), (a + 11, h), (a + 14, h), (a + 28, 0)]
         bk.drive_keys(ob, "location", 2, ob.location[2], ks, ctrl); bk._drv(ob, "rotation_euler", 0, f"2*pi*{1 + i % 2}*smoothstep({a:.4g},{a + 28:.4g},frame)", ctrl)
     return tl
+
+# ----------------------------------------------------------------------------- theme: ocean shrine (Walhai)
+OCEAN = dict(stone="#1B1D4E", wall="#14163A", cobble="#2B3160", cobble2="#39407A", gold="#E3A233", violet="#8F1FA3", green="#136B58")
+OCEAN_POSTS = (30, 68, 112, 150)
+
+def ocean_shrine(name, radius, colors=None, seed=5):
+    """Round drum with two gold bands, 8 posts with gold claw caps + crystals, wave panels, trident medallion in front, cobbled
+    floor with a stepped pool (glowing water disc + 7 crystals), 4 x 2 corals on the diagonals. Moving parts for an animation:
+    water (disc + rings), crystals, posts (their crystals), corals. Angles: 0 = front (-Y), + = towards +X."""
+    import blocky_parts as bp
+    C = dict(OCEAN, **(colors or {})); lin = bk.hex2lin; rnd = random.Random(seed); R, z = radius, TOP_Z; V = Vector
+    mk = lambda k, c, r=0.7: bk.stud_mat(f"{name}_Ped{k}", lin(c), studs=False, rough=r)
+    stone, wall, cob, cob2, gold, violet, green = mk("Stone", C["stone"]), mk("Wall", C["wall"]), mk("Cobble", C["cobble"], 0.8), mk("Cobble2", C["cobble2"], 0.8), mk("Gold", C["gold"], 0.3), mk("Violet", C["violet"], 0.5), mk("Green", C["green"], 0.5)
+    ink = mk("Ink", "#07081C", 0.9)
+    def glow(k, col, e, base=(0.0, 0.03, 0.05)):
+        m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    mark, water, foam = glow("Mark", (0.02, 0.72, 1.0), 1.1), glow("Water", (0.0, 0.42, 0.85), 0.75), glow("Foam", (0.06, 0.85, 1.0), 1.1)
+    cry = [glow("Cry2", (0.1, 0.85, 1.0), 0.75, (0.05, 0.45, 0.6)), glow("Cry", (0.0, 0.5, 0.95), 0.55, (0.005, 0.3, 0.5)), glow("Cry3", (0.0, 0.25, 0.75), 0.5, (0.0, 0.15, 0.35))]
+    cry = [cry[0], cry[1], cry[2], cry[1]]; out = dict(name=name, radius=R, mark=mark, water_mat=water, foam=foam, posts=[], crystals=[], corals=[], water=[])
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); et = lambda d: V((math.cos(math.radians(d)), math.sin(math.radians(d)), 0)); up = V((0, 0, 1))
+    def wedge(q, a, b, r0, r1, z0, z1, mat, ch=0.0):
+        """Block of a ring between the angles a..b, radii r0..r1; ch = chamfer of the outer top edge."""
+        f = lambda d, r, h: er(d) * r + up * h
+        bp.hexa(q, [f(a, r0, z0), f(b, r0, z0), f(b, r1, z0), f(a, r1, z0)], [f(a, r0, z1), f(b, r0, z1), f(b, r1 - ch, z1), f(a, r1 - ch, z1)], mat)
+    def cobbles(q, n, r0, r1, z0, z1, off=0.0, ch=0.03):
+        for i in range(n):
+            a = off + 360 * i / n; wedge(q, a + 10 / n, a + 350 / n, r0, r1, z0, z1 + rnd.uniform(-0.008, 0.008), cob if rnd.random() < 0.65 else cob2, ch)
+    b = Part(f"{name}_Pedestal"); g = Part(f"{name}_Print_Pedestal", outline=False, bevel=False)
+    b.prism(48, R * 0.95, 0.36, (0, 0, 0), wall); b.prism(48, R * 0.93, z - 0.31, (0, 0, 0.3), ink)
+    n = 48
+    for i in range(n):                                                        # two gold bands made of single bricks, dark foot between
+        a = 360 * i / n; wedge(b, a + 0.12, a + 7.38, R * 0.86, R, 0.0, 0.1, gold, 0.015); wedge(b, a + 0.12, a + 7.38, R * 0.86, R * 0.985, 0.335, 0.425, gold, 0.015)
+    cobbles(b, 34, R * 0.74, R * 0.9, 0.36, 0.445); cobbles(b, 26, R * 0.58, R * 0.715, 0.36, 0.46, 4)
+    for i in range(48): wedge(g, 7.5 * i, 7.5 * i + 7.5, R * 0.712, R * 0.742, 0.36, 0.436, mark)                         # glowing ring in the floor
+    b.prism(40, R * 0.57, 0.12, (0, 0, 0.36), ink); cobbles(b, 22, R * 0.36, R * 0.56, 0.4, 0.555, 3, 0.05)                   # stepped pool
+    b.prism(40, R * 0.36, 0.2, (0, 0, 0.4), ink); cobbles(b, 16, R * 0.255, R * 0.37, 0.5, 0.665, 8, 0.04)
+    for i in range(48): wedge(g, 7.5 * i, 7.5 * i + 7.5, R * 0.366, R * 0.386, 0.5, 0.572, mark)
+    # posts
+    for s in (1, -1):
+        for d0 in OCEAN_POSTS:
+            d = s * d0; e, t = er(d), et(d); bx = lambda c, sz, m, q=b: q.box(sz, e * c[0] + t * c[1] + up * c[2], m, (0, 0, d))
+            bx((R * 0.965, 0, 0.21), (0.27, 0.22, 0.42), stone); bx((R * 0.975, 0, 0.05), (0.33, 0.26, 0.1), stone); bx((R * 0.975, 0, 0.115), (0.3, 0.25, 0.035), gold)
+            bx((R * 0.965, 0, 0.455), (0.33, 0.28, 0.09), gold)                                                             # claw cap: lintel + two bent claws + top plate
+            for k in (1, -1):
+                f = lambda r, w, h: e * r + t * (k * w) + up * h; r0, r1 = R * 0.965 - 0.13, R * 0.965 + 0.14
+                bp.hexa(b, [f(r0, 0.11, 0.36), f(r1, 0.11, 0.33), f(r1, 0.185, 0.33), f(r0, 0.185, 0.36)], [f(r0, 0.05, 0.56), f(r1 - 0.03, 0.05, 0.56), f(r1 - 0.02, 0.15, 0.5), f(r0, 0.15, 0.5)], gold)
+            bx((R * 0.955, 0, 0.545), (0.2, 0.2, 0.06), gold)
+            for c, sz in (((R * 0.965 + 0.112, 0, 0.235), (0.05, 0.02, 0.15)), ((R * 0.975 + 0.132, 0, 0.048), (0.16, 0.02, 0.045))): bx(c, sz, mark, g)
+            c = e * R * 0.955 + up * 0.57; q = Part(f"{name}_Post{len(out['posts']) + 1}_Pedestal", pivot=c); hx = lambda r, h: [c + (e * math.cos(a) + t * math.sin(a)) * r + up * h for a in [math.pi * k / 3 for k in range(6)]]
+            bp.loft(q, [hx(0.075, -0.02), hx(0.085, 0.14), hx(0.004, 0.29)], lambda j: cry[j % 4]); q.finish(); out["posts"].append((q, math.radians(d)))
+    # wave panels between the posts
+    for d in (49, 90, 131, 180, -131, -90, -49):
+        sg = 1 if d > 0 else -1; k = 1.25 if abs(d) in (90, 180) else 0.92
+        for q0, q1, m, dep in ((-1, 1, gold, 0),):
+            f = lambda u, h, o=0.0: er(d + math.degrees(u * k * sg / (R * 0.95))) * (R * 0.952 + o) + up * (0.222 + h)
+            pts = [(-0.18 + 0.36 * i / 10, 0.045 * math.sin(2 * math.pi * i / 10)) for i in range(11)]
+            for i, (p, q) in enumerate(zip(pts, pts[1:])): bp.bar(g, f(*p), f(*q), er(d), 0.03 + 0.014 * math.sin(math.pi * (i + 0.5) / 10), 0.018, mark)
+            for p, w in (((-0.09, -0.03), 0.028), ((0.09, 0.03), 0.028)): bp.bar(g, f(p[0] - w / 2, p[1]), f(p[0] + w / 2, p[1]), er(d), w, 0.018, mark)
+    # medallion with gold wings
+    c = V((0, -R - 0.02, 0.28)); f = lambda x, y, o=0.0: c + V((x, -o, y)); H = ((0, 0.29), (0.245, 0.15), (0.205, -0.14), (0, -0.285), (-0.205, -0.14), (-0.245, 0.15)); I = [(x * 0.76, y * 0.76) for x, y in H]
+    for i in range(6):
+        j = (i + 1) % 6; bp.hexa(b, [f(*H[i], -0.1), f(*H[j], -0.1), f(*I[j], -0.1), f(*I[i], -0.1)], [f(*[k * 0.95 for k in H[i]], 0.05), f(*[k * 0.95 for k in H[j]], 0.05), f(*I[j], 0.065), f(*I[i], 0.065)], gold)
+    for q in ((0, 1, 2, 3), (3, 4, 5, 0)): bp.hexa(b, [f(*I[k], -0.1) for k in q], [f(*I[k], 0.02) for k in q], wall)
+    bp.trident(g, f(0, 0.012, 0.033), (1, 0, 0), (0, 0, 1), (0, -1, 0), 0.36, mark)
+    for s in (1, -1):
+        for y, l, t in ((0.13, 0.2, 0.0), (0.065, 0.15, 0.02), (0.0, 0.1, 0.04)):
+            a = [(0.2, y - 0.035), (0.2 + l, y + 0.05), (0.2 + l * 1.06, y + 0.1), (0.2, y + 0.04)]; w = lambda x, o: -0.02 - t + o - 0.22 * max(0, x - 0.2)
+            bp.hexa(b, [f(s * x, v, w(x, -0.07)) for x, v in a], [f(s * x, v, w(x, 0.03)) for x, v in a], gold)
+    # rocks + corals on the diagonals
+    for sx in (1, -1):
+        for sy in (1, -1):
+            for x, y, r, h in ((0.86, 1.12, 0.12, 0.14), (1.2, 0.82, 0.13, 0.16), (1.0, 0.72, 0.09, 0.1), (0.6, 1.22, 0.09, 0.09)):
+                b.prism(5, r, h, (sx * x, sy * y, z), cob2 if r > 0.1 else cob, (0, 0, rnd.uniform(0, 72)), top_radius=r * 0.62)
+            for mat, x, y, k in ((violet, 1.03, 1.0, 1.0), (green, 0.8, 0.84, 1.08)):
+                o = V((sx * x, sy * y, z)); q = Part(f"{name}_Coral{len(out['corals']) + 1}_Pedestal", pivot=o); w = 0.075 * k; a = 45 * sx * sy
+                u = V((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)); bx = lambda x, h0, h1, ww=w: q.box((ww, w, (h1 - h0) * k), o + u * x * k + up * ((h0 + h1) / 2 * k), mat, (0, 0, a))
+                bx(0, -0.02, 0.26); bx(0, 0.262, 0.48, w * 0.96); bx(-0.075, 0.13, 0.2, w * 1.3); bx(-0.135, 0.13, 0.33); bx(0.075, 0.18, 0.25, w * 1.3); bx(0.135, 0.18, 0.37); q.finish(); out["corals"].append((q, math.atan2(o.y, o.x)))
+    b.finish(); g.finish(); out["base"] = b
+    # water disc in 3 rings (own parts) + 7 crystals fanned out
+    for i, (r0, r1, m) in enumerate(((0.0, 0.09, foam), (0.09, 0.185, water), (0.185, 0.262, foam))):
+        q = Part(f"{name}_Water{i + 1}_Pedestal", pivot=(0, 0, 0.6), outline=False, bevel=False); k = 24
+        for j in range(k): wedge(q, 360 * j / k, 360 * (j + 1) / k, max(R * r0, 0.004), R * r1, 0.55, 0.668 + 0.006 * (i == 2), m)
+        q.finish(); out["water"].append(q)
+    for i in range(7):
+        c = V((0, 0, 0.64)) if i == 0 else V((0.15 * math.cos(math.pi * (i - 1) / 3), 0.15 * math.sin(math.pi * (i - 1) / 3), 0.64))
+        q = Part(f"{name}_PoolCrystal{i + 1}_Pedestal", pivot=c); bp.gem(q, c, V((c.x * 2.6, c.y * 2.6, 1)), 0.15 if i == 0 else 0.11, 0.36 if i == 0 else 0.26, cry); q.finish(); out["crystals"].append(q)
+    return out

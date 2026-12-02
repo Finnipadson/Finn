@@ -19,6 +19,7 @@ CELL = 0.10            # size of one printed stud cell in BU
 BEVEL = 0.008          # crisp-edge bevel width in BU
 OUTLINE = 0.02         # ink outline thickness in BU (inverted hull) - ~1% of figure height
 OUTLINE_COLOR = (0.012, 0.012, 0.02)
+WELD = False           # True (set it in the build script): blocks from blocky_parts become closed solids -> real bevels, unbroken ink corners
 
 # ----------------------------------------------------------------------------- presets
 # Colours are linear RGB. Stage presets drive background, glow colour, floor and lights.
@@ -234,6 +235,7 @@ class Part:
     def finish(self, collection=None):
         """Create the object: flat shading, crisp bevel, inverted-hull ink outline."""
         me = bpy.data.meshes.new(self.name)
+        if WELD: bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
         self.bm.to_mesh(me); self.bm.free()
         ob = bpy.data.objects.new(self.name, me)
         (collection or _MODEL or bpy.context.scene.collection).objects.link(ob)

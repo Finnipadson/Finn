@@ -55,7 +55,7 @@ def fill_holes(mask):
 
 def fg_mask(rgb, bg=None, tol=0.11):
     if bg is None:
-        border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+        border = np.concatenate([rgb[5], rgb[-6], rgb[:, 5], rgb[:, -6]])             # 5 px inside: some sheets have a dark frame line
         bg = np.median(border, axis=0)
     return np.linalg.norm(rgb - bg, axis=2) > tol, bg
 

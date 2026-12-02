@@ -125,3 +125,44 @@ def resample(pts, n, fine=24):
         for k in range(fine):
             t = k / fine; out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     f = polyline(out + [pts[-1]]); return [f(i / n) for i in range(n + 1)]
+
+# ---- added with the Walhai
+def loft(q, rings, mat, caps=True):
+    """Closed shell through rings of points with the same count."""
+    r = [_tf(q, x) for x in rings]; n = len(r[0]); mid = [sum(x, Vector()) / n for x in r]
+    for i in range(len(r) - 1):
+        c = (mid[i] + mid[i + 1]) / 2
+        for j in range(n): k = (j + 1) % n; _face(q, [r[i][j], r[i][k], r[i + 1][k], r[i + 1][j]], mat(j) if callable(mat) else mat, c)
+    if caps:
+        c = sum(mid, Vector()) / len(mid); m = mat(0) if callable(mat) else mat
+        _face(q, r[0], m, c); _face(q, r[-1], m, c)
+
+def gem(q, base, d, r, h, mats, flat=1.0, sides=6, turn=0.5, waist=0.34):
+    """Big clean crystal: narrow foot, widest at `waist`, long point; facets alternate through `mats` (light, mid, dark)."""
+    b, d = Vector(base), Vector(d).normalized(); s = d.cross(Vector((0, 1, 0)) if abs(d.y) < 0.9 else Vector((1, 0, 0))).normalized(); u = d.cross(s)
+    ring = lambda t, k: [b + d * h * t + (s * math.cos(a) * flat + u * math.sin(a)) * r * k for a in [2 * math.pi * (i + turn) / sides for i in range(sides)]]
+    loft(q, [ring(-0.06, 0.62), ring(waist, 1.0), ring(1.0, 0.03)], lambda j: mats[j % len(mats)])
+
+def trident(q, c, u, v, n, s, mat):
+    """Glowing trident on a plane (centre c, right u, up v, normal n), s = height."""
+    c, u, v, n = Vector(c), Vector(u).normalized(), Vector(v).normalized(), Vector(n).normalized(); f = lambda a, b: c + (u * a + v * b) * s
+    line = lambda pts, w=0.085: [bar(q, f(*a), f(*b), n, w * s, 0.016, mat) for a, b in zip(pts, pts[1:])]
+    line([(0, -0.5), (0, 0.3)]); line([(0, -0.22), (-0.2, -0.17), (-0.31, -0.04), (-0.31, 0.16)]); line([(0, -0.22), (0.2, -0.17), (0.31, -0.04), (0.31, 0.16)])
+    for x, y, k in ((0, 0.3, 1.0), (-0.31, 0.14, 0.85), (0.31, 0.14, 0.85)):
+        t = [f(x - 0.11 * k, y), f(x + 0.11 * k, y), f(x + 0.008, y + 0.2 * k), f(x - 0.008, y + 0.2 * k)]
+        hexa(q, [p - n * 0.008 for p in t], [p + n * 0.008 for p in t], mat)
+
+def finish_edges(part, mats, edge_mat, width=0.012):
+    """finish() + light edge highlights: blocks made of `mats` (e.g. the main colour) stay in the part, their bevel faces get
+    `edge_mat`; all other blocks move to a child object <name>_Trim with the normal bevel. Dark figures read much better."""
+    import bmesh
+    idx = {i for i, m in enumerate(part.mats) if m in mats}; rest = [f for f in part.bm.faces if f.material_index not in idx]
+    if not idx or len(rest) == len(part.bm.faces): return part.finish()
+    t = None
+    if rest:
+        t = Part(part.name + "_Trim", part.pivot, part, outline=part.outline, bevel=part.bevel); t.bm.free(); t.bm = part.bm.copy(); t.mats = list(part.mats)
+        bmesh.ops.delete(part.bm, geom=rest, context='FACES'); bmesh.ops.delete(t.bm, geom=[f for f in t.bm.faces if f.material_index in idx], context='FACES')
+    part.mats.append(edge_mat); e = len(part.mats) - 1; ob = part.finish(); b = ob.modifiers.get("BK_Bevel")        # edge slot BEFORE the outline slot (material_offset points to the last slot)
+    if b: b.width = width; b.material = e
+    if t: t.finish()
+    return ob
