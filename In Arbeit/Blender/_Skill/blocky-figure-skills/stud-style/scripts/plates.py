@@ -13,6 +13,7 @@ Part with the pivot at its own centre, so Blender drivers and Roblox scripts mov
 Every object name ends with "_Pedestal", so scoring, footprint and export treat it as the base.
 """
 import math, random
+import bpy
 from mathutils import Vector
 import blocky_kit as bk
 from blocky_kit import Part
@@ -208,7 +209,7 @@ def lava_rift(name, radius, colors=None, seed=7, n_rings=6, rocks=((-90, 1.0), (
     vein = [bk.glow_mat(f"{name}_PedVein{i + 1}", (1.0, 0.17, 0.002), 1.0) for i in range(n_rings)]
     for m in vein: bk._principled(m).inputs['Base Color'].default_value = (0.03, 0.004, 0.0, 1)
     bk._principled(mark).inputs['Base Color'].default_value = (0.03, 0.004, 0.0, 1)
-    out = dict(name=name, radius=R, vein=vein, tmark=mark, slabs=[], clusters=[], splinters=[])
+    out = dict(name=name, radius=R, vein=vein, tmark=mark, slabs=[], clusters=[], splinters=[], embers=[])
     b = Part(f"{name}_Pedestal")
     b.prism(48, R * 0.97, 0.26, (0, 0, 0), stone); b.prism(48, R * 0.985, 0.07, (0, 0, 0.23), ink); b.prism(48, R * 0.93, z - 0.41, (0, 0, 0.28), stone)
     ng = 44
@@ -232,7 +233,8 @@ def lava_rift(name, radius, colors=None, seed=7, n_rings=6, rocks=((-90, 1.0), (
         for i in range(cnt):
             t = 2 * math.pi * i / cnt - math.pi / 2 + off
             seeds.append((R * (rr * math.cos(t) + rnd.uniform(-jit, jit)), R * (rr * math.sin(t) + rnd.uniform(-jit, jit))))
-    for i, poly in enumerate(broken_floor(R * 0.965, seeds, gap=0.065)):
+    out["seeds"] = seeds
+    for i, poly in enumerate(broken_floor(R * 0.965, seeds, gap=0.085)):
         cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
         s = Part(f"{name}_Slab{i + 1:02d}_Pedestal", pivot=(cx, cy, z - 0.06), bevel=False); poly_prism(s, poly, z - 0.11, z, slab, sedge, chamfer=0.035); s.finish()
         ht = Part(f"{name}_Hair{i + 1:02d}_Pedestal", pivot=(cx, cy, z - 0.06), parent=s, outline=False, bevel=False); p = Vector((cx, cy, z)); a = rnd.uniform(0, 360)
@@ -248,4 +250,48 @@ def lava_rift(name, radius, colors=None, seed=7, n_rings=6, rocks=((-90, 1.0), (
             u = Vector((dx * math.sin(t) + dy * math.cos(t), -dx * math.cos(t) + dy * math.sin(t), -0.01)) * k
             g.prism(5, r * k * 1.15, h * k * 0.3, c + u, stone, bk._rot_to((u.x * lean, u.y * lean, 1)), top_radius=r * k * 0.95); g.spike(r * k * 0.97, h * k * 0.75, c + u + Vector((0, 0, h * k * 0.27)), stone, (0, 0, 0), sides=5, phase=0)
         g.finish(); out["clusters"].append((g, g))
+    # lava blocks: wait hidden under the floor in the cracks, get thrown up by the wave
+    hot = bk.glow_mat(f"{name}_PedEmber", (1.0, 0.24, 0.002), 1.0); bk._principled(hot).inputs['Base Color'].default_value = (0.03, 0.004, 0.0, 1)
+    pairs = sorted((math.dist(a, b), a, b) for k, a in enumerate(seeds) for b in seeds[k + 1:])[:30]
+    for i, (_, a, b) in enumerate(pairs):
+        s = rnd.uniform(0.07, 0.13); c = Vector(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z - 0.19))
+        e = Part(f"{name}_Ember{i + 1:02d}_Pedestal", pivot=c, outline=False, bevel=False); e.box((s, s, s), c, hot, (20, 30, rnd.uniform(0, 90))); e.finish(); out["embers"].append((e, c.xy.length / R))
+    for i in range(4):                                                      # light of the lava on the figure, dark until the wave comes
+        ld = bpy.data.lights.new(f"{name}_LavaLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (1.0, 0.32, 0.05); ld.shadow_soft_size = 0.25
+        lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); t = math.pi / 2 * i - math.pi / 2
+        lo.location = (R * 0.62 * math.cos(t) * (i > 0), R * 0.62 * math.sin(t) * (i > 0), z + 0.14); out.setdefault("lights", []).append((ld, 0.62 * (i > 0)))
     return out
+
+def glow_keys(mat, keys, ctrl, g_up=0.25, idle=None):
+    """Flash of a saturated glow material: keys = (frame, 0..n). Strength rises AND the colour moves from orange to yellow
+    (strength alone turns orange into salmon / white)."""
+    b = bk._principled(mat); e, c = b.inputs['Emission Strength'], b.inputs['Emission Color']
+    bk.drive_keys(e, "default_value", None, e.default_value, keys, ctrl, idle=idle)
+    bk.drive_keys(c, "default_value", 1, c.default_value[1], [(f, v * g_up) for f, v in keys], ctrl)
+
+def animate_lava_rift(pl, ctrl, frames=180, hit=100, speed=20, still=()):
+    """Calm: lava glows and breathes. At frame `hit` a pressure wave runs from the centre to the rim: lava flares yellow, crust slabs
+    lift, lava blocks are thrown up, plus marks light up. still = (x, y) points where the figure touches the floor (feet, tail):
+    those slabs only tremble, otherwise they would cut through the feet. Returns the timeline (Roblox uses the same numbers)."""
+    L, tl = frames, {}; assert hit > 12 and hit + speed + 55 <= L, "wave must start and end inside the loop"
+    near = lambda p: min(range(len(pl["seeds"])), key=lambda i: math.dist(pl["seeds"][i], p)); ride = {}
+    for g, _ in pl["clusters"]: ride.setdefault(near(g.pivot.xy), []).append(g.obj)         # rocks ride on their slab
+    carry = {min(range(len(pl["seeds"])), key=lambda i: math.dist(pl["seeds"][i], p)) for p in still}
+    for i, m in enumerate(pl["vein"]):
+        a = hit + speed * i / len(pl["vein"]); tl[f"Vein{i + 1}"] = ks = [(a - 3, 0), (a + 3, 1.0), (a + 14, 0.7), (a + 46, 0)]
+        glow_keys(m, ks, ctrl, 0.3, idle=(0.14, 2, -0.8 * i, L))
+    a = hit + speed; tl["Mark"] = ks = [(a - 3, 0), (a + 3, 1.0), (a + 16, 0.7), (a + 50, 0)]; glow_keys(pl["tmark"], ks, ctrl, 0.25, idle=(0.12, 2, 0, L))
+    for i, (s, r, t, inner, _) in enumerate(pl["slabs"]):
+        a = hit + speed * r; up = 0.014 if i in carry else (0.13 if inner else 0.2); ob = s.obj
+        tl[f"Slab{i + 1:02d}"] = ks = [(a - 1, 0), (a + 5, up), (a + 14, up * 0.5), (a + 32, 0)]
+        bk.drive_keys(ob, "location", 2, ob.location[2], ks, ctrl, idle=(0.003 if i in carry else 0.01, 1, 1.9 * i, L))
+        for q in ride.get(i, ()): bk.drive_keys(q, "location", 2, q.location[2], ks, ctrl, idle=(0.003 if i in carry else 0.01, 1, 1.9 * i, L))
+        if not inner and i not in carry and i not in ride:
+            for ax, v in ((0, math.cos(t - math.pi / 2)), (1, math.sin(t - math.pi / 2))): bk.drive_keys(ob, "rotation_euler", ax, 0.0, [(f, -0.5 * v * q) for f, q in ks], ctrl)
+    for i, (ld, r) in enumerate(pl["lights"]):
+        a = hit + speed * r; bk.drive_keys(ld, "energy", None, 0.0, [(a - 3, 0), (a + 4, 60), (a + 16, 35), (a + 46, 0)], ctrl)
+    for i, (e, r) in enumerate(pl["embers"]):
+        a = hit + speed * r + (i * 7 % 5); h = 0.75 + 0.15 * (i * 5 % 7); ob = e.obj
+        tl[f"Ember{i + 1:02d}"] = ks = [(a, 0), (a + 11, h), (a + 14, h), (a + 28, 0)]
+        bk.drive_keys(ob, "location", 2, ob.location[2], ks, ctrl); bk._drv(ob, "rotation_euler", 0, f"2*pi*{1 + i % 2}*smoothstep({a:.4g},{a + 28:.4g},frame)", ctrl)
+    return tl

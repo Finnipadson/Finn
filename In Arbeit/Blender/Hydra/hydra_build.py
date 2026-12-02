@@ -1,7 +1,7 @@
 """Hydra - five-headed lava dragon (boss), built with the blocky-figure skills (/blockfigur bau) from
 Konzept/hydra_konzept.webp (4 views, top view) and Konzept/hydra_details.webp (8 detail boxes).
 
-Headless: blender -b --factory-startup --python hydra_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python hydra_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -158,6 +158,8 @@ def _head(k):
         g = P[f"neck{k}{j + 1}"] = part(f"Neck{k}{j + 1}", pts[c0], par); necks.append(g); par = g
     belly_chain(None, pts, H["w"] * 1.1, H["w"] * 0.86, side, parts=[necks[sum(i >= c for c in cut) - 1] for i in range(H["n"])])
     frame = Matrix.Translation(H["c"]) @ yaw @ Matrix.Rotation(math.radians(H["pitch"]), 4, 'X') @ Matrix.Scale(H["s"], 4)
+    for m, c, e in (("eyerim", (1.0, 0.12, 0.002), 1.0), ("eye", (1.0, 0.36, 0.006), 1.35), ("tongue", (1.0, 0.13, 0.006), 0.75)):
+        M[m] = M[m + k] = lava(f"{NAME}_{m.capitalize()}{k}", c, e)                       # own glow per head: each one flashes in its own roar
     h = P[f"head{k}"] = part(f"Head{k}", pts[-1], par); h.frame = frame
     J = V((0, -0.0, -0.17)); j = P[f"jaw{k}"] = part(f"Jaw{k}", frame @ J, h)
     j.frame = frame @ Matrix.Translation(J) @ Matrix.Rotation(math.radians(35), 4, 'X')
@@ -357,6 +359,38 @@ def build():
     PL.update(plates.lava_rift(NAME, R))
     return P
 
+FRAMES, HIT = 180, 100           # 6 s loop; the four side heads roar one after the other, then A roars and the lava answers
+ROAR = {"D": 18, "E": 34, "B": 50, "C": 66, "A": 96}
+JAW_REST = -12.0                 # deg: mouths are a little less open between the roars
+
+def turn(ob, axis, rest, keys, ctrl, idle=None):
+    """Rotation around any axis (deg) - heads look in five directions, Euler angles would tilt them."""
+    ob.rotation_mode = 'AXIS_ANGLE'; ob.rotation_axis_angle = (math.radians(rest), *axis)
+    bk.drive_keys(ob, "rotation_axis_angle", 0, math.radians(rest), [(f, math.radians(v)) for f, v in keys], ctrl, idle=idle)
+
+def animate(wild=0.5, frames=FRAMES):
+    c, L = bk.controller(NAME, wild), frames; r = math.radians
+    bk.animate(P["body"].obj, "breathe", c, L, amp=0.3)
+    for i, (k, t) in enumerate(ROAR.items()):
+        big = k == "A"; end = t + (56 if big else 34); hold = t + (30 if big else 15); g = 1.3 if big else 1.5; ph = 1.3 * i
+        ax = Matrix.Rotation(r(HEADS[k]["yaw"]), 3, 'Z') @ V((1, 0, 0))                          # + = head goes down / jaw opens
+        beat = lambda w, q, d=0: [(t - 17 + d, 0), (t - 6 + d, w * g), (t - 2 + d, w * g), (t + 4 + d, q * g), (hold, q * g * 0.85), (end, 0)]
+        turn(P[f"neck{k}2"].obj, ax, 0, beat(-5, 6), c, (0.022, 1, ph, L))
+        turn(P[f"neck{k}3"].obj, ax, 0, beat(-8, 9, 1), c, (0.03, 2, ph + 0.6, L))
+        turn(P[f"head{k}"].obj, ax, 0, beat(9, -15, 1), c, (0.03, 2, ph + 2.2, L))
+        turn(P[f"jaw{k}"].obj, ax, JAW_REST, [(t - 14, 0), (t - 4, -3), (t + 3, -JAW_REST + 13), (hold, -JAW_REST + 8), (end - 6, 0)], c, (0.03, 3, ph, L))
+        bk._drv(P[f"neck{k}1"].obj, "rotation_euler", 2, f"{0.06 if big else 0.045}*(0.5+w)*sin(2*pi*frame/{L}+{ph:.2f})", c)
+        fl = [(t - 14, 0), (t + 2, 0.9), (hold, 0.7), (end, 0)]
+        for m, up in (("eyerim", 0.2), ("eye", 0.25), ("tongue", 0.3)): plates.glow_keys(M[m + k], fl, c, up, idle=(0.08, 2, ph, L))
+    for m in ("glow", "hot"): plates.glow_keys(M[m], [(HIT - 34, 0), (HIT - 2, 0.6), (HIT + 4, 1.1), (HIT + 24, 0.6), (HIT + 60, 0)], c, 0.28, idle=(0.15, 2, 0, L))
+    for side, sx in (("L", 1), ("R", -1)):                                                       # wings: slow beat, thrown open with the big roar
+        w = [(HIT - 24, 0), (HIT - 6, sx * 0.07), (HIT + 4, -sx * 0.16), (HIT + 26, -sx * 0.12), (HIT + 62, 0)]
+        bk.drive_keys(P[f"wing{side}"].obj, "rotation_euler", 1, 0.0, w, c, idle=(-sx * 0.05, 2, 0, L))
+        bk.drive_keys(P[f"hand{side}"].obj, "rotation_euler", 1, 0.0, [(f + 3, v * 0.7) for f, v in w], c, idle=(-sx * 0.05, 2, -0.9, L))
+    for i in range(4): bk._drv(P[f"tail{i + 1}"].obj, "rotation_euler", 2, f"{0.022 + 0.012 * i:.3f}*(0.5+w)*sin(2*pi*frame/{L}-{0.6 * i:.1f})", c)
+    feet = [(x * 1.0 + dx, y + dy) for x, y in ((1, -0.8), (-1, -1.1), (1, 0.42), (-1, 0.42)) for dx in (-0.3, 0, 0.3) for dy in (-0.45, -0.2, 0.15)]
+    return plates.animate_lava_rift(PL, c, L, HIT, still=feet + [p[:2] for p in TAIL[2:9]])
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
@@ -365,9 +399,16 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.62))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate()
+    if mode in ("clip", "all"):
+        bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=32.0, elevation=10.0, aspect="portrait", res=1920, margin=CLIP_MARGIN)
+        sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y = 1080, 1350                       # 4:5, the wings need width
+        print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
+        bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, FRAMES; bpy.context.scene.frame_set(1)
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "hydra.blend")); print("BLEND saved")
-LIGHT = 2.3
+LIGHT, CLIP_MARGIN = 2.3, 0.545
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]; run(a[0], a[1] if len(a) > 1 else "sheet", a[2] if len(a) > 2 else None)

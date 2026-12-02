@@ -8,7 +8,7 @@
 - **Steinwolf** – Stein-/Lava-Wolf mit Glüh-Rissen, Spiralen, Energiebändern, Blitzen; Angriffssprung
 - **Lavadrache** – Lava-Drache mit glattem Körper, Skelett, Flügelschlag, Schuppenreihen, Stachelreihen, Feuerspucken
 - **Skorpion** – violetter Kristall-/Schatten-Skorpion mit Sichelscheren, Stachel-Stich mit Giftstrahl, Scheren-Schlag mit Schockwelle, tippelnden Beinen, Ketten, Splittern, Nebel und Runenkreis; daneben ein Ei, aus dem ein kleiner Skorpion schlüpft
-- **Hydra** – fünfköpfiger Lavadrache im Block-Stil auf Lava-Platte (02.12.2026), Bau aus zwei Konzeptblättern; offen: Animation und Roblox
+- **Hydra** – fünfköpfiger Lavadrache im Block-Stil auf Lava-Platte (02.12.2026), Bau aus zwei Konzeptblättern; animiert (6-s-Loop: Köpfe brüllen nacheinander, Lava-Welle); offen: Roblox
 - **VoxelDrache** – Block-Drache im Roblox-Voxel-Look (dunkelblau, türkis leuchtend), Atmen + Flügelschlag + Schwanzpendeln
 
 ## Offene Punkte

@@ -6,7 +6,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 |---|---|---|---|---|
 | crystal cave | scorpion, golem, cave dragon | broken slabs over a glowing vein, crystal clusters, splinters | energy wave centre -> rim, slabs jump, crystals shoot up | built: `plates.crystal_cave` |
 | sea | fish, shark, whale | pool of blocky wave tiles in the middle, stone/sand rim | ring waves, splash blocks when it dives | idea |
-| lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | static plate built: `plates.lava_rift` (same dict as `crystal_cave`); animation still open |
+| lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
 1. `TOP[0] = plates.TOP_Z` (constant floor height), build and FINISH the figure.
@@ -33,3 +33,12 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 Attach the hero render of the finished figure, "keep the figure exactly, redesign ONLY the pedestal". Panels: the 2-4
 animation states from the SAME camera with the figure, then the plate ALONE as TOP VIEW, SIDE VIEW and close-ups.
 State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree.
+
+## Lessons from the Hydra (lava plate, several heads)
+- `still=` points (feet, tail): slabs the figure stands on only tremble, otherwise they rise through the feet. Props ride on their slab.
+- Flash of an orange glow = strength AND colour towards yellow (`plates.glow_keys`); strength alone turns salmon / white.
+- Thrown blocks wait hidden below the floor; 4 point lights near the floor (energy 0 -> 60 -> 0) make the wave light the belly and legs.
+- Several heads: one roar after the other (16 frames apart), the biggest last together with the plate. Own eye / tongue materials per head.
+  Necks, heads and jaws turn with AXIS_ANGLE around the sideways axis of THAT head (Euler angles tilt heads that look sideways).
+- Beat per head: rear up (-17..-2) -> thrust down with lifted head and open jaw (+4) -> hold -> back. Between the roars the jaw is ~12 deg less open.
+- Wide figures (wings): 4:5 clip (1080x1350); check the frame with the wings fully open against the image border.

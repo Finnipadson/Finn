@@ -80,7 +80,7 @@ Many small plates need a calm print: `stud_mat(cell=0.2, stud=0.4, contrast=0.5)
 strength 1.0-1.4 (a bright lit base or strength > 2 turns orange into salmon / white).
 
 ### `scripts/plates.py`
-Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `animate_crystal_cave`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
+Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `animate_crystal_cave`, `animate_lava_rift`, `glow_keys`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
 
 ### `scripts/concept_tools.py` (concept accuracy)
 | Function | Use |
