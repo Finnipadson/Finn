@@ -810,7 +810,7 @@ def forest_shrine(name, half, colors=None, seed=14):
         m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
     cl, cm, cd = glow("CryL", (0.56, 0.12, 1.0), 0.62, (0.5, 0.12, 0.8)), glow("CryM", (0.32, 0.03, 0.85), 0.42, (0.3, 0.04, 0.62)), glow("CryD", (0.16, 0.01, 0.5), 0.34, (0.16, 0.015, 0.36))
     gl = glow("GemL", (0.56, 0.12, 1.0), 0.7, (0.5, 0.12, 0.8)); gm = glow("GemM", (0.32, 0.03, 0.85), 0.5, (0.3, 0.04, 0.62))
-    out = dict(name=name, half=H, cry=(cl, cm, cd), gem=(gl, gm), crystals=[], roots=[], floor=Z)
+    out = dict(name=name, half=H, moss=(ms, ms2), cry=(cl, cm, cd), gem=(gl, gm), crystals=[], roots=[], floor=Z)
     b = Part(f"{name}_Pedestal"); pick = lambda: st if rnd.random() < 0.62 else st2
     oct8 = lambda h, c: [V((x * h, y * (h - c), 0)) if i % 2 == 0 else V((x * (h - c), y * h, 0)) for i, (x, y) in enumerate(((1, -1), (1, -1)))]
     def poly(h, c): k = h - c; return [V(p) for p in ((-k, -h, 0), (k, -h, 0), (h, -k, 0), (h, k, 0), (k, h, 0), (-k, h, 0), (-h, k, 0), (-h, -k, 0))]
@@ -881,3 +881,52 @@ def forest_shrine(name, half, colors=None, seed=14):
         for x, r, rr, h, lx, lo in ((0.1, 0.1, 0.105, 0.5, 0.1, 0.1), (-0.13, 0.09, 0.09, 0.42, -0.15, 0.1), (0.28, 0.1, 0.065, 0.26, 0.35, 0.1), (-0.3, 0.1, 0.06, 0.23, -0.35, 0.1), (-0.02, 0.21, 0.06, 0.22, 0.0, 0.3)): crystal(cf(x, r, 0.15), up + t2 * lx + c * lo, rr, h)
     b.finish(); out["base"] = b
     return out
+
+def animate_forest_shrine(pl, ctrl, frames=180, hit=104, impacts=(), speed=24, seed=14):
+    """Calm: fireflies rise, leaves drift down, gems and crystals breathe. At `hit` (stamp) two light rings run to the rim, crystal and leaf shoots grow out of the
+    rim from the front to the back, a whirl of leaves spirals up round the figure, moss and sparks fly at `impacts` = [(point, direction)]. Returns the timeline."""
+    import blocky_parts as bp
+    nm, H, L, Z, rnd, V = pl["name"], pl["half"], frames, pl["floor"], random.Random(seed), Vector; tl = {}; (cl, cm, cd), (gl, gm), (ms, ms2) = pl["cry"], pl["gem"], pl["moss"]
+    assert hit > 24 and hit + speed + 48 <= L, "the reaction must start and end inside the loop"
+    fly = bk.glow_mat(f"{nm}_PedFly", (0.75, 1.0, 0.12), 1.6); bk._principled(fly).inputs['Base Color'].default_value = (0.3, 0.45, 0.04, 1); ring = bk.glow_mat(f"{nm}_PedRing", (0.6, 0.1, 1.0), 1.1); bk._principled(ring).inputs['Base Color'].default_value = (0.15, 0.02, 0.25, 1)
+    out = lambda x, y: abs(math.degrees(math.atan2(x, -y)))                                                  # 0 = front, 180 = back
+    lt = bk.stud_mat(f"{nm}_PedLeaf", bk.hex2lin("#A8C64A"), studs=False, rough=0.6)
+    def leaf(key, p, s, m, m2):
+        q = Part(f"{nm}_{key}_Pedestal", pivot=p, outline=False, bevel=False); o = [p + V(v) * s for v in ((0, -1, 0), (0.42, -0.1, 0.1), (0, 1, 0), (-0.42, -0.1, 0.1))]; a, b, c, d = o; mid = p + V((0, -0.1, -0.05)) * s; h = V((0, 0, 0.12 * s))
+        bp.loft(q, [[a, b, c, mid], [x + h for x in (a, b, c, mid)]], m); bp.loft(q, [[a, mid, c, d], [x + h for x in (a, mid, c, d)]], m2); q.finish(); return q.obj
+    for i in range(24):                                                                                      # fireflies
+        t = 2.39996 * i; r = H * rnd.uniform(0.75, 1.3); p = V((r * math.cos(t), r * math.sin(t), Z)); s = rnd.uniform(0.028, 0.045); q = Part(f"{nm}_Fly{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False); q.box((s, s, s), p, fly if i % 3 else ring, (30, 20, i * 40)); q.finish()
+        U = f"fmod((frame-1)/{L}+{i * 7 % 24 / 24:.4f},1)"; bk._drv(q.obj, "location", 2, f"0.5+{rnd.uniform(2.6, 4.2):.3f}*{U}", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.17*sin({6.2832 * (2 + i % 2):.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.12,{U})*(1-smoothstep(0.7,1,{U}))*(1+0.35*sin({6.2832 * 6:.4f}*{U}+{i}))", ctrl)
+    for i in range(12):                                                                                      # falling leaves
+        t = 2.39996 * i + 1; r = H * rnd.uniform(0.95, 1.3); p = V((r * math.cos(t), r * math.sin(t), Z)); o = leaf(f"Drift{i + 1:02d}", p, rnd.uniform(0.09, 0.13), lt, ms); U = f"fmod((frame-1)/{L}+{i * 5 % 12 / 12:.4f},1)"
+        bk._drv(o, "location", 2, f"{Z + 4.4:.3f}-4.6*{U}", ctrl)
+        for ax in (0, 1): bk._drv(o, "location", ax, f"{p[ax]:.4f}+0.24*sin({6.2832 * 2:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl); bk._drv(o, "rotation_euler", ax, f"0.7*sin({6.2832 * 3:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
+        for ax in range(3): bk._drv(o, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.92,1,{U}))", ctrl)
+    for k in range(2):                                                                                       # light rings in the shape of the plate
+        q = Part(f"{nm}_Pulse{k + 1}_Pedestal", pivot=(0, 0, 0.5), outline=False, bevel=False); w = (0.07, 0.04)[k]; c = 0.77; P = lambda h: [V((x * h, y * h, 0.5)) for x, y in ((-c, -1), (c, -1), (1, -c), (1, c), (c, 1), (-c, 1), (-1, c), (-1, -c))]; I, O = P(1 - w), P(1); up = V((0, 0, 0.02))
+        for j in range(8): n = (j + 1) % 8; bp.hexa(q, [I[j], I[n], O[n], O[j]], [x + up for x in (I[j], I[n], O[n], O[j])], ring)
+        q.finish(); a = hit + 9 * k; U = f"min(max((frame-{a})/{speed},0),1)"; tl[q.name] = (a, a + speed)
+        for ax in (0, 1): bk._drv(q.obj, "scale", ax, f"{H * 0.15:.3f}+{H * 0.75:.3f}*{U}", ctrl)
+        bk._drv(q.obj, "location", 2, f"0.5+{Z - 0.5 + 0.005:.3f}*smoothstep(0,0.1,{U})*(1-smoothstep(0.88,1,{U}))", ctrl)
+    sp = [(x, -0.87) for x in (-0.44, -0.22, 0, 0.22, 0.44)] + [(s * 0.87, y) for s in (1, -1) for y in (-0.42, -0.14, 0.14, 0.42)]
+    for i, (x, y) in enumerate(sp):                                                                          # shoots: crystal with two leaves
+        e = V((x if abs(x) > abs(y) else 0, y if abs(y) > abs(x) else 0, 0)).normalized(); t = V((-e.y, e.x, 0)); h = (0.62, 0.46)[i % 2] * rnd.uniform(0.92, 1.1); p = V((x * H, y * H, Z - h - 0.12)); q = Part(f"{nm}_Shoot{i + 1:02d}_Pedestal", pivot=p)
+        bp.gem(q, p, e * 0.1 + V((0, 0, h)), 0.085, h, [cm, cl, cd, cl, cm, cd], waist=0.6)
+        for m in (1, -1):
+            a, b = p + t * 0.04 * m, p + t * 0.3 * m + e * 0.08 + V((0, 0, h * 0.8)); u = (a + b) / 2 + t * 0.05 * m; bp.loft(q, [[a - e * 0.03, a + t * 0.05 * m, a + e * 0.03, a - t * 0.02 * m], [u - e * 0.11, u + t * 0.04 * m, u + e * 0.11, u - t * 0.02 * m], [b - e * 0.006, b + t * 0.004 * m, b + e * 0.006, b - t * 0.004 * m]], lambda j: (lt, ms)[j % 2])
+        q.finish(); a = hit + 4 + out(x, y) / 9; tl[q.name] = (a, a + 46); bk.drive_keys(q.obj, "location", 2, p.z, [(a, 0), (a + 5, h + 0.17), (a + 10, h + 0.07), (a + 24, h + 0.07), (a + 46, 0)], ctrl)
+    for i in range(30):                                                                                      # whirl
+        t = 2.39996 * i; r = rnd.uniform(1.75, 2.15); p = V((r * math.cos(t), r * math.sin(t), Z)); o = leaf(f"Whirl{i + 1:02d}", p, rnd.uniform(0.13, 0.2), lt, ms); a = hit + 3 + i % 10; U = f"min(max((frame-{a})/58,0),1)"; z1 = rnd.uniform(1.5, 4.1)
+        for ax, fn in ((0, "cos"), (1, "sin")): bk._drv(o, "location", ax, f"{r:.3f}*{fn}({t % 6.2832:.3f}+6.4*{U}*(2-{U}))", ctrl); bk._drv(o, "rotation_euler", ax, f"{9 + 3 * ax + i % 4}*{U}+{i}", ctrl)
+        bk._drv(o, "location", 2, f"{Z + 0.1:.2f}+{z1:.3f}*{U}*(2-{U})", ctrl)
+        for ax in range(3): bk._drv(o, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.7,1,{U}))", ctrl)
+    if impacts: snow_puff(nm, "ImpactA", impacts, hit - 1, ctrl, ms, n=20, spread=0.75, reach=0.85, seed=seed, drop=0.5, stagger=4); snow_puff(nm, "ImpactB", impacts, hit - 1, ctrl, cm, n=12, spread=0.8, reach=1.0, seed=seed + 1, drop=0.4, stagger=5)
+    for i, q in enumerate(pl["crystals"]): x, y = q.obj.location[0], q.obj.location[1]; a = hit + 4 + out(x, y) / 9; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 3, 0), (a + 4, 0.12), (a + 12, 0.04), (a + 28, 0)], ctrl)
+    fl = lambda a, v: [(a - 3, 0), (a + 3, v), (a + 16, v * 0.6), (a + 46, 0)]
+    for m, v, u, d in (("CryL", 0.3, 0.1, 5), ("CryM", 0.4, 0.1, 5), ("CryD", 0.4, 0.05, 5), ("GemL", 0.6, 0.12, 2), ("GemM", 0.7, 0.12, 2)): glow_keys(bpy.data.materials[f"{nm}_Ped{m}"], fl(hit + d, v), ctrl, u, idle=(0.06, 3, 0.5 * d, L))
+    for i, (x, y) in enumerate(((0, -1.05), (1.0, 0.1), (-1.0, 0.1))):
+        ld = bpy.data.lights.new(f"{nm}_ShrineLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (0.6, 0.2, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (H * x, H * y, Z + 0.5)
+        bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 45), (hit + 18, 22), (hit + 46, 0)], ctrl)
+    return tl

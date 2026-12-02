@@ -9,7 +9,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | deep sea / trident | kraken, sea king | stone drum with gold bands, 7 posts + trident pillar, wave panels, glow rings round a crystal rock | glow runs round the wave panels, crystals pulse, corals sway | built: `plates.trident_shrine` + `animate_trident_shrine` (Kraken: light rings over the floor, bubble burst, posts jump front to back) |
 | frost shrine | mammoth, ice beasts | gold-banded drum, 4 snowflake hexagons, 12 posts with crystals, wave panels, glow ring | snowflakes pulse, light runs round the panels, crystals jump on a stomp | built: `plates.frost_shrine` + `animate_frost_shrine` (Mammut: snowfall, light rings, 16 ice spikes front to back, snow at the feet) |
 | lava shrine | lava lobster, fire bosses | dark stone drum, 4 gold octagons with trident, 8 lava falls, moat, raised disc, crystal clusters | lava flows, crystals pulse, trident flashes on a hit | built: `plates.lava_shrine` + `animate_lava_shrine` (Hummerkoenig: lava blocks flow down the falls, moat bubbles, embers; blow = light rings, spurts, glowing trident fields) |
-| forest shrine | forest stag, nature bosses | SQUARE stone altar with cut corners, step, brick wall, tiled floor, 4 gold antler emblems with gem, 8 forked roots, moss with drips, 4 x 5 violet crystals | crystals and gems pulse, fireflies | plate built: `plates.forest_shrine` (Hirschkoenig; returns `gem, cry, crystals, roots, floor, base`); animation open |
+| forest shrine | forest stag, nature bosses | SQUARE stone altar with cut corners, step, brick wall, tiled floor, 4 gold antler emblems with gem, 8 forked roots, moss with drips, 4 x 5 violet crystals | crystals and gems pulse, fireflies | built: `plates.forest_shrine` + `animate_forest_shrine` (Hirschkoenig: fireflies, drifting leaves; stamp = light rings in plate shape, crystal + leaf shoots along the rim, leaf whirl) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -86,3 +86,11 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Put small solo moves on the shoulder and the big blow on the arm: two short drivers instead of one over 255 characters. Solo lift 9 deg + 11 deg outward, otherwise the claw crystals cut the feelers.
 - Flowing blocks on a fixed path: piecewise linear driver per axis (`min(max((U-a)/b,0),1)` terms), no parent needed.
 - Flash of a field BEHIND a gold emblem stays red-orange; yellow hides the emblem.
+
+## Lessons from the Hirschkoenig (hoofed animal)
+- Beat: look to the viewer while one front hoof paws twice, bow with raised hoof (neck 13 + head 15 deg, leg -34), stamp + throw the antlers up in 9 frames.
+- Extra motion of ONE leg on top of the planted-foot keys: drive `delta_rotation_euler` / `delta_location`; avoids one driver over 255 characters.
+- Cape: every blade swings from its own root, wave runs from the middle outwards (2 frames per blade); check the blades against the hind legs at the lean-back frames.
+- A light ring parked inside the plate must be smaller than the WALL, not only than the rim, else it shows through the wall after the pulse.
+- Small flying leaves need a lighter green than the plate moss and 0.13-0.2 BU, else they vanish on a green background.
+- The build script loads the INSTALLED kit (`~/.claude/skills`): copy the skills there before rendering the clip with the script itself.

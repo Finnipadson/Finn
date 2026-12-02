@@ -1,7 +1,7 @@
 """Hirschkoenig - crowned forest stag king (boss), built with the blocky-figure skills (/blockfigur bau) from
 Konzept/hirschkoenig_konzept.webp (4 views, top view, pedestal, head) and Konzept/hirschkoenig_details.webp (8 detail boxes).
 
-Headless: blender -b --factory-startup --python hirschkoenig_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python hirschkoenig_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -279,7 +279,7 @@ def _shoulders():
     mir(side)
 
 # ---------------------------------------------------------------- cape: blade = polygon across two edges (root left/right, bottom left/right, tip)
-CAPE = (("A", (34, 112, 268), (40, 126, 272), (74, 130, 354), (112, 176, 374), (113, 181, 421)), ("B", (30, 110, 270), (38, 122, 272), (74, 114, 404), (103, 158, 424), (99, 140, 457)), ("C", (20, 114, 270), (33, 118, 270), (44, 146, 418), (78, 154, 416), (74, 160, 460)), ("D", (8, 117, 268), (22, 116, 268), (17, 148, 424), (49, 146, 414), (31, 153, 457)))
+CAPE = (("A", (34, 112, 268), (40, 126, 272), (74, 130, 354), (112, 176, 374), (113, 181, 421)), ("B", (30, 114, 270), (38, 122, 272), (74, 119, 404), (103, 158, 424), (99, 140, 457)), ("C", (20, 114, 270), (33, 118, 270), (44, 146, 418), (78, 154, 416), (74, 160, 460)), ("D", (8, 117, 268), (22, 116, 268), (17, 148, 424), (49, 146, 414), (31, 153, 457)))
 def _cape():
     def blade(key, f, pts, m, piv, s):
         q, d = part(f"Cape{key}", piv, "Body"); a, b, c, e, t = [f(*x) for x in pts]; n = ((e - a).cross(c - b)).normalized(); n = n if n.y > 0 else -n; o = n * 0.035; mid0, mid1 = (a + b) / 2 + n * 0.03, (c + e) / 2 + n * 0.045
@@ -305,14 +305,48 @@ def build():
     PL.update(plates.forest_shrine(NAME, 1.64))
     return P
 
+FRAMES, HIT = 180, 104
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: breathes, looks round, ears flick, the cape sways; the left front hoof paws the ground, the stag bows with raised hoof and stamps at HIT while it throws the antlers up - the forest answers."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
+    rot = lambda k, ax, keys, idle=None: bk.drive_keys(P[k].obj, "rotation_euler", ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L) if idle else None)
+    # body pitches a little; the legs get the opposite move, so the feet stay planted
+    K = (H - 50, H - 22, H - 9, H, H + 8, H + 30); th = list(zip(K, (0, -2.4, -2.6, 1.2, -0.8, 0))); lift = list(zip(K, (0, 0.03, 0.035, -0.05, 0.015, 0)))
+    rot("Body", 0, th); bk.drive_keys(b, "location", 2, b.location[2], lift, c, idle=(0.014, 2, 0, L)); bk.drive_keys(b, "location", 0, 0.0, none, c, idle=(0.016, 1, 0.5, L))
+    for k in ("LegFL", "LegFR", "LegBL", "LegBR"):
+        o = P[k].obj; y, z = o.location[1], o.location[2]; rot(k, 0, [(f, -v) for f, v in th]); bk.drive_keys(o, "location", 0, o.location[0], none, c, idle=(-0.016, 1, 0.5, L))
+        bk.drive_keys(o, "location", 1, y, [(f, z * r(v)) for f, v in th], c); bk.drive_keys(o, "location", 2, z, [(f, -y * r(v) - u) for (f, v), (_, u) in zip(th, lift)], c, idle=(-0.014, 2, 0, L))
+    o = P["LegFL"].obj; T = (12, 21, 30, 38, 48, H - 48, H - 22, H - 9, H)                # paws twice, then raises the hoof and stamps (delta channels = on top of the planted foot)
+    bk.drive_keys(o, "delta_rotation_euler", 0, 0.0, [(f, r(v)) for f, v in zip(T, (0, -15, 7, -15, 0, 0, -30, -34, 0))], c); bk.drive_keys(o, "delta_location", 2, 0.0, list(zip(T, (0, 0.07, 0.035, 0.07, 0, 0, 0.06, 0.07, 0))), c)
+    rot("Neck", 0, [(H - 52, 0), (H - 22, 12), (H - 9, 13), (H + 2, -6), (H + 14, -3), (H + 36, 0)], (0.8, 2, 0.6)); rot("Neck", 2, [(8, 0), (20, 6), (40, 6), (54, 0)], (1.2, 1, 1.0))
+    rot("Head", 0, [(H - 50, 0), (H - 20, 13), (H - 8, 15), (H + 3, -9), (H + 15, -3), (H + 38, 0)], (1.0, 2, 1.4)); rot("Head", 2, [(8, 0), (21, 8), (40, 8), (55, 0)], (1.6, 1, 1.6)); rot("Head", 1, none, (1.1, 1, 2.4))
+    for k, s in (("L", 1), ("R", -1)):
+        rot(f"Antler{k}", 0, [(H - 6, 0), (H + 4, 1.4), (H + 11, -1.0), (H + 20, 0)], (0.25, 2, 1.0)); t = 34 if s > 0 else 60
+        rot(f"Ear{k}", 2, [(t, 0), (t + 4, 13 * s), (t + 8, -3 * s), (t + 12, 9 * s), (t + 17, 0)], (2.0 * s, 2, 0.4)); rot(f"Ear{k}", 1, [(H - 46, 0), (H - 20, 13 * s), (H - 6, 13 * s), (H + 4, -5 * s), (H + 30, 0)])
+        rot(f"Shoulder{k}", 1, [(H - 4, 0), (H + 4, -4.5 * s), (H + 12, 1.0 * s), (H + 24, 0)], (0.5 * s, 2, 0.3))
+        rot(f"Shoulder{k}", 0, [(H - 48, 0), (H - 20, -5 if s > 0 else 0), (H - 9, -5 if s > 0 else 0), (H + 1, 0)])
+    for k, e, s in [("Cape0", 0, 0)] + [(f"Cape{n}{q}", i, s) for i, n in ((1, "D"), (2, "C"), (3, "B"), (4, "A")) for q, s in (("L", 1), ("R", -1))]:      # the wave runs from the middle blade outwards
+        t = H + 2 * e; rot(k, 0, [(t - 4, 0), (t + 8, 17 - 1.5 * e), (t + 20, 5), (t + 30, 8 - e), (t + 54 - 2 * e, 0)], (1.5, 2, -0.45 * e))
+        if s: rot(k, 1, [(t - 4, 0), (t + 8, -(1.5 + 2.0 * e) * s), (t + 22, -0.6 * e * s), (t + 48 - 2 * e, 0)], (-0.35 * e * s, 1, 0.6 - 0.3 * e))
+    for k, v, g, d in (("eye", 0.8, 0.1, -12), ("glow", 1.0, 0.05, -10), ("cl", 0.3, 0.1, 2), ("cm", 0.4, 0.1, 2), ("cd", 0.4, 0.05, 2)): plates.glow_keys(M[k], [(H + d - 8, 0), (H + d + 3, v), (H + d + 18, v * 0.6), (H + d + 48, 0)], c, g, idle=(0.08, 2, 0.5 * d, L))
+    return plates.animate_forest_shrine(PL, c, L, H, [(p3(50 + x, y, 486), V((x / 60, (y + 82) / 50, 0.8))) for x, y in ((0, -122), (32, -90), (-30, -90))])
+
+def stage_clip(res=1080):
+    """Square clip with room for the raised antlers and the leaf whirl."""
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=30.0, elevation=8.0, lens=85, res=res, margin=0.90)
+
 def run(out_dir, mode="sheet", preset=None):
     import bpy
     if preset: PLAN["preset"] = preset
     os.makedirs(out_dir, exist_ok=True); build(); bk.isolate(NAME)
-    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=30.0, elevation=8.0, lens=85, res=1080, margin=0.84)
+    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=30.0, elevation=8.0, lens=85, res=1080, margin=0.88)
     if mode in ("sheet", "all"):
         print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"):
+        stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"):
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "hirschkoenig.blend")); print("BLEND saved")
 
