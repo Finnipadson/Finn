@@ -795,3 +795,89 @@ def animate_lava_shrine(pl, ctrl, frames=180, hit=104, impacts=(), speed=24, see
         ld = bpy.data.lights.new(f"{nm}_ShrineLight{i + 1}", 'POINT'); ld.energy = 0.0; ld.color = (1.0, 0.35, 0.06); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (R * x, R * y, Z + 0.5)
         bk.drive_keys(ld, "energy", None, 0.0, [(hit - 2, 0), (hit + 3, 55), (hit + 18, 28), (hit + 46, 0)], ctrl)
     return tl
+
+FOREST = dict(stone="#5A5560", stone2="#4B4751", wall="#3A3740", gold="#DF9F35", root="#75503F", root2="#5E3F33", moss="#7C9A38", moss2="#5E7A2A")
+
+def forest_shrine(name, half, colors=None, seed=14):
+    """Square stone altar with cut corners that repeats every 90 degrees: wide step, brick walls, overhanging rim, tiled floor, on every side a gold
+    antler emblem with a violet gem and two forked roots, 4 x 5 violet crystals on the corners of the step, moss with drips. Floor height 0.82.
+    half = half width of the rim; the step reaches half * 1.17. Returns roots, crystals, gem, cry, floor, base."""
+    import blocky_parts as bp
+    C = dict(FOREST, **(colors or {})); rnd = random.Random(seed); H, Z = half, 0.82; V = Vector; up = V((0, 0, 1))
+    mk = lambda k, c, r=0.75: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=r)
+    st, st2, wall, gold, root, root2, ms, ms2, ink = mk("Stone", C["stone"]), mk("Stone2", C["stone2"]), mk("Wall", C["wall"]), mk("Gold", C["gold"], 0.32), mk("Root", C["root"]), mk("Root2", C["root2"]), mk("Moss", C["moss"]), mk("Moss2", C["moss2"]), mk("Ink", "#100E13", 0.9)
+    def glow(k, col, e, base):
+        m = bk.glow_mat(f"{name}_Ped{k}", col, e); bk._principled(m).inputs['Base Color'].default_value = (*base, 1); return m
+    cl, cm, cd = glow("CryL", (0.56, 0.12, 1.0), 0.62, (0.5, 0.12, 0.8)), glow("CryM", (0.32, 0.03, 0.85), 0.42, (0.3, 0.04, 0.62)), glow("CryD", (0.16, 0.01, 0.5), 0.34, (0.16, 0.015, 0.36))
+    gl = glow("GemL", (0.56, 0.12, 1.0), 0.7, (0.5, 0.12, 0.8)); gm = glow("GemM", (0.32, 0.03, 0.85), 0.5, (0.3, 0.04, 0.62))
+    out = dict(name=name, half=H, cry=(cl, cm, cd), gem=(gl, gm), crystals=[], roots=[], floor=Z)
+    b = Part(f"{name}_Pedestal"); pick = lambda: st if rnd.random() < 0.62 else st2
+    oct8 = lambda h, c: [V((x * h, y * (h - c), 0)) if i % 2 == 0 else V((x * (h - c), y * h, 0)) for i, (x, y) in enumerate(((1, -1), (1, -1)))]
+    def poly(h, c): k = h - c; return [V(p) for p in ((-k, -h, 0), (k, -h, 0), (h, -k, 0), (h, k, 0), (k, h, 0), (-k, h, 0), (-h, k, 0), (-h, -k, 0))]
+    def course(h0, h1, c0, c1, z0, z1, n, n2, mat, off=0.0, ch=0.018, h1b=None):
+        """Ring of blocks between two cut squares: n blocks per long side, n2 per corner."""
+        I, O = poly(h0, c0), poly(h1, c1); B = poly(h1b or h1, c1)
+        for e in range(8):
+            m = n if e % 2 == 0 else n2; cuts = [0.0] + [min(max((i + off * (e % 2 == 0)) / m + rnd.uniform(-0.12, 0.12) / m, 0.03), 0.97) for i in range(1, m)] + [1.0]; f = (e + 1) % 8
+            for a, c in zip(cuts, cuts[1:]):
+                P = lambda K, t: K[e] + (K[f] - K[e]) * t; g = (O[f] - O[e]).normalized() * 0.005; w = (O[e] + O[f]).normalized(); j = w * rnd.uniform(-0.008, 0.008); z = z1 - rnd.uniform(0, 0.008); q = [P(I, a) + g, P(I, c) - g, P(O, c) - g + j, P(O, a) + g + j]; t = [P(I, a) + g, P(I, c) - g, P(B, c) - g - w * ch + j, P(B, a) + g - w * ch + j]
+                bp.hexa(b, [x + up * z0 for x in q], [x + up * z for x in t], mat())
+    S = H * 1.17; bp.loft(b, [[p + up * z for p in poly(H * 0.93, 0.34)] for z in (0.02, Z - 0.05)], ink)
+    course(H * 0.8, S, 0.3, 0.42, 0.0, 0.17, 7, 2, pick); course(H * 0.8, H * 0.95, 0.3, 0.36, 0.17, 0.4, 7, 2, lambda: wall if rnd.random() < 0.7 else st2, 0.0, 0.006); course(H * 0.8, H * 0.95, 0.3, 0.36, 0.4, 0.62, 6, 1, lambda: wall if rnd.random() < 0.7 else st2, 0.0, 0.006); course(H * 0.82, H, 0.3, 0.37, 0.62, Z, 8, 2, pick)
+    # tiled floor, clipped to the cut corners
+    R = H * 0.82; T = 9; w = 2 * R / T
+    def clip(pts, n, d):
+        o = []
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            a, c = n.dot(p) - d, n.dot(q) - d
+            if a <= 0: o.append(p)
+            if a * c < 0: o.append(p + (q - p) * (a / (a - c)))
+        return o
+    for i in range(T):
+        for k in range(T):
+            x, y = -R + w * i, -R + w * k; q = [V((x + 0.005, y + 0.005, 0)), V((x + w - 0.005, y + 0.005, 0)), V((x + w - 0.005, y + w - 0.005, 0)), V((x + 0.005, y + w - 0.005, 0))]
+            for sx in (1, -1):
+                for sy in (1, -1): q = clip(q, V((sx, sy, 0)), 2 * R - 0.3) if q else q
+            if len(q) > 2: z = Z - 0.004 - rnd.uniform(0, 0.006); bp.loft(b, [[p + up * (Z - 0.12) for p in q], [p + up * z for p in q]], pick())
+    tube_n = 6
+    def branch(q, pts, mats):
+        s = None; Rr = []
+        for i, (c, r) in enumerate(pts):
+            u = (pts[min(i + 1, len(pts) - 1)][0] - pts[max(i - 1, 0)][0]).normalized(); s = u.cross(V((0.3, 0.2, 1))) if s is None else s - u * s.dot(u); s = s.normalized(); v = s.cross(u); Rr.append([c + (s * math.cos(a) + v * math.sin(a)) * r for a in [2 * math.pi * (j + 0.5) / tube_n for j in range(tube_n)]])
+        for i, (a, c) in enumerate(zip(Rr, Rr[1:])): bp.loft(q, [a, c], mats[i % 2])
+    def crystal(c, d, r, h):
+        q = Part(f"{name}_PoolCrystal{len(out['crystals']) + 1:02d}_Pedestal", pivot=c); d = V(d).normalized(); s = d.cross(V((0, 1, 0)) if abs(d.y) < 0.9 else V((1, 0, 0))).normalized(); u = d.cross(s)
+        ring = lambda t, k: [c + d * h * t + (s * math.cos(x) + u * math.sin(x)) * r * k for x in [math.pi * (i + 0.5) / 3 for i in range(6)]]
+        bp.loft(q, [ring(-0.1, 0.72), ring(0.55, 1.0)], lambda j: (cd, cm, cm)[j % 3]); bp.loft(q, [ring(0.55, 1.0), ring(1.0, 0.03)], lambda j: (cm, cl, cl)[j % 3]); q.finish(); out["crystals"].append(q)
+    for d in (0, 90, 180, 270):
+        a = math.radians(d); e, t = V((math.sin(a), -math.cos(a), 0)), V((math.cos(a), math.sin(a), 0)); F = lambda x, r, z: t * x + e * r + up * z
+        # centre panel + emblem (sheet pixels of the pedestal box, 0.0113 BU each)
+        for x0, x1, z0, z1, m in ((-0.62, 0.0, 0.17, 0.42, st2), (0.0, 0.62, 0.17, 0.42, st2), (-0.62, 0.62, 0.425, 0.83, st2)): bp.hexa(b, [F(x0 + 0.004, H * 0.9, z0), F(x1 - 0.004, H * 0.9, z0), F(x1 - 0.004, H * 0.9, z1), F(x0 + 0.004, H * 0.9, z1)], [F(x0 + 0.004, H + 0.015, z0), F(x1 - 0.004, H + 0.015, z0), F(x1 - 0.004, H + 0.015, z1), F(x0 + 0.004, H + 0.015, z1)], m)
+        K = 0.0113; E = lambda x, z, o: F(x * K, H + 0.015 + o, 0.46 + (808 - z) * K * 0.92); dm = lambda k, o, dz=0: [E(0, 808 - 27 * k + dz, o), E(20 * k, 808 + dz, o), E(0, 808 + 27 * k + dz, o), E(-20 * k, 808 + dz, o)]
+        bp.hexa(b, [E(-8, 820, -0.02), E(8, 820, -0.02), E(0.5, 844, -0.02), E(-0.5, 844, -0.02)], [E(-8, 820, 0.05), E(8, 820, 0.05), E(0.5, 843, 0.03), E(-0.5, 843, 0.03)], gold)
+        bp.loft(b, [dm(1, -0.02), dm(1, 0.05), dm(0.8, 0.075)], gold); g = Part(f"{name}_Gem{d // 90 + 1}_Pedestal", pivot=E(0, 808, 0.05)); bp.loft(g, [dm(0.62, 0.03), dm(0.58, 0.09), dm(0.04, 0.16)], lambda j: (gl, gm, cd, gm)[j]); g.finish()
+        for s in (1, -1):
+            for L in (((14, 806, 9), (30, 803, 8.5), (45, 797, 8), (51, 781, 2)), ((11, 800, 9), (26, 788, 8.5), (33, 777, 8), (27, 764, 2)), ((35, 783, 6), (40, 777, 5), (44, 769, 1.5))):
+                for (x0, z0, w0), (x1, z1, w1) in zip(L, L[1:]):
+                    u = V((x1 - x0, 0, z1 - z0)).normalized(); n = V((-u.z, 0, u.x)); Q = [(x0 + n.x * w0 / 2 - u.x, z0 + n.z * w0 / 2 - u.z), (x1 + n.x * w1 / 2 + u.x, z1 + n.z * w1 / 2 + u.z), (x1 - n.x * w1 / 2 + u.x, z1 - n.z * w1 / 2 + u.z), (x0 - n.x * w0 / 2 - u.x, z0 - n.z * w0 / 2 - u.z)]
+                    c = (sum(x for x, _ in Q) / 4, sum(z for _, z in Q) / 4); bp.hexa(b, [E(s * x, z, -0.02) for x, z in Q], [E(s * (c[0] + (x - c[0]) * 0.86), c[1] + (z - c[1]) * 0.8, 0.055) for x, z in Q], gold)
+            # roots: trunk comes out under the rim and forks onto the step
+            q = Part(f"{name}_Root{len(out['roots']) + 1}_Pedestal", pivot=F(s * 0.78, H, 0.6)); X = lambda x, r, z: F(s * x, H + r, z)
+            branch(q, [(X(0.74, -0.06, 0.64), 0.085), (X(0.76, 0.02, 0.5), 0.085), (X(0.88, 0.05, 0.37), 0.08), (X(1.06, 0.1, 0.3), 0.07), (X(1.2, 0.15, 0.2), 0.055), (X(1.3, 0.19, 0.16), 0.03)], (root, root2)); branch(q, [(X(0.82, 0.04, 0.42), 0.07), (X(0.72, 0.08, 0.31), 0.062), (X(0.56, 0.12, 0.25), 0.055), (X(0.42, 0.17, 0.17), 0.028)], (root2, root))
+            branch(q, [(X(1.03, 0.1, 0.31), 0.055), (X(1.06, 0.15, 0.23), 0.05), (X(1.04, 0.2, 0.16), 0.028)], (root, root2)); branch(q, [(X(0.64, 0.11, 0.28), 0.045), (X(0.65, 0.17, 0.2), 0.04), (X(0.62, 0.21, 0.16), 0.022)], (root, root2)); q.finish(); out["roots"].append(q)
+            # moss on the rim next to the corner + drips, moss on the step
+            for x0, x1, r0, r1, h in ((0.84, 1.06, -0.28, 0.03, 0.035), (1.06, 1.29, -0.4, 0.035, 0.05)):
+                bp.hexa(b, [F(s * x0, H + r0, Z - 0.03), F(s * x1, H + r0, Z - 0.03), F(s * x1, H + r1, Z - 0.03), F(s * x0, H + r1, Z - 0.03)], [F(s * x0, H + r0 + 0.02, Z + h), F(s * x1, H + r0 + 0.02, Z + h), F(s * x1, H + r1 - 0.015, Z + h), F(s * x0, H + r1 - 0.015, Z + h)], ms)
+                n = 3
+                for i in range(n):
+                    a0, a1 = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n; z = Z - rnd.choice((0.07, 0.15, 0.24, 0.36)); k = (a1 - a0) * 0.1; bp.hexa(b, [F(s * a0, H - 0.02, Z), F(s * a1, H - 0.02, Z), F(s * (a1 - k), H - 0.02, z), F(s * (a0 + k), H - 0.02, z)], [F(s * a0, H + r1 + 0.005, Z + 0.01), F(s * a1, H + r1 + 0.005, Z + 0.01), F(s * (a1 - k), H + 0.025, z), F(s * (a0 + k), H + 0.025, z)], ms if i % 2 else ms2)
+            for i, (x0, x1, z) in enumerate(((0.6, 0.72, 0.07), (0.72, 0.86, 0.02), (0.86, 0.96, 0.1), (0.96, 1.06, 0.04))):
+                bp.hexa(b, [F(s * x0, H + 0.03 + 0.03 * (i % 2), 0.15), F(s * x1, H + 0.03, 0.15), F(s * x1, S + 0.02, 0.15), F(s * x0, S + 0.02, 0.15)], [F(s * x0, H + 0.05 + 0.03 * (i % 2), 0.2), F(s * x1, H + 0.05, 0.2), F(s * x1, S + 0.005, 0.2), F(s * x0, S + 0.005, 0.2)], ms)
+                bp.hexa(b, [F(s * x0, S - 0.03, 0.19), F(s * x1, S - 0.03, 0.19), F(s * (x1 - 0.03), S - 0.03, z), F(s * (x0 + 0.03), S - 0.03, z)], [F(s * x0, S + 0.022, 0.19), F(s * x1, S + 0.022, 0.19), F(s * (x1 - 0.03), S + 0.015, z), F(s * (x0 + 0.03), S + 0.015, z)], ms2 if i % 2 else ms)
+        # corner: moss cap on the rim + 5 crystals on the step
+        c, t2 = (e + t).normalized(), (t - e).normalized(); k = (H - 0.185) * math.sqrt(2); cf = lambda x, r, z: c * (k + r) + t2 * x + up * z
+        bp.hexa(b, [cf(-0.27, -0.34, Z - 0.03), cf(0.27, -0.34, Z - 0.03), cf(0.27, 0.03, Z - 0.03), cf(-0.27, 0.03, Z - 0.03)], [cf(-0.25, -0.3, Z + 0.06), cf(0.25, -0.3, Z + 0.06), cf(0.26, 0.01, Z + 0.06), cf(-0.26, 0.01, Z + 0.06)], ms2)
+        for i in range(5): x0 = -0.26 + 0.104 * i; z = Z - (0.1, 0.27, 0.14, 0.38, 0.2)[i]; bp.hexa(b, [cf(x0, -0.03, Z), cf(x0 + 0.104, -0.03, Z), cf(x0 + 0.094, -0.03, z), cf(x0 + 0.01, -0.03, z)], [cf(x0, 0.035, Z + 0.02), cf(x0 + 0.104, 0.035, Z + 0.02), cf(x0 + 0.094, 0.02, z), cf(x0 + 0.01, 0.02, z)], ms if i % 2 else ms2)
+        for x, r, rr, h, lx, lo in ((0.1, 0.1, 0.105, 0.5, 0.1, 0.1), (-0.13, 0.09, 0.09, 0.42, -0.15, 0.1), (0.28, 0.1, 0.065, 0.26, 0.35, 0.1), (-0.3, 0.1, 0.06, 0.23, -0.35, 0.1), (-0.02, 0.21, 0.06, 0.22, 0.0, 0.3)): crystal(cf(x, r, 0.15), up + t2 * lx + c * lo, rr, h)
+    b.finish(); out["base"] = b
+    return out
