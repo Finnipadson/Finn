@@ -30,7 +30,9 @@ Creatures are the hardest stud-style subject: organic shapes must read as built 
 | Serpent / dragon | chain of tilted segments along a curve (each a small `block_cloud` or box), long box snout | horns, spine spikes, membrane wings (thin boxes / planes with glow edges) |
 | Sea creature / whale | long `block_cloud` with arching back, tail fluke = stepped blocks | white belly blocks, spout, water/ice blocks on base |
 | Octopus / kraken | big cube head, tentacles = chains of tilted boxes with glow dots | crown, trident prop, angry teeth |
-Multiple heads (hydra) = repeat the neck+head chain with mirrored phase.
+Multiple heads (hydra) = one `head_shape` function in local coordinates + a HEADS table (path, centre, yaw, pitch, scale), see `Hydra/hydra_build.py`:
+neck = segments with plum back + flared belly plate + spike, belly direction = constant side axis x tangent; 3 neck parts + head + jaw per head so every
+head can move alone. Look from above between the necks: the gap behind the middle neck needs its own saddle block.
 
 ## Face rules
 - Eyes: large white blocks (0.25-0.35 × head width) with black square pupils printed in front; tiny white highlight.

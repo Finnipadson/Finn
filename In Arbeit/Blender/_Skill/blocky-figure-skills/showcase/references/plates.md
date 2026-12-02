@@ -6,7 +6,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 |---|---|---|---|---|
 | crystal cave | scorpion, golem, cave dragon | broken slabs over a glowing vein, crystal clusters, splinters | energy wave centre -> rim, slabs jump, crystals shoot up | built: `plates.crystal_cave` |
 | sea | fish, shark, whale | pool of blocky wave tiles in the middle, stone/sand rim | ring waves, splash blocks when it dives | idea |
-| lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | idea: `crystal_cave(colors=...)` as start |
+| lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | static plate built: `plates.lava_rift` (same dict as `crystal_cave`); animation still open |
 
 ## Build order
 1. `TOP[0] = plates.TOP_Z` (constant floor height), build and FINISH the figure.

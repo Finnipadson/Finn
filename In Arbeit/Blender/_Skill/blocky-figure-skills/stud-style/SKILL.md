@@ -71,8 +71,16 @@ Use `bk.hex2lin("#RRGGBB")` - palette hex values are sRGB, Blender wants linear.
 | `controller`, `animate`, `pulse`, `render_clip` | showcase loops (see showcase skill) |
 | `export_roblox` | Roblox export (see roblox-export skill) |
 
+### `scripts/blocky_parts.py`
+Shapes for concepts with chamfered blocks and overlapping plates (proven on the Hydra; prefer them over plain boxes / `block_cloud` there):
+`FPart` (local frame: build a head once, place it n times with yaw/pitch/scale), `hexa` (wedge from 8 corners), `slab` (snout/jaw wedge along Y),
+`chunk` (limb/neck segment with chamfered edges), `barrel` (body mass as courses of plates around a dark core; for thighs stack the courses along Z,
+rings around a sideways axis look like a snail shell), `horn` (curved horn/claw), `spike_dir`, `bar` (crack/vein strip on a surface), `resample`, `polyline`.
+Many small plates need a calm print: `stud_mat(cell=0.2, stud=0.4, contrast=0.5)`. Saturated glow: base colour almost black, emission colour saturated,
+strength 1.0-1.4 (a bright lit base or strength > 2 turns orange into salmon / white).
+
 ### `scripts/plates.py`
-Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `animate_crystal_cave`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
+Themed, animated plates instead of the plain `pedestal`: `crystal_cave`, `lava_rift`, `animate_crystal_cave`, `broken_floor` (any broken slab floor). See `../showcase/references/plates.md`.
 
 ### `scripts/concept_tools.py` (concept accuracy)
 | Function | Use |

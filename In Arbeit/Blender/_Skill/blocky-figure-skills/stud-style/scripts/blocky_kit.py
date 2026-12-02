@@ -94,9 +94,11 @@ def _new_mat(name):
     m.use_nodes = True
     return m
 
-def stud_mat(name, color, studs=True, rough=0.55, cell=CELL):
+def stud_mat(name, color, studs=True, rough=0.55, cell=CELL, stud=0.72, contrast=1.0):
     """Main 'stud-style' material: flat colour + printed square stud grid from the UV map.
-    No geometry, no bump (rule: studs printed on, no 3D bumps)."""
+    No geometry, no bump (rule: studs printed on, no 3D bumps).
+    cell = grid size, stud = square size relative to the cell, contrast = strength of the print. Many small plates need
+    a CALM print (cell 0.2, stud 0.4, contrast 0.5) - the default grid on small faces reads as noise."""
     m = _new_mat(name); nt = m.node_tree
     for n in list(nt.nodes):
         if n.type not in ('BSDF_PRINCIPLED', 'OUTPUT_MATERIAL'): nt.nodes.remove(n)
@@ -118,15 +120,15 @@ def stud_mat(name, color, studs=True, rough=0.55, cell=CELL):
         s = N('ShaderNodeMath'); s.operation = 'SUBTRACT'; s.inputs[1].default_value = 0.5; L(f.outputs[0], s.inputs[0])
         a = N('ShaderNodeMath'); a.operation = 'ABSOLUTE'; L(s.outputs[0], a.inputs[0]); axes.append(a)
     d = N('ShaderNodeMath'); d.operation = 'MAXIMUM'; L(axes[0].outputs[0], d.inputs[0]); L(axes[1].outputs[0], d.inputs[1])
-    ring = N('ShaderNodeMath'); ring.operation = 'LESS_THAN'; ring.inputs[1].default_value = 0.36; L(d.outputs[0], ring.inputs[0])
-    inner = N('ShaderNodeMath'); inner.operation = 'LESS_THAN'; inner.inputs[1].default_value = 0.30; L(d.outputs[0], inner.inputs[0])
-    dark = tuple(x * 0.72 for x in c); light = tuple(min(1, x * 1.18 + 0.01) for x in c)
+    ring = N('ShaderNodeMath'); ring.operation = 'LESS_THAN'; ring.inputs[1].default_value = stud / 2; L(d.outputs[0], ring.inputs[0])
+    inner = N('ShaderNodeMath'); inner.operation = 'LESS_THAN'; inner.inputs[1].default_value = stud / 2 - 0.06 * CELL / cell; L(d.outputs[0], inner.inputs[0])
+    dark = tuple(x * (1 - 0.28 * contrast) for x in c); light = tuple(min(1, x * (1 + 0.18 * contrast) + 0.01 * contrast) for x in c)
     m1 = N('ShaderNodeMix'); m1.data_type = 'RGBA'; L(ring.outputs[0], m1.inputs['Factor'])
     m1.inputs[6].default_value = (*c, 1); m1.inputs[7].default_value = (*dark, 1)
     m2 = N('ShaderNodeMix'); m2.data_type = 'RGBA'; L(inner.outputs[0], m2.inputs['Factor'])
     L(m1.outputs[2], m2.inputs[6]); m2.inputs[7].default_value = (*light, 1)
     L(m2.outputs[2], bs.inputs['Base Color'])
-    m["bk_studs"] = 1; m["bk_color"] = c
+    m["bk_studs"] = 1; m["bk_color"] = c; m["bk_cell"], m["bk_stud"], m["bk_contrast"] = cell, stud, contrast
     return m
 
 def glow_mat(name, color, strength=6.0):
@@ -537,7 +539,7 @@ def render_still(path):
     sc.render.image_settings.file_format = 'PNG'
     bpy.ops.render.render(write_still=True); return path
 
-def contact_sheet(name, path, views=((-32, 16), (60, 12), (180, 14), (0, 89)), size=480):
+def contact_sheet(name, path, views=((-32, 16), (60, 12), (180, 14), (0, 89)), size=480, margin=0.85):
     """Last default view = TOP (elevation 89): limb spacing is only visible from above - always look at it."""
     """The 'look' step: renders several views small and stitches them into ONE png (cheap to inspect)."""
     import numpy as np
@@ -545,7 +547,7 @@ def contact_sheet(name, path, views=((-32, 16), (60, 12), (180, 14), (0, 89)), s
     sc.render.resolution_x = sc.render.resolution_y = size
     tiles = []
     for i, (az, el) in enumerate(views):
-        orbit_camera(name, az, el); tmp = os.path.join(os.path.dirname(path), f"_bk_view{i}.png")
+        orbit_camera(name, az, el, margin); tmp = os.path.join(os.path.dirname(path), f"_bk_view{i}.png")
         render_still(tmp); img = bpy.data.images.load(tmp, check_existing=False)
         a = np.empty(size * size * 4, dtype=np.float32); img.pixels.foreach_get(a); tiles.append(a.reshape(size, size, 4))
         bpy.data.images.remove(img); os.remove(tmp)
@@ -656,15 +658,15 @@ def render_clip(path, frames=120, fps=30):
     return sc.render.filepath
 
 # ----------------------------------------------------------------------------- roblox export
-def _stud_tile(path, color, studs, px=256):
+def _stud_tile(path, color, studs, px=256, cell=CELL, stud=0.72, contrast=1.0):
     """Bakes the printed stud of one cell into a tileable PNG (sRGB). 256 px: Roblox downscales tiny
     textures by graphics quality and then the colours smear - keep tiles >= 256 px."""
     import numpy as np
-    c = np.array(color[:3], dtype=np.float32); dark = c * 0.72; light = np.minimum(1, c * 1.18 + 0.01)
+    c = np.array(color[:3], dtype=np.float32); dark = c * (1 - 0.28 * contrast); light = np.minimum(1, c * (1 + 0.18 * contrast) + 0.01 * contrast)
     u = (np.arange(px) + 0.5) / px - 0.5; d = np.maximum(np.abs(u)[None, :], np.abs(u)[:, None])
     col = np.empty((px, px, 3), np.float32); col[:] = c
     if studs:
-        col[(d < 0.36)] = dark; col[(d < 0.30)] = light
+        col[(d < stud / 2)] = dark; col[(d < stud / 2 - 0.06 * CELL / cell)] = light
     srgb = np.where(col <= 0.0031308, col * 12.92, 1.055 * np.power(np.clip(col, 0, 1), 1 / 2.4) - 0.055)
     a = np.concatenate([srgb, np.ones((px, px, 1), np.float32)], axis=2)
     img = bpy.data.images.new(os.path.basename(path), px, px); img.pixels.foreach_set(a.ravel())
@@ -717,20 +719,20 @@ def export_roblox(name, out_dir, height_studs=8.0, include=None, cell=CELL, max_
     mats = {}
     for (g, mname), faces in per_key.items():
         src_mat = bpy.data.materials[mname]; color = tuple(src_mat.get("bk_color", (0.5, 0.5, 0.5)))
-        studs = bool(src_mat.get("bk_studs", 0)); glow = bool(src_mat.get("bk_glow", 0))
+        studs = bool(src_mat.get("bk_studs", 0)); glow = bool(src_mat.get("bk_glow", 0)); mcell = src_mat.get("bk_cell", cell)
         bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); tris = 0
         for f in faces:
             vs = [bm.verts.new((p - off) * k) for p, _ in f]
             try: nf = bm.faces.new(vs)
             except ValueError: continue
             tris += len(vs) - 2
-            for l, (_, uv) in zip(nf.loops, f): l[uvl].uv = (uv[0] / cell, uv[1] / cell)
+            for l, (_, uv) in zip(nf.loops, f): l[uvl].uv = (uv[0] / mcell, uv[1] / mcell)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         short = mname[len(name) + 1:] if mname.startswith(name + "_") else mname
         mesh_name = f"{name}_{g}_{short}" if g else f"{name}_{short}"
         me = bpy.data.meshes.new(mesh_name); bm.to_mesh(me); bm.free()
         if short not in mats:   # one texture + export material per colour, shared by all groups
-            tex = os.path.join(tex_dir, f"{name}_{short}.png"); img = _stud_tile(tex, color, studs)
+            tex = os.path.join(tex_dir, f"{name}_{short}.png"); img = _stud_tile(tex, color, studs, cell=mcell, stud=src_mat.get('bk_stud', 0.72), contrast=src_mat.get('bk_contrast', 1.0))
             em = bpy.data.materials.new(f"RBX_{name}_{short}"); em.use_nodes = True; bs = _principled(em)
             it = em.node_tree.nodes.new('ShaderNodeTexImage'); it.image = img; em.node_tree.links.new(it.outputs['Color'], bs.inputs['Base Color'])
             mats[short] = (em, tex)

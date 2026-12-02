@@ -1,0 +1,127 @@
+"""blocky_parts.py - free-form building blocks on top of blocky_kit (proven on the Hydra).
+
+Use these when a concept shows CHAMFERED blocks, overlapping plates or wedge-shaped heads instead of plain boxes:
+    FPart       Part with a local frame: build a head once in its own coordinates, place it 5 times (yaw/pitch/scale)
+    hexa        wedge / plate from 8 corner points        slab    symmetric wedge along Y (snouts, jaws, skulls)
+    chunk       limb segment with chamfered corners        barrel  body mass made of courses of plates (not a random cloud)
+    horn        curved horn/claw from points               spike_dir / bar   spike along a direction / flat strip on a surface
+    resample    smooth path -> n equal segments            polyline   curve(0..1) through points by arc length
+Face winding is corrected automatically (the ink outline needs outward normals).
+"""
+import math, random
+from mathutils import Vector, Matrix, Euler
+from blocky_kit import Part, _rot_to
+
+V = Vector
+STUD = 0.2            # stud cell of the materials used with these shapes (stud_mat(cell=STUD, stud=0.4, contrast=0.5))
+
+class FPart(Part):
+    """base = fixed offset (e.g. the plate floor), applied to pivot and geometry; frame = local coordinate system."""
+    def __init__(self, name, pivot=(0, 0, 0), parent=None, base=None, **k):
+        self.base = base or Matrix.Identity(4); self.frame = Matrix.Identity(4)
+        super().__init__(name, self.base @ Vector(pivot), parent, **k)
+    def _m(self): return Matrix.Translation(-self.pivot) @ self.base @ self.frame
+    def _xf(self, loc, rot): return self._m() @ Matrix.Translation(Vector(loc)) @ Euler([math.radians(r) for r in rot], 'XYZ').to_matrix().to_4x4()
+
+def _face(part, co, mat, centre):
+    """Face from world-ish points with outward winding and a UV that starts in the corner (studs sit like on a box)."""
+    n = Vector()
+    for i in range(1, len(co) - 1): n += (co[i] - co[0]).cross(co[i + 1] - co[0])
+    if n.length < 1e-10: return
+    if n.dot(sum(co, Vector()) / len(co) - centre) < 0: co = co[::-1]; n = -n
+    n.normalize(); u = co[1] - co[0]
+    if u.length < 1e-5: u = co[2] - co[1]
+    u.normalize(); v = n.cross(u); uv = [(p.dot(u), p.dot(v)) for p in co]; a, b = min(x for x, _ in uv), min(y for _, y in uv)
+    w = max(x for x, _ in uv) - a; h = max(y for _, y in uv) - b                                # centre whole studs on the face
+    small = min(w, h) < STUD * 0.55                                     # too small for a whole stud: plain colour
+    ou, ov = [(STUD * max(1, round(s / STUD)) - s) / 2 for s in (w, h)]
+    f = part.bm.faces.new([part.bm.verts.new(p) for p in co]); f.material_index = part._mi(mat)
+    for l, (x, y) in zip(f.loops, uv): l[part.uv].uv = (0, 0) if small else (x - a + ou, y - b + ov)
+
+def _tf(part, pts):
+    m = part._m() if isinstance(part, FPart) else Matrix.Translation(-part.pivot)
+    return [m @ Vector(p) for p in pts]
+
+def hexa(part, bottom, top, mat):
+    """Convex block from two quads (same corner order)."""
+    b, t = _tf(part, bottom), _tf(part, top); c = sum(b + t, Vector()) / 8
+    _face(part, b, mat, c); _face(part, t, mat, c)
+    for i in range(4): j = (i + 1) % 4; _face(part, [b[i], b[j], t[j], t[i]], mat, c)
+
+def slab(part, a, b, mat, x0=0.0, x1=0.0):
+    """Wedge along Y between two cross-sections (y, width, z_bottom, z_top); x0/x1 = sideways centre of each."""
+    q = lambda s, x: [(x - s[1] / 2, s[0], s[2]), (x + s[1] / 2, s[0], s[2]), (x + s[1] / 2, s[0], s[3]), (x - s[1] / 2, s[0], s[3])]
+    hexa(part, q(a, x0), q(b, x1), mat)
+
+def chunk(part, a, b, front, w0, t0, w1, t1, mat, ch=0.24):
+    """Block segment a -> b with chamfered long edges. front = direction the flat front faces; w = width, t = depth (start, end)."""
+    a, b = Vector(a), Vector(b); u = (b - a).normalized(); f = Vector(front); f = f - u * f.dot(u)
+    if f.length < 1e-3: f = Vector((0, 0, 1)) - u * u.z
+    f.normalize(); s = u.cross(f)
+    def ring(c, w, t):
+        x, y, k = w / 2, t / 2, min(w, t) * ch
+        return _tf(part, [c + s * p + f * q for p, q in ((-x + k, -y), (x - k, -y), (x, -y + k), (x, y - k), (x - k, y), (-x + k, y), (-x, y - k), (-x, -y + k))])
+    r0, r1 = ring(a, w0, t0), ring(b, w1, t1); c = sum(r0 + r1, Vector()) / 16
+    _face(part, r0, mat, c); _face(part, r1, mat, c)
+    for i in range(8): j = (i + 1) % 8; _face(part, [r0[i], r0[j], r1[j], r1[i]], mat, c)
+
+def barrel(part, rings, n, mat_fn, core_mat, phase=0.0, flare=0.0, gap=0.012, thick=0.16, seed=1, jitter=0.012, cap=None):
+    """Body mass from courses of plates (like masonry) around a dark core. rings = [(centre, axis_u, axis_v, ru, rv), ...];
+    mat_fn(course, angle_deg) -> material (belly plates!). flare > 0: start of every course stands out over the previous one."""
+    rnd = random.Random(seed)
+    P = lambda r, a, k: r[0] + r[1] * (r[3] * k * math.cos(a)) + r[2] * (r[4] * k * math.sin(a))
+    for i, (r0, r1) in enumerate(zip(rings, rings[1:])):
+        ax = (r1[0] - r0[0]); L = max(ax.length, 1e-4); off = phase + (180.0 / n if i % 2 else 0)
+        for j in range(n):
+            a0, a1 = math.radians(off + 360.0 * j / n), math.radians(off + 360.0 * (j + 1) / n); g = gap / max(r0[3], r1[3], 0.05) / 2
+            a0 += g; a1 -= g; mid = (math.degrees((a0 + a1) / 2) + 180) % 360 - 180; k = 1 + rnd.uniform(-jitter, jitter); e = ax * (gap / L / 2)
+            f0, f1 = k * (1 + max(flare, 0)), k * (1 + max(-flare, 0)); th = 1 - thick
+            hexa(part, [P(r0, a0, th) + e, P(r0, a1, th) + e, P(r1, a1, th) - e, P(r1, a0, th) - e],
+                 [P(r0, a0, f0) + e, P(r0, a1, f0) + e, P(r1, a1, f1) - e, P(r1, a0, f1) - e], mat_fn(i, mid))
+        ring = [_tf(part, [P(r, math.radians(360.0 * j / n), 0.93) for j in range(n)]) for r in (r0, r1)]; c = sum(ring[0] + ring[1], Vector()) / (2 * n)
+        _face(part, ring[0], core_mat, c); _face(part, ring[1], core_mat, c)
+        for j in range(n): q = (j + 1) % n; _face(part, [ring[0][j], ring[0][q], ring[1][q], ring[1][j]], core_mat, c)
+    if cap is not None:                                                   # closing plate at the end of the last course
+        r = rings[-1]; ax = (r[0] - rings[-2][0]).normalized() * thick * max(r[3], r[4]) * 0.5; q = [P(r, math.radians(phase + 360.0 * j / n), 0.96) for j in range(n)]
+        lo, hi = _tf(part, q), _tf(part, [r[0] + (x - r[0]) * 0.72 + ax for x in q]); c = sum(lo + hi, Vector()) / (2 * n)
+        _face(part, hi, cap, c); _face(part, lo, cap, c)
+        for j in range(n): k = (j + 1) % n; _face(part, [lo[j], lo[k], hi[k], hi[j]], cap, c)
+
+def spike_dir(part, base, d, r, h, mat, sides=4):
+    part.spike(r, h, Vector(base), mat, _rot_to(d), sides=sides)
+
+def horn(part, pts, r0, mat, sides=6, step=1.17):
+    """Curved horn / claw through the points: one faceted piece per section (each starts a little wider = visible joints), pointed end."""
+    pts = [Vector(p) for p in pts]; n = len(pts) - 1; R = lambda i: r0 * (1 - 0.85 * (i / n) ** 1.15)
+    for i in range(n):
+        a, b = pts[i], pts[i + 1]; d = b - a; rot = _rot_to(d)
+        if i < n - 1: part.prism(sides, R(i) * step, d.length * 1.08, a - d * 0.04, mat, rot, top_radius=R(i + 1))
+        else: part.spike(R(i) * step, d.length, a - d * 0.04, mat, rot, sides=sides, phase=0.0)
+
+def bar(part, p, q, n, w, th, mat):
+    """Flat strip p -> q lying on a surface with normal n (cracks, veins, trims); ends overlap so corners close."""
+    p, q, n = Vector(p), Vector(q), Vector(n).normalized(); d = q - p
+    if d.length < 1e-4: return
+    u = d.normalized(); s = n.cross(u).normalized() * (w / 2); e = u * (w * 0.35); t = n * (th / 2)
+    quad = [p - e - s, q + e - s, q + e + s, p - e + s]
+    hexa(part, [x - t for x in quad], [x + t for x in quad], mat)
+
+def polyline(pts):
+    """Function v (0..1) -> point on the polyline by arc length."""
+    pts = [Vector(p) for p in pts]; L = [0.0]
+    for a, b in zip(pts, pts[1:]): L.append(L[-1] + (b - a).length)
+    def f(v):
+        s = max(0.0, min(1.0, v)) * L[-1]
+        for i in range(len(pts) - 1):
+            if s <= L[i + 1] + 1e-9: return pts[i] + (pts[i + 1] - pts[i]) * ((s - L[i]) / max(L[i + 1] - L[i], 1e-9))
+        return pts[-1].copy()
+    return f
+
+def resample(pts, n, fine=24):
+    """Smooth (Catmull-Rom) path through pts -> n + 1 points with equal spacing."""
+    p = [pts[0] * 2 - pts[1]] + list(pts) + [pts[-1] * 2 - pts[-2]]; out = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1:i + 3]
+        for k in range(fine):
+            t = k / fine; out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    f = polyline(out + [pts[-1]]); return [f(i / n) for i in range(n + 1)]

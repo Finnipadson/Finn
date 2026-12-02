@@ -192,3 +192,60 @@ def export_groups_crystal_cave(pl):
     for i, (c, _) in enumerate(pl["clusters"]): g[f"Cluster{i + 1}"] = [c.name]
     for i, f in enumerate(pl["splinters"]): g[f"Splinter{i + 1}"] = [f.name]
     return g
+
+# ----------------------------------------------------------------------------- theme: lava rift
+LAVA = dict(stone="#4A4652", edge="#625D6C", slab="#4E4A57", slab_edge="#6A6575", gold="#FFC21A", glow="#FF6A1A", hot="#FFB31F")
+
+def lava_rift(name, radius, colors=None, seed=7, n_rings=6, rocks=((-90, 1.0), (205, 1.15), (-25, 0.95), (62, 0.9), (118, 0.8))):
+    """Broken basalt floor (1 + 5 + 9 slabs) over glowing lava, gold band made of single bricks, ring of 20 basalt blocks with
+    10 glowing plus marks, rock groups near the rim (angle in deg, scale; -90 = front). Same dict as crystal_cave, so
+    animate_crystal_cave can drive it (clusters = rocks, no splinters)."""
+    C = dict(LAVA, **(colors or {})); lin = bk.hex2lin; rnd = random.Random(seed); R, z = radius, TOP_Z
+    mk = lambda k, c, r=0.7, st=False: bk.stud_mat(f"{name}_Ped{k}", lin(c), studs=st, rough=r)
+    stone, edge, slab, sedge, gold = mk("Stone", C["stone"]), mk("Edge", C["edge"]), mk("Slab", C["slab"], 0.8, True), mk("SlabEdge", C["slab_edge"]), mk("Gold", C["gold"], 0.3)
+    bk.stud_mat(f"{name}_PedSlab", lin(C["slab"]), rough=0.8, cell=0.25, stud=0.4, contrast=0.4)
+    ink = mk("Ink", "#0A0709", 0.9); mark = bk.glow_mat(f"{name}_PedMark", (1.0, 0.25, 0.004), 1.0)
+    vein = [bk.glow_mat(f"{name}_PedVein{i + 1}", (1.0, 0.17, 0.002), 1.0) for i in range(n_rings)]
+    for m in vein: bk._principled(m).inputs['Base Color'].default_value = (0.03, 0.004, 0.0, 1)
+    bk._principled(mark).inputs['Base Color'].default_value = (0.03, 0.004, 0.0, 1)
+    out = dict(name=name, radius=R, vein=vein, tmark=mark, slabs=[], clusters=[], splinters=[])
+    b = Part(f"{name}_Pedestal")
+    b.prism(48, R * 0.97, 0.26, (0, 0, 0), stone); b.prism(48, R * 0.985, 0.07, (0, 0, 0.23), ink); b.prism(48, R * 0.93, z - 0.41, (0, 0, 0.28), stone)
+    ng = 44
+    for i in range(ng):                                                     # gold band = single bricks with ink joints
+        t = 2 * math.pi * (i + 0.5) / ng; w = 2 * math.pi * R / ng * 0.965; h = 0.085 + rnd.uniform(-0.006, 0.006)
+        b.box((w, 0.1, h), (R * 0.985 * math.cos(t), R * 0.985 * math.sin(t), 0.277), gold, (0, 0, math.degrees(t) + 90))
+    n = 20
+    for i in range(n):
+        t = 2 * math.pi * (i + 0.5) / n - math.pi / 2; a = math.degrees(t) + 90; big = i % 2 == 0; r = R * (1.035 if big else 1.02); w = 2 * math.pi * r / n * 0.93
+        c = Vector((r * math.cos(t), r * math.sin(t), 0.115)); b.box((w, 0.2, 0.23), c, stone, (0, 0, a)); b.box((w * 0.92, 0.17, 0.02), c + Vector((0, 0, 0.122)), edge, (0, 0, a))
+        if big:
+            g = c + Vector((math.cos(t), math.sin(t), 0)) * 0.1
+            b.box((0.17, 0.012, 0.17), g, ink, (0, 0, a))
+            b.box((0.125, 0.03, 0.038), g, mark, (0, 0, a)); b.box((0.038, 0.03, 0.125), g, mark, (0, 0, a))
+    b.finish(); out["base"] = b
+    v = Part(f"{name}_Vein_Pedestal", outline=False, bevel=False); rv = R * 0.935
+    for i, m in enumerate(vein): flat_ring(v, rv * i / n_rings, rv * (i + 1) / n_rings, z - 0.05, m)
+    v.prism(48, rv, 0.07, (0, 0, z - 0.125), vein[-1]); v.finish(); out["vein_part"] = v
+    seeds = [(0.0, 0.0)]
+    for cnt, rr, off, jit in ((5, 0.46, 0.2, 0.06), (9, 0.86, 0, 0.05)):
+        for i in range(cnt):
+            t = 2 * math.pi * i / cnt - math.pi / 2 + off
+            seeds.append((R * (rr * math.cos(t) + rnd.uniform(-jit, jit)), R * (rr * math.sin(t) + rnd.uniform(-jit, jit))))
+    for i, poly in enumerate(broken_floor(R * 0.965, seeds, gap=0.065)):
+        cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
+        s = Part(f"{name}_Slab{i + 1:02d}_Pedestal", pivot=(cx, cy, z - 0.06), bevel=False); poly_prism(s, poly, z - 0.11, z, slab, sedge, chamfer=0.035); s.finish()
+        ht = Part(f"{name}_Hair{i + 1:02d}_Pedestal", pivot=(cx, cy, z - 0.06), parent=s, outline=False, bevel=False); p = Vector((cx, cy, z)); a = rnd.uniform(0, 360)
+        for _ in range(4):
+            q = p + Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)) * rnd.uniform(0.07, 0.13) * R / 2
+            if q.xy.length > R * 0.9: break                                # stay on the floor
+            bk.seg(ht, p, q, 0.012, ink, w=0.014); p = q; a += rnd.uniform(-60, 60)
+        ht.finish(); out["slabs"].append((s, math.hypot(cx, cy) / R, math.atan2(cy, cx), i < 6, ht))
+    for i, (deg, k) in enumerate(rocks):
+        t = math.radians(deg); c = Vector((R * 0.86 * math.cos(t), R * 0.86 * math.sin(t), z))
+        g = Part(f"{name}_Rock{i + 1}_Pedestal", pivot=c)
+        for dx, dy, r, h, lean in ((0, 0, 0.12, 0.42, 0), (0.15, 0.03, 0.09, 0.24, 0.25), (-0.14, -0.04, 0.085, 0.2, -0.25), (0.02, 0.13, 0.08, 0.15, 0)):
+            u = Vector((dx * math.sin(t) + dy * math.cos(t), -dx * math.cos(t) + dy * math.sin(t), -0.01)) * k
+            g.prism(5, r * k * 1.15, h * k * 0.3, c + u, stone, bk._rot_to((u.x * lean, u.y * lean, 1)), top_radius=r * k * 0.95); g.spike(r * k * 0.97, h * k * 0.75, c + u + Vector((0, 0, h * k * 0.27)), stone, (0, 0, 0), sides=5, phase=0)
+        g.finish(); out["clusters"].append((g, g))
+    return out
