@@ -1301,3 +1301,69 @@ def animate_frozen_shrine(pl, ctrl, frames=210, hit=127, feet=(), fists=(), spee
     if fists:
         sn = [x for p in fists for x in ring(p, 0.5, 0.55)]; snow_puff(nm, "Puff", sn, H - 1, ctrl, pl["snow"], n=42, spread=0.4, reach=1.0, seed=seed + 1, drop=0.35, stagger=4, size=(0.06, 0.15)); snow_puff(nm, "Crumb", sn[::-1], H, ctrl, pl["cry"]["mid2"], n=22, spread=0.5, reach=1.35, seed=seed + 2, drop=0.6, stagger=4, size=(0.04, 0.09))
     ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.2, 0.75, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (src.x, src.y - 0.5, Z + 0.5); bk.drive_keys(ld, "energy", None, 0.0, [(H - 1, 0), (H + 3, 70), (H + 18, 35), (H + 46, 0)], ctrl); return tl
+
+# ----------------------------------------------------------------------------- theme: hexagon floor with dragon eggs (Kristalldrache)
+DRAGON = dict(stone="#4C3B74", stone2="#423266", slab="#52427A", slab2="#4B3B70", slab_edge="#6E5C9E", stud="#6A5698", crack="#2B2146", edge="#8272B4", gold="#E5A12F", gold2="#D69227", gold_edge="#FFE08E")
+DRUNES = ((((0, -0.15), (0, 0.13)), ((-0.1, 0.03), (0, 0.145), (0.1, 0.03))), (((-0.035, -0.12), (-0.11, -0.12), (-0.11, -0.02), (0, 0.14), (0.11, -0.02), (0.11, -0.12), (0.035, -0.12)),),
+          (((-0.11, -0.12), (0.11, -0.12), (0.11, 0.0), (-0.11, 0.0), (-0.11, -0.12)), ((-0.07, 0.0), (-0.05, 0.12), (0.05, 0.12), (0.07, 0.0)), ((0, -0.04), (0, -0.09))), (((-0.1, -0.12), (-0.1, 0.12), (0.11, 0.12), (0.11, -0.12), (0.05, -0.12)), ((-0.01, 0.04), (0.02, 0.04))),
+          (((0.11, 0.13), (-0.02, 0.0), (-0.1, -0.02)), ((-0.1, 0.13), (-0.02, 0.0)), ((0.02, -0.02), (0.1, -0.13))), (((-0.09, -0.13), (0.09, -0.13), (0.09, 0.13), (-0.09, 0.13), (-0.09, -0.13)), ((0, 0.04), (0, -0.04))), (((-0.1, 0.14), (0, 0.03), (0.1, 0.14)), ((-0.1, -0.02), (0, -0.13), (0.1, -0.02))),
+          (((-0.1, 0.06), (-0.1, -0.12), (0.1, -0.12), (0.1, 0.12)), ((-0.02, 0.1), (0.01, 0.1))), (((-0.1, 0.02), (-0.1, 0.12), (0.1, 0.12), (0.1, -0.01), (0.03, -0.01)), ((0.04, -0.12), (0.07, -0.12))), (((-0.1, 0.06), (0.02, 0.06), (-0.1, -0.12), (0.11, -0.12)), ((-0.09, 0.14), (-0.06, 0.14)), ((0.04, 0.13), (0.07, 0.13))))
+def dragon_shrine(name, radius, colors=None, seed=51, source=(0.0, 0.0), blocks=24):
+    """Round floor of 14 big hexagon slabs with low studs and fine cracks over thin cyan joints, gold rim, outer ring of 24 blocks with cyan runes (arrow at the front),
+    2 crystal dragon eggs in gold bowls on the front rim, 2 clusters of 3 cyan-tipped crystals on the rear rim. Floor height 0.6, radius = floor. source = start of the light wave.
+    Returns joint (7 materials by distance from source), mark (24), cry (m* / c*), slabs [(Part, centre, polygon)], clusters, eggs [(egg Part, bowl Part, centre)], blocks, floor, base."""
+    import blocky_parts as bp
+    C = dict(DRAGON, **(colors or {})); rnd = random.Random(seed); Z = 0.6; R = radius; V = Vector; up = V((0, 0, 1)); M = {k: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=0.4 if "gold" in k else 0.7) for k, c in C.items()}; ink = bk.stud_mat(f"{name}_PedInk", bk.hex2lin("#100C1C"), studs=False, rough=0.9)
+    def glow(k, hx, e, base=0.4):
+        c = bk.hex2lin(hx)[:3]; m = bk.glow_mat(f"{name}_Ped{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); return m
+    joint, marks = [glow(f"Joint{i}", "#1FD3EE", 1.25) for i in range(7)], [glow(f"Mark{i}", "#35DDFF", 1.3) for i in range(blocks)]
+    CR = {k: glow("Cry" + k, h, e) for k, h, e in (("mpale", "#FF58C2", 0.36), ("mrim", "#F52EAA", 0.36), ("mmid2", "#EC1A9E", 0.35), ("mmid", "#DE0E90", 0.33), ("mdeep2", "#B01079", 0.25), ("mdeep", "#860B5E", 0.24), ("cpale", "#93F4FB", 0.5), ("crim", "#5AEBF7", 0.47), ("cmid2", "#38E2F3", 0.45), ("cmid", "#20D3EA", 0.43), ("cdeep2", "#0FB2D6", 0.4), ("cdeep", "#0A86B4", 0.38))}
+    out = dict(name=name, radius=R, floor=Z, joint=joint, mark=marks, cry=CR, slabs=[], clusters=[], eggs=[], blocks=[], source=source, gold=M["gold"])
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Gold_Pedestal"); b.prism(60, R + 0.06, Z - 0.12, (0, 0, 0), ink); D = 360 / blocks; P = lambda a, r, z: er(a) * r + up * z
+    def face(q, co, m, inner): bp._face(q, bp._tf(q, co), m, bp._tf(q, [inner])[0])
+    def edges(q, m, w, deg): q.mats.append(m); o = q.finish(); x = o.modifiers["BK_Bevel"]; x.width = w; x.angle_limit = math.radians(deg); x.material = len(q.mats) - 1; return o
+    for i in range(blocks):                                                 # outer blocks with runes, gold rim above
+        d = D * i; h = D / 2 - 0.55; q = Part(f"{name}_Block{i:02d}_Pedestal", pivot=er(d) * (R + 0.2) + up * 0.24); e = rnd.uniform(-0.01, 0.012); m = M["stone" if i % 3 else "stone2"]
+        bp.hexa(q, [P(d - h, R - 0.05, 0), P(d + h, R - 0.05, 0), P(d + h, R + 0.33 + e, 0), P(d - h, R + 0.33 + e, 0)], [P(d - h, R - 0.05, 0.47), P(d + h, R - 0.05, 0.47), P(d + h, R + 0.26 + e, 0.47), P(d - h, R + 0.26 + e, 0.47)], m); bp.finish_edges(q, (M["stone"], M["stone2"]), M["edge"], 0.016)
+        sg = Part(f"{name}_Rune{i:02d}_Pedestal", pivot=q.pivot, parent=q, outline=False, bevel=False); n = (er(d) + up * 0.15).normalized(); u = up.cross(n).normalized(); w = n.cross(u); c = er(d) * (R + 0.297 + e) * math.cos(math.radians(h)) + up * 0.235
+        for ln in DRUNES[(i if i < blocks / 2 else i - blocks) % len(DRUNES)]:
+            for p, o in zip(ln, ln[1:]): x = (V(o) - V(p)).normalized() * 0.012; bp.bar(sg, c + u * (p[0] - x.x) + w * (p[1] - x.y), c + u * (o[0] + x.x) + w * (o[1] + x.y), n, 0.032, 0.03, marks[i])
+        sg.finish(); out["blocks"].append((q, d)); L = [d + D / 2 + x for x in (0.14, D / 3, D * 2 / 3, D - 0.14)]; bp.loft(g, [[P(a, R - 0.06, Z - 0.15), P(a, R + 0.27, Z - 0.15), P(a, R + 0.25, Z + 0.03), P(a, R - 0.02, Z + 0.055)] for a in L], M["gold" if i % 2 else "gold2"])
+    base = Part(f"{name}_Joint_Pedestal", outline=False, bevel=False); far = R + math.hypot(*source)             # light under the joints: polar cells, material = distance from the source
+    for i in range(12):
+        for j in range(48):
+            r0, r1 = R * i / 12, R * (i + 1) / 12; a0, a1 = 7.5 * j, 7.5 * (j + 1); m = er((a0 + a1) / 2) * ((r0 + r1) / 2); vs = [P(a, r, Z - 0.012) for a, r in ((a0, r0), (a1, r0), (a1, r1), (a0, r1))]; vs = vs if i else vs[1:]
+            f = base.bm.faces.new([base.bm.verts.new(x) for x in vs]); f.material_index = base._mi(joint[min(6, int(7 * math.hypot(m.x - source[0], m.y - source[1]) / far))]); f.normal_update(); f.normal_flip() if f.normal.z < 0 else None
+    s = 0.327 * R; h = math.sqrt(3) * s; SD = [(0, y * h) for y in (-1.5, -0.5, 0.5, 1.5)] + [(x * 1.5 * s, y * h) for x in (-1, 1) for y in (-1, 0, 1)] + [(x * 3 * s, y * h) for x in (-1, 1) for y in (-0.5, 0.5)]             # flat-topped hexagon lattice
+    for i, pl in enumerate(broken_floor(R + 0.005, SD, gap=0.04, sides=60)):
+        cx, cy = sum(p[0] for p in pl) / len(pl), sum(p[1] for p in pl) / len(pl); q = Part(f"{name}_Slab{i:02d}_Pedestal", pivot=(cx, cy, Z - 0.06), outline=False, bevel=False); poly_prism(q, pl, Z - 0.09, Z, M["slab" if i % 3 else "slab2"], M["slab_edge"], 0.014)
+        t0 = rnd.uniform(0, 1); ng = lambda r, z: [(cx + r * (1 + 0.12 * math.sin(2.3 * k + i)) * math.cos(t0 + math.pi / 3 * k), cy + r * (1 + 0.12 * math.sin(2.3 * k + i)) * math.sin(t0 + math.pi / 3 * k), z) for k in range(6)]
+        bp.loft(q, [ng(0.15, Z - 0.01), ng(0.15, Z + 0.006)], M["crack"]); bp.loft(q, [ng(0.132, Z), ng(0.128, Z + 0.05), ng(0.105, Z + 0.062)], M["stud"])
+        for k in range(3):                                                  # fine cracks from the stud towards the joints
+            a = t0 + 2.1 * k + rnd.uniform(-0.4, 0.4); p = V((cx + 0.17 * math.cos(a), cy + 0.17 * math.sin(a), Z - 0.001))
+            for x in range(2):
+                a += rnd.uniform(-0.5, 0.5); o = p + V((math.cos(a), math.sin(a), 0)) * rnd.uniform(0.14, 0.24); ok = all((y[0] - z[0]) * (o.y - z[1]) - (y[1] - z[1]) * (o.x - z[0]) > 0.05 * math.hypot(y[0] - z[0], y[1] - z[1]) for z, y in zip(pl, pl[1:] + pl[:1]))
+                if not ok: break
+                bp.bar(q, p, o, up, 0.012 - 0.004 * x, 0.005, M["crack"]); p = o
+        q.finish(); out["slabs"].append((q, V((cx, cy, Z)), pl))
+    T0, T1 = ("mid2", "deep2", "deep", "deep2", "mid", "rim"), ("rim", "mid", "deep2", "deep2", "mid2", "pale")
+    def col(q, k, a, c, w, n):                                              # column crystal with a cyan point
+        u = (c - a).normalized(); n = (n - u * n.dot(u)).normalized(); v = u.cross(n); v = v if v.x + v.y * 0.5 > 0 else -v; ring = lambda t, f: [a + (c - a) * t + (n * math.cos(x) + v * math.sin(x)) * (w / 1.732 * f) for x in [math.pi / 3 * j for j in range(6)]]; R0, R1, o = ring(0, 0.9), ring(0.74, 1), (a + c) / 2
+        cut = [R0[j].lerp(R1[j], (0.7 + (0.04 if j % 2 else -0.04)) / 0.74) for j in range(6)]
+        for j in range(6): i = (j + 1) % 6; face(q, [R0[j], R0[i], cut[i], cut[j]], CR["m" + T0[j]], o); face(k, [cut[j], cut[i], R1[i], R1[j]], CR["c" + T0[j]], o); face(k, [R1[j], R1[i], c], CR["c" + T1[j]], o)
+    for s in (1, -1):
+        e = "L" if s > 0 else "R"; c = V((s * 1.55, 2.2, Z)) * 1.0; c.x *= R / 2.75; c.y *= R / 2.75; q = Part(f"{name}_Cluster{e}_Pedestal", pivot=c - up * 0.05); k = Part(f"{name}_ClusterTip{e}_Pedestal", pivot=c - up * 0.05, parent=q)
+        for x, y, hh, w, dx, dy in ((0, 0.05, 0.98, 0.32, 0.0, 0.03), (0.3, -0.06, 0.62, 0.26, 0.14, -0.02), (-0.29, 0.0, 0.7, 0.26, -0.16, 0.0)): col(q, k, c + V((x * s, y, -0.08)), c + V(((x + dx) * s, y + dy, hh)), w, V((0.3 * s, -1, 0)))
+        edges(q, CR["mpale"], 0.008, 13); edges(k, CR["cpale"], 0.008, 13); out["clusters"].append((q, c))
+        c = V((s * 2.05, -1.72, Z + 0.02)) * 1.0; c.x *= R / 2.75; c.y *= R / 2.75; bw = Part(f"{name}_Bowl{e}_Pedestal", pivot=c); oc = lambda r, z: [c + V((r * math.cos(a), r * math.sin(a), z)) for a in [math.pi / 5 * (j + 0.5) for j in range(10)]]
+        bp.loft(bw, [oc(0.33, 0.0), oc(0.35, 0.06), oc(0.39, 0.2), oc(0.3, 0.21)], lambda j: M["gold" if j % 2 else "gold2"]); bp.finish_edges(bw, (M["gold"], M["gold2"]), M["gold_edge"], 0.012)
+        q = Part(f"{name}_Egg{e}_Pedestal", pivot=c + up * 0.1); k = Part(f"{name}_EggTip{e}_Pedestal", pivot=c + up * 0.1, parent=q); n = 8; o = c + up * 0.42; pf = ((0.12, 0.08), (0.25, 0.16), (0.305, 0.28), (0.3, 0.41), (0.255, 0.53), (0.175, 0.65), (0.0, 0.8))
+        pt = lambda r, i: c + V((pf[r][0] * math.cos(2 * math.pi * (i + 0.5 * (r % 2)) / n), pf[r][0] * math.sin(2 * math.pi * (i + 0.5 * (r % 2)) / n), pf[r][1])); tn = ("mmid", "mmid2", "mrim", "mmid")
+        for r in range(6):                                                  # diamond scales = one triangle up + one down on the same ring edge, same colour
+            for i in range(n):
+                A, B = pt(r, i), pt(r, i + 1); m = CR[tn[(i * 3 + r * 2 + (i + r) // 3) % 4]]; top = pt(r + 1, i + r % 2) if r < 5 else c + up * pf[6][1]
+                if r < 5: face(k if r == 4 else q, [A, B, top], CR[("cmid", "crim", "cmid2", "cpale")[i % 4]] if r == 4 else m, o)
+                else: face(k, [A, B, top], CR[("cpale", "cmid", "crim", "cmid2")[i % 4]], o)
+                if r: face(q if r < 5 else q, [A, B, pt(r - 1, i + (r % 2))], m, o)
+        edges(q, CR["mpale"], 0.007, 24); edges(k, CR["cpale"], 0.006, 13); out["eggs"].append((q, bw, c))
+    b.finish(); bp.finish_edges(g, (M["gold"], M["gold2"]), M["gold_edge"], 0.014); base.finish(); out["base"] = b; return out
