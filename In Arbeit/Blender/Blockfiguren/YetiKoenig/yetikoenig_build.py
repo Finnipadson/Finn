@@ -1,7 +1,7 @@
 """Yeti-Koenig - roaring ice ape king, built with the blocky-figure skills (/blockfigur) from Konzept/yetikoenig_konzept.webp (views) and
 Konzept/yetikoenig_details.webp (8 close-ups). Everything is measured in sheet pixels.
 
-Headless: blender -b --factory-startup --python yetikoenig_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python yetikoenig_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
 import plates; importlib.reload(plates)
+import leg_rig; importlib.reload(leg_rig)
 bk.WELD = True
 from mathutils import Vector
 
@@ -30,6 +31,7 @@ COL = dict(fur="#DAD9EA", fur2="#C3BFDC", fur3="#EBEAF6", root="#ABA5CB", line="
            dark="#5B5068", dark2="#4F455C", dark3="#675C76", lip="#6C617B", edge="#85799A", gold="#E5A12F", gold2="#CF8A22", goldup="#F4B440", goldedge="#FFE08E",
            plum="#7B2469", plum2="#651B56", plumedge="#B45AA0", ivory="#F4EBD8", ivory2="#E2D3B6", tongue="#C4525C", tongue2="#A43E4A", mouth="#231A28")
 LIGHT = 2.45
+FRAMES, HIT, BEATS = 210, 127, (61, 68, 75, 82, 89, 96)          # fists hit the floor; chest beats left, right, left ...
 TOP = 0.6
 M, P, D, C, G, U, F, PL = {}, {}, {}, {}, {}, {}, {}, {}
 V = Vector; X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
@@ -162,6 +164,11 @@ def _body():
         for a_, b_ in ((56, 64), (80, 88)): B_(a_, b_, z0 - 20, z0 + 20, 70, 88, "goldup")                                # clasp: 2 posts, 2 cross pieces
         for a_, b_ in ((-21, -11), (11, 21)): B_(52, 92, z0 + a_, z0 + b_, 70, 85)
         plate(u, [(s * 82, 62, z0 - 10), (s * 82, 82, z0 - 10), (s * 82, 82, z0 + 10), (s * 82, 62, z0 + 10)], (s, 0, 0), 8, "plum2")
+
+def _hips():
+    """Own joint inside the belt: stays upright when he stands up and fills the space between belt and legs (hidden in the rest pose)."""
+    q, g, u, f, c, d = part("Hips", (0, 66, 300), "Body"); HP = ((0, 68, 278, 60, 40), (0, 68, 300, 67, 45), (0, 68, 322, 68, 46), (0, 68, 342, 60, 42)); core(f, HP, "under"); S = tube(HP)
+    coat(f, S, dict(t0=0.9, t1=2.75, n=18, off=0.5, lo=-5, hi=2, th=5, bow=2), tones=BLUE, seed=61); coat(f, S, dict(t0=0.1, t1=1.9, n=18, off=0.0, lo=-5, hi=4, th=5, bow=2), tones=BLUE, seed=62)
 
 def _cloth():
     def panel(key, x0, hw, yt, yb, zt, ze, zp, n):
@@ -302,7 +309,40 @@ def build():
     if hasattr(plates, "frozen_shrine"): PL.update(plates.frozen_shrine(NAME, 2.6, source=(0.0, -0.8)))
     return P
 
-STEPS = [("materials", _materials), ("body", _body), ("cloth", _cloth), ("head", _head), ("arms", _arms), ("legs", _legs)]
+STEPS = [("materials", _materials), ("body", _body), ("hips", _hips), ("cloth", _cloth), ("head", _head), ("arms", _arms), ("legs", _legs)]
+
+def animate(wild=0.5, frames=FRAMES):
+    """7 s loop: breathes on his fists, ducks, stands up, beats his chest six times while he roars, lifts both fists over the head and smashes them on the floor at HIT -
+    the light runs through the ice, then he roars again and sinks back on his fists."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; b = P["Body"]; BT = BEATS
+    rot = lambda k, ax, keys, idle=None: leg_rig.bake(P[k], "rotation_euler", ax, keys, L, idle, math.pi / 180); loc = lambda k, ax, keys, idle=None: leg_rig.bake(P[k], "location", ax, keys, L, idle)
+    beat = lambda v, d=0: [(BT[0] - 6 + d, 0)] + [(f + d, v * (1 if i % 2 == 0 else -1)) for i, f in enumerate(BT)] + [(BT[-1] + 8 + d, 0)]
+    # body: + around X = front down
+    pk = [(24, 0), (34, 4.5), (54, -33), (62, -31), (98, -32), (115, -40), (119, -40), (H, 8), (H + 7, 4), (H + 14, 5), (H + 34, 4), (H + 66, 0)]; rot("Body", 0, pk, (0.5, 3, 0.4)); rot("Body", 2, beat(-4.5), (0.5, 1, 1.0)); rot("Body", 1, beat(1.8), (0.5, 1, 2.0))
+    loc("Body", 2, [(24, 0), (34, -0.1), (52, 0.07), (98, 0.05), (115, 0.1), (119, 0.1), (H, -0.15), (H + 8, -0.09), (H + 34, -0.08), (H + 66, 0)], (0.014, 3, 0)); loc("Body", 1, [(24, 0), (34, 0.05), (54, -0.04), (98, -0.04), (116, 0.04), (H, -0.1), (H + 34, -0.07), (H + 66, 0)])
+    # head keeps looking at the viewer, roars upwards; jaw is half closed while he is calm
+    rot("Head", 0, [(24, 0), (34, 2), (56, 24), (98, 23), (116, 27), (120, 27), (H, 3), (H + 9, -13), (H + 34, -12), (H + 64, 0)], (0.9, 3, 1.4)); rot("Head", 2, [(3, 0), (11, 9), (20, 9), (30, 0)] + beat(3.5, 2), (0.6, 1, 2)); rot("Head", 1, [(H + 6, 0), (H + 11, 2.4), (H + 17, -2.4), (H + 23, 2.0), (H + 29, -1.4), (H + 37, 0)], (0.8, 1, 0.4))
+    rot("Jaw", 0, [(1, 0), (12, -13), (34, -13), (52, 6), (100, 6), (114, -6), (119, -8), (H, 0), (H + 9, 9), (H + 34, 8), (H + 58, 0)], (1.0, 6, 0))
+    # cloth hangs and swings late
+    hang = lambda k, d, v: [(f + d, -v * k * x) for f, x in pk]; rot("Hips", 0, hang(1.0, 0, 1)); rot("ClothF", 0, hang(1.0, 2, 1) , (1.2, 3, 2.4)); rot("ClothF", 1, beat(4, 3))
+    for s, e in ((1, "L"), (-1, "R")): rot(f"ClothB{e}", 0, hang(1.22, 3, 1), (1.5, 3, 1.0 + 0.5 * s)); rot(f"ClothB{e}", 1, beat(5, 3))
+    # fists
+    arms = []
+    for s, e in ((1, "L"), (-1, "R")):
+        q = lambda x, y, z: p3(s * x, y, z); v = lambda x, y, z: (s * x, y, z); o = 0 if s > 0 else 1; hits = BT[o::2]
+        OUT, HIT_ = (q(146, -134, 262), v(1, 0.1, -0.35), v(0.3, -1, 0.1), 0, 18), (q(106, -96, 256), v(1, 0.1, -0.35), v(0.1, -1, 0.0), 0, 30)
+        ks = [(33 + 2 * o, None), (45 + o, q(186, -70, 322), v(1, 0.5, 0), v(0.75, -0.65, 0), 0, 0)] + [k for f in hits for k in ((f - 5, *OUT), (f, *HIT_))]
+        ks += [(hits[-1] + 5, *OUT), (107, q(190, -105, 130), v(1, -0.2, -0.4), v(0.4, -0.7, 0.6), 0, 10), (116, q(168, -38, -26), v(1, 0.1, 0), v(0.6, -0.8, 0.1), 0, 8), (119, q(166, -30, -28), v(1, 0.1, 0), v(0.6, -0.8, 0.1), 0, 8), (123, q(160, -178, 60), v(1, 0.2, 0.1), v(0.45, -0.4, 0.8), 0.12, 0), (H, None), (L, None)]
+        arms.append(dict(up=P[f"Arm{e}"], fore=P[f"Fore{e}"], hand=P[f"Fist{e}"], pad=P[f"Pad{e}"], front=(FR.x * s, FR.y, FR.z), path=ks))
+    print("ARMS", leg_rig.solve_arms(b, arms, L)); leg_rig.plant_short(b, [(P[f"Leg{e}"], P[f"Foot{e}"]) for e in "LR"], L)
+    # glow: ice charges with every beat, flashes at the hit
+    for k, v_, u in [("i" + k, 0.5, 0.04) for k in ("pale", "rim", "mid2", "mid", "deep2", "deep")] + [("eye", 1.2, 0.05), ("core", 0.8, 0.0)] + [(k, 0.45, 0.03) for k in ("white", "pale", "rim", "mag", "mid2", "mid", "deep2", "deep")]: plates.glow_keys(M[k], [(54, 0), (98, 0.6 * v_), (H - 2, 0.75 * v_), (H + 4, 1.3 * v_), (H + 30, 0.6 * v_), (H + 64, 0)], c, u, idle=(0.06, 3, 0.4, L))
+    feet = [(s * x / 100, y / 100) for s in (1, -1) for x, y in ((20, 5), (92, 5), (20, 115), (92, 115), (90, -45), (90, -110), (146, -40), (146, -145), (205, -50), (205, -110), (146, -80))]; tl = plates.animate_frozen_shrine(PL, c, L, H, feet, [(1.46, -0.8), (-1.46, -0.8)])
+    mo = V((0, -1.72, 3.08)); plates.snow_puff(NAME, "Breath", [(mo + X * x, V((x * 1.5, -1, 0.12))) for x in (0.1, -0.1, 0.0)], H + 8, c, PL["snow"], n=22, spread=0.22, reach=1.6, seed=5, drop=0.1, stagger=22, size=(0.05, 0.12)); return tl
+
+def stage_clip(res=1080):
+    import bpy
+    sc = bpy.context.scene; sc.frame_set(117); bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=33.0, elevation=8.0, lens=85, res=res, margin=0.8); sc.camera.data.shift_y -= 0.015; sc.frame_set(1)
 
 def run(out_dir, mode="sheet", preset=None):
     import bpy
@@ -311,6 +351,9 @@ def run(out_dir, mode="sheet", preset=None):
     stage()
     if mode in ("sheet", "all"): print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (34, 14), (0, 89)), size=480, margin=0.92))
     if mode in ("still", "all"): stage(); print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"): stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"): bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "yetikoenig.blend")); print("BLEND saved")
 
 def stage(res=1080): bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=33.0, elevation=8.0, lens=85, res=res, margin=0.8)

@@ -1268,3 +1268,36 @@ def frozen_shrine(name, radius, colors=None, seed=41, source=(0.0, 0.0)):
         else: snow(sn, p + V((-0.32, -0.14, 0)), 0.36, 0.2, 0.18, -14); snow(sn, p + V((-0.1, -0.3, 0)), 0.34, 0.13, 0.1)
         bp.finish_edges(q, (M["stone"], M["stone2"]), M["edge"], 0.016); sn.finish(); out["pillars"].append((q, p))
     b.finish(); bp.finish_edges(g, (M["gold"],), M["gold_edge"], 0.014); base.finish(); out["base"] = b; return out
+
+def animate_frozen_shrine(pl, ctrl, frames=210, hit=127, feet=(), fists=(), speed=26, flakes=26, seed=41):
+    """Calm: snow falls, joints and runes breathe. At `hit` the light runs from pl["source"] through the joints, free slabs jump (feet = points that carry the figure), ice spikes
+    break through the floor, rune blocks jump one after the other, the rear clusters grow, the snow caps hop, snow and ice crumbs fly at `fists` (points). Returns the timeline."""
+    import blocky_parts as bp
+    L, H, nm, Z, R, V, rnd = frames, hit, pl["name"], pl["floor"], pl["radius"], Vector, random.Random(seed); src = V(pl["source"]); far = R + src.length; at = lambda p: H + speed * (V(p[:2]) - src).length / far; assert H > 24 and H + speed + 50 <= L; tl = {}; up = V((0, 0, 1))
+    inside = lambda p, w: all((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > -0.06 * math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(w, w[1:] + w[:1]))
+    for i, m in enumerate(pl["joint"]): a = H + speed * i / 7; glow_keys(m, [(a - 2, 0), (a + 3, 3.6 - 0.2 * i), (a + 14, 1.5), (a + 46, 0)], ctrl, 0.06, idle=(0.22, 2, -0.6 * i, L))
+    still = list(feet) + [(p.x, p.y) for _, p in pl["pillars"]] + [(c.x + dx, c.y - 0.1) for _, c in pl["clusters"] for dx in (-0.3, 0.0, 0.3)]
+    for i, (q, c, w) in enumerate(pl["slabs"]):
+        if any(inside(f, w) for f in still): continue
+        a = at(c); ks = [(a - 1, 0), (a + 5, 0.1), (a + 15, 0.04), (a + 34, 0)]; tl[q.name] = ks; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], ks, ctrl); d = (V((c.x, c.y)) - src).normalized()
+        for ax, v in ((0, d.y), (1, -d.x)): bk.drive_keys(q.obj, "rotation_euler", ax, 0.0, [(f, -0.4 * v * k) for f, k in ks], ctrl)
+    for i, (q, d) in enumerate(pl["blocks"]):
+        a = at((R * math.sin(math.radians(d)), -R * math.cos(math.radians(d)))) + 2; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], [(a - 2, 0), (a + 3, 0.0), (a + 4, -0.0), (a + 30, 0)], ctrl); o = q.pivot.normalized()
+        for ax in (0, 1): bk.drive_keys(q.obj, "location", ax, q.obj.location[ax], [(a - 2, 0), (a + 4, 0.09 * o[ax]), (a + 14, 0.03 * o[ax]), (a + 30, 0)], ctrl)
+        glow_keys(pl["mark"][i], [(a - 3, 0), (a + 3, 3.0), (a + 18, 1.3), (a + 48, 0)], ctrl, 0.08, idle=(0.3, 2, -0.63 * i, L))
+    for i, (d, r, h) in enumerate(((0, 0.6, 0.5), (-13, 0.8, 0.62), (12, 0.84, 0.5), (68, 0.9, 0.42), (-68, 0.9, 0.42), (84, 0.9, 0.62), (-84, 0.9, 0.62), (101, 0.88, 0.5), (-101, 0.88, 0.5), (171, 0.82, 0.6), (188, 0.86, 0.48))):      # spikes: scale 0 under the slabs, shoot up
+        t = math.radians(d); e = V((math.sin(t), -math.cos(t), 0)); p = e * (R * r) + up * (Z - 0.1); q = Part(f"{nm}_Spike{i + 1:02d}_Pedestal", pivot=p); C = pl["cry"]; bp.gem(q, p, e * 0.09 + up * h, 0.13, h, [C["mid"], C["rim"], C["mid2"], C["deep2"], C["pale"], C["deep2"]], waist=0.5); q.finish(); a = at(p) + 2; tl[q.name] = a
+        for ax in range(3): bk.drive_keys(q.obj, "scale", ax, 0.01, [(a, 0), (a + 4, 1.45 if ax == 2 else 1.1), (a + 9, 1.2 if ax == 2 else 1.1), (a + 24, 1.2 if ax == 2 else 1.1), (a + 44, 0)], ctrl)
+    for i, (q, c) in enumerate(pl["clusters"]):
+        a = at(c) + 2 * i
+        for ax, v in ((0, 0.1), (1, 0.1), (2, 0.42)): bk.drive_keys(q.obj, "scale", ax, 1.0, [(a, 0), (a + 5, v), (a + 10, v * 0.8), (a + 22, v * 0.8), (a + 44, 0)], ctrl)
+    for k, m in pl["cry"].items(): glow_keys(m, [(H - 2, 0), (H + 6, 0.4), (H + speed + 14, 0.28), (H + speed + 44, 0)], ctrl, 0.04, idle=(0.05, 2, 0, L))
+    for i in range(flakes):                                                  # falling snow: flat hexagons round the figure
+        t, rr = 2.39996 * i, R * rnd.uniform(0.8, 1.2); p = V((rr * math.cos(t), rr * math.sin(t), Z)); s = rnd.uniform(0.03, 0.055); q = Part(f"{nm}_Flake{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False); hx = lambda z: [p + V((s * math.cos(math.pi * j / 3), s * math.sin(math.pi * j / 3), z)) for j in range(6)]; bp.loft(q, [hx(-0.01), hx(0.01)], pl["snow"]); q.finish()
+        U = f"fmod((frame-1)/{L / (1 + i % 2):g}+{i * 7 % flakes / flakes:.4f},1)"; n = 2 + i % 2; bk._drv(q.obj, "location", 2, f"{Z + 5.2:.3f}-5.15*{U}", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.16*sin({6.2832 * n:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl); bk._drv(q.obj, "rotation_euler", ax, f"{0.6 + ax}+{6.2832 * (1 + ax):.4f}*{U}", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.08,{U})*(1-smoothstep(0.92,1,{U}))", ctrl)
+    ring = lambda p, r, z: [(V((p[0] + r * math.cos(t), p[1] + r * math.sin(t), Z + 0.05)), V((math.cos(t), math.sin(t), z))) for t in [2 * math.pi * i / 7 for i in range(7)]]
+    if fists:
+        sn = [x for p in fists for x in ring(p, 0.5, 0.55)]; snow_puff(nm, "Puff", sn, H - 1, ctrl, pl["snow"], n=42, spread=0.4, reach=1.0, seed=seed + 1, drop=0.35, stagger=4, size=(0.06, 0.15)); snow_puff(nm, "Crumb", sn[::-1], H, ctrl, pl["cry"]["mid2"], n=22, spread=0.5, reach=1.35, seed=seed + 2, drop=0.6, stagger=4, size=(0.04, 0.09))
+    ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.2, 0.75, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (src.x, src.y - 0.5, Z + 0.5); bk.drive_keys(ld, "energy", None, 0.0, [(H - 1, 0), (H + 3, 70), (H + 18, 35), (H + 46, 0)], ctrl); return tl

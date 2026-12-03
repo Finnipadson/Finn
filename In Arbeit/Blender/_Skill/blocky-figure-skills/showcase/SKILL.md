@@ -46,3 +46,12 @@ description: Turn a finished stud-style / blocky Blender model into an animated,
 - Scratch / paw path: lift with toes hanging (pitch 40-50) -> reach forward (pitch 12) -> touch down (pitch -4) -> long drag back, heel rising (pitch 14) -> lift again. Second stroke smaller than the first, about 30 frames per stroke.
 - Weight first: 8-10 frames before the foot lifts, the body shifts to the other leg (-0.10..-0.13 BU), rolls 2-3 deg, the neck counter-rolls; small body pitch against every drag.
 - `drive_keys` uses smoothstep between keys = full stop at every key, fine for single beats, jerky for paths with many keys. `leg_rig.smooth` runs through in-between keys.
+
+## Arms that stand on the floor and leave it (Yeti-Koenig)
+- `leg_rig.bake` (any number of keys, no 255 character limit) for body / head / jaw / cloth, then `leg_rig.solve_arms` (shoulder, elbow, fist, shoulder armour) and `leg_rig.plant_short` (short legs without a knee: foot planted, leg slides into the belly fur).
+- Arm path in rest coordinates that the body carries along. When the body leans back 33 deg, "in front of the chest" moves UP: aim 25-40 px lower than the chest looks in the rest pose, else the fists cover the face.
+- Every arm key needs the direction the forearm FRONT faces (crystals away from the bend) and the side the elbow points to.
+- Standing up opens a gap between belt and legs: own upright `Hips` joint with fur, hidden inside the belt in the rest pose.
+- Beats: duck (10 f) -> stand up (20 f) -> 6 alternating beats, 7 f apart -> fists overhead, hold 4 f -> smash in 8 f -> crouched roar 34 f -> settle 32 f.
+- Frame the camera on the TALLEST pose (`frame_set(117)` before `setup_stage`).
+- Spikes out of a low plate: scale them from 0 under the slab; longer parts parked inside the drum stick out below.
