@@ -14,6 +14,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | temple shrine | sphinx, Egyptian guardians | OCTAGON sandstone base, one projecting block per side with a glowing bird / sun / eye sign, gold rim, 10 fitted slabs with violet joints, 2 obelisks, 2 crystal clusters (`temple_shrine(name, half, source=(x, y))` + `animate_temple_shrine(pl, ctrl, frames, hit, feet)`: light runs from the stamping paw through the joints, signs flash, obelisk tips rise and turn, slabs under feet stay down; floor 0.72). Raise a paw FORWARD (dy -0.5) before the stamp: straight up it vanishes into the belly |
 | frozen throne | yeti, ice kings | ROUND dark stone floor, 13 slabs with low square studs over glowing ice joints, chunky gold rim, 20 outer blocks with ice runes, 2 ice clusters in snow (rear), 2 broken pillars with snow caps (front) `frozen_shrine(name, radius, source=(x, y))`, floor 0.6; `animate_frozen_shrine(pl, ctrl, frames, hit, feet, fists)`: light wave, ice spikes, rune blocks, snow at the fists |
 | dragon nest | crystal dragons, arcane bosses | ROUND floor of 14 big hexagon slabs with studs and fine cracks over thin cyan joints, gold rim, 24 outer blocks with cyan runes, 2 faceted dragon eggs in gold bowls (front rim), 2 clusters of cyan-tipped crystals (rear rim) `dragon_shrine(name, radius, source=(x, y))`, floor 0.6; `animate_dragon_shrine(pl, ctrl, frames, hit, feet)`: light wave from source, slabs + rune blocks jump, crystals shoot up, eggs glow and rock, rising crystal motes |
+| graveyard | undead bosses, skeletons, necromancers | ROUND floor of 18 broken slabs with fine cracks, only some joints glow green and fade into the dark, iron rim with one rivet per piece, 28 outer blocks with green runes, 2 piles of 3 block skulls (front left / right), 2 clusters of 4 green crystals (rear) (static so far: `grave_shrine(name, radius, source=(x, y))`, floor 0.6; single skull: `skull_stone`) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -144,3 +145,12 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - A beam that spins: build it along local -Y and use rotation_mode 'YXZ' (spin first, then tilt); with a tilted mesh the beam wobbles like a cone. Point it past the camera (neck yaw ~0), not at it.
 - Light that travels along the body: copy the glow materials per joint (`CHAIN`) and delay `glow_keys` by 4 frames per joint.
 - Driver expressions know `smoothstep`, not `step`.
+
+## Lessons from the Knochendrache (bones, torn skin)
+- Ribs look like grabbing fingers when they are built from short equal pieces: one long pointed end piece, slim (about 10 px of a 390 px figure), seams only on the flank.
+- The dark core inside a rib cage must be clearly smaller than the ribs on ALL sides, also on top: check from above, otherwise the ribs vanish in a black box.
+- Shingles of one colour (neck plates) melt together: flare every plate to its lower edge and put a thin dark joint block under each lip.
+- Torn wing skin with real holes: `cloth()` in knochendrache_build.py = constrained triangulation (`delaunay_2d_cdt`) in the front view, depth interpolated from the finger joints.
+- Bone colours wash out under the void preset: choose them darker and warmer than the swatch; purple skin on the purple background has to be lighter than the swatch.
+- Props on the plate stand beside the paws, not in front of them (check in the hero view).
+- Sheets may contradict themselves (leading wing finger 50 px higher in SIDE than in FRONT / BACK): follow the views with the higher priority and report the lower side score.

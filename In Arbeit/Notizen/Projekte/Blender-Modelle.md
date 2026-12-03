@@ -20,6 +20,7 @@
 - **Kristall-Sphinx** – geflügelte ägyptische Tempelkatze im Block-Stil auf Sandstein-Platte (03.12.2026), Bau aus zwei Konzeptblättern (86/82/82 %), animiert als 6-s-Loop (Stampfen, Flügelschlag, Brüllen, Lichtwelle in der Platte); offen: Roblox
 - **Yeti-König** – brüllender Eisaffe mit Krone, Goldrüstung und Eiskristallen auf runder Frostplatte (03.12.2026), Bau aus zwei Konzeptblättern (89/88/86 %), animiert als 7-s-Video (Brusttrommeln, Faustschlag, Lichtwelle im Eis); offen: Roblox
 - **Kristalldrache** – brüllender Drache mit Flügeln, Goldrüstung und Kristallen auf runder Sechseck-Platte mit Dracheneiern (03.12.2026), Bau aus zwei Konzeptblättern (83/85/85 %), animiert als 7-s-Video (Kristallbrüllen mit Aufstampfen, Strahl und Lichtwelle); offen: Roblox
+- **Knochendrache** – untoter Drache mit Rippen, Kristallherz und zerrissenen Flügeln auf runder Friedhofs-Platte mit Schädelhaufen (03.12.2026), Bau aus zwei Konzeptblättern (81/69/80 %); offen: Animation, Roblox
 - **VoxelDrache** – Block-Drache im Roblox-Voxel-Look (dunkelblau, türkis leuchtend), Atmen + Flügelschlag + Schwanzpendeln
 
 ## Offene Punkte

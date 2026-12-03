@@ -1407,3 +1407,67 @@ def animate_dragon_shrine(pl, ctrl, frames=210, hit=108, feet=(), speed=26, mote
         for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.12*sin({6.2832 * 2:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
         for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.12,{U})*(1-smoothstep(0.7,1,{U}))", ctrl)
     ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.2, 0.8, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (src.x, src.y - 0.7, Z + 0.4); bk.drive_keys(ld, "energy", None, 0.0, [(H - 1, 0), (H + 3, 60), (H + 18, 28), (H + 46, 0)], ctrl)
+
+# ----------------------------------------------------------------------------- theme: graveyard floor with skull piles (Knochendrache)
+GRAVE = dict(stone="#71626F", stone2="#675965", slab="#80707F", slab2="#766775", slab_edge="#A696A4", crack="#4A3E49", edge="#AC9CAB", iron="#655864", iron2="#5B4F5A", iron_edge="#A393A2", rivet="#978795", bone="#E0C9AC", bone2="#C2A88D", bone3="#ECD8BD", bone_edge="#FBEFDB", rock="#5A4D58")
+GRUNES = ((((0, -0.13), (0, 0.12)), ((-0.1, 0.03), (0, 0.14), (0.1, 0.03))), (((-0.1, 0.13), (0, 0.0), (0, -0.13)), ((0.1, 0.13), (0, 0.0))), (((0.02, 0.06), (-0.06, 0.12), (-0.11, 0.04), (-0.07, -0.07), (0, -0.13), (0.08, -0.06), (0.1, 0.05), (0.04, 0.12)), ((-0.01, 0.04), (0.04, -0.01))),
+          (((-0.1, 0.13), (0.1, -0.13)), ((0.11, 0.1), (-0.11, -0.1))), (((-0.09, 0.13), (-0.09, -0.13)), ((-0.09, 0.12), (0.08, 0.09), (0.0, 0.0), (0.1, -0.13)), ((-0.09, -0.01), (0.0, 0.0))), (((-0.1, 0.13), (-0.04, 0.02), (0.06, 0.02), (0.09, 0.13)), ((-0.04, 0.02), (-0.09, -0.13)), ((0.06, 0.02), (0.1, -0.13))),
+          (((0, 0.13), (0, -0.13)), ((-0.1, 0.08), (0.1, -0.06)), ((0.1, 0.08), (-0.1, -0.06))), (((-0.1, -0.13), (0.0, 0.13), (0.1, -0.13)), ((-0.06, -0.03), (0.06, -0.03))), (((-0.1, -0.12), (-0.1, 0.12), (0.1, 0.12)), ((-0.1, 0.02), (0.06, 0.02), (0.08, -0.12), (-0.04, -0.12))),
+          (((-0.07, 0.0), (-0.08, 0.12), (0.07, 0.12), (0.08, 0.0), (0.08, -0.12), (-0.08, -0.12), (-0.07, 0.0), (0.08, 0.0)),), (((-0.08, -0.13), (-0.08, 0.13), (0.07, 0.07), (-0.08, 0.0), (0.09, -0.07), (-0.08, -0.13)),), (((-0.08, -0.13), (-0.08, 0.12), (0.08, 0.12), (0.08, 0.02), (-0.08, 0.02)), ((0.0, 0.02), (0.1, -0.13))),
+          (((-0.1, 0.0), (0, 0.13), (0.1, 0.0), (0, -0.13), (-0.1, 0.0)), ((-0.03, -0.01), (0.03, 0.01))), (((0.1, 0.12), (-0.09, 0.12), (-0.09, -0.12), (0.1, -0.12), (0.1, 0.0), (-0.02, 0.0)),))
+
+def skull_stone(q, ink, c, yaw, s, M):
+    """Little block skull standing on c: round cranium, dark sockets and nose, cheeks, four teeth. yaw in degrees (0 = looks to -Y), s = width."""
+    import blocky_parts as bp
+    V = Vector; a = math.radians(yaw); fw, rt, up = V((math.sin(a), -math.cos(a), 0)), V((math.cos(a), math.sin(a), 0)), V((0, 0, 1)); f = lambda x, y, z: c + (rt * x + fw * y + up * z) * s
+    ring = lambda z, rx, ry, yc: [f(rx * math.sin(t), yc + ry * math.cos(t), z) for t in [math.pi / 4 * (j + 0.5) for j in range(8)]]; T = ("bone", "bone2", "bone2", "bone2", "bone", "bone", "bone3", "bone3")
+    bp.loft(q, [ring(0.2, 0.36, 0.4, -0.04), ring(0.4, 0.5, 0.52, -0.02), ring(0.68, 0.49, 0.5, -0.03), ring(0.86, 0.36, 0.38, -0.04), ring(0.93, 0.18, 0.2, -0.05)], lambda j: M[T[j]])
+    box = lambda x0, x1, y0, y1, z0, z1, m, k=0.9: bp.hexa(q, [f(x, y, z0) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], [f((x0 + x1) / 2 + (x - (x0 + x1) / 2) * k, y, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], M[m])
+    box(-0.23, 0.23, 0.0, 0.47, 0.1, 0.36, "bone", 1.25)
+    for x in (-0.17, -0.057, 0.057, 0.17): box(x - 0.048, x + 0.048, 0.2, 0.46 - abs(x) * 0.2, 0.0, 0.16, "bone3", 1.0)
+    for g in (1, -1):
+        n = (fw + rt * g * 0.42).normalized(); u = up.cross(n).normalized() * g; u = u if u.dot(rt) * g > 0 else -u; o = f(g * 0.235, 0.452, 0.47); P = [o + (u * x + up * z) * s for x, z in ((-0.13, 0.07), (-0.14, -0.07), (0.0, -0.15), (0.14, -0.08), (0.14, 0.07), (0.02, 0.13))]; bp.loft(ink, [[p - n * 0.06 * s for p in P], [p + n * 0.016 * s for p in P]], M["ink"])
+        box(*sorted((g * 0.2, g * 0.4)), 0.12, 0.42, 0.24, 0.36, "bone2", 0.85)
+    P = [f(x, 0.0, z) for x, z in ((0, 0.4), (-0.07, 0.25), (0, 0.28), (0.07, 0.25))]; bp.loft(ink, [[p + fw * 0.4 * s for p in P], [p + fw * 0.495 * s for p in P]], M["ink"])
+
+def grave_shrine(name, radius, colors=None, seed=23, source=(0.0, 0.0), blocks=28):
+    """Round graveyard floor: 18 broken slabs with fine cracks, only some joints glow green (they fade into the dark), iron rim with one rivet per piece, outer ring of 28 rune blocks (arrow at the front),
+    2 piles of 3 skulls front left / right, 2 clusters of 4 green crystals rear left / right. Floor height 0.6, radius = floor. source = start of the light wave.
+    Returns joint (7 materials by distance from source), mark (one per block), cry, slabs [(Part, centre, polygon)], clusters [(Part, centre)], skulls [(Part, centre)], blocks [(Part, angle)], base."""
+    import blocky_parts as bp
+    C = dict(GRAVE, **(colors or {})); rnd = random.Random(seed); Z = 0.6; R = radius; V = Vector; up = V((0, 0, 1)); M = {k: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=0.72) for k, c in C.items()}; ink = M["ink"] = bk.stud_mat(f"{name}_PedInk", bk.hex2lin("#120E14"), studs=False, rough=0.9)
+    for k in C: bk._principled(M[k]).inputs["Specular IOR Level"].default_value = 0.15
+    def glow(k, hx, e, base=0.4):
+        c = bk.hex2lin(hx)[:3]; m = bk.glow_mat(f"{name}_Ped{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); return m
+    joint, marks = [glow(f"Joint{i}", "#7BE02A", 1.1) for i in range(7)], [glow(f"Mark{i}", "#7BE02A", 0.9) for i in range(blocks)]; CR = {k: glow("Cry" + k, h, e) for k, h, e in (("pale", "#C6FF62", 0.5), ("rim", "#9DF53A", 0.46), ("mid2", "#83E82C", 0.44), ("mid", "#6BD620", 0.42), ("deep2", "#4CB017", 0.36), ("deep", "#348A12", 0.32))}
+    out = dict(name=name, radius=R, floor=Z, joint=joint, mark=marks, cry=CR, slabs=[], clusters=[], skulls=[], blocks=[], source=source, bone=M["bone"])
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); P = lambda a, r, z: er(a) * r + up * z; D = 360 / blocks; b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Rim_Pedestal"); b.prism(60, R + 0.06, Z - 0.12, (0, 0, 0), ink)
+    for i in range(blocks):                                                 # outer blocks with runes, iron rim above
+        d = D * i; h = D / 2 - 0.5; q = Part(f"{name}_Block{i:02d}_Pedestal", pivot=er(d) * (R + 0.2) + up * 0.22); e = rnd.uniform(-0.012, 0.014); m = M["stone" if i % 3 else "stone2"]; t = 0.5
+        bp.hexa(q, [P(d - h, R - 0.05, 0), P(d + h, R - 0.05, 0), P(d + h, R + 0.31 + e, 0), P(d - h, R + 0.31 + e, 0)], [P(d - h, R - 0.05, t), P(d + h, R - 0.05, t), P(d + h, R + 0.23 + e, t), P(d - h, R + 0.23 + e, t)], m); bp.finish_edges(q, (M["stone"], M["stone2"]), M["edge"], 0.014)
+        sg = Part(f"{name}_Rune{i:02d}_Pedestal", pivot=q.pivot, parent=q, outline=False, bevel=False); n = (er(d) + up * 0.186).normalized(); u = up.cross(n).normalized(); w = n.cross(u); c = er(d) * (R + 0.2735 + e) * math.cos(math.radians(h)) + up * 0.235
+        for ln in GRUNES[(-i if i <= blocks / 2 else blocks - i) % len(GRUNES)]:
+            for p, o in zip(ln, ln[1:]): x = (V(o) - V(p)).normalized() * 0.01; bp.bar(sg, c + u * (p[0] - x.x) + w * (p[1] - x.y), c + u * (o[0] + x.x) + w * (o[1] + x.y), n, 0.03, 0.03, marks[i])
+        sg.finish(); out["blocks"].append((q, d)); o = rnd.uniform(-0.012, 0.012); L = [d + x for x in (0.35 - D / 2, 0, D / 2 - 0.35)]; bp.loft(g, [[P(a, R - 0.07, Z - 0.13), P(a, R + 0.3 + o, Z - 0.13), P(a, R + 0.27 + o, Z + 0.07 + o), P(a, R - 0.02, Z + 0.09 + o)] for a in L], M["iron" if i % 2 else "iron2"])
+        rr = lambda r, z: [P(d, R + 0.12, Z + z) + V((r * math.cos(x), r * math.sin(x), 0)) for x in [math.pi / 3 * j for j in range(6)]]; bp.loft(g, [rr(0.045, 0.05), rr(0.042, 0.11), rr(0.022, 0.13)], M["rivet"])
+    base = Part(f"{name}_Joint_Pedestal", outline=False, bevel=False); far = R + math.hypot(*source)             # light under the joints: polar cells, glowing only in patches
+    for i in range(16):
+        for j in range(72):
+            r0, r1 = R * i / 16, R * (i + 1) / 16; a0, a1 = 5 * j, 5 * (j + 1); m = er((a0 + a1) / 2) * ((r0 + r1) / 2); vs = [P(a, r, Z - 0.014) for a, r in ((a0, r0), (a1, r0), (a1, r1), (a0, r1))]; vs = vs if i else vs[1:]; x, y = m.x * 2.5 / R, m.y * 2.5 / R
+            lit = math.sin(1.9 * x + 0.8 * y + seed) + math.sin(2.3 * y - 1.1 * x + 1.7 * seed) + 0.5 * math.sin(4.1 * x + 3.3 * y) > 0.12; f = base.bm.faces.new([base.bm.verts.new(x) for x in vs]); f.material_index = base._mi(joint[min(6, int(7 * math.hypot(m.x - source[0], m.y - source[1]) / far))] if lit else ink); f.normal_update(); f.normal_flip() if f.normal.z < 0 else None
+    SD = [(0.05, -0.1)] + [((1.08 + rnd.uniform(-0.12, 0.12)) * math.sin(t), (1.08 + rnd.uniform(-0.12, 0.12)) * math.cos(t)) for t in [math.pi / 3 * k + rnd.uniform(-0.16, 0.16) for k in range(6)]] + [((2.0 + rnd.uniform(-0.12, 0.12)) * math.sin(t), (2.0 + rnd.uniform(-0.12, 0.12)) * math.cos(t)) for t in [math.pi / 5.5 * k + 0.25 + rnd.uniform(-0.13, 0.13) for k in range(11)]]
+    for i, pl in enumerate(broken_floor(R + 0.005, [(x * R / 2.5, y * R / 2.5) for x, y in SD], gap=0.06, sides=60)):
+        cx, cy = sum(p[0] for p in pl) / len(pl), sum(p[1] for p in pl) / len(pl); q = Part(f"{name}_Slab{i:02d}_Pedestal", pivot=(cx, cy, Z - 0.06), outline=False, bevel=False); dz = 0.0; poly_prism(q, pl, Z - 0.09, Z + dz, M["slab" if i % 3 else "slab2"], M["slab_edge"], 0.016)
+        for k in range(3):                                                  # fine cracks from the edge into the slab
+            e = rnd.randrange(len(pl)); p0, p1 = V(pl[e]), V(pl[(e + 1) % len(pl)]); p = p0.lerp(p1, rnd.uniform(0.3, 0.7)); w = (V((cx, cy)) - p); a = math.atan2(w.y, w.x) + rnd.uniform(-0.5, 0.5); p = V((p.x, p.y, Z - 0.001)) + V((math.cos(a), math.sin(a), 0)) * 0.03
+            for x in range(3): a += rnd.uniform(-0.6, 0.6); o = p + V((math.cos(a), math.sin(a), 0)) * min(0.2, w.length * 0.32); bp.bar(q, p, o, up, 0.014 - 0.004 * x, 0.005, M["crack"]); p = o
+        q.finish(); out["slabs"].append((q, V((cx, cy, Z)), pl))
+    cols = (("mid2", "deep2", "deep", "deep2", "mid", "rim"), ("rim", "mid", "deep2", "deep2", "mid2", "pale"))
+    for s in (1, -1):
+        e = "L" if s > 0 else "R"; k = R / 2.5; c = V((s * 1.5 * k, 1.78 * k, Z)); q = Part(f"{name}_Cluster{e}_Pedestal", pivot=c - up * 0.05); st = Part(f"{name}_Rock{e}_Pedestal", pivot=c)
+        for x, y, hh, w, dx, dy in ((0, 0.06, 0.98, 0.36, 0.0, 0.02), (0.31, -0.04, 0.56, 0.27, 0.14, -0.02), (-0.3, 0.0, 0.66, 0.25, -0.11, 0.0), (0.03, -0.2, 0.28, 0.19, 0.0, -0.05)):
+            A, T = c + V((x * s, y, -0.06)), c + V(((x + dx) * s, y + dy, hh)); bp.cut(q, A, T, w, V((0.2 * s, -1, 0)), CR, cols, waist=0.6, foot=0.7, th=0.95); rk = lambda r, z: [V((A.x + r * math.cos(t), A.y + r * math.sin(t), Z + z)) for t in [math.pi / 3 * j + x * 3 for j in range(6)]]; bp.loft(st, [rk(w * 0.62, -0.02), rk(w * 0.55, 0.05)], M["rock"])
+        st.finish(); q.mats.append(CR["pale"]); o = q.finish(); x = o.modifiers["BK_Bevel"]; x.width = 0.008; x.angle_limit = math.radians(13); x.material = len(q.mats) - 1; out["clusters"].append((q, c))
+        for i, (x, y, z, yaw) in enumerate(((-0.17, -0.14, 0.0, -10), (0.17, 0.12, 0.0, 22), (-0.02, 0.0, 0.32, 4))):
+            c = V((s * (1.83 * k + x), -1.18 * k + y, Z + z)); q = Part(f"{name}_Skull{e}{i}_Pedestal", pivot=c); iq = Part(f"{name}_SkullInk{e}{i}_Pedestal", pivot=c, parent=q, outline=False, bevel=False); skull_stone(q, iq, c, s * yaw + s * 8, 0.4, M); bp.finish_edges(q, (M["bone"], M["bone2"], M["bone3"]), M["bone_edge"], 0.007); iq.finish(); out["skulls"].append((q, c))
+    b.finish(); bp.finish_edges(g, (M["iron"], M["iron2"], M["rivet"]), M["iron_edge"], 0.012); base.finish(); out["base"] = b; return out
