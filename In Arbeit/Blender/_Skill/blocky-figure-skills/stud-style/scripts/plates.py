@@ -1367,3 +1367,43 @@ def dragon_shrine(name, radius, colors=None, seed=51, source=(0.0, 0.0), blocks=
                 if r: face(q if r < 5 else q, [A, B, pt(r - 1, i + (r % 2))], m, o)
         edges(q, CR["mpale"], 0.007, 24); edges(k, CR["cpale"], 0.006, 13); out["eggs"].append((q, bw, c))
     b.finish(); bp.finish_edges(g, (M["gold"], M["gold2"]), M["gold_edge"], 0.014); base.finish(); out["base"] = b; return out
+
+def animate_dragon_shrine(pl, ctrl, frames=210, hit=108, feet=(), speed=26, motes=18, seed=51):
+    """Calm: crystal motes rise, joints and runes breathe. At `hit` the light runs from pl["source"] through the hexagon joints, free slabs jump (feet = points that carry the figure),
+    crystals break through the floor, rune blocks jump one after the other, the rear clusters grow; then both eggs glow from inside, hop and rock in their bowls."""
+    import blocky_parts as bp
+    L, H, nm, Z, R, V, rnd = frames, hit, pl["name"], pl["floor"], pl["radius"], Vector, random.Random(seed); src = V(pl["source"]); far = R + src.length; at = lambda p: H + speed * (V(p[:2]) - src).length / far; assert H > 24 and H + speed + 50 <= L; up = V((0, 0, 1)); C = pl["cry"]
+    inside = lambda p, w: all((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > -0.06 * math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(w, w[1:] + w[:1]))
+    for i, m in enumerate(pl["joint"]): a = H + speed * i / 7; glow_keys(m, [(a - 2, 0), (a + 3, 3.6 - 0.2 * i), (a + 14, 1.5), (a + 46, 0)], ctrl, 0.05, idle=(0.25, 2, -0.6 * i, L))
+    for i, (q, c, w) in enumerate(pl["slabs"]):
+        if any(inside(f, w) for f in feet): continue
+        a = at(c); ks = [(a - 1, 0), (a + 5, 0.11), (a + 15, 0.04), (a + 34, 0)]; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], ks, ctrl); d = (V((c.x, c.y)) - src).normalized()
+        for ax, v in ((0, d.y), (1, -d.x)): bk.drive_keys(q.obj, "rotation_euler", ax, 0.0, [(f, -0.35 * v * k) for f, k in ks], ctrl)
+    for i, (q, d) in enumerate(pl["blocks"]):
+        a = at((R * math.sin(math.radians(d)), -R * math.cos(math.radians(d)))) + 2; o = q.pivot.normalized()
+        for ax in (0, 1): bk.drive_keys(q.obj, "location", ax, q.obj.location[ax], [(a - 2, 0), (a + 4, 0.09 * o[ax]), (a + 14, 0.03 * o[ax]), (a + 30, 0)], ctrl)
+        glow_keys(pl["mark"][i], [(a - 3, 0), (a + 3, 3.0), (a + 18, 1.3), (a + 48, 0)], ctrl, 0.06, idle=(0.3, 2, -0.63 * i, L))
+    G = {k: [C[k + x] for x in ("mid", "rim", "mid2", "deep2", "pale", "deep2")] for k in "mc"}
+    for i, (d, r, h) in enumerate(((0, 0.8, 0.55), (-14, 0.9, 0.4), (14, 0.9, 0.42), (64, 0.88, 0.6), (-64, 0.88, 0.6), (80, 0.92, 0.42), (-80, 0.92, 0.42), (98, 0.88, 0.56), (-98, 0.88, 0.56), (168, 0.9, 0.5), (192, 0.9, 0.5))):      # crystals: scale 0 under the floor, shoot up
+        t = math.radians(d); e = V((math.sin(t), -math.cos(t), 0)); p = e * (R * r) + up * (Z - 0.1); q = Part(f"{nm}_Spike{i + 1:02d}_Pedestal", pivot=p); bp.gem(q, p, e * 0.09 + up * h, 0.15, h, G["c" if i % 3 == 0 else "m"], waist=0.5); q.finish(); a = at(p) + 2
+        for ax in range(3): bk.drive_keys(q.obj, "scale", ax, 0.0, [(a, 0), (a + 4, 1.45 if ax == 2 else 1.1), (a + 9, 1.2 if ax == 2 else 1.1), (a + 24, 1.2 if ax == 2 else 1.1), (a + 44, 0)], ctrl)
+    for i, (q, c) in enumerate(pl["clusters"]):
+        a = at(c) + 2 * i
+        for ax, v in ((0, 0.1), (1, 0.1), (2, 0.42)): bk.drive_keys(q.obj, "scale", ax, 1.0, [(a, 0), (a + 5, v), (a + 10, v * 0.8), (a + 22, v * 0.8), (a + 44, 0)], ctrl)
+    for k, m in C.items(): glow_keys(m, [(H - 2, 0), (H + 6, 0.35), (H + speed + 14, 0.2), (H + speed + 44, 0)], ctrl, 0.02, idle=(0.04, 2, 0, L))
+    for i, (q, bw, c) in enumerate(pl["eggs"]):                              # eggs: own materials, glow pulses 3 x, rocking with a hop
+        a = H + 30 + 7 * i; b = L - 16; U = f"smoothstep({a},{a + 8},frame)*(1-smoothstep({b - 18},{b},frame))"; W = f"(frame-{a})*{2 * math.pi / 15:.4f}"
+        for n, o in enumerate([x for x in bpy.data.objects if x.name.startswith(f"{nm}_Egg") and ("L" if i == 0 else "R") + "_Pedestal" in x.name and x.type == 'MESH']):
+            for j, m in enumerate(o.data.materials):
+                if not m or m not in C.values(): continue
+                m2 = m.copy(); m2.name = f"{m.name}_Egg{i}{n}"; o.data.materials[j] = m2; b_ = bk._principled(m2).inputs['Emission Strength']; b0 = b_.default_value
+                if m2.node_tree.animation_data: m2.node_tree.animation_data_clear()
+                b_.default_value = b0; bk._drv(b_, "default_value", None, f"{b0:.3f}+0.75*{U}*(0.6+0.4*sin({W}))", ctrl)
+        for ax, v, k in ((0, 0.13, 0.0), (1, 0.2, 0.9)): bk._drv(q.obj, "rotation_euler", ax, f"{v}*{U}*sin({W}+{k})", ctrl)
+        bk._drv(q.obj, "location", 2, f"{q.obj.location[2]:.4f}+0.05*{U}*abs(sin({W}))", ctrl)
+    for i in range(motes):                                                  # crystal motes rise round the figure
+        t, rr = 2.39996 * i, R * rnd.uniform(0.72, 1.08); p = V((rr * math.cos(t), rr * math.sin(t), Z)); s = rnd.uniform(0.035, 0.06); q = Part(f"{nm}_Mote{i + 1:02d}_Pedestal", pivot=p, outline=False, bevel=False); bp.gem(q, p - up * s * 1.6, up * s * 3.2, s * 1.5, s * 3.2, G["c" if i % 2 else "m"], waist=0.5); q.finish()
+        U = f"fmod((frame-1)/{L / (1 + i % 2):g}+{i * 7 % motes / motes:.4f},1)"; bk._drv(q.obj, "location", 2, f"{Z + 0.1:.3f}+{rnd.uniform(2.2, 4.0):.2f}*{U}", ctrl); bk._drv(q.obj, "rotation_euler", 2, f"{6.2832 * 2:.4f}*{U}", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.12*sin({6.2832 * 2:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.12,{U})*(1-smoothstep(0.7,1,{U}))", ctrl)
+    ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.2, 0.8, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (src.x, src.y - 0.7, Z + 0.4); bk.drive_keys(ld, "energy", None, 0.0, [(H - 1, 0), (H + 3, 60), (H + 18, 28), (H + 46, 0)], ctrl)
