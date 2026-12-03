@@ -361,7 +361,7 @@ def score_views(name, sheet, out_png, views=("front", "side", "back"), exclude=(
     concept (centroid-aligned, best scale 0.8-1.2 and shift searched) -> IoU (shape) + aspect error (proportion). Diff image: grey = both,
     RED = in concept but missing on the model, BLUE = model has extra. Returns {view: {iou, aspect}}."""
     coll = bpy.data.collections[f"BK_{name}"]
-    objs = [o for o in coll.all_objects if o.type == 'MESH' and not o.name.endswith(exclude)]
+    objs = [o for o in coll.all_objects if o.type == 'MESH' and not any(e in o.name for e in exclude)]
     rows, res = [], {}
     for v in views:
         if v not in sheet: continue

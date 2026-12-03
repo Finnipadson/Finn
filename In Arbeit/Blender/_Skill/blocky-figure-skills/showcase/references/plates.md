@@ -11,6 +11,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | lava shrine | lava lobster, fire bosses | dark stone drum, 4 gold octagons with trident, 8 lava falls, moat, raised disc, crystal clusters | lava flows, crystals pulse, trident flashes on a hit | built: `plates.lava_shrine` + `animate_lava_shrine` (Hummerkoenig: lava blocks flow down the falls, moat bubbles, embers; blow = light rings, spurts, glowing trident fields) |
 | forest shrine | forest stag, nature bosses | SQUARE stone altar with cut corners, step, brick wall, tiled floor, 4 gold antler emblems with gem, 8 forked roots, moss with drips, 4 x 5 violet crystals | crystals and gems pulse, fireflies | built: `plates.forest_shrine` + `animate_forest_shrine` (Hirschkoenig: fireflies, drifting leaves; stamp = light rings in plate shape, crystal + leaf shoots along the rim, leaf whirl) |
 | royal shrine | peacock king, crowned bosses | OCTAGON stone throne, dark violet wall, overhanging rim, tiled floor, 4 gold crowns with lilac gem, 8 glowing eye ornaments, 4 upright crystals in gold holders | - | built: `plates.royal_shrine` + `animate_royal_shrine` (Pfauenkoenig: rising sparks, hovering crystals; hit = octagon light rings, plumes along the rim, crystals rise and spin, crowns jump, feather whirl) |
+| temple shrine | sphinx, Egyptian guardians | OCTAGON sandstone base, one projecting block per side with a glowing bird / sun / eye sign, gold rim, 10 fitted slabs with violet joints, 2 obelisks, 2 crystal clusters (static so far: `temple_shrine(name, half)`, floor 0.72) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -117,3 +118,10 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Crystals: `bp.cut` / `bp.claw` + bevel with a light material (width 0.01, angle 13 deg) = the white cut edges of the concept. Claws from 3 sections, not 6 (looks like a banana with a grid).
 - Studs on dark armour: own material outside the `finish_edges` list, else every stud gets a light frame and the armour looks like a wireframe.
 - Tail strike: solve the joint angles numerically (tip target, clearance over crown and back), and let the TIP joints open 3-4 frames before the root lands, else the stinger cuts through the head.
+
+## Lessons from the Kristall-Sphinx
+- Wings that look back AND out: measure arm, band and feather roots in the SIDE view, get x from a cupped surface (`wx`: x of the nearest arm point + 0.45 * distance), take x of the feather tips from the FRONT view.
+- Feathers: every blade tilted ~12 deg around its own axis (like roof tiles), else they melt into one purple area without ink lines.
+- `limb` / `barrel` are open at the top: close thighs, shoulders and the headdress cap (black holes are only visible from ABOVE).
+- Jewels: `dia` (12 facets, white top left, dark bottom right) in a `frame`; three families per joint (body, gold, cloth) with their own edge colour; keep the edges of dark bricks subtle.
+- Gold + violet figures: background `abyss` (teal) - on sunset the gold disappears, on void the purple.
