@@ -1,7 +1,7 @@
 """Kristall-Sphinx - winged Egyptian temple cat, built with the blocky-figure skills (/blockfigur) from Konzept/kristallsphinx_konzept.webp (views) and
 Konzept/kristallsphinx_details.webp (8 close-ups). Everything is measured in sheet pixels.
 
-Headless: blender -b --factory-startup --python kristallsphinx_build.py -- <ABSOLUTE Renders> [sheet|still|blend|all]
+Headless: blender -b --factory-startup --python kristallsphinx_build.py -- <ABSOLUTE Renders> [sheet|still|clip|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
 import plates; importlib.reload(plates)
+import leg_rig; importlib.reload(leg_rig)
 bk.WELD = True
 from mathutils import Vector
 
@@ -376,7 +377,41 @@ def build():
         if len(D[k].bm.faces): D[k].finish()
         if len(C[k].bm.faces):                                 # crystals: light cut edges + violet outline
             C[k].mats.append(M["rim"]); e = len(C[k].mats) - 1; ob = C[k].finish(); b = ob.modifiers["BK_Bevel"]; b.width = 0.0045; b.angle_limit = math.radians(13); b.material = e; ob.data.materials[-1] = line
-    PL.update(plates.temple_shrine(NAME, 2.12)); return P
+    PL.update(plates.temple_shrine(NAME, 2.12, source=(0.52, -1.35))); return P
+
+FRAMES, HIT = 180, 104
+def animate(wild=0.5, frames=FRAMES):
+    """6 s loop: breathes, ears twitch, the tail with the floating gem swings, the left front paw scrapes; then the sphinx leans back, lifts paw and wings, stamps at HIT,
+    beats the wings twice and roars - the light runs from the paw through the temple floor."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; r = math.radians; b = P["Body"].obj; none = [(1, 0), (2, 0)]
+    rot = lambda k, ax, keys, idle=None: bk.drive_keys(P[k].obj, "rotation_euler", ax, 0.0, [(f, r(v)) for f, v in keys], c, idle=(r(idle[0]), idle[1], idle[2], L) if idle else None)
+    # body: + around X = front down
+    rot("Body", 0, [(H - 46, 0), (H - 14, -2.6), (H - 5, -3.0), (H + 1, 2.2), (H + 12, -1.2), (H + 28, -1.0), (H + 58, 0)], (0.35, 2, 0.8))
+    bk.drive_keys(b, "location", 2, b.location[2], [(H - 46, 0), (H - 14, -0.05), (H - 5, -0.05), (H + 1, -0.09), (H + 12, 0.0), (H + 58, 0)], c, idle=(0.015, 2, 0, L)); bk.drive_keys(b, "location", 1, b.location[1], [(H - 46, 0), (H - 14, 0.1), (H - 5, 0.11), (H + 1, -0.05), (H + 16, -0.03), (H + 58, 0)], c)
+    sh = [(3, 0), (14, 1), (H - 8, 1), (H + 12, 0)]; bk.drive_keys(b, "location", 0, b.location[0], [(f, -0.09 * v) for f, v in sh], c, idle=(0.014, 1, 0.5, L)); bk.drive_keys(b, "rotation_euler", 1, 0.0, [(f, r(-1.6 * v)) for f, v in sh], c)           # weight on the right side
+    # head: lowers, then roars upwards; cloth ends and earrings keep hanging
+    hk = [(H - 46, 0), (H - 14, 5), (H - 5, 5.5), (H + 4, -8), (H + 28, -7), (H + 58, 0)]; rot("Head", 0, hk, (0.9, 2, 1.6)); rot("Head", 2, [(16, 0), (27, 7), (42, 7), (56, 0)], (1.2, 1, 1.0)); rot("Head", 1, [(H + 2, 0), (H + 8, 2.2), (H + 14, -2.2), (H + 20, 1.6), (H + 27, 0)], (0.9, 1, 2.2))
+    rot("Jaw", 0, [(H - 40, 0), (H - 10, -5), (H - 3, -5), (H + 5, 11), (H + 30, 10), (H + 46, 0)], (1.2, 2, 2.0))
+    for s, e in ((1, "L"), (-1, "R")):
+        rot(f"Lappet{e}", 0, [(f + 2, -0.95 * v) for f, v in hk], (0.8, 2, 4.4)); rot(f"Ring{e}", 0, [(f + 3, -1.3 * v) for f, v in hk], (2.5, 2, 0.6)); rot(f"Ring{e}", 1, [(H, 0), (H + 8, -7 * s), (H + 17, 5 * s), (H + 26, -3 * s), (H + 38, 0)], (2.2, 2, 1.4))
+        t = 30 if s > 0 else 62; rot(f"Ear{e}", 2, [(t, 0), (t + 4, 12 * s), (t + 8, -3 * s), (t + 12, 8 * s), (t + 17, 0)], (1.6 * s, 2, 0.4)); rot(f"Ear{e}", 0, [(H - 4, 0), (H + 5, -11), (H + 30, -10), (H + 48, 0)])
+        # wings: fold up, beat down twice; the tips and every feather follow late
+        w = lambda d, k, u=-8: [(H - 46 + d, 0), (H - 12 + d, u * s), (H - 5 + d, u * s), (H + 4 + d, 34 * k * s), (H + 14 + d, 3 * k * s), (H + 23 + d, 27 * k * s), (H + 52 + d, 0)]
+        rot(f"Wing{e}", 1, w(0, 1.0), (1.8 * s, 2, 0.2)); rot(f"Wing{e}", 0, [(H - 46, 0), (H - 12, -4), (H - 5, -4), (H + 4, 5), (H + 24, 3), (H + 54, 0)], (0.8, 2, 1.0)); rot(f"WingTip{e}", 1, w(3, 0.4, -6), (1.4 * s, 2, -0.5))
+        for i in range(10):
+            f = (4.5 - i) / 4.5; rot(f"Feather{e}{i}", 0, [(H - 4, 0), (H + 6, 3.5 * f), (H + 26, 2.5 * f), (H + 54, 0)], (0.9, 2, -0.45 * i)); d = 3 + 0.35 * i
+            rot(f"Feather{e}{i}", 1, [(H - 4 + d, 0), (H + 1 + d, -7 * s), (H + 9 + d, 5 * s), (H + 18 + d, -4 * s), (H + 32 + d, 0)], (1.1 * s, 2, -0.4 * i - 0.8))
+    # tail: a wave from the root to the curl, whips up with the roar
+    for i, k in enumerate(("Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "Curl0", "Curl3", "Curl5")):
+        d = 1.5 * i; rot(k, 2 if i < 3 else 1, none, ((4.5, 4.5, 4.0, -3.5, -3.0, -2.0, -1.0, -1.0)[i], 2, -0.5 * i)); rot(k, 0, [(H - 44 + d, 0), (H - 10 + d, -2.0), (H - 3 + d, -2.2), (H + 7 + d, 4.0 if i < 5 else -3.0), (H + 20 + d, 1.5), (H + 50 + d, 0)], (0.9, 2, 1.2 - 0.5 * i))
+    g = P["TailGem"].obj; bk._drv(g, "rotation_euler", 2, f"2*pi*frame/{L}", c); bk.drive_keys(g, "location", 2, g.location[2], none, c, idle=(0.025, 3, 0, L))
+    for k, v, u in (("eye", 1.1, 0.1), ("core", 0.8, 0.0), ("white", 0.35, 0.0), ("pale", 0.4, 0.05), ("rim", 0.5, 0.06), ("mag", 0.6, 0.06), ("mid2", 0.6, 0.06), ("mid", 0.6, 0.05), ("deep2", 0.6, 0.04), ("deep", 0.5, 0.03)): plates.glow_keys(M[k], [(H - 34, 0), (H - 5, 0.35 * v), (H + 5, v), (H + 24, 0.6 * v), (H + 56, 0)], c, u, idle=(0.06, 2, 0.4, L))
+    # paws stay on the floor; the left front paw scrapes twice and stamps
+    S = [(4, 0, 0, 0), (14, 0.05, 0.22, 32), (22, -0.2, 0.16, 10), (28, -0.26, 0, 0), (40, 0.06, 0, 8), (47, 0.05, 0.2, 30), (54, -0.18, 0.15, 10), (60, -0.24, 0, 0), (71, 0.02, 0, 5), (77, -0.06, 0.1, 18), (89, -0.46, 0.48, 24), (H - 6, -0.54, 0.56, 20), (H - 3, -0.4, 0.4, 10), (H - 1, -0.14, 0.13, 2), (H, 0, 0, 0)]
+    fl = PL["floor"]; leg_rig.solve(P["Body"], [dict(hip=P[f"Thigh{k}"], knee=P[f"Shank{k}"], foot=P[f"Foot{k}"], sole=[(P[f"Foot{k}"].pivot.y + y, fl) for y in ((-0.74, 0.2) if k[0] == "F" else (-0.56, 0.28))], path=S if k == "FL" else None) for k in ("FL", "FR", "HL", "HR")], L, fl)
+    feet = [(s * x / 100, y / 100) for s in (1, -1) for x, y in ((35, -150), (70, -150), (35, -95), (70, -95), (60, 100), (95, 100), (60, 160), (95, 160))]; return plates.animate_temple_shrine(PL, c, L, H, feet)
+
+def stage_clip(res=1080): bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=33.0, elevation=9.0, lens=85, res=res, margin=0.84)
 
 def run(out_dir, mode="sheet", preset=None):
     import bpy
@@ -385,6 +420,9 @@ def run(out_dir, mode="sheet", preset=None):
     stage()
     if mode in ("sheet", "all"): print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (34, 14), (0, 89)), size=480, margin=0.92))
     if mode in ("still", "all"): stage(); print(bk.render_still(os.path.join(out_dir, "hero.png")))
+    if mode not in ("clip", "blend", "all"): return
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"): stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"): bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallsphinx.blend")); print("BLEND saved")
 
 def stage(res=1080): bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=33.0, elevation=8.0, lens=85, res=res, margin=0.78)

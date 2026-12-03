@@ -1129,18 +1129,19 @@ def animate_tide_shrine(pl, ctrl, frames=180, hit=104, speed=22, bubbles=12, see
 
 # ----------------------------------------------------------------------------- theme: temple (Kristall-Sphinx)
 TEMPLE = dict(stone="#9A6C4E", stone2="#8A5E44", edge="#C79A72", floor="#B98A5C", floor2="#AE8054", floor_edge="#D8AC7C", gold="#F0A92E", gold_edge="#FFD575")
-def temple_shrine(name, half, colors=None, seed=31):
+def temple_shrine(name, half, colors=None, seed=31, source=(0.0, 0.0)):
     """Octagonal sandstone temple base: outer wall with a big projecting block per side (glowing bird / sun / eye signs), chunky gold rim, floor of 10 fitted slabs
     with violet glowing joints, 2 obelisks at the sides of the front, 2 violet crystal clusters at the rear. Floor height 0.72. half = apothem of the floor.
-    Returns joint, mark, cry (materials), slabs [(Part, centre)], clusters, obelisks, floor, base."""
+    source = point where the light wave starts (the stamping paw).
+    Returns joint (7 materials, sorted by distance from source), mark (8 sides), cry (materials), slabs [(Part, centre, polygon)], clusters, obelisks, tips, floor, base."""
     import blocky_parts as bp
     C = dict(TEMPLE, **(colors or {})); rnd = random.Random(seed); Z = 0.72; V = Vector; T8 = math.tan(math.pi / 8); up = V((0, 0, 1))
     mk = lambda k, r=0.75: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(C[k]), studs=False, rough=r)
     M = {k: mk(k, 0.35 if "gold" in k else 0.8) for k in C}; ink = bk.stud_mat(f"{name}_PedInk", bk.hex2lin("#1A0F12"), studs=False, rough=0.9)
     def glow(k, hx, e, base=0.5):
         c = bk.hex2lin(hx)[:3]; m = bk.glow_mat(f"{name}_Ped{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); return m
-    joint, mark = glow("Joint", "#B22CF4", 1.1), glow("Mark", "#BC3CFF", 1.2); CR = {k: glow("Cry" + k, h, 0.6) for k, h in (("pale", "#E27CFF"), ("rim", "#C24CFF"), ("mid", "#9018F0"), ("mid2", "#A828FF"), ("deep2", "#6808CC"), ("deep", "#47079A"), ("fine", "#F4C8FF"))}
-    out = dict(name=name, half=half, floor=Z, joint=joint, mark=mark, cry=CR, slabs=[], clusters=[], obelisks=[])
+    joint, marks, mark = [glow(f"Joint{i}", "#B22CF4", 1.1) for i in range(7)], [glow(f"Mark{i}", "#BC3CFF", 1.2) for i in range(8)], glow("Mark", "#BC3CFF", 1.2); CR = {k: glow("Cry" + k, h, 0.6) for k, h in (("pale", "#E27CFF"), ("rim", "#C24CFF"), ("mid", "#9018F0"), ("mid2", "#A828FF"), ("deep2", "#6808CC"), ("deep", "#47079A"), ("fine", "#F4C8FF"))}
+    out = dict(name=name, half=half, floor=Z, joint=joint, mark=marks, omark=mark, cry=CR, slabs=[], clusters=[], obelisks=[], tips=[], source=source, sand=M["floor_edge"], gold=M["gold"])
     b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Gold_Pedestal"); gl = Part(f"{name}_Sign_Pedestal", outline=False, bevel=False)
     oct_ = lambda h: [(h * x, h * y) for x, y in ((-T8, -1), (T8, -1), (1, -T8), (1, T8), (T8, 1), (-T8, 1), (-1, T8), (-1, -T8))]
     r0, r1, r2, r3 = half, half + 0.2, half + 0.3, half + 0.43
@@ -1152,7 +1153,7 @@ def temple_shrine(name, half, colors=None, seed=31):
             bp.hexa(b, [P(r1 - 0.1, x0, 0), P(r1 - 0.1, s * (r1 - 0.1) * T8, 0), P(r2 + e, x1, 0), P(r2 + e, x0, 0)], [P(r1 - 0.1, x0, 0.58), P(r1 - 0.1, s * (r1 - 0.1) * T8, 0.58), P(r2 + e - 0.02, x1 * 0.985, 0.58 + e), P(r2 + e - 0.02, x0, 0.58 + e)], m)
         h = 0.62 * half * T8; F = lambda d, z0, hh: [P(r1 - 0.1, -hh, z0), P(r1 - 0.1, hh, z0), P(d, hh, z0), P(d, -hh, z0)]        # projecting block with a sign
         bp.hexa(b, F(r3 + 0.02, -0.0, h * 1.03), F(r3, 0.64, h), M["stone"]); c = P(r3 + 0.014, 0, 0.29); q = lambda x, y: c + u * x + up * y
-        def line(pts, wd=0.034): [bp.bar(gl, q(*i), q(*j), n, wd, 0.018, mark) for i, j in zip(pts, pts[1:])]
+        def line(pts, wd=0.034): [bp.bar(gl, q(*i), q(*j), n, wd, 0.018, marks[k]) for i, j in zip(pts, pts[1:])]
         kind = ("bird", "sun", "eye")[(0, 1, 2, 1, 0, 2, 1, 2)[k]]; S = 0.0
         if kind == "sun":
             cyc = [(0.095 * math.cos(math.pi * i / 4 + 0.39), 0.095 * math.sin(math.pi * i / 4 + 0.39)) for i in range(9)]; line(cyc)
@@ -1168,22 +1169,49 @@ def temple_shrine(name, half, colors=None, seed=31):
     a, c, d, e = (0.43, -0.28), (0.21, -0.62), (0.14, 0.13), (0.39, 0.42); f = (0.19, 0.7); mx = lambda p: (-p[0], p[1]); t = T8; E = 1.0
     polys = [[mx(c), c, a, d, mx(d), mx(a)], [mx(d), d, e, f, mx(f), mx(e)], [(-0.33, -E), (0.33, -E), c, mx(c)], [mx(f), f, (0.3, E), (-0.3, E)]]
     for R in ([(0.33, -E), (t, -E), (E, -t), (E, -0.28), a, c], [a, (E, -0.28), (E, t), e, d], [e, (E, t), (t, E), (0.3, E), f]): polys += [R, [mx(p) for p in R[::-1]]]
-    gp = 0.016; base = Part(f"{name}_Joint_Pedestal", outline=False, bevel=False); poly_prism(base, oct_(r0 - 0.005), Z - 0.1, Z - 0.012, joint, joint, 0.005)
+    gp = 0.016; base = Part(f"{name}_Joint_Pedestal", outline=False, bevel=False); O8 = oct_(r0 - 0.005); cs = 0.14; N = int(half / cs) + 1; far = max(math.hypot(x - source[0], y - source[1]) for x, y in O8)
+    for ix in range(-N, N):                                                 # light under the joints: small cells, material = distance from the source
+        for iy in range(-N, N):
+            w = [(ix * cs, iy * cs), ((ix + 1) * cs, iy * cs), ((ix + 1) * cs, (iy + 1) * cs), (ix * cs, (iy + 1) * cs)]
+            for i in range(8):
+                (x0, y0), (x1, y1) = O8[i], O8[(i + 1) % 8]; L = math.hypot(x1 - x0, y1 - y0); w = _clip(w, (x0, y0), ((y1 - y0) / L, (x0 - x1) / L), 0.0) if len(w) > 2 else w
+            if len(w) < 3: continue
+            f = base.bm.faces.new([base.bm.verts.new(V((x, y, Z - 0.012))) for x, y in w]); f.material_index = base._mi(joint[min(6, int(7 * math.hypot((ix + 0.5) * cs - source[0], (iy + 0.5) * cs - source[1]) / far))])
     for i, pl in enumerate(polys):
         pl = [(x * half, y * half) for x, y in pl]; cx, cy = sum(p[0] for p in pl) / len(pl), sum(p[1] for p in pl) / len(pl); q = Part(f"{name}_Slab{i}_Pedestal", pivot=(cx, cy, Z - 0.06), outline=False, bevel=False); n = len(pl); w = pl
         for k in range(n):                                                  # even joints: shrink every side
             (x0, y0), (x1, y1) = pl[k], pl[(k + 1) % n]; L = math.hypot(x1 - x0, y1 - y0); w = _clip(w, (x0, y0), ((y1 - y0) / L, (x0 - x1) / L), gp)
-        poly_prism(q, w, Z - 0.09, Z, M["floor"] if i < 4 else M["floor2"], M["floor_edge"], 0.016); q.finish(); out["slabs"].append((q, V((cx, cy, Z))))
+        poly_prism(q, w, Z - 0.09, Z, M["floor"] if i < 4 else M["floor2"], M["floor_edge"], 0.016); q.finish(); out["slabs"].append((q, V((cx, cy, Z)), w))
     # obelisks: gold foot, tapering stone, gold tip, glowing slot
     for s in (1, -1):
         c = V((s * 0.93 * (r1), -0.385 * r1, 0)); ob = Part(f"{name}_Obelisk{'L' if s > 0 else 'R'}_Pedestal", pivot=(c.x, c.y, Z)); og = Part(ob.name.replace("Obelisk", "ObeliskGold"), pivot=ob.pivot, parent=None); os_ = Part(ob.name.replace("Obelisk", "ObeliskSign"), pivot=ob.pivot, outline=False, bevel=False)
         sq = lambda h, z: [c + V((x * h, y * h, z)) for x, y in ((0, -1.414), (1.414, 0), (0, 1.414), (-1.414, 0))]
-        bp.hexa(og, sq(0.2, 0.5), sq(0.2, Z + 0.1), M["gold"]); bp.hexa(og, sq(0.2, Z + 0.1), sq(0.15, Z + 0.16), M["gold"]); bp.hexa(ob, sq(0.145, Z + 0.14), sq(0.12, Z + 0.7), M["stone"]); bp.hexa(og, sq(0.135, Z + 0.69), sq(0.14, Z + 0.73), M["gold"]); bp.hexa(og, sq(0.14, Z + 0.73), sq(0.004, Z + 0.97), M["gold"])
+        bp.hexa(og, sq(0.2, 0.5), sq(0.2, Z + 0.1), M["gold"]); bp.hexa(og, sq(0.2, Z + 0.1), sq(0.15, Z + 0.16), M["gold"]); bp.hexa(ob, sq(0.145, Z + 0.14), sq(0.12, Z + 0.7), M["stone"]); tp = Part(f"{name}_Tip{'L' if s > 0 else 'R'}_Pedestal", pivot=(c.x, c.y, Z + 0.8)); bp.hexa(tp, sq(0.135, Z + 0.69), sq(0.14, Z + 0.73), M["gold"]); bp.hexa(tp, sq(0.14, Z + 0.73), sq(0.004, Z + 0.97), M["gold"]); bp.hexa(os_, sq(0.07, Z + 0.69), sq(0.06, Z + 0.712), mark)
         for x, y in ((1, -1), (-1, -1), (1, 1), (-1, 1)):
             n = V((x, y, 0)).normalized(); F = lambda z: c + n * (0.145 - 0.0417 * (z - 0.14) + 0.004) + up * (Z + z); bp.bar(os_, F(0.24), F(0.54), n, 0.05, 0.02, mark); bp.bar(os_, F(0.54), F(0.6), n, 0.026, 0.02, mark)
-        ob.finish(); og.finish(); os_.finish(); out["obelisks"].append((ob, og, os_))
+        ob.finish(); og.finish(); os_.finish(); tp.finish(); out["tips"].append(tp); out["obelisks"].append((ob, og, os_))
     for s in (1, -1):                                                       # rear crystal clusters on the corner of the rim
         c = V((s * 0.68 * r1, 0.79 * r1, Z - 0.12)); q = Part(f"{name}_Cluster{'L' if s > 0 else 'R'}_Pedestal", pivot=c); cols = (("mid", "deep2", "deep", "deep", "deep2", "mid2"), ("mid2", "deep2", "mid", "mid", "rim", "pale"))
         for x, y, h, w, dx, dy in ((0, 0, 0.78, 0.25, 0, 0.03), (-0.14, -0.04, 0.5, 0.17, -0.18, 0), (0.15, -0.03, 0.54, 0.17, 0.17, 0.02), (0.03, -0.14, 0.34, 0.14, 0.04, -0.13), (-0.05, 0.14, 0.42, 0.15, -0.06, 0.14)): bp.cut(q, c + V((x, y, 0)), c + V((x + dx, y + dy, h)), w, (0.2 * s, -1, 0.1), CR, cols)
         q.mats.append(CR["fine"]); o = q.finish(); m = o.modifiers["BK_Bevel"]; m.width = 0.009; m.angle_limit = math.radians(13); m.material = len(q.mats) - 1; out["clusters"].append((q, c + V((0, 0, 0.5))))
     bp.finish_edges(b, (M["stone"], M["stone2"]), M["edge"], 0.014); bp.finish_edges(g, (M["gold"],), M["gold_edge"], 0.012); gl.finish(); base.finish(); out["base"] = b; return out
+
+def animate_temple_shrine(pl, ctrl, frames=180, hit=104, feet=(), speed=26, seed=31):
+    """Light wave from the stamping paw (pl["source"]): joints, slabs without a foot (feet = points), signs, then the gold tips of the obelisks rise, turn once and
+    sink, the rear crystals grow, sand and gold crumbs fly."""
+    L, H, nm, Z = frames, hit, pl["name"], pl["floor"]; src = Vector(pl["source"]); far = pl["half"] * 1.08 + src.length; at = lambda p: H + speed * (Vector(p[:2]) - src).length / far
+    inside = lambda p, w: all((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > -0.06 * math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(w, w[1:] + w[:1]))
+    for i, m in enumerate(pl["joint"]): a = H + speed * i / 7; glow_keys(m, [(a - 2, 0), (a + 3, 3.2 - 0.2 * i), (a + 14, 1.3), (a + 46, 0)], ctrl, 0.12, idle=(0.22, 2, -0.6 * i, L))
+    for i, (q, c, w) in enumerate(pl["slabs"]):
+        if any(inside(f, w) for f in feet): continue
+        a = at(c); ks = [(a - 1, 0), (a + 5, 0.11), (a + 15, 0.045), (a + 34, 0)]; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], ks, ctrl); d = Vector((c.x, c.y)) - src; d = d.normalized()
+        for ax, v in ((0, d.y), (1, -d.x)): bk.drive_keys(q.obj, "rotation_euler", ax, 0.0, [(f, -0.35 * v * k) for f, k in ks], ctrl)
+    for k, m in enumerate(pl["mark"]): t = -math.pi / 2 + k * math.pi / 4; a = at((pl["half"] * math.cos(t), pl["half"] * math.sin(t))) + 3; glow_keys(m, [(a - 3, 0), (a + 3, 3.4), (a + 18, 1.5), (a + 50, 0)], ctrl, 0.14, idle=(0.3, 2, -0.8 * k, L))
+    glow_keys(pl["omark"], [(H + 6, 0), (H + 16, 3.4), (H + 30, 2.0), (H + 64, 0)], ctrl, 0.14, idle=(0.3, 2, 1.0, L))
+    for i, t in enumerate(pl["tips"]): a = H + 12 + 3 * i; bk.drive_keys(t.obj, "location", 2, t.obj.location[2], [(a, 0), (a + 9, 0.26), (a + 24, 0.22), (a + 42, 0)], ctrl); bk._drv(t.obj, "rotation_euler", 2, f"{'-' if i else ''}pi*smoothstep({a},{a + 40},frame)*(frame<{L + 1})", ctrl)
+    for i, (q, c) in enumerate(pl["clusters"]):
+        a = H + speed - 4 + 3 * i
+        for ax, v in ((0, 0.12), (1, 0.12), (2, 0.5)): bk.drive_keys(q.obj, "scale", ax, 1.0, [(a, 0), (a + 5, v), (a + 10, v * 0.8), (a + 22, v * 0.8), (a + 44, 0)], ctrl)
+    for k, m in pl["cry"].items(): glow_keys(m, [(H + speed - 8, 0), (H + speed, 0.45), (H + speed + 18, 0.25), (H + speed + 46, 0)], ctrl, 0.05, idle=(0.06, 2, 0, L))
+    p = Vector((src.x, src.y, Z + 0.04)); snow_puff(nm, "Sand", [(p + Vector((0.42 * math.cos(t), 0.5 * math.sin(t), 0)), Vector((math.cos(t), math.sin(t), 0.55))) for t in [2 * math.pi * i / 8 for i in range(8)]], H, ctrl, pl["sand"], n=30, spread=0.35, reach=0.75, seed=seed, drop=0.3, stagger=3, size=(0.04, 0.11))
+    snow_puff(nm, "Crumb", [(g.pivot + Vector((0, 0, 0.3)), Vector((g.pivot.x * 0.2, g.pivot.y * 0.2, 1))) for g, _ in pl["clusters"]] + [(t.pivot, Vector((0, 0, 1))) for t in pl["tips"]], H + 18, ctrl, pl["cry"]["mid2"], n=24, spread=0.45, reach=0.6, seed=seed + 1, drop=0.4, stagger=8, size=(0.03, 0.08))
