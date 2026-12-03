@@ -12,6 +12,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | forest shrine | forest stag, nature bosses | SQUARE stone altar with cut corners, step, brick wall, tiled floor, 4 gold antler emblems with gem, 8 forked roots, moss with drips, 4 x 5 violet crystals | crystals and gems pulse, fireflies | built: `plates.forest_shrine` + `animate_forest_shrine` (Hirschkoenig: fireflies, drifting leaves; stamp = light rings in plate shape, crystal + leaf shoots along the rim, leaf whirl) |
 | royal shrine | peacock king, crowned bosses | OCTAGON stone throne, dark violet wall, overhanging rim, tiled floor, 4 gold crowns with lilac gem, 8 glowing eye ornaments, 4 upright crystals in gold holders | - | built: `plates.royal_shrine` + `animate_royal_shrine` (Pfauenkoenig: rising sparks, hovering crystals; hit = octagon light rings, plumes along the rim, crystals rise and spin, crowns jump, feather whirl) |
 | temple shrine | sphinx, Egyptian guardians | OCTAGON sandstone base, one projecting block per side with a glowing bird / sun / eye sign, gold rim, 10 fitted slabs with violet joints, 2 obelisks, 2 crystal clusters (`temple_shrine(name, half, source=(x, y))` + `animate_temple_shrine(pl, ctrl, frames, hit, feet)`: light runs from the stamping paw through the joints, signs flash, obelisk tips rise and turn, slabs under feet stay down; floor 0.72). Raise a paw FORWARD (dy -0.5) before the stamp: straight up it vanishes into the belly |
+| frozen throne | yeti, ice kings | ROUND dark stone floor, 13 slabs with low square studs over glowing ice joints, chunky gold rim, 20 outer blocks with ice runes, 2 ice clusters in snow (rear), 2 broken pillars with snow caps (front) (static so far: `frozen_shrine(name, radius, source=(x, y))`, floor 0.6) |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -125,3 +126,10 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - `limb` / `barrel` are open at the top: close thighs, shoulders and the headdress cap (black holes are only visible from ABOVE).
 - Jewels: `dia` (12 facets, white top left, dark bottom right) in a `frame`; three families per joint (body, gold, cloth) with their own edge colour; keep the edges of dark bricks subtle.
 - Gold + violet figures: background `abyss` (teal) - on sunset the gold disappears, on void the purple.
+
+## Lessons from the Yeti-Koenig (fur of pointed blades)
+- Fur = rows of blades on a surface function `S(t, angle) -> (point, normal)` (`tube`, `S_back`, `S_m` in yetikoenig_build.py). Roots 5-7 px INSIDE, tips 12-18 px outside, thickness 5: too little slope and the rows melt into a pine cone / pumpkin.
+- Every second blade of a row 2 px higher, width 1.22 x spacing, plus a dark twin 1.6 px behind every blade = clean ink line between neighbours.
+- Root section one tone darker than the tip. Bands (shoulder, crown, ankle) must stand 9-10 px out, otherwise fur tips cut through the gold.
+- Two coats that cross each other (mane x hump) give black slivers: end the hidden coat earlier.
+- A gem that the sheet shows centred in FRONT and in SIDE sits at ~40 deg between both (check the 3/4 view).

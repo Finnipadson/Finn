@@ -18,6 +18,7 @@
 - **Hirschkönig** – gekrönter Wald-Hirsch im Block-Stil auf eckiger Wald-Platte (02.12.2026), Bau aus zwei Konzeptblättern (83/84/82 %); animiert (6-s-Loop: Scharren, Verneigen, Stampfer mit Blätterwirbel); offen: Roblox
 - **Pfauenkönig** – gekrönter Pfau mit Radfedern im Block-Stil auf Achteck-Thronplatte (02.12.2026), Bau aus zwei Konzeptblättern (94/83/93 %); animiert (6-s-Loop: Scharren, Verneigen, Rad aufschlagen mit Schrei); offen: Roblox
 - **Kristall-Sphinx** – geflügelte ägyptische Tempelkatze im Block-Stil auf Sandstein-Platte (03.12.2026), Bau aus zwei Konzeptblättern (86/82/82 %), animiert als 6-s-Loop (Stampfen, Flügelschlag, Brüllen, Lichtwelle in der Platte); offen: Roblox
+- **Yeti-König** – brüllender Eisaffe mit Krone, Goldrüstung und Eiskristallen auf runder Frostplatte (03.12.2026), Bau aus zwei Konzeptblättern (89/88/86 %); offen: Animation, Roblox
 - **VoxelDrache** – Block-Drache im Roblox-Voxel-Look (dunkelblau, türkis leuchtend), Atmen + Flügelschlag + Schwanzpendeln
 
 ## Offene Punkte

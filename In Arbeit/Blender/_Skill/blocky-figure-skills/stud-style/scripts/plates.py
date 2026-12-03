@@ -1215,3 +1215,56 @@ def animate_temple_shrine(pl, ctrl, frames=180, hit=104, feet=(), speed=26, seed
     for k, m in pl["cry"].items(): glow_keys(m, [(H + speed - 8, 0), (H + speed, 0.45), (H + speed + 18, 0.25), (H + speed + 46, 0)], ctrl, 0.05, idle=(0.06, 2, 0, L))
     p = Vector((src.x, src.y, Z + 0.04)); snow_puff(nm, "Sand", [(p + Vector((0.42 * math.cos(t), 0.5 * math.sin(t), 0)), Vector((math.cos(t), math.sin(t), 0.55))) for t in [2 * math.pi * i / 8 for i in range(8)]], H, ctrl, pl["sand"], n=30, spread=0.35, reach=0.75, seed=seed, drop=0.3, stagger=3, size=(0.04, 0.11))
     snow_puff(nm, "Crumb", [(g.pivot + Vector((0, 0, 0.3)), Vector((g.pivot.x * 0.2, g.pivot.y * 0.2, 1))) for g, _ in pl["clusters"]] + [(t.pivot, Vector((0, 0, 1))) for t in pl["tips"]], H + 18, ctrl, pl["cry"]["mid2"], n=24, spread=0.45, reach=0.6, seed=seed + 1, drop=0.4, stagger=8, size=(0.03, 0.08))
+
+# ----------------------------------------------------------------------------- theme: frozen throne floor (Yeti-Koenig)
+FROZEN = dict(stone="#625A70", stone2="#564E63", slab="#837C92", slab2="#787187", slab_edge="#B9B5C8", edge="#8B849C", gold="#E5A12F", gold_edge="#FFE08E", snow="#FAFCFF", snow_edge="#FFFFFF")
+RUNES = (((0, 0.15), (0.15, 0), (0, -0.15), (-0.15, 0), (0, 0.15)), ((-0.12, 0.12), (0.12, 0.12), (0.12, 0.0), (-0.02, 0.0), (-0.02, 0.12)), ((0.12, 0.13), (-0.12, 0.13), (-0.12, -0.13), (0.12, -0.13), (0.12, 0.02), (0.0, 0.02)),
+         ((-0.1, 0.14), (0.1, -0.14)), ((-0.12, 0.14), (0.0, 0.02), (0.12, 0.14)), ((-0.11, 0.13), (0.11, 0.13), (-0.11, -0.13), (0.11, -0.13)), ((-0.12, 0.13), (0.12, 0.13)))
+RUNES2 = (((-0.03, 0), (0.03, 0)), ((-0.02, 0.0), (-0.02, -0.16)), (), ((0.1, 0.14), (-0.1, -0.14)), ((0.0, 0.02), (0.0, -0.16)), (), ((0.0, 0.13), (0.0, -0.15)))
+def frozen_shrine(name, radius, colors=None, seed=41, source=(0.0, 0.0)):
+    """Round frozen floor: 13 straight-edged slabs with low square studs over glowing ice joints, chunky gold rim, outer ring of 20 dark blocks with ice runes,
+    2 ice crystal clusters in snow at the rear, 2 broken pillars with snow caps at the front. Floor height 0.6, radius = floor. source = start of the light wave.
+    Returns joint (7 materials by distance from source), mark (20), cry, slabs [(Part, centre, polygon)], clusters, pillars, blocks, snow, floor, base."""
+    import blocky_parts as bp
+    C = dict(FROZEN, **(colors or {})); rnd = random.Random(seed); Z = 0.6; R = radius; V = Vector; up = V((0, 0, 1)); M = {k: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=0.35 if "gold" in k else 0.75) for k, c in C.items()}; ink = bk.stud_mat(f"{name}_PedInk", bk.hex2lin("#14121C"), studs=False, rough=0.9)
+    def glow(k, hx, e, base=0.4):
+        c = bk.hex2lin(hx)[:3]; m = bk.glow_mat(f"{name}_Ped{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); return m
+    joint, marks = [glow(f"Joint{i}", "#1FC8EE", 1.0) for i in range(7)], [glow(f"Mark{i}", "#35D6FF", 1.25) for i in range(20)]; CR = {k: glow("Cry" + k, h, 0.42) for k, h in (("pale", "#C9F4FF"), ("rim", "#86E0FF"), ("mid2", "#5FCDF8"), ("mid", "#45BDF2"), ("deep2", "#2A9BE0"), ("deep", "#1C78C0"))}
+    out = dict(name=name, radius=R, floor=Z, joint=joint, mark=marks, cry=CR, slabs=[], clusters=[], pillars=[], blocks=[], source=source, snow=M["snow"], gold=M["gold"])
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Gold_Pedestal"); b.prism(60, R + 0.06, Z - 0.12, (0, 0, 0), ink)
+    def seg(q, a, c, r0, r1, z0, z1, m, ch=0.0, lean=0.0): f = lambda d, r, z: er(d) * r + up * z; bp.hexa(q, [f(a, r0, z0), f(c, r0, z0), f(c, r1 + lean, z0), f(a, r1 + lean, z0)], [f(a, r0, z1), f(c, r0, z1), f(c, r1 - ch, z1), f(a, r1 - ch, z1)], m)
+    for i in range(20):                                                     # outer blocks with runes, gold rim above
+        d = 18 * i; q = Part(f"{name}_Block{i:02d}_Pedestal", pivot=er(d) * (R + 0.2) + up * 0.24); e = rnd.uniform(-0.01, 0.012); seg(q, d - 8.4, d + 8.4, R - 0.05, R + 0.27 + e, 0.0, 0.47, M["stone" if i % 3 else "stone2"], 0.02, 0.05); bp.finish_edges(q, (M["stone"], M["stone2"]), M["edge"], 0.016)
+        sg = Part(f"{name}_Rune{i:02d}_Pedestal", pivot=q.pivot, parent=q, outline=False, bevel=False); n = (er(d) + up * 0.1).normalized(); u = up.cross(n).normalized(); w = n.cross(u); c = er(d) * (R + 0.292 + e) * math.cos(math.radians(8.4)) + up * 0.235; k = i % 7
+        for ln in (RUNES[k], RUNES2[k]):
+            for p, o in zip(ln, ln[1:]): bp.bar(sg, c + u * p[0] + w * p[1], c + u * o[0] + w * o[1], n, 0.034, 0.03, marks[i])
+        sg.finish(); out["blocks"].append((q, d)); f = lambda a, r, z: er(a) * r + up * z
+        L = [d + 9 + x for x in (0.12, 6, 12, 17.88)]; bp.loft(g, [[f(a, R - 0.02, Z - 0.15), f(a, R + 0.23, Z - 0.15), f(a, R + 0.21, Z + 0.035), f(a, R + 0.02, Z + 0.05)] for a in L], M["gold"])
+    # light under the joints: polar cells, material = distance from the source
+    base = Part(f"{name}_Joint_Pedestal", outline=False, bevel=False); far = R + math.hypot(*source)
+    for i in range(12):
+        for j in range(48):
+            r0, r1 = R * i / 12, R * (i + 1) / 12; a0, a1 = 7.5 * j, 7.5 * (j + 1); m = er((a0 + a1) / 2) * ((r0 + r1) / 2); vs = [er(a) * r + up * (Z - 0.014) for a, r in ((a0, r0), (a1, r0), (a1, r1), (a0, r1))]; vs = vs if i else vs[1:]
+            f = base.bm.faces.new([base.bm.verts.new(x) for x in vs]); f.material_index = base._mi(joint[min(6, int(7 * math.hypot(m.x - source[0], m.y - source[1]) / far))]); f.normal_update(); f.normal_flip() if f.normal.z < 0 else None
+    SD = ((-0.2, 0.74), (0.24, 0.72), (-0.76, 0.22), (-0.42, 0.34), (0.0, 0.26), (0.52, 0.34), (0.84, 0.02), (-0.42, -0.2), (0.12, -0.16), (0.5, -0.26), (-0.22, -0.7), (0.34, -0.68), (-0.74, -0.36))
+    for i, pl in enumerate(broken_floor(R + 0.005, [(x * R, y * R) for x, y in SD], gap=0.055, sides=60)):
+        cx, cy = sum(p[0] for p in pl) / len(pl), sum(p[1] for p in pl) / len(pl); q = Part(f"{name}_Slab{i:02d}_Pedestal", pivot=(cx, cy, Z - 0.06), outline=False, bevel=False); poly_prism(q, pl, Z - 0.09, Z, M["slab" if i % 3 else "slab2"], M["slab_edge"], 0.018)
+        for k in range(2 if i in (5, 10) else 1): x, y = SD[i][0] * R + 0.42 * k, SD[i][1] * R + 0.1 * k; t = math.radians(rnd.uniform(-8, 8)); sq = lambda h, z: [(x + h * (a * math.cos(t) - c * math.sin(t)), y + h * (a * math.sin(t) + c * math.cos(t)), z) for a, c in ((-1, -0.8), (1, -0.8), (1, 0.8), (-1, 0.8))]; bp.hexa(q, sq(0.115, Z - 0.01), sq(0.115, Z + 0.026), M["slab_edge"]); bp.hexa(q, sq(0.1, Z), sq(0.1, Z + 0.032), M["slab"])
+        q.finish(); out["slabs"].append((q, V((cx, cy, Z)), pl))
+    def snow(q, c, rx, ry, h, rot=0.0):
+        n = 11; k = [1 + rnd.uniform(-0.16, 0.16) for _ in range(n)]; t = math.radians(rot); ring = lambda s, z: [c + V((rx * s * e * math.cos(a) * math.cos(t) - ry * s * e * math.sin(a) * math.sin(t), rx * s * e * math.cos(a) * math.sin(t) + ry * s * e * math.sin(a) * math.cos(t), z)) for e, a in zip(k, [2 * math.pi * i / n for i in range(n)])]
+        bp.loft(q, [ring(0.97, -0.01), ring(1.0, h * 0.4), ring(0.82, h * 0.82), ring(0.45, h)], M["snow"])
+    def col(q, a, c, w, n):                                                 # six-sided column crystal, flat facet looks to n
+        u = (c - a).normalized(); n = (n - u * n.dot(u)).normalized(); v = u.cross(n); v = v if v.x + v.y * 0.5 > 0 else -v; bp.cut(q, a, c, w, n * 0.866 - v * 0.5, CR, (("mid2", "deep2", "deep", "deep2", "deep", "rim"), ("rim", "mid", "deep2", "mid", "mid2", "pale")), waist=0.76, foot=0.9, th=0.95)
+    for s in (1, -1):
+        c = V((s * 0.62 * R, 0.66 * R, Z)); q = Part(f"{name}_Cluster{'L' if s > 0 else 'R'}_Pedestal", pivot=c - up * 0.05)
+        for x, y, h, w, dx, dy in ((0, 0.05, 1.12, 0.36, 0.02 * s, 0.05), (0.31 * s, 0, 0.62, 0.25, 0.13 * s, 0.0), (-0.28 * s, -0.04, 0.74, 0.25, -0.09 * s, -0.02)): col(q, c + V((x, y, -0.08)), c + V((x + dx, y + dy, h)), w, V((0.3 * s, -1, 0)))
+        q.mats.append(CR["pale"]); o = q.finish(); m = o.modifiers["BK_Bevel"]; m.width = 0.01; m.angle_limit = math.radians(13); m.material = len(q.mats) - 1; out["clusters"].append((q, c)); sn = Part(f"{name}_Snow{'L' if s > 0 else 'R'}_Pedestal", pivot=c)
+        snow(sn, c + V((0.02 * s, -0.2, 0)), 0.52, 0.22, 0.12, 12 * s); snow(sn, c + V((0.32 * s, -0.04, 0)), 0.26, 0.24, 0.15, 40 * s); snow(sn, c + V((-0.3 * s, -0.12, 0)), 0.24, 0.16, 0.1)
+        p = V((s * 0.53 * R, -0.75 * R, Z)); q = Part(f"{name}_Pillar{'L' if s > 0 else 'R'}_Pedestal", pivot=p); oc = lambda r, z, o=0.0: [p + V((r * math.cos(a) + o, r * math.sin(a), z)) for a in [math.pi / 8 + math.pi / 4 * i for i in range(8)]]; st = M["stone"]
+        bp.loft(q, [oc(0.28, -0.02), oc(0.25, 0.27)], M["stone2"]); bp.loft(q, [oc(0.235, 0.26, 0.01 * s), oc(0.215, 0.57, 0.015 * s)], st); snow(sn, p + up * 0.55, 0.27, 0.26, 0.13)
+        if s < 0:                                                           # broken piece beside the pillar on image left, snow drift on image right
+            p2 = p + V((0.34, -0.2, 0)); bp.loft(q, [[p2 + V((r * math.cos(a), r * math.sin(a), z)) for a in [math.pi / 3 * i for i in range(6)]] for r, z in ((0.14, -0.02), (0.13, 0.13))], M["stone2"]); snow(sn, p2 + up * 0.12, 0.15, 0.14, 0.08); snow(sn, p + V((0.3, -0.27, 0)), 0.34, 0.15, 0.07)
+        else: snow(sn, p + V((-0.32, -0.14, 0)), 0.36, 0.2, 0.18, -14); snow(sn, p + V((-0.1, -0.3, 0)), 0.34, 0.13, 0.1)
+        bp.finish_edges(q, (M["stone"], M["stone2"]), M["edge"], 0.016); sn.finish(); out["pillars"].append((q, p))
+    b.finish(); bp.finish_edges(g, (M["gold"],), M["gold_edge"], 0.014); base.finish(); out["base"] = b; return out
