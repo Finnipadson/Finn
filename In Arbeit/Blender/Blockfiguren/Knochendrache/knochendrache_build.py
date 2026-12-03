@@ -133,6 +133,7 @@ def _body():
     # heart: layers of cut crystal, bright core, dark green glow behind it
     HX = lambda y, k, zc=268: [(x * k, y, zc + z * k) for x, z in ((0, -30), (20, -20), (24, 4), (0, 31), (-24, 4), (-20, -20))]
     shell(d, [HX(668, 1.5), HX(655, 1.48), HX(650, 1.2)], ("h0", "th1", "th1", "th1", "th1", "h0"))
+    c, d = part("Heart", (0, 640, 268), "Body")[4:]                      # own joint: it beats
     bp.loft(c, [[p3(*x) for x in r] for r in (HX(664, 0.9), HX(640, 1.0), HX(628, 0.86), HX(621, 0.5))], lambda j: M[("h2", "h1", "h1", "h2", "h3", "h3")[j]]); shell(d, [HX(624, 0.49), HX(620.2, 0.45)], "core")
     for s in (1, -1):
         # front ribs: from the flank round to a point in front of the heart
@@ -152,7 +153,8 @@ def _body():
     SP = [((0, 694, 206), (0, 722, 224), 24), ((0, 716, 221), (0, 744, 233), 24), ((0, 738, 231), (0, 768, 240), 25), ((0, 762, 237), (0, 792, 250), 25), ((0, 786, 247), (0, 816, 262), 25), ((0, 810, 258), (0, 840, 275), 25), ((0, 834, 271), (0, 862, 296), 23)]
     for i, (p, r, w) in enumerate(SP): blk(q, p, r, (0, 0.4, 1), w * 0.62, 12, ("dark3", "dark")[i % 2], w1=w, t1=15)
     for R, w in ((((0, 752, 238), (0, 776, 232), (0, 797, 216)), 25), (((0, 790, 253), (0, 812, 248), (0, 833, 232)), 25), (((0, 836, 279), (0, 848, 273), (0, 858, 261)), 17)): thorn(q, R, (w, w * 0.8, 1), (0, 0.5, 1), ("dark", "dark3"), t=(20, 17, 1), step=1.0)
-    # banner: folded cloth with three torn tips, trident
+    # banner: folded cloth with three torn tips, trident; own joint at the upper edge
+    f, c, d = part("Banner", (0, 645, 290), "Body")[3:]
     for s in (1, -1): shell(f, [[(x, y + e, z) for x, y, z in ((11.5, 641, 288), (20, 655, 288), (20, 656, 352), (19, 655, 373), (15.5, 650, 358), (12, 643, 362))] for e in (0, 2.4)], "mem2", s)
     for pp, m in ((((-11, 290), (11, 290), (11, 358), (6.5, 364), (-7, 366), (-11, 358)), "mem"), (((-7, 365.6), (6.5, 363.6), (1.5, 387)), "mem")): bp.loft(f, [[p3(x, y, z) for x, z in pp] for y in (640, 642.6)], M[m])
     shell(f, [[(x, y, z) for x, z in ((-13, 288), (13, 288), (13, 297), (-13, 297))] for y in (639, 644)], "mem3")
@@ -361,8 +363,111 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("sheet", "all"): print(bk.contact_sheet(NAME, os.path.join(out_dir, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (34, 14), (0, 89)), size=480, margin=0.92))
     if mode in ("still", "all"): stage(); print(bk.render_still(os.path.join(out_dir, "hero.png")))
     if mode not in ("clip", "blend", "all"): return
-    sc = bpy.context.scene; sc.frame_set(1)
+    animate(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.frame_set(1)
+    if mode in ("clip", "all"): stage_clip(); print(bk.render_clip(os.path.join(out_dir, f"{NAME}_{PLAN['preset']}.mp4"), FRAMES, 30))
     if mode in ("blend", "all"): bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "knochendrache.blend")); print("BLEND saved")
+
+FRAMES, HIT = 210, 106
+BEATS = (10, 18, 44, 52, 70, 77, 86, 92, 98, 103, 108, 168, 176, 196)               # heart: calm double beats, faster and faster while he charges
+# way of the light: it starts in the heart and runs through ribs + neck into the head, through the spine into the tail gem, into shoulders and wings
+CHAIN = {"Body": 62, **{f"Neck{i + 1}": 68 + 5 * i for i in range(5)}, "Head": 93, "Jaw": 95, **{f"Tail{i + 1}": 70 + 4 * i for i in range(6)}, "TailTip": 94,
+         **{k + e: a for e in "LR" for k, a in (("Shoulder", 70), ("ThighF", 72), ("ShankF", 77), ("FootF", 82), ("ThighH", 74), ("ShankH", 79), ("FootH", 84), ("Wing", 74), ("WingTip", 84))}}
+
+def animate(wild=0.5, frames=FRAMES):
+    """7 s loop, soul roar: the heart beats faster, green light runs from it through the bones, jaw chatters, he pulls back his neck, stamps (HIT), shoots forwards and roars a stream of
+    soul flames and ghost skulls with a wing beat; light wave in the graveyard, skull piles clatter; he shakes his head and calms down."""
+    import bpy
+    c, L, H = bk.controller(NAME, wild), frames, HIT; b = P["Body"]; h = H + 6; e_ = h + 42                                     # h = roar starts, e_ = roar ends
+    rot = lambda k, ax, keys, idle=None: leg_rig.bake(P[k], "rotation_euler", ax, keys, L, idle, math.pi / 180); loc_ = lambda k, ax, keys, idle=None: leg_rig.bake(P[k], "location", ax, keys, L, idle)
+    wob = lambda v, a, n=5, st=6: [(a, 0)] + [(a + 5 + st * j, v * (-1) ** j * (1 - j / (n + 1))) for j in range(n)] + [(a + 8 + st * n, 0)]
+    rattle = lambda v, a, e, st=3: [(a, 0)] + [(f, v * (-1) ** j) for j, f in enumerate(range(a + st, e, st))] + [(e + st, 0)]          # loose bones
+    # body: + around X = front down
+    rot("Body", 0, [(44, 0), (80, -5), (96, -6), (H, 3.5), (h + 6, 2), (e_, 2), (e_ + 34, 0)], (0.35, 3, 0.4)); rot("Body", 1, [(54, 0), (74, -2.6), (97, -2.8), (H + 2, 1.2), (h + 14, 0), (L, 0)], (0.3, 1, 1.0)); rot("Body", 2, [(44, 0), (84, -3), (H, 2), (e_, 2), (e_ + 34, 0)])
+    loc_("Body", 0, [(54, 0), (74, -0.08), (97, -0.09), (H + 2, 0.03), (h + 18, 0)]); loc_("Body", 1, [(44, 0), (80, 0.12), (96, 0.14), (H + 2, -0.09), (h + 6, -0.12), (e_, -0.1), (e_ + 34, 0)]); loc_("Body", 2, [(44, 0), (80, -0.06), (97, -0.05), (H + 1, -0.12), (h + 8, -0.06), (e_, -0.05), (e_ + 34, 0)], (0.016, 3, 0))
+    # neck: S-curve back, then it shoots forwards joint after joint
+    for i, (bk_, fw) in enumerate(((-8, 8), (-7, 8), (-3, 2), (3, -5), (8, -9))):
+        rot(f"Neck{i + 1}", 0, [(44 + 2 * i, 0), (82 + 2 * i, bk_), (H - 2 + i, bk_ * 1.12), (h + i, fw * 1.25), (h + 8 + i, fw), (e_, fw * 0.9), (e_ + 32 + i, 0)], (0.6, 3, 0.6 - 0.5 * i)); rot(f"Neck{i + 1}", 2, [(4, 0), (18 + i, 1.8), (34 + i, 1.8), (52 + i, 0), (H - 2, 0), (h + 2 + i, -0.8), (e_, -0.8), (e_ + 30 + i, 0)], (0.7, 1, 2 - 0.6 * i)); rot(f"Neck{i + 1}", 1, rattle(1.1 * (-1) ** i, h + i, e_ - 2))
+    rot("Head", 0, [(44, 0), (84, 11), (H, 13), (h + 4, -13), (e_, -11), (e_ + 30, 0)], (0.8, 3, 1.6)); rot("Head", 2, [(4, 0), (18, 5), (34, 5), (52, 0), (h + 4, 0), (h + 14, -6), (h + 28, 6), (e_ - 2, 0)] + wob(9, e_ + 8)); rot("Head", 1, rattle(1.6, h + 2, e_) + wob(5, e_ + 12)[1:])
+    # jaw: closes, the teeth chatter, wide open for the roar, one clap at the end
+    rot("Jaw", 0, [(1, 0), (14, -5), (40, -5), (58, -10)] + [(62 + 4 * j, -6.5 if j % 2 == 0 else -11) for j in range(9)] + [(H, -11), (h + 3, 9), (h + 12, 6), (h + 24, 9), (e_, 6), (e_ + 12, -10), (e_ + 18, -5), (e_ + 23, -10), (e_ + 42, 0)], (0.6, 6, 0))
+    # tail: wave from root to tip, lifts while charging, bones rattle in the roar
+    for i in range(7):
+        k = f"Tail{i + 1}" if i < 6 else "TailTip"; rot(k, 2, None, (2.0 + 0.5 * i, 2, -0.65 * i)); rot(k, 0, [(44 + 3 * i, 0), (86 + 2 * i, 2.8), (H + i, 2.8), (h + 4 + 2 * i, -1.0 if i < 4 else -3), (h + 14 + 2 * i, 1.6), (e_ + 30, 0)], (0.5, 2, 1 - 0.5 * i)); rot(k, 1, rattle(2.4 * (-1) ** i, h + 2 + i, e_ - 2))
+    # wings: open while charging, one strong beat with the roar, half open again
+    for s, e in ((1, "L"), (-1, "R")):
+        rot(f"Wing{e}", 2, [(46, 0), (84, -22 * s), (H, -24 * s), (h + 6, -12 * s), (h + 18, -18 * s), (e_, -16 * s), (e_ + 34, 0)], (0.8, 1, 0.5)); rot(f"Wing{e}", 1, [(46, 0), (84, -12 * s), (H - 2, -16 * s), (h + 5, 11 * s), (h + 16, -7 * s), (h + 27, 4 * s), (e_, -3 * s), (e_ + 34, 0)], (1.5 * s, 3, 2.6)); rot(f"Wing{e}", 0, [(46, 0), (84, 4), (H, 5), (h + 5, -4), (h + 18, 0)])
+        rot(f"WingTip{e}", 1, [(50, 0), (88, -3 * s), (H + 2, -4 * s), (h + 9, 5 * s), (h + 20, -3 * s), (h + 31, 1.5 * s), (e_ + 30, 0)], (0.9 * s, 3, 1.8)); rot(f"WingTip{e}", 2, [(50, 0), (90, -5 * s), (H + 2, -6 * s), (h + 10, 4 * s), (h + 24, 0)], (0.8 * s, 2, 0.4))
+    # banner: hangs, only swings forwards (the body is behind it)
+    rot("Banner", 0, [(44, 0), (70, -3), (90, -9), (H - 2, -12), (h + 2, -2), (h + 10, -20), (h + 19, -5), (h + 28, -14), (h + 37, -4), (e_ + 4, -8), (e_ + 16, -2), (e_ + 34, 0)], (1.2, 3, 2.0)); rot("Banner", 1, [(54, 0), (74, 4), (97, 5), (H + 6, -5), (h + 10, 4), (h + 22, -3), (h + 36, 0)], (1.5, 2, 0.6))
+    # legs: all joints by IK; the left front foot lifts, hangs, hits the floor
+    S_ = lambda a, b_: [((a - 735) / 100, 0.6), ((b_ - 735) / 100, 0.6)]; legs = []
+    for e in "LR":
+        legs.append(dict(hip=P[f"ThighF{e}"], knee=P[f"ShankF{e}"], foot=P[f"FootF{e}"], sole=S_(594, 703), path=[(70, 0, 0, 0), (80, 0.02, 0.1, 10), (90, -0.09, 0.3, 24), (98, -0.17, 0.4, 12), (101, -0.15, 0.36, 4), (H, 0, 0, 0)] if e == "L" else None)); legs.append(dict(hip=P[f"ThighH{e}"], knee=P[f"ShankH{e}"], foot=P[f"FootH{e}"], sole=S_(793, 880)))
+    leg_rig.solve(b, legs, L, 0.6); sc = bpy.context.scene; r0 = {e: (P[f"Shoulder{e}"].obj.location.copy(), P[f"ThighF{e}"].pivot - b.pivot) for e in "LR"}
+    for f in range(1, L + 2):                                               # shoulder armour rides on the thigh, otherwise the leg breaks through it
+        sc.frame_set(f)
+        for e in "LR":
+            t, o = P[f"ThighF{e}"].obj, P[f"Shoulder{e}"].obj; o.location = r0[e][0] + (t.location - r0[e][1]); o.rotation_euler = [x * 0.55 for x in t.rotation_euler]; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+    # heart: beat + charge, lights the ribs from inside
+    charge = leg_rig.smooth([(1, 0), (56, 0), (100, 0.8), (h + 2, 1), (e_ - 8, 0.7), (e_ + 30, 0), (L + 1, 0)]); beat = lambda f: sum(math.exp(-((f - t) / (2.2 if f < t else 4.0)) ** 2) for t in BEATS) if 1 < f <= L else 0.0
+    ld = bpy.data.lights.new(f"{NAME}_HeartLight", 'POINT'); ld.color = (0.25, 1.0, 0.08); ld.shadow_soft_size = 0.1; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.parent = b.obj; lo.location = p3(0, 608, 268) - b.pivot
+    hm = [bk._principled(M[k]).inputs["Emission Strength"] for k in ("h0", "h1", "h2", "h3", "core")]; e0 = [x.default_value for x in hm]; ho = P["Heart"].obj
+    for f in range(1, L + 2):
+        v, w = beat(f) - beat(L + 1), charge(f)
+        for x, y in zip(hm, e0): x.default_value = y * (1 + 0.75 * v + 0.6 * w); x.keyframe_insert("default_value", frame=f)
+        ho.scale = [1 + 0.09 * v + 0.03 * w] * 3; ho.keyframe_insert("scale", frame=f); ld.energy = 1.2 + 5 * v + 7 * w; ld.keyframe_insert("energy", frame=f)
+    # glow: own copy of crystal, throat and bone materials per joint, so the light can travel; bones get a green shine
+    fams = {M[k]: k for k in M if k[0] == "g" and k[1:] in CRY["g"] or k in ("th0", "th1", "th2", "sign")}; green = (*bk.hex2lin("#46C814")[:3], 1)
+    for n, (k, a) in enumerate(CHAIN.items()):
+        done = {}
+        for o in [x.obj for x in (C[k], D[k]) if x.obj]:
+            for j, m in enumerate(o.data.materials):
+                if m in fams: done.setdefault(m, m.copy()).name = f"{m.name}_{k}"; o.data.materials[j] = done[m]
+        for m0, m in done.items(): v = 1.5 if fams[m0][0] == "t" else 0.75; plates.glow_keys(m, [(a, 0), (a + 8, 0.95 * v)] + [(a + 22, 0.4 * v)] * (a < 81) + [(H, 0.5 * v), (h + 2, 0.9 * v), (e_ + 34, 0)], c, 0.02, idle=(0.04, 3, 0.5 - 0.5 * n, L))
+        if B[k].obj and k[:5] not in ("Thigh", "Shank"):
+            for j, m in enumerate(B[k].obj.data.materials):
+                if not m: continue
+                m2 = m.copy(); m2.name = f"{m.name}_{k}"; B[k].obj.data.materials[j] = m2; s_ = bk._principled(m2).inputs; s_["Emission Color"].default_value = green; s_["Emission Strength"].default_value = 0.0; v = 0.75 if k == "Body" or k[0] in "NT" else 0.3
+                bk.drive_keys(s_["Emission Strength"], "default_value", None, 0.0, [(a - 2, 0), (a + 5, v)] + [(a + 20, 0.1)] * (a < 83) + [(H, 0.1), (h + 3, 0.5 * v), (e_ - 6, 0.3 * v), (e_ + 24, 0)], c)
+    plates.glow_keys(M["sign"], [(64, 0), (76, 0.9), (H, 0.6), (h + 2, 1.3), (e_ + 34, 0)], c, 0.02, idle=(0.1, 3, 0.4, L))
+    for k in ("eye", "eye2"): plates.glow_keys(M[k], [(90, 0), (103, 1.7), (e_, 1.3), (e_ + 34, 0)], c, 0.03, idle=(0.12, 3, 0, L))
+    _souls(c, h, e_)
+    feet = [(s * x / 100, (y - 735) / 100) for s in (1, -1) for x, y in ((45, 605), (95, 596), (140, 605), (45, 700), (140, 700), (95, 650), (30, 795), (86, 795), (58, 835), (30, 878), (86, 878))]; plates.animate_grave_shrine(PL, c, L, H, feet)
+
+def _souls(c, h, e_):
+    """Soul stream out of the mouth: twisted green flames (children of the head) in two counter-rotating layers, ghost skulls with flame tails and sparks fly along. Scale 0 outside the roar."""
+    import bpy
+    hd = P["Head"]; o = p3(0, 588, 143); dv = V((0, -1, 0)); TILT = math.radians(12); rnd = random.Random(5); LB = 2.2; pt = lambda t, r, a: o + dv * (LB * t) + (X * math.cos(a) - Z * math.sin(a)) * r
+    G = lambda *k: tuple("g" + x for x in k); T1, T2 = (G("mid", "deep2", "deep2", "mid2", "rim", "mid2"), G("mid2", "mid", "deep2", "mid", "pale", "rim")), (G("deep2", "deep", "deep", "deep2", "mid", "mid2"), G("mid", "deep2", "deep", "deep2", "mid2", "mid"))
+    R_ = lambda t, r, a0: [pt(t, r, a0 + math.pi / 3 * i) for i in range(6)]
+    T3 = (G("mid2", "mid", "mid", "rim", "pale", "rim"), G("rim", "mid2", "mid", "rim", "pale", "pale"))
+    for nm, n, sg, r0, r1, w0, col in (("In", 6, 1, 0.05, 0.10, 0.09, T1), ("Out", 11, -1, 0.10, 0.24, 0.09, T2)):
+        q = bp.FPart(f"{NAME}_Soul{nm}", o, hd)
+        if nm == "In": bp.loft(q, [R_(0, 0.04, 0), R_(0.12, 0.09, 0.2), R_(0.5, 0.13, 0.6), R_(0.8, 0.15, 0.9), R_(1.2, 0.015, 1.2)], lambda j: M[("gpale", "grim", "gmid2", "gpale", "grim", "gmid2")[j]])          # bright core
+        for i in range(n):                                                  # one flame = two pieces, the outer one curls away
+            t = 0.04 + 0.72 * i / n; a = 2.4 * i; r = r0 + (r1 - r0) * t; A, B_, C_ = pt(t, r, a), pt(t + 0.2, r + 0.05 + 0.05 * t, a + 0.4), pt(t + 0.5, r + 0.17 * t + 0.01, a + 1.15); w = w0 + 0.10 * t; nn = A - o - dv * (LB * t)
+            bp.chunk(q, A, B_, nn, w * 0.6, w * 0.55, w, w * 0.85, M[col[0][4]], ch=0.28); bp.cut(q, B_ - (C_ - B_) * 0.05, C_, w * 1.04, nn, M, T3 if i % 3 == 0 else col, waist=0.25, foot=0.9, th=0.85)
+        q.finish(); q.obj.rotation_mode = 'YXZ'; q.obj.rotation_euler[0] = TILT
+        for ax in range(3): bk.drive_keys(q.obj, "scale", ax, 0.0, [(h - 1, 0), (h + 5, 1.1), (h + 14, 0.94), (h + 24, 1.08), (e_ - 8, 1.0), (e_ + 2, 0)], c)
+        bk._drv(q.obj, "rotation_euler", 1, f"{sg * 0.2}*(frame-{h})*smoothstep({h - 2},{h - 1},frame)*(1-smoothstep({e_ + 6},{e_ + 7},frame))", c)
+    sc = bpy.context.scene; sc.frame_set(h + 14); bpy.context.view_layer.update(); W = hd.obj.matrix_world.copy(); sc.frame_set(1); d0 = V((0, -math.cos(TILT), -math.sin(TILT))); mo = W @ (o + d0 * 0.3 - hd.pivot); wd = (W.to_3x3() @ d0).normalized(); u = wd.cross(Z).normalized(); v_ = u.cross(wd)
+    SK = dict(bone=M["gmid2"], bone2=M["gdeep2"], bone3=M["grim"], ink=M["void"])
+    for i in range(7):                                                      # ghost skulls: spiral out of the mouth, grow, dissolve
+        ph = 2.4 * i; s = rnd.uniform(0.42, 0.54); q = bp.FPart(f"{NAME}_Ghost{i + 1}", mo, bevel=False); iq = bp.FPart(f"{NAME}_Ghost{i + 1}_Ink", mo, q, outline=False, bevel=False); cc = mo - Z * s * 0.5; plates.skull_stone(q, iq, cc, 0, s, SK)
+        for x, z, l, w in ((0, 0.62, 1.15, 0.5), (0.26, 0.42, 0.85, 0.36), (-0.26, 0.42, 0.85, 0.36), (0, 0.24, 0.7, 0.34)): A = cc + V((x, 0.3, z)) * s; bp.cut(q, A, A + V((x * 0.5, l, 0.12)) * s, w * s, V((x, 0, z - 0.4)), M, T2, waist=0.3, foot=0.9, th=0.9)
+        q.finish(); iq.finish(); a, T = h + 2 + 5 * i, rnd.uniform(26, 32); U = f"min(max((frame-{a:.1f})/{T:.1f},0),1)"; ln = rnd.uniform(2.1, 2.7); rr = rnd.uniform(0.45, 0.65)
+        for ax in range(3):
+            bk._drv(q.obj, "location", ax, f"{mo[ax]:.3f}+{wd[ax] * ln:.3f}*{U}+{rr * u[ax]:.3f}*{U}*sin(5*{U}+{ph:.2f})+{rr * v_[ax] + (0.25 if ax == 2 else 0):.3f}*{U}*cos(5*{U}+{ph:.2f})", c); bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.3,{U})*(1-smoothstep(0.72,1,{U}))", c)
+        bk._drv(q.obj, "rotation_euler", 1, f"0.35*sin(9*{U}+{ph:.2f})", c); q.obj.rotation_euler[0] = math.asin(-wd.z) * 0.6
+    for i in range(30):                                                     # sparks
+        d = (wd + V([rnd.uniform(-0.32, 0.32) for _ in range(3)])).normalized(); vv = d * rnd.uniform(1.3, 2.4); s = rnd.uniform(0.03, 0.065); q = bp.FPart(f"{NAME}_Spark{i + 1:02d}", mo); bp.cut(q, mo - d * s * 1.4, mo + d * s * 2.4, s * 1.5, V((1, 0.2, 0.3)), M, T1, waist=0.4, foot=0.3); q.finish(); a, T = h + 2 + 34 * i / 30, rnd.uniform(16, 24); U = f"min(max((frame-{a:.1f})/{T:.1f},0),1)"
+        for ax in range(3): bk._drv(q.obj, "location", ax, f"{mo[ax]:.4f}+{vv[ax]:.4f}*{U}" + (f"+0.5*{U}*{U}" if ax == 2 else ""), c); bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.15,{U})*(1-smoothstep(0.6,1,{U}))", c)
+        bk._drv(q.obj, "rotation_euler", i % 3, f"2.5*{U}", c)
+    ld = bpy.data.lights.new(f"{NAME}_SoulLight", 'POINT'); ld.energy = 0.0; ld.color = (0.3, 1.0, 0.1); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = mo + wd * 0.6; bk.drive_keys(ld, "energy", None, 0.0, [(h - 1, 0), (h + 5, 40), (h + 14, 28), (h + 26, 38), (e_ - 6, 32), (e_ + 4, 0)], c)
+
+def stage_clip(res=1080):
+    import bpy
+    sc = bpy.context.scene; sc.frame_set(96); bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=24.0, elevation=9.0, lens=85, res=res, margin=0.65); sc.camera.data.shift_y -= 0.06; sc.frame_set(1)
 
 def stage(res=1080): bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=19.0, elevation=9.0, lens=85, res=res, margin=0.68)
 

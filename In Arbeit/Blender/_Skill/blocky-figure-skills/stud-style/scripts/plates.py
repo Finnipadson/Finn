@@ -1440,7 +1440,7 @@ def grave_shrine(name, radius, colors=None, seed=23, source=(0.0, 0.0), blocks=2
     def glow(k, hx, e, base=0.4):
         c = bk.hex2lin(hx)[:3]; m = bk.glow_mat(f"{name}_Ped{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); return m
     joint, marks = [glow(f"Joint{i}", "#7BE02A", 1.1) for i in range(7)], [glow(f"Mark{i}", "#7BE02A", 0.9) for i in range(blocks)]; CR = {k: glow("Cry" + k, h, e) for k, h, e in (("pale", "#C6FF62", 0.5), ("rim", "#9DF53A", 0.46), ("mid2", "#83E82C", 0.44), ("mid", "#6BD620", 0.42), ("deep2", "#4CB017", 0.36), ("deep", "#348A12", 0.32))}
-    out = dict(name=name, radius=R, floor=Z, joint=joint, mark=marks, cry=CR, slabs=[], clusters=[], skulls=[], blocks=[], source=source, bone=M["bone"])
+    out = dict(name=name, radius=R, floor=Z, joint=joint, mark=marks, cry=CR, slabs=[], clusters=[], skulls=[], skull_yaw=[], blocks=[], source=source, bone=M["bone"])
     er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); P = lambda a, r, z: er(a) * r + up * z; D = 360 / blocks; b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Rim_Pedestal"); b.prism(60, R + 0.06, Z - 0.12, (0, 0, 0), ink)
     for i in range(blocks):                                                 # outer blocks with runes, iron rim above
         d = D * i; h = D / 2 - 0.5; q = Part(f"{name}_Block{i:02d}_Pedestal", pivot=er(d) * (R + 0.2) + up * 0.22); e = rnd.uniform(-0.012, 0.014); m = M["stone" if i % 3 else "stone2"]; t = 0.5
@@ -1469,5 +1469,50 @@ def grave_shrine(name, radius, colors=None, seed=23, source=(0.0, 0.0), blocks=2
             A, T = c + V((x * s, y, -0.06)), c + V(((x + dx) * s, y + dy, hh)); bp.cut(q, A, T, w, V((0.2 * s, -1, 0)), CR, cols, waist=0.6, foot=0.7, th=0.95); rk = lambda r, z: [V((A.x + r * math.cos(t), A.y + r * math.sin(t), Z + z)) for t in [math.pi / 3 * j + x * 3 for j in range(6)]]; bp.loft(st, [rk(w * 0.62, -0.02), rk(w * 0.55, 0.05)], M["rock"])
         st.finish(); q.mats.append(CR["pale"]); o = q.finish(); x = o.modifiers["BK_Bevel"]; x.width = 0.008; x.angle_limit = math.radians(13); x.material = len(q.mats) - 1; out["clusters"].append((q, c))
         for i, (x, y, z, yaw) in enumerate(((-0.17, -0.14, 0.0, -10), (0.17, 0.12, 0.0, 22), (-0.02, 0.0, 0.32, 4))):
-            c = V((s * (1.83 * k + x), -1.18 * k + y, Z + z)); q = Part(f"{name}_Skull{e}{i}_Pedestal", pivot=c); iq = Part(f"{name}_SkullInk{e}{i}_Pedestal", pivot=c, parent=q, outline=False, bevel=False); skull_stone(q, iq, c, s * yaw + s * 8, 0.4, M); bp.finish_edges(q, (M["bone"], M["bone2"], M["bone3"]), M["bone_edge"], 0.007); iq.finish(); out["skulls"].append((q, c))
+            c = V((s * (1.83 * k + x), -1.18 * k + y, Z + z)); q = Part(f"{name}_Skull{e}{i}_Pedestal", pivot=c); iq = Part(f"{name}_SkullInk{e}{i}_Pedestal", pivot=c, parent=q, outline=False, bevel=False); skull_stone(q, iq, c, s * yaw + s * 8, 0.4, M); bp.finish_edges(q, (M["bone"], M["bone2"], M["bone3"]), M["bone_edge"], 0.007); iq.finish(); out["skulls"].append((q, c)); out["skull_yaw"].append(s * yaw + s * 8)
     b.finish(); bp.finish_edges(g, (M["iron"], M["iron2"], M["rivet"]), M["iron_edge"], 0.012); base.finish(); out["base"] = b; return out
+
+def animate_grave_shrine(pl, ctrl, frames=210, hit=108, feet=(), speed=26, wisps=16, seed=61):
+    """Calm: little soul flames rise, joints and runes breathe. At `hit` the light runs from pl["source"] through the joints, free slabs jump (feet = points that carry the figure), rune blocks jump one after the other,
+    soul flames shoot out of the floor, crystals grow; the skull piles clatter: the top skull is thrown up, all rock and hop, green eyes light up in their sockets."""
+    import blocky_parts as bp
+    L, H, nm, Z, R, V, rnd = frames, hit, pl["name"], pl["floor"], pl["radius"], Vector, random.Random(seed); src = V(pl["source"]); far = R + src.length; at = lambda p: H + speed * (V(p[:2]) - src).length / far; assert H > 24 and H + speed + 64 <= L; up = V((0, 0, 1)); C = pl["cry"]
+    inside = lambda p, w: all((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > -0.06 * math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(w, w[1:] + w[:1])); inpoly = lambda p, w: inside(p, w) or inside(p, w[::-1])
+    carry = [tuple(f) for f in feet] + [tuple(c.xy) for _, c in pl["skulls"] + pl["clusters"]]                                  # slabs under feet, skulls and crystals stay
+    for i, m in enumerate(pl["joint"]): a = H + speed * i / 7; glow_keys(m, [(a - 2, 0), (a + 3, 3.0 - 0.2 * i), (a + 14, 1.3), (a + 46, 0)], ctrl, 0.03, idle=(0.25, 2, -0.6 * i, L))
+    for i, (q, c, w) in enumerate(pl["slabs"]):
+        if any(inpoly(f, w) for f in carry): continue
+        a = at(c); ks = [(a - 1, 0), (a + 5, 0.11), (a + 15, 0.04), (a + 34, 0)]; bk.drive_keys(q.obj, "location", 2, q.obj.location[2], ks, ctrl); d = (V((c.x, c.y)) - src).normalized()
+        for ax, v in ((0, d.y), (1, -d.x)): bk.drive_keys(q.obj, "rotation_euler", ax, 0.0, [(f, -0.35 * v * k) for f, k in ks], ctrl)
+    for i, (q, d) in enumerate(pl["blocks"]):
+        a = at((R * math.sin(math.radians(d)), -R * math.cos(math.radians(d)))) + 2; o = q.pivot.normalized()
+        for ax in (0, 1): bk.drive_keys(q.obj, "location", ax, q.obj.location[ax], [(a - 2, 0), (a + 4, 0.09 * o[ax]), (a + 14, 0.03 * o[ax]), (a + 30, 0)], ctrl)
+        glow_keys(pl["mark"][i], [(a - 3, 0), (a + 3, 2.6), (a + 18, 1.1), (a + 48, 0)], ctrl, 0.03, idle=(0.3, 2, -0.63 * i, L))
+    cols = (("mid", "deep2", "deep2", "mid", "rim", "mid2"), ("mid2", "mid", "deep2", "mid", "pale", "rim"))
+    def flame(q, p, s, h):                                                  # three curled pieces round a core, like a candle flame cut from blocks
+        bp.cut(q, p - up * 0.02, p + V((0.1 * s, 0, h)), s, V((0.2, -1, 0)), C, cols, waist=0.32, foot=0.55, th=0.9)
+        for x, y, k in ((0.42, -0.1, 0.62), (-0.4, 0.1, 0.5)): bp.cut(q, p + V((x * s, y * s, -0.02)), p + V((x * 1.5 * s, y * s, h * k)), s * 0.62, V((x, -1, 0)), C, cols, waist=0.32, foot=0.6, th=0.9)
+    for i, (d, r, h) in enumerate(((0, 0.82, 0.62), (-13, 0.93, 0.4), (14, 0.92, 0.44), (80, 0.9, 0.62), (-80, 0.9, 0.62), (97, 0.93, 0.44), (-97, 0.93, 0.44), (112, 0.88, 0.56), (-112, 0.88, 0.56), (168, 0.9, 0.5), (192, 0.9, 0.5))):      # soul flames shoot out of the floor
+        t = math.radians(d); p = V((math.sin(t), -math.cos(t), 0)) * (R * r) + up * (Z - 0.02); q = Part(f"{nm}_Flame{i + 1:02d}_Pedestal", pivot=p); flame(q, p, 0.24, h); q.finish(); a = at(p) + 2; U = f"smoothstep({a:.1f},{a + 5:.1f},frame)*(1-smoothstep({a + 24:.1f},{a + 42:.1f},frame))"
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"{U}*(1+{0.22 if ax == 2 else -0.1}*sin({2 * math.pi / 9:.4f}*frame+{i}))", ctrl)
+        bk._drv(q.obj, "rotation_euler", 1, f"0.14*sin({2 * math.pi / 13:.4f}*frame+{1.7 * i:.1f})*{U}", ctrl)
+    for i, (q, c) in enumerate(pl["clusters"]):
+        a = at(c) + 2 * i
+        for ax, v in ((0, 0.1), (1, 0.1), (2, 0.42)): bk.drive_keys(q.obj, "scale", ax, 1.0, [(a, 0), (a + 5, v), (a + 10, v * 0.8), (a + 22, v * 0.8), (a + 44, 0)], ctrl)
+    for k, m in C.items(): glow_keys(m, [(H - 2, 0), (H + 6, 0.35), (H + speed + 14, 0.2), (H + speed + 44, 0)], ctrl, 0.02, idle=(0.04, 2, 0, L))
+    eye = C["pale"].copy(); eye.name = f"{nm}_PedSkullEye"; eye.node_tree.animation_data_clear(); s_ = bk._principled(eye).inputs; s_["Emission Color"].default_value = (*bk.hex2lin("#8BF02A")[:3], 1); s_["Emission Strength"].default_value = 1.5
+    for i, (q, c) in enumerate(pl["skulls"]):                               # skulls: hop + rock, the top one is thrown up and lands again
+        top = i % 3 == 2; a = at(c) + 1.5 * (i % 3); b = a + 62; U = f"smoothstep({a:.1f},{a + 5:.1f},frame)*(1-smoothstep({b - 26:.1f},{b:.1f},frame))"; w = 2 * math.pi / (11 + i % 3); W = f"(frame-{a:.1f})*{w:.4f}"
+        for ax, v, k in ((0, 0.10, 0.0), (1, 0.15, 0.9), (2, 0.12, 2.0)): bk._drv(q.obj, "rotation_euler", ax, f"{v}*{U}*sin({W}+{k + i})", ctrl)
+        T = f"min(max((frame-{a:.1f})/20,0),1)"; bk._drv(q.obj, "location", 2, f"{q.obj.location[2]:.4f}+{0.07 if top else 0.035}*{U}*abs(sin({W}))" + (f"+2.0*{T}*(1-{T})" if top else ""), ctrl)
+        if top: bk._drv(q.obj, "rotation_euler", 2, f"6.28319*smoothstep(0,1,{T})*(frame<{L - 2})+0.1*{U}*sin({W})", ctrl)          # spins once in the air
+        y = math.radians(pl["skull_yaw"][i]); fw, rt = V((math.sin(y), -math.cos(y), 0)), V((math.cos(y), math.sin(y), 0)); S = 0.4
+        for g in (1, -1):
+            n = (fw + rt * g * 0.42).normalized(); o = c + (rt * g * 0.235 + fw * 0.47 + up * 0.47) * S; e = Part(f"{nm}_SkullEye{i}{'LR'[g < 0]}_Pedestal", pivot=o, parent=q, outline=False, bevel=False); u = up.cross(n).normalized(); bp.loft(e, [[o + (u * x + up * z) * S * k + n * t * S for x, z in ((-0.085, 0), (0, -0.1), (0.085, 0), (0, 0.1))] for k, t in ((1, -0.02), (0.8, 0.04))], eye); e.finish()
+            for ax in range(3): bk.drive_keys(e.obj, "scale", ax, 0.0, [(a, 0), (a + 5, 1.15), (a + 12, 1.0), (b - 14, 1.0), (b, 0)], ctrl)
+    for i in range(wisps):                                                  # soul flames rise round the figure
+        t, rr = 2.39996 * i, R * rnd.uniform(0.72, 1.06); p = V((rr * math.cos(t), rr * math.sin(t), Z)); s = rnd.uniform(0.07, 0.11); q = Part(f"{nm}_Wisp{i + 1:02d}_Pedestal", pivot=p, bevel=False); flame(q, p, s, s * 2.1); q.finish()
+        U = f"fmod((frame-1)/{L / (1 + i % 2):g}+{i * 7 % wisps / wisps:.4f},1)"; bk._drv(q.obj, "location", 2, f"{Z + 0.1:.3f}+{rnd.uniform(1.8, 3.4):.2f}*{U}", ctrl); bk._drv(q.obj, "rotation_euler", 1, f"0.3*sin({6.2832 * 3:.4f}*{U}+{i})", ctrl)
+        for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.14*sin({6.2832 * 2:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
+        for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.12,{U})*(1-smoothstep(0.6,1,{U}))", ctrl)
+    ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.3, 1.0, 0.1); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (src.x, src.y - 0.7, Z + 0.4); bk.drive_keys(ld, "energy", None, 0.0, [(H - 1, 0), (H + 3, 45), (H + 18, 22), (H + 46, 0)], ctrl)
