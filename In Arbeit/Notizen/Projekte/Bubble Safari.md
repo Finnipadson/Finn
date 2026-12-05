@@ -25,6 +25,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Phase 3 – Mischkessel + Biome 4–6
 - [ ] Phase 4 – Korallenriff, Wolkenreich, Event „Schaumparty“
 - [ ] Phase 5 – Veröffentlichen
+- [x] 24 Pets als Blender-Blockfiguren (06.12.2026, `Blender/BubbleSafari/Pets/`, siehe [[Blender-Modelle]])
+- [ ] Pets nach Roblox exportieren + in `TierModelle` einbauen
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)
 

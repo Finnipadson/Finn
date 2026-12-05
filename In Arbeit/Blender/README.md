@@ -9,6 +9,7 @@ Blender/
 ├── Blockfiguren/     ← Figuren im stud-style, gebaut mit /blockfigur
 │   └── <Name>/       <name>_build.py, <name>.blend, Konzept/, Renders/, evtl. roblox/
 ├── BubbleSafari/     ← Tiere + Deko für das Roblox-Spiel „Bubble Safari“
+│   ├── Pets/         24 Pets als Blockfiguren (_petkit.py, je <Name>/ mit Bauskript + .blend)
 │   ├── VoxelBaum/    Deko, Läden, Böden, Texturen und ALLE FBX-Exporte (1 Einheit = 1 Stud)
 │   └── <Tier>/       <tier>.blend, <tier>_atlas.png, Renders/
 ├── Einzelmodelle/    ← ältere, einzeln gebaute Figuren (60-fps-Loops)
@@ -20,6 +21,24 @@ Blender/
 **Neues Modell:** Ordner `<Gruppe>/<Name>/` mit `<name>.blend` und `Renders/` anlegen.
 **Ordnung halten:** Nur die letzte Testrunde (`v<N>_…`, `…_v<N>`) in `Renders/` behalten, ältere vor dem Commit löschen.
 Video-Ausgabe in der .blend relativ eintragen (`//Renders/…`), dann überlebt sie das Verschieben. `*.blend1` ist ignoriert.
+
+## BubbleSafari-Pets (24 Tiere, Blockfiguren-Bauweise wie der Hirschkönig)
+
+`BubbleSafari/Pets/<Name>/<name>_build.py` + `<name>.blend` + `Renders/` (hero, sheet, score, vergleich). **Ohne Plattform.**
+Vorlagen: `BubbleSafari/Konzepte/ansichten-<welt>.webp` (je 4 Tiere, Zeilen FRONT | SIDE | BACK | TOP). Gemeinsamer Baukasten `Pets/_petkit.py`
+(ybody/zbody-Mauerwerk, pillow, limb, eye, lf, puffs, toadstool, bp.gem …). Übersicht: `BubbleSafari/Pets/uebersicht_alle_pets.png`.
+Ablauf je Tier: `python _Skripte/pet_mass.py <welt> <zeile> <png>` (Maße) → Bauskript → `bash _Skripte/go_pet.sh <Name> still` (Scores + `vergleich.png`) → `… all` (speichert .blend).
+
+| Welt | Überdeckung vorne/Seite/hinten in % |
+|---|---|
+| Wiese | Wiesenhase (Vorlage), Bluetenlamm 85/83/88, Blumenigel 87/85/88, Loewenzahnfuchs 83/76/84 |
+| Pilzwald | Moosmaus 84/76/82, Pilzkroete 84/83/84, Pilzhutwaschbaer 83/82/84, Moosdachs 84/80/83 |
+| Sumpf | Seerosenfrosch 88/89/88, Schilfente 80/77/76, Moosschildkroete 82/81/82, Nebelotter 79/80/82 |
+| Wüste | Fennek 83/72/83, Kamel 73/68/77, Chamaeleon 70/73/71, Wuestenschildkroete 82/80/84 |
+| Schnee | Pinguin 85/77/85, Schneeeule 79/79/87, Polarfuchs 79/72/84, Seehund 77/78/79 |
+| Kristall | Kristallmaus 78/74/80, Gluehfledermaus 74/60/81, Edelsteinschildkroete 86/82/85, Kristallechse 77/69/75 |
+
+Schwächen: Kamel (Konzept-Maske füllt die Beinlücken), Chamäleon, Glühfledermaus-Seite (Konzept zeigt den Flügel schräg); weiße Materialien glänzen etwas.
 
 ## Blockfiguren
 

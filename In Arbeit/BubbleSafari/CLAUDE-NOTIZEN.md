@@ -157,3 +157,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Gold: `GOLD_NAMEN` (p2–p4) → Flaechen bekommen automatisch Material 4 (`_Gold`, metallisch); Export-Gruppe `Gold` → in Roblox `Material = Metal`, Reflectance 0.1. `kristall_basis.py`: `schuppe(..., farben=(oben, oben2, fase))`, `SOLID_OVERRIDE`/`GRAD_OVERRIDE`.
 - Roblox (Model / Textur): Fennek 106308162758014 / 109643395307096, Kamel 128250600801620 / 116763930135236, Chamaeleon 137312743063835 / 102236532143782, Wuestenschildkroete 88066747414744 / 123743482292427, Karakal 80888697130737 / 113916327172851, Panzerskorpion 82772581977223 / 117423913533781, Sphinxkatze 84740006527175 / 78507780022762. Textur-Volltoene x0.8 abgedunkelt (Gold nicht).
 - Geprueft in der Tierschau (Reihe z = 78). Skorpion ~53k Dreiecke (schwer). Offen: Fell ruhiger, Skorpion-Beine gebogener, Pyramide mit Ziegelmuster.
+
+## 24 Pets als Blockfiguren in Blender (06.12.2026)
+- Alle 24 Tiere der 6 Konzeptblätter `Konzepte/ansichten-<welt>.webp` gebaut, Stil wie Hirschkönig/Wiesenhase (kein Mini-Voxel), ohne Plattform.
+- Ordner `Blender/BubbleSafari/Pets/<Name>/`, Baukasten `Pets/_petkit.py`, Übersicht `Pets/uebersicht_alle_pets.png`, Scores in `Blender/README.md`.
+- Offen: Export nach Roblox (Skill `roblox-export`) und Einbau in `TierModelle` — nur mit Zustimmung des Users hochladen.
