@@ -15,6 +15,7 @@ The plate should belong to the creature and react to it. Pick ONE story beat per
 | frozen throne | yeti, ice kings | ROUND dark stone floor, 13 slabs with low square studs over glowing ice joints, chunky gold rim, 20 outer blocks with ice runes, 2 ice clusters in snow (rear), 2 broken pillars with snow caps (front) `frozen_shrine(name, radius, source=(x, y))`, floor 0.6; `animate_frozen_shrine(pl, ctrl, frames, hit, feet, fists)`: light wave, ice spikes, rune blocks, snow at the fists |
 | dragon nest | crystal dragons, arcane bosses | ROUND floor of 14 big hexagon slabs with studs and fine cracks over thin cyan joints, gold rim, 24 outer blocks with cyan runes, 2 faceted dragon eggs in gold bowls (front rim), 2 clusters of cyan-tipped crystals (rear rim) `dragon_shrine(name, radius, source=(x, y))`, floor 0.6; `animate_dragon_shrine(pl, ctrl, frames, hit, feet)`: light wave from source, slabs + rune blocks jump, crystals shoot up, eggs glow and rock, rising crystal motes |
 | graveyard | undead bosses, skeletons, necromancers | ROUND floor of 18 broken slabs with fine cracks, only some joints glow green and fade into the dark, iron rim with one rivet per piece, 28 outer blocks with green runes, 2 piles of 3 block skulls (front left / right), 2 clusters of 4 green crystals (rear) `grave_shrine(name, radius, source=(x, y))`, floor 0.6; single skull: `skull_stone`; `animate_grave_shrine(pl, ctrl, frames, hit, feet)`: light wave, slabs + rune blocks jump, soul flames shoot up, skulls rock and hop with green eyes (top one is thrown up), rising wisps |
+| blossom | spring / lunar-new-year creatures, cherry trees | ROUND floor of mauve cracked slabs, gold rim band, 26 stone blocks with glowing blossom marks, standing red lantern with 8 glow windows (front left), cherry sapling with 4 blossoms (rear right), 6 floor blossoms `blossom_court(name, radius, lantern=, tree=, flowers=, ls=1.5, ts=1.55)`, floor 0.6; single flower: `blossom(q, c, n, r, M, cup, turn)` |
 | lava | fire dragon | crust slabs over lava (same generator, orange colours) | crust lifts, lava blocks pop up | built: `plates.lava_rift` + `animate_lava_rift` (Hydra) |
 
 ## Build order
@@ -145,6 +146,14 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - A beam that spins: build it along local -Y and use rotation_mode 'YXZ' (spin first, then tilt); with a tilted mesh the beam wobbles like a cone. Point it past the camera (neck yaw ~0), not at it.
 - Light that travels along the body: copy the glow materials per joint (`CHAIN`) and delay `glow_keys` by 4 frames per joint.
 - Driver expressions know `smoothstep`, not `step`.
+
+## Lessons from the Kirschdrache (lanterns, blossoms, fur crest)
+- A gold lattice on red (`lattice()` every 5 studs) turns small parts (lantern, knot, tassel) completely gold: give them a plain red without studs.
+- Tiny flowers with an outline become dark blobs: put them in the decal part (no outline) and make them at least 0.07 BU.
+- Pinks turn lavender under the studio light: pick warmer pinks than the swatch (#FA9DB8 instead of #F49AC1).
+- Open a jaw by setting the same `frame` (rotation about the jaw pivot) on all parts of the jaw family before adding geometry.
+- Blossoms on the back vanish in the fur crest: put them on the flanks of the crest, alternating left and right.
+- Plate props (lantern, tree) at 1.5x the first guess: next to a boss they otherwise look like toys.
 
 ## Lessons from the Knochendrache (bones, torn skin)
 - Ribs look like grabbing fingers when they are built from short equal pieces: one long pointed end piece, slim (about 10 px of a 390 px figure), seams only on the flank.

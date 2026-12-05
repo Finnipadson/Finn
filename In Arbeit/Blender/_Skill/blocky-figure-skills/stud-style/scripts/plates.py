@@ -1516,3 +1516,68 @@ def animate_grave_shrine(pl, ctrl, frames=210, hit=108, feet=(), speed=26, wisps
         for ax in (0, 1): bk._drv(q.obj, "location", ax, f"{p[ax]:.4f}+0.14*sin({6.2832 * 2:.4f}*{U}+{i + 1.6 * ax:.2f})", ctrl)
         for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep(0,0.12,{U})*(1-smoothstep(0.6,1,{U}))", ctrl)
     ld = bpy.data.lights.new(f"{nm}_ShrineLight", 'POINT'); ld.energy = 0.0; ld.color = (0.3, 1.0, 0.1); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = (src.x, src.y - 0.7, Z + 0.4); bk.drive_keys(ld, "energy", None, 0.0, [(H - 1, 0), (H + 3, 45), (H + 18, 22), (H + 46, 0)], ctrl)
+
+# ----------------------------------------------------------------------------- theme: cherry-blossom courtyard (Kirschdrache)
+BLOSSOM = dict(stone="#A98393", stone2="#987483", slab="#BC97A5", slab2="#AD8897", slab_edge="#D7B6C2", crack="#6E4C5A", edge="#DABAC6", gold="#F2B33D", gold2="#D9982A", gold_edge="#FFD983",
+               red="#B8142F", red2="#96102A", red_edge="#E0485F", petal="#F49AC1", petal2="#E57DAE", petal_in="#FBD3E2", petal_edge="#FFC6DC", heart="#F2B33D", wine="#5E0E1F", wine2="#4A0A18", wine_edge="#8C2A40")
+PETAL = ((0.14, 0.0), (0.3, -0.26), (0.62, -0.4), (0.92, -0.3), (1.0, -0.1), (0.9, 0.0), (1.0, 0.1), (0.92, 0.3), (0.62, 0.4), (0.3, 0.26))
+
+def blossom(q, c, n, r, M, cup=18, turn=0.0, th=0.1, inner=True):
+    """Cherry blossom of blocks: 5 notched petals (slightly cupped, light inner patch), gold centre with a ring of stamens. c = centre, n = the way it looks, r = radius.
+    M needs petal, petal2, petal_in, gold (keys of materials)."""
+    import blocky_parts as bp
+    V = Vector; n = V(n).normalized(); a = V((0, 0, 1)) if abs(n.z) < 0.9 else V((1, 0, 0)); u0 = (a - n * a.dot(n)).normalized(); v0 = n.cross(u0)
+    for i in range(5):
+        t = turn + 2 * math.pi * i / 5; u = u0 * math.cos(t) + v0 * math.sin(t); v = n.cross(u); k = math.radians(cup); uu = u * math.cos(k) + n * math.sin(k); nn = n * math.cos(k) - u * math.sin(k)
+        P = lambda x, y, h: c + (uu * x + v * y) * r + nn * h * r
+        bp.loft(q, [[P(x, y, -th) for x, y in PETAL], [P(x, y, 0) for x, y in PETAL]], M["petal" if i % 2 else "petal2"])
+        if inner: bp.loft(q, [[P(0.14 + (x - 0.14) * 0.5, y * 0.55, 0.0) for x, y in PETAL], [P(0.14 + (x - 0.14) * 0.5, y * 0.55, th * 0.35) for x, y in PETAL]], M["petal_in"])
+    ring = lambda rr, h: [c + (u0 * math.cos(t) + v0 * math.sin(t)) * rr * r + n * h * r for t in [math.pi / 4 * j + 0.39 for j in range(8)]]
+    bp.loft(q, [ring(0.24, -0.05), ring(0.24, th * 1.3), ring(0.14, th * 1.9)], M["gold"])
+    for i in range(5):
+        t = turn + 2 * math.pi * (i + 0.5) / 5; d = u0 * math.cos(t) + v0 * math.sin(t); p = c + d * 0.3 * r + n * th * 0.8 * r; bp.bar(q, c + n * th * 0.5 * r, p, n, 0.045 * r, 0.045 * r, M["gold2"])
+
+def blossom_court(name, radius, colors=None, seed=37, source=(0.0, 0.0), blocks=26, lantern=(-2.2, -1.05), tree=(1.85, 1.62), flowers=((0.0, -2.2, 0.3), (1.2, -2.25, 0.28), (-1.95, 0.6, 0.3), (2.05, -0.15, 0.32), (0.05, 2.3, 0.28), (-1.05, 0.25, 0.22)), ls=1.5, ts=1.55):
+    """Round cherry-blossom courtyard: 17 cracked mauve slabs, gold rim band, outer ring of stone blocks each with a glowing pink blossom mark,
+    a red standing lantern (front left), a cherry sapling with 4 blossoms (rear right), 6 blossoms lying on the floor. Floor height 0.6, radius = floor.
+    Returns mark (one per block), glow (lantern window materials), slabs [(Part, centre, polygon)], blocks [(Part, angle)], flowers [(Part, centre)], lantern, tree, base."""
+    import blocky_parts as bp
+    C = dict(BLOSSOM, **(colors or {})); rnd = random.Random(seed); Z = 0.6; R = radius; V = Vector; up = V((0, 0, 1))
+    M = {k: bk.stud_mat(f"{name}_Ped{k}", bk.hex2lin(c), studs=False, rough=0.4 if "gold" in k else 0.7) for k, c in C.items()}; ink = M["ink"] = bk.stud_mat(f"{name}_PedInk", bk.hex2lin("#2A1820"), studs=False, rough=0.9)
+    for k in C: bk._principled(M[k]).inputs["Specular IOR Level"].default_value = 0.15
+    def glow(k, hx, e, base=0.45):
+        c = bk.hex2lin(hx)[:3]; m = bk.glow_mat(f"{name}_Ped{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); return m
+    marks = [glow(f"Mark{i}", "#FF6FB0", 0.9) for i in range(blocks)]; mark_in = glow("MarkIn", "#FFE38A", 0.8); win = [glow("Window", "#FF7DB8", 1.1), glow("Window2", "#FFC15A", 1.0)]
+    out = dict(name=name, radius=R, floor=Z, mark=marks, glow=win, slabs=[], blocks=[], flowers=[], source=source, gold=M["gold"])
+    er = lambda d: V((math.sin(math.radians(d)), -math.cos(math.radians(d)), 0)); P = lambda a, r, z: er(a) * r + up * z; D = 360 / blocks
+    b, g = Part(f"{name}_Pedestal"), Part(f"{name}_Rim_Pedestal"); b.prism(60, R + 0.06, Z - 0.12, (0, 0, 0), ink)
+    for i in range(blocks):                                                 # outer blocks with a blossom mark, gold rim band above
+        d = D * i; h = D / 2 - 0.6; q = Part(f"{name}_Block{i:02d}_Pedestal", pivot=er(d) * (R + 0.2) + up * 0.22); e = rnd.uniform(-0.01, 0.012); m = M["stone" if i % 3 else "stone2"]; t = 0.5
+        bp.hexa(q, [P(d - h, R - 0.05, 0), P(d + h, R - 0.05, 0), P(d + h, R + 0.3 + e, 0), P(d - h, R + 0.3 + e, 0)], [P(d - h, R - 0.05, t), P(d + h, R - 0.05, t), P(d + h, R + 0.24 + e, t), P(d - h, R + 0.24 + e, t)], m); bp.finish_edges(q, (M["stone"], M["stone2"]), M["edge"], 0.014)
+        sg = Part(f"{name}_Mark{i:02d}_Pedestal", pivot=q.pivot, parent=q, outline=False, bevel=False); n = (er(d) + up * 0.12).normalized(); c = er(d) * (R + 0.272 + e) * math.cos(math.radians(h)) + up * 0.25
+        blossom(sg, c, n, 0.12, dict(petal=marks[i], petal2=marks[i], petal_in=marks[i], gold=mark_in, gold2=mark_in), cup=0, th=0.12, inner=False); sg.finish(); out["blocks"].append((q, d))
+        L = [d + x for x in (0.3 - D / 2, 0, D / 2 - 0.3)]; bp.loft(g, [[P(a, R - 0.1, Z - 0.13), P(a, R + 0.29, Z - 0.13), P(a, R + 0.27, Z + 0.05), P(a, R - 0.08, Z + 0.07)] for a in L], M["gold" if i % 2 else "gold2"])
+    SD = [(0.0, 0.05)] + [((1.05 + rnd.uniform(-0.12, 0.12)) * math.sin(t), (1.05 + rnd.uniform(-0.12, 0.12)) * math.cos(t)) for t in [math.pi / 3 * k + rnd.uniform(-0.2, 0.2) for k in range(6)]] + [((1.95 + rnd.uniform(-0.12, 0.12)) * math.sin(t), (1.95 + rnd.uniform(-0.12, 0.12)) * math.cos(t)) for t in [math.pi / 5 * k + 0.3 + rnd.uniform(-0.13, 0.13) for k in range(10)]]
+    for i, pl in enumerate(broken_floor(R - 0.08, [(x * R / 2.5, y * R / 2.5) for x, y in SD], gap=0.05, sides=60)):
+        cx, cy = sum(p[0] for p in pl) / len(pl), sum(p[1] for p in pl) / len(pl); q = Part(f"{name}_Slab{i:02d}_Pedestal", pivot=(cx, cy, Z - 0.06), outline=False, bevel=False); poly_prism(q, pl, Z - 0.09, Z, M["slab" if i % 3 else "slab2"], M["slab_edge"], 0.016)
+        for k in range(2):                                                  # fine cracks from the edge into the slab
+            e = rnd.randrange(len(pl)); p0, p1 = V(pl[e]), V(pl[(e + 1) % len(pl)]); p = p0.lerp(p1, rnd.uniform(0.3, 0.7)); w = (V((cx, cy)) - p); a = math.atan2(w.y, w.x) + rnd.uniform(-0.5, 0.5); p = V((p.x, p.y, Z - 0.001)) + V((math.cos(a), math.sin(a), 0)) * 0.03
+            for x in range(3): a += rnd.uniform(-0.6, 0.6); o = p + V((math.cos(a), math.sin(a), 0)) * min(0.18, w.length * 0.3); bp.bar(q, p, o, up, 0.013 - 0.003 * x, 0.005, M["crack"]); p = o
+        q.finish(); out["slabs"].append((q, V((cx, cy, Z)), pl))
+    for i, (x, y, r) in enumerate(flowers):      # blossoms on the floor (absolute positions, keep them free of the feet)
+        t = 0.7 * i; c = V((x, y, Z + 0.02)); q = Part(f"{name}_Flower{i}_Pedestal", pivot=c); blossom(q, c, (0, 0, 1), r, M, cup=12, turn=t); bp.finish_edges(q, (M["petal"], M["petal2"]), M["petal_edge"], 0.006); out["flowers"].append((q, c))
+    c = V((lantern[0], lantern[1], Z)); q = Part(f"{name}_Lantern_Pedestal", pivot=c); w = Part(f"{name}_LanternWin_Pedestal", pivot=c, parent=q, outline=False, bevel=False)             # standing lantern
+    oc = lambda r, z, rot=22.5: [c + V((ls * r * math.cos(math.radians(rot + 45 * j)), ls * r * math.sin(math.radians(rot + 45 * j)), ls * z)) for j in range(8)]
+    bp.loft(q, [oc(0.2, 0), oc(0.2, 0.07), oc(0.15, 0.1)], M["red2"]); bp.loft(q, [oc(0.1, 0.09), oc(0.1, 0.2)], M["gold2"]); bp.loft(q, [oc(0.15, 0.19), oc(0.16, 0.25)], M["gold"])
+    bp.loft(q, [oc(0.15, 0.25), oc(0.22, 0.36), oc(0.22, 0.56), oc(0.15, 0.67)], M["red"]); bp.loft(q, [oc(0.14, 0.66), oc(0.15, 0.73), oc(0.1, 0.76)], M["gold"]); bp.loft(q, [oc(0.07, 0.75), oc(0.07, 0.82)], M["gold2"])
+    for j in range(8):                                                      # glowing windows on the eight sides
+        a0, a1 = math.radians(22.5 + 45 * j + 9), math.radians(22.5 + 45 * (j + 1) - 9); e = lambda a, r, z: c + V((ls * r * math.cos(a), ls * r * math.sin(a), ls * z))
+        bp.hexa(w, [e(a0, 0.215, 0.37), e(a1, 0.215, 0.37), e(a1, 0.215, 0.55), e(a0, 0.215, 0.55)], [e(a0, 0.228, 0.38), e(a1, 0.228, 0.38), e(a1, 0.228, 0.54), e(a0, 0.228, 0.54)], win[j % 2])
+    q.finish(); w.finish(); out["lantern"] = q
+    c = V((tree[0], tree[1], Z)); q = Part(f"{name}_Tree_Pedestal", pivot=c); f = Part(f"{name}_TreeFlowers_Pedestal", pivot=c, parent=q)            # cherry sapling
+    br = lambda pts, w0, w1: [bp.chunk(q, c + V(a) * ts, c + V(b2) * ts, V((0, -1, 0)), ts * (w0 - (w0 - w1) * j / len(pts)), ts * (w0 - (w0 - w1) * j / len(pts)), ts * (w0 - (w0 - w1) * (j + 1) / len(pts)), ts * (w0 - (w0 - w1) * (j + 1) / len(pts)), M["wine" if j % 2 else "wine2"], ch=0.2) for j, (a, b2) in enumerate(zip(pts, pts[1:]))]
+    bp.loft(q, [[c + V((0.2 * ts * math.cos(t), 0.2 * ts * math.sin(t), z)) for t in [math.pi / 3 * j for j in range(6)]] for z in (-0.02, 0.05)], M["wine2"])
+    br([(0, 0, 0), (0.02, 0, 0.32), (-0.08, 0.02, 0.62), (-0.24, 0.0, 0.84)], 0.13, 0.06); br([(-0.04, 0.01, 0.55), (0.12, 0.0, 0.8), (0.16, 0.02, 1.02)], 0.08, 0.05); br([(0.01, 0, 0.35), (0.22, -0.02, 0.5), (0.36, 0.0, 0.58)], 0.07, 0.045)
+    for p, r, t in (((-0.26, -0.02, 0.9), 0.17, 0.3), ((0.16, 0.0, 1.08), 0.17, 1.0), ((0.4, -0.02, 0.62), 0.15, 0.5), ((-0.05, -0.06, 0.72), 0.12, 1.4)): blossom(f, c + V(p) * ts, (0, -0.85, 0.5), r * ts, M, cup=14, turn=t)
+    bp.finish_edges(q, (M["wine"], M["wine2"]), M["wine_edge"], 0.008); bp.finish_edges(f, (M["petal"], M["petal2"]), M["petal_edge"], 0.006); out["tree"] = q
+    b.finish(); bp.finish_edges(g, (M["gold"], M["gold2"]), M["gold_edge"], 0.012); out["base"] = b; return out
