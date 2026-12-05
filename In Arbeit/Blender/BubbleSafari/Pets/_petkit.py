@@ -222,3 +222,15 @@ def puffs(q, pts, r=(8, 12), keys=("wool", "wool_l"), seed=1, flat=0.7):
     rnd = random.Random(seed)
     for p, n in pts:
         rr = rnd.uniform(*r); k = keys[rnd.randrange(len(keys))]; pillow(q, p, (rr, rr * flat, rr), M[k], n, (0, 0, 1) if abs(n[2]) < 0.85 else (0, 1, 0), 0.36)
+def yfront(T, x, z, ex=0.72, step=0.5):
+    """First y (px, from the front) where a ybody table T covers the point (x, z) - for eyes and faces."""
+    y = T[0][0]
+    while y <= T[-1][0]:
+        row = lerp(T, y); zb, zt, rx = row[:3]; cx = row[3] if len(row) > 3 else 0
+        if rx > 0 and (abs(x - cx) / rx) ** (2 / ex) + (abs(z - (zb + zt) / 2) / max((zt - zb) / 2, 1e-3)) ** (2 / ex) <= 1: return y
+        y += step
+    return None
+def zfront(T, x, z, ex=0.72):
+    """Front y (px) of a zbody table T at (x, z)."""
+    row = lerp(T, z); yf, yb, rx = row[:3]; cx = row[3] if len(row) > 3 else 0
+    k = max(0.0, 1 - (abs(x - cx) / rx) ** (2 / ex)) ** (ex / 2); return (yf + yb) / 2 - (yb - yf) / 2 * k
