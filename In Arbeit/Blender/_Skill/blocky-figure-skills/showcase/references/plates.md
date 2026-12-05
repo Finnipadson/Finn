@@ -155,6 +155,8 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Blossoms on the back vanish in the fur crest: put them on the flanks of the crest, alternating left and right.
 - Serpent bodies: interpolate the spine with Catmull-Rom and loft 4 rings per segment with overlapping ends; 2 rings per segment with gaps look like train cars.
 - Fur crests: few broad leaf blades (width ~40 px of a 360 px figure) lying back at ~35 deg, lengths varied; many thin blades read as a hedgehog.
+- A visible neck needs room: shoulder armour and chest shell must start BELOW the jaw, and the lower front mane blades must be skipped, else the head sits on the armour.
+- Cream belly/throat strips must lie OUTSIDE the octagon on every side (12-point ring incl. (1.07, -0.53)); a 4-corner strip cuts through the diagonal faces and shows only as thin lines.
 - Hero azimuth for long bodies: ~58 deg, at 24 deg the head hides body and tail.
 - Plate props (lantern, tree) at 1.5x the first guess: next to a boss they otherwise look like toys.
 

@@ -102,9 +102,10 @@ def thorn(q, pts, ws, n, mats, s=1, t=None, ch=0.26, step=1.12):
         a, b = V(a), V(b); d = (b - a).normalized() * (1.2 if i else 0); e = step if i else 1.0; l = i == len(pts) - 2; bp.chunk(q, p3(*mir(s, a - d)), p3(*mir(s, b)), V(mir(s, n)), ws[i] * e / 100, t[i] * e / 100, (0.9 if l else ws[i + 1]) / 100, (0.9 if l else t[i + 1]) / 100, M[mats[i % len(mats)]], ch=ch)
 
 # ---------------------------------------------------------------- spine: neck, body and tail as one chain of scale segments
-SP = [(440, 135, 24, 24), (430, 165, 28, 29), (424, 198, 33, 33), (430, 228, 40, 38), (448, 252, 50, 42), (482, 276, 46, 33), (522, 277, 43, 30), (562, 261, 41, 29),
+SP = [(438, 138, 24, 24), (462, 160, 27, 28), (452, 189, 30, 31), (434, 221, 36, 35), (448, 252, 50, 42), (482, 276, 46, 33), (522, 277, 43, 30), (562, 261, 41, 29),
       (602, 243, 40, 29), (642, 236, 39, 29), (682, 247, 37, 28), (716, 264, 35, 27), (748, 266, 32, 25), (774, 245, 29, 23), (782, 211, 27, 22), (770, 177, 25, 21),
       (750, 148, 23, 19), (735, 121, 21, 17), (746, 101, 18, 15), (770, 104, 15, 13), (783, 122, 11, 10)]
+# neck: high S - from the back of the head it swings back, then forward and down into the chest, cream throat in front (concept SIDE)
 # body waves: low behind the chest, hump in the middle, low at the hips; the tail rises as an S and rolls over backwards at the top (concept SIDE)
 OWN = ["Neck2", "Neck2", "Neck1"] + ["Body"] * 9 + ["Tail1"] * 2 + ["Tail2"] * 2 + ["Tail3"] * 2 + ["Tail4"] * 2
 def sp(u):
@@ -115,6 +116,7 @@ def sp(u):
     t = V((0, d[0], d[1])).normalized(); n = V((0, t.z, -t.y)); return V((0, a[0], a[1])), t, n, a[2], a[3]
 OCT = ((1, 0.52), (0.62, 1), (-0.62, 1), (-1, 0.52), (-1, -0.52), (-0.62, -1), (0.62, -1), (1, -0.52))
 BELLY = ((1.05, -0.42), (0.7, -1.08), (-0.7, -1.08), (-1.05, -0.42), (-0.95, -0.42), (-0.6, -0.97), (0.6, -0.97), (0.95, -0.42))
+BELLYN = ((1.07, 0.0), (1.07, -0.53), (0.66, -1.07), (-0.66, -1.07), (-1.07, -0.53), (-1.07, 0.0), (-0.95, 0.0), (-0.95, -0.5), (-0.6, -0.95), (0.6, -0.95), (0.95, -0.5), (0.95, 0.0))     # wide cream throat
 BELLY2 = ((0.55, -0.92), (-0.55, -0.92), (-0.5, -1.08), (0.5, -1.08))      # narrow cream strip on the back of the rising tail
 def _spine():
     for k in ("Body", "Neck1", "Neck2", "Tail1", "Tail2", "Tail3", "Tail4"):
@@ -125,7 +127,7 @@ def _spine():
         ring = lambda u, sh, S, gr=0: [p3(*(sp(u)[0] + X * (a * (sp(u)[3] + gr)) + sp(u)[2] * (b * (sp(u)[4] + gr)) + sp(u)[1] * sh)) for a, b in S]
         US = ((i, -1.5), (i + 1 / 3, 0), (i + 2 / 3, 0), (i + 1, 1.5))          # 4 rings per scale segment: the chain bends smoothly
         bp.loft(q, [ring(u, sh, OCT) for u, sh in US], lambda j: M[("red", "red3", "red3", "red", "red2", "red2", "red2", "red2")[j]])
-        bp.loft(e, [ring(u, sh * 3, BELLY if i < 12 else BELLY2) for u, sh in ((i, -0.8), (i + 1 / 3, 0), (i + 2 / 3, 0), (i + 1, 0.8))], M["cream"])        # cream belly plate (gold edge) on the lower side / back of the rising tail
+        bp.loft(e, [ring(u, sh * 3, (BELLYN if i < 3 else BELLY) if i < 12 else BELLY2) for u, sh in ((i, -0.8), (i + 1 / 3, 0), (i + 2 / 3, 0), (i + 1, 0.8))], M["cream"])        # cream belly plate (gold edge) on the lower side / back of the rising tail
     # pink fur crest: long leaf blades lying back along the top, lengths vary, side tufts alternate left / right
     u, j = 4.6, 0
     while u < 12.7:
@@ -192,11 +194,12 @@ def _head():
     for ry0, r0, ry1, r1, n, ph, wb in ((418, 30, 448, 70, 13, 0.0, 26), (440, 34, 505, 90, 15, 0.5, 32), (470, 38, 560, 84, 13, 0.25, 32), (500, 36, 568, 92, 11, 0.7, 34)):
         for j in range(n):
             a = 2 * math.pi * (j + ph) / n; sx, cz = math.sin(a), math.cos(a); kz = 1.0 if cz > 0 else 1.15
+            if ry0 < 460 and cz < -0.45: continue                       # keep the throat free (concept: cream neck visible below the jaw)
             fur(k, (r0 * sx, ry0, 128 - r0 * cz), (r1 * sx, ry1, 128 - r1 * cz * kz), wb, (0.25 * cz * (1 if sx >= 0 else -1), -1, 0.25 * abs(sx)))
     # lanterns hang from the outer antler tips
     for s, e_ in ((1, "L"), (-1, "R")): lantern(s, e_)
     # jaw
-    q, g, k, w, e, d = part("Jaw", (0, 412, 145), "Head"); pv = p3(0, 412, 145); RJ = Matrix.Translation(pv) @ Matrix.Rotation(math.radians(13), 4, "X") @ Matrix.Translation(-pv)
+    q, g, k, w, e, d = part("Jaw", (0, 412, 145), "Head"); pv = p3(0, 412, 145); RJ = Matrix.Translation(pv) @ Matrix.Rotation(math.radians(9), 4, "X") @ Matrix.Translation(-pv)
     for fp in (q, g, k, w, e, d): fp.frame = RJ
     shell(q, [R6(414, 27, 140, 168), R6(384, 22, 155, 184), R6(352, 18, 165, 187), R6(347, 15, 168, 185)], ("red2", "red", "red", "red2", "red2", "red", "red", "red2"))
     blk(q, (0, 400, 161), (0, 362, 168), (0, 0, 1), 26, 6, "tongue", w1=18)                                                  # tongue
@@ -223,7 +226,7 @@ def lantern(s, e):
 def _chest():
     q, g, k, w, e, d = P["Body"], G["Body"], K["Body"], W["Body"], E["Body"], D["Body"]
     B8 = lambda y, x, zt, zb: [(x * 0.6, y, zt), (x, y, zt + 14), (x, y, zb - 12), (x * 0.6, y, zb), (-x * 0.6, y, zb), (-x, y, zb - 12), (-x, y, zt + 14), (-x * 0.6, y, zt)]
-    shell(q, [B8(386, 40, 222, 290), B8(404, 56, 211, 298), B8(440, 60, 209, 300), B8(476, 55, 213, 300)], ("red3", "red", "red", "red2", "red2", "red", "red", "red3"))
+    shell(q, [B8(386, 38, 238, 292), B8(404, 54, 230, 299), B8(440, 58, 228, 300), B8(476, 53, 230, 300)], ("red3", "red", "red", "red2", "red2", "red", "red", "red3"))
     plate(e, [(-30, 383.5, 232), (30, 383.5, 232), (30, 383.5, 294), (-30, 383.5, 294)], (0, -1, 0), 4, "cream")
     f = loc(1, (0, 381, 250), (1, 0, 0), (0, 0, -1)); A = [(0, 22), (22, 26), (48, 30), (70, 32), (78, 20), (70, 4), (50, -4), (28, -10), (12, -18), (0, -22)]; A = A + [(-x, y) for x, y in reversed(A[1:-1])]
     pl(g, f, A, 0, 6, "gold", 0.95)
@@ -231,9 +234,9 @@ def _chest():
         pl(w, f, [(s * x, y) for x, y in ((26, 18), (56, 24), (64, 14), (56, 2), (30, -2))], 5.5, 7.5, "wine", 0.9)
         sc = [(36, 8), (46, 15), (55, 11), (52, 4), (45, 6), (47, 10)]
         for a, b in zip(sc, sc[1:]): bp.bar(g, f(s * a[0], a[1], 7.5), f(s * b[0], b[1], 7.5), V((0, -1, 0)), 0.03, 0.02, M["gold3"])
-        PA = [(52, 224), (66, 213), (84, 211), (97, 220), (99, 238), (88, 251), (70, 249), (56, 240)]                           # pauldron
-        shell(g, [[(x0 + (x - x0) * kk, y, z0 + (z - z0) * kk) for x, z in PA] for y, kk, x0, z0 in ((396, 0.85, 76, 231), (410, 1.0, 76, 231), (456, 1.0, 76, 231), (470, 0.86, 76, 231))], ("gold3", "gold", "gold", "gold2", "gold2", "gold2", "gold", "gold3"), s)
-        thorn(g, [(90, 404, 214), (99, 399, 203), (103, 395, 193)], (15, 11, 1), (0, -1, 0), ("gold", "gold3"), s, step=1.0); thorn(g, [(90, 462, 214), (99, 467, 203), (103, 471, 194)], (13, 10, 1), (0, 1, 0), ("gold", "gold3"), s, step=1.0)
+        PA = [(52, 236), (66, 228), (84, 226), (97, 233), (99, 248), (88, 258), (70, 256), (56, 250)]                           # pauldron
+        shell(g, [[(x0 + (x - x0) * kk, y, z0 + (z - z0) * kk) for x, z in PA] for y, kk, x0, z0 in ((400, 0.85, 76, 242), (412, 1.0, 76, 242), (454, 1.0, 76, 242), (466, 0.86, 76, 242))], ("gold3", "gold", "gold", "gold2", "gold2", "gold2", "gold", "gold3"), s)
+        thorn(g, [(90, 406, 229), (98, 401, 219), (102, 397, 210)], (13, 10, 1), (0, -1, 0), ("gold", "gold3"), s, step=1.0); thorn(g, [(90, 460, 229), (98, 465, 219), (102, 469, 211)], (12, 9, 1), (0, 1, 0), ("gold", "gold3"), s, step=1.0)
     for j, (y0, hw) in enumerate(((-27, 34), (-38, 29), (-49, 23))):                     # cream chevron belly plates
         pl(e, f, [(0, y0), (hw, y0 - 6), (hw, y0 - 13), (0, y0 - 7), (-hw, y0 - 13), (-hw, y0 - 6)], 0, 4, "cream" if j % 2 == 0 else "cream2", 0.95)
     plates.blossom(g, f(0, 2, 8), V((0, -1, 0)), 0.28, dict(petal=M["gold"], petal2=M["gold2"], petal_in=M["gold3"], gold=M["gold3"], gold2=M["gold2"]), cup=0, th=0.12, inner=False)
