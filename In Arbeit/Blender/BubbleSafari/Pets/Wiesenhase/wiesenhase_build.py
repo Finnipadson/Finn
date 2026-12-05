@@ -1,5 +1,6 @@
 """Wiesenhase - Bubble-Safari-Pet (Wiese, gewoehnlich), gebaut mit den Blockfiguren-Skills (/blockfigur bau) nach
 ../../../../BubbleSafari/Konzepte/ansichten-wiese.webp, Zeile 1 (FRONT | SIDE | BACK | TOP). KEINE Plattform (Pets).
+Bauweise wie die Blockfiguren (Hirschkoenig): Platten-Mauerwerk, Kissen-Bloecke, 3D-Augen, dicke Blaetter.
 
 Headless: blender -b --factory-startup --python wiesenhase_build.py -- <ABSOLUTER Renders-Ordner> [sheet|still|views|score|blend|all]
 """
@@ -18,289 +19,213 @@ SCAN = os.path.join(HERE, "..", "_scan", "wiese.npz"); ROW = 0
 
 # ---------------------------------------------------------------- PLAN
 # category creature (pet), sits upright. Model faces -Y, its LEFT = +X, symmetric except one small pink flower on the LEFT haunch.
-# ALL COORDINATES ARE SHEET PIXELS (100 px = 1 BU): x = px from the centre line of FRONT (column 355.5), y = SIDE column - 650
-# (minus = front), z = px above the ground row 287. Voxel look like the sheet: cubes of 6 px with a printed cube edge
-# (each cube face = lighter square + thin darker border, like the sheet), flowers 3.5 px, leaves 5.5 px.
-# Measured (sheet px, round 2 = 3x close-up of FRONT/SIDE):
-#   head x +-50 (cheek fur +-60 at z 86..104), y -54..38, z 72..152; face front flat, muzzle cream x +-30 z 70..104, nose tip y -66
-#   eyes 21 wide x 30 high (taller than wide!) at x +-24, z 95..125, almost black, brown lower part, white highlight 6x9 upper-LEFT
-#   (image) + 1 small dot lower-right, thick dark brow band 2 cubes directly above, gently arched; side eye y -40..-20
-#   ears: 84 long, max 50 wide at 1/2 height, rounded tip, thick brown rim + RECESSED pink inner, seen in FRONT and SIDE -> turned 38 deg
-#   body: torso + chest, haunches x +-53, front paws x +-(11..41) y -42..-10 z 0..23 with 3 toes, hind feet along the ground
-#   y 0..72, cream bib x +-20 from the wreath down to z 14 (pointed), neck wreath front z 58, back z 78 (hugs the neck)
-#   tail centre y 88 z 60 r 26 x 30, fluffy, pinkish white
-# PARTS LIST: head (brown cubes, lighter forehead stripe, cheek fur, cream muzzle + upper-lip puffs, nose with highlight, mouth line,
-#   2 brows, 2 eyes front + 2 side eyes), 2 ears (rim, pink inner, darker pink root), head wreath (leaves, big white flower
-#   front-left on top, 2 pink flowers at the head sides), body (torso, chest, 2 haunches, 2 front paws with toe lines, 2 hind feet
-#   with toe lines, cream bib), neck wreath (leaves hugging the neck, 2 white front, 2 pink front-side, 2 white side, 2 white back),
-#   fluffy tail (6 puffs), small pink flower + leaf on the LEFT haunch.
+# Built like the Blockfiguren (Hirschkoenig): masonry of separate chunky plates around a dark core, own ink outline + light
+# bevel edge per plate, chunky pillow blocks, 3D eyes (rim, dark ball, brown iris, raised highlights), thick folded leaves.
+# ALL COORDINATES ARE SHEET PIXELS (100 px = 1 BU): x = px from the centre line of FRONT, y = SIDE column - 650 (minus = front),
+# z = px above the ground row 287.
+# Measured (sheet px): head x +-50 (cheek fur +-60 at z 86..104), y -54..38, z 72..152; muzzle cream x +-30 z 70..104, nose tip y -66;
+#   eyes 21 x 30 (taller than wide) at x +-24..30, z 95..125, highlight upper image-left + small dot lower-right, dark brow above;
+#   ears 84 long, 50 wide, rounded tip, base (+-20, -4, 142), tip (+-36, 22, 222), pink inner seen in FRONT and SIDE -> face turned ~40 deg;
+#   body x +-41, y -40..60, z 0..80; haunches x +-53; front paws x +-(11..41) y -42..-12 z 0..21 (3 toes); hind feet y 2..66;
+#   cream bib x +-22 from the wreath down to z 14; neck wreath front z 58, back z 76; tail centre (0, 86, 63) r 26 x 30.
+# PARTS LIST: head (plates, lighter forehead, cream lower face, 3 cheek-fur shingles per side, muzzle block + 2 lip puffs + chin,
+#   nose, mouth line, 2 brows, 2 eyes), 2 ears (rim body + raised pink inner), head wreath (leaves, big white flower front-left on top,
+#   2 pink flowers at the head sides), body (plates, cream bib, 2 haunches, 2 front legs, 2 paws with 2 toe lines, 2 hind feet with
+#   2 toe lines), neck wreath (leaves, 2 white front, 2 pink front-side, 2 white side, 2 white back), tail (8 puffs), pink flower LEFT haunch.
 PLAN = {"category": "creature", "preset": "studio"}
-COL = dict(brown="#E99A57", brown_l="#F2AC6A", brown_d="#D4884A", dark="#844828", nose="#5A2618", eye="#1C0A05", iris="#6E3818",
-           shine="#FFFFFF", glint="#9A5640", cream="#F8DCC7", cream2="#F0CFB8", pink="#FF9EB9", pink2="#EE86A6",
-           leaf="#6DB33F", leaf2="#4E9A2E", leaf3="#8BCB4F", petal="#FFFFFF", petal2="#F1ECE8", yolk="#FFD23A",
-           fpink="#F58BB5", fpink2="#FFC0D6", tail="#FFF9F4", tail2="#F7E1E1", mouth="#8C4436")
-M, P, D, VX = {}, {}, {}, {}
+COL = dict(brown="#E99A57", brown_l="#F2AE6C", brown_d="#D2843F", edge="#FAC690", ink="#24100A", cream="#F8DCC7", cream2="#EFCDB4",
+           dark="#7A4224", rim="#3A1A0E", eye="#1C0A05", iris="#7A4020", shine="#FFFFFF", nose="#5A2618", nose_l="#8C4A36",
+           pink="#FF9EB9", pink2="#EE86A6", leaf="#6DB33F", leaf2="#4E9A2E", leafl="#8BCB4F", petal="#FFFFFF", petal2="#F1ECE8",
+           yolk="#FFD23A", yolk2="#F2B51E", fpink="#F58BB5", fpink2="#FFB6D0", tail="#FFF9F4", tail2="#F5DDDD")
+M, P, D = {}, {}, {}
 V = Vector
 
 def p3(x, y, z): return V((x / 100, y / 100, z / 100))
 def part(key, pivot, parent=None):
-    """Part + its print part (eyes, brows, mouth, toe lines: no ink outline, no bevel)."""
+    """Part + its decal part (mouth line, toe lines: no ink outline, no bevel)."""
     q = P[key] = bp.FPart(f"{NAME}_{key}", p3(*pivot), P.get(parent))
     D[key] = bp.FPart(f"{NAME}_{key}_Print", p3(*pivot), q, outline=False, bevel=False); return q, D[key]
 
 def _materials():
-    for k, c in COL.items():
-        M[k] = bk.stud_mat(f"{NAME}_{k}", bk.hex2lin(c), studs=True, rough=0.62, cell=1.0, stud=0.86, contrast=0.5)   # printed cube edge
-        M[k + "_f"] = bk.stud_mat(f"{NAME}_{k}_flat", bk.hex2lin(c), studs=False, rough=0.62)                          # prints, flowers
+    M.update({k: bk.stud_mat(f"{NAME}_{k}", bk.hex2lin(c), studs=False, rough=0.25 if k in ("eye", "shine", "nose") else 0.6) for k, c in COL.items()})
 
-# ---------------------------------------------------------------- voxels
-def h01(i, j, k, s=0):
-    n = (int(i) * 73856093) ^ (int(j) * 19349663) ^ (int(k) * 83492791) ^ (int(s * 1000) * 2654435761)
-    return ((n ^ (n >> 13)) * 1274126177 & 0xFFFF) / 65535.0
+# ---------------------------------------------------------------- shared shapes (as in the Blockfiguren)
+sg = lambda v, e: math.copysign(abs(v) ** e, v)
+def lerp(t, x):
+    if x <= t[0][0]: return t[0][1:]
+    for a, b in zip(t, t[1:]):
+        if x <= b[0]: k = (x - a[0]) / (b[0] - a[0]); return tuple(p + (r - p) * k for p, r in zip(a[1:], b[1:]))
+    return t[-1][1:]
+def mixb(i, j, light=False):
+    """Fur plates: mostly the main brown, every 4th darker, light rows on top."""
+    k = (i * 3 + j * 5) % 7
+    return M["brown_d"] if k == 0 else M["brown_l"] if (k == 3 or light and k in (1, 5)) else M["brown"]
 
-class Vx:
-    """Voxel grid in sheet pixels: cell (i, j, k) has its centre at (i*c, j*c, k*c + c/2) -> the floor is z 0, x 0 is a cell centre."""
-    def __init__(s, c=6): s.c, s.d = c, {}
-    def ctr(s, i, j, k): return i * s.c, j * s.c, k * s.c + s.c / 2
-    def rng(s, a, b): return range(int(math.floor(a / s.c)) - 1, int(math.ceil(b / s.c)) + 2)
-    def ell(s, c, r, key, p=2.0, noise=0.0, seed=0, zmin=0.0):
-        (cx, cy, cz), (rx, ry, rz) = c, r
-        for i in s.rng(cx - rx, cx + rx):
-            for j in s.rng(cy - ry, cy + ry):
-                for k in s.rng(cz - rz, cz + rz):
-                    x, y, z = s.ctr(i, j, k)
-                    if z < zmin: continue
-                    e = abs((x - cx) / rx) ** p + abs((y - cy) / ry) ** p + abs((z - cz) / rz) ** p
-                    if noise: e -= (h01(i, j, k, seed) - 0.5) * noise
-                    if e <= 1: s.d[(i, j, k)] = key
-    def paint(s, fn):
-        for kk, v in list(s.d.items()):
-            n = fn(*s.ctr(*kk), v)
-            if n: s.d[kk] = n
-    def side_x(s, y, z, sgn):
-        """Outer face x of the column (j, k) on the side sgn (+1 = its left)."""
-        j, k = math.floor(y / s.c + 0.5), int(z // s.c); xs = [i for (i, b, c) in s.d if b == j and c == k]
-        if not xs: return None
-        return (max(xs) * s.c + s.c / 2) if sgn > 0 else (min(xs) * s.c - s.c / 2)
-    def front_y(s, x, z):
-        i, k = math.floor(x / s.c + 0.5), int(z // s.c); js = [j for (a, j, b) in s.d if a == i and b == k]
-        return min(js) * s.c - s.c / 2 if js else None
+def skin(q, R, mat, ki=0.8, g=0.006, core=0.82, seed=1, jit=0.012, wide=(1,)):
+    """Masonry of separate chunky plates over closed rings of points (world) + dark core. mat(i, j); wide = plate widths in columns."""
+    rnd = random.Random(seed); c = [sum(r, V()) / len(r) for r in R]; n = len(R[0])
+    for i in range(len(R) - 1):
+        j = rnd.randint(0, 1) if len(wide) > 1 else 0; end = n + j
+        while j < end:
+            w = min(rnd.choice(wide), end - j); J = [(j + t) % n for t in range(w + 1)]; o = [R[i][t] for t in J] + [R[i + 1][t] for t in J[::-1]]
+            m = sum(o, V()) / len(o); f = 1 + rnd.uniform(-jit, jit); cc = [c[i]] * (w + 1) + [c[i + 1]] * (w + 1)
+            o = [a + (m - a).normalized() * min(g, (m - a).length * 0.3) for a in o]; lo, hi = [x + (a - x) * ki for a, x in zip(o, cc)], [x + (a - x) * f for a, x in zip(o, cc)]
+            if w == 1: bp.hexa(q, lo, hi, mat(i, j % n))
+            else: bp.loft(q, [lo, hi], mat(i, j % n))
+            j += w
+    if core: bp.loft(q, [[x + (a - x) * core for a in r] for r, x in zip(R, c)], M["ink"])
 
-FACES = {(1, 0, 0): [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)], (-1, 0, 0): [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)],
-         (0, 1, 0): [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], (0, -1, 0): [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)],
-         (0, 0, 1): [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], (0, 0, -1): [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)]}
-SHADES = {"brown": (("brown", 0.62), ("brown_l", 0.24), ("brown_d", 0.14)), "cream": (("cream", 0.78), ("cream2", 0.22)),
-          "leaf": (("leaf", 0.5), ("leaf2", 0.3), ("leaf3", 0.2)), "tail": (("tail", 0.68), ("tail2", 0.32)),
-          "petal": (("petal", 0.85), ("petal2", 0.15)), "fpink": (("fpink", 0.75), ("fpink2", 0.25))}
-def shade(key, i, j, k, s=0):
-    if key not in SHADES: return key
-    r = h01(i, j, k, s + 7); acc = 0
-    for name, w in SHADES[key]:
-        acc += w
-        if r <= acc: return name
-    return SHADES[key][0][0]
+def leaf(q, a, b, n, w, mats, th=5.0, fold=3.0, wide=0.42, neck=0.45, shoulder=0.0):
+    """Thick pointed leaf a -> b (world) with a centre fold; n = side the fold faces; w, th, fold in pixels; mats = (left, right)."""
+    u = b - a; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); s = u.normalized().cross(n) * (w / 200); t = n * (th / 100); r = n * (fold / 100)
+    S = [(0.0, neck, 0.6), (wide * 0.55, 0.9, 1.0), (wide, 1.0, 1.0), (wide + (1 - wide) * 0.55, 0.55 + shoulder, 0.8), (1.0, 0.03, 0.1)]
+    R = [[a + u * k - s * x - t, a + u * k + s * x - t, a + u * k + s * x, a + u * k + r * f, a + u * k - s * x] for k, x, f in S]
+    bp.loft(q, R, lambda j: M[mats[0] if j in (3, 4, 0) else mats[1]])
+LF = (("leaf", "leaf2"), ("leafl", "leaf"), ("leaf2", "leaf"), ("leaf", "leafl"))
 
-def emit(q, vx, Mx=None, seed=0, flat=False):
-    """Only the outer faces of the voxels go into the part; Mx = local -> sheet px (rotated parts: ears, flowers).
-    UV = cube index -> the printed stud grid draws one lighter square with a thin dark border per cube face (sheet look)."""
-    C, d = vx.c, vx.d; T = q._m(); suf = "_f" if flat else ""
-    for (i, j, k), key in d.items():
-        x0, y0, z0 = i * C - C / 2, j * C - C / 2, k * C; mi = q._mi(M[shade(key, i, j, k, seed) + suf])
-        for (dx, dy, dz), quad in FACES.items():
-            if (i + dx, j + dy, k + dz) in d: continue
-            pts = [V((x0 + a * C, y0 + b * C, z0 + c * C)) for a, b, c in quad]
-            if Mx is not None: pts = [Mx @ p for p in pts]
-            f = q.bm.faces.new([q.bm.verts.new(T @ (p / 100)) for p in pts]); f.material_index = mi
-            for l, (a, b, c) in zip(f.loops, quad):
-                l[q.uv].uv = (j + b, k + c) if dx else ((i + a, k + c) if dy else (i + a, j + b))
-
-def sticker(q, x, y, z, n, h, key):
-    """Flat printed square (half size h px) facing n ('-y', '+x', '-x') - eyes, brows: no protruding cubes."""
-    T = q._m()
-    if n == "-y": pts = [(x - h, y, z - h), (x + h, y, z - h), (x + h, y, z + h), (x - h, y, z + h)]
-    elif n == "+x": pts = [(x, y - h, z - h), (x, y + h, z - h), (x, y + h, z + h), (x, y - h, z + h)]
-    else: pts = [(x, y - h, z - h), (x, y - h, z + h), (x, y + h, z + h), (x, y + h, z - h)]
-    f = q.bm.faces.new([q.bm.verts.new(T @ (V(p) / 100)) for p in pts]); f.material_index = q._mi(M[key + "_f"])
-    for l in f.loops: l[q.uv].uv = (0, 0)
-
-def frame(c, n, up=V((0, 0, 1))):
-    """Local -> sheet px: local x = side, local -y = n (outward face), local z = up projected."""
+def frame(n, up=V((0, 0, 1))):
     n = V(n).normalized(); u = V(up) - n * V(up).dot(n)
     if u.length < 1e-4: u = V((0, 1, 0)) - n * n.y
-    u.normalize(); s = u.cross(n)       # local x
-    return Matrix(((s.x, -n.x, u.x, c[0]), (s.y, -n.y, u.y, c[1]), (s.z, -n.z, u.z, c[2]), (0, 0, 0, 1)))
+    u.normalize(); return n, u, u.cross(n)          # normal, up, side (side = image right when n faces the viewer)
 
-def inside(c, keys):
-    return any((round(c.x / g.c), round(c.y / g.c), int(c.z // g.c)) in g.d for g in (VX[k] for k in keys if k in VX))
+def oct_pts(c, s, u, rx, ru, ch=0.32):
+    """Octagon (chamfered rectangle) in the plane (s, u) around c - world vectors, radii in BU."""
+    return [c + s * (x * rx) + u * (z * ru) for x, z in ((-1 + ch, -1), (1 - ch, -1), (1, -1 + ch), (1, 1 - ch), (1 - ch, 1), (-1 + ch, 1), (-1, 1 - ch), (-1, -1 + ch))]
 
-def on_surface(c, n, keys, lift=6.0):
-    """Point c moved out along n until it leaves the voxels of the parts `keys` (+ lift px)."""
-    c, n = V(c), V(n).normalized()
-    for _ in range(120):
-        if not inside(c, keys): break
-        c = c + n * 1.5
-    return c + n * lift
+def pillow(q, c, r, mat, n=(0, -1, 0), up=(0, 0, 1), ch=0.32, taper=0.78):
+    """Chunky rounded block: centre c (px), radii r = (side, depth along n, up) px; the face towards n is a little smaller."""
+    n, u, s = frame(n, up); C = p3(*c); rx, ry, rz = (v / 100 for v in r)
+    R = [oct_pts(C + n * (ry * k), s, u, rx * f, rz * f, ch) for k, f in ((-1, taper), (-0.55, 1.0), (0.55, 1.0), (1, taper))]
+    bp.loft(q, R, mat)
 
-def flower(q, c, n, r, kind="petal", seed=0, up=(0, 0, 1), keys=None, lift=5.0):
-    """5-petal flower from 3.5 px cubes, yellow centre one cube higher, facing n; keys = parts it must sit on (surface)."""
-    if keys: c = on_surface(c, n, keys, lift)
-    vx = Vx(3.5); m = frame(c, n, V(up))
-    for i in range(-5, 6):
-        for k in range(-6, 6):
-            x, _, z = vx.ctr(i, 0, k); z -= 1.75; d = math.hypot(x, z)
-            if d > r: continue
-            a = math.atan2(z, x) + seed
-            if d > r * 0.5 and math.cos(5 * a) < -0.55: continue                  # small notches between the 5 petals
-            vx.d[(i, 0, k)] = "yolk" if d < r * 0.3 else kind
-            if d < r * 0.3: vx.d[(i, -1, k)] = "yolk"
-            elif d < r * 0.75: vx.d[(i, 1, k)] = kind                                 # 2 layers: no paper look from the side
-    emit(q, vx, m, seed, flat=True)
+def flower(q, c, n, r, kind="petal", seed=0.0):
+    """5 chunky petal blocks + raised yellow centre, facing n (c, r in px)."""
+    n, u, s = frame(n); C = p3(*c); r /= 100; k2 = kind + "2"
+    for i in range(5):
+        a = math.pi / 2 + seed + 2 * math.pi * i / 5; pc = C + (s * math.cos(a) + u * math.sin(a)) * r * 0.55; ps, pu = s * math.cos(a) + u * math.sin(a), u * math.cos(a) - s * math.sin(a)
+        bp.loft(q, [oct_pts(pc - n * 0.012, pu, ps, r * 0.36, r * 0.44, 0.4), oct_pts(pc + n * 0.012, pu, ps, r * 0.33, r * 0.41, 0.4)], M[kind if i % 2 else k2])
+    bp.loft(q, [oct_pts(C, s, u, r * 0.3, r * 0.3, 0.35), oct_pts(C + n * 0.035, s, u, r * 0.24, r * 0.24, 0.35)], lambda j: M["yolk" if j % 2 else "yolk2"])
 
-def leaves(q, pts, seed=0, n=2):
-    """Leaf tufts: small cubes (5.5 px) per point, three greens."""
-    vx = Vx(5.5); rnd = random.Random(seed)
-    for (x, y, z) in pts:
-        for _ in range(n):
-            i, j, k = round((x + rnd.uniform(-3, 3)) / 5.5), round((y + rnd.uniform(-3, 3)) / 5.5), int((z + rnd.uniform(-3, 3)) // 5.5)
-            vx.d[(i, j, k)] = "leaf"
-            if rnd.random() < 0.6: vx.d[(i + rnd.choice((-1, 1)), j, k)] = "leaf"
-            if rnd.random() < 0.4: vx.d[(i, j, k + rnd.choice((-1, 1)))] = "leaf"
-    emit(q, vx, seed=seed)
-
-def surf_pts(centre, dirs, keys, lift=1.0):
-    """Points on the surface of `keys`, shot from `centre` along each direction."""
-    return [tuple(on_surface(V(centre), V(d), keys, lift)) for d in dirs]
-
-def line(d, pts, key, w=0.022, th=0.012):
-    for a, b in zip(pts, pts[1:]): bp.bar(d, p3(*a), p3(*b), V((0, -1, 0)), w, th, M[key + "_f"])
+def tuft(q, pts, n0, seed=1, w=11.0, L=17.0):
+    """Leaf tufts: at every point 2 thick leaves fanning out along the path, folds facing out."""
+    rnd = random.Random(seed)
+    for i, (p, d, out) in enumerate(pts):
+        for k in (-1, 1):
+            a = p3(*p); dv = (V(d) * k + V(out) * 0.35 + V((0, 0, rnd.uniform(-0.3, 0.3)))).normalized()
+            leaf(q, a - dv * 0.02, a + dv * (L + rnd.uniform(-3, 3)) / 100, V(out), w + rnd.uniform(-2, 2), LF[(i * 2 + (k > 0)) % 4], 4.5, 2.5)
 
 # ---------------------------------------------------------------- body
+BD = ((0, -28, 50, 30), (6, -33, 58, 37), (18, -37, 66, 41), (32, -39, 71, 41), (46, -39, 68, 38), (58, -37, 58, 34), (68, -34, 44, 30), (78, -30, 28, 26))   # z, front y, back y, half width
+def bring(z, a, e=0.0):
+    yf, yb, rx = lerp(BD, z); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return p3(sg(c, 0.72) * (rx + e), (yf + yb) / 2 + sg(s, 0.72) * ((yb - yf) / 2 + e), z)
+
 def _body():
-    q, d = part("Body", (0, 10, 40)); vx = Vx(6); VX["Body"] = vx
-    vx.ell((0, 12, 44), (38, 44, 38), "brown", 2.2)                                    # torso
-    vx.ell((0, -12, 52), (32, 28, 28), "brown", 2.2)                                   # chest
-    def bib(x, y, z, v):
-        w = 20 if z > 36 else 20 * (z - 12) / 24
-        return "cream" if (v == "brown" and y < -20 and abs(x) < w and z < 74) else None
-    vx.paint(bib)                                                                       # cream bib, pointed at the bottom
+    q, d = part("Body", (0, 10, 40)); N = 20; zs = [z for z, *_ in BD]
+    def mat(i, j):
+        a = 360 / N * (j + 0.5); z = (zs[i] + zs[i + 1]) / 2
+        if math.sin(math.radians(a)) < -0.86 and 10 < z < 74: return M["cream" if (i + j) % 3 else "cream2"]      # cream bib
+        return mixb(i, j, z > 50)
+    skin(q, [[bring(z, 360 / N * (j + 0.5)) for j in range(N)] for z in zs], mat, seed=3, wide=(1, 2, 2))
+    bp.loft(q, [[bring(0, 18 * (j + 0.5), -1) for j in range(N)], [bring(0, 18 * (j + 0.5), -1) + V((0, 0, 0.04)) for j in range(N)]], M["brown_d"])   # sole
     for s in (1, -1):
-        vx.ell((s * 31, 40, 34), (22, 32, 32), "brown", 2.4)                           # haunches
-        vx.ell((s * 42, 32, 8), (12, 32, 9), "brown", 2.6)                             # long hind feet along the ground
-        vx.ell((s * 24, -16, 30), (13, 14, 20), "brown", 2.2)                          # front legs
-        vx.ell((s * 26, -26, 11), (15, 16, 12), "paw", 2.6)                            # front paws
-    vx.paint(lambda x, y, z, v: "brown" if v == "paw" else None)
-    emit(q, vx, seed=1)
-    for s in (1, -1):                                                                   # toe lines (printed)
-        for dx in (-5, 5):
-            x = s * 26 + dx; y = (vx.front_y(x, 6) or -42) - 0.4; line(d, [(x, y, 1), (x, y, 13)], "dark")
-        for dx in (-4, 4):
-            x = s * 42 + dx; y = (vx.front_y(x, 5) or 0) - 0.4; line(d, [(x, y, 1), (x, y, 10)], "dark")
-    flower(q, (40, 52, 42), (1, 0.15, 0.1), 7.5, "fpink", 0.4, keys=("Body",))                         # little pink flower: LEFT haunch only
-    leaves(q, surf_pts((30, 58, 34), [(1, 0.3, -0.2)], ("Body",)), 11, 1)
+        HA = ((3, 11, 21), (10, 16, 28), (22, 18, 31), (36, 18, 31), (50, 15, 27), (60, 10, 19), (66, 5, 10))      # haunch: courses like the body
+        R = [[p3(s * 36 + sg(math.cos(math.radians(a)), 0.75) * rx, 40 + sg(math.sin(math.radians(a)), 0.75) * ry, z) for a in [360 / 14 * (j + 0.5) for j in range(14)]] for z, rx, ry in HA]
+        skin(q, R, lambda i, j: mixb(i + 2, j, i > 3), seed=4 + s, wide=(1, 2)); c = sum(R[-1], V()) / 14
+        bp.loft(q, [R[-1], [c + (x - c) * 0.5 + V((0, 0, 0.02)) for x in R[-1]]], M["brown_l"])                     # closed top
+        pillow(q, (s * 43, 34, 8), (11, 32, 8), lambda j: M["brown_l" if j in (3, 4, 5) else "brown"])               # long hind foot
+        pillow(q, (s * 23, -19, 32), (12, 12, 20), lambda j: M["brown"])                                              # front leg
+        pillow(q, (s * 26, -26, 10.5), (15, 15, 10.5), lambda j: M["brown_l" if j in (4, 5) else "brown"])            # front paw
+        for dx in (-5, 5): bp.bar(d, p3(s * 26 + dx, -41.6, 1.5), p3(s * 26 + dx, -40.6, 12), V((0, -1, 0)), 0.018, 0.012, M["ink"])   # toes
+        for dx in (-4, 4): bp.bar(d, p3(s * 43 + dx, 1.6, 1.5), p3(s * 43 + dx, 2.0, 10), V((0, -1, 0)), 0.016, 0.012, M["ink"])
+    flower(q, (56, 52, 40), (1, 0.1, 0.15), 7.5, "fpink", 0.3)                                  # little pink flower: LEFT haunch only
+    leaf(q, p3(55, 58, 36), p3(57, 68, 28), V((1, 0, 0)), 8, LF[0], 4, 2)
 
 def _wreath():
-    """Neck wreath: leaves hugging the neck (front low, back high), flowers as drawn."""
-    q = P["Body"]; keys = ("Body", "Head"); z = lambda t: 66 + 9 * math.sin(t)
-    pts = [tuple(on_surface(V((0, -4, z(t))), V((math.cos(t), math.sin(t), 0)), keys, 1.0)) for t in (math.radians(a) for a in range(0, 360, 7))]
-    leaves(q, pts, 3, 3)
-    leaves(q, [(x, y, zz + 6) for (x, y, zz) in pts[::3]], 8, 1)
-    for a, kind, r in ((-106, "petal", 12.5), (-74, "petal", 12.5), (-150, "fpink", 12.5), (-30, "fpink", 12.5), (18, "petal", 9.5),
-                       (162, "petal", 9.5), (58, "petal", 9.5), (122, "petal", 9.5)):
-        t = math.radians(a); n = V((math.cos(t), math.sin(t), 0.3))
-        flower(q, on_surface(V((0, -4, z(t))), V((math.cos(t), math.sin(t), 0)), keys, 7.0), n, r, kind, a * 0.1)
+    """Neck wreath: thick leaves hugging the neck (front low, back high), flowers as drawn."""
+    q = P["Body"]; Z = lambda t: 66 + 9 * math.sin(t)
+    def W(t, e=4.0):
+        z = Z(t); yf, yb, rx = lerp(BD, z); c, s = math.cos(t), math.sin(t); return (sg(c, 0.72) * (rx + e), (yf + yb) / 2 + sg(s, 0.72) * ((yb - yf) / 2 + e), z)
+    pts = []
+    for a in range(0, 360, 15):
+        t = math.radians(a); p = W(t); p2 = W(t + 0.1); dv = V(p2) - V(p); out = V((math.cos(t), math.sin(t), 0.25))
+        pts.append((p, tuple(dv.normalized()), tuple(out)))
+    tuft(q, pts, None, 3, 12, 18)
+    for a, kind, r in ((-106, "petal", 12), (-74, "petal", 12), (-150, "fpink", 12), (-30, "fpink", 12), (16, "petal", 11),
+                       (164, "petal", 11), (60, "petal", 11), (120, "petal", 11)):
+        t = math.radians(a); flower(q, W(t, 9), (math.cos(t), math.sin(t), 0.3), r, kind, a * 0.05)
 
 def _tail():
-    q, d = part("Tail", (0, 70, 58), "Body"); vx = Vx(6)
-    vx.ell((0, 85, 63), (27, 25, 30), "tail", 2.0, noise=0.7, seed=5)
-    for (x, y, z) in ((13, 94, 77), (-11, 95, 74), (14, 93, 47), (-12, 94, 50), (3, 92, 89)):
-        vx.ell((x, y, z), (12, 11, 12), "tail", 2.0, noise=0.5, seed=6)           # puffs
-    emit(q, vx, seed=2)
+    q, d = part("Tail", (0, 70, 58), "Body"); rnd = random.Random(5)
+    pillow(q, (0, 79, 66), (20, 19, 23), M["tail"], (0, 1, 0), ch=0.4)
+    for i, (x, y, z, r) in enumerate(((13, 90, 78, 10), (-12, 91, 76, 10), (14, 90, 49, 10), (-13, 90, 51, 10), (0, 101, 64, 11), (2, 86, 88, 10), (0, 92, 41, 9),
+                                      (-18, 92, 63, 8.5), (18, 91, 64, 8.5), (8, 100, 74, 8), (-8, 100, 54, 8), (9, 99, 52, 7.5), (-9, 99, 75, 7.5))):
+        n = V((x, y - 76, z - 63)).normalized(); pillow(q, (x, y - 5, z + 3), (r * 1.05, r * 0.9, r), M["tail2" if i % 3 == 1 else "tail"], tuple(n), (0, 0, 1) if abs(n.z) < 0.9 else (0, 1, 0), ch=0.4)
 
 # ---------------------------------------------------------------- head
-EYE_X, EYE_Z, SEYE_Y = 24, 110, -40     # side eye: narrow, close to the face corner, so from 3/4 it reads as the same eye
+HD = ((72, -10, 36, 34), (80, -9, 44, 41), (90, -8, 52, 46), (100, -8, 52, 46), (110, -8, 51, 46), (120, -8, 49, 45), (130, -8, 47, 43),
+      (139, -8, 43, 40), (146, -8, 37, 35), (151, -8, 29, 28))
+HE = 0.58                                                      # superellipse exponent: flat face, rounded corners
+def hring(z, a, e=0.0):
+    cy, rx, ry = lerp(HD, z); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return p3(sg(c, HE) * (rx + e), cy + sg(s, HE) * (ry + e), z)
+def head_front(x, z):
+    """y of the head surface in front of (x, z) (sheet px)."""
+    cy, rx, ry = lerp(HD, z); k = max(0.0, 1 - abs(x / rx) ** (2 / HE)) ** (HE / 2); return cy - ry * k
+
+EYE_X, EYE_Z = 28, 110
 def _head():
-    q, d = part("Head", (0, -8, 80), "Body"); vx = Vx(6); VX["Head"] = vx
-    vx.ell((0, -8, 112), (49, 46, 40), "brown", 3.0)                                    # skull: flat face, rounded corners
-    for s in (1, -1): vx.ell((s * 40, 0, 92), (20, 30, 13), "brown", 2.6)             # cheek fur (sticks out at the sides)
-    vx.ell((0, -44, 89), (28, 18, 14), "cream", 2.4)                                    # muzzle
-    for s in (1, -1): vx.ell((s * 10, -52, 86), (12, 12, 10), "cream", 2.2)           # upper-lip puffs
-    vx.paint(lambda x, y, z, v: "cream" if (v == "brown" and z < 100 and y < -36 and abs(x) < 32) else None)
-    vx.paint(lambda x, y, z, v: "brown_l" if (v == "brown" and abs(x) < 10 and 100 < z < 140 and y < -40) else None)   # lighter forehead
-    for x in (-6, 0, 6): vx.d[(x // 6, -11, 16)] = "nose"                              # nose: 3 cubes top row ...
-    vx.d[(0, -11, 15)] = "nose"                                                        # ... 1 cube below (inverted trapezoid)
-    for s in (1, -1):                                                                  # flat patch under each eye + brow: one clean plane
-        cols = {(i, k) for i in range(math.floor((s * EYE_X - 15) / 6 + 0.5), math.floor((s * EYE_X + 15) / 6 + 0.5) + 1) for k in range(int((EYE_Z - 16) // 6), int((EYE_Z + 23) // 6) + 1)}
-        front = {c: min((j for (i, j, k) in vx.d if (i, k) == c), default=None) for c in cols}
-        j0 = min(v for v in front.values() if v is not None)
-        for (i, k), jm in front.items():
-            if jm is not None and jm - j0 <= 1:
-                for j in range(j0, jm): vx.d[(i, j, k)] = "brown"                  # only fill one small step
-    emit(q, vx, seed=3)
-    sticker(d, -4.5, -69.4, 100.5, "-y", 1.5, "glint"); sticker(d, -1.5, -69.4, 100.5, "-y", 1.5, "glint")   # nose highlight
-    def fy(x, z):
-        ys = [vx.front_y(x + a, z + b) for a in (-1.4, 1.4) for b in (-1.4, 1.4)]; ys = [v for v in ys if v is not None]
-        return (min(ys) - 0.4) if ys else None
-    def sx(y, z, s):
-        xs = [vx.side_x(y + a, z + b, s) for a in (-1.4, 1.4) for b in (-1.4, 1.4)]; xs = [v for v in xs if v is not None]
-        return ((max(xs) + 0.4) if s > 0 else (min(xs) - 0.4)) if xs else None
-    def eye_col(u, w, ru, rw, hl):
-        """u = across (image-left negative), w = up; hl = side of the highlight (-1 = image left)."""
-        if abs(u / ru) ** 2.6 + abs(w / rw) ** 2.6 > 1: return None
-        if u * hl > 0 and abs(u) in (3, 6) and w in (1.5, 4.5, 7.5): return "shine"      # big highlight 6 x 9 px
-        if u * hl < 0 and abs(u) == 6 and w == -7.5: return "shine"                     # small dot opposite, low
-        if w < -4 and abs(u) <= 6: return "iris"                                           # brown lower part
-        return "eye"
+    q, d = part("Head", (0, -8, 80), "Body"); N = 20; zs = [z for z, *_ in HD]
+    def mat(i, j):
+        a = 360 / N * (j + 0.5); z = (zs[i] + zs[i + 1]) / 2; x = math.cos(math.radians(a)); front = math.sin(math.radians(a)) < -0.7
+        if front and z < 100 and abs(x) < 0.5: return M["cream" if (i + j) % 3 else "cream2"]                     # cream lower face
+        if front and z > 100 and abs(x) < 0.12: return M["brown_l"]                                               # lighter forehead stripe
+        return mixb(i, j, z > 125)
+    skin(q, [[hring(z, 360 / N * (j + 0.5)) for j in range(N)] for z in zs], mat, seed=6, wide=(1, 2, 2))
+    top = [hring(151, 18 * (j + 0.5)) for j in range(N)]; c = sum(top, V()) / N
+    bp.loft(q, [top, [c + (x - c) * 0.62 + V((0, 0, 0.035)) for x in top]], M["brown_l"])                      # top cap
+    # muzzle: block + 2 lip puffs + chin, nose, mouth
+    pillow(q, (0, -45, 92), (25, 13, 12), lambda j: M["cream"])
+    for s in (1, -1): pillow(q, (s * 9.5, -55, 85), (10.5, 8, 8.5), lambda j: M["cream" if j in (4, 5, 6) else "cream2"])
+    pillow(q, (0, -46, 76), (12, 9, 5), M["cream2"])
+    pillow(q, (0, -60, 95), (8.5, 5, 5.5), lambda j: M["nose_l" if j in (4, 5) else "nose"], ch=0.45, taper=0.7)
     for s in (1, -1):
-        for i in range(-4, 5):                                                          # FRONT eye (highlight image-left = -x for both)
-            for k in range(-6, 6):
-                u, w = i * 3, k * 3 + 1.5; c = eye_col(u, w, 11, 15.5, -1)
-                if c is None: continue
-                x, z = s * EYE_X + u, EYE_Z + w; y = fy(x, z)
-                if y is not None: sticker(d, x, y, z, "-y", 1.5, c)
-        for i in range(-5, 6):                                                          # brow: 2 rows right above, gently arched
-            u = i * 3; x = s * EYE_X + u; drop = 3 if abs(i) >= 4 else 0
-            for w in (16.5, 19.5):
-                z = EYE_Z + w - drop; y = fy(x, z)
-                if y is not None: sticker(d, x, y, z, "-y", 1.5, "dark")
-        for j in range(-3, 4):                                                          # SIDE eye (highlight towards the front)
-            for k in range(-5, 5):
-                u, w = j * 3, k * 3 + 1.5; c = eye_col(u, w, 8, 14.5, -1)
-                if c is None: continue
-                y, z = SEYE_Y + u, EYE_Z + w; x = sx(y, z, s)
-                if x is not None: sticker(d, x, y, z, "+x" if s > 0 else "-x", 1.5, c)
-            for w in (16.5, 19.5):
-                y, z = SEYE_Y + j * 3, EYE_Z + w - (3 if abs(j) == 3 else 0); x = sx(y, z, s)
-                if x is not None: sticker(d, x, y, z, "+x" if s > 0 else "-x", 1.5, "dark")
-    # mouth: line down from the nose, then a soft smile to both sides (printed)
-    my = lambda x, z: (vx.front_y(x, z) or -60) - 0.5
+        L = [(0, 89.5), (0, 84), (s * 4, 80.5), (s * 9, 79), (s * 14, 79.6), (s * 18, 82.5)]
+        for (x0, z0), (x1, z1) in zip(L, L[1:]):
+            y0, y1 = -63.4 + abs(x0) * 0.12 - (2.5 if abs(x0) < 1 else 0), -63.4 + abs(x1) * 0.12 - (2.5 if abs(x1) < 1 else 0)
+            bp.bar(d, p3(x0, y0, z0), p3(x1, y1, z1), V((0, -1, 0)), 0.02, 0.014, M["ink"])
+    # eyes: 3D blocks on the face (rim, dark ball, brown iris below, raised highlights), turned a little outwards
     for s in (1, -1):
-        pts = [(0, 89), (0, 85), (s * 5, 81), (s * 11, 80.5), (s * 17, 84)]
-        line(d, [(x, my(x, z), z) for x, z in pts], "mouth", 0.026, 0.012)
-    # head wreath: leaves over the head top between the ears + 3 flowers
-    dirs = [(math.cos(math.radians(a)) * 0.9, -0.25 + 0.5 * (b % 2), math.sin(math.radians(a))) for b in range(2) for a in range(15, 170, 11)]
-    leaves(q, surf_pts((0, -8, 112), dirs, ("Head",)), 5, 3)
-    flower(q, (14, -24, 140), (0.15, -0.7, 0.7), 14, "petal", 0.3, keys=("Head",))        # big white flower, front-left on top
+        y0 = min(head_front(s * EYE_X + dx, EYE_Z + dz) for dx in (-12, 0, 12) for dz in (-15, 0, 15))
+        c = V((s * EYE_X / 100, y0 / 100, EYE_Z / 100)); n, u, sd = frame((s * 0.42, -1, 0)); E = lambda a, b, e: c + sd * (a / 100) + u * (b / 100) + n * e
+        ring = lambda rx, rz, e, dx=0.0, dz=0.0, k=12: [E(dx + sg(math.cos(t), 0.62) * rx, dz + sg(math.sin(t), 0.62) * rz, e) for t in [2 * math.pi * (i + 0.5) / k for i in range(k)]]
+        bp.loft(q, [ring(12.5, 17, -0.08), ring(12.5, 17, 0.012)], M["rim"])
+        bp.loft(q, [ring(10.5, 15, 0.0), ring(10, 14.5, 0.024)], M["eye"])
+        bp.loft(q, [ring(7.5, 5, 0.0, 0, -8.5), ring(7, 4.5, 0.027, 0, -8.5)], M["iris"])
+        bp.loft(q, [ring(3.6, 4.8, 0.02, -4.5, 5.5, 8), ring(3.2, 4.3, 0.036, -4.5, 5.5, 8)], M["shine"])      # big highlight upper image-left
+        bp.loft(q, [ring(1.7, 1.7, 0.02, 5, -6, 8), ring(1.5, 1.5, 0.034, 5, -6, 8)], M["shine"])              # small dot lower-right
+        b0 = [E(-14, 19, -0.03), E(0, 21.5, -0.03), E(13, 20, -0.03), E(14, 25, -0.03), E(0, 27, -0.03), E(-14, 24, -0.03)]        # brow: gentle arch, outer end lower
+        b0 = [x - n * 0.04 for x in b0]; b1 = [x + n * 0.075 for x in b0]
+        bp.hexa(q, [b0[0], b0[1], b0[4], b0[5]], [b1[0], b1[1], b1[4], b1[5]], M["dark"]); bp.hexa(q, [b0[1], b0[2], b0[3], b0[4]], [b1[1], b1[2], b1[3], b1[4]], M["dark"])
+    # head wreath: leaves across the head top, big white flower front-left on top, pink flowers at the sides
+    pts = []
+    for a in range(160, 390, 16):
+        p = hring(146, a, 3); p2 = hring(146, a + 6, 3); t = math.radians(a); pts.append((tuple(p * 100), tuple((p2 - p).normalized()), (math.cos(t), math.sin(t), 0.8)))
+    tuft(q, pts, None, 5, 12, 17)
+    flower(q, (14, -40, 151), (0.15, -0.7, 0.7), 14, "petal", 0.3)
     for s in (1, -1):
-        flower(q, (s * 30, 4, 124), (s * 0.75, -0.55, 0.3), 12.5, "fpink", 0.7 * s, keys=("Head",))  # pink flowers at the head sides
-        leaves(q, surf_pts((0, 14, 118), [(s, 0.4, 0.1), (s, -0.1, 0.45)], ("Head",)), 12 + s, 2)
+        flower(q, (s * 52, 4, 127), (s * 0.85, -0.4, 0.25), 12.5, "fpink", 0.6 * s)
+        for A, B in (((48, 14, 134), (54, 28, 142)), ((48, 14, 120), (54, 26, 110)), ((48, -8, 136), (52, -18, 146))):
+            leaf(q, p3(s * A[0], A[1], A[2]), p3(s * B[0], B[1], B[2]), V((s, 0, 0.2)), 11, LF[(A[2] > 125) + (s > 0)], 4.5, 2.5)
 
 def _ears():
     for s in (1, -1):
-        q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 21, -6, 140), "Head"); vx = Vx(6)
-        def hw(z):
-            if z < 0: return 11
-            if z < 44: return 11 + 16 * math.sin(math.pi / 2 * z / 44)
-            return 27 * math.sqrt(max(0.0, 1 - ((z - 44) / 44) ** 2))
-        for i in range(-5, 6):
-            for k in range(-2, 15):
-                x, _, z = vx.ctr(i, 0, k); w = hw(z)
-                if abs(x) > w: continue
-                inner = abs(x) < w - 5 and 4 < z < 80
-                vx.d[(i, 0, k)] = ("pink2" if z < 16 else "pink") if inner else "brown"      # middle layer: recessed pink inner
-                if not inner: vx.d[(i, -1, k)] = "brown"                                      # raised brown rim
-                if abs(x) < w - 4: vx.d[(i, 1, k)] = "brown"                                  # rounded back
-        R = Matrix.Translation(V((s * 21, -6, 140))) @ Matrix.Rotation(math.radians(s * 14), 4, "Y") @ Matrix.Rotation(math.radians(-18), 4, "X") @ Matrix.Rotation(math.radians(s * 42), 4, "Z")
-        emit(q, vx, R, seed=4 + s)
+        q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 20, -4, 140), "Head")
+        A, B = p3(s * 20, -4, 136), p3(s * 42, 26, 226); n = V((s * 0.66, -0.74, 0.08)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
+        W, T = 0.31, 0.07
+        prof = ((0.0, 0.46), (0.12, 0.7), (0.3, 0.93), (0.5, 1.0), (0.68, 0.95), (0.82, 0.8), (0.92, 0.56), (0.98, 0.26))
+        sec = lambda k, w, t0, t1: [A + u * k + sd * (x * w) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
+        bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in prof], lambda j: M["brown_l" if j in (3, 4) else "brown" if j != 0 else "brown_d"])
+        pi = ((0.12, 0.42), (0.3, 0.6), (0.5, 0.64), (0.68, 0.58), (0.8, 0.44), (0.88, 0.22))
+        bp.loft(q, [sec(k, W * f, T / 2 - 0.02, T / 2 + 0.018) for k, f in pi], lambda j: M["pink" if j in (3, 4) else "pink2"])
 
 STEPS = [("materials", _materials), ("body", _body), ("tail", _tail), ("head", _head), ("wreath", _wreath), ("ears", _ears)]
 
@@ -308,7 +233,7 @@ def build():
     bk.begin(NAME); [x.clear() for x in (M, P, D)]
     for label, fn in STEPS: fn(); print(f"[build] {label}")
     for k in list(P):                                          # dict order = parents first
-        P[k].finish()
+        bp.finish_edges(P[k], (M["brown"], M["brown_l"], M["brown_d"]), M["edge"], 0.006)
         if len(D[k].bm.faces): D[k].finish()
     return P
 
