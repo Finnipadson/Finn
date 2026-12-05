@@ -234,3 +234,16 @@ def zfront(T, x, z, ex=0.72):
     """Front y (px) of a zbody table T at (x, z)."""
     row = lerp(T, z); yf, yb, rx = row[:3]; cx = row[3] if len(row) > 3 else 0
     k = max(0.0, 1 - (abs(x - cx) / rx) ** (2 / ex)) ** (ex / 2); return (yf + yb) / 2 - (yb - yf) / 2 * k
+def toadstool(q, base, n, h, r, seed=0, cap=("red", "red_d"), dot="dot", stem=("stem", "stem_l"), dots=5):
+    """Fly agaric: chunky stem from base (px) along n, height h, dome cap radius r with white dot blocks."""
+    n = V(n).normalized(); B = V(base); T = B + n * h; up = (0, 1, 0) if abs(n.y) < 0.8 else (1, 0, 0)
+    limb(q, [tuple(B) + (r * 0.32, r * 0.32), tuple(B + n * (h * 0.6)) + (r * 0.36, r * 0.36), tuple(T) + (r * 0.3, r * 0.3)], lambda j: M[stem[j % 2]], up=up)
+    nn, u, s = frame(n, up); C = p3(*T); R = r / 100
+    rings = [(-0.12, 0.62), (0.0, 1.0), (0.22, 1.0), (0.46, 0.82), (0.62, 0.5), (0.68, 0.14)]
+    bp.loft(q, [oct_pts(C + nn * (R * k), s, u, R * f, R * f, 0.3) for k, f in rings], lambda j: M[cap[(j // 2) % 2]])
+    rnd = random.Random(seed)
+    for i in range(dots):                                                           # dots on the dome
+        t = 2 * math.pi * i / dots + rnd.uniform(-0.3, 0.3); k = 0.35 + 0.1 * (i % 2)
+        p = C + nn * (R * (0.5 + 0.08 * (i % 2))) + (s * math.cos(t) + u * math.sin(t)) * R * 0.62; dn = (nn * 0.8 + (s * math.cos(t) + u * math.sin(t))).normalized()
+        pillow(q, tuple(p * 100), (r * 0.17, r * 0.06, r * 0.17), M[dot], tuple(dn), tuple(nn), 0.35, 0.9)
+    pillow(q, tuple((C + nn * (R * 0.66)) * 100), (r * 0.16, r * 0.05, r * 0.16), M[dot], tuple(nn), tuple(u), 0.35, 0.9)
