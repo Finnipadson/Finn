@@ -1,0 +1,224 @@
+"""Gemeinsame Bausteine der Bubble-Safari-Pets - Bauweise wie die Blockfiguren (Hirschkoenig) und der Wiesenhase:
+Platten-Mauerwerk um einen dunklen Kern, Kissen-Bloecke, 3D-Augen, dicke gefaltete Blaetter, Bluetenbloecke. KEINE Plattform.
+
+Ein Pet-Skript:  import _petkit as pk ... pk.main(NAME, WELT, ZEILE, COL, FUR, STEPS, here)
+Koordinaten = Pixel des Ansichten-Blatts (100 px = 1 BU): x = Spalte - Mitte der FRONT-Box (+x = linke Seite des Tiers),
+y = Spalte - Mitte der SIDE-Box (minus = vorne), z = Boden - Zeile. Das Tier schaut nach -Y.
+Masse holen: python ../../_Skripte/pet_mass.py <welt> <zeile> [bild.png]
+"""
+import sys, os, math, random, importlib
+KIT_DIR = r"C:/Users/finns/OneDrive/Desktop/Claude/Games/In Arbeit/Blender/_Skill/blocky-figure-skills/stud-style/scripts"
+sys.path.insert(0, os.path.abspath(KIT_DIR))
+import blocky_kit as bk; importlib.reload(bk)
+import blocky_parts as bp; importlib.reload(bp)
+import concept_tools as ct; importlib.reload(ct)
+bk.WELD = True
+from mathutils import Vector, Matrix
+V = Vector
+PETS = os.path.dirname(os.path.abspath(__file__))
+NAME = "Pet"; M, P, D = {}, {}, {}
+
+BASE_COL = dict(ink="#24100A", rim="#3A1A0E", eye="#1C0A05", iris="#7A4020", shine="#FFFFFF", leaf="#6DB33F", leaf2="#4E9A2E",
+                leafl="#8BCB4F", yolk="#FFD23A", yolk2="#F2B51E", petal="#FFFFFF", petal2="#F1ECE8", fpink="#F58BB5", fpink2="#FFB6D0",
+                lila="#B27BE0", lila2="#D3A6F2", edge="#FFFFFF")
+
+# ---------------------------------------------------------------- basics
+def p3(x, y, z): return V((x / 100, y / 100, z / 100))
+def part(key, pivot, parent=None):
+    """Part + decal part (lines: no ink outline, no bevel)."""
+    q = P[key] = bp.FPart(f"{NAME}_{key}", p3(*pivot), P.get(parent))
+    D[key] = bp.FPart(f"{NAME}_{key}_Print", p3(*pivot), q, outline=False, bevel=False); return q, D[key]
+def materials(col):
+    c = dict(BASE_COL); c.update(col)
+    M.update({k: bk.stud_mat(f"{NAME}_{k}", bk.hex2lin(v), studs=False, rough=0.25 if k in ("eye", "shine", "nose", "gold", "gold2") else 0.6) for k, v in c.items()})
+sg = lambda v, e: math.copysign(abs(v) ** e, v)
+def lerp(t, x):
+    if x <= t[0][0]: return t[0][1:]
+    for a, b in zip(t, t[1:]):
+        if x <= b[0]: k = (x - a[0]) / (b[0] - a[0]); return tuple(p + (r - p) * k for p, r in zip(a[1:], b[1:]))
+    return t[-1][1:]
+def mix(main, light, dark):
+    """Plate colours: mostly main, every 7th darker, light ones on top (lit=True)."""
+    def f(i, j, lit=False):
+        k = (i * 3 + j * 5) % 7
+        return M[dark] if k == 0 else M[light] if (k == 3 or lit and k in (1, 5)) else M[main]
+    return f
+def ang(j, n): return 360 / n * (j + 0.5)
+
+# ---------------------------------------------------------------- masses
+def skin(q, R, mat, ki=0.8, g=0.006, core=0.82, seed=1, jit=0.012, wide=(1,)):
+    """Masonry of separate chunky plates over closed rings of points (world) + dark core. mat(i, j)."""
+    rnd = random.Random(seed); c = [sum(r, V()) / len(r) for r in R]; n = len(R[0])
+    for i in range(len(R) - 1):
+        j = rnd.randint(0, 1) if len(wide) > 1 else 0; end = n + j
+        while j < end:
+            w = min(rnd.choice(wide), end - j); J = [(j + t) % n for t in range(w + 1)]; o = [R[i][t] for t in J] + [R[i + 1][t] for t in J[::-1]]
+            m = sum(o, V()) / len(o); f = 1 + rnd.uniform(-jit, jit); cc = [c[i]] * (w + 1) + [c[i + 1]] * (w + 1)
+            o = [a + (m - a).normalized() * min(g, (m - a).length * 0.3) for a in o]; lo, hi = [x + (a - x) * ki for a, x in zip(o, cc)], [x + (a - x) * f for a, x in zip(o, cc)]
+            if w == 1: bp.hexa(q, lo, hi, mat(i, j % n))
+            else: bp.loft(q, [lo, hi], mat(i, j % n))
+            j += w
+    if core: bp.loft(q, [[x + (a - x) * core for a in r] for r, x in zip(R, c)], M["ink"])
+
+def cap(q, ring, d, mat, k=0.55):
+    """Closing plate on the end of a skin: ring -> smaller ring moved by d (px vector)."""
+    c = sum(ring, V()) / len(ring); bp.loft(q, [ring, [c + (x - c) * k + p3(*d) for x in ring]], mat)
+
+def zbody(q, T, mat, n=20, ex=0.72, seed=1, wide=(1, 2, 2), top=None, bottom=None):
+    """Upright mass from horizontal rings. T = ((z, y_front, y_back, half_width[, centre_x]), ...); top/bottom = cap material key."""
+    def pt(row, a):
+        z, yf, yb, rx = row[:4]; cx = row[4] if len(row) > 4 else 0; c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        return p3(cx + sg(c, ex) * rx, (yf + yb) / 2 + sg(s, ex) * (yb - yf) / 2, z)
+    R = [[pt(r, ang(j, n)) for j in range(n)] for r in T]
+    skin(q, R, mat, seed=seed, wide=wide)
+    if top: cap(q, R[-1], (0, 0, 3), M[top])
+    if bottom: cap(q, R[0], (0, 0, -2), M[bottom], 0.8)
+    return R
+
+def ybody(q, T, mat, n=18, ex=0.72, seed=1, wide=(1, 2, 2), front=None, back=None):
+    """Lying / four-legged mass from rings along y. T = ((y, z_bottom, z_top, half_width[, centre_x]), ...) from front to back.
+    Ring angle 0 = its left side, 90 = top, 270 = belly."""
+    def pt(row, a):
+        y, zb, zt, rx = row[:4]; cx = row[4] if len(row) > 4 else 0; c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        return p3(cx + sg(c, ex) * rx, y, (zb + zt) / 2 + sg(s, ex) * (zt - zb) / 2)
+    R = [[pt(r, ang(j, n)) for j in range(n)] for r in T]
+    skin(q, R, mat, seed=seed, wide=wide)
+    if front: cap(q, R[0], (0, -3, 0), M[front])
+    if back: cap(q, R[-1], (0, 3, 0), M[back])
+    return R
+
+def frame(n, up=V((0, 0, 1))):
+    n = V(n).normalized(); u = V(up) - n * V(up).dot(n)
+    if u.length < 1e-4: u = V((0, 1, 0)) - n * n.y
+    u.normalize(); return n, u, u.cross(n)          # normal, up, side (= image right when n faces the viewer)
+def oct_pts(c, s, u, rx, ru, ch=0.32):
+    return [c + s * (x * rx) + u * (z * ru) for x, z in ((-1 + ch, -1), (1 - ch, -1), (1, -1 + ch), (1, 1 - ch), (1 - ch, 1), (-1 + ch, 1), (-1, 1 - ch), (-1, -1 + ch))]
+def pillow(q, c, r, mat, n=(0, -1, 0), up=(0, 0, 1), ch=0.32, taper=0.78):
+    """Chunky rounded block: centre c (px), radii r = (side, depth along n, up) px; the faces at both ends are a little smaller."""
+    n, u, s = frame(n, up); C = p3(*c); rx, ry, rz = (v / 100 for v in r)
+    bp.loft(q, [oct_pts(C + n * (ry * k), s, u, rx * f, rz * f, ch) for k, f in ((-1, taper), (-0.55, 1.0), (0.55, 1.0), (1, taper))], mat)
+def limb(q, pts, mat, ch=0.3, up=(0, 1, 0)):
+    """Chunky leg / neck / tail: octagon sections through (x, y, z, half_width[, half_depth]) px."""
+    C = [p3(*p[:3]) for p in pts]; R = []
+    for i, c in enumerate(C):
+        u = (C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]).normalized(); n, uu, s = frame(u, V(up) if abs(u.dot(V(up))) < 0.9 else V((1, 0, 0)))
+        rx = pts[i][3] / 100; rz = (pts[i][4] if len(pts[i]) > 4 else pts[i][3]) / 100; R.append(oct_pts(c, s, uu, rx, rz, ch))
+    bp.loft(q, R, mat)
+def line(d, pts, w=2.0, th=1.4, n=(0, -1, 0), key="ink"):
+    for a, b in zip(pts, pts[1:]): bp.bar(d, p3(*a), p3(*b), V(n), w / 100, th / 100, M[key])
+def toes(d, x, y, z0, z1, gaps=(-5, 5), n=(0, -1, 0)):
+    for dx in gaps: line(d, [(x + dx, y, z0), (x + dx, y + 0.6 * n[1], z1)], 1.8, 1.2, n)
+
+# ---------------------------------------------------------------- face
+def eye(q, c, n, rx=10.5, rz=15.0, cols=("rim", "eye", "iris", "shine"), shine=True, iris=True, e0=-0.08):
+    """3D eye on a face: rim, dark ball, brown lower iris, raised highlight (image-left) + small dot. c px, n outward."""
+    n, u, sd = frame(n); C = p3(*c); E = lambda a, b, e: C + sd * (a / 100) + u * (b / 100) + n * e
+    ring = lambda ax, az, e, dx=0.0, dz=0.0, k=12: [E(dx + sg(math.cos(t), 0.62) * ax, dz + sg(math.sin(t), 0.62) * az, e) for t in [2 * math.pi * (i + 0.5) / k for i in range(k)]]
+    rim, ball, ir, sh = cols
+    bp.loft(q, [ring(rx + 2, rz + 2, e0), ring(rx + 2, rz + 2, 0.012)], M[rim])
+    bp.loft(q, [ring(rx, rz, 0.0), ring(rx - 0.5, rz - 0.5, 0.024)], M[ball])
+    if iris: bp.loft(q, [ring(rx * 0.7, rz * 0.33, 0.0, 0, -rz * 0.56), ring(rx * 0.66, rz * 0.3, 0.027, 0, -rz * 0.56)], M[ir])
+    if shine:
+        bp.loft(q, [ring(rx * 0.34, rz * 0.32, 0.02, -rx * 0.43, rz * 0.37, 8), ring(rx * 0.3, rz * 0.29, 0.036, -rx * 0.43, rz * 0.37, 8)], M[sh])
+        bp.loft(q, [ring(rx * 0.16, rx * 0.16, 0.02, rx * 0.48, -rz * 0.4, 8), ring(rx * 0.14, rx * 0.14, 0.034, rx * 0.48, -rz * 0.4, 8)], M[sh])
+    return E
+def brow(q, E, rz, key="dark", w=14, th=5, lift=4):
+    """Gentle arched brow block above an eye (E from eye())."""
+    b0 = [E(-w, rz + lift, -0.06), E(0, rz + lift + 2.5, -0.06), E(w - 1, rz + lift + 1, -0.06), E(w, rz + lift + 1 + th, -0.06), E(0, rz + lift + 2.5 + th, -0.06), E(-w, rz + lift + th, -0.06)]
+    nn = (E(0, 0, 1) - E(0, 0, 0)).normalized(); b1 = [x + nn * 0.075 for x in b0]
+    bp.hexa(q, [b0[0], b0[1], b0[4], b0[5]], [b1[0], b1[1], b1[4], b1[5]], M[key]); bp.hexa(q, [b0[1], b0[2], b0[3], b0[4]], [b1[1], b1[2], b1[3], b1[4]], M[key])
+
+# ---------------------------------------------------------------- plants
+def leaf(q, a, b, n, w, mats, th=5.0, fold=3.0, wide=0.42, neck=0.45, shoulder=0.0):
+    """Thick pointed leaf a -> b (world) with a centre fold; n = side the fold faces; w, th, fold in px; mats = (left, right) keys."""
+    u = b - a; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); s = u.normalized().cross(n) * (w / 200); t = n * (th / 100); r = n * (fold / 100)
+    S = [(0.0, neck, 0.6), (wide * 0.55, 0.9, 1.0), (wide, 1.0, 1.0), (wide + (1 - wide) * 0.55, 0.55 + shoulder, 0.8), (1.0, 0.03, 0.1)]
+    R = [[a + u * k - s * x - t, a + u * k + s * x - t, a + u * k + s * x, a + u * k + r * f, a + u * k - s * x] for k, x, f in S]
+    bp.loft(q, R, lambda j: M[mats[0] if j in (3, 4, 0) else mats[1]])
+LF = (("leaf", "leaf2"), ("leafl", "leaf"), ("leaf2", "leaf"), ("leaf", "leafl"))
+def lf(q, A, B, n, w, i=0, mats=None, **k):
+    """Leaf between two px points."""
+    leaf(q, p3(*A), p3(*B), V(n), w, mats or LF[i % 4], **k)
+def flower(q, c, n, r, kind="petal", seed=0.0, centre=("yolk", "yolk2")):
+    """5 chunky petal blocks + raised centre, facing n (c, r in px). kind and kind+'2' must be colours."""
+    n, u, s = frame(n); C = p3(*c); r /= 100; k2 = kind + "2" if kind + "2" in M else kind
+    for i in range(5):
+        a = math.pi / 2 + seed + 2 * math.pi * i / 5; pc = C + (s * math.cos(a) + u * math.sin(a)) * r * 0.55; ps, pu = s * math.cos(a) + u * math.sin(a), u * math.cos(a) - s * math.sin(a)
+        bp.loft(q, [oct_pts(pc - n * 0.012, pu, ps, r * 0.36, r * 0.44, 0.4), oct_pts(pc + n * 0.012, pu, ps, r * 0.33, r * 0.41, 0.4)], M[kind if i % 2 else k2])
+    bp.loft(q, [oct_pts(C, s, u, r * 0.3, r * 0.3, 0.35), oct_pts(C + n * 0.035, s, u, r * 0.24, r * 0.24, 0.35)], lambda j: M[centre[j % 2]])
+def tuft(q, pts, seed=1, w=11.0, L=17.0):
+    """Leaves along a path: pts = [(p px, direction, outward)], 2 leaves per point fanning out."""
+    rnd = random.Random(seed)
+    for i, (p, d, out) in enumerate(pts):
+        for k in (-1, 1):
+            a = p3(*p); dv = (V(d) * k + V(out) * 0.35 + V((0, 0, rnd.uniform(-0.3, 0.3)))).normalized()
+            leaf(q, a - dv * 0.02, a + dv * (L + rnd.uniform(-3, 3)) / 100, V(out), w + rnd.uniform(-2, 2), LF[(i * 2 + (k > 0)) % 4], 4.5, 2.5)
+def wreath(q, centre, rx, ry, z, tilt=0.0, step=15, w=12, L=18, flowers=(), seed=3, a0=0, a1=360):
+    """Leaf garland on an ellipse (px) around centre (x, y); z(t) = z + tilt * sin t (back higher for tilt > 0).
+    flowers = [(angle_deg, kind, r)]; angle 0 = its left, 270 = front."""
+    P_ = lambda t, e=0.0: (centre[0] + math.cos(t) * (rx + e), centre[1] + math.sin(t) * (ry + e), z + tilt * math.sin(t))
+    pts = []
+    for a in range(a0, a1, step):
+        t = math.radians(a); p, p2 = V(P_(t)), V(P_(t + 0.1)); pts.append((tuple(p), tuple((p2 - p).normalized()), (math.cos(t), math.sin(t), 0.25)))
+    tuft(q, pts, seed, w, L)
+    for a, kind, r in flowers:
+        t = math.radians(a); flower(q, P_(t, 5), (math.cos(t), math.sin(t), 0.3), r, kind, a * 0.05)
+
+# ---------------------------------------------------------------- build / check / run
+def load_sheet(world, row):
+    import numpy as np
+    S = dict(np.load(os.path.join(PETS, "_scan", f"{world}.npz"))); sheet = {"path": world}
+    for v in ("front", "side", "back", "top"):
+        m = S[f"{row}_{v}_m"]; sheet[v] = {"rgb": S[f"{row}_{v}_rgb"], "mask": m, "ground": m.shape[0] - 1, "box": tuple(S[f"{row}_{v}_box"])}
+    return sheet
+
+def ortho_views(out_dir):
+    import bpy
+    sc = bpy.context.scene; cam = sc.camera; old = (cam.data.type, cam.location.copy(), cam.rotation_euler.copy(), sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y)
+    lo, hi = bk.model_bounds(NAME); c = (lo + hi) / 2; s = max(hi - lo) * 1.08
+    cam.data.type = "ORTHO"; cam.data.ortho_scale = s; sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = 720
+    for v, d in (("front", V((0, -1, 0))), ("side", V((1, 0, 0))), ("back", V((0, 1, 0))), ("top", V((0, 0, 1)))):
+        cam.location = c + d * 10; cam.rotation_euler = (0, 0, 0) if v == "top" else (-d).to_track_quat("-Z", "Y").to_euler()
+        bk.render_still(os.path.join(out_dir, f"{NAME}_{v}.png"))
+    cam.data.type, cam.location, cam.rotation_euler, sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y = old
+
+def build(steps, col, fur):
+    bk.begin(NAME); [x.clear() for x in (M, P, D)]; materials(col)
+    for label, fn in steps: fn(); print(f"[build] {label}")
+    for k in list(P):                                          # dict order = parents first
+        bp.finish_edges(P[k], tuple(M[f] for f in fur), M["edge"], 0.006)
+        if len(D[k].bm.faces): D[k].finish()
+    return P
+
+def main(name, world, row, col, fur, steps, here, light=1.0):
+    """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]"""
+    global NAME
+    NAME = name
+    if "--" not in sys.argv: return
+    import bpy
+    a = sys.argv[sys.argv.index("--") + 1:]; out, mode = os.path.abspath(a[0]), (a[1] if len(a) > 1 else "sheet"); os.makedirs(out, exist_ok=True)
+    build(steps, col, fur); bk.isolate(NAME)
+    bk.setup_stage(NAME, "studio", light=light, azimuth=32.0, elevation=12.0, lens=70, res=1080, margin=0.92)
+    bpy.context.scene.eevee.taa_render_samples = 128
+    print(ct.score_views(NAME, load_sheet(world, row), os.path.join(out, "score.png")))
+    print(bk.contact_sheet(NAME, os.path.join(out, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
+    ortho_views(out)
+    open(os.path.join(out, "info.txt"), "w").write(f"{NAME} {world} {row}")
+    if mode in ("still", "all"): print(bk.render_still(os.path.join(out, "hero.png")))
+    if mode == "all":
+        bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(here, f"{name.lower()}.blend")); print("BLEND saved")
+
+# ---------------------------------------------------------------- fluff (wool, fur tufts) on top of a mass
+def ysurf(T, y, a, e=0.0, ex=0.72):
+    """Point (px) + outward normal on a ybody surface at y, ring angle a (0 = its left, 90 = top)."""
+    row = lerp(T, y); zb, zt, rx = row[:3]; cx = row[3] if len(row) > 3 else 0; c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return (cx + sg(c, ex) * (rx + e), y, (zb + zt) / 2 + sg(s, ex) * ((zt - zb) / 2 + e)), (c, 0, s)
+def zsurf(T, z, a, e=0.0, ex=0.72):
+    """Point (px) + outward normal on a zbody surface at height z, angle a (0 = its left, 90 = back, 270 = front)."""
+    row = lerp(T, z); yf, yb, rx = row[:3]; cx = row[3] if len(row) > 3 else 0; c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return (cx + sg(c, ex) * (rx + e), (yf + yb) / 2 + sg(s, ex) * ((yb - yf) / 2 + e), z), (c, s, 0)
+def puffs(q, pts, r=(8, 12), keys=("wool", "wool_l"), seed=1, flat=0.7):
+    """Chunky fluff blocks on surface points [(p px, normal)]."""
+    rnd = random.Random(seed)
+    for p, n in pts:
+        rr = rnd.uniform(*r); k = keys[rnd.randrange(len(keys))]; pillow(q, p, (rr, rr * flat, rr), M[k], n, (0, 0, 1) if abs(n[2]) < 0.85 else (0, 1, 0), 0.36)
