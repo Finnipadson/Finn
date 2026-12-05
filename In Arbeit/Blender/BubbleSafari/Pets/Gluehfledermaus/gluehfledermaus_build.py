@@ -1,0 +1,91 @@
+"""Gluehfledermaus - Bubble-Safari-Pet (Kristall), Blockfiguren-Bauweise, nach ansichten-kristall.webp Zeile 2. KEINE Plattform.
+Headless: blender -b --factory-startup --python gluehfledermaus_build.py -- <ABS Renders> [sheet|still|all]"""
+import sys, os, math, random, importlib
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
+import _petkit as pk; importlib.reload(pk)
+from _petkit import p3, V, M, part
+# PLAN (sheet px): dark purple bat hovering, faces -Y. small body z 40..110 (y -50..20), big head z 88..166 (snout y -124, fangs),
+#   glowing pink eyes x +-20 z 124 + stern brows; tall ears x +-36 z 136..186 pink inside with cyan tips; wings spread to x +-158:
+#   arm to the wrist (x +-96, z 158, cyan crystal), 3 finger bones to tips (150,150) (158,76) (104,44) each with a cyan crystal,
+#   violet/cyan/pink membrane panels in between, swept slightly back (y +40); 2 small feet dangling, purple crystal tail tip at z 0..36;
+#   small cyan crystals down the spine.
+COL = dict(fur="#4A3A7A", fur_l="#5E4C92", fur_d="#382C60", edge="#B8A8E8", bone="#3E3068", bone_l="#56448A",
+           mem="#8A4AE0", mem_l="#A86AF0", mem_d="#6A34C0", mcy="#3ED8F0", mpk="#E05AD8", pink="#E87AE8", pink2="#C85AD0",
+           glow="#FF3ED8", dark="#1E1638", tooth="#FFFFFF", nose="#2A2046",
+           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#B04AE8", pu_l="#E08AF8", pu_d="#7A2AB8")
+FUR = ("fur", "fur_l", "fur_d")
+fur = pk.mix("fur", "fur_l", "fur_d")
+CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]
+BT = ((40, -26, 8, 16), (54, -38, 16, 26), (72, -44, 20, 32), (92, -48, 20, 32), (108, -50, 14, 28))
+
+def _body():
+    q, d = part("Body", (0, -16, 80))
+    pk.zbody(q, BT, lambda i, j: fur(i, j, 4 < j < 13), ex=0.7, seed=4, top="fur", bottom="fur")
+    for s in (1, -1):                                                              # dangling feet
+        L, ld = part(f"Foot{'L' if s > 0 else 'R'}", (s * 16, -16, 50), "Body")
+        pk.limb(L, [(s * 16, -16, 52, 8, 8), (s * 18, -20, 30, 7, 7)], lambda j: fur(2, j))
+        for dx in (-5, 0, 5):
+            pk.bp.chunk(ld, p3(s * 18 + dx, -22, 30), p3(s * 18 + dx * 1.3, -26, 20), V((0, -1, 0)), 0.04, 0.04, 0.025, 0.025, M["fur_d"], 0.3)
+    pk.limb(q, [(0, 0, 44, 7, 7), (0, 2, 32, 5, 5)], lambda j: fur(1, j))                       # tail stub
+    pk.bp.gem(q, p3(0, 2, 34), V((0, 0, -1)), 0.11, 0.34, PU(), sides=4, turn=0.5, waist=0.35)
+    for k, z in enumerate((102, 84, 66)):                                          # spine crystals
+        y = pk.zsurf(BT, z, 90, -3, 0.7)[0][1]
+        pk.bp.gem(q, p3(0, y, z), V((0, 1, 0.3)).normalized(), 0.07 - k * 0.01, 0.16 - k * 0.02, CY(), sides=4, turn=0.5, waist=0.35)
+
+def wing(s):
+    W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 26, -4, 108), "Body")
+    S, WR = (s * 26, -14, 120), (s * 98, 22, 166)
+    TIPS = [(s * 152, 44, 152), (s * 160, 56, 78), (s * 106, 46, 42), (s * 36, 12, 64)]
+    nrm = V((0, -1, 0.05))
+    cols = (("mem", "mcy"), ("mem_l", "mpk"), ("mem_d", "mcy"), ("mem", "mem_l"), ("mem_l", "mcy"), ("mem_d", "mpk"))
+    k = 0
+    for a, b in zip(TIPS, TIPS[1:]):                                              # membrane: fan of block strips from the wrist
+        A, B, C = V(WR), V(a), V(b); N = 5
+        for t in range(N):
+            t0, t1 = t / N, (t + 1) / N
+            def edge(tt):
+                p = A.lerp(B, 1) * 0 + B.lerp(C, tt); sag = math.sin(math.pi * tt) * 0.16
+                return p.lerp(A, sag)
+            e0, e1 = edge(t0), edge(t1); m = (e0 + e1) / 2; w = (e1 - e0).length / 100
+            k += 1
+            for f0, f1, keys in ((0.0, 0.4, ("mem_d", "mem")), (0.4, 0.72, ("mem", "mem_l", "mpk")), (0.72, 1.0, ("mcy", "mem_l", "mcy", "mpk"))):
+                c = keys[(k * 5 + int(f0 * 10) * 3 + (s > 0)) % len(keys)]
+                pk.bp.chunk(W, p3(*A.lerp(m, f0)), p3(*A.lerp(m, f1)), nrm, max(w * f0 * 1.02, 0.04), 0.05, w * f1 * 1.02, 0.05, M[c], 0.2)
+    A, B = V(WR), V(TIPS[-1])                                                     # inner panel: shoulder - wrist - flank
+    for t in range(4):
+        e0, e1 = V(S).lerp(B, t / 4), V(S).lerp(B, (t + 1) / 4); m = (e0 + e1) / 2; w = (e1 - e0).length / 100
+        pk.bp.chunk(W, p3(*A), p3(*m), nrm, 0.04, 0.05, w * 1.02, 0.05, M[("mem_d", "mem", "mem_l", "mem")[t]], 0.2)
+    pk.limb(W, [S + (10, 10), WR + (8, 8)], lambda j: M["bone" if j % 2 else "bone_l"], up=(0, -1, 0))          # arm
+    for a in TIPS[:3]:                                                            # finger bones + tip crystals
+        pk.limb(W, [WR + (6, 6), a + (4, 4)], lambda j: M["bone" if j % 2 else "bone_l"], up=(0, -1, 0))
+        dv = (V(a) - V(WR)).normalized()
+        pk.bp.gem(W, p3(*a), dv, 0.1, 0.28, CY(), sides=4, turn=0.5, waist=0.35)
+    pk.bp.gem(W, p3(*WR), V((s * 0.4, 0.1, 1)).normalized(), 0.12, 0.26, CY(), sides=4, turn=0.5, waist=0.35)
+
+def _wings():
+    for s in (1, -1): wing(s)
+
+EYE_X, EYE_Z = 20, 124
+HT = ((90, -112, -52, 28), (102, -120, -46, 36), (118, -122, -42, 40), (134, -114, -42, 40), (148, -104, -46, 34), (160, -94, -54, 24))
+def _head():
+    q, d = part("Head", (0, -80, 120), "Body")
+    pk.zbody(q, HT, lambda i, j: fur(i, j, i >= 4), ex=0.64, seed=7, top="fur")
+    pk.pillow(q, (0, -124, 102), (15, 6, 10), lambda j: M["fur_l" if j % 2 else "fur"], ch=0.36)          # snout
+    pk.pillow(q, (0, -131, 106), (6, 2.5, 3.5), M["nose"], ch=0.45)
+    pk.line(d, [(-10, -130.5, 96), (-4, -132, 94), (4, -132, 94), (10, -130.5, 96)], 1.8, 1.4)
+    for s in (1, -1):
+        pk.bp.chunk(q, p3(s * 6, -131, 96), p3(s * 6, -132, 88), V((0, -1, 0)), 0.045, 0.03, 0.015, 0.012, M["tooth"], 0.3)   # fangs
+        y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.64) for dx in (-9, 9) for dz in (-7, 7))
+        E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.4, -1, 0.05), 10, 8, ("rim", "glow", "eye", "shine"), iris=False, e0=-0.05)
+        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.05), ch=0.4, taper=0.9)
+        pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 10, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["dark"])              # stern brow
+        e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 30, -70, 150), "Head")
+        n = (s * 0.6, -1, 0.15)
+        pk.pillow(e, (s * 38, -66, 170), (22, 7, 38), lambda j: fur(1, j, j in (4, 5)), n, ch=0.34, taper=0.6)
+        pk.pillow(e, (s * 39, -72, 168), (14, 2.5, 28), lambda j: M["pink" if j % 2 else "pink2"], n, ch=0.34, taper=0.6)
+        pk.bp.gem(e, p3(s * 43, -64, 206), V((s * 0.3, 0.1, 1)).normalized(), 0.08, 0.2, CY(), sides=4, turn=0.5, waist=0.35)
+    for k, (y, z) in enumerate(((-64, 166), (-50, 156))):                          # crystals on the crown
+        pk.bp.gem(q, p3(0, y, z), V((0, 0.4, 1)).normalized(), 0.07, 0.18, CY(), sides=4, turn=0.5, waist=0.35)
+
+STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
+pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE)
