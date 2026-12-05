@@ -157,6 +157,8 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Fur crests: few broad leaf blades (width ~40 px of a 360 px figure) lying back at ~35 deg, lengths varied; many thin blades read as a hedgehog.
 - A visible neck needs room: shoulder armour and chest shell must start BELOW the jaw, and the lower front mane blades must be skipped, else the head sits on the armour.
 - Cream belly/throat strips must lie OUTSIDE the octagon on every side (12-point ring incl. (1.07, -0.53)); a 4-corner strip cuts through the diagonal faces and shows only as thin lines.
+- Gold lattice via PINGPONG: offset the input by half a period (MULTIPLY_ADD +0.5), else tiny faces with uv (0,0) render completely gold (gold stripes on thin tails).
+- A second reference sheet for one body region (user-supplied) wins over the main sheet for that region; compare with its own boxes and report the main-sheet score drop.
 - Hero azimuth for long bodies: ~58 deg, at 24 deg the head hides body and tail.
 - Plate props (lantern, tree) at 1.5x the first guess: next to a boss they otherwise look like toys.
 

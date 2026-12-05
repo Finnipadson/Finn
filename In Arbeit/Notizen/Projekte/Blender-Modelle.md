@@ -20,7 +20,7 @@
 - **Kristall-Sphinx** – geflügelte ägyptische Tempelkatze im Block-Stil auf Sandstein-Platte (03.12.2026), Bau aus zwei Konzeptblättern (86/82/82 %), animiert als 6-s-Loop (Stampfen, Flügelschlag, Brüllen, Lichtwelle in der Platte); offen: Roblox
 - **Yeti-König** – brüllender Eisaffe mit Krone, Goldrüstung und Eiskristallen auf runder Frostplatte (03.12.2026), Bau aus zwei Konzeptblättern (89/88/86 %), animiert als 7-s-Video (Brusttrommeln, Faustschlag, Lichtwelle im Eis); offen: Roblox
 - **Kristalldrache** – brüllender Drache mit Flügeln, Goldrüstung und Kristallen auf runder Sechseck-Platte mit Dracheneiern (03.12.2026), Bau aus zwei Konzeptblättern (83/85/85 %), animiert als 7-s-Video (Kristallbrüllen mit Aufstampfen, Strahl und Lichtwelle); offen: Roblox
-- **Kirschdrache** – roter chinesischer Drache mit Kirschblüten-Mähne, Geweih mit Laternen, Goldkragen und Glücksknoten auf runder Kirschblüten-Hof-Platte (05.12.2026), Bau aus zwei Konzeptblättern (77/70/72 %, Hals, Körper + Schwanz nach Feedback neu); offen: Animation, Roblox
+- **Kirschdrache** – roter chinesischer Drache mit Kirschblüten-Mähne, Geweih mit Laternen, Goldkragen und Glücksknoten auf runder Kirschblüten-Hof-Platte (05.12.2026), Bau aus zwei Konzeptblättern (Hals neu, Körper/Schwanz/Hinterteil nach eigenem Körperblatt neu); offen: Animation, Roblox
 - **Knochendrache** – untoter Drache mit Rippen, Kristallherz und zerrissenen Flügeln auf runder Friedhofs-Platte mit Schädelhaufen (03.12.2026), Bau aus zwei Konzeptblättern (81/69/80 %), animiert als 7-s-Video (Seelenbrüllen mit Herzschlag, Geisterschädeln und klappernden Schädelhaufen); offen: Roblox
 - **VoxelDrache** – Block-Drache im Roblox-Voxel-Look (dunkelblau, türkis leuchtend), Atmen + Flügelschlag + Schwanzpendeln
 
