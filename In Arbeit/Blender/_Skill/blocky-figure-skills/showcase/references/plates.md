@@ -153,6 +153,9 @@ State counts for slabs/clusters/marks; the TOP VIEW decides when panels disagree
 - Pinks turn lavender under the studio light: pick warmer pinks than the swatch (#FA9DB8 instead of #F49AC1).
 - Open a jaw by setting the same `frame` (rotation about the jaw pivot) on all parts of the jaw family before adding geometry.
 - Blossoms on the back vanish in the fur crest: put them on the flanks of the crest, alternating left and right.
+- Serpent bodies: interpolate the spine with Catmull-Rom and loft 4 rings per segment with overlapping ends; 2 rings per segment with gaps look like train cars.
+- Fur crests: few broad leaf blades (width ~40 px of a 360 px figure) lying back at ~35 deg, lengths varied; many thin blades read as a hedgehog.
+- Hero azimuth for long bodies: ~58 deg, at 24 deg the head hides body and tail.
 - Plate props (lantern, tree) at 1.5x the first guess: next to a boss they otherwise look like toys.
 
 ## Lessons from the Knochendrache (bones, torn skin)

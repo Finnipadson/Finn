@@ -102,52 +102,56 @@ def thorn(q, pts, ws, n, mats, s=1, t=None, ch=0.26, step=1.12):
         a, b = V(a), V(b); d = (b - a).normalized() * (1.2 if i else 0); e = step if i else 1.0; l = i == len(pts) - 2; bp.chunk(q, p3(*mir(s, a - d)), p3(*mir(s, b)), V(mir(s, n)), ws[i] * e / 100, t[i] * e / 100, (0.9 if l else ws[i + 1]) / 100, (0.9 if l else t[i + 1]) / 100, M[mats[i % len(mats)]], ch=ch)
 
 # ---------------------------------------------------------------- spine: neck, body and tail as one chain of scale segments
-SP = [(440, 135, 24, 24), (430, 165, 28, 29), (424, 198, 33, 33), (430, 228, 42, 40), (448, 252, 54, 44), (492, 262, 54, 42), (540, 262, 52, 40), (590, 257, 50, 40), (638, 248, 48, 38),
-      (684, 245, 46, 37), (725, 250, 43, 36), (752, 252, 38, 32), (768, 230, 32, 24), (774, 197, 29, 21), (772, 162, 26, 19), (764, 132, 24, 18), (748, 114, 21, 16), (726, 110, 18, 14), (708, 118, 13, 11)]
-OWN = ["Neck2", "Neck2", "Neck1", "Body", "Body", "Body", "Body", "Body", "Body", "Body", "Tail1", "Tail1", "Tail2", "Tail2", "Tail3", "Tail3", "Tail4", "Tail4"]
+SP = [(440, 135, 24, 24), (430, 165, 28, 29), (424, 198, 33, 33), (430, 228, 40, 38), (448, 252, 50, 42), (482, 276, 46, 33), (522, 277, 43, 30), (562, 261, 41, 29),
+      (602, 243, 40, 29), (642, 236, 39, 29), (682, 247, 37, 28), (716, 264, 35, 27), (748, 266, 32, 25), (774, 245, 29, 23), (782, 211, 27, 22), (770, 177, 25, 21),
+      (750, 148, 23, 19), (735, 121, 21, 17), (746, 101, 18, 15), (770, 104, 15, 13), (783, 122, 11, 10)]
+# body waves: low behind the chest, hump in the middle, low at the hips; the tail rises as an S and rolls over backwards at the top (concept SIDE)
+OWN = ["Neck2", "Neck2", "Neck1"] + ["Body"] * 9 + ["Tail1"] * 2 + ["Tail2"] * 2 + ["Tail3"] * 2 + ["Tail4"] * 2
 def sp(u):
-    """Point on the spine (float index): centre (0, y, z), tangent t (towards the tail), dorsal normal n, half width w, half height h - all in pixels."""
-    i = max(0, min(len(SP) - 2, int(u))); f = u - i; a, b = SP[i], SP[i + 1]; c = V((0, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
-    tg = lambda j: V((0, SP[min(j + 1, len(SP) - 1)][0] - SP[max(j - 1, 0)][0], SP[min(j + 1, len(SP) - 1)][1] - SP[max(j - 1, 0)][1])).normalized()
-    t = (tg(i) * (1 - f) + tg(i + 1) * f).normalized(); n = V((0, t.z, -t.y)); return c, t, n, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f
+    """Point on the spine (Catmull-Rom through SP, float index): centre (0, y, z), tangent t (towards the tail), dorsal normal n, half width w, half height h - all in pixels."""
+    i = max(0, min(len(SP) - 2, int(u))); f = u - i; Q = [V(SP[max(0, min(len(SP) - 1, j))]) for j in (i - 1, i, i + 1, i + 2)]
+    a = 0.5 * (2 * Q[1] + (Q[2] - Q[0]) * f + (2 * Q[0] - 5 * Q[1] + 4 * Q[2] - Q[3]) * f * f + (3 * Q[1] - Q[0] - 3 * Q[2] + Q[3]) * f ** 3)
+    d = 0.5 * ((Q[2] - Q[0]) + 2 * (2 * Q[0] - 5 * Q[1] + 4 * Q[2] - Q[3]) * f + 3 * (3 * Q[1] - Q[0] - 3 * Q[2] + Q[3]) * f * f)
+    t = V((0, d[0], d[1])).normalized(); n = V((0, t.z, -t.y)); return V((0, a[0], a[1])), t, n, a[2], a[3]
 OCT = ((1, 0.52), (0.62, 1), (-0.62, 1), (-1, 0.52), (-1, -0.52), (-0.62, -1), (0.62, -1), (1, -0.52))
+BELLY = ((1.05, -0.42), (0.7, -1.08), (-0.7, -1.08), (-1.05, -0.42), (-0.95, -0.42), (-0.6, -0.97), (0.6, -0.97), (0.95, -0.42))
+BELLY2 = ((0.55, -0.92), (-0.55, -0.92), (-0.5, -1.08), (0.5, -1.08))      # narrow cream strip on the back of the rising tail
 def _spine():
     for k in ("Body", "Neck1", "Neck2", "Tail1", "Tail2", "Tail3", "Tail4"):
-        part(k, (0, SP[{"Neck2": 2, "Neck1": 3, "Body": 7, "Tail1": 11, "Tail2": 12, "Tail3": 14, "Tail4": 16}[k]][0], SP[{"Neck2": 2, "Neck1": 3, "Body": 7, "Tail1": 11, "Tail2": 12, "Tail3": 14, "Tail4": 16}[k]][1]), {"Neck2": "Neck1", "Neck1": "Body", "Body": None, "Tail1": "Body", "Tail2": "Tail1", "Tail3": "Tail2", "Tail4": "Tail3"}[k])
+        part(k, (0, SP[{"Neck2": 2, "Neck1": 3, "Body": 8, "Tail1": 12, "Tail2": 14, "Tail3": 16, "Tail4": 18}[k]][0], SP[{"Neck2": 2, "Neck1": 3, "Body": 8, "Tail1": 12, "Tail2": 14, "Tail3": 16, "Tail4": 18}[k]][1]), {"Neck2": "Neck1", "Neck1": "Body", "Body": None, "Tail1": "Body", "Tail2": "Tail1", "Tail3": "Tail2", "Tail4": "Tail3"}[k])
     for i in range(len(SP) - 1):
         k = OWN[i]
-        q, g, e = P[k], G[k], E[k]; R = []
-        for u, sh in ((i, 1.2), (i + 1, -1.2)):
-            c, t, n, w, h = sp(u); R.append([p3(*(c + X * (a * w) + n * (b * h) + t * sh)) for a, b in OCT])
-        bp.loft(q, R, lambda j: M[("red", "red3", "red3", "red", "red2", "red2", "red2", "red2")[j]])
-        B = []                                                              # cream belly plate with gold edge
-        for u, sh in ((i, 3.5), (i + 1, -3.5)):
-            c, t, n, w, h = sp(u); B.append([p3(*(c + X * (a * w) + n * (b * h) + t * sh)) for a, b in (((1.05, -0.42), (0.7, -1.08), (-0.7, -1.08), (-1.05, -0.42), (-0.95, -0.42), (-0.6, -0.97), (0.6, -0.97), (0.95, -0.42)) if i < 11 else ((0.66, -0.97), (-0.66, -0.97), (-0.6, -1.13), (0.6, -1.13)))])
-        bp.loft(e, B, M["cream"])
-    # pink spine fur: a centre row (broad side to the side views) and two smaller rows tilted out (back view)
-    u = 3.4
-    while u < 11.8:
-        c, t, n, w, h = sp(u); k = OWN[int(u)]; L = 34 + 34 * math.sin(math.pi * min(1, max(0, (u - 3.4) / 8.4))) ** 0.7; r = c + n * (h * 0.78)
-        fur(K[k], r, r + (n * 0.62 + t * 0.8).normalized() * L, 28)
-        for s in (1, -1): fur(K[k], r + X * (s * w * 0.42) - t * 4, r + X * (s * (w * 0.42 + L * 0.3)) + (n * 0.7 + t * 0.7).normalized() * L * 0.72 - t * 4, 20, (s, 0, 0.4))
-        u += 0.55
-    for u, r, tn, sx in ((4.9, 18, 0.2, 1), (6.3, 19, 0.9, -1), (7.7, 19, 0.4, 1), (9.1, 18, 1.2, -1)):          # 5 blossoms on the back (the last one sits on the rising tail)
+        q, g, e = P[k], G[k], E[k]
+        ring = lambda u, sh, S, gr=0: [p3(*(sp(u)[0] + X * (a * (sp(u)[3] + gr)) + sp(u)[2] * (b * (sp(u)[4] + gr)) + sp(u)[1] * sh)) for a, b in S]
+        US = ((i, -1.5), (i + 1 / 3, 0), (i + 2 / 3, 0), (i + 1, 1.5))          # 4 rings per scale segment: the chain bends smoothly
+        bp.loft(q, [ring(u, sh, OCT) for u, sh in US], lambda j: M[("red", "red3", "red3", "red", "red2", "red2", "red2", "red2")[j]])
+        bp.loft(e, [ring(u, sh * 3, BELLY if i < 12 else BELLY2) for u, sh in ((i, -0.8), (i + 1 / 3, 0), (i + 2 / 3, 0), (i + 1, 0.8))], M["cream"])        # cream belly plate (gold edge) on the lower side / back of the rising tail
+    # pink fur crest: long leaf blades lying back along the top, lengths vary, side tufts alternate left / right
+    u, j = 4.6, 0
+    while u < 12.7:
+        c, t, n, w, h = sp(u); k = OWN[int(u)]; p = (u - 4.6) / 8.1; L = (40 + 32 * math.sin(math.pi * p) ** 0.7) * (0.85 + 0.3 * ((j * 0.618) % 1)); r = c + n * (h * 0.8); s = 1 if j % 2 else -1
+        fur(K[k], r - t * 3, r + (n * 0.58 + t * 0.82).normalized() * L, 40, bend=0.25)                      # broad leaf blades lying back
+        fur(K[k], r + X * (s * w * 0.4) + t * 9, r + (n * 0.45 + t * 0.8 + X * (s * 0.55)).normalized() * L * 0.8 + X * (s * w * 0.4) + t * 9, 34, (s, 0, 0.55), bend=0.2)
+        u += 0.58; j += 1
+    for u, r, tn, sx in ((6.0, 18, 0.2, 1), (7.7, 19, 0.9, -1), (9.4, 18, 0.4, 1), (11.1, 16, 1.2, -1)):     # blossoms on the flanks of the crest
         c, t, n, w, h = sp(u); flower(K[OWN[int(u)]], c + X * (sx * w * 0.62) + n * (h * 0.75 + 6), wd(X * (sx * 0.75) + n * 0.6), r, cup=24, turn=tn)
-    u = 11.2
-    while u < 14.8:                                                         # fur on the outer side of the rising tail (back view: pink column)
-        c, t, n, w, h = sp(u); k = OWN[int(u)]; r = c - n * (h * 0.7)
-        fur(K[k], r, r + (-n * 0.85 + t * 0.35).normalized() * 46, 26, (1, 0, 0))
-        for s in (1, -1): fur(K[k], r + X * (s * w * 0.45), r + X * (s * (w * 0.45 + 14)) + (-n * 0.8 + t * 0.4).normalized() * 36, 22, (s, 0, 0.4))
-        u += 0.5
-    c, t, n, w, h = sp(12.8); flower(K[OWN[12]], c - n * (h + 12), wd(-n), 15, cup=30, turn=0.6)
-    # tail: gold ring before the fan, the fan of three layers, knot tassel inside the loop
-    c, t, n, w, h = sp(16.6); g = G["Tail4"]; bp.loft(g, [[p3(*(c + X * (a * (w + 3)) + n * (b * (h + 3)) + t * dt)) for a, b in OCT] for dt in (-5, 5)], M["gold"])
-    F_ = V((0, 746, 102)); k = K["Tail4"]
-    for a, L in ((215, 66), (235, 80), (255, 88), (275, 94), (295, 98), (315, 100), (335, 98), (355, 92), (375, 84), (395, 74), (415, 62)):
-        for da, kl, tilt, wb in ((0, 1.0, 0, 30), (12, 0.66, 0, 24), (6, 0.8, 28, 24), (6, 0.8, -28, 24)):
-            r_ = math.radians(a + da); d = V((math.sin(math.radians(tilt)), math.cos(r_) * math.cos(math.radians(tilt)), math.sin(r_) * math.cos(math.radians(tilt))))
-            fur(k, F_ + d * 10, F_ + d * (L * kl), wb, (1, 0, 0) if not tilt else (math.cos(math.radians(tilt)), 0, 0.3), bend=0.25)
-    q, g, k, w, e, d = part("TailTassel", (0, 760, 128), "Tail4"); knot(q, g, (0, 760, 134), 0.7, 156)
+    c, t, n, w, h = sp(13.1); flower(K[OWN[13]], c + n * (h + 5) + X * 8, wd(n * 0.8 + X * 0.5), 16, cup=26, turn=0.6)     # blossom at the tail root
+    u = 12.8
+    while u < 14.6:                                                         # short fur on the front of the rising tail
+        c, t, n, w, h = sp(u); r = c + n * (h * 0.7); fur(K[OWN[int(u)]], r, r + (n * 0.7 + t * 0.7).normalized() * 32, 34, (1, 0, 0), bend=0.2); u += 0.6
+    # tail plume: long blades on the outer side of the curl, sweeping along it; tip blades fall back and down
+    u = 14.6
+    while u < 20.0:
+        c, t, n, w, h = sp(u); k = K[OWN[int(u)]]; p = (u - 14.6) / 5.4; L = 32 + 40 * math.sin(math.pi * min(1, p * 0.62 + 0.08)) ** 0.8; r = c + n * (h * 0.7)
+        fur(k, r, r + (n * 0.78 + t * 0.6).normalized() * L, 44, (1, 0, 0), bend=0.25)
+        for s in (1, -1): fur(k, r + X * (s * w * 0.4) + t * 6, r + X * (s * L * 0.18) + (n * 0.7 + t * 0.6).normalized() * L * 0.78 + t * 6, 34, (0.9, 0, s * 0.4), bend=0.2)
+        u += 0.45
+    c, t, n, w, h = sp(19.9); k = K["Tail4"]
+    for ang, L in ((-0.35, 50), (0.05, 62), (0.45, 58), (0.85, 46)):
+        dv = (t * math.cos(ang) + n * math.sin(ang)).normalized(); fur(k, c, c + dv * L, 40, (1, 0, 0), bend=0.25)
+    # gold ring before the plume tip, knot tassel hanging inside the curl
+    c, t, n, w, h = sp(19.2); g = G["Tail4"]; bp.loft(g, [[p3(*(c + X * (a * (w + 3)) + n * (b * (h + 3)) + t * dt)) for a, b in OCT] for dt in (-5, 5)], M["gold"])
+    q, g, k, w, e, d = part("TailTassel", (0, 764, 122), "Tail4"); knot(q, g, (0, 764, 131), 0.7, 164)
 
 def knot(q, g, c, k, z1):
     """Red Chinese knot (diamond + 5 loops) facing -Y at c, gold cap, tassel down to row z1. k = size factor."""
@@ -284,7 +288,7 @@ def run(out_dir, mode="sheet", preset=None):
     sc = bpy.context.scene; sc.frame_set(1)
     if mode in ("blend", "all"): bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kirschdrache.blend")); print("BLEND saved")
 
-def stage(res=1080): bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=24.0, elevation=9.0, lens=85, res=res, margin=0.68)
+def stage(res=1080): bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=58.0, elevation=11.0, lens=85, res=res, margin=0.68)
 
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]; run(a[0], a[1] if len(a) > 1 else "sheet", a[2] if len(a) > 2 else None)
