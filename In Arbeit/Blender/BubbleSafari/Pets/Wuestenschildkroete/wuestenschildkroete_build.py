@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): tan desert tortoise, faces -Y. domed shell y -100..132 z 40..170 +-106, scutes in purple-brown + orange,
 #   flared rim; 8 cream cone spikes (top, front, back, 2 per side, 1 low at the back); head y -150..-62 z 50..150 with cream face,
 #   yellow eyes x +-30 z 112 + stern brows, red X scar on its LEFT cheek; 4 thick tan legs with cream claws.
-COL = dict(tan="#E0A45C", tan_l="#F0BC78", tan_d="#C08040", edge="#FFE2B8", purple="#6E3E46", purple_l="#84505A", orange="#D98A3A", orange_l="#ECA458",
-           cream="#F2DDB0", cream2="#E2C894", claw="#F4E6C8", spike="#F0B464", spike_d="#D89848", scar="#C0392B", yel="#FFD21E", dark="#5A2E2A")
+COL = dict(tan="#F0B06A", tan_l="#FFC888", tan_d="#D08C48", edge="#FFE2B8", purple="#7E4A4C", purple_l="#94606A", orange="#F09A50", orange_l="#FFB060",
+           cream="#FCE2B8", cream2="#F2D2A0", claw="#F2EEF0", spike="#FFD478", spike_d="#F0B456", scar="#C0392B", yel="#FFD21E", dark="#5A2E2A")
 FUR = ("tan", "tan_l", "tan_d", "cream", "cream2", "purple", "purple_l", "orange", "orange_l")
 tan = pk.mix("tan", "tan_l", "tan_d")
 ST = ((42, -96, 126, 100), (54, -104, 136, 108), (72, -100, 132, 106), (94, -92, 124, 98), (116, -80, 116, 92), (136, -66, 104, 78), (154, -44, 84, 56), (168, -14, 60, 32), (176, 10, 40, 14))
@@ -40,7 +40,8 @@ def _shell():
         pk.pillow(q, p, (12, 6, 7), lambda j: M["purple" if j % 2 else "purple_l"], (n[0], n[1], -0.15), (0, 0, 1), 0.3)
     pk.plates(q, ST, ((76, 16, 0, 16, 11), (110, 12, 15, 19, 13), (144, 8, 0, 17, 12)),
               lambda r, k: M[("orange", "orange_l")[(r + k) % 2]], e=0, ex=0.82, th=8, seed=3, top=22)
-    pk.pillow(q, (0, 24, 178), (12, 6, 12), M["orange_l"], (0, 0, 1), (0, 1, 0), 0.3)
+    for k, (rr, z) in enumerate(((26, 168), (19, 174), (12, 179))):              # centre scute as a stepped pyramid
+        pk.pillow(q, (0, 24, z), (rr, 6, rr), M[("orange", "orange_l", "orange")[k]], (0, 0, 1), (0, 1, 0), 0.25)
     for k in range(8):                                                           # 8 big cone spikes around the shell, pointing outwards
         a = 45 * k + 22.5; p, n = pk.zsurf(ST, 120, a, 6, 0.82)
         cone(q, p, (n[0], n[1], 0.6), 42, 17, k)
@@ -66,4 +67,5 @@ def _head():
     for k in (1, -1): pk.line(d, [tuple(p + sd * -8 + u * (-8 * k)), tuple(p + sd * 8 + u * (8 * k))], 3.4, 1.6, tuple(n), "scar")
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Wuestenschildkroete", "wueste", 3, COL, FUR, STEPS, HERE)
+pk.main("Wuestenschildkroete", "wueste", 3, COL, FUR, STEPS, HERE,
+        shots=[((0, 22, 130), 0, 89.9, 290), ((0, -128, 104), 90, 5, 140)])     # A: Panzer von oben, B: Kopf von der Seite
