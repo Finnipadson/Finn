@@ -11,7 +11,7 @@ COL = dict(white="#F6F8FC", white2="#E4E8F2", edge="#FFFFFF", grey="#8A98C8", gr
            ice_d="#3A86D8", beak="#3A3E50", talon="#5A4434", talon_l="#76584A", yel="#FFC81E", dark="#2E3248")
 FUR = ("white", "white2")
 BT = ((22, -46, 40, 42), (42, -70, 56, 64), (68, -84, 60, 76), (94, -88, 56, 78), (118, -84, 48, 68), (140, -82, 36, 58), (160, -88, 30, 60),
-      (178, -86, 26, 60), (190, -74, 18, 52), (198, -54, 4, 34))
+      (176, -86, 26, 60), (184, -74, 18, 50))
 EX = 0.74
 
 def feather(q, p, n, fl, keys, L, w, seed):
@@ -21,7 +21,7 @@ def _body():
     q, d = part("Body", (0, -10, 100))
     pk.zbody(q, BT, lambda i, j: M["white" if (i + j) % 3 else "white2"], n=22, ex=EX, seed=3, top="white", bottom="white2")
     rnd = random.Random(2); k = 0                                                # layered pointed feathers, NOT cube puffs
-    for z in range(34, 196, 15):
+    for z in range(34, 186, 15):
         for a in range(0, 360, 18):
             aa = a + rnd.uniform(-6, 6) + (10 if (z // 12) % 2 else 0); c, sn = math.cos(math.radians(aa)), math.sin(math.radians(aa))
             if z > 124 and sn < -0.35: continue                                     # face disc stays clear
@@ -39,7 +39,7 @@ def _body():
         pk.pillow(W, (s * 70, 20, 104), (46, 12, 46), lambda j: M["white2" if j % 2 else "white"], (s, 0, 0), (0, 0, 1), 0.34)   # wing base under the feathers
         rows = (((150, 140), (-26, 40), 34, 26, (("white", "white2"), ("grey", "grey_l"), ("white", "white2"))),            # coverts
                 ((124, 116), (-20, 50), 42, 24, (("white2", "white"), ("grey_l", "grey"), ("white", "grey_l"))),           # secondaries
-                ((100, 92), (-8, 60), 62, 22, (("ice_l", "ice"), ("ice", "ice_d"), ("ice_l", "ice"))))                  # ice primaries
+                ((100, 92), (-8, 60), 76, 22, (("ice_l", "ice"), ("ice", "ice_d"), ("ice_l", "ice"))))                  # ice primaries
         for r, ((z0, z1), (y0, y1), Lf, w, cols) in enumerate(rows):
             for i in range(5):
                 t = i / 4; y = y0 + (y1 - y0) * t; z = z0 + (z1 - z0) * t
@@ -66,10 +66,10 @@ def _head():
         E = pk.eye(q, (s * 26, y0 - 0.6, 160), (s * 0.35, -1, 0.05), 12, 10, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (5, 0.8, 7), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 12, 8, -0.01), E(s * 14, 17, -0.01), V((s * 0.35, -1, 0.3)), 0.12, 0.1, M["grey_l"])          # stern V brow: light feather V like the concept
-        for k, (a, b, w, mats) in enumerate((((s * 34, -50, 184), (s * 58, -44, 228), 20, ("grey_d", "grey")), ((s * 42, -42, 180), (s * 66, -36, 214), 16, ("ice", "ice_l")),
-                                              ((s * 26, -48, 188), (s * 42, -46, 224), 14, ("grey", "grey_l")), ((s * 46, -34, 176), (s * 70, -26, 200), 13, ("ice_l", "ice")))):
+        for k, (a, b, w, mats) in enumerate((((s * 34, -50, 184), (s * 70, -44, 236), 20, ("grey_d", "grey")), ((s * 42, -42, 180), (s * 80, -36, 220), 16, ("ice", "ice_l")),
+                                              ((s * 26, -48, 188), (s * 52, -46, 232), 14, ("grey", "grey_l")), ((s * 46, -34, 176), (s * 70, -26, 200), 13, ("ice_l", "ice")))):
             pk.lf(q, a, b, (s * 0.3, -1, 0.2), w, k, mats=mats, th=7, fold=2, wide=0.45, neck=0.6)          # big spiky ear tufts
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Schneeeule", "schnee", 1, COL, FUR, STEPS, HERE, light=1.2, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.6},
+pk.main("Schneeeule", "schnee", 1, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (0, -8, 6), "WingL": (8, 0, 0), "WingR": (-8, 0, 0)}, light=1.2, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.6},
         shots=[((62, 20, 100), 90, 5, 210), ((0, -100, 168), 0, 3, 150)])     # A: Fluegel von der Seite, B: Gesicht mit Brauen
