@@ -28,12 +28,12 @@ def _body():
     pk.fur(q, tp, ("body_l", "body", "body_d"), L=(20, 26), w=(12, 15), seed=2, th=6.0)
     for s in (1, -1):
         W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 70, 20, 84), "Body")
-        rows = ((42, ("brown", "brown_l")), (25, ("olive", "olive_d")), (9, ("olive_d", "teal")), (-7, ("brown_l", "body_d")))
-        for r, (a, keys) in enumerate(rows):                                      # shingled feather blocks, back = tips
-            for c, y in enumerate(range(-26 + r * 4, 72, 16)):
+        rows = ((44, ("body_l", "body")), (26, ("olive", "olive_d")), (8, ("olive_d", "teal")), (-10, ("brown", "brown_l")))
+        for r, (a, keys) in enumerate(rows):                                      # folded wing: rows of pointed feather blades flowing back
+            for c, y in enumerate(range(-24 + r * 6, 70, 16)):
                 aa = 90 - s * (90 - a) if s > 0 else 90 + (90 - a)
-                p, n = pk.ysurf(BT, y, aa, 3 + r * 1.5, EX); k = keys[1] if (keys[1] == "teal" and 3 <= c <= 4) else keys[0] if keys[1] == "teal" else keys[(c + r) % 2]
-                pk.pillow(W, p, (11, 6, 12), M[k], n, (0, 1, -0.25), 0.3, 0.88)
+                p, n = pk.ysurf(BT, y, aa, 2 + r * 1.5, EX); k = "teal" if (keys[1] == "teal" and 2 <= c <= 3) else keys[0] if keys[1] == "teal" else keys[(c + r) % 2]
+                pk.fur(W, [(p, n, (0, 1, -0.3))], (k, k), L=(24, 29), w=(17, 20), seed=r * 20 + c, th=6.0)
         prim = [(pk.ysurf(BT, y, 90 - s * 90 if s > 0 else 180, 6, EX)[0], (s, 0.2, 0.1), (0, 1, 0.35)) for y in (66, 74, 82)]
         pk.fur(W, prim, ("body_l", "body_d"), L=(24, 30), w=(12, 14), seed=3 + s, th=6.0)                     # cream primaries pointing back
         L, ld = part(f"Leg{'L' if s > 0 else 'R'}", (s * 30, 0, 30), "Body")
@@ -49,18 +49,22 @@ def _neck():
     pk.limb(q, [(0, -41, 133, 25, 23), (0, -40, 146, 25, 23)], lambda j: M["green"])
 
 EYE_X, EYE_Z = 28, 172
-HT = ((136, -64, -2, 30), (150, -72, 2, 38), (168, -74, 4, 40), (184, -72, 2, 38), (196, -64, -4, 33), (206, -52, -14, 24))
+HT = ((136, -66, -2, 32), (150, -74, 2, 40), (168, -76, 4, 42), (186, -74, 2, 41), (198, -70, -2, 38), (207, -62, -8, 32))
 def _head():
     q, d = part("Head", (0, -26, 160), "Neck")
-    pk.zbody(q, HT, lambda i, j: M["cap" if (i + j) % 3 else "green_d"] if i >= 4 else green(i, j, 3 < j < 8), ex=0.42, seed=4, top="cap")   # BOXY head, dark cap
+    def hm(i, j):
+        c = math.cos(math.radians(pk.ang(j, 20)))
+        if i >= 3 and abs(c) < 0.42: return M["cap" if (i + j) % 3 else "green_d"]          # darker crest stripe over the top
+        return green(i, j, 3 < j < 8)
+    pk.zbody(q, HT, hm, ex=0.3, seed=4, top="cap")                                               # BOXY head (flat sides, flat top)
     pk.pillow(q, (0, -96, 148), (19, 22, 5.5), lambda j: M["bill"], (0, -1, -0.1), ch=0.32, taper=0.98)                      # wide flat bill
     pk.pillow(q, (0, -92, 139), (16, 18, 4), M["bill_d"], (0, -1, -0.15), ch=0.35, taper=0.95)
     for s in (1, -1):
         pk.pillow(q, (s * 7, -108, 154), (2.5, 3, 1), M["bill_d"], (0, 0, 1), (0, 1, 0), 0.4)                     # nostrils
         y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.42) for dx in (-8, 8) for dz in (-8, 8))
-        E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.35, -1, 0.05), 10, 9, ("rim", "yel", "eye", "shine"), iris=False)
-        pk.pillow(q, tuple(E(1.5, -1, 0.025) * 100), (4.5, 0.8, 6.5), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.chunk(q, E(-s * 12, 9, -0.03), E(s * 12, 15, -0.03), V((s * 0.35, -1, 0.4)).normalized(), 0.07, 0.06, 0.07, 0.06, M["cap"], 0.3)   # stern lid, low at the bill
+        y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.3) for dx in (-8, 8) for dz in (-8, 8))
+        E = pk.auge_gelb(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.35, -1, 0.05), 9.5, 9, ("cap", "yel", "eye", "shine"))
+        pk.braue(q, E, 9.5, 9, "cap", s, th=5, lift=3, drop=8)                             # stern dark-green wedge brow
 
 def _reeds():
     """4 cattails + reed blades out of the back on its LEFT side (details-sumpf DETAIL A)."""
@@ -75,4 +79,5 @@ def _reeds():
         pk.lf(q, a, b, n, 10, i, th=3.5, fold=2.0, wide=0.25, neck=0.6)
 
 STEPS = [("body", _body), ("neck", _neck), ("head", _head), ("reeds", _reeds)]
-pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE)
+pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE,
+        shots=[((40, 50, 168), 90, 5, 170), ((60, 30, 82), 90, 5, 180)])     # A: Rohrkolben von der Seite, B: Fluegel + Schwanz von der Seite
