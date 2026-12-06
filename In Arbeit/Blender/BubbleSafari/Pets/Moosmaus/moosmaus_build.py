@@ -76,5 +76,5 @@ def _head():
     pk.toadstool(q, (24, -38, 192), (0.3, 0.1, 1), 8, 10, 5)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE,
+pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE, side_az=70,
         shots=[((48, -50, 178), 20, 5, 150), ((80, 88, 105), 90, 5, 150)])     # A: Ohr + Kopfmoos, B: Ringelschwanz mit Fliegenpilz
