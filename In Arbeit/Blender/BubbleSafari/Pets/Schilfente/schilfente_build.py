@@ -14,7 +14,7 @@ COL = dict(body="#EDE2D2", body_l="#F7EEE2", body_d="#D8CAB6", edge="#FFFFFF", b
            foot="#FF9A1E", foot_l="#FFB54A", cat="#9A6A2A", cat_d="#7A5220", stalk="#5FA83A", stalk_d="#468A2A", yel="#FFD21E")
 FUR = ("body", "body_l", "body_d", "brown", "brown_l", "green", "green_l", "green_d", "cap", "olive", "olive_d")
 body = pk.mix("body", "body_l", "body_d"); green = pk.mix("green", "green_l", "green_d")
-BT = ((-66, 50, 102, 28), (-58, 36, 114, 48), (-40, 28, 122, 60), (-6, 26, 124, 64), (30, 28, 120, 62), (60, 36, 114, 52), (80, 50, 110, 36), (92, 66, 112, 16))
+BT = ((-59, 50, 102, 28), (-52, 36, 114, 48), (-36, 28, 122, 60), (-5, 26, 124, 64), (27, 28, 120, 62), (49, 36, 114, 52), (65, 50, 110, 36), (76, 66, 112, 16))
 EX = 0.72
 
 def _body():
@@ -24,7 +24,7 @@ def _body():
         if (i <= 2 and sn > 0.0) or (i == 3 and sn > 0.55): return M["brown" if (i + j) % 3 else "brown_l"]                     # brown chest bib
         return body(i, j, 4 < j < 13)
     pk.ybody(q, BT, mat, n=18, ex=EX, front="brown", back="body")
-    tp = [((x, 92, 108 + abs(x) * 0.2), (x / 30, 1, 0.4), (x / 40, 1, 0.9)) for x in (-14, -5, 5, 14)]   # cream tail feathers, up at the back
+    tp = [((x, 76, 108 + abs(x) * 0.2), (x / 30, 1, 0.4), (x / 40, 1, 0.9)) for x in (-14, -5, 5, 14)]   # cream tail feathers, up at the back
     pk.fur(q, tp, ("body_l", "body", "body_d"), L=(20, 26), w=(12, 15), seed=2, th=6.0)
     for s in (1, -1):
         W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 70, 20, 84), "Body")
@@ -38,7 +38,7 @@ def _body():
         pk.fur(W, prim, ("body_l", "body_d"), L=(24, 30), w=(12, 14), seed=3 + s, th=6.0)                     # cream primaries pointing back
         L, ld = part(f"Leg{'L' if s > 0 else 'R'}", (s * 30, 0, 30), "Body")
         pk.limb(L, [(s * 30, -6, 38, 8, 8), (s * 31, -16, 10, 7, 7)], lambda j: M["foot"])
-        pk.pillow(L, (s * 33, -36, 5.5), (21, 23, 5.5), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
+        pk.pillow(L, (s * 33, -38, 6.5), (22, 27, 6.5), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
         for dx in (-9, 0, 9):
             pk.line(ld, [(s * 33 + dx * 1.15, -56, 11), (s * 33 + dx * 0.4, -28, 11)], 2.0, 1.0, (0, 0, 1), "bill_d")
 
@@ -69,15 +69,15 @@ def _head():
 def _reeds():
     """4 cattails + reed blades out of the back on its LEFT side (details-sumpf DETAIL A)."""
     q, d = part("Reeds", (36, 44, 110), "Body")
-    for i, (base, top, h) in enumerate((((26, 30, 112), (30, 40, 238), 34), ((40, 46, 108), (52, 60, 216), 30), ((30, 58, 108), (36, 80, 202), 28), ((46, 34, 106), (66, 24, 192), 26))):
+    for i, (base, top, h) in enumerate((((26, 30, 112), (30, 40, 238), 34), ((40, 46, 108), (52, 60, 216), 30), ((30, 58, 108), (36, 80, 202), 28), ((46, 34, 106), (56, 28, 194), 26))):
         A, B = V(base), V(top); u = (B - A).normalized(); c0 = B - u * (h + 6)
         pk.limb(q, [tuple(A) + (3.8, 3.8), tuple(c0) + (3.4, 3.4)], lambda j: M["stalk" if j % 2 else "stalk_d"], up=(1, 0, 0))
         pk.limb(q, [tuple(c0) + (7.5, 7.5), tuple(c0 + u * 4) + (9, 9), tuple(B - u * 8) + (9, 9), tuple(B - u * 6) + (6.5, 6.5)], lambda j: M["cat" if j % 2 else "cat_d"], up=(1, 0, 0))
         pk.limb(q, [tuple(B - u * 6) + (2, 2), tuple(B + u * 6) + (1.6, 1.6)], lambda j: M["cat_d"], up=(1, 0, 0))
-    for i, (a, b, n) in enumerate((((34, 40, 108), (78, 44, 156), (0, -1, 0.3)), ((30, 56, 108), (64, 84, 160), (0.3, -1, 0.3)), ((22, 40, 108), (6, 24, 168), (-1, -0.4, 0.3)),
+    for i, (a, b, n) in enumerate((((34, 40, 108), (60, 44, 160), (0, -1, 0.3)), ((30, 56, 108), (54, 80, 164), (0.3, -1, 0.3)), ((22, 40, 108), (6, 24, 168), (-1, -0.4, 0.3)),
                                    ((40, 60, 106), (44, 88, 180), (1, 0, 0.2)), ((26, 46, 108), (38, 32, 190), (1, -0.2, 0)))):
         pk.lf(q, a, b, n, 10, i, th=3.5, fold=2.0, wide=0.25, neck=0.6)
 
 STEPS = [("body", _body), ("neck", _neck), ("head", _head), ("reeds", _reeds)]
-pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE,
+pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE, side_az=70, moves={"Neck": (-8, 8, 0), "WingL": (-5, 0, 0), "WingR": (5, 0, 0)},
         shots=[((40, 50, 168), 90, 5, 170), ((60, 30, 82), 90, 5, 180)])     # A: Rohrkolben von der Seite, B: Fluegel + Schwanz von der Seite
