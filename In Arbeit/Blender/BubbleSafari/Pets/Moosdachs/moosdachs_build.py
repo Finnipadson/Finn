@@ -7,9 +7,9 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): bulky badger on 4 short strong legs, faces -Y. body y -70..140 z 16..190 +-96 (dark grey, lighter patches);
 #   wedge head y -138..-40 z 62..190, white stripe from the nose over the head, black mask bands with yellow eyes, white side bands;
 #   back fully covered with moss, 5 red toadstools (2 big on top, 2 on the shoulders, 1 behind); light grey toes.
-COL = dict(grey="#54443E", grey_l="#6C5A52", grey_d="#3E322D", patch="#7A6A62", moss="#7FAF3A", moss_l="#A2C952", moss_d="#58882A", claw="#F2E6D2", claw2="#DCCDB4", edge="#BDB4B0", white="#F2ECE6", white2="#DCD3CC",
+COL = dict(grey="#5A463E", grey_l="#7A6058", grey_d="#3E302A", patch="#8A6B63", moss="#9AA614", moss_l="#B4BA24", moss_d="#5E6410", claw="#F2E6D2", claw2="#DCCDB4", edge="#BDB4B0", white="#FFF4EA", white2="#F4E6DA",
            mask="#2A2422", mask_l="#3A3230", nose="#1E1816", toe="#8A807C", toe_l="#A39894", yel="#FFB51E",
-           red="#E0342A", red_d="#B8241E", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0")
+           red="#F0482C", red_d="#D0361E", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0")
 FUR = ("grey", "grey_l", "grey_d", "patch", "white", "white2")
 grey = pk.mix("grey", "grey_l", "grey_d")
 BT = ((-62, 50, 160, 62), (-40, 22, 178, 82), (0, 18, 182, 86), (50, 18, 166, 84), (92, 22, 144, 74), (114, 30, 124, 58), (130, 44, 106, 38), (140, 60, 90, 18))
@@ -36,9 +36,9 @@ def _body():
             p, n = pk.ysurf(BT, yy, aa, -2, 0.72); pts.append((p, (rnd.uniform(-1, 1), 1, 0.3), (n[0], -0.1, n[2] + 0.2)))
     for y, a in ((-20, -8), (30, -12), (80, -6), (-20, 188), (40, 192), (90, 186), (10, 200), (60, -20)):     # moss patches lower on the flanks
         p, n = pk.ysurf(BT, y, a, -2, 0.72); pts.append((p, (0, 1, 0.2), (n[0], 0, -0.3)))
-    pk.moss(q, [(p, (nn[0], nn[1], nn[2])) for p, _, nn in pts], 3, (6, 9.5))
+    pk.moos2(q, [(p, (nn[0], nn[1], nn[2])) for p, _, nn in pts], 3, (7, 11), ("moss_l", "moss", "moss_d"), (2, 5))
     pk.tuft(q, pts[::9], 5, 15, 20)                                              # a few bigger leaves in the moss
-    for i, (y, a, h, r) in enumerate(((-10, 106, 24, 28), (42, 64, 18, 24), (96, 122, 13, 20))):
+    for i, (y, a, h, r) in enumerate(((-10, 106, 24, 28), (42, 64, 18, 24), (96, 122, 13, 20), (70, 40, 10, 14), (14, 140, 10, 14))):
         p, n = pk.ysurf(BT, y, a, -2, 0.72); pk.toadstool(q, p, (n[0] * 0.5, 0, 1), h, r, i)
     for i, s in enumerate((1, -1)):
         p, n = pk.ysurf(BT, -30 if s > 0 else -36, 28 if s > 0 else 152, -2, 0.72); pk.toadstool(q, p, (s, -0.3, 0.7), 15, 20, 5 + i)
@@ -48,8 +48,8 @@ def _head():
     q, d = part("Head", (0, -80, 110), "Body")
     def mat(i, j):
         a = pk.ang(j, 24); t = abs(((a - 90 + 180) % 360) - 180); sn = math.sin(math.radians(a))
-        if t < 22: return M["white" if (i + j) % 3 else "white2"]                  # centre stripe
-        if t < 66: return M["mask" if (i + j) % 2 else "mask_l"]
+        if t < 30: return M["white" if (i + j) % 3 else "white2"]                  # centre stripe
+        if t < 72: return M["mask" if (i + j) % 2 else "mask_l"]
         if sn > -0.3: return M["white" if (i + j) % 3 else "white2"]              # side bands + cheeks
         return M["grey_d"]
     pk.ybody(q, HT, mat, n=24, ex=0.66, front="white", back="grey")
@@ -57,13 +57,14 @@ def _head():
     for s in (1, -1):
         pk.line(d, [(0, -138, 94), (s * 6, -134, 91), (s * 11, -130, 92)], 1.8, 1.4)
         y0 = pk.yfront(HT, s * 24, 136, 0.66)
-        E = pk.eye(q, (s * 24, y0 - 0.6, 136), (s * 0.6, -1, 0.25), 8.5, 9, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
+        E = pk.eye(q, (s * 24, y0 - 0.6, 136), (s * 0.6, -1, 0.25), 11, 11.5, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(0.5, -0.5, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.6, -1, 0.25), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 11, 9, -0.02), E(s * 11, 15, -0.02), V((s * 0.6, -1, 0.3)), 0.06, 0.06, M["mask"])    # stern brow
+        pk.braue(q, E, 11, 11.5, "nose", s, th=5)    # stern wedge brow
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 50, -54, 184), "Head")
         pk.pillow(e, (s * 50, -54, 186), (13, 6, 11), lambda j: M["mask_l"], (s * 0.4, -1, 0.2), ch=0.4)
         pk.pillow(e, (s * 50, -60, 186), (8, 2, 6.5), M["white2"], (s * 0.4, -1, 0.2), ch=0.4)
     pk.tuft(q, [((0, y, pk.lerp(HT, y)[1] + 1), (1, 0, 0.3), (0, 0.2, 1)) for y in (-64, -52)], 8, 14, 18)
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Moosdachs", "pilzwald", 3, COL, FUR, STEPS, HERE)
+pk.main("Moosdachs", "pilzwald", 3, COL, FUR, STEPS, HERE,
+        shots=[((0, 40, 140), 180, 15, 250), ((0, -64, 16), 0, 5, 190)])     # A: Ruecken von hinten, B: Vorderpfoten mit Krallen
