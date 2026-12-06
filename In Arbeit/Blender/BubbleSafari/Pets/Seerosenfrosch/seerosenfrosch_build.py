@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): chunky sitting frog, faces -Y. pear body z 0..150 (+-90 low, +-60 at the head), y -110..100; big haunches +-110;
 #   cream belly + jaw, wide mouth line z 96, square yellow eyes with black pupils x +-44 z 118 on bulges; front legs + splayed toes;
 #   lily pad disc r 78 at z 148..158 (centre y +8) with a notch + veins, pink lotus (2 petal rings, yellow centre) on top to z 190.
-COL = dict(green="#5DAE3A", green_l="#7CC74E", green_d="#3F8A2A", edge="#C8F0A0", cream="#F2E2B8", cream2="#E2CE9E", pad="#6CBF3E",
-           pad_d="#4E9A2E", pad_l="#8ED05A", lotus="#F78CBC", lotus2="#FFC4DC", toe="#9AD45A", toe2="#B4E276", yel="#FFD21E", mouth="#2E5A1E", eye="#141008")
+COL = dict(green="#6CA838", green_l="#9CC438", green_d="#3E6A22", edge="#C8F0A0", cream="#F2E4C4", cream2="#E4D4B2", pad="#7CBA3A",
+           pad_d="#4E7A26", pad_l="#9CC438", lotus="#EC6AA0", lotus2="#F8A8C8", toe="#A8D448", toe2="#C0E45C", yel="#FFD21E", mouth="#2E5A1E", eye="#141008")
 FUR = ("green", "green_l", "green_d", "cream", "cream2", "toe", "toe2")
 green = pk.mix("green", "green_l", "green_d")
 BT = ((4, -92, 96, 78), (22, -102, 98, 86), (48, -106, 88, 84), (74, -106, 70, 74), (96, -104, 52, 64), (116, -100, 42, 62), (134, -90, 36, 58), (148, -70, 30, 48), (156, -40, 20, 30))
@@ -27,12 +27,14 @@ def _body():
         pk.pillow(L, (s * 80, -14, 22), (22, 30, 18), lambda j: green(2, j), (0, 1, 0))
         pk.pillow(L, (s * 86, -40, 7), (18, 18, 7), lambda j: M["green_l" if j in (4, 5) else "green"], ch=0.3)
         for k, (dx, dy) in enumerate(((-14, -22), (-2, -26), (10, -24), (18, -16))):                               # long toes
-            pk.pillow(ld, (s * (86 + dx * 1.2), -44 + dy, 5), (6.5, 11, 5), M["toe" if k % 2 else "toe2"], (s * dx * 0.03, -1, 0), ch=0.35)
+            pk.pillow(ld, (s * (86 + dx * 1.3), -46 + dy * 1.2, 5), (6.5, 15, 5), M["toe" if k % 2 else "toe2"], (s * dx * 0.03, -1, 0), ch=0.35)
+            pk.pillow(ld, (s * (86 + dx * 1.55), -60 + dy * 1.4, 6), (8, 5, 6.5), M["toe2"], (s * dx * 0.03, -1, 0), ch=0.35)          # thick toe tip
         L, ld = part(f"LegF{'L' if s > 0 else 'R'}", (s * 56, -80, 60), "Body")
         pk.limb(L, [(s * 58, -78, 70, 15, 15), (s * 62, -86, 16, 13, 13)], lambda j: green(2, j))
         pk.pillow(L, (s * 64, -92, 6), (16, 14, 6), lambda j: M["green_l" if j in (4, 5) else "green"], ch=0.3)
         for k, dx in enumerate((-10, 2, 13)):
-            pk.pillow(ld, (s * (64 + dx * 1.2), -112, 5), (6, 10, 4.5), M["toe" if k % 2 else "toe2"], (s * dx * 0.03, -1, 0), ch=0.35)
+            pk.pillow(ld, (s * (64 + dx * 1.3), -116, 5), (6.5, 14, 5), M["toe" if k % 2 else "toe2"], (s * dx * 0.03, -1, 0), ch=0.35)
+            pk.pillow(ld, (s * (64 + dx * 1.5), -130, 6), (8, 5, 6.5), M["toe2"], (s * dx * 0.03, -1, 0), ch=0.35)                    # thick toe tip
     rnd = random.Random(6)                                                       # darker skin spots
     for _ in range(14):
         z = rnd.uniform(30, 140); a = rnd.uniform(-20, 200); p, n = pk.zsurf(BT, z, a, 0.5, 0.74)
@@ -83,4 +85,5 @@ def _pad():
     pk.pillow(q, (0, 8, 170), (9, 8, 9), lambda j: M["yolk" if j % 2 else "yolk2"], (0, 0, 1), (0, 1, 0), 0.4)
 
 STEPS = [("body", _body), ("face", _face), ("pad", _pad)]
-pk.main("Seerosenfrosch", "sumpf", 0, COL, FUR, STEPS, HERE)
+pk.main("Seerosenfrosch", "sumpf", 0, COL, FUR, STEPS, HERE,
+        shots=[((0, 8, 165), 0, 89.9, 190), ((0, -80, 12), 0, 12, 200)])     # A: Seerosenblatt von oben, B: Vorderfuesse
