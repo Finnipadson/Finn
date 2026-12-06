@@ -13,7 +13,7 @@ COL = dict(orange="#FFA524", orange_l="#FFBC50", orange_d="#D86A14", edge="#FFE2
            iris="#C07428", gem="#5AC8F0", gem2="#2E9AD0", gem_l="#B4ECFA")
 FUR = ("orange", "orange_l", "orange_d", "white", "white2")
 fur = pk.mix("orange", "orange_l", "orange_d")
-BT = ((-86, 54, 98, 24), (-72, 40, 110, 36), (-48, 38, 110, 42), (-12, 40, 106, 41), (24, 40, 104, 39), (50, 44, 102, 37), (64, 54, 96, 24))
+BT = ((-86, 46, 98, 24), (-72, 32, 110, 36), (-48, 30, 110, 42), (-12, 32, 106, 41), (24, 32, 104, 39), (50, 36, 102, 37), (64, 46, 96, 24))
 
 def _body():
     q, d = part("Body", (0, -10, 80))
@@ -37,8 +37,8 @@ def _body():
         pk.flower(q, (s * 43, 10, 92), (s, -0.1, 0.3), 9, "petal", 0.4); pk.flower(q, (s * 44, -30, 98), (s, -0.2, 0.3), 10, "pink", 1.0)
         pk.tuft(q, [((s * 40, y, 104 - abs(y) * 0.05), (0, 1, 0), (s, 0, 0.6)) for y in (-40, -22, -4, 14, 30)], 7 + s, 10, 14)
 
-TC = ((0, 50, 86, 16, 16), (0, 58, 100, 30, 32), (0, 60, 122, 40, 48), (0, 60, 148, 40, 48), (0, 62, 172, 34, 40), (0, 56, 194, 27, 30),
-      (0, 42, 208, 18, 17), (0, 28, 212, 10, 9))
+TC = ((0, 50, 86, 16, 16), (0, 62, 100, 30, 34), (0, 70, 122, 40, 50), (0, 72, 148, 40, 48), (0, 74, 172, 34, 40), (0, 74, 194, 27, 28),
+      (0, 84, 210, 18, 17), (0, 96, 218, 10, 9))
 def _tail():
     """Big bushy comma tail: fat bulge low, curling up and forward, white tip; vine with leaves + 7 flowers wound round it."""
     q, d = part("Tail", (0, 56, 90), "Body")
@@ -92,4 +92,4 @@ def _neck():
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears), ("neck", _neck)]
 pk.main("Loewenzahnfuchs", "wiese", 3, COL, FUR, STEPS, HERE,
-        shots=[((0, 80, 130), 90, 5, 210), ((0, -88, 100), 0, 5, 120)])     # A: Schwanz mit Ranke von der Seite, B: Halskranz + Edelstein von vorne
+        shots=[((0, 70, 150), 90, 5, 250), ((0, -88, 100), 0, 5, 120)])     # A: Schwanz mit Ranke von der Seite, B: Halskranz + Edelstein von vorne
