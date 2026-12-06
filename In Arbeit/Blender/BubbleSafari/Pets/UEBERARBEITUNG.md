@@ -4,6 +4,8 @@
 Scores in `Blender/README.md`. Rest-Abweichungen: Seitenwerte von Kamel, Glühfledermaus und Kristallechse (Blatt-Seitenansicht ist 3/4),
 Kristallechsen-Kopf sitzt etwas tiefer als im Konzept, Chamäleon-Rollschwanz vereinfacht.
 
+**Nächste Runde (Details):** `DETAILPLAN.md`.
+
 Gesichtet: `Renders/vergleich.png` aller 24 Pets (Konzept oben, Modell unten). Neubau mit `/blockfigur`, sobald
 `Konzepte/details-<welt>.webp` da sind (Prompt: `BubbleSafari/Konzepte/prompt-detailblaetter.md`).
 
