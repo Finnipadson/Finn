@@ -420,3 +420,6 @@ Format pro Tier: **Befund** (was im Vergleich auffällt) → **Maßnahmen** (num
 - [ ] Draufsicht: Ohren, Flügel und Schwanz stehen richtig, keine Fremdteile (Quadrate, Bretter)
 - [ ] Überdeckung vorne/Seite/hinten höchstens 2 Punkte unter dem alten Wert
 - [ ] Commit + Push, Übersicht und README nachgezogen
+
+## Runde 4 – Überdeckung ≥ 80 (06.12.2026, erledigt)
+Seite im Blattwinkel (`side_az=70`), `moves=`, `gaps=` (Kamel). 21/24 überall ≥ 80. Offen: Gluehfledermaus 74/68/76 (Blatt widersprüchlich), Schilfente 84/79/80, Kristallechse 81/79/80. Tabelle: `Blender/README.md`.
