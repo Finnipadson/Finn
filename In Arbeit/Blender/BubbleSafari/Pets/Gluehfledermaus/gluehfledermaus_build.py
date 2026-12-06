@@ -88,5 +88,5 @@ def _head():
         pk.bp.gem(q, p3(0, y, z), V((0, 0.4, 1)).normalized(), 0.07, 0.18, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
+pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, side_az=70, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
         shots=[((120, -10, 115), 0, 5, 270), ((0, -80, 135), 0, 3, 170)])     # A: linker Fluegel von vorne, B: Gesicht von vorne
