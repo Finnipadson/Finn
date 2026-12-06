@@ -11,7 +11,7 @@ Blender/
 ├── BubbleSafari/     ← Tiere + Deko für das Roblox-Spiel „Bubble Safari“
 │   ├── Pets/         24 Pets als Blockfiguren (_petkit.py, je <Name>/ mit Bauskript + .blend)
 │   ├── VoxelBaum/    Deko, Läden, Böden, Texturen und ALLE FBX-Exporte (1 Einheit = 1 Stud)
-│   └── <Tier>/       <tier>.blend, <tier>_atlas.png, Renders/
+│   └── _Alt_Voxel/   alte Voxel-Versionen (29.11.) von 7 Pets mit Textur-Atlas – aktuell sind die in Pets/
 ├── Einzelmodelle/    ← ältere, einzeln gebaute Figuren (60-fps-Loops)
 ├── _Skripte/         ← Bauskripte für BubbleSafari/ und Einzelmodelle/
 ├── _Skill/           ← Quelle der Block-Figuren-Skills (+ zip)
