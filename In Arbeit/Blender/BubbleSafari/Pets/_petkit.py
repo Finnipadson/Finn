@@ -304,3 +304,25 @@ def garland(q, T, zf, step=15, e=3.0, ex=0.72, w=10, L=14, flowers=(), seed=3, a
     tuft(q, pts, seed, w, L)
     for a, kind, r in flowers:
         p, n = P_(a, e + 4); flower(q, p, (n[0], n[1], 0.35), r, kind, a * 0.05)
+
+def _tframe(C, k):
+    """Centre (px), side, up, tangent of a tube centreline C at fractional index k."""
+    i = max(0, min(int(k), len(C) - 2)); f = k - i; a, b = V(C[i][:3]), V(C[i + 1][:3])
+    c = a.lerp(b, f); r = [x + (y - x) * f for x, y in zip(C[i][3:5], C[i + 1][3:5])]
+    t = (b - a).normalized(); X = V((1, 0, 0)) if abs(t.x) < 0.9 else V((0, 1, 0))
+    up = X.cross(t).normalized(); side = t.cross(up).normalized(); return c, side, up, t, r
+
+def tube_surf(C, k, a, e=0.0, ex=0.75):
+    """Point (px) + outward normal on a tube at fractional index k, ring angle a (0 = side +x, 90 = 'up')."""
+    c, sd, up, t, (rs, ru) = _tframe(C, k); co, si = math.cos(math.radians(a)), math.sin(math.radians(a))
+    p = c + sd * (sg(co, ex) * (rs + e)) + up * (sg(si, ex) * (ru + e)); n = (sd * co + up * si).normalized(); return tuple(p), tuple(n)
+
+def tube(q, C, mat, n=16, ex=0.75, seed=1, wide=(1, 2, 2), cap0=None, cap1=None, sub=2):
+    """Curved plated tube (tails, necks, trunks) along a centreline C = [(x, y, z, r_side, r_up)] px. Rings stand square to the
+    curve, so a curling tail stays round and thick - not a stack of discs and not an upright egg. mat(i, j); sub = rings per segment."""
+    K = [i / sub for i in range((len(C) - 1) * sub + 1)]
+    R = [[p3(*tube_surf(C, k, ang(j, n), 0, ex)[0]) for j in range(n)] for k in K]
+    skin(q, R, mat, seed=seed, wide=wide)
+    if cap0: cap(q, R[0], tuple(-V(_tframe(C, 0)[3]) * 3), M[cap0])
+    if cap1: cap(q, R[-1], tuple(V(_tframe(C, len(C) - 1.001)[3]) * 3), M[cap1])
+    return R
