@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): fluffy white arctic fox with pale blue shading on 4 legs, faces -Y. legs z 0..56 with dark blue paws, body y -96..62 z 40..132
 #   +-58 with fluff blocks and a ruff; head y -143..-34 z 92..196 (pointed snout, black nose z 104), blue eyes x +-26 z 146 + stern brows,
 #   ears to z 212 with blue tips; ice crystals along the back (5) and on the bushy tail (y 60..146, z 50..150); tail has a pale blue tip.
-COL = dict(white="#F4F8FC", white2="#E0EAF4", frost="#BCD6F0", frost_d="#8EB4E0", edge="#FFFFFF", paw="#2E4A8A", paw_l="#3E5EA6", ice="#6EB8F0",
-           ice_l="#B8E2FF", ice_d="#3A88D0", eye="#0E1A2E", iris="#2EC4E8", nose="#141A2A", dark="#2E4A8A", inner="#3E5EA6")
+COL = dict(white="#FFFFFF", white2="#F2F6FC", frost="#C5CCEA", frost_d="#8C9DD4", edge="#FFFFFF", paw="#3E67C5", paw_l="#5A80D8", ice="#61B6F0",
+           ice_l="#8FE5FA", ice_d="#3E67C5", eye="#0E1A2E", iris="#2EC4E8", nose="#141A2A", dark="#2E4A8A", inner="#3E67C5")
 FUR = ("white", "white2", "frost")
 fur = lambda i, j, lit=False: M[("white", "white2", "white", "frost")[(i * 3 + j) % 4]] if not lit else M["white"]
 GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
@@ -57,7 +57,7 @@ def _tail():
         for a in range(0, 360, 40):
             aa = a + rnd.uniform(-8, 8) + (20 if int(t * 3) % 2 else 0)
             p, n = pk.tube_surf(C, t, aa, -1, 0.7); k += 1
-            keys = ("frost", "ice_l") if t > 3.6 else ("frost_d", "frost") if math.sin(math.radians(aa)) < -0.3 else ("white", "white2")
+            keys = ("paw_l", "frost_d") if t > 3.9 else ("frost", "frost_d") if t > 3.2 else ("frost_d", "frost") if math.sin(math.radians(aa)) < -0.3 else ("white", "white2")
             c0, c1 = V(C[min(int(t), 4)][:3]), V(C[min(int(t), 4) + 1][:3])
             pk.fur(q, [(p, n, tuple((c1 - c0).normalized()))], keys, L=(20, 24), w=(14, 16), seed=200 + k, th=4.5)
     for t, a, h, r in ((1.2, 90, 0.4, 0.12), (2.0, 80, 0.36, 0.11), (2.8, 95, 0.32, 0.1)):
@@ -81,7 +81,7 @@ def _head():
         y0 = min(pk.yfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.66) for dx in (-9, 9) for dz in (-7, 7))
         E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.35, -1, 0.05), 11, 8.5, ("rim", "iris", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 14, -0.01), V((s * 0.35, -1, 0.3)), 0.075, 0.07, M["paw"])            # stern brow
+        pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 14, -0.01), V((s * 0.35, -1, 0.3)), 0.08, 0.075, M["frost_d"])            # stern brow, light ice-blue like the concept
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 34, -74, 194), "Head")
         A, B = p3(s * 30, -86, 186), p3(s * 50, -84, 230); n = V((s * 0.35, -1, 0.1)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
         W, T = 0.25, 0.1
@@ -92,4 +92,5 @@ def _head():
     pk.bp.gem(q, p3(0, -76, 200), V((0, 0.2, 1)).normalized(), 0.09, 0.3, GEM(), sides=4, turn=0.5, waist=0.35)                  # small crystal on the head
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, light=1.15, glow={"ice": 1.5, "ice_l": 1.5, "ice_d": 1.2, "iris": 0.8})
+pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, light=1.15, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.5, "iris": 0.8},
+        shots=[((0, 10, 150), 180, 25, 210), ((0, 110, 95), 90, 5, 210)])     # A: Rueckenkristalle von hinten, B: Schwanz von der Seite
