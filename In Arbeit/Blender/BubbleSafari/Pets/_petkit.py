@@ -28,9 +28,12 @@ def part(key, pivot, parent=None):
     """Part + decal part (lines: no ink outline, no bevel)."""
     q = P[key] = bp.FPart(f"{NAME}_{key}", p3(*pivot), P.get(parent))
     D[key] = bp.FPart(f"{NAME}_{key}_Print", p3(*pivot), q, outline=False, bevel=False); return q, D[key]
+GLOW = {}
 def materials(col):
+    """GLOW = {key: strength}: these colours become emissive (crystals, ice, glowing eyes)."""
     c = dict(BASE_COL); c.update(col)
-    M.update({k: bk.stud_mat(f"{NAME}_{k}", bk.hex2lin(v), studs=False, rough=0.25 if k in ("eye", "shine", "nose", "gold", "gold2") else 0.6) for k, v in c.items()})
+    M.update({k: (bk.glow_mat(f"{NAME}_{k}", bk.hex2lin(v), GLOW[k]) if k in GLOW else
+                  bk.stud_mat(f"{NAME}_{k}", bk.hex2lin(v), studs=False, rough=0.25 if k in ("eye", "shine", "nose", "gold", "gold2") else 0.6)) for k, v in c.items()})
 sg = lambda v, e: math.copysign(abs(v) ** e, v)
 def lerp(t, x):
     if x <= t[0][0]: return t[0][1:]
@@ -46,7 +49,7 @@ def mix(main, light, dark):
 def ang(j, n): return 360 / n * (j + 0.5)
 
 # ---------------------------------------------------------------- masses
-def skin(q, R, mat, ki=0.8, g=0.006, core=0.82, seed=1, jit=0.012, wide=(1,)):
+def skin(q, R, mat, ki=0.8, g=0.006, core=0.82, seed=1, jit=0.026, wide=(1,)):
     """Masonry of separate chunky plates over closed rings of points (world) + dark core. mat(i, j)."""
     rnd = random.Random(seed); c = [sum(r, V()) / len(r) for r in R]; n = len(R[0])
     for i in range(len(R) - 1):
@@ -190,10 +193,28 @@ def build(steps, col, fur):
         if len(D[k].bm.faces): D[k].finish()
     return P
 
-def main(name, world, row, col, fur, steps, here, light=1.0):
-    """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]"""
+def face_view(out_dir, key="Head", pad=1.5):
+    """Front close-up of the head part (orthographic) -> face.png, for the FACE box of the detail sheet."""
+    import bpy
+    sc = bpy.context.scene; cam = sc.camera; old = (cam.data.type, cam.location.copy(), cam.rotation_euler.copy(), sc.render.resolution_x, sc.render.resolution_y)
+    ob = bpy.data.objects.get(f"{NAME}_{key}")
+    if ob is not None:
+        pts = [ob.matrix_world @ V(c) for c in ob.bound_box]
+        for ch in ob.children_recursive:
+            if ch.type == 'MESH' and not ch.name.endswith("_Print"): pts += [ch.matrix_world @ V(c) for c in ch.bound_box]
+        lo = V((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); hi = V((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    else:
+        lo, hi = bk.model_bounds(NAME); lo = V((lo.x, lo.y, lo.z + (hi.z - lo.z) * 0.5))
+    c = (lo + hi) / 2; cam.data.type = "ORTHO"; cam.data.ortho_scale = max(hi.x - lo.x, hi.z - lo.z) * pad
+    sc.render.resolution_x = sc.render.resolution_y = 480; cam.location = c + V((0, -10, 0)); cam.rotation_euler = V((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
+    bk.render_still(os.path.join(out_dir, "face.png"))
+    cam.data.type, cam.location, cam.rotation_euler, sc.render.resolution_x, sc.render.resolution_y = old
+
+def main(name, world, row, col, fur, steps, here, light=1.0, glow=None):
+    """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]
+    glow = {colour key: emission strength} for crystals / ice / glowing eyes."""
     global NAME
-    NAME = name
+    NAME = name; GLOW.clear(); GLOW.update(glow or {})
     if "--" not in sys.argv: return
     import bpy
     a = sys.argv[sys.argv.index("--") + 1:]; out, mode = os.path.abspath(a[0]), (a[1] if len(a) > 1 else "sheet"); os.makedirs(out, exist_ok=True)
@@ -204,7 +225,7 @@ def main(name, world, row, col, fur, steps, here, light=1.0):
     print(bk.contact_sheet(NAME, os.path.join(out, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
     ortho_views(out)
     open(os.path.join(out, "info.txt"), "w").write(f"{NAME} {world} {row}")
-    if mode in ("still", "all"): print(bk.render_still(os.path.join(out, "hero.png")))
+    if mode in ("still", "all"): print(bk.render_still(os.path.join(out, "hero.png"))); face_view(out)
     if mode == "all":
         bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(here, f"{name.lower()}.blend")); print("BLEND saved")
 
@@ -239,11 +260,35 @@ def toadstool(q, base, n, h, r, seed=0, cap=("red", "red_d"), dot="dot", stem=("
     n = V(n).normalized(); B = V(base); T = B + n * h; up = (0, 1, 0) if abs(n.y) < 0.8 else (1, 0, 0)
     limb(q, [tuple(B) + (r * 0.32, r * 0.32), tuple(B + n * (h * 0.6)) + (r * 0.36, r * 0.36), tuple(T) + (r * 0.3, r * 0.3)], lambda j: M[stem[j % 2]], up=up)
     nn, u, s = frame(n, up); C = p3(*T); R = r / 100
-    rings = [(-0.12, 0.62), (0.0, 1.0), (0.22, 1.0), (0.46, 0.82), (0.62, 0.5), (0.68, 0.14)]
-    bp.loft(q, [oct_pts(C + nn * (R * k), s, u, R * f, R * f, 0.3) for k, f in rings], lambda j: M[cap[(j // 2) % 2]])
+    rings = [(-0.12, 0.7), (-0.02, 1.0), (0.2, 1.02), (0.42, 0.86), (0.58, 0.58), (0.66, 0.2)]
+    rr = lambda k, f: [C + nn * (R * k) + (s * math.cos(t) + u * math.sin(t)) * (R * f) for t in [2 * math.pi * (i + 0.5) / 12 for i in range(12)]]
+    bp.loft(q, [rr(k, f) for k, f in rings], lambda j: M[cap[(j // 3) % 2]])
+    bp.loft(q, [rr(-0.13, 0.9), rr(-0.1, 0.4)], M[stem[1]])                                # light gills under the cap
     rnd = random.Random(seed)
     for i in range(dots):                                                           # dots on the dome
         t = 2 * math.pi * i / dots + rnd.uniform(-0.3, 0.3); k = 0.35 + 0.1 * (i % 2)
         p = C + nn * (R * (0.5 + 0.08 * (i % 2))) + (s * math.cos(t) + u * math.sin(t)) * R * 0.62; dn = (nn * 0.8 + (s * math.cos(t) + u * math.sin(t))).normalized()
         pillow(q, tuple(p * 100), (r * 0.17, r * 0.06, r * 0.17), M[dot], tuple(dn), tuple(nn), 0.35, 0.9)
     pillow(q, tuple((C + nn * (R * 0.66)) * 100), (r * 0.16, r * 0.05, r * 0.16), M[dot], tuple(nn), tuple(u), 0.35, 0.9)
+
+def fur(q, pts, keys, L=(14, 20), w=(9, 12), seed=1, th=4.0):
+    """Pointed fur / feather blades lying on a surface: pts = [(p px, normal, flow)], flow = direction the fur points
+    (e.g. backwards and down). Thick folded blades, layered like the Hirsch fur - NOT cube puffs."""
+    rnd = random.Random(seed)
+    for i, (p, n, fl) in enumerate(pts):
+        n = V(n).normalized(); fl = V(fl); fl = (fl - n * fl.dot(n)).normalized() if (fl - n * fl.dot(n)).length > 1e-3 else V((0, 0, -1))
+        a = p3(*p) - n * 0.01; Lb = rnd.uniform(*L) / 100
+        b = a + (fl * 0.9 + n * 0.35 + V((rnd.uniform(-0.15, 0.15), rnd.uniform(-0.15, 0.15), 0))).normalized() * Lb
+        k = keys[rnd.randrange(len(keys))]; k2 = keys[(keys.index(k) + 1) % len(keys)]
+        leaf(q, a, b, n, rnd.uniform(*w), (k, k2), th, 2.0, 0.35, 0.7)
+def surf_pts(T, kind, rows, angles, flow, e=-1.0, ex=0.72, skip=None, seed=2, jit=6):
+    """Surface points for fur(): kind 'y' (ybody) or 'z' (zbody); rows = y or z values; angles in degrees;
+    flow(p, n) -> direction; skip(p, n) -> True to leave out (face, belly)."""
+    rnd = random.Random(seed); out = []
+    for i, r in enumerate(rows):
+        for a in angles:
+            aa = a + rnd.uniform(-jit, jit) + (jit if i % 2 else 0)
+            p, n = (ysurf if kind == "y" else zsurf)(T, r, aa, e, ex)
+            if skip and skip(p, n): continue
+            out.append((p, n, flow(p, n)))
+    return out
