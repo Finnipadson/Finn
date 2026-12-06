@@ -344,3 +344,17 @@ def moss(q, pts, seed=1, size=(7, 11), keys=("moss", "moss_l", "moss_d"), stack=
         if rnd.random() < stack:
             o = V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))); o -= n * o.dot(n)
             pillow(q, tuple(V(p) + n * (r * 1.2) + o * r * 0.4), (r * 0.6, r * 0.55, r * 0.6), M[keys[(keys.index(k) + 1) % len(keys)]], tuple(n), up, 0.22, 0.92)
+
+def plates(q, T, rings, mat, e=1.0, ex=0.72, th=7.0, seed=1, tilt=0.35, top=None):
+    """Shell scutes: separate raised slabs on a zbody (turtles). rings = [(z, count, offset_deg, r_side, r_up)];
+    mat(ring, k) -> material. Each slab has its own edge + relief - no checkerboard, no stripes. Returns [(p, n, up, r)]."""
+    rnd = random.Random(seed); out = []
+    for ri, (z, cnt, off, rs, ru) in enumerate(rings):
+        for k in range(cnt):
+            a = off + 360 * k / cnt + rnd.uniform(-3, 3); p, n = zsurf(T, z, a, e + th * 0.4, ex)
+            nn = V((n[0], n[1], tilt + ri * 0.25)).normalized(); up = V((0, 0, 1)) - nn * nn.z; up = up.normalized() if up.length > 1e-3 else V((0, 1, 0))
+            pillow(q, p, (rs, th, ru), mat(ri, k), tuple(nn), tuple(up), 0.3, 0.86); out.append((p, tuple(nn), tuple(up), rs))
+    if top:
+        z = T[-1][0]; row = lerp(T, z); c = (row[3] if len(row) > 3 else 0, (row[0] + row[1]) / 2, z + th * 0.3)
+        pillow(q, c, (top, th, top), mat(len(rings), 0), (0, 0, 1), (0, 1, 0), 0.3, 0.86); out.append((c, (0, 0, 1), (0, 1, 0), top))
+    return out
