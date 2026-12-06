@@ -29,16 +29,16 @@ def _body():
         for y in (-50, 50):
             L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * 50, y, 60), "Body")
             e = 1 if y > 0 else -1; ye, yf = y + e * 18, y + e * 30
-            pk.limb(L, [(s * 46, y, 62, 24, 26), (s * 78, ye, 50, 21, 23)], lambda j: fur(1, j, j in (2, 3, 4)))
-            pk.limb(L, [(s * 80, ye, 52, 20, 22), (s * 94, yf - 4, 12, 18, 20)], lambda j: fur(2, j))
+            pk.limb(L, [(s * 46, y, 62, 22, 24), (s * 72, ye, 50, 19, 21)], lambda j: fur(1, j, j in (2, 3, 4)))
+            pk.limb(L, [(s * 74, ye, 52, 18, 20), (s * 96, yf - 4, 12, 18, 20)], lambda j: fur(2, j))
             pk.pillow(L, (s * 94, yf - 10, 7), (19, 19, 7.5), lambda j: M["fur_l" if j in (4, 5) else "fur_d"], ch=0.3)
             for k in (-12, -4, 4, 12):                                             # pink claws
                 pk.bp.chunk(ld, p3(s * 94 + k * 1.1, yf - 24, 7), p3(s * 94 + k * 1.6, yf - 38, 4), V((0, 0, 1)), 0.07, 0.07, 0.045, 0.04, M["claw" if k % 8 else "claw_l"], 0.3)
             gem(L, (s * 58, y, 82), (s * 0.3, 0, 1), 0.16, 0.38, CY if y < 0 else BL)       # shoulder crystal
-            gem(L, (s * 84, ye, 62), (s * 0.4, -0.2, 1), 0.1, 0.22, PU)
+            gem(L, (s * 78, ye, 62), (s * 0.4, -0.2, 1), 0.1, 0.22, PU)
     for k, y in enumerate((-60, -36, -12, 12, 36, 58)):                            # crystal ridge
         z = pk.lerp(BT, y)[1]; f = 1.0 - k * 0.09
-        gem(q, (0, y, z - 6), (0, 0.25, 1), 0.22 * f, 0.62 * f, CY)
+        gem(q, (0, y, z - 6), (0, 0.25, 1), 0.26 * f, 0.78 * f, CY)
         for s in (1, -1):
             p, n = pk.ysurf(BT, y + 6, 90 - s * 34, -4, EX)
             gem(q, p, (n[0] * 1.3, 0.2, n[2]), 0.14 * f, 0.4 * f, PU if k % 2 else BL)
@@ -76,15 +76,15 @@ def _head():
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.05), ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 9, 7, -0.045), E(s * 11, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
         for x, z, col, r, h, tilt in ((20, 164, PU, 0.19, 0.56, 0.35), (38, 156, CY, 0.17, 0.48, 0.7), (50, 140, BL, 0.14, 0.38, 1.1), (54, 118, PU, 0.1, 0.26, 1.6)):    # crown sides
-            gem(q, (s * x, -72, z), (s * tilt, 0.3, 1), r, h, col)
+            gem(q, (s * x, -72, z), (s * tilt, 0.7, 1), r, h, col)
         gem(q, (s * 50, -70, 110), (s, 0.1, 0.2), 0.08, 0.2, CY)                     # cheek crystals
-    gem(q, (0, -76, 164), (0, 0.2, 1), 0.22, 0.58, CY)                             # crown centre
+    gem(q, (0, -76, 164), (0, 0.2, 1), 0.24, 0.78, CY)                             # crown centre
     for y, z, f in ((-66, 162, 0.9), (-50, 150, 0.78)):                             # crown sweeping back over the neck
         gem(q, (0, y, z), (0, 0.7, 1), 0.2 * f, 0.58 * f, CY)
         for s in (1, -1): gem(q, (s * 24, y + 4, z - 6), (s * 0.5, 0.7, 1), 0.11 * f, 0.34 * f, PU)
     gem(q, (0, -128, 144), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, 0, 10), "Tail": (0, -12, 0), "LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "LegBL": (-6, 0, 0), "LegBR": (6, 0, 0)},
+pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, -6, 6), "Tail": (0, -12, 0), "LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "LegBL": (-6, 0, 0), "LegBR": (6, 0, 0)},
         glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.7, "pu": 0.5, "pu_l": 0.5, "pu_d": 0.4, "bl": 0.7, "bl_l": 0.6, "bl_d": 0.5, "glow": 4.0, "claw": 0.6},
         shots=[((0, -110, 135), 90, 5, 180), ((0, 120, 130), 90, 5, 170)])     # A: Krone von der Seite, B: Rollschwanz von der Seite
