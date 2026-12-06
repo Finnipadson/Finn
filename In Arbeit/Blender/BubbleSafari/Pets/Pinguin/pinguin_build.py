@@ -7,19 +7,19 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): upright penguin, faces -Y. egg body z 14..212 (+-78 at z 70, +-48 at the head), y -50..58; navy back + head,
 #   white belly z 20..140; orange hooked beak to y -99 z 128..144; yellow eyes x +-24 z 160 + stern brows; feathered flippers hanging
 #   out to +-92 (z 40..124) with ice-blue tips; tail feathers back to y 100; crest of 9 ice crystals on the head + 4 down the back.
-COL = dict(navy="#2A3266", navy_l="#3A4480", navy_d="#1E2450", edge="#8A9AD8", white="#F4F6FA", white2="#E8ECF4", ice="#6EB8F0", ice_l="#B8E2FF",
+COL = dict(navy="#2A3266", navy_l="#3A4480", navy_d="#1E2450", edge="#8A9AD8", white="#FFFFFF", white2="#F0F4FA", ice="#6EB8F0", ice_l="#B8E2FF",
            ice_d="#3A88D0", beak="#FFB01E", beak_d="#E08A10", foot="#FF9A1E", foot_l="#FFB54A", yel="#FFD21E", dark="#141A3A")
 FUR = ("navy", "navy_l", "navy_d", "white", "white2")
 navy = pk.mix("navy", "navy_l", "navy_d")
-BT = ((14, -36, 36, 38), (28, -46, 50, 60), (54, -50, 58, 78), (82, -48, 56, 78), (108, -46, 50, 66), (132, -46, 44, 54), (152, -50, 42, 48),
-      (174, -54, 40, 50), (194, -48, 34, 46), (208, -34, 20, 30))
+BT = ((14, -36, 36, 38), (28, -50, 50, 50), (54, -56, 58, 58), (82, -54, 56, 62), (108, -50, 50, 60), (132, -48, 44, 54), (152, -60, 42, 48),
+      (174, -68, 36, 50), (194, -62, 30, 48), (208, -46, 18, 32))
 GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
 
 def _body():
     q, d = part("Body", (0, 0, 100))
     def mat(i, j):
         a = pk.ang(j, 20); z = BT[i][0]; c, sn = math.cos(math.radians(a)), math.sin(math.radians(a))
-        if z < 144 and sn < -0.3 and abs(c) < 0.72: return M["white" if (i + j) % 3 else "white2"]
+        if (z < 144 and sn < -0.3 and abs(c) < 0.72) or (z < 170 and sn < -0.55 and abs(c) < 0.6): return M["white" if (i + j) % 3 else "white2"]
         return navy(i, j, 3 < j < 8)
     pk.zbody(q, BT, mat, n=20, ex=0.74, seed=3, top="navy", bottom="white")
     for s in (1, -1):
@@ -27,33 +27,35 @@ def _body():
         pk.pillow(L, (s * 26, -22, 6), (17, 22, 6), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
         for dx in (-10, 0, 10):
             pk.pillow(ld, (s * 26 + dx, -46, 5), (4.5, 6, 4.5), M["foot"], ch=0.4)
-        W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 60, 4, 120), "Body")              # flipper: overlapping feather blades
-        for k, (a, b, w) in enumerate((((s * 60, 0, 126), (s * 84, 4, 74), 32), ((s * 66, 6, 114), (s * 92, 10, 54), 28), ((s * 70, 12, 100), (s * 98, 20, 40), 24),
-                                       ((s * 64, 16, 118), (s * 90, 32, 52), 24))):
-            pk.lf(W, a, b, (s, -0.5, 0.2), w, k, mats=("navy", "navy_l") if k % 2 else ("navy_l", "navy_d"), th=7, fold=3, wide=0.5, neck=0.7)
-        for k, (a, b) in enumerate((((s * 88, 8, 62), (s * 94, 12, 44)), ((s * 96, 16, 50), (s * 102, 24, 34)))):
-            pk.lf(W, a, b, (s, -0.35, 0), 12, k, mats=("ice", "ice_l"), th=5, fold=2, wide=0.5, neck=0.7)
-    for k, x in enumerate((-16, 0, 16)):                                          # tail feathers
-        pk.lf(q, (x, 40, 46), (x * 1.6, 98, 30 + abs(x) * 0.3), (0, 0.3, 1), 18, k, mats=("navy_d", "navy") if k % 2 else ("navy", "navy_l"), th=6, fold=2, wide=0.5, neck=0.7)
+        W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 60, 4, 120), "Body")              # big feathered flipper hanging down-back
+        for k, (a, b, w) in enumerate((((s * 52, -2, 140), (s * 84, 40, 56), 34), ((s * 58, 6, 128), (s * 90, 58, 42), 30), ((s * 60, 16, 116), (s * 88, 80, 30), 26),
+                                       ((s * 54, 22, 132), (s * 84, 66, 52), 26), ((s * 54, -10, 120), (s * 78, 20, 64), 22))):
+            pk.lf(W, a, b, (s, -0.4, 0.15), w, k, mats=("navy", "navy_l") if k % 2 else ("navy_l", "navy_d"), th=8, fold=3, wide=0.5, neck=0.7)
+        for k, (p, dn) in enumerate((((s * 90, 56, 36), (s * 0.2, 0.8, -0.6)), ((s * 88, 78, 24), (s * 0.2, 0.9, -0.5)), ((s * 86, 38, 50), (s * 0.2, 0.7, -0.7)))):
+            pk.bp.gem(W, p3(*p), V(dn).normalized(), 0.07, 0.24, GEM(), sides=4, turn=0.5, waist=0.35)             # ice tips
+    for k, x in enumerate((-14, 0, 14)):                                          # short tail feathers
+        pk.lf(q, (x, 40, 40), (x * 1.4, 88, 14), (0, 0.6, 1), 16, k, mats=("navy_d", "navy") if k % 2 else ("navy", "navy_l"), th=6, fold=2, wide=0.5, neck=0.7)
 
 def _head():
     q, d = part("Head", (0, -30, 160), "Body")
-    pk.pillow(q, (0, -66, 136), (14, 16, 10), lambda j: M["beak" if j % 2 else "beak_d"], (0, -1, -0.1), ch=0.36, taper=0.7)      # beak
-    pk.bp.chunk(q, p3(0, -82, 137), p3(0, -100, 128), V((0, 0, 1)), 0.12, 0.08, 0.05, 0.03, M["beak"], 0.3)                 # hooked tip
+    pk.pillow(q, (0, -72, 144), (17, 12, 12), lambda j: M["beak" if j % 2 else "beak_d"], (0, -1, -0.1), ch=0.34, taper=0.75)      # short thick beak
+    pk.pillow(q, (0, -82, 138), (10, 8, 8), lambda j: M["beak" if j % 2 else "beak_d"], (0, -0.8, -0.6), ch=0.34, taper=0.6)     # hooked tip, bent down
     for s in (1, -1):
         y0 = min(pk.zfront(BT, s * 24 + dx, 160 + dz, 0.74) for dx in (-9, 9) for dz in (-7, 7))
         E = pk.eye(q, (s * 24, y0 - 0.6, 160), (s * 0.35, -1, 0.05), 10, 8, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 9, 7, -0.04), E(s * 11, 13, -0.04), V((s * 0.35, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
-    rnd = random.Random(4)                                                         # ice crest
-    for k, (x, y, dx, dy, r, h) in enumerate(((0, -20, 0, -0.1, 0.085, 0.42), (-16, -14, -0.35, 0.05, 0.075, 0.36), (16, -14, 0.35, 0.05, 0.075, 0.36),
-                                               (-30, -2, -0.65, 0.2, 0.065, 0.3), (30, -2, 0.65, 0.2, 0.065, 0.3), (-8, 4, -0.15, 0.45, 0.075, 0.38),
-                                               (8, 4, 0.15, 0.45, 0.075, 0.38), (0, 16, 0, 0.7, 0.07, 0.34), (0, -34, 0, -0.35, 0.06, 0.26))):
-        z = 200 - abs(x) * 0.6
-        pk.bp.gem(q, p3(x, y, z), V((dx, dy, 1)).normalized(), r * 1.9, h * 1.05, GEM(), sides=4, turn=0.5, waist=0.35)
-    for k, z in enumerate((172, 146, 120, 94)):                                    # crystals down the back
-        y = pk.zsurf(BT, z, 90, -4, 0.74)[0][1]
-        pk.bp.gem(q, p3(0, y, z), V((0, 1, 0.35)).normalized(), 0.14 - k * 0.015, 0.3 - k * 0.03, GEM(), sides=4, turn=0.5, waist=0.35)
+        pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 15, -0.01), V((s * 0.35, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
+    # crest: navy feather spikes with ice-crystal tips, sweeping from the forehead back over the head and down the neck (details-schnee row 1)
+    C = [(0, -46, 196, (0, -0.12, 1), 1.0), (0, -26, 206, (0, 0.15, 1), 1.15), (0, -4, 206, (0, 0.38, 1), 1.15), (0, 16, 196, (0, 0.50, 0.8), 1.05),
+         (0, 32, 178, (0, 0.50, 0.45), 0.95), (0, 42, 156, (0, 0.50, 0.2), 0.8)]
+    for s in (1, -1):
+        C += [(s * 18, -36, 194, (s * 0.35, -0.05, 1), 0.9), (s * 18, -14, 202, (s * 0.35, 0.25, 1), 1.0), (s * 18, 8, 194, (s * 0.35, 0.45, 0.8), 0.95),
+              (s * 18, 26, 176, (s * 0.3, 0.50, 0.45), 0.85), (s * 34, -22, 184, (s * 0.8, 0.10, 0.8), 0.8), (s * 34, 0, 184, (s * 0.7, 0.35, 0.6), 0.85),
+              (s * 32, 20, 166, (s * 0.6, 0.50, 0.35), 0.75)]
+    for k, (x, y, z, dn, f) in enumerate(C):
+        f *= 0.62; n = V((dn[0] * 1.7, dn[1], dn[2])).normalized(); b = p3(x, y, z - 10)
+        pk.bp.gem(q, b, n, 0.21 * f, 0.46 * f, [M["navy_l"], M["navy"], M["navy_d"]], sides=4, turn=0.5, waist=0.4)           # navy feather spike
+        pk.bp.gem(q, b + n * (0.36 * f), n, 0.12 * f, 0.36 * f, GEM(), sides=4, turn=0.5, waist=0.35)                        # ice tip
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE)
+pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, light=1.1, glow={"ice": 1.5, "ice_l": 1.5, "ice_d": 1.2})
