@@ -326,3 +326,21 @@ def tube(q, C, mat, n=16, ex=0.75, seed=1, wide=(1, 2, 2), cap0=None, cap1=None,
     if cap0: cap(q, R[0], tuple(-V(_tframe(C, 0)[3]) * 3), M[cap0])
     if cap1: cap(q, R[-1], tuple(V(_tframe(C, len(C) - 1.001)[3]) * 3), M[cap1])
     return R
+
+def disc(q, c, n, r, th, mat, up=(0, 0, 1), k=16, sq=1.0, ch=0.25):
+    """Thick round disc (ears, lily pads, shields): centre c px, facing n, radius r px (sq = up/side ratio), thickness th px,
+    chamfered rim. Round from every side - never a flat card seen edge-on."""
+    n, u, s = frame(n, up); C = p3(*c); R = r / 100; T = th / 200
+    ring = lambda f, e: [C + n * e + (s * math.cos(t) + u * math.sin(t) * sq) * (R * f) for t in [2 * math.pi * (i + 0.5) / k for i in range(k)]]
+    bp.loft(q, [ring(1 - ch, -T), ring(1, -T * 0.4), ring(1, T * 0.4), ring(1 - ch, T)], mat)
+
+def moss(q, pts, seed=1, size=(7, 11), keys=("moss", "moss_l", "moss_d"), stack=0.45):
+    """Blocky moss cushions: small stepped cubes on surface points [(p px, normal)], some stacked - like the concept moss,
+    not a carpet of leaves."""
+    rnd = random.Random(seed)
+    for p, n in pts:
+        n = V(n).normalized(); r = rnd.uniform(*size); k = keys[rnd.randrange(len(keys))]; up = (0, 0, 1) if abs(n.z) < 0.85 else (0, 1, 0)
+        pillow(q, tuple(V(p) + n * (r * 0.3)), (r, r * 0.8, r), M[k], tuple(n), up, 0.22, 0.92)
+        if rnd.random() < stack:
+            o = V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))); o -= n * o.dot(n)
+            pillow(q, tuple(V(p) + n * (r * 1.2) + o * r * 0.4), (r * 0.6, r * 0.55, r * 0.6), M[keys[(keys.index(k) + 1) % len(keys)]], tuple(n), up, 0.22, 0.92)
