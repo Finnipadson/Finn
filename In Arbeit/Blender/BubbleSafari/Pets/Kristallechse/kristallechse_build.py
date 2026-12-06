@@ -52,7 +52,7 @@ def _tail():
     cen = V((0, 124, 126))
     for i in range(1, len(C) - 1):                                                # crystals on the outer edge of the curl
         p = V(C[i]); out = (p - cen); out.x = 0; out = out.normalized(); w = 24 - i * 1.6
-        gem(q, tuple(p + out * (w * 0.6)), tuple(out + V((0, 0, 0.2))), 0.17 * (1 - i * 0.05), 0.46 * (1 - i * 0.05), (CY, PU, BL)[i % 3])
+        gem(q, tuple(p + out * (w * 0.6)), tuple(out + V((0, 0, 0.2))), 0.15 * (1 - i * 0.05), 0.38 * (1 - i * 0.05), (CY, PU, BL)[i % 3])
     gem(q, C[-1], (-0.1, -1, 0.2), 0.17, 0.46, CY)
     for s in (1, -1): gem(q, C[-1], (s * 0.6, -1, 0.3), 0.12, 0.34, PU)
 
@@ -76,15 +76,15 @@ def _head():
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.05), ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 9, 7, -0.045), E(s * 11, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
         for x, z, col, r, h, tilt in ((20, 164, PU, 0.19, 0.56, 0.35), (38, 156, CY, 0.17, 0.48, 0.7), (50, 140, BL, 0.14, 0.38, 1.1), (54, 118, PU, 0.1, 0.26, 1.6)):    # crown sides
-            gem(q, (s * x, -84, z), (s * tilt, 0.15, 1), r, h, col)
+            gem(q, (s * x, -72, z), (s * tilt, 0.3, 1), r, h, col)
         gem(q, (s * 50, -70, 110), (s, 0.1, 0.2), 0.08, 0.2, CY)                     # cheek crystals
-    gem(q, (0, -88, 164), (0, 0.05, 1), 0.22, 0.58, CY)                             # crown centre
+    gem(q, (0, -76, 164), (0, 0.2, 1), 0.22, 0.58, CY)                             # crown centre
     for y, z, f in ((-66, 162, 0.9), (-50, 150, 0.78)):                             # crown sweeping back over the neck
         gem(q, (0, y, z), (0, 0.7, 1), 0.2 * f, 0.58 * f, CY)
         for s in (1, -1): gem(q, (s * 24, y + 4, z - 6), (s * 0.5, 0.7, 1), 0.11 * f, 0.34 * f, PU)
     gem(q, (0, -128, 144), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, 0, 10), "Tail": (0, -12, 0), "LegFL": (0, 8, 0), "LegFR": (0, 8, 0)},
+pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, 0, 10), "Tail": (0, -12, 0), "LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "LegBL": (-6, 0, 0), "LegBR": (6, 0, 0)},
         glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.7, "pu": 0.5, "pu_l": 0.5, "pu_d": 0.4, "bl": 0.7, "bl_l": 0.6, "bl_d": 0.5, "glow": 4.0, "claw": 0.6},
         shots=[((0, -110, 135), 90, 5, 180), ((0, 120, 130), 90, 5, 170)])     # A: Krone von der Seite, B: Rollschwanz von der Seite

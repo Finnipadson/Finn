@@ -287,7 +287,12 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=
     bk.setup_stage(NAME, "studio", light=light, azimuth=32.0, elevation=12.0, lens=70, res=1080, margin=0.92)
     bpy.context.scene.eevee.taa_render_samples = 128; bpy.context.scene.view_settings.exposure = EXPOSURE
     sheet = load_sheet(world, row)
-    if gaps: ct.open_gaps(sheet)                                                  # daylight between the legs is not figure (only for pets without white fur)
+    if gaps:                                                                      # daylight between the legs is not figure (only for pets without white fur)
+        import numpy as np; keep = {v: sheet[v]["mask"].copy() for v in ("front", "side", "back")}
+        ct.open_gaps(sheet)
+        if gaps is not True:                                                      # float: only the lowest <gaps> of the figure height (keeps white jaws/teeth)
+            for v, m0 in keep.items():
+                h = m0.shape[0]; cut = int(h * (1 - gaps)); sheet[v]["mask"][:cut] = m0[:cut]
     if mode == "scan":                                         # which side angle does the sheet show? (90 = true side)
         for az in (90, 80, 70, 60, 50, 40, 30): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
         return
