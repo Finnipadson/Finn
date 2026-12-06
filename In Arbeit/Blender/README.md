@@ -33,16 +33,17 @@ Ablauf je Tier: `python _Skripte/pet_mass.py <welt> <zeile> <png>` (Maße) → B
 |---|---|
 | Wiese | Wiesenhase 92/84/90, Bluetenlamm 82/82/84, Blumenigel 90/84/90, Loewenzahnfuchs 87/81/87 |
 | Pilzwald | Moosmaus 87/82/85, Pilzkroete 86/85/85, Pilzhutwaschbaer 84/82/85, Moosdachs 85/83/84 |
-| Sumpf | Seerosenfrosch 88/86/88, Schilfente 84/79/80, Moosschildkroete 82/83/81, Nebelotter 80/83/82 |
+| Sumpf | Seerosenfrosch 88/86/88, Schilfente 84/81/80, Moosschildkroete 82/83/81, Nebelotter 80/83/82 |
 | Wüste | Fennek 86/82/85, Kamel 81/83/86, Chamaeleon 82/80/82, Wuestenschildkroete 83/80/84 |
 | Schnee | Pinguin 82/80/83, Schneeeule 82/80/83, Polarfuchs 80/80/83, Seehund 82/82/83 |
-| Kristall | Kristallmaus 81/83/82, Gluehfledermaus 74/68/76, Edelsteinschildkroete 86/82/84, Kristallechse 81/79/80 |
+| Kristall | Kristallmaus 81/83/82, Gluehfledermaus 82/80/81, Edelsteinschildkroete 86/82/84, Kristallechse 82/81/80 |
 
 Runde 4 (06.12.2026, Ziel ≥ 80 in jeder Ansicht): Die SIDE-Kästen der meisten Blätter sind leicht gedreht gezeichnet (beide Augen sichtbar). Bei diesen
 Tieren wird die Seite im Blattwinkel gemessen: `side_az=70` in `pk.main` (Modus `scan` misst 90/80/70/60/50°). Feinabgleich ganzer Teile ohne
 Geometrie-Umbau über `moves={"Head": (dx, dy, dz), …}` (px). `gaps=True` nimmt die Lücken zwischen den Beinen aus der Konzept-Maske
-(nur bei Tieren ohne weißes Fell, sonst frisst es Fell weg; bisher Kamel). Unter 80 bleiben: Gluehfledermaus (Blatt widersprüchlich:
-vorne 1,27 breit wie hoch, hinten 1,70), Schilfente + Kristallechse Seite 79.
+(nur bei Tieren ohne weißes Fell, sonst frisst es Fell weg; bisher Kamel; `gaps=0.3` wirkt nur im unteren Drittel). Alle 24 jetzt überall ≥ 80.
+Gluehfledermaus: Der Scanner hatte ihren FRONT-Kasten links abgeschnitten (Spaltengrenze global) – korrigiert mit
+`python _Skripte/scan_fix_front.py <welt> <zeile> <px> [save]` (auch Edelstein-/Wuestenschildkroete); ihre Seite ist im Blatt stärker gedreht (`side_az=50`).
 
 Stand 06.12.2026: alle 24 nach `Konzepte/details-<welt>.webp` überarbeitet (Liste `Pets/UEBERARBEITUNG.md`). Übersicht neu bauen: `python _Skripte/pet_uebersicht.py`.
 Prüfen (Runde 3): `check.png` = Konzeptzeile (3/4 | FACE | DETAIL A | DETAIL B), darunter Modell (hero | face | detA | detB), unten Seite | Draufsicht.

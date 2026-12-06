@@ -422,4 +422,4 @@ Format pro Tier: **Befund** (was im Vergleich auffällt) → **Maßnahmen** (num
 - [ ] Commit + Push, Übersicht und README nachgezogen
 
 ## Runde 4 – Überdeckung ≥ 80 (06.12.2026, erledigt)
-Seite im Blattwinkel (`side_az=70`), `moves=`, `gaps=` (Kamel). 21/24 überall ≥ 80. Offen: Gluehfledermaus 74/68/76 (Blatt widersprüchlich), Schilfente 84/79/80, Kristallechse 81/79/80. Tabelle: `Blender/README.md`.
+Seite im Blattwinkel (`side_az=70`), `moves=`, `gaps=` (Kamel). Alle 24 überall ≥ 80 (Gluehfledermaus 82/80/81 nach Scan-Fix, Schilfente 84/81/80, Kristallechse 82/81/80; vorne/Seite/hinten). Tabelle: `Blender/README.md`.
