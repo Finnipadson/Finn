@@ -38,7 +38,7 @@ def _body():
         pk.fur(W, prim, ("body_l", "body_d"), L=(24, 30), w=(12, 14), seed=3 + s, th=6.0)                     # cream primaries pointing back
         L, ld = part(f"Leg{'L' if s > 0 else 'R'}", (s * 30, 0, 30), "Body")
         pk.limb(L, [(s * 30, -6, 38, 8, 8), (s * 31, -16, 10, 7, 7)], lambda j: M["foot"])
-        pk.pillow(L, (s * 33, -38, 6.5), (22, 27, 6.5), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
+        pk.pillow(L, (s * 33, -36, 6.5), (22, 32, 6.5), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
         for dx in (-9, 0, 9):
             pk.line(ld, [(s * 33 + dx * 1.15, -56, 11), (s * 33 + dx * 0.4, -28, 11)], 2.0, 1.0, (0, 0, 1), "bill_d")
 
@@ -47,6 +47,7 @@ def _neck():
     pk.limb(q, [(0, -44, 104, 28, 26), (0, -42, 124, 26, 24)], lambda j: M["brown" if j % 3 else "brown_l"])
     pk.limb(q, [(0, -42, 123, 27, 25), (0, -41, 134, 27, 25)], lambda j: M["collar"])                                # narrow white ring
     pk.limb(q, [(0, -41, 133, 25, 23), (0, -40, 146, 25, 23)], lambda j: M["green"])
+    pk.pillow(q, (0, 0, 128), (30, 26, 20), lambda j: M["brown" if j % 3 else "brown_l"], (0, 1, 0.4), ch=0.4)   # nape: head flows into the back
 
 EYE_X, EYE_Z = 28, 172
 HT = ((136, -66, -2, 32), (150, -74, 2, 40), (168, -76, 4, 42), (186, -74, 2, 41), (198, -70, -2, 38), (207, -62, -8, 32))
@@ -74,8 +75,8 @@ def _reeds():
         pk.limb(q, [tuple(A) + (3.8, 3.8), tuple(c0) + (3.4, 3.4)], lambda j: M["stalk" if j % 2 else "stalk_d"], up=(1, 0, 0))
         pk.limb(q, [tuple(c0) + (7.5, 7.5), tuple(c0 + u * 4) + (9, 9), tuple(B - u * 8) + (9, 9), tuple(B - u * 6) + (6.5, 6.5)], lambda j: M["cat" if j % 2 else "cat_d"], up=(1, 0, 0))
         pk.limb(q, [tuple(B - u * 6) + (2, 2), tuple(B + u * 6) + (1.6, 1.6)], lambda j: M["cat_d"], up=(1, 0, 0))
-    for i, (a, b, n) in enumerate((((34, 40, 108), (60, 44, 160), (0, -1, 0.3)), ((30, 56, 108), (54, 80, 164), (0.3, -1, 0.3)), ((22, 40, 108), (6, 24, 168), (-1, -0.4, 0.3)),
-                                   ((40, 60, 106), (44, 88, 180), (1, 0, 0.2)), ((26, 46, 108), (38, 32, 190), (1, -0.2, 0)))):
+    for i, (a, b, n) in enumerate((((34, 40, 108), (60, 44, 160), (0, -1, 0.3)), ((30, 56, 108), (50, 66, 166), (0.3, -1, 0.3)), ((22, 40, 108), (6, 24, 168), (-1, -0.4, 0.3)),
+                                   ((40, 60, 106), (44, 72, 184), (1, 0, 0.2)), ((26, 46, 108), (38, 32, 190), (1, -0.2, 0)))):
         pk.lf(q, a, b, n, 10, i, th=3.5, fold=2.0, wide=0.25, neck=0.6)
 
 STEPS = [("body", _body), ("neck", _neck), ("head", _head), ("reeds", _reeds)]
