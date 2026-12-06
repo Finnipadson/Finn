@@ -292,3 +292,15 @@ def surf_pts(T, kind, rows, angles, flow, e=-1.0, ex=0.72, skip=None, seed=2, ji
             if skip and skip(p, n): continue
             out.append((p, n, flow(p, n)))
     return out
+
+def garland(q, T, zf, step=15, e=3.0, ex=0.72, w=10, L=14, flowers=(), seed=3, a0=0, a1=360, out=0.35):
+    """Leaf garland lying ON a zbody surface (collar, head band): zf(a) = height at ring angle a (0 = its left, 270 = front).
+    flowers = [(angle, kind, r)]. Follows the real surface, so it is never buried or floating like an ellipse wreath."""
+    P_ = lambda a, ee=e: zsurf(T, zf(a), a, ee, ex)
+    pts = []
+    for a in range(a0, a1, step):
+        p, n = P_(a); p2, _ = P_(a + 4)
+        pts.append((p, tuple((V(p2) - V(p)).normalized()), (n[0], n[1], out)))
+    tuft(q, pts, seed, w, L)
+    for a, kind, r in flowers:
+        p, n = P_(a, e + 4); flower(q, p, (n[0], n[1], 0.35), r, kind, a * 0.05)
