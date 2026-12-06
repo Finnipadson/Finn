@@ -7,15 +7,15 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): grey spotted seal lying on its belly, front raised, faces -Y. body y -112..112 sloping from z 160 (neck) to z 30 (tail),
 #   +-66, white chest; head z 96..180 (y -146..-56) with OPEN mouth (pink tongue, small white teeth), black nose, whiskers, yellow eyes +
 #   stern brows; 2 wide blue front flippers to x +-108 and a blue tail fin fanning out to +-118 at y 110..150; ice crystals along the back.
-COL = dict(grey="#B4BEDC", grey_l="#CAD2EA", grey_d="#7884B4", edge="#E4E8F4", white="#F4F6FA", white2="#E0E6F0", blue="#4E74B8", blue_l="#6A8ED0",
-           blue_d="#3A5A98", mouth="#3A1820", tongue="#F07A96", tooth="#FFFFFF", nose="#1E2230", ice="#6EB8F0", ice_l="#B8E2FF", ice_d="#3A88D0",
+COL = dict(grey="#B8BCD8", grey_l="#CFD0E2", grey_d="#5A66A0", edge="#E4E8F4", white="#F4F1EE", white2="#E8E4E0", blue="#4E74B8", blue_l="#6A8ED0",
+           blue_d="#3A5A98", mouth="#3A1820", tongue="#F07A96", tooth="#FFFFFF", nose="#1E2230", ice="#5A9AF0", ice_l="#A0CCF8", ice_d="#3A70D8",
            yel="#FFC81E", dark="#2E3248", whisk="#E8ECF4")
 FUR = ("grey", "grey_l", "grey_d", "white", "white2")
 grey = pk.mix("grey", "grey_l", "grey"); GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
 BT = ((-112, 80, 152, 34), (-92, 44, 160, 50), (-62, 16, 150, 62), (-22, 8, 130, 66), (18, 8, 110, 62), (56, 8, 84, 50), (86, 10, 58, 32), (108, 12, 38, 16))
 rnd0 = random.Random(11); SPOT = set()
-for _ in range(28):                                                               # dark blotches of 2-3 cells
-    i, j = rnd0.randrange(9), rnd0.randrange(20); SPOT |= {(i, j), (i, (j + 1) % 20)} | ({(i + 1, j)} if rnd0.random() < 0.5 else set())
+for _ in range(46):                                                               # dark blotches of 2-3 cells
+    i, j = rnd0.randrange(9), rnd0.randrange(20); SPOT |= {(i, j), (i, (j + 1) % 20)} | ({(i + 1, j)} if rnd0.random() < 0.7 else set()) | ({(i + 1, (j + 1) % 20)} if rnd0.random() < 0.4 else set())
 
 def _body():
     q, d = part("Body", (0, 0, 70))
@@ -39,7 +39,7 @@ def _body():
     for k, (y, h, r) in enumerate(((-84, 0.38, 0.13), (-58, 0.46, 0.15), (-32, 0.42, 0.14), (-6, 0.36, 0.12), (20, 0.3, 0.11), (44, 0.26, 0.1), (68, 0.2, 0.08), (88, 0.16, 0.07))):
         z = pk.lerp(BT, y)[1]
         pk.bp.gem(q, p3(0, y, z - 6), V((0, 0.35, 1)).normalized(), r * 1.35, h * 1.4, GEM(), sides=4, turn=0.5, waist=0.35)
-        if k < 6:
+        if False:                                                             # no ice squares on the back: ice only as the crest
             for s in (1, -1):
                 p, n = pk.ysurf(BT, y + 8, 90 - s * 28, -4, 0.74)
                 pk.bp.gem(q, p3(*p), V((n[0], 0.3, n[2])).normalized(), r * 0.8, h * 0.75, GEM(), sides=4, turn=0.5, waist=0.35)
@@ -72,4 +72,5 @@ def _head():
         pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 15, -0.01), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Seehund", "schnee", 3, COL, FUR, STEPS, HERE, light=1.2, glow={"ice": 1.5, "ice_l": 1.5, "ice_d": 1.2})
+pk.main("Seehund", "schnee", 3, COL, FUR, STEPS, HERE, light=1.2, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
+        shots=[((0, -130, 132), 0, 3, 130), ((0, 10, 80), 0, 89.9, 320)])     # A: offenes Maul von vorne, B: ganz von oben
