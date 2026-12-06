@@ -12,7 +12,7 @@ COL = dict(white="#FFFFFF", white2="#F2F6FC", frost="#C5CCEA", frost_d="#8C9DD4"
 FUR = ("white", "white2", "frost")
 fur = lambda i, j, lit=False: M[("white", "white2", "white", "frost")[(i * 3 + j) % 4]] if not lit else M["white"]
 GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
-BT = ((-96, 50, 124, 30), (-80, 40, 134, 46), (-50, 38, 138, 56), (-12, 40, 134, 56), (24, 42, 130, 54), (50, 46, 124, 46), (64, 56, 112, 30))
+BT = ((-96, 46, 124, 32), (-80, 34, 134, 50), (-50, 30, 138, 60), (-12, 32, 134, 60), (24, 34, 130, 58), (50, 40, 124, 50), (64, 52, 112, 32))
 EX = 0.74
 
 def blades(q, T, kind, rows, angs, flow, keyf, L=20, w=15, e=-1, ex=EX, seed=1, skip=None):
@@ -45,7 +45,7 @@ def _body():
     for k, (y, h, r) in enumerate(((-64, 0.6, 0.16), (-40, 0.7, 0.18), (-16, 0.58, 0.15), (8, 0.4, 0.12), (30, 0.28, 0.1))):   # back crystal clusters
         z = pk.lerp(BT, y)[1]
         for dx, f in ((0, 1.0), (-15, 0.62), (15, 0.62)):
-            pk.bp.gem(q, p3(dx, y, z - 4), V((dx * 0.03, 0.25, 1)).normalized(), r * f, h * f, GEM(), sides=4, turn=0.5, waist=0.35)
+            pk.bp.gem(q, p3(dx, y, z - 4), V((dx * 0.03, 0.25, 1)).normalized(), r * f * 1.15, h * f * 1.35, GEM(), sides=4, turn=0.5, waist=0.35)
 
 def _tail():
     """Bushy plume rising backwards: white on top, blue underneath + pale blue tip, crystals on top (details-schnee row 3 DETAIL B)."""
@@ -92,5 +92,5 @@ def _head():
     pk.bp.gem(q, p3(0, -76, 200), V((0, 0.2, 1)).normalized(), 0.09, 0.3, GEM(), sides=4, turn=0.5, waist=0.35)                  # small crystal on the head
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, light=1.15, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.5, "iris": 0.8},
+pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, side_az=70, light=1.15, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.5, "iris": 0.8},
         shots=[((0, 10, 150), 180, 25, 210), ((0, 110, 95), 90, 5, 210)])     # A: Rueckenkristalle von hinten, B: Schwanz von der Seite
