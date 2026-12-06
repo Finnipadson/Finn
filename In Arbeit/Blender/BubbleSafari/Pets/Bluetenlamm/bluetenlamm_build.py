@@ -8,7 +8,7 @@ from _petkit import p3, V, M, part, lf
 #   floppy ears sideways to x +-104 at z 128..176, pink inner facing front; flower crown on the wool cap (big pink flower front-left
 #   of the image = its right? no: big pink at image right = its LEFT), neck wreath with gold bell in front, garland along both sides,
 #   pink flowers on the rump, small wool tail, legs wool + brown hooves.
-COL = dict(wool="#F8E3D9", wool_l="#FFF3EE", wool_d="#ECCDC1", edge="#FFFFFF", face="#FCD9CB", face2="#F3C6B6", ear="#F9CDBE", ear2="#F0B8A8", pink="#F6A3B5", pink2="#E98AA0",
+COL = dict(wool="#FFF8F2", wool_l="#FFFFFF", wool_d="#F4E6E0", edge="#FFFFFF", face="#F4C8B8", face2="#EAB8A8", ear="#F9CDBE", ear2="#F0B8A8", pink="#F6A3B5", pink2="#E98AA0",
            blush="#F7B3BE", hoof="#7A4A2A", hoof_l="#9A6038", nose="#E58FA0", gold="#F3C433", gold2="#D99A1C", dark="#8A5A40")
 FUR = ("wool", "wool_l", "wool_d", "face", "face2", "ear", "ear2")
 wool = pk.mix("wool", "wool_l", "wool_d")
@@ -18,8 +18,8 @@ def _body():
     q, d = part("Body", (0, 10, 76))
     pk.ybody(q, BT,
              lambda i, j: wool(i, j, 4 < j < 13), n=18, front="wool", back="wool")
-    rj = random.Random(5); pts = [pk.ysurf(BT, y + rj.uniform(-5, 5), a + rj.uniform(-9, 9), rj.uniform(-1, 3)) for y in range(-56, 96, 13) for a in range(-30, 215, 24)]
-    pk.puffs(q, pts, (7.5, 13), ("wool", "wool_l", "wool_l", "wool_d"), 2, 0.8)
+    rj = random.Random(5); pts = [pk.ysurf(BT, y + rj.uniform(-5, 5), a + rj.uniform(-9, 9), rj.uniform(-1, 3)) for y in range(-58, 98, 9) for a in range(-34, 216, 16)]
+    pk.puffs(q, pts, (5, 8.5), ("wool", "wool_l", "wool_l", "wool_d"), 2, 0.8)
     pk.limb(q, [(0, -52, 84, 22, 18), (0, -60, 104, 20, 18), (0, -62, 118, 18, 16)], lambda j: M["wool"])          # neck into the head
     # legs: wool upper + brown hoof
     for s in (1, -1):
@@ -45,7 +45,7 @@ def D_(q): return pk.D[[k for k, v in pk.P.items() if v is q][0]]
 
 def _neck():
     q = pk.P["Body"]
-    pk.wreath(q, (0, -48), 44, 34, 90, tilt=10, step=18, w=12, L=17, flowers=((210, "pink", 12), (330, "pink", 12), (250, "petal", 7), (290, "petal", 7), (140, "pink", 10), (40, "pink", 10)), seed=6)
+    pk.wreath(q, (0, -48), 44, 34, 90, tilt=10, step=15, w=15, L=21, flowers=((222, "pink", 17), (318, "pink", 17), (140, "pink", 11), (40, "pink", 11), (180, "petal", 8), (0, "petal", 8)), seed=6)
     # gold bell in front
     R = lambda z, r: [p3(r * math.cos(t), -84 + r * math.sin(t), z - 6) for t in [2 * math.pi * (i + 0.5) / 12 for i in range(12)]]
     pk.bp.loft(q, [R(100, 4), R(97, 9), R(90, 12), R(80, 14), R(72, 18), R(68, 19), R(66, 16)], lambda j: M["gold" if j % 3 else "gold2"])   # gold bell
@@ -60,7 +60,7 @@ def _head():
         if z > 176: return wool(i, j, True)
         return M["face" if (i + j) % 4 else "face2"] if front or z < 160 else wool(i, j)
     R = pk.zbody(q, HT, mat, ex=0.62, seed=8, top="wool_l")
-    pk.puffs(q, [pk.zsurf(HT, z, a, -1) for z in (182, 194) for a in range(0, 360, 30)] + [((x, y, 205), (0, 0, 1)) for x, y in ((0, -40), (-20, -30), (20, -30), (0, -20), (-14, -56), (14, -56))], (9, 12), ("wool", "wool_l"), 7)
+    pk.puffs(q, [pk.zsurf(HT, z, a, -1) for z in (178, 187, 196) for a in range(0, 360, 20)] + [pk.zsurf(HT, z, a, 2) for z in range(126, 176, 9) for a in range(15, 170, 15)] + [((x, y, 205), (0, 0, 1)) for x, y in ((0, -40), (-20, -30), (20, -30), (0, -20), (-14, -56), (14, -56))], (6, 9), ("wool", "wool_l", "wool_d"), 7)
     for x, y, z, r in ((0, -44, 206, 16), (-24, -54, 200, 12), (24, -54, 200, 12), (-30, -24, 204, 12), (30, -24, 204, 12), (0, -16, 208, 13), (-40, -72, 190, 10), (40, -72, 190, 10)):      # wool cap
         pk.pillow(q, (x, y, z), (r, r, r * 0.7), M["wool_l" if (x + z) % 3 else "wool"], (x / 60, (y + 40) / 60, 1), (0, 1, 0))
     pk.pillow(q, (0, -94, 128), (22, 10, 14), lambda j: M["face" if j % 3 else "face2"])                                                 # muzzle
@@ -70,20 +70,21 @@ def _head():
         pk.pillow(q, (s * 40, -88, 132), (7, 2.5, 4), M["blush"], (s * 0.3, -1, 0))
         E = pk.eye(q, (s * EYE_X, -94.5, EYE_Z), (s * 0.3, -1, 0), 12, 15, ("rim", "eye", "rim", "shine"))
     # flower crown on the wool cap (big pink flower on its LEFT = image right in FRONT)
-    pk.wreath(q, (0, -42), 54, 56, 190, tilt=-8, step=13, w=15, L=21, a0=0, a1=360, seed=9,
-              flowers=((300, "pink", 21), (238, "pink", 19), (268, "petal", 11), (190, "pink", 14), (350, "pink", 14), (20, "petal", 9), (160, "petal", 9), (90, "pink", 15), (60, "petal", 9), (125, "petal", 9)))
+    pk.wreath(q, (0, -42), 54, 56, 190, tilt=-8, step=12, w=18, L=26, a0=0, a1=360, seed=9,
+              flowers=((302, "pink", 26), (238, "pink", 26), (270, "petal", 13), (192, "pink", 18), (348, "pink", 18), (20, "petal", 11), (160, "petal", 11), (90, "pink", 22), (55, "petal", 11), (125, "petal", 11)))
     pk.flower(q, (-28, 10, 202), (-0.3, 0.6, 0.8), 14, "pink", 0.4); pk.flower(q, (30, 14, 200), (0.3, 0.6, 0.8), 13, "pink", 1.1)
 
 def _ears():
     """Thick floppy block ears, drooping slightly, peach rim + deep pink inner facing the front (details-wiese DETAIL A)."""
     for s in (1, -1):
         q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 54, -44, 156), "Head")
-        A, B = p3(s * 48, -46, 160), p3(s * 106, -54, 126); n = V((0, -1, 0.2)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
-        W, T = 0.19, 0.24
+        A, B = p3(s * 48, -46, 160), p3(s * 84, -52, 124); n = V((0, -1, 0.2)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
+        W, T = 0.2, 0.3
         prof = ((0.0, 0.6), (0.18, 0.86), (0.45, 1.0), (0.7, 1.0), (0.88, 0.86), (1.0, 0.55))
         sec = lambda k, w, t0, t1: [A + u * k + sd * (x * w) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
         pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in prof], lambda j: M["ear" if j in (3, 4) else "ear2" if j == 0 else "face"])
         pk.bp.loft(q, [sec(k, W * f, T / 2 - 0.03, T / 2 + 0.012) for k, f in ((0.25, 0.5), (0.45, 0.68), (0.7, 0.68), (0.86, 0.5), (0.95, 0.3))], lambda j: M["pink" if j in (3, 4) else "pink2"])
 
 STEPS = [("body", _body), ("head", _head), ("neck", _neck), ("ears", _ears)]
-pk.main("Bluetenlamm", "wiese", 1, COL, FUR, STEPS, HERE, light=1.1)
+pk.main("Bluetenlamm", "wiese", 1, COL, FUR, STEPS, HERE, light=1.1,
+        shots=[((0, -30, 180), 180, 18, 210), ((0, -82, 84), 0, 5, 140)])     # A: Kopf mit Kranz + Ohren von hinten, B: Glocke + Halskranz von vorne
