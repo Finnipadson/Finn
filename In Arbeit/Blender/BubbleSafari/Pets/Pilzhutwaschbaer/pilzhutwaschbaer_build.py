@@ -7,10 +7,10 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): grey raccoon on 4 legs, faces -Y. body y -80..56 z 16..90; head z 86..190 face y -110, black mask, white brows + muzzle,
 #   yellow eyes x +-30 z 122; huge red toadstool hat (brim r 94 at z ~150, top z 222) tilted a little forward, cream gills underneath;
 #   moss collar with orange gem amulet + 4 small toadstools; upright ringed tail y 48..125 z 30..150 (+-40); small toadstools on the back.
-COL = dict(grey="#8E8580", grey_l="#ABA29B", grey_d="#6A615C", edge="#E4DCD6", white="#F2ECE6", white2="#DCD3CC", mask="#3A3230", mask_l="#4E4542",
-           ring="#C9BFB8", ring_d="#4A4240", red="#E8432C", red_d="#C2301E", red_l="#F2654A", dot="#FFF6EE", gill="#F4E2CC", gill_d="#E2CAAE",
+COL = dict(grey="#8E7C72", grey_l="#A8978C", grey_d="#6C5B52", edge="#E4DCD6", white="#F0E8E2", white2="#DCD0C8", mask="#34261F", mask_l="#4A3A32",
+           ring="#C4B4A8", ring_d="#4A3A32", chest="#B8A79C", chest2="#A8968A", moss="#7FAF3A", moss_l="#A2C952", moss_d="#58882A", red="#E8432C", red_d="#C2301E", red_l="#F2654A", dot="#FFF6EE", gill="#F4E2CC", gill_d="#E2CAAE",
            stem="#F4E6D2", stem_l="#E2CDB0", yel="#FFB51E", gem="#FF8A1E", gem_d="#D9641A", gem_l="#FFD07A", gold="#FFC21A", nose="#2A2220", paw="#5E5550")
-FUR = ("grey", "grey_l", "grey_d", "white", "white2")
+FUR = ("grey", "grey_l", "grey_d", "white", "white2", "chest", "chest2", "ring", "ring_d")
 grey = pk.mix("grey", "grey_l", "grey_d"); red = pk.mix("red", "red_l", "red_d")
 BT = ((-80, 30, 86, 38), (-62, 22, 98, 50), (-28, 18, 100, 56), (12, 18, 96, 56), (42, 22, 88, 50), (58, 34, 74, 32))
 
@@ -18,9 +18,9 @@ def _body():
     q, d = part("Body", (0, -10, 60))
     def mat(i, j):
         a = pk.ang(j, 18); sn, c = math.sin(math.radians(a)), math.cos(math.radians(a))
-        if i < 3 and sn < 0 and abs(c) < 0.6: return M["white" if (i + j) % 3 else "white2"]
+        if i < 3 and sn < 0 and abs(c) < 0.6: return M["chest" if (i + j) % 3 else "chest2"]
         return grey(i, j, 4 < j < 13)
-    pk.ybody(q, BT, mat, n=18, front="white", back="grey")
+    pk.ybody(q, BT, mat, n=18, front="chest", back="grey")
     for s in (1, -1):
         for y, x, zl in ((-56, 36, 40), (36, 42, 46)):
             L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * x, y, zl), "Body")
@@ -32,9 +32,10 @@ def _body():
 
 def _tail():
     q, d = part("Tail", (0, 56, 40), "Body")
-    C = [(0, 50, 36, 14, 14), (0, 70, 46, 26, 24), (0, 86, 66, 36, 30), (0, 92, 92, 40, 32), (0, 90, 118, 38, 30), (0, 84, 140, 30, 24), (0, 80, 154, 12, 10)]
-    for i in range(len(C) - 1):
-        pk.limb(q, [C[i], C[i + 1]], lambda j, i=i: M[("ring_d", "mask_l")[j % 2] if i % 2 else ("ring", "white2")[j % 2]], up=(1, 0, 0))
+    C = [(0, 50, 38, 14, 14), (0, 68, 50, 26, 26), (0, 86, 68, 34, 32), (0, 97, 92, 37, 34), (0, 101, 117, 35, 32), (0, 99, 140, 27, 25), (0, 95, 155, 13, 12)]
+    band = lambda i: (i // 2) % 2 == 1 or i >= 11                                # thick alternating rings, dark tip
+    pk.tube(q, C, lambda i, j: M[("ring_d", "mask_l")[(i + j) % 5 == 0] if band(i) else ("ring", "grey_l")[(i + j) % 5 == 0]], n=16, ex=0.72, seed=4,
+            cap0="grey", cap1="ring_d", sub=2)
 
 EYE_X, EYE_Z = 30, 122
 HT = ((86, -92, -24, 34), (100, -104, -18, 50), (116, -108, -14, 58), (132, -106, -12, 60), (148, -100, -14, 56), (164, -88, -20, 46), (178, -74, -28, 32))
@@ -68,9 +69,9 @@ def _hat():
         return red(i, j, 6 < j < 14)
     pk.zbody(q, HAT, mat, n=22, ex=0.8, seed=9, top="red", bottom="gill")
     rnd = random.Random(8)
-    for i, (z, a, r) in enumerate([(155, t, 12) for t in range(0, 360, 45)] + [(176, t + 22, 11) for t in range(0, 360, 60)] + [(198, t, 9) for t in (60, 180, 300)]):
+    for i, (z, a, r) in enumerate([(164, t, 8.5) for t in range(0, 360, 45)] + [(182, t + 22, 8.5) for t in range(0, 360, 60)] + [(200, t, 7.5) for t in (60, 180, 300)]):
         p, n = pk.zsurf(HAT, z, a + rnd.uniform(-8, 8), 0.5, 0.8); up = 0.3 if z < 165 else 0.9 if z < 190 else 1.6
-        pk.pillow(q, p, (r, 2.5, r), M["dot"], (n[0], n[1], up), (0, 0, 1) if up < 1 else (0, 1, 0), 0.36, 0.95)
+        pk.pillow(q, p, (r, 3.5, r), M["dot"], (n[0], n[1], up + 0.5), (0, 0, 1) if up < 1 else (0, 1, 0), 0.36, 0.95)
     tp = []
     for a in (20, 45, 70):
         p, n = pk.zsurf(HAT, 168, a, -1, 0.8); tp.append((p, (-n[1], n[0], 0), (n[0], n[1], 0.8)))
@@ -84,8 +85,8 @@ def _collar():
     pk.wreath(q, (0, -46), 60, 50, 80, tilt=10, step=13, w=16, L=22, seed=13)
     for i, (x, y, z, r) in enumerate(((66, -46, 82, 14), (-66, -46, 82, 14), (40, -86, 68, 11), (-44, -84, 66, 12))):
         pk.toadstool(q, (x, y, z), (x / 80, -0.2, 0.6), 9, r, 30 + i)
-    pk.bp.gem(q, p3(0, -100, 92), V((0, -1, -0.15)), 0.09, 0.12, [M["gem_l"], M["gem"], M["gem_d"]], sides=4, turn=0.5, waist=0.4)
-    pk.pillow(q, (0, -96, 92), (12, 3, 14), M["gold"], (0, -1, -0.15), ch=0.4)
+    pk.pillow(q, (0, -98, 88), (15, 4, 15), M["gold"], (0, -1, -0.15), (1, 0, 1), ch=0.3, taper=0.9)           # gold setting (diamond)
+    pk.bp.gem(q, p3(0, -101, 88), V((0, -1, -0.15)).normalized(), 0.12, 0.1, [M["gem_l"], M["gem"], M["gem_d"]], sides=4, turn=0.5, waist=0.6)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("hat", _hat), ("collar", _collar)]
 pk.main("Pilzhutwaschbaer", "pilzwald", 2, COL, FUR, STEPS, HERE)
