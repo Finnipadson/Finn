@@ -8,10 +8,10 @@ from _petkit import p3, V, M, part
 #   flared rim; 8 cream cone spikes (top, front, back, 2 per side, 1 low at the back); head y -150..-62 z 50..150 with cream face,
 #   yellow eyes x +-30 z 112 + stern brows, red X scar on its LEFT cheek; 4 thick tan legs with cream claws.
 COL = dict(tan="#E0A45C", tan_l="#F0BC78", tan_d="#C08040", edge="#FFE2B8", purple="#6E3E46", purple_l="#84505A", orange="#D98A3A", orange_l="#ECA458",
-           cream="#F2DDB0", cream2="#E2C894", claw="#F4E6C8", spike="#F2DDB0", spike_d="#D8BE8C", scar="#C0392B", yel="#FFD21E", dark="#5A2E2A")
+           cream="#F2DDB0", cream2="#E2C894", claw="#F4E6C8", spike="#F0B464", spike_d="#D89848", scar="#C0392B", yel="#FFD21E", dark="#5A2E2A")
 FUR = ("tan", "tan_l", "tan_d", "cream", "cream2", "purple", "purple_l", "orange", "orange_l")
 tan = pk.mix("tan", "tan_l", "tan_d")
-ST = ((42, -96, 126, 100), (54, -104, 136, 108), (72, -100, 132, 106), (94, -92, 124, 98), (116, -76, 110, 84), (136, -54, 90, 64), (154, -26, 66, 40), (166, 4, 46, 18))
+ST = ((42, -96, 126, 100), (54, -104, 136, 108), (72, -100, 132, 106), (94, -92, 124, 98), (116, -80, 116, 92), (136, -66, 104, 78), (154, -44, 84, 56), (168, -14, 60, 32), (176, 10, 40, 14))
 
 def cone(q, base, n, h, r, k=0):
     n = V(n).normalized(); _, u, s = pk.frame(n); C = p3(*base)
@@ -27,41 +27,43 @@ def _body():
             pk.limb(L, [(s * (x - 14), y, 58, 25, 27), (s * x, y - 4, 34, 27, 29), (s * x, y - 8, 14, 25, 27)], lambda j: tan(1, j, j in (2, 3, 4)))
             pk.pillow(L, (s * x, y - 10, 7), (26, 27, 7.5), lambda j: M["tan_l" if j in (4, 5) else "tan_d"], ch=0.3)
             pk.limb(L, [(s * x, y - 6, 30, 27.5, 29.5), (s * x, y - 6, 24, 27.5, 29.5)], lambda j: M["tan_d"])                # scale band
-            for k in (-15, -5, 5, 15):
-                pk.pillow(ld, (s * x + k, y - 38, 6), (4.2, 6, 5), M["claw"], (0, -1, -0.2), ch=0.4, taper=0.6)
+            for k in (-14, 0, 14):                                               # 3 big cream claws
+                pk.bp.chunk(L, p3(s * x + k, y - 32, 9), p3(s * x + k * 1.1, y - 47, 5), V((0, 0, 1)), 0.1, 0.11, 0.065, 0.06, M["claw" if k else "cream"], 0.3)
 
 def _shell():
+    """Separate orange scutes on a purple-brown shell (the purple shows as seams); centre scute + 2 rings; 8 big cone spikes + top pyramid."""
     q, d = part("Shell", (0, 22, 100), "Body")
-    def mat(i, j):
-        if i < 2: return M["purple" if j % 2 else "purple_l"]
-        pair = ("orange", "orange_l") if ((i // 2) + (j // 3)) % 2 else ("purple", "purple_l")
-        return M[pair[(i + j) % 2]]
-    pk.zbody(q, ST, mat, n=24, ex=0.82, seed=5, top="purple", bottom="purple")
+    pk.zbody(q, ST, lambda i, j: M["purple" if (i + j) % 3 else "purple_l"], n=24, ex=0.82, seed=5, top="purple", bottom="purple")
     rnd = random.Random(7)
     for a in range(0, 360, 15):                                                  # flared rim blocks
         p, n = pk.zsurf(ST, 52, a + rnd.uniform(-3, 3), 1, 0.82)
-        pk.pillow(q, p, (12, 6, 7), lambda j: M["orange" if j % 2 else "orange_l"], (n[0], n[1], -0.15), (0, 0, 1), 0.3)
-    for z, a, h, r in ((140, 90, 18, 13), (126, 22, 16, 12), (126, 158, 16, 12), (108, 330, 16, 12), (108, 210, 16, 12), (130, 270, 17, 12), (92, 90, 15, 11)):
-        p, n = pk.zsurf(ST, z, a, -2, 0.82); cone(q, p, (n[0], n[1], 1.1), h * 1.35, r * 1.3, int(a))
-    cone(q, (0, 26, 164), (0, 0, 1), 30, 18)                                     # big top spike
+        pk.pillow(q, p, (12, 6, 7), lambda j: M["purple" if j % 2 else "purple_l"], (n[0], n[1], -0.15), (0, 0, 1), 0.3)
+    pk.plates(q, ST, ((76, 16, 0, 16, 11), (110, 12, 15, 19, 13), (144, 8, 0, 17, 12)),
+              lambda r, k: M[("orange", "orange_l")[(r + k) % 2]], e=0, ex=0.82, th=8, seed=3, top=22)
+    pk.pillow(q, (0, 24, 178), (12, 6, 12), M["orange_l"], (0, 0, 1), (0, 1, 0), 0.3)
+    for k in range(8):                                                           # 8 big cone spikes around the shell, pointing outwards
+        a = 45 * k + 22.5; p, n = pk.zsurf(ST, 120, a, 6, 0.82)
+        cone(q, p, (n[0], n[1], 0.6), 42, 17, k)
+    cone(q, (0, 24, 182), (0, 0, 1), 26, 17)                                     # top pyramid spike
 
-HT = ((-152, 72, 116, 24), (-140, 60, 134, 40), (-120, 54, 146, 50), (-96, 56, 146, 48), (-72, 62, 136, 40))
+HT = ((-144, 64, 130, 36), (-132, 58, 142, 46), (-112, 54, 148, 50), (-92, 56, 146, 48), (-72, 62, 136, 40))
 def _head():
     q, d = part("Head", (0, -100, 90), "Body")
     def mat(i, j):
         a = pk.ang(j, 18); sn = math.sin(math.radians(a))
         if sn < -0.2 or (i < 2 and sn < 0.3): return M["cream" if (i + j) % 3 else "cream2"]
         return tan(i, j, sn > 0.5)
-    pk.ybody(q, HT, mat, n=18, ex=0.62, front="cream", back="tan")
-    pk.line(d, [(-36, -142, 92), (-16, -150, 90), (0, -153, 90), (16, -150, 90), (36, -142, 92)], 2.4, 1.6, key="dark")       # mouth
+    pk.ybody(q, HT, mat, n=18, ex=0.48, front="tan", back="tan")
+    pk.pillow(q, (0, -150, 94), (22, 10, 14), lambda j: M["cream" if j % 3 else "cream2"], ch=0.3)                  # box snout
+    pk.line(d, [(-22, -156, 84), (-10, -160.5, 82), (0, -160.6, 82), (10, -160.5, 82), (22, -156, 84)], 2.4, 1.6, key="dark")       # mouth
     for s in (1, -1):
-        pk.pillow(q, (s * 8, -156, 112), (2.5, 1.5, 2), M["dark"], ch=0.45)
-        y0 = min(pk.yfront(HT, s * 28 + dx, 128 + dz, 0.62) for dx in (-8, 8) for dz in (-6, 6))
-        E = pk.eye(q, (s * 28, y0 - 0.6, 128), (s * 0.4, -1, 0.1), 11, 9, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
-        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.1), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 9, 12, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["tan_d"])             # stern brow
-    p = V((42, 0, 108)); p.y = pk.yfront(HT, 42, 108, 0.62) - 0.8; n = V((0.7, -0.7, 0)).normalized(); _, u, sd = pk.frame(n)  # scar on its LEFT cheek
-    for k in (1, -1): pk.line(d, [tuple(p + sd * -5 + u * (-5 * k)), tuple(p + sd * 5 + u * (5 * k))], 2.4, 1.2, tuple(n), "scar")
+        pk.pillow(q, (s * 7, -158.4, 105), (2.2, 1.2, 1.8), M["dark"], ch=0.45)
+        y0 = min(pk.yfront(HT, s * 26 + dx, 126 + dz, 0.48) for dx in (-9, 9) for dz in (-8, 8))
+        E = pk.eye(q, (s * 26, y0 - 0.6, 126), (s * 0.3, -1, 0.1), 12, 11, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
+        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.3, -1, 0.1), ch=0.4, taper=0.9)
+        pk.bp.bar(q, E(-s * 12, 8, -0.01), E(s * 12, 16, -0.01), V((s * 0.3, -1, 0.3)), 0.075, 0.07, M["dark"])             # stern brow
+    p = V((44, 0, 104)); p.y = pk.yfront(HT, 44, 104, 0.48) - 0.8; n = V((0.8, -0.6, 0)).normalized(); _, u, sd = pk.frame(n)  # scar on its LEFT cheek
+    for k in (1, -1): pk.line(d, [tuple(p + sd * -8 + u * (-8 * k)), tuple(p + sd * 8 + u * (8 * k))], 3.4, 1.6, tuple(n), "scar")
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
 pk.main("Wuestenschildkroete", "wueste", 3, COL, FUR, STEPS, HERE)
