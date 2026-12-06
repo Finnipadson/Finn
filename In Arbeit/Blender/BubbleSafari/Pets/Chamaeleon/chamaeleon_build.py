@@ -8,7 +8,7 @@ from _petkit import p3, V, M, part
 #   head y -134..-62 z 54..140 with cream-yellow jaw, big yellow eyes x +-40 z 110 with stern teal lids; helmet casque rising from the
 #   forehead back to z 162; SHORT bent legs: elbows out to +-70 at z 30..48, feet +-88 at z 0..12 with cream toes (2 front, 2 back);
 #   tail spiral centre (y 86, z 112) outer r 48, rolled up over the back; small ridge spikes along the spine.
-COL = dict(green="#8CCB40", green_l="#A8DE58", green_d="#70B034", edge="#E0F6B8", teal="#2E8462", teal_l="#409A74", jaw="#ECDE98", jaw2="#DCCC82",
+COL = dict(green="#A0CC48", green_l="#B4DC5C", green_d="#88B83C", edge="#E0F6B8", teal="#2D5A3E", teal_l="#5A9A64", jaw="#E2CE7C", jaw2="#CCB662",
            toe="#F0E4C4", yel="#FFD21E", dark="#1E4A3A", mouth="#2E5A2E")
 FUR = ("green", "green_l", "green_d", "teal", "teal_l", "jaw", "jaw2")
 green = pk.mix("green", "green_l", "green_d"); teal = pk.mix("teal", "teal_l", "teal")
@@ -40,9 +40,9 @@ def _body():
 def _tail():
     q, d = part("Tail", (0, 60, 60), "Body")
     cy, cz = 86, 112; pts = [(0, 60, 74, 20, 20)]
-    N = 28
+    N = 42
     for k in range(N + 1):
-        t = k / N; th = math.radians(-110 + 520 * t); r = 48 - 40 * t ** 0.8; w = 17 - 11 * t
+        t = k / N; th = math.radians(-110 + 760 * t); r = 48 - 42 * t ** 0.75; w = 17 - 12 * t
         pts.append((0, cy + math.cos(th) * r, cz + math.sin(th) * r, w, w))
     for k in range(len(pts) - 1):
         pk.limb(q, [pts[k], pts[k + 1]], lambda j, k=k: M[("teal", "teal_l")[j % 2] if (k // 2) % 2 else ("green", "green_l")[j % 2]], up=(1, 0, 0))
@@ -64,10 +64,12 @@ def _head():
         pk.line(d, [(s * 6, -138.5, 82), (s * 22, -130, 80), (s * 38, -114, 82), (s * 46, -98, 86)], 2.2, 1.4, (s, -0.3, 0), "mouth")
         pk.pillow(q, (s * 7, -136.6, 90), (2.5, 1.2, 1.6), M["mouth"], ch=0.45)
         n = (s * 0.55, -0.83, 0.05)
-        pk.pillow(q, (s * 38, -100, 104), (15, 10, 15), lambda j: stripe(j % 2, j, j in (4, 5)), n, ch=0.32)                   # eye bulge
-        E = pk.eye(q, tuple(V((s * 38, -100, 104)) + V(n).normalized() * 10.5), n, 13, 12, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
+        for k, (rr, kk) in enumerate(((20, "green"), (18, "teal"), (16, "green_l"))):                                       # turret eye: cone of 3 rings
+            pk.pillow(q, tuple(V((s * 38, -100, 104)) + V(n).normalized() * (k * 4.5)), (rr, 6, rr), M[kk], n, ch=0.3)
+        E = pk.eye(q, tuple(V((s * 38, -100, 104)) + V(n).normalized() * 12.5), n, 15, 14, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(-s * 2, -1, 0.025) * 100), (4.5, 0.8, 7), M["eye"], n, ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 14, 9, -0.01), E(s * 14, 17, -0.01), V((s * 0.55, -0.83, 0.3)), 0.09, 0.09, M["teal"])        # stern lid
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Chamaeleon", "wueste", 2, COL, FUR, STEPS, HERE, light=1.15)
+pk.main("Chamaeleon", "wueste", 2, COL, FUR, STEPS, HERE, light=1.15,
+        shots=[((0, -96, 112), 90, 5, 150), ((0, 86, 112), 90, 5, 150)])     # A: Kopf mit Turm-Auge von der Seite, B: Rollschwanz von der Seite
