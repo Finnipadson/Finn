@@ -8,8 +8,8 @@ from _petkit import p3, V, M, part
 #   big cyan crystal on top (z 190), purple + cyan crystals around it, small ones low on the sides; head y -146..-66 z 40..108
 #   with a pale muzzle + mouth line, glowing cyan eyes x +-28 z 92 + stern brows; 4 thick legs, a cyan crystal on each outer
 #   leg and 4 cyan crystal claws per foot.
-COL = dict(skin="#7E76AE", skin_l="#968EC4", skin_d="#625A92", edge="#D4D0F0", muzzle="#BEB8DC", muzzle2="#A8A2CC",
-           shell="#4E3C88", shell_l="#5E4A9C", shell_d="#3E2E70", rim="#8A58D8", rim_l="#A274EC", glow="#4EF0FF", dark="#2E2458",
+COL = dict(skin="#8A80C0", skin_l="#A298D6", skin_d="#6C62A2", edge="#D4D0F0", muzzle="#B4ACDA", muzzle2="#A39BCC", teeth="#F4F2FA",
+           shell="#5A46A8", shell_l="#6C56BC", shell_d="#46348A", rim="#9A5CEA", rim_l="#B47CF8", glow="#4EF0FF", dark="#2E2458",
            cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#B05AE8", pu_l="#DA96FA", pu_d="#7A34B8")
 FUR = ("skin", "skin_l", "skin_d", "muzzle", "muzzle2", "shell", "shell_l", "shell_d", "rim", "rim_l")
 skin = pk.mix("skin", "skin_l", "skin_d"); shell = pk.mix("shell", "shell_l", "shell_d")
@@ -18,16 +18,16 @@ ST = ((66, -80, 124, 88), (76, -88, 130, 94), (92, -84, 126, 92), (110, -76, 118
 
 def _body():
     q, d = part("Body", (0, 22, 50))
-    pk.ybody(q, ((-84, 24, 62, 50), (-60, 18, 70, 74), (60, 18, 70, 78), (116, 24, 62, 60), (128, 32, 58, 24)), lambda i, j: skin(i, j), n=18, front="skin", back="skin")
+    pk.ybody(q, ((-84, 24, 58, 50), (-60, 18, 60, 74), (60, 18, 60, 78), (116, 24, 54, 60), (128, 32, 50, 24)), lambda i, j: skin(i, j), n=18, front="skin", back="skin")
     for s in (1, -1):
-        for y, x in ((-56, 72), (92, 74)):
+        for y, x in ((-56, 76), (92, 78)):
             L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * x, y, 40), "Body")
             pk.limb(L, [(s * (x - 12), y, 60, 25, 27), (s * x, y - 4, 34, 27, 29), (s * x, y - 8, 14, 25, 27)], lambda j: skin(1, j, j in (2, 3, 4)))
             pk.pillow(L, (s * x, y - 10, 7), (26, 27, 7.5), lambda j: M["skin_l" if j in (4, 5) else "skin_d"], ch=0.3)
             pk.limb(L, [(s * x, y - 6, 30, 27.5, 29.5), (s * x, y - 6, 24, 27.5, 29.5)], lambda j: M["skin_d"])        # scale band
             pk.bp.gem(L, p3(s * (x + 24), y - 4, 34), V((s, -0.2, 0.5)).normalized(), 0.12, 0.26, CY(), sides=4, turn=0.5, waist=0.35)
-            for k in (-15, -5, 5, 15):                                             # crystal claws
-                pk.bp.gem(ld, p3(s * x + k, y - 34, 6), V((k * 0.01, -1, 0.5)).normalized(), 0.09, 0.17, CY(), sides=4, turn=0.5, waist=0.35)
+            for k in (-15, 0, 15):                                                 # 3 big crystal claws
+                pk.bp.gem(ld, p3(s * x + k, y - 32, 6), V((k * 0.012, -0.8, 0.6)).normalized(), 0.12, 0.22, CY(), sides=6, turn=0.5, waist=0.35)
 
 def _shell():
     q, d = part("Shell", (0, 22, 100), "Body")
@@ -35,7 +35,7 @@ def _shell():
     rnd = random.Random(7)
     for a in range(0, 360, 15):                                                  # flared violet rim
         p, n = pk.zsurf(ST, 72, a + rnd.uniform(-3, 3), 1, 0.82)
-        pk.pillow(q, p, (13, 7, 8), lambda j: M["rim" if j % 2 else "rim_l"], (n[0], n[1], -0.15), (0, 0, 1), 0.3)
+        pk.pillow(q, (p[0] + n[0] * 9, p[1] + n[1] * 9, p[2] - 3), (18, 14, 12), lambda j: M["rim" if j % 2 else "rim_l"], (n[0], n[1], -0.35), (0, 0, 1), 0.3)
     G = ((128, 50, PU, 0.2, 0.42), (128, 130, PU, 0.2, 0.42), (128, 270, CY, 0.16, 0.32), (104, 0, CY, 0.22, 0.4), (104, 180, CY, 0.22, 0.4),
          (104, 225, PU, 0.13, 0.26), (104, 315, PU, 0.13, 0.26), (110, 90, CY, 0.18, 0.36), (82, 25, PU, 0.12, 0.22), (82, 155, PU, 0.12, 0.22),
          (82, 335, CY, 0.11, 0.2), (82, 205, CY, 0.11, 0.2), (82, 90, PU, 0.13, 0.24))
@@ -54,6 +54,7 @@ def _head():
         return skin(i, j, sn > 0.5)
     pk.ybody(q, HT, mat, n=18, ex=0.62, front="muzzle", back="skin")
     pk.line(d, [(-34, -140, 66), (-16, -148, 64), (0, -151, 64), (16, -148, 64), (34, -140, 66)], 2.4, 1.6, key="dark")       # mouth
+    pk.pillow(q, (0, -152, 59), (20, 3.5, 5.5), M["teeth"], ch=0.25)              # white teeth band (one grin block)
     for s in (1, -1):
         pk.pillow(q, (s * 8, -153, 86), (2.5, 1.5, 2), M["dark"], ch=0.45)
         y0 = min(pk.yfront(HT, s * 28 + dx, 92 + dz, 0.62) for dx in (-8, 8) for dz in (-6, 6))
@@ -62,4 +63,5 @@ def _head():
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 9, 12, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["skin_d"])           # stern brow
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE)
+pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, light=1.3,
+        glow={"cy": 1.8, "cy_l": 1.8, "cy_d": 1.3, "pu": 1.2, "pu_l": 1.2, "pu_d": 1.0, "glow": 2.5})
