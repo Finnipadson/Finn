@@ -7,11 +7,11 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): sand fennec on 4 legs, faces -Y. legs z 0..50 with dark brown paws, body y -84..62 z 38..108 +-40, cream bib;
 #   head z 98..162 (nose y -126 z 102), cream cheeks, yellow eyes x +-22 z 128 + dark stern brows; two HUGE ears from z 150 to z 222
 #   spreading to x +-84 (pink inside, dark tips); fluffy tail y 43..123 z 50..134 with cream tip; red X scars on its LEFT cheek + LEFT haunch.
-COL = dict(sand="#E8B060", sand_l="#F2C67E", sand_d="#CC9446", edge="#FFE8C4", cream="#FBEBD2", cream2="#EED8B6", paw="#6B3A1E", paw_l="#874C28",
-           pink="#E9A0A0", pink2="#D98888", scar="#C0392B", dark="#6B3A1E", dtip="#5A321C", nose="#2A1A0E", yel="#FFD21E")
+COL = dict(sand="#FF9E3E", sand_l="#FFB458", sand_d="#EC8632", edge="#FFE0B8", cream="#FCDCB8", cream2="#F0CCA8", paw="#603C30", paw_l="#7A4E3C",
+           pink="#E9A0A0", pink2="#D98888", scar="#C0392B", dark="#603C30", dtip="#4E2E24", nose="#2A1A0E", yel="#FFD21E")
 FUR = ("sand", "sand_l", "sand_d", "cream", "cream2")
 fur = pk.mix("sand", "sand_l", "sand_d")
-BT = ((-84, 48, 100, 22), (-70, 36, 110, 34), (-44, 32, 112, 40), (-10, 34, 108, 39), (24, 36, 104, 37), (48, 40, 98, 32), (62, 50, 90, 22))
+BT = ((-82, 50, 104, 24), (-68, 40, 112, 36), (-40, 36, 112, 40), (-4, 38, 106, 39), (30, 40, 102, 38), (56, 46, 98, 32), (72, 56, 92, 20))
 
 def xmark(d, c, n, r=6):
     n = V(n).normalized(); _, u, s = pk.frame(n); C = V(c)
@@ -29,31 +29,31 @@ def _body():
     for k in range(7):                                                            # bib fluff
         pk.pillow(q, (rnd.uniform(-20, 20), -84 - rnd.uniform(0, 4), 70 + k * 6), (8, 5, 7), M["cream" if k % 2 else "cream2"], (rnd.uniform(-0.3, 0.3), -1, -0.2), ch=0.38)
     for s in (1, -1):
-        L, ld = part(f"LegF{'L' if s > 0 else 'R'}", (s * 26, -58, 60), "Body")
-        pk.limb(L, [(s * 26, -58, 66, 11, 12), (s * 28, -58, 30, 10, 11)], lambda j: fur(2, j))
-        pk.limb(L, [(s * 28, -58, 32, 10.5, 11.5), (s * 30, -59, 12, 10, 11)], lambda j: M["paw" if j % 3 else "paw_l"])
-        pk.pillow(L, (s * 30, -63, 6), (12, 14, 6.5), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * 30, -77.6, 1, 9, (-4, 4))
-        L, ld = part(f"LegB{'L' if s > 0 else 'R'}", (s * 30, 40, 66), "Body")
+        L, ld = part(f"LegF{'L' if s > 0 else 'R'}", (s * 26, -58, 60), "Body"); o = -8 if s > 0 else 10
+        pk.limb(L, [(s * 26, -58, 66, 14, 15), (s * 28, -58 + o, 30, 13, 14)], lambda j: fur(2, j))
+        pk.limb(L, [(s * 28, -58 + o, 32, 13, 14), (s * 30, -59 + o, 12, 13, 14)], lambda j: M["paw" if j % 3 else "paw_l"])
+        pk.pillow(L, (s * 30, -63 + o, 6), (15, 16, 6.5), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * 30, -77.6 + o, 1, 9, (-4, 4))
+        L, ld = part(f"LegB{'L' if s > 0 else 'R'}", (s * 30, 40, 66), "Body"); o = 10 if s > 0 else -12
         pk.pillow(L, (s * 32, 38, 70), (15, 26, 26), lambda j: fur(1, j), (0, 1, 0))                                       # haunch
-        pk.limb(L, [(s * 30, 44, 54, 11, 12), (s * 32, 52, 30, 10, 11)], lambda j: fur(2, j))
-        pk.limb(L, [(s * 32, 52, 32, 10.5, 11.5), (s * 32, 50, 12, 10, 11)], lambda j: M["paw" if j % 3 else "paw_l"])
-        pk.pillow(L, (s * 32, 46, 6), (12, 14, 6.5), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * 32, 31.4, 1, 9, (-4, 4))
+        pk.limb(L, [(s * 30, 44, 54, 14, 15), (s * 32, 52 + o, 30, 13, 14)], lambda j: fur(2, j))
+        pk.limb(L, [(s * 32, 52 + o, 32, 13, 14), (s * 32, 50 + o, 12, 13, 14)], lambda j: M["paw" if j % 3 else "paw_l"])
+        pk.pillow(L, (s * 32, 46 + o, 6), (15, 16, 6.5), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * 32, 31.4 + o, 1, 9, (-4, 4))
         if s > 0: xmark(ld, (47.4, 38, 72), (1, 0, 0), 6)                                                                  # scar on its LEFT haunch
     for k in range(5):                                                            # shoulder fluff
         for s in (1, -1):
             p, n = pk.ysurf(BT, -50 + k * 8, 30 if s > 0 else 150, 0, 0.72)
             pk.pillow(q, p, (6, 4, 6), M["sand_l" if k % 2 else "sand"], (n[0], -0.3, n[2]), (0, 0, 1), 0.38)
 
-TT = ((56, 50, 98, 16), (70, 46, 114, 24), (88, 48, 122, 29), (106, 58, 122, 28), (120, 72, 116, 21), (132, 86, 108, 12), (140, 96, 104, 4))
 def _tail():
-    q, d = part("Tail", (0, 60, 70), "Body")
-    pk.limb(q, [(0, 56, 82, 12, 12), (0, 62, 70, 15, 15)], lambda j: M["sand"])
-    pk.zbody(q, TT, lambda i, j: M["cream" if (i + j) % 3 else "cream2"] if TT[i][0] >= 100 else fur(i, j, 3 < j < 9), n=18, ex=0.66, seed=5, top="cream", bottom="sand")
+    """Bushy plume rising backwards, orange with a big cream tip (details-wueste row 1)."""
+    q, d = part("Tail", (0, 60, 80), "Body")
+    C = [(0, 58, 86, 13, 13), (0, 78, 80, 22, 24), (0, 98, 84, 28, 30), (0, 108, 100, 29, 30), (0, 108, 118, 25, 25), (0, 102, 134, 13, 13)]
+    pk.tube(q, C, lambda i, j: M["cream" if (i + j) % 3 else "cream2"] if i >= 7 else fur(i, j, j in (3, 4, 5, 6)), n=16, ex=0.7, seed=5, cap1="cream")
     rnd = random.Random(4)
-    for z in range(66, 132, 14):
-        for a in range(0, 360, 60):
-            p, n = pk.zsurf(TT, z, a + rnd.uniform(-15, 15) + (30 if (z // 14) % 2 else 0), -1, 0.66)
-            pk.pillow(q, p, (6, 4, 7), M[(("cream", "cream2") if z >= 100 else ("sand", "sand_l", "sand_d"))[rnd.randrange(2)]], (n[0], n[1], 0.3), (0, 0, 1), 0.38)
+    for k in range(10):                                                           # fluffy fur tufts sticking out
+        t = 1 + k * 0.4; i = int(t); f = t - i; a = V(C[i][:3]).lerp(V(C[i + 1][:3]), f); r = C[i][3] * (1 - f) + C[i + 1][3] * f
+        ang = math.radians(k * 137); n = V((math.cos(ang), 0.3 * math.sin(ang), math.sin(ang))).normalized()
+        pk.pillow(q, tuple(a + n * (r - 2)), (7, 5, 8), M[("cream", "cream2") [k % 2] if t >= 3.8 else ("sand", "sand_l")[k % 2]], tuple(n), (0, 1, 0.3), 0.38)
 
 EYE_X, EYE_Z = 22, 128
 HT = ((98, -108, -42, 30), (110, -114, -36, 42), (124, -112, -32, 46), (138, -104, -32, 44), (150, -92, -38, 36), (160, -78, -46, 24))
@@ -76,14 +76,21 @@ def _head():
     p = (34, pk.zfront(HT, 34, 112, 0.6) - 0.8, 112); xmark(d, p, (0.5, -1, 0), 5)                                     # scar on its LEFT cheek
 
 def _ears():
+    """HUGE thick ears: orange back, cream rim, pink inside, dark-brown outer edge + tip (details-wueste row 1 DETAIL A)."""
     for s in (1, -1):
         q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 26, -54, 148), "Head")
-        A, B = p3(s * 26, -52, 144), p3(s * 74, -4, 220); n = V((s * 0.7, -0.75, 0.25)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
-        W, T = 0.3, 0.08
-        sec = lambda k, w, t0, t1: [A + u * k + sd * (x * w) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
-        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in ((0.0, 0.8), (0.2, 1.0), (0.5, 0.86), (0.72, 0.56))], lambda j: M["sand_l" if j in (3, 4) else "sand"])
-        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in ((0.72, 0.56), (0.88, 0.3), (1.0, 0.05))], lambda j: M["dtip" if j % 2 else "dark"])
-        pk.bp.loft(q, [sec(k, W * f, T / 2 - 0.02, T / 2 + 0.016) for k, f in ((0.1, 0.62), (0.3, 0.78), (0.55, 0.6), (0.78, 0.26))], lambda j: M["pink" if j in (3, 4) else "pink2"])
+        A, B = p3(s * 26, -60, 142), p3(s * 70, -32, 226); n = V((s * 0.86, -0.45, 0.1)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
+        if (sd.x * s) < 0: sd = -sd                                                # sd points to the OUTER edge
+        W, T = 0.36, 0.14
+        sec = lambda k, w, t0, t1, o=0.0: [A + u * k + sd * (x * w + o) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
+        R = ((0.0, 0.78), (0.2, 1.0), (0.5, 0.86), (0.74, 0.56), (0.9, 0.3), (1.0, 0.06))
+        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in R], lambda j: M["sand_l" if j in (3, 4) else "sand"])
+        pk.bp.loft(q, [sec(k, W * f * 0.92, T / 2 - 0.02, T / 2 + 0.02) for k, f in R[:-1]], lambda j: M["cream" if j % 2 else "cream2"])     # cream rim
+        pk.bp.loft(q, [sec(k, W * f, T / 2 + 0.01, T / 2 + 0.04, -0.03) for k, f in ((0.1, 0.4), (0.3, 0.52), (0.55, 0.4), (0.74, 0.18))], lambda j: M["pink" if j in (3, 4) else "pink2"])
+        for k0, k1 in ((0.38, 0.62), (0.62, 0.84), (0.84, 1.0)):                    # dark outer edge + tip
+            w0, w1 = W * pk.lerp([(k, f) for k, f in R], k0)[0], W * pk.lerp([(k, f) for k, f in R], k1)[0]
+            pk.bp.bar(q, A + u * k0 + sd * (w0 * 0.98), A + u * k1 + sd * (w1 * 0.98), n, 0.07, T + 0.07, M["dark" if k0 < 0.8 else "dtip"])
+        pk.bp.loft(q, [sec(k, W * f * 1.04, -T / 2 - 0.01, T / 2 + 0.03) for k, f in ((0.84, 0.36), (0.92, 0.24), (1.0, 0.08))], lambda j: M["dtip" if j % 2 else "dark"])
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears)]
-pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE)
+pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, light=1.1)
