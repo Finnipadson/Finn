@@ -7,7 +7,7 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): upright snowy owl, faces -Y. body z 20..204 (+-80 at z 80, head +-60), white with grey speckles, ice-blue lower chest;
 #   yellow eyes x +-26 z 160 with dark stern brows, dark hooked beak y -112 z 128..150; ear tufts to z 216 at x +-(40..66), ice tips;
 #   big folded wings on both sides from the shoulders down-back to the tips (y 100, z 24) with ice-blue tips; dark talons.
-COL = dict(white="#F6F8FC", white2="#E4E8F2", edge="#FFFFFF", grey="#7884B4", grey_l="#A8B2D8", grey_d="#58629A", ice="#5AAAF0", ice_l="#9AD4FF",
+COL = dict(white="#F6F8FC", white2="#E4E8F2", edge="#FFFFFF", grey="#8A98C8", grey_l="#A8B4DC", grey_d="#40518C", ice="#5AAAF0", ice_l="#9AD4FF",
            ice_d="#3A86D8", beak="#3A3E50", talon="#5A4434", talon_l="#76584A", yel="#FFC81E", dark="#2E3248")
 FUR = ("white", "white2")
 BT = ((22, -46, 40, 42), (42, -70, 56, 64), (68, -84, 60, 76), (94, -88, 56, 78), (118, -84, 48, 68), (140, -82, 36, 58), (160, -88, 30, 60),
@@ -65,10 +65,11 @@ def _head():
         y0 = min(pk.zfront(BT, s * 26 + dx, 160 + dz, EX) for dx in (-10, 10) for dz in (-8, 8))
         E = pk.eye(q, (s * 26, y0 - 0.6, 160), (s * 0.35, -1, 0.05), 12, 10, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (5, 0.8, 7), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 12, 8, -0.01), E(s * 14, 17, -0.01), V((s * 0.35, -1, 0.3)), 0.11, 0.09, M["grey_d"])          # stern V brow
-        for k, (a, b, w, mats) in enumerate((((s * 34, -50, 184), (s * 70, -40, 222), 20, ("grey", "grey_l")), ((s * 42, -42, 180), (s * 80, -30, 206), 16, ("ice", "ice_l")),
-                                              ((s * 26, -48, 188), (s * 48, -46, 218), 14, ("grey_l", "white")), ((s * 46, -34, 176), (s * 82, -14, 190), 13, ("ice_l", "ice")))):
+        pk.bp.bar(q, E(-s * 12, 8, -0.01), E(s * 14, 17, -0.01), V((s * 0.35, -1, 0.3)), 0.12, 0.1, M["grey_l"])          # stern V brow: light feather V like the concept
+        for k, (a, b, w, mats) in enumerate((((s * 34, -50, 184), (s * 58, -44, 228), 20, ("grey_d", "grey")), ((s * 42, -42, 180), (s * 66, -36, 214), 16, ("ice", "ice_l")),
+                                              ((s * 26, -48, 188), (s * 42, -46, 224), 14, ("grey", "grey_l")), ((s * 46, -34, 176), (s * 70, -26, 200), 13, ("ice_l", "ice")))):
             pk.lf(q, a, b, (s * 0.3, -1, 0.2), w, k, mats=mats, th=7, fold=2, wide=0.45, neck=0.6)          # big spiky ear tufts
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Schneeeule", "schnee", 1, COL, FUR, STEPS, HERE, light=1.2, glow={"ice": 1.4, "ice_l": 1.4, "ice_d": 1.2})
+pk.main("Schneeeule", "schnee", 1, COL, FUR, STEPS, HERE, light=1.2, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.6},
+        shots=[((62, 20, 100), 90, 5, 210), ((0, -100, 168), 0, 3, 150)])     # A: Fluegel von der Seite, B: Gesicht mit Brauen
