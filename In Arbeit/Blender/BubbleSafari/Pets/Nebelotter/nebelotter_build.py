@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): brown otter, front half raised, faces -Y. body y -104..100 sloping from z 140 (chest) to z 54 (rump), +-64;
 #   cream chest + face, head z 140..216 (y -144..-24) with black nose, 2 teeth, white whiskers to +-70, yellow eyes + stern brows;
 #   moss patches + 3 sprouts on shoulders/back; thick tail lying on the ground y 96..162 bending to its LEFT (+x); cream claws.
-COL = dict(brown="#965E46", brown_l="#B07658", brown_d="#76483A", edge="#E8C8B0", cream="#F0D6BC", cream2="#DFC0A2", lime="#A8D83A",
-           lime_l="#C2EA5A", lime_d="#7DB02A", nose="#1E1410", whisk="#F2E2CC", claw="#F4ECDD", yel="#FFD21E", dark="#3A2418", tooth="#FFFFFF")
+COL = dict(brown="#B07E66", brown_l="#C4927A", brown_d="#7A5040", edge="#E8C8B0", cream="#F8E0CA", cream2="#EED0B6", lime="#98B828",
+           lime_l="#B4CC3C", lime_d="#6E8A18", nose="#1E1410", whisk="#F2E2CC", claw="#F4ECDD", yel="#FFD21E", dark="#3A2418", tooth="#FFFFFF")
 FUR = ("brown", "brown_l", "brown_d", "cream", "cream2")
 brown = pk.mix("brown", "brown_l", "brown_d"); lime = pk.mix("lime", "lime_l", "lime_d")
 BT = ((-104, 30, 142, 44), (-86, 16, 138, 58), (-52, 14, 126, 66), (-12, 14, 116, 64), (28, 14, 108, 60), (66, 16, 94, 52), (94, 22, 74, 38))
@@ -37,6 +37,10 @@ def _body():
             if top > 1 - lim or (drip and y < 20):
                 p, n = pk.ysurf(BT, y + rnd.uniform(-2, 2), a, 0, 0.74); pts.append((tuple(p), tuple(n)))
     pk.moss(q, pts, 5, (7, 10), ("lime", "lime_l", "lime_d"), 0.15)
+    for k, y in enumerate((-70, -52, -34, -16, 2)):                               # moss strands dripping down both flanks
+        for s in (1, -1):
+            a = 90 - s * 52; p, n = pk.ysurf(BT, y, a, 0, 0.74)
+            pk.moss_drip(q, p, (s * 0.25, 0, -1), n, 22 + (k * 7) % 16, 6.5, ("lime", "lime_d", "lime_l"), seed=k * 2 + (s > 0))
     for y, a in ((-40, 80), (-4, 100), (26, 84)):
         p, n = pk.ysurf(BT, y, a, 0, 0.74); top = V(p) + V((0, 0, 16))
         pk.limb(q, [tuple(V(p) + V((0, 0, 6))) + (2.4, 2.4), tuple(top + V((0, 0, 6))) + (2.2, 2.2)], lambda j: M["lime_d"], up=(1, 0, 0))
@@ -45,7 +49,7 @@ def _body():
 def _tail():
     """Long tapering tail lying straight back on the ground (details-sumpf row 4 DETAIL B)."""
     q, d = part("Tail", (0, 92, 40), "Body")
-    C = [(0, 76, 50, 30, 22), (2, 104, 38, 26, 18), (6, 132, 28, 21, 14), (14, 156, 22, 16, 11), (26, 176, 18, 11, 8), (38, 190, 16, 6, 5)]
+    C = [(0, 76, 50, 32, 20), (2, 106, 36, 30, 15), (6, 136, 26, 26, 11), (14, 164, 19, 20, 8), (26, 188, 15, 13, 6), (40, 206, 13, 5, 4)]
     pk.tube(q, C, lambda i, j: brown(i % 3, j, j in (3, 4, 5, 6)), n=14, ex=0.7, seed=4)
 
 EYE_X, EYE_Z = 28, 184
@@ -57,13 +61,13 @@ def _head():
         if z < 172 and sn < -0.35: return M["cream" if (i + j) % 3 else "cream2"]
         return brown(i, j, z > 196)
     pk.zbody(q, HT, mat, ex=0.46, seed=8, top="brown")
-    pk.pillow(q, (0, -144, 162), (32, 12, 16), lambda j: M["cream" if j % 2 else "cream2"], ch=0.38)                    # muzzle
-    pk.pillow(q, (0, -157, 174), (13, 5, 7), M["nose"], ch=0.35)
-    pk.line(d, [(-20, -155, 152), (-8, -157, 150), (0, -157.5, 150), (8, -157, 150), (20, -155, 152)], 2.0, 1.4, key="dark")
+    pk.pillow(q, (0, -150, 162), (30, 14, 16), lambda j: M["cream" if j % 2 else "cream2"], ch=0.38)                    # muzzle
+    pk.pillow(q, (0, -164, 175), (13, 5, 7), M["nose"], ch=0.35)
+    pk.line(d, [(-20, -161, 152), (-8, -163, 150), (0, -163.5, 150), (8, -163, 150), (20, -161, 152)], 2.0, 1.4, key="dark")
     for s in (1, -1):
-        pk.pillow(q, (s * 6, -156.5, 145), (4.5, 2, 5.5), M["tooth"], ch=0.35)
+        pk.pillow(q, (s * 6, -162.5, 145), (4.5, 2, 5.5), M["tooth"], ch=0.35)
         for k, dz in enumerate((-4, 3)):                                          # whiskers
-            pk.bp.bar(q, p3(s * 28, -150, 162 + dz), p3(s * (78 - k * 6), -144, 162 + dz * 3), V((0, -1, 0)), 0.03, 0.03, M["whisk"])
+            pk.bp.bar(q, p3(s * 26, -158, 162 + dz), p3(s * (94 - k * 6), -150, 162 + dz * 3), V((0, -1, 0)), 0.035, 0.035, M["whisk"])
         y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.6) for dx in (-10, 10) for dz in (-8, 8))
         E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.35, -1, 0.05), 12, 7.5, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4.5, 0.8, 6.5), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
@@ -73,4 +77,5 @@ def _head():
     pk.moss(q, [((x, y, 219), (0, 0, 1)) for x, y in ((-14, -100), (0, -104), (14, -98), (-6, -88), (8, -86))], 4, (6, 8), ("lime", "lime_l", "lime_d"), 0.2)   # small moss tuft
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Nebelotter", "sumpf", 3, COL, FUR, STEPS, HERE)
+pk.main("Nebelotter", "sumpf", 3, COL, FUR, STEPS, HERE,
+        shots=[((0, -140, 172), 0, 3, 150), ((0, 10, 95), 90, 5, 300)])     # A: Gesicht von vorne, B: Moos + Schwanz von der Seite
