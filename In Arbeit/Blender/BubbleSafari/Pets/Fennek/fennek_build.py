@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): sand fennec on 4 legs, faces -Y. legs z 0..50 with dark brown paws, body y -84..62 z 38..108 +-40, cream bib;
 #   head z 98..162 (nose y -126 z 102), cream cheeks, yellow eyes x +-22 z 128 + dark stern brows; two HUGE ears from z 150 to z 222
 #   spreading to x +-84 (pink inside, dark tips); fluffy tail y 43..123 z 50..134 with cream tip; red X scars on its LEFT cheek + LEFT haunch.
-COL = dict(sand="#FF9E3E", sand_l="#FFB458", sand_d="#EC8632", edge="#FFE0B8", cream="#FCDCB8", cream2="#F0CCA8", paw="#603C30", paw_l="#7A4E3C",
-           pink="#E9A0A0", pink2="#D98888", scar="#C0392B", dark="#603C30", dtip="#4E2E24", nose="#2A1A0E", yel="#FFD21E")
+COL = dict(sand="#FFB24C", sand_l="#FFC876", sand_d="#F0983C", edge="#FFE0B8", cream="#FFE6CA", cream2="#F8D8B4", paw="#603C30", paw_l="#7A4E3C",
+           pink="#E8968A", pink2="#CC8370", scar="#C0392B", dark="#603C30", dtip="#4E2E24", nose="#2A1A0E", yel="#FFD21E")
 FUR = ("sand", "sand_l", "sand_d", "cream", "cream2")
 fur = pk.mix("sand", "sand_l", "sand_d")
 BT = ((-82, 50, 104, 24), (-68, 40, 112, 36), (-40, 36, 112, 40), (-4, 38, 106, 39), (30, 40, 102, 38), (56, 46, 98, 32), (72, 56, 92, 20))
@@ -16,6 +16,12 @@ BT = ((-82, 50, 104, 24), (-68, 40, 112, 36), (-40, 36, 112, 40), (-4, 38, 106, 
 def xmark(d, c, n, r=6):
     n = V(n).normalized(); _, u, s = pk.frame(n); C = V(c)
     for k in (1, -1): pk.line(d, [tuple(C + (s * -r + u * (-r * k)) ), tuple(C + (s * r + u * (r * k)))], 2.4, 1.2, tuple(n), "scar")
+
+def seam(d, c, L=14):
+    """Diagonal red seam with 3 cross stitches directly on the fur (no patch), on a +x facing surface."""
+    C = V(c); a, b = C + V((0, -L * 0.5, L * 0.45)), C + V((0, L * 0.5, -L * 0.45)); pk.line(d, [tuple(a), tuple(b)], 2.4, 1.2, (1, 0, 0), "scar")
+    for t in (-0.3, 0, 0.3):
+        m = C + (b - C) * (2 * t) if t else C; pk.line(d, [tuple(m + V((0, -3.5, -4))), tuple(m + V((0, 3.5, 4)))], 2.0, 1.2, (1, 0, 0), "scar")
 
 def _body():
     q, d = part("Body", (0, -10, 70))
@@ -26,8 +32,8 @@ def _body():
     pk.ybody(q, BT, mat, n=18, front="cream", back="sand")
     pk.limb(q, [(0, -66, 92, 20, 20), (0, -72, 108, 20, 20), (0, -74, 118, 18, 18)], lambda j: M["sand" if j in (2, 3, 4, 5) else "cream"])     # neck
     rnd = random.Random(3)
-    for k in range(7):                                                            # bib fluff
-        pk.pillow(q, (rnd.uniform(-20, 20), -84 - rnd.uniform(0, 4), 70 + k * 6), (8, 5, 7), M["cream" if k % 2 else "cream2"], (rnd.uniform(-0.3, 0.3), -1, -0.2), ch=0.38)
+    for k in range(4):                                                            # bib fluff (flat, stepped)
+        pk.pillow(q, (rnd.uniform(-20, 20), -84 - rnd.uniform(0, 4), 70 + k * 6), (8, 3, 6), M["cream" if k % 2 else "cream2"], (rnd.uniform(-0.3, 0.3), -1, -0.2), ch=0.38)
     for s in (1, -1):
         L, ld = part(f"LegF{'L' if s > 0 else 'R'}", (s * 26, -58, 60), "Body"); o = -8 if s > 0 else 10
         pk.limb(L, [(s * 26, -58, 66, 14, 15), (s * 28, -58 + o, 30, 13, 14)], lambda j: fur(2, j))
@@ -38,7 +44,7 @@ def _body():
         pk.limb(L, [(s * 30, 44, 54, 14, 15), (s * 32, 52 + o, 30, 13, 14)], lambda j: fur(2, j))
         pk.limb(L, [(s * 32, 52 + o, 32, 13, 14), (s * 32, 50 + o, 12, 13, 14)], lambda j: M["paw" if j % 3 else "paw_l"])
         pk.pillow(L, (s * 32, 46 + o, 6), (15, 16, 6.5), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * 32, 31.4 + o, 1, 9, (-4, 4))
-        if s > 0: xmark(ld, (47.4, 38, 72), (1, 0, 0), 6)                                                                  # scar on its LEFT haunch
+        if s > 0: seam(ld, (47.6, 38, 70), 14)                                                                  # scar on its LEFT haunch
     for k in range(5):                                                            # shoulder fluff
         for s in (1, -1):
             p, n = pk.ysurf(BT, -50 + k * 8, 30 if s > 0 else 150, 0, 0.72)
@@ -74,23 +80,15 @@ def _head():
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 10, 13, -0.045), V((s * 0.35, -1, 0.3)), 0.07, 0.07, M["dark"])          # stern brow
     p = (34, pk.zfront(HT, 34, 112, 0.6) - 0.8, 112); xmark(d, p, (0.5, -1, 0), 5)                                     # scar on its LEFT cheek
+    p = (-34, pk.zfront(HT, -34, 112, 0.6) - 0.8, 112); xmark(d, p, (-0.5, -1, 0), 5)                                 # and on the right cheek (FACE box)
 
 def _ears():
     """HUGE thick ears: orange back, cream rim, pink inside, dark-brown outer edge + tip (details-wueste row 1 DETAIL A)."""
     for s in (1, -1):
         q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 26, -54, 148), "Head")
-        A, B = p3(s * 26, -60, 142), p3(s * 70, -32, 226); n = V((s * 0.86, -0.45, 0.1)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
-        if (sd.x * s) < 0: sd = -sd                                                # sd points to the OUTER edge
-        W, T = 0.36, 0.14
-        sec = lambda k, w, t0, t1, o=0.0: [A + u * k + sd * (x * w + o) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
-        R = ((0.0, 0.78), (0.2, 1.0), (0.5, 0.86), (0.74, 0.56), (0.9, 0.3), (1.0, 0.06))
-        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in R], lambda j: M["sand_l" if j in (3, 4) else "sand"])
-        pk.bp.loft(q, [sec(k, W * f * 0.92, T / 2 - 0.02, T / 2 + 0.02) for k, f in R[:-1]], lambda j: M["cream" if j % 2 else "cream2"])     # cream rim
-        pk.bp.loft(q, [sec(k, W * f, T / 2 + 0.01, T / 2 + 0.04, -0.03) for k, f in ((0.1, 0.4), (0.3, 0.52), (0.55, 0.4), (0.74, 0.18))], lambda j: M["pink" if j in (3, 4) else "pink2"])
-        for k0, k1 in ((0.38, 0.62), (0.62, 0.84), (0.84, 1.0)):                    # dark outer edge + tip
-            w0, w1 = W * pk.lerp([(k, f) for k, f in R], k0)[0], W * pk.lerp([(k, f) for k, f in R], k1)[0]
-            pk.bp.bar(q, A + u * k0 + sd * (w0 * 0.98), A + u * k1 + sd * (w1 * 0.98), n, 0.07, T + 0.07, M["dark" if k0 < 0.8 else "dtip"])
-        pk.bp.loft(q, [sec(k, W * f * 1.04, -T / 2 - 0.01, T / 2 + 0.03) for k, f in ((0.84, 0.36), (0.92, 0.24), (1.0, 0.08))], lambda j: M["dtip" if j % 2 else "dark"])
+        pk.ohr(q, (s * 26, -58, 142), (s * 74, -40, 222), (s * 0.55, -0.82, 0.1), 76, 14, ("sand", "sand_l"), ("pink2", "pink", "pink"),
+               rows=12, shape=((0.0, 0.75), (0.25, 1.0), (0.55, 0.85), (0.8, 0.5), (0.94, 0.22), (1.0, 0.08)), tip_key="dtip", tip_from=0.84, tufts="cream", seed=6 + s)        # huge stepped ear, cream tufts, dark tip
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears)]
-pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, light=1.1)
+pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, light=1.1,
+        shots=[((46, -50, 186), 0, 5, 130), ((40, 30, 50), 90, 5, 130)])     # A: linkes Ohr von vorne, B: Hinterbein mit Narbe
