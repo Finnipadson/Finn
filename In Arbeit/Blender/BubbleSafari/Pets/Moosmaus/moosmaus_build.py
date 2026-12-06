@@ -7,9 +7,9 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): chibi mouse on 4 short legs, faces -Y. Big head z 70..200 (face y -112), stern brows, cream muzzle + belly,
 #   two huge round ears (x +-70, z 165, r 30) pink inside; moss + 2 toadstools on the head, moss + 3 toadstools on the back;
 #   striped tail on its LEFT side (+x) curling up behind, toadstool on the tip (x 72, z 115..150); peach paws with toes.
-COL = dict(fur="#957461", fur_l="#AD8B74", fur_d="#775A49", moss="#7FAF3A", moss_l="#A2C952", moss_d="#58882A", edge="#E8D4C0", cream="#F2D6B8", cream2="#E6C29E", pink="#F2A2A0", pink2="#E68A8C",
-           paw="#F2C2A0", paw_l="#FFD8BC", nose="#4A2A22", dark="#3A2418", ring="#E9A27A", ring_d="#6E4A36",
-           red="#E0342A", red_d="#B8241E", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0", iris="#5A3A22")
+COL = dict(fur="#A87050", fur_l="#C08A64", fur_d="#7E5238", moss="#8CA428", moss_l="#B0C040", moss_d="#62801A", edge="#E8D4C0", cream="#F6E0CC", cream2="#ECD0B6", pink="#F48C7C", pink2="#E07068", pink_l="#FFB4A0",
+           paw="#F2C2A0", paw_l="#FFD8BC", nose="#4A2A22", dark="#3A2418", ring="#E98A40", ring_m="#8A5A36", ring_d="#4A3020",
+           red="#E8452A", red_d="#B8241E", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0", iris="#5A3A22")
 FUR = ("fur", "fur_l", "fur_d", "cream", "cream2")
 fur = pk.mix("fur", "fur_l", "fur_d")
 BT = ((-74, 22, 78, 36), (-56, 14, 96, 52), (-20, 12, 106, 60), (20, 14, 104, 58), (50, 20, 94, 50), (66, 34, 76, 30))
@@ -41,7 +41,7 @@ def _tail():
     C = [(12, 60, 40), (36, 74, 42), (60, 86, 54), (76, 92, 74), (82, 94, 96), (82, 92, 116), (80, 88, 136)]
     for i in range(len(C) - 1):
         w0, w1 = 12 - i * 0.8, 12 - (i + 1) * 0.8
-        pk.limb(q, [C[i] + (w0, w0), C[i + 1] + (w1, w1)], lambda j, i=i: M["ring_d" if i % 2 else "ring"], up=(0, 0, 1))
+        pk.limb(q, [C[i] + (w0, w0), C[i + 1] + (w1, w1)], lambda j, i=i: M[("ring", "ring_m", "ring_d")[i % 3]], up=(0, 0, 1))
     pk.toadstool(q, C[-1], (0.05, -0.2, 1), 14, 19, 7)
 
 EYE_X, EYE_Z = 28, 124
@@ -62,9 +62,8 @@ def _head():
         E = pk.eye(q, (s * EYE_X, y0 - 0.5, EYE_Z), (s * 0.3, -1, 0.05), 12, 14, ("rim", "eye", "iris", "shine"))
         pk.bp.bar(q, E(-s * 14, 15, -0.03), E(s * 14, 23, -0.03), V((s * 0.3, -1, 0.1)), 0.07, 0.06, M["dark"])   # stern brow: low at the nose
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 62, -42, 184), "Head")
-        n = (s * 0.7, -0.72, 0.1)
-        pk.disc(e, (s * 68, -40, 186), n, 35, 12, lambda j: M["fur_l" if j == 3 else "fur"], k=18)              # big round ear
-        pk.disc(e, (s * 69, -47, 185), n, 25, 4, lambda j: M["pink" if j % 2 else "pink2"], k=18)
+        pk.ohr(e, (s * 56, -44, 158), (s * 80, -40, 224), (s * 0.45, -0.88, 0.1), 66, 12, ("fur", "fur_l"), ("pink2", "pink", "pink_l"), rows=11,
+               shape=((0.0, 0.55), (0.18, 0.88), (0.45, 1.0), (0.75, 0.9), (0.92, 0.65), (1.0, 0.4)), seed=7 + s)     # big round stepped ear
     pts = []                                                                     # moss cushion on the head
     for z in (168, 180, 192):
         for a in range(0, 360, 20):
@@ -77,4 +76,5 @@ def _head():
     pk.toadstool(q, (24, -38, 192), (0.3, 0.1, 1), 8, 10, 5)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE)
+pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE,
+        shots=[((48, -50, 178), 20, 5, 150), ((80, 88, 105), 90, 5, 150)])     # A: Ohr + Kopfmoos, B: Ringelschwanz mit Fliegenpilz
