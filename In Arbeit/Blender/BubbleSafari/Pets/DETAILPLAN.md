@@ -3,7 +3,11 @@
 **Fortschritt:** Phase 0 erledigt (Detailkacheln A/B, `pet_farben.py`, Draufsicht mit Licht von oben). Phase 1 erledigt:
 Belichtung +0,45 und matte Weißtöne (Hase ΔE 14,6 → 10,7), zufällige Plattentöne und Relief, weichere Kanten, neue Bausteine
 (`ohr`, `pfote`, `auge_gelb`, `braue`, `kristall`/`kristalle`, `moos2`, `moss_drip`, `sprout`), dickere Blüten, erhabene Pilzpunkte.
-Abnahme bestanden: Wiesenhase (92/84/90) und Moosschildkröte (82/83/81, ΔE 8,9). **Weiter mit Phase 2** (Reihenfolge unten).
+Abnahme bestanden: Wiesenhase (92/84/90) und Moosschildkröte (82/83/81, ΔE 8,9). **Phase 2 erledigt (06.12.2026):** alle 24 Pets überarbeitet, jedes mit 2 Detail-Kameras (`shots=`),
+gemessenen Konzeptfarben und gesenktem Glow. Farbabstand ΔE vorher meist 14–20, jetzt 8–12 (unter 10: Moosschildkröte, Kristall-Fledermaus,
+Edelsteinschildkröte, Seehund, Schneeeule, Polarfuchs, Chamäleon, Fennek, Nebelotter). Scores siehe `Blender/README.md`.
+Offen/Restpunkte: Blumenigel-Gesicht wirkt im Render grau (Schattierung der Frontfläche), Kristallechse ΔE 11, Pilzkröte ΔE 15
+(Orange/Rot im Render dunkler als im Konzept), Seitenwerte Glühfledermaus 65 / Kristallechse 68 / Kamel 68 (schräge SIDE-Ansicht im Blatt).
 Hinweis: Alle anderen Pets bekommen die Kit-Änderungen (Belichtung, Töne, Relief) erst beim nächsten `go_pet.sh … all`.
 
 Grundlage: alle 24 `Renders/check.png` angesehen. Oben ist jeweils die Zeile aus `Konzepte/details-<welt>.webp`

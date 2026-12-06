@@ -31,12 +31,12 @@ Ablauf je Tier: `python _Skripte/pet_mass.py <welt> <zeile> <png>` (Maße) → B
 
 | Welt | Überdeckung vorne/Seite/hinten in % |
 |---|---|
-| Wiese | Wiesenhase 92/84/90, Bluetenlamm 84/82/85, Blumenigel 90/85/90, Loewenzahnfuchs 86/77/87 |
-| Pilzwald | Moosmaus 87/78/87, Pilzkroete 87/85/86, Pilzhutwaschbaer 85/80/84, Moosdachs 84/83/83 |
-| Sumpf | Seerosenfrosch 88/86/87, Schilfente 79/74/77, Moosschildkroete 82/83/81, Nebelotter 77/79/84 |
-| Wüste | Fennek 84/74/84, Kamel 76/69/80, Chamaeleon 82/78/82, Wuestenschildkroete 83/80/84 |
-| Schnee | Pinguin 82/78/83, Schneeeule 77/77/83, Polarfuchs 80/72/83, Seehund 76/78/78 |
-| Kristall | Kristallmaus 76/75/84, Gluehfledermaus 73/65/77, Edelsteinschildkroete 85/82/84, Kristallechse 77/67/74 |
+| Wiese | Wiesenhase 92/84/90, Bluetenlamm 82/82/84, Blumenigel 90/84/90, Loewenzahnfuchs 86/78/86 |
+| Pilzwald | Moosmaus 87/78/85, Pilzkroete 86/85/85, Pilzhutwaschbaer 84/79/85, Moosdachs 85/83/84 |
+| Sumpf | Seerosenfrosch 88/86/88, Schilfente 80/74/77, Moosschildkroete 82/83/81, Nebelotter 77/79/83 |
+| Wüste | Fennek 86/72/85, Kamel 78/68/83, Chamaeleon 82/80/82, Wuestenschildkroete 83/80/84 |
+| Schnee | Pinguin 82/76/83, Schneeeule 79/76/85, Polarfuchs 80/72/83, Seehund 76/78/78 |
+| Kristall | Kristallmaus 76/76/85, Gluehfledermaus 74/65/76, Edelsteinschildkroete 86/82/84, Kristallechse 78/68/77 |
 
 Stand 06.12.2026: alle 24 nach `Konzepte/details-<welt>.webp` überarbeitet (Liste `Pets/UEBERARBEITUNG.md`). Übersicht neu bauen: `python _Skripte/pet_uebersicht.py`.
 Prüfen (Runde 3): `check.png` = Konzeptzeile (3/4 | FACE | DETAIL A | DETAIL B), darunter Modell (hero | face | detA | detB), unten Seite | Draufsicht.
