@@ -58,3 +58,35 @@ Gesichtet: `Renders/vergleich.png` aller 24 Pets (Konzept oben, Modell unten). N
 
 1. Baukasten (A1–A8) verbessern, an 2 Testtieren prüfen: Polarfuchs (Fell, Kopf, Schwanz) und Schilfente (Kopf, Flügel).
 2. Nach Eingang der Detailblätter Welt für Welt neu bauen, schlimmste zuerst: Ente, Eule, Polarfuchs, Fledermaus, Fennek, Chamäleon, Kamel, Igel.
+
+## C. Funde aus den alten Vorlagen (`BubbleSafari/Konzepte/`)
+
+- **`tiere-v2-<welt>.webp`** (obere Reihe = unsere 4 Pets): 3/4-Ansicht jedes Pets im selben Design. Als 3/4-Referenz für den Hero-Render nutzen.
+- **`detailblatt-*.webp`** (Fennek, Kamel, Chamäleon, Wüstenschildkröte, Kristallmaus, Leuchtfledermaus, Edelsteinschildkröte, Kristallechse): **altes Design vom 29.11.** (ägyptisch, Gold/Türkis, Low-Poly) für die alten Meshes in `Blender/BubbleSafari/<Tier>/`. **Nicht verwenden**, das passt nicht zu den jetzigen Pets.
+- **Kein Leuchten:** `_petkit.materials` macht alles mit `stud_mat`, also leuchten weder Kristalle noch Augen. Im Konzept leuchten Kristalle, Eis und die Augen der Kristallwelt (Maus, Fledermaus pink, Schildkröte cyan, Echse lila). → Schlüssel wie `cy/pu/ice/glow` als `glow_mat` (schwach, Stärke ca. 1,5–3) anlegen.
+- **Gesichtsausdruck je Welt:** Die Wiese ist NIEDLICH: runde dunkle Augen mit 2 Glanzpunkten, keine finsteren Brauen, kleines „w“-Lächeln, rosa Nase. Alle anderen Welten haben finstere, schräge Brauen. → Hase-Brauen weg bzw. weich.
+- **Mund/Zähne fehlen oft:** Frosch (breites Grinsen mit heller Lippe), Moosschildkröte (Zahnreihe), Otter (2 Nagezähne), Chamäleon und Kristallechse (weiße Zahnreihe), Seehund (Reißzähne + Zunge), Kröte (breiter Mund), Moosmaus (schiefes Grinsen).
+- **Wangenbüschel** seitlich am Kopf: Fuchs, Fennek, Polarfuchs, Eule, Waschbär.
+
+### Kleine Details pro Tier (aus den Ansichten + v2)
+- Hase: weiße Blume oben mittig, rosa Blume an SEINEM linken Ohransatz; Kranz um den Hals (rosa/weiß), nicht auf dem Kopf; runder weißer Puschelschwanz.
+- Lamm: rosa Blüten auch auf dem Hinterteil/Rücken; dunkelbraune Hufe; Glocke an Blätterhalsband.
+- Igel: zwei Blütensorten (rosa + lila), einzelne braune Stachelstifte, rosa Ohren.
+- Löwenzahnfuchs: dunkle Ohrspitzen, weiße Wangenbüschel, Ranken mit Blüten um den Schwanz, blauer Edelstein am Halsband.
+- Moosmaus: Schwanzringe orange/braun, Pilz an der Spitze; Pilze verschieden groß.
+- Pilzkröte: orangefarbenes Gesicht, böse Brauen, kleine Pilze rund um den Körperrand.
+- Waschbär: Hut mit hellem Rand/Lamellen unten, orangefarbenes Amulett, schwarze Augenmaske bis zu den Ohren.
+- Dachs: weißer Streifen von der Nase über den Kopf; größere Blätter im Moos.
+- Frosch: Seerosenblatt mit Kerbe und Adern, mehrlagig.
+- Ente: weißer Halsring, dunklere Kopfkappe, türkiser Spiegel am Flügel, kantiger Kopf (keine Kugel).
+- Moosschildkröte: kantige Felsplatten mit Moos obendrauf, Sprossen, cremefarbene Krallen.
+- Otter: kleines Moosbüschel auf dem Kopf, Moos mit Sprossen auf dem Rücken, weißes Kinn.
+- Fennek: dunkle Ohrspitzen, rosa Ohrinneres, X-Narben (linke Wange + linkes Hinterbein), heller Schwanz mit cremefarbener Spitze.
+- Kamel: rotes Zaumzeug mit Goldschnalle an der Brust, Goldquasten, brauner Sattel oben, rote Narben am Hals.
+- Chamäleon: Helmkamm, dunkle Türkis-Streifen, sichtbare Zähne, Rollschwanz.
+- Wüstenschildkröte: Panzerplatten braun/lila mit Kegelstacheln, X-Narbe an der linken Wange.
+- Pinguin: gefiederte, abstehende Flossen mit Eisspitzen, Eiskamm.
+- Schneeeule: graue Sprenkel, eisblaues Brustband (schmal), geschichtete Federn mit Eisspitzen.
+- Polarfuchs: blaue Augen, schwarze Nase, dunkelblaue Pfoten, Eisspitzen im Fell.
+- Seehund: offenes Maul mit Reißzähnen + Zunge, dunkle Flecken, Schnurrhaare.
+- Kristall-Pets: leuchtende Augen + Kristalle, Kristallspitzen auch an Ohren/Krallen/Schwanzspitze.
