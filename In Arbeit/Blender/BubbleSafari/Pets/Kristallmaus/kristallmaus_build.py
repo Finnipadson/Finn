@@ -8,7 +8,7 @@ from _petkit import p3, V, M, part
 #   y -140..-38 z 80..168 (pink nose y -142 z 98), white muzzle + whiskers to x +-60, glowing pink eyes x +-24 z 128 + stern brows;
 #   two huge round ears (x +-64, z 160, r 34) pink inside with cyan crystal tips; cyan + purple crystal cluster on the back
 #   (up to z ~150); tail on its LEFT side (+x) curling up behind (y 134, z 90) with pink rings and a cyan crystal tip; pink paws.
-COL = dict(fur="#6A5AA0", fur_l="#8676B8", fur_d="#4E4280", edge="#D8D0F0", white="#F0EEF6", white2="#DCD8EA", pink="#F25AC8", pink2="#D840B0",
+COL = dict(fur="#6A5AA0", fur_l="#8676B8", fur_d="#4E4280", edge="#D8D0F0", white="#F0EEF6", white2="#DCD8EA", pink="#FF78E8", pink2="#F25AD8",
            paw="#E87AD8", paw_l="#F7A2E6", nose="#F25AB8", glow="#FF3ED8", dark="#2E2458", whisk="#E8E6F2",
            cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#9A5AE8", pu_l="#C49AFA", pu_d="#6A36B8")
 FUR = ("fur", "fur_l", "fur_d", "white", "white2")
@@ -25,7 +25,7 @@ def _body():
         return fur(i, j, 4 < j < 13)
     pk.ybody(q, BT, mat, n=18, ex=EX, front="white", back="fur")
     for s in (1, -1):
-        for y, x, zl in ((-48, 40, 40), (42, 46, 46)):
+        for y, x, zl in ((-58, 40, 40), (42, 46, 46)):
             L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * x, y, zl), "Body")
             if y > 0: pk.pillow(L, (s * 52, 36, 46), (14, 26, 26), lambda j: fur(1, j), (0, 1, 0))        # haunch
             pk.limb(L, [(s * x, y, zl, 13, 14), (s * x, y - 2, 14, 12, 13)], lambda j: fur(2, j))
@@ -33,21 +33,23 @@ def _body():
     rnd = random.Random(4)                                                         # crystal cluster on the back
     for k, y in enumerate((-40, -16, 8, 32, 54)):
         big = 1.0 - abs(k - 1.6) * 0.14
-        for a, f, col in ((90, 1.0, CY), (90 - 38, 0.7, PU), (90 + 38, 0.7, PU), (90 - 70, 0.5, CY), (90 + 70, 0.5, CY)):
+        for a, f, col in ((90, 1.0, CY), (90 - 30, 0.72, PU), (90 + 30, 0.72, PU), (90 - 56, 0.5, CY), (90 + 56, 0.5, CY)):
             if k == 4 and f < 0.6: continue
             p, n = pk.ysurf(BT, y + rnd.uniform(-3, 3), a + rnd.uniform(-5, 5), -4, EX)
-            dr = V((n[0] * 1.2, 0.3, n[2])).normalized()
-            pk.bp.gem(q, p3(*p), dr, 0.29 * f * big, 0.6 * f * big, col(), sides=4, turn=0.5 + k * 0.1, waist=0.35)
+            dr = V((n[0] * 0.55, 0.25, n[2] + 0.7)).normalized()
+            pk.bp.gem(q, p3(*p), dr, 0.32 * f * big, 0.72 * f * big, col(), sides=4, turn=0.5 + k * 0.1, waist=0.35)
 
 def _tail():
     q, d = part("Tail", (8, 66, 36), "Body")
-    C = [(8, 66, 36), (30, 86, 26), (56, 104, 28), (80, 118, 42), (92, 128, 62), (90, 128, 84), (80, 118, 96), (70, 106, 92)]
+    C = [(8, 66, 36), (18, 90, 26), (32, 110, 28), (46, 124, 44), (54, 132, 66), (52, 128, 88), (44, 116, 100), (36, 104, 96)]
     for i in range(len(C) - 1):
         w0, w1 = 11 - i * 0.8, 11 - (i + 1) * 0.8
         key = ("fur", "fur_d")[i % 2] if i < 3 else ("pink2", "pu")[i % 2]
         pk.limb(q, [C[i] + (w0, w0), C[i + 1] + (w1, w1)], lambda j, key=key: M[key], up=(0, 0, 1))
-    pk.bp.gem(q, p3(*C[-1]), V((-0.6, -0.5, 0.2)).normalized(), 0.16, 0.3, CY(), sides=4, turn=0.5, waist=0.35)
-    pk.bp.gem(q, p3(*C[-2]), V((0.3, 0.1, 1)).normalized(), 0.12, 0.22, CY(), sides=4, turn=0.2, waist=0.35)
+    pk.bp.gem(q, p3(*C[-1]), V((-0.2, -0.8, 0.2)).normalized(), 0.16, 0.3, CY(), sides=4, turn=0.5, waist=0.35)
+    for i in (2, 3, 4, 5):                                                       # crystal spikes along the curl
+        p = V(C[i]); out = (p - V((p.x, 112, 64))); out.x = 0; out = out.normalized() if out.length > 1e-3 else V((0, 0, 1))
+        pk.bp.gem(q, tuple(p + out * 8) if False else p3(*(p + out * 8)), (out + V((0.2, 0, 0))).normalized(), 0.1, 0.22, (CY if i % 2 else PU)(), sides=4, turn=0.2, waist=0.35)
 
 EYE_X, EYE_Z = 24, 128
 HT = ((-140, 90, 102, 6), (-128, 84, 116, 16), (-110, 80, 132, 30), (-90, 80, 150, 44), (-70, 84, 164, 52), (-52, 92, 168, 50), (-36, 104, 160, 36))
@@ -68,11 +70,11 @@ def _head():
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.05), ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 10, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["dark"])              # stern brow
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 56, -40, 164), "Head")
-        n = (s * 0.3, -1, 0.1)
+        n = (s * 0.55, -0.85, 0.1)
         pk.pillow(e, (s * 64, -38, 164), (34, 8, 34), lambda j: fur(1, j, j in (4, 5)), n, ch=0.34)
         pk.pillow(e, (s * 66, -46, 162), (24, 2.5, 24), lambda j: M["pink" if j % 2 else "pink2"], n, ch=0.34)
-        for k, (dx, dz, ax, r, h) in enumerate(((0, 28, 0.1, 0.17, 0.26), (18, 22, 0.7, 0.13, 0.2), (-16, 24, -0.5, 0.13, 0.2), (28, 8, 1.0, 0.1, 0.16))):
+        for k, (dx, dz, ax, r, h) in enumerate(((0, 28, 0.1, 0.2, 0.3), (16, 24, 0.7, 0.16, 0.24), (-16, 26, -0.5, 0.16, 0.24), (28, 10, 1.0, 0.12, 0.18), (-28, 12, -0.9, 0.11, 0.16))):
             pk.bp.gem(e, p3(s * (64 + dx), -36, 164 + dz), V((s * ax, 0.1, 1)).normalized(), r, h, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallmaus", "kristall", 0, COL, FUR, STEPS, HERE)
+pk.main("Kristallmaus", "kristall", 0, COL, FUR, STEPS, HERE, glow={"cy": 2.0, "cy_l": 2.0, "cy_d": 1.5, "pu": 1.5, "pu_l": 1.5, "pu_d": 1.2, "glow": 2.5, "pink": 0.6, "pink2": 0.5})
