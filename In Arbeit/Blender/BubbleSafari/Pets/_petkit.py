@@ -271,7 +271,7 @@ def detail_views(out_dir, shots):
         bk.render_still(os.path.join(out_dir, f"det{tag}.png"))
     cam.data.type, cam.data.ortho_scale, cam.location, cam.rotation_euler, sc.render.resolution_x, sc.render.resolution_y = old
 
-def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None):
+def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None, gaps=False):
     """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]
     glow = {colour key: emission strength} for crystals / ice / glowing eyes.
     shots = 2 close-ups for DETAIL A / B of the detail sheet, see detail_views()."""
@@ -287,6 +287,7 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=
     bk.setup_stage(NAME, "studio", light=light, azimuth=32.0, elevation=12.0, lens=70, res=1080, margin=0.92)
     bpy.context.scene.eevee.taa_render_samples = 128; bpy.context.scene.view_settings.exposure = EXPOSURE
     sheet = load_sheet(world, row)
+    if gaps: ct.open_gaps(sheet)                                                  # daylight between the legs is not figure (only for pets without white fur)
     if mode == "scan":                                         # which side angle does the sheet show? (90 = true side)
         for az in (90, 80, 70, 60, 50): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
         return

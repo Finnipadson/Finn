@@ -83,5 +83,5 @@ def _head():
         pk.bp.bar(h, p3(s * 25, -138, 172), p3(s * 28, -70, 150), V((s, 0, 0)), 0.05, 0.035, M["red"])                        # rein to the collar
 
 STEPS = [("body", _body), ("saddle", _saddle), ("head", _head)]
-pk.main("Kamel", "wueste", 1, COL, FUR, STEPS, HERE, light=1.1,
+pk.main("Kamel", "wueste", 1, COL, FUR, STEPS, HERE, light=1.1, gaps=True, side_az=70, moves={"LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "Neck": (0, 8, 4)},
         shots=[((0, 44, 150), 90, 5, 230), ((0, -105, 192), 90, 5, 140)])     # A: Sattel von der Seite, B: Kopf mit Zaumzeug von der Seite
