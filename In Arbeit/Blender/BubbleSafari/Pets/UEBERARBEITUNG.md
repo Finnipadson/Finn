@@ -1,0 +1,60 @@
+# Überarbeitungsliste Pets (Stand 06.12.2026)
+
+Gesichtet: `Renders/vergleich.png` aller 24 Pets (Konzept oben, Modell unten). Neubau mit `/blockfigur`, sobald
+`Konzepte/details-<welt>.webp` da sind (Prompt: `BubbleSafari/Konzepte/prompt-detailblaetter.md`).
+
+## A. Probleme bei allen Pets (zuerst im Baukasten `_petkit.py` lösen)
+
+1. **Glatte Oberflächen mit Gitterlinien:** ybody/zbody ergeben glatte Eier oder Tonnen mit Fliesenmuster. Im Konzept sind es unregelmäßige, leicht gekippte Blöcke mit Relief und Farbwechsel. → Platten mit Höhen-/Kippversatz und mehr Farbstufen.
+2. **Köpfe sind Kugeln oder Kisten mit flacher Front:** Schnauzen fehlen oder sind nur ein Kissen (Fuchs, Maus, Otter, Polarfuchs, Echse, Fennek, Kamel). → Kopf aus Schädel + eigener Schnauze + Wangen bauen.
+3. **Fell/Federn als aufgeklebte Würfel** (puffs): wirkt wie Noppenfolie (Polarfuchs, Eule, Lamm, Fennek-Schwanz). → spitze, geschichtete Fellblätter wie beim Hirsch.
+4. **Beine sind gerade Stöcke mit Kastenfüßen:** Gelenke, Oberschenkel und Pfoten mit Zehen fehlen. → Beine mit Knick (Ober-/Unterschenkel), Pfote breiter, Zehen sichtbar.
+5. **Flache Platten von der Seite nur ein Strich:** Ohren (Moosmaus, Lamm), Seerosenblatt, Entenflügel, Eulenflügel, Fledermausflügel. → Dicke + Wölbung, Fläche zur Hauptansicht drehen.
+6. **Fliegenpilze von oben sind rote Würfel mit weißen Quadraten.** → runde Kuppel aus mehr Segmenten, Punkte als Buckel.
+7. **Schwänze sind Klumpen** (Fennek, Löwenzahnfuchs, Polarfuchs, Hase). → geformte, spitz zulaufende Fellschwänze.
+8. **Panzer-Muster sind Schachbrett/Streifen** (Wüsten- und Moosschildkröte). → einzelne Schildplatten mit Rand und Relief.
+9. **Farben teils zu grau/kalt** (Moosmaus, Lamm, Eule, Polarfuchs). → Paletten neu aus dem Konzept messen.
+10. **Draufsicht jedes Mal prüfen** (Schwanz- und Flügelrichtung lagen mehrfach falsch).
+
+## B. Pro Tier
+
+### Wiese
+- **Wiesenhase:** Kopf zu kastig, Kranz liegt wie ein Hut-Ring um den Kopf (von oben riesig), Schwanz ist eine graue Wolke, Rumpf/Keule zerfallen in Einzelteile.
+- **Blütenlamm:** Ohren stehen waagerecht wie Bretter, Blumenkranz fast ohne Blüten, keine Blüten im Fell, Wolle zu gleichmäßig und grau.
+- **Blumenigel:** Stacheln sind eine glatte Schale, die Blumen schweben als Ring über dem Kopf, keine einzelnen Stacheln, Füße winzig.
+- **Löwenzahnfuchs:** Kopf eine Kugel ohne Schnauze, Ohren zu klein, Schwanz ein riesiges Ei, Beine dünne Stöcke, Körper zu lang.
+
+### Pilzwald
+- **Moosmaus:** Kopf eine Kiste ohne Schnauze, Ohren von hinten/oben nur Leisten, Moos ein gleichförmiger Blätterteppich, Farbe grau statt warmbraun.
+- **Pilzkröte:** Körper eine Kiste mit flachem Rock, Hut-Punkte flache Quadrate, Maulpartie eine graue Platte, Beine Klötze.
+- **Pilzhutwaschbär:** Hut glatt mit flachen Punkten, Schwanzringe wie gestapelte Scheiben, Körper kastig grau.
+- **Moosdachs:** Körper eine Tonne, Moos ein Teppich, Pilze von oben Würfel, Pfoten fehlen fast.
+
+### Sumpf
+- **Seerosenfrosch:** Seerosenblatt eine dünne Scheibe ohne Kerbe, Körper eine Kiste, Beine flache Platten.
+- **Schilfente:** Kopf eine glatte Kugel ohne Hals, Brust von vorne wie ein Rad, Flügel flache Kissen, Schwanz ein komischer Kegel. Komplett neu.
+- **Moosschildkröte:** Panzer eine glatte gestreifte Kuppel mit flachen Moosquadraten statt Moospolstern.
+- **Nebelotter:** Moos auf dem Kopf ein Klotz, Moosflecken flache Quadrate, Kopf rund, Schwanz zeigt von oben schräg nach oben (soll gerade nach hinten).
+
+### Wüste
+- **Fennek:** Kopf klein und rund, Ohren flach, Schwanz eine weiße Wolke (soll orange mit cremefarbener Spitze sein), Narbe auf der Keule sitzt in einem Kasten.
+- **Kamel:** Höcker unter einer roten Kuppel verschwunden, Decke ohne Muster, Kopf ohne lange Schnauze, Beine dünn.
+- **Chamäleon:** Gesicht wie eine Zielscheibe (Augenringe), Beine lange Spinnenbeine statt kurzer geknickter Beine, Kamm zu glatt.
+- **Wüstenschildkröte:** Panzer ein Schachbrett-Wasserball, zu wenige Stacheln, keine Schildplatten.
+
+### Schnee
+- **Pinguin:** Körper ein glattes Ei, Flossen zu klein (im Konzept gefiedert und abstehend), Rückenkristalle als Quadrate, Schnabel zu klein.
+- **Schneeeule:** Flügel flache Platten an der Seite, Federtupfer unruhig, Gesichtsschleier fehlt, Eisband zu breit. Komplett neu.
+- **Polarfuchs:** Kopf eine Kugel, Schnauze flach, Fell wie Noppenfolie, Schwanz ein Klumpen, Beine Stöcke. Komplett neu.
+- **Seehund:** Flecken fehlen fast, Kopf sitzt getrennt, Flossen flach.
+
+### Kristall
+- **Kristallmaus:** Kopf kastig ohne spitze Schnauze, Ohren achteckige Rahmen (sollen rund sein) mit flachem Rosa, Schwanz von oben schräg.
+- **Glühfledermaus:** Flügelhaut ein Fächer aus Streifen (soll Flächen zwischen den Fingern sein), von oben nur Stöcke, Körper ohne Fellstruktur. Seitenansicht 60 %.
+- **Edelsteinschildkröte:** Unterkörper ein flacher Rock, Beine kaum sichtbar, Kopf flach.
+- **Kristallechse:** Kopf eine Kiste mit runder Schnauze, Beine gerade Röhren, Schwanzkristalle zu klein.
+
+## Reihenfolge
+
+1. Baukasten (A1–A8) verbessern, an 2 Testtieren prüfen: Polarfuchs (Fell, Kopf, Schwanz) und Schilfente (Kopf, Flügel).
+2. Nach Eingang der Detailblätter Welt für Welt neu bauen, schlimmste zuerst: Ente, Eule, Polarfuchs, Fledermaus, Fennek, Chamäleon, Kamel, Igel.
