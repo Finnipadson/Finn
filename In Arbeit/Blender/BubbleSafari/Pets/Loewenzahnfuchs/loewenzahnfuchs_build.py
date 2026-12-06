@@ -8,9 +8,9 @@ from _petkit import p3, V, M, part
 #   head z 112..206, face y -108, nose tip y -124 z 134, white cheeks to x +-64, yellow forehead, amber eyes x +-26 z 160;
 #   pointed ears with pink inside and dark tips up to z 236; ivy over the head; neck wreath with turquoise gem pendant;
 #   big bushy tail y 15..120 z 40..215 curling up, white tip, leaves + 6 flowers on it; flowers on the flank.
-COL = dict(orange="#F38A1E", orange_l="#FFA640", orange_d="#D9701A", edge="#FFE2B8", white="#FFF6EC", white2="#F2E2D2", yellow="#FFC24A",
-           sock="#6B3A1E", sock_l="#874C28", dtip="#5A321C", pink="#F6A3B5", pink2="#E98AA0", nose="#3A1A0E", dark="#5A321C",
-           iris="#C07428", gem="#3FC6D8", gem2="#2A9FB8", gem_l="#9BE9F2")
+COL = dict(orange="#FFA524", orange_l="#FFBC50", orange_d="#D86A14", edge="#FFE2B8", white="#FFF6EC", white2="#F2E2D2", yellow="#FFC24A",
+           sock="#6B3A1E", sock_l="#874C28", dtip="#5A321C", pink="#F6A3B5", pink2="#E98AA0", pink_l="#FFC6D2", leaf="#9CB41E", leaf2="#6E8A12", leafl="#C0C838", nose="#3A1A0E", dark="#5A321C",
+           iris="#C07428", gem="#5AC8F0", gem2="#2E9AD0", gem_l="#B4ECFA")
 FUR = ("orange", "orange_l", "orange_d", "white", "white2")
 fur = pk.mix("orange", "orange_l", "orange_d")
 BT = ((-86, 54, 98, 24), (-72, 40, 110, 36), (-48, 38, 110, 42), (-12, 40, 106, 41), (24, 40, 104, 39), (50, 44, 102, 37), (64, 54, 96, 24))
@@ -54,7 +54,7 @@ def _tail():
     pk.tuft(q, vine, 6, 10, 14)
     for i, (k, a, r, kind) in enumerate(((1.4, 0, 11, "fpink"), (2.0, 80, 10, "petal"), (2.6, 330, 12, "fpink"), (3.2, 200, 11, "fpink"),
                                           (3.0, 120, 10, "petal"), (1.8, 160, 11, "fpink"), (3.8, 20, 10, "fpink"))):
-        p, n = pk.tube_surf(TC, k, a, 3, 0.72); pk.flower(q, p, n, r, kind, i)
+        p, n = pk.tube_surf(TC, k, a, 3, 0.72); pk.flower(q, p, n, r + 3, kind, i)
 
 EYE_X, EYE_Z = 26, 156
 HT = ((104, -90, -30, 32), (118, -102, -20, 48), (132, -106, -12, 56), (148, -106, -10, 60), (164, -104, -12, 60), (178, -98, -16, 58), (190, -88, -22, 52), (200, -76, -28, 42))
@@ -75,24 +75,21 @@ def _head():
         pk.fur(q, fp, ("white", "white2"), L=(18, 22), w=(12, 14), seed=4 + s, th=5.0)                       # white cheek tufts
         y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.62) for dx in (-11, 11) for dz in (-13, 13))
         E = pk.eye(q, (s * EYE_X, y0 - 0.5, EYE_Z), (s * 0.3, -1, 0.05), 10, 12, ("rim", "eye", "iris", "shine"))
-        pk.brow(q, E, 13, "dark", 9, 2.5, 3)
     zf = lambda a: 172 + 14 * max(0.0, -math.sin(math.radians(a))) + 16 * max(0.0, math.sin(math.radians(a)))       # ivy band (front over the forehead)
-    pk.garland(q, HT, zf, step=20, e=0, ex=0.7, w=8, L=11, seed=9, out=0.8)
+    pk.garland(q, HT, zf, step=16, e=0, ex=0.7, w=11, L=15, seed=9, out=0.8,
+               flowers=((250, "fpink", 11), (290, "petal", 9), (20, "fpink", 10), (160, "fpink", 10)))
 
 def _ears():
     for s in (1, -1):
         q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 34, -56, 190), "Head")
-        A, B = p3(s * 38, -54, 188), p3(s * 48, -50, 234); n = V((s * 0.5, -0.86, 0.1)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
-        W, T = 0.28, 0.15
-        sec = lambda k, w, t0, t1: [A + u * k + sd * (x * w) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
-        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in ((0.0, 1.0), (0.3, 0.9), (0.5, 0.72))], lambda j: M["orange_l" if j in (3, 4) else "orange"])
-        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in ((0.5, 0.72), (0.8, 0.4), (1.0, 0.08))], lambda j: M["dtip" if j % 2 else "dark"])
-        pk.bp.loft(q, [sec(k, W * f, T / 2 - 0.02, T / 2 + 0.016) for k, f in ((0.1, 0.66), (0.35, 0.58), (0.62, 0.34), (0.75, 0.16))], lambda j: M["pink" if j in (3, 4) else "pink2"])
+        pk.ohr(q, (s * 36, -54, 186), (s * 48, -50, 238), (s * 0.5, -0.86, 0.1), 56, 14, ("orange", "orange_l"), ("pink2", "pink", "pink_l"),
+               rows=10, tip_key="dark", tip_from=0.78, seed=4 + s)                     # stepped pink inside, dark tip
 
 def _neck():
     q = pk.P["Body"]
-    pk.wreath(q, (0, -68), 30, 26, 108, tilt=8, step=18, w=11, L=15, flowers=((215, "pink", 11), (325, "pink", 11), (0, "petal", 8), (180, "petal", 8)), seed=11)
-    pk.bp.gem(q, p3(0, -94, 98), V((0, -1, -0.2)).normalized(), 0.11, 0.16, [M["gem_l"], M["gem"], M["gem2"]], sides=6, turn=0.5, waist=0.6)   # hex gem facing front
+    pk.wreath(q, (0, -68), 30, 26, 108, tilt=8, step=18, w=11, L=15, flowers=((222, "pink", 14), (318, "pink", 14), (0, "petal", 8), (180, "petal", 8)), seed=11)
+    pk.bp.gem(q, p3(0, -94, 98), V((0, -1, -0.2)).normalized(), 0.065, 0.1, [M["gem_l"], M["gem"], M["gem2"]], sides=6, turn=0.5, waist=0.6)   # hex gem facing front
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears), ("neck", _neck)]
-pk.main("Loewenzahnfuchs", "wiese", 3, COL, FUR, STEPS, HERE)
+pk.main("Loewenzahnfuchs", "wiese", 3, COL, FUR, STEPS, HERE,
+        shots=[((0, 80, 130), 90, 5, 210), ((0, -88, 100), 0, 5, 120)])     # A: Schwanz mit Ranke von der Seite, B: Halskranz + Edelstein von vorne
