@@ -11,7 +11,7 @@ COL = dict(navy="#3A4A8A", navy_l="#5262A8", navy_d="#28346C", edge="#8A9AD8", w
            ice_d="#3867D9", beak="#FFC21E", beak_d="#F0A010", foot="#FF9A1E", foot_l="#FFB54A", yel="#FFD21E", dark="#141A3A")
 FUR = ("navy", "navy_l", "navy_d", "white", "white2")
 navy = pk.mix("navy", "navy_l", "navy_d")
-BT = ((14, -36, 36, 38), (28, -50, 50, 50), (54, -56, 58, 58), (82, -54, 56, 62), (108, -50, 50, 60), (132, -48, 44, 54), (152, -60, 42, 48),
+BT = ((14, -30, 36, 40), (28, -42, 50, 54), (54, -50, 58, 62), (82, -52, 56, 64), (108, -50, 50, 60), (132, -48, 44, 54), (152, -60, 42, 48),
       (174, -68, 36, 50), (194, -62, 30, 48), (208, -46, 18, 32))
 GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
 
@@ -58,5 +58,5 @@ def _head():
         pk.bp.gem(q, b + n * (0.36 * f), n, 0.12 * f, 0.36 * f, GEM(), sides=4, turn=0.5, waist=0.35)                        # ice tip
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, light=1.1, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
+pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (0, -10, 4), "WingL": (0, -8, 6), "WingR": (0, -8, 6)}, light=1.1, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
         shots=[((0, 0, 195), 90, 5, 190), ((76, 40, 90), 90, 5, 160)])     # A: Kamm von der Seite, B: Flosse von der Seite
