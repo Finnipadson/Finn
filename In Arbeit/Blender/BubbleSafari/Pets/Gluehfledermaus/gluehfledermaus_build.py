@@ -10,7 +10,7 @@ from _petkit import p3, V, M, part
 #   violet/cyan/pink membrane panels in between, swept slightly back (y +40); 2 small feet dangling, purple crystal tail tip at z 0..36;
 #   small cyan crystals down the spine.
 COL = dict(fur="#4A3A7A", fur_l="#5E4C92", fur_d="#382C60", edge="#B8A8E8", bone="#3E3068", bone_l="#56448A",
-           mem="#8A4AE0", mem_l="#A86AF0", mem_d="#6A34C0", mcy="#3ED8F0", mpk="#E05AD8", pink="#E87AE8", pink2="#C85AD0",
+           mem="#8A4AE0", mem_l="#A86AF0", mem_d="#6A34C0", mcy="#3ED8F0", mvi="#6A6AF0", mpk="#C85AE8", pink="#F48AF0", pink2="#E06AE0",
            glow="#FF3ED8", dark="#1E1638", tooth="#FFFFFF", nose="#2A2046",
            cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#B04AE8", pu_l="#E08AF8", pu_d="#7A2AB8")
 FUR = ("fur", "fur_l", "fur_d")
@@ -34,27 +34,28 @@ def _body():
 
 def wing(s):
     W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 26, -4, 108), "Body")
-    S, WR = (s * 26, -14, 120), (s * 98, 22, 166)
-    TIPS = [(s * 152, 44, 152), (s * 160, 56, 78), (s * 106, 46, 42), (s * 36, 12, 64)]
-    nrm = V((0, -1, 0.05))
-    cols = (("mem", "mcy"), ("mem_l", "mpk"), ("mem_d", "mcy"), ("mem", "mem_l"), ("mem_l", "mcy"), ("mem_d", "mpk"))
-    k = 0
-    for a, b in zip(TIPS, TIPS[1:]):                                              # membrane: fan of block strips from the wrist
-        A, B, C = V(WR), V(a), V(b); N = 5
-        for t in range(N):
-            t0, t1 = t / N, (t + 1) / N
-            def edge(tt):
-                p = A.lerp(B, 1) * 0 + B.lerp(C, tt); sag = math.sin(math.pi * tt) * 0.16
-                return p.lerp(A, sag)
-            e0, e1 = edge(t0), edge(t1); m = (e0 + e1) / 2; w = (e1 - e0).length / 100
-            k += 1
-            for f0, f1, keys in ((0.0, 0.4, ("mem_d", "mem")), (0.4, 0.72, ("mem", "mem_l", "mpk")), (0.72, 1.0, ("mcy", "mem_l", "mcy", "mpk"))):
-                c = keys[(k * 5 + int(f0 * 10) * 3 + (s > 0)) % len(keys)]
-                pk.bp.chunk(W, p3(*A.lerp(m, f0)), p3(*A.lerp(m, f1)), nrm, max(w * f0 * 1.02, 0.04), 0.05, w * f1 * 1.02, 0.05, M[c], 0.2)
-    A, B = V(WR), V(TIPS[-1])                                                     # inner panel: shoulder - wrist - flank
-    for t in range(4):
-        e0, e1 = V(S).lerp(B, t / 4), V(S).lerp(B, (t + 1) / 4); m = (e0 + e1) / 2; w = (e1 - e0).length / 100
-        pk.bp.chunk(W, p3(*A), p3(*m), nrm, 0.04, 0.05, w * 1.02, 0.05, M[("mem_d", "mem", "mem_l", "mem")[t]], 0.2)
+    S, WR = (s * 26, -14, 120), (s * 98, 30, 166)
+    TIPS = [(s * 150, 70, 152), (s * 156, 82, 78), (s * 104, 62, 42), (s * 36, 14, 64)]
+    nrm = V((0, -1, 0.05)).normalized(); th = 0.035
+    def cellcol(t, u, k):
+        h = (k * 7 + int(u * 10) * 3 + int(t * 10)) % 5
+        if t < 0.42: return ("mem_d", "mem", "mem_d", "mem", "mem_l")[h]
+        if t < 0.74: return ("mem", "mem_l", "mvi", "mem_l", "mpk")[h]
+        return ("mcy", "mvi", "mcy", "mcy", "mem_l")[h]
+    def panel(apex, a, b, k0, sag=0.18, NR=5, NC=4):
+        """Membrane panel between two bones: grid of thin tilted cells, purple at the wrist -> cyan at the scalloped edge."""
+        A, B, C = V(apex), V(a), V(b)
+        edge = lambda u: B.lerp(C, u).lerp(A, math.sin(math.pi * u) * sag)
+        P = lambda t, u: (A + (edge(u) - A) * t) / 100
+        for i in range(NR):
+            for j in range(NC):
+                t0, t1, u0, u1 = i / NR, (i + 1) / NR, j / NC, (j + 1) / NC
+                c4 = [P(t0, u0), P(t0, u1), P(t1, u1), P(t1, u0)]
+                off = nrm * ((i + j) % 2) * 0.008
+                pk.bp.hexa(W, [p - nrm * th / 2 + off for p in c4], [p + nrm * th / 2 + off for p in c4], M[cellcol((t0 + t1) / 2, (u0 + u1) / 2, k0 + i * NC + j)])
+    for k, (a, b) in enumerate(zip(TIPS, TIPS[1:])):
+        panel(WR, a, b, k * 31, sag=0.2 if k < 2 else 0.12)
+    panel(WR, TIPS[-1], S, 99, sag=0.08, NR=4, NC=3)                              # inner panel down to the shoulder
     pk.limb(W, [S + (10, 10), WR + (8, 8)], lambda j: M["bone" if j % 2 else "bone_l"], up=(0, -1, 0))          # arm
     for a in TIPS[:3]:                                                            # finger bones + tip crystals
         pk.limb(W, [WR + (6, 6), a + (4, 4)], lambda j: M["bone" if j % 2 else "bone_l"], up=(0, -1, 0))
@@ -88,4 +89,4 @@ def _head():
         pk.bp.gem(q, p3(0, y, z), V((0, 0.4, 1)).normalized(), 0.07, 0.18, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE)
+pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, glow={"pink": 0.5, "pink2": 0.4, "mvi": 0.4, "cy": 2.0, "cy_l": 2.0, "cy_d": 1.5, "pu": 1.5, "pu_l": 1.5, "pu_d": 1.2, "glow": 2.5, "mcy": 0.8, "mpk": 0.8})
