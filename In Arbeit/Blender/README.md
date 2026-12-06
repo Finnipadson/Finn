@@ -36,7 +36,7 @@ Ablauf je Tier: `python _Skripte/pet_mass.py <welt> <zeile> <png>` (Maße) → B
 | Sumpf | Seerosenfrosch 88/86/88, Schilfente 84/81/80, Moosschildkroete 82/83/81, Nebelotter 80/83/82 |
 | Wüste | Fennek 86/82/85, Kamel 81/83/86, Chamaeleon 82/80/82, Wuestenschildkroete 83/80/84 |
 | Schnee | Pinguin 82/80/83, Schneeeule 82/80/83, Polarfuchs 80/80/83, Seehund 82/82/83 |
-| Kristall | Kristallmaus 81/83/82, Gluehfledermaus 82/80/81, Edelsteinschildkroete 86/82/84, Kristallechse 82/81/80 |
+| Kristall | Kristallmaus 81/83/82, Gluehfledermaus 82/80/81, Edelsteinschildkroete 90/86/88, Kristallechse 83/81/82 |
 
 Runde 4 (06.12.2026, Ziel ≥ 80 in jeder Ansicht): Die SIDE-Kästen der meisten Blätter sind leicht gedreht gezeichnet (beide Augen sichtbar). Bei diesen
 Tieren wird die Seite im Blattwinkel gemessen: `side_az=70` in `pk.main` (Modus `scan` misst 90/80/70/60/50°). Feinabgleich ganzer Teile ohne
