@@ -90,5 +90,5 @@ def _ears():
                rows=12, shape=((0.0, 0.75), (0.25, 1.0), (0.55, 0.85), (0.8, 0.5), (0.94, 0.22), (1.0, 0.08)), tip_key="dtip", tip_from=0.84, tufts="cream", seed=6 + s)        # huge stepped ear, cream tufts, dark tip
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears)]
-pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, light=1.1,
+pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, side_az=70, moves={"LegBL": (0, -10, 0), "LegBR": (0, -10, 0), "Tail": (0, -10, 0)}, light=1.1,
         shots=[((46, -50, 186), 0, 5, 130), ((40, 30, 50), 90, 5, 130)])     # A: linkes Ohr von vorne, B: Hinterbein mit Narbe
