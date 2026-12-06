@@ -8,9 +8,9 @@ from _petkit import p3, V, M, part
 #   y -140..-38 z 80..168 (pink nose y -142 z 98), white muzzle + whiskers to x +-60, glowing pink eyes x +-24 z 128 + stern brows;
 #   two huge round ears (x +-64, z 160, r 34) pink inside with cyan crystal tips; cyan + purple crystal cluster on the back
 #   (up to z ~150); tail on its LEFT side (+x) curling up behind (y 134, z 90) with pink rings and a cyan crystal tip; pink paws.
-COL = dict(fur="#6A5AA0", fur_l="#8676B8", fur_d="#4E4280", edge="#D8D0F0", white="#F0EEF6", white2="#DCD8EA", pink="#FF78E8", pink2="#F25AD8",
-           paw="#E87AD8", paw_l="#F7A2E6", nose="#F25AB8", glow="#FF3ED8", dark="#2E2458", whisk="#E8E6F2",
-           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#9A5AE8", pu_l="#C49AFA", pu_d="#6A36B8")
+COL = dict(fur="#8268CC", fur_l="#9CA0E8", fur_d="#463888", edge="#C8C0F0", white="#F4F0FC", white2="#E2DCF0", pink="#E25AEC", pink2="#C83EDC", pink_l="#F7A4FB",
+           paw="#E87AD8", paw_l="#F8A8FC", nose="#F25AB8", glow="#FF3ED8", dark="#2E2458", whisk="#E8E6F2",
+           cy="#5EE6F2", cy_l="#7EE8FA", cy_d="#22A8D0", pu="#9A5AE8", pu_l="#C49AFA", pu_d="#6A36B8")
 FUR = ("fur", "fur_l", "fur_d", "white", "white2")
 fur = pk.mix("fur", "fur_l", "fur_d")
 CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]
@@ -72,9 +72,11 @@ def _head():
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 56, -40, 164), "Head")
         n = (s * 0.55, -0.85, 0.1)
         pk.pillow(e, (s * 64, -38, 164), (34, 8, 34), lambda j: fur(1, j, j in (4, 5)), n, ch=0.34)
-        pk.pillow(e, (s * 66, -46, 162), (24, 2.5, 24), lambda j: M["pink" if j % 2 else "pink2"], n, ch=0.34)
+        for (dx, dy, rr, kk) in ((0, 0, 24, "pink2"), (0.8, -1.3, 18, "pink"), (1.6, -2.6, 11, "pink_l")):   # stepped gradient, light centre
+            pk.pillow(e, (s * (66 + dx), -46 + dy, 162 - dx), (rr, 2.5, rr * 1.04), M[kk], n, ch=0.3)
         for k, (dx, dz, ax, r, h) in enumerate(((0, 28, 0.1, 0.2, 0.3), (16, 24, 0.7, 0.16, 0.24), (-16, 26, -0.5, 0.16, 0.24), (28, 10, 1.0, 0.12, 0.18), (-28, 12, -0.9, 0.11, 0.16))):
             pk.bp.gem(e, p3(s * (64 + dx), -36, 164 + dz), V((s * ax, 0.1, 1)).normalized(), r, h, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallmaus", "kristall", 0, COL, FUR, STEPS, HERE, glow={"cy": 2.0, "cy_l": 2.0, "cy_d": 1.5, "pu": 1.5, "pu_l": 1.5, "pu_d": 1.2, "glow": 2.5, "pink": 0.6, "pink2": 0.5})
+pk.main("Kristallmaus", "kristall", 0, COL, FUR, STEPS, HERE, glow={"cy": 0.8, "cy_l": 0.6, "cy_d": 0.6, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "pink": 0.6, "pink2": 0.5, "pink_l": 0.7},
+        shots=[((0, 40, 115), 180, 18, 210), ((64, -46, 166), 0, 3, 100)])     # A: Kristalle von hinten, B: Ohr von vorne

@@ -8,9 +8,9 @@ from _petkit import p3, V, M, part
 #   big cyan crystal on top (z 190), purple + cyan crystals around it, small ones low on the sides; head y -146..-66 z 40..108
 #   with a pale muzzle + mouth line, glowing cyan eyes x +-28 z 92 + stern brows; 4 thick legs, a cyan crystal on each outer
 #   leg and 4 cyan crystal claws per foot.
-COL = dict(skin="#8A80C0", skin_l="#A298D6", skin_d="#6C62A2", edge="#D4D0F0", muzzle="#B4ACDA", muzzle2="#A39BCC", teeth="#F4F2FA",
-           shell="#5A46A8", shell_l="#6C56BC", shell_d="#46348A", rim="#9A5CEA", rim_l="#B47CF8", glow="#4EF0FF", dark="#2E2458",
-           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#B05AE8", pu_l="#DA96FA", pu_d="#7A34B8")
+COL = dict(skin="#9580D4", skin_l="#AE9CE4", skin_d="#7464B4", edge="#D4D0F0", muzzle="#C4B8E6", muzzle2="#B2A6DA", teeth="#F4F2FA",
+           shell="#4A3D9E", shell_l="#5C4EB4", shell_d="#2A2660", rim="#8A38DC", rim_l="#9E52EC", glow="#4EF0FF", dark="#2E2458",
+           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#1FABE4", pu="#B05AE8", pu_l="#DA96FA", pu_d="#7A34B8")
 FUR = ("skin", "skin_l", "skin_d", "muzzle", "muzzle2", "shell", "shell_l", "shell_d", "rim", "rim_l")
 skin = pk.mix("skin", "skin_l", "skin_d"); shell = pk.mix("shell", "shell_l", "shell_d")
 CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]
@@ -64,4 +64,5 @@ def _head():
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
 pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, light=1.3,
-        glow={"cy": 1.8, "cy_l": 1.8, "cy_d": 1.3, "pu": 1.2, "pu_l": 1.2, "pu_d": 1.0, "glow": 2.5})
+        glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.3, "pu": 0.9, "pu_l": 0.8, "pu_d": 0.6, "glow": 2.5},
+        shots=[((0, 22, 120), 0, 89.9, 280), ((-80, -64, 32), -40, 10, 130)])     # A: Panzer von oben, B: Fuss mit Kristallkrallen

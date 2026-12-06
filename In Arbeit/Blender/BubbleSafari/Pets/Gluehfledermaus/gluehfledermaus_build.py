@@ -9,9 +9,9 @@ from _petkit import p3, V, M, part
 #   arm to the wrist (x +-96, z 158, cyan crystal), 3 finger bones to tips (150,150) (158,76) (104,44) each with a cyan crystal,
 #   violet/cyan/pink membrane panels in between, swept slightly back (y +40); 2 small feet dangling, purple crystal tail tip at z 0..36;
 #   small cyan crystals down the spine.
-COL = dict(fur="#4A3A7A", fur_l="#5E4C92", fur_d="#382C60", edge="#B8A8E8", bone="#3E3068", bone_l="#56448A",
-           mem="#8A4AE0", mem_l="#A86AF0", mem_d="#6A34C0", mcy="#3ED8F0", mvi="#6A6AF0", mpk="#C85AE8", pink="#F48AF0", pink2="#E06AE0",
-           glow="#FF3ED8", dark="#1E1638", tooth="#FFFFFF", nose="#2A2046",
+COL = dict(fur="#6450B8", fur_l="#9484EC", fur_d="#3A2878", edge="#B8A8E8", bone="#4A3690", bone_l="#6250B0",
+           mem="#7A30F0", mem_l="#B890F4", mem_d="#6A34C0", mcy="#3ED8F0", mvi="#6A6AF0", mpk="#C85AE8", pink="#E05FF4", pink2="#E06AE0", pink_l="#E8B4F8",
+           glow="#FF3ED8", dark="#2A2060", tooth="#FFFFFF", nose="#2A2046",
            cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#B04AE8", pu_l="#E08AF8", pu_d="#7A2AB8")
 FUR = ("fur", "fur_l", "fur_d")
 fur = pk.mix("fur", "fur_l", "fur_d")
@@ -82,11 +82,11 @@ def _head():
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 10, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["dark"])              # stern brow
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 30, -70, 150), "Head")
         n = (s * 0.6, -1, 0.15)
-        pk.pillow(e, (s * 38, -66, 170), (22, 7, 38), lambda j: fur(1, j, j in (4, 5)), n, ch=0.34, taper=0.6)
-        pk.pillow(e, (s * 39, -72, 168), (14, 2.5, 28), lambda j: M["pink" if j % 2 else "pink2"], n, ch=0.34, taper=0.6)
+        pk.ohr(e, (s * 34, -66, 134), (s * 42, -64, 206), n, 60, 12, ("fur", "fur_l"), ("pink2", "pink", "pink_l"), rows=10, seed=5 + s)   # stepped pink gradient
         pk.bp.gem(e, p3(s * 43, -64, 206), V((s * 0.3, 0.1, 1)).normalized(), 0.08, 0.2, CY(), sides=4, turn=0.5, waist=0.35)
     for k, (y, z) in enumerate(((-64, 166), (-50, 156))):                          # crystals on the crown
         pk.bp.gem(q, p3(0, y, z), V((0, 0.4, 1)).normalized(), 0.07, 0.18, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, glow={"pink": 0.5, "pink2": 0.4, "mvi": 0.4, "cy": 2.0, "cy_l": 2.0, "cy_d": 1.5, "pu": 1.5, "pu_l": 1.5, "pu_d": 1.2, "glow": 2.5, "mcy": 0.8, "mpk": 0.8})
+pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
+        shots=[((120, -10, 115), 0, 5, 270), ((0, -80, 135), 0, 3, 170)])     # A: linker Fluegel von vorne, B: Gesicht von vorne

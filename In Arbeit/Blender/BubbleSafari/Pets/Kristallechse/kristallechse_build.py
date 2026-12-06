@@ -8,9 +8,9 @@ from _petkit import p3, V, M, part
 #   head y -156..-46 z 72..168 with a white jaw + wide grin, glowing purple eyes x +-30 z 138 + stern brows; crown of cyan/purple
 #   crystals to z 205; crystal ridge down the back; tail rises behind and curls forward (y 152, top z 195) with crystals on its
 #   outer edge; sprawled legs to x +-100 with pink claws and cyan shoulder crystals.
-COL = dict(fur="#5E4CB0", fur_l="#7462C8", fur_d="#483A92", edge="#C8C0F0", white="#F2F0FA", white2="#DCD8EE", teeth="#FFFFFF", claw="#E070D8", claw_l="#F49AEA",
-           glow="#D84AF8", dark="#1E1640", nose="#2A2050", bl="#5A6AF0", bl_l="#8E9AFA", bl_d="#3A44C0",
-           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#9A5AE8", pu_l="#C49AFA", pu_d="#6A36B8")
+COL = dict(fur="#574CB1", fur_l="#A08AD8", fur_d="#40348A", edge="#C8C0F0", white="#F2F0FA", white2="#DCD8EE", teeth="#FFFFFF", claw="#E070D8", claw_l="#F49AEA",
+           glow="#D84AF8", dark="#1E1640", nose="#2A2050", bl="#219AEB", bl_l="#6EC4F4", bl_d="#1670B8",
+           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#9A40E0", pu_l="#C88AF4", pu_d="#7230B8")
 FUR = ("fur", "fur_l", "fur_d", "white", "white2")
 fur = pk.mix("fur", "fur_l", "fur_d")
 CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]; BL = lambda: [M["bl_l"], M["bl"], M["bl_d"]]
@@ -56,8 +56,8 @@ def _tail():
     gem(q, C[-1], (-0.1, -1, -0.2), 0.17, 0.46, CY)
     for s in (1, -1): gem(q, C[-1], (s * 0.6, -1, 0.3), 0.12, 0.34, PU)
 
-EYE_X, EYE_Z = 30, 130
-HT = ((-162, 92, 124, 30), (-150, 86, 132, 40), (-128, 80, 140, 46), (-104, 78, 150, 52), (-80, 80, 154, 52), (-58, 84, 150, 46), (-44, 90, 140, 36))
+EYE_X, EYE_Z = 30, 137
+HT = ((-162, 92, 124, 30), (-150, 86, 132, 40), (-128, 80, 146, 46), (-104, 78, 162, 52), (-80, 80, 168, 52), (-58, 84, 164, 46), (-44, 90, 152, 36))
 def _head():
     q, d = part("Head", (0, -96, 120), "Body")
     def mat(i, j):
@@ -75,15 +75,16 @@ def _head():
         E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.4, -1, 0.05), 11, 8, ("rim", "glow", "eye", "shine"), iris=False, e0=-0.05)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.05), ch=0.4, taper=0.9)
         pk.bp.bar(q, E(-s * 9, 7, -0.045), E(s * 11, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
-        for x, z, col, r, h, tilt in ((20, 152, PU, 0.19, 0.6, 0.35), (38, 146, CY, 0.17, 0.52, 0.8), (50, 132, BL, 0.15, 0.44, 1.3), (54, 112, PU, 0.11, 0.3, 1.8)):    # crown sides
+        for x, z, col, r, h, tilt in ((20, 164, PU, 0.17, 0.48, 0.35), (38, 156, CY, 0.15, 0.4, 0.8), (50, 140, BL, 0.13, 0.32, 1.3), (54, 118, PU, 0.1, 0.24, 1.8)):    # crown sides
             gem(q, (s * x, -84, z), (s * tilt, 0.15, 1), r, h, col)
         gem(q, (s * 50, -70, 110), (s, 0.1, 0.2), 0.08, 0.2, CY)                     # cheek crystals
-    gem(q, (0, -90, 152), (0, 0.05, 1), 0.24, 0.72, CY)                             # crown centre
-    for y, z, f in ((-66, 150, 1.0), (-50, 140, 0.85)):                             # crown sweeping back over the neck
+    gem(q, (0, -88, 164), (0, 0.05, 1), 0.22, 0.58, CY)                             # crown centre
+    for y, z, f in ((-66, 162, 0.9), (-50, 150, 0.78)):                             # crown sweeping back over the neck
         gem(q, (0, y, z), (0, 0.7, 1), 0.2 * f, 0.58 * f, CY)
         for s in (1, -1): gem(q, (s * 24, y + 4, z - 6), (s * 0.5, 0.7, 1), 0.11 * f, 0.34 * f, PU)
-    gem(q, (0, -130, 136), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
+    gem(q, (0, -128, 144), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
 pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25,
-        glow={"cy": 1.6, "cy_l": 1.1, "cy_d": 1.3, "pu": 1.3, "pu_l": 1.3, "pu_d": 1.0, "bl": 1.0, "bl_l": 1.0, "bl_d": 0.8, "glow": 4.0, "claw": 0.6})
+        glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.7, "pu": 0.5, "pu_l": 0.5, "pu_d": 0.4, "bl": 0.7, "bl_l": 0.6, "bl_d": 0.5, "glow": 4.0, "claw": 0.6},
+        shots=[((0, -110, 135), 90, 5, 180), ((0, 120, 130), 90, 5, 170)])     # A: Krone von der Seite, B: Rollschwanz von der Seite
