@@ -271,7 +271,7 @@ def detail_views(out_dir, shots):
         bk.render_still(os.path.join(out_dir, f"det{tag}.png"))
     cam.data.type, cam.data.ortho_scale, cam.location, cam.rotation_euler, sc.render.resolution_x, sc.render.resolution_y = old
 
-def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None):
+def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None):
     """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]
     glow = {colour key: emission strength} for crystals / ice / glowing eyes.
     shots = 2 close-ups for DETAIL A / B of the detail sheet, see detail_views()."""
@@ -280,7 +280,10 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=
     if "--" not in sys.argv: return
     import bpy
     a = sys.argv[sys.argv.index("--") + 1:]; out, mode = os.path.abspath(a[0]), (a[1] if len(a) > 1 else "sheet"); os.makedirs(out, exist_ok=True)
-    build(steps, col, fur); bk.isolate(NAME)
+    build(steps, col, fur)
+    for k, dv in (moves or {}).items():                        # fine-tuning: shift a whole part (with its children) by dv px
+        ob = bpy.data.objects[f"{NAME}_{k}"]; ob.location = ob.location + V(dv) / 100
+    bk.isolate(NAME)
     bk.setup_stage(NAME, "studio", light=light, azimuth=32.0, elevation=12.0, lens=70, res=1080, margin=0.92)
     bpy.context.scene.eevee.taa_render_samples = 128; bpy.context.scene.view_settings.exposure = EXPOSURE
     sheet = load_sheet(world, row)
