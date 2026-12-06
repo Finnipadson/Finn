@@ -522,11 +522,20 @@ def setup_stage(name, preset="sunset", aspect="square", res=1080, azimuth=-32.0,
     _engine(sc)
     try: sc.eevee.taa_render_samples = 64
     except Exception: pass
+    viewport_quality(sc)
     try: sc.view_settings.view_transform = 'Khronos PBR Neutral'
     except TypeError: sc.view_settings.view_transform = 'AgX'
     _bloom(sc, P["bloom"])
     sc.render.film_transparent = False
     return cam
+
+def viewport_quality(sc=None):
+    """Soft shadows of the big area lights are traced with 1 ray by default -> dark speckles in the viewport
+    (Material Preview, 16 samples). 4 rays / 12 steps + 32 viewport samples make it clean."""
+    sc = sc or bpy.context.scene; e = sc.eevee
+    for k, v in (("shadow_ray_count", 4), ("shadow_step_count", 12), ("taa_samples", 32)):
+        try: setattr(e, k, v)
+        except (AttributeError, TypeError): pass
 
 def orbit_camera(name, azimuth, elevation=16.0, margin=0.85):
     """Re-place the stage camera around the model (for multi-view checks)."""
