@@ -161,4 +161,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## 24 Pets als Blockfiguren in Blender (06.12.2026)
 - Alle 24 Tiere der 6 Konzeptblätter `Konzepte/ansichten-<welt>.webp` gebaut, Stil wie Hirschkönig/Wiesenhase (kein Mini-Voxel), ohne Plattform.
 - Ordner `Blender/BubbleSafari/Pets/<Name>/`, Baukasten `Pets/_petkit.py`, Übersicht `Pets/uebersicht_alle_pets.png`, Scores in `Blender/README.md`.
+- 06.12.2026 zweite Runde: alle 24 nach den Detailblättern `Konzepte/details-<welt>.webp` überarbeitet (Köpfe mit Schnauze, Fellblätter statt Würfel, geknickte Beine, Schildplatten, leuchtende Kristalle/Augen per `glow=` in `pk.main`, Zähne/Münder). Liste + Status: `Blender/BubbleSafari/Pets/UEBERARBEITUNG.md`.
 - Offen: Export nach Roblox (Skill `roblox-export`) und Einbau in `TierModelle` — nur mit Zustimmung des Users hochladen.

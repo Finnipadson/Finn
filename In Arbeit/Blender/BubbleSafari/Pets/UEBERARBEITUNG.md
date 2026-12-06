@@ -1,5 +1,9 @@
 # Überarbeitungsliste Pets (Stand 06.12.2026)
 
+**Status: erledigt (06.12.2026).** Alle Punkte aus A und B umgesetzt, alle 24 Pets nach den Detailblättern neu gebaut bzw. überarbeitet.
+Scores in `Blender/README.md`. Rest-Abweichungen: Seitenwerte von Kamel, Glühfledermaus und Kristallechse (Blatt-Seitenansicht ist 3/4),
+Kristallechsen-Kopf sitzt etwas tiefer als im Konzept, Chamäleon-Rollschwanz vereinfacht.
+
 Gesichtet: `Renders/vergleich.png` aller 24 Pets (Konzept oben, Modell unten). Neubau mit `/blockfigur`, sobald
 `Konzepte/details-<welt>.webp` da sind (Prompt: `BubbleSafari/Konzepte/prompt-detailblaetter.md`).
 
