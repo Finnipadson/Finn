@@ -45,15 +45,15 @@ def _body():
 
 def _tail():
     q, d = part("Tail", (0, 62, 64), "Body")
-    C = [(0, 60, 64), (0, 98, 66), (0, 130, 78), (0, 152, 98), (0, 160, 122), (0, 154, 146), (0, 138, 162), (-4, 118, 166), (-8, 102, 158), (-10, 94, 146)]
+    C = [(0, 60, 64), (0, 96, 66), (0, 128, 76), (0, 154, 98), (0, 166, 126), (0, 162, 156), (0, 146, 178), (-4, 124, 184), (-6, 108, 182)]
     for i in range(len(C) - 1):
-        w0, w1 = 26 - i * 1.8, 26 - (i + 1) * 1.8
+        w0, w1 = 24 - i * 1.6, 24 - (i + 1) * 1.6
         pk.limb(q, [C[i] + (w0, w0), C[i + 1] + (w1, w1)], lambda j, i=i: fur(i, j, j in (2, 3, 4)), up=(1, 0, 0))
-    cen = V((0, 128, 116))
+    cen = V((0, 124, 126))
     for i in range(1, len(C) - 1):                                                # crystals on the outer edge of the curl
-        p = V(C[i]); out = (p - cen); out.x = 0; out = out.normalized(); w = 26 - i * 1.8
+        p = V(C[i]); out = (p - cen); out.x = 0; out = out.normalized(); w = 24 - i * 1.6
         gem(q, tuple(p + out * (w * 0.6)), tuple(out + V((0, 0, 0.2))), 0.17 * (1 - i * 0.05), 0.46 * (1 - i * 0.05), (CY, PU, BL)[i % 3])
-    gem(q, C[-1], (-0.1, -1, -0.2), 0.17, 0.46, CY)
+    gem(q, C[-1], (-0.1, -1, 0.2), 0.17, 0.46, CY)
     for s in (1, -1): gem(q, C[-1], (s * 0.6, -1, 0.3), 0.12, 0.34, PU)
 
 EYE_X, EYE_Z = 30, 137
@@ -85,6 +85,6 @@ def _head():
     gem(q, (0, -128, 144), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, 0, 10), "Tail": (0, -12, 0)},
+pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, 0, 10), "Tail": (0, -12, 0), "LegFL": (0, 8, 0), "LegFR": (0, 8, 0)},
         glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.7, "pu": 0.5, "pu_l": 0.5, "pu_d": 0.4, "bl": 0.7, "bl_l": 0.6, "bl_d": 0.5, "glow": 4.0, "claw": 0.6},
         shots=[((0, -110, 135), 90, 5, 180), ((0, 120, 130), 90, 5, 170)])     # A: Krone von der Seite, B: Rollschwanz von der Seite
