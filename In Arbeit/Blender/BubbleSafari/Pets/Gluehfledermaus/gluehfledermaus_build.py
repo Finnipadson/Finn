@@ -16,26 +16,27 @@ COL = dict(fur="#6450B8", fur_l="#9484EC", fur_d="#3A2878", edge="#B8A8E8", bone
 FUR = ("fur", "fur_l", "fur_d")
 fur = pk.mix("fur", "fur_l", "fur_d")
 CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]
-BT = ((40, -26, 8, 16), (54, -38, 16, 26), (72, -44, 20, 32), (92, -48, 20, 32), (108, -50, 14, 28))
+TILT = 0.7                                                                         # body leans back-down behind the head (flying pose, sheet SIDE)
+BT = tuple((z, yf + (108 - z) * TILT, yb + (108 - z) * TILT, r) for z, yf, yb, r in ((30, -24, 6, 14), (44, -36, 14, 24), (62, -44, 20, 32), (84, -48, 20, 32), (108, -50, 14, 28)))
 
 def _body():
     q, d = part("Body", (0, -16, 80))
     pk.zbody(q, BT, lambda i, j: fur(i, j, 4 < j < 13), ex=0.7, seed=4, top="fur", bottom="fur")
     for s in (1, -1):                                                              # dangling feet
-        L, ld = part(f"Foot{'L' if s > 0 else 'R'}", (s * 16, -16, 50), "Body")
-        pk.limb(L, [(s * 16, -16, 52, 8, 8), (s * 18, -20, 30, 7, 7)], lambda j: fur(2, j))
+        L, ld = part(f"Foot{'L' if s > 0 else 'R'}", (s * 16, 26, 40), "Body")
+        pk.limb(L, [(s * 16, 20, 46, 8, 8), (s * 18, 28, 10, 7, 7)], lambda j: fur(2, j))
         for dx in (-5, 0, 5):
-            pk.bp.chunk(ld, p3(s * 18 + dx, -22, 30), p3(s * 18 + dx * 1.3, -26, 20), V((0, -1, 0)), 0.04, 0.04, 0.025, 0.025, M["fur_d"], 0.3)
-    pk.limb(q, [(0, 0, 44, 7, 7), (0, 2, 32, 5, 5)], lambda j: fur(1, j))                       # tail stub
-    pk.bp.gem(q, p3(0, 2, 34), V((0, 0, -1)), 0.11, 0.34, PU(), sides=4, turn=0.5, waist=0.35)
+            pk.bp.chunk(ld, p3(s * 18 + dx, 26, 10), p3(s * 18 + dx * 1.3, 24, -2), V((0, -1, 0)), 0.04, 0.04, 0.025, 0.025, M["fur_d"], 0.3)
+    pk.limb(q, [(0, 54, 34, 7, 7), (0, 66, 8, 5, 5)], lambda j: fur(1, j))                       # tail stub
+    pk.bp.gem(q, p3(0, 66, 10), V((0, 0.3, -1)).normalized(), 0.12, 0.38, PU(), sides=4, turn=0.5, waist=0.35)
     for k, z in enumerate((102, 84, 66)):                                          # spine crystals
         y = pk.zsurf(BT, z, 90, -3, 0.7)[0][1]
         pk.bp.gem(q, p3(0, y, z), V((0, 1, 0.3)).normalized(), 0.07 - k * 0.01, 0.16 - k * 0.02, CY(), sides=4, turn=0.5, waist=0.35)
 
 def wing(s):
     W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 26, -4, 108), "Body")
-    S, WR = (s * 26, -14, 120), (s * 98, 30, 166)
-    TIPS = [(s * 150, 70, 152), (s * 156, 82, 78), (s * 104, 62, 42), (s * 36, 14, 64)]
+    S, WR = (s * 26, -14, 120), (s * 104, 22, 178)
+    TIPS = [(s * 160, 56, 162), (s * 168, 90, 80), (s * 112, 70, 40), (s * 36, 12, 64)]
     nrm = V((0, -1, 0.05)).normalized(); th = 0.035
     def cellcol(t, u, k):
         h = (k * 7 + int(u * 10) * 3 + int(t * 10)) % 5
@@ -54,7 +55,7 @@ def wing(s):
                 off = nrm * ((i + j) % 2) * 0.008
                 pk.bp.hexa(W, [p - nrm * th / 2 + off for p in c4], [p + nrm * th / 2 + off for p in c4], M[cellcol((t0 + t1) / 2, (u0 + u1) / 2, k0 + i * NC + j)])
     for k, (a, b) in enumerate(zip(TIPS, TIPS[1:])):
-        panel(WR, a, b, k * 31, sag=0.2 if k < 2 else 0.12)
+        panel(WR, a, b, k * 31, sag=0.08 if k < 2 else 0.05)
     panel(WR, TIPS[-1], S, 99, sag=0.08, NR=4, NC=3)                              # inner panel down to the shoulder
     pk.limb(W, [S + (10, 10), WR + (8, 8)], lambda j: M["bone" if j % 2 else "bone_l"], up=(0, -1, 0))          # arm
     for a in TIPS[:3]:                                                            # finger bones + tip crystals
@@ -82,11 +83,11 @@ def _head():
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 10, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["dark"])              # stern brow
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 30, -70, 150), "Head")
         n = (s * 0.6, -1, 0.15)
-        pk.ohr(e, (s * 34, -66, 134), (s * 42, -64, 206), n, 60, 12, ("fur", "fur_l"), ("pink2", "pink", "pink_l"), rows=10, seed=5 + s)   # stepped pink gradient
-        pk.bp.gem(e, p3(s * 43, -64, 206), V((s * 0.3, 0.1, 1)).normalized(), 0.08, 0.2, CY(), sides=4, turn=0.5, waist=0.35)
+        pk.ohr(e, (s * 34, -66, 134), (s * 42, -64, 198), n, 52, 12, ("fur", "fur_l"), ("pink2", "pink", "pink_l"), rows=10, seed=5 + s)   # stepped pink gradient
+        pk.bp.gem(e, p3(s * 43, -64, 198), V((s * 0.3, 0.1, 1)).normalized(), 0.08, 0.2, CY(), sides=4, turn=0.5, waist=0.35)
     for k, (y, z) in enumerate(((-64, 166), (-50, 156))):                          # crystals on the crown
         pk.bp.gem(q, p3(0, y, z), V((0, 0.4, 1)).normalized(), 0.07, 0.18, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, side_az=70, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
+pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, side_az=50, moves={"Head": (0, 0, -14)}, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
         shots=[((120, -10, 115), 0, 5, 270), ((0, -80, 135), 0, 3, 170)])     # A: linker Fluegel von vorne, B: Gesicht von vorne

@@ -289,7 +289,7 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=
     sheet = load_sheet(world, row)
     if gaps: ct.open_gaps(sheet)                                                  # daylight between the legs is not figure (only for pets without white fur)
     if mode == "scan":                                         # which side angle does the sheet show? (90 = true side)
-        for az in (90, 80, 70, 60, 50): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
+        for az in (90, 80, 70, 60, 50, 40, 30): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
         return
     print(ct.score_views(NAME, sheet, os.path.join(out, "score.png"), views=("front", "back")))
     print(score_side(sheet, out, side_az))
