@@ -18,7 +18,7 @@ ST = ((66, -80, 124, 88), (76, -88, 130, 94), (92, -84, 126, 92), (110, -76, 118
 
 def _body():
     q, d = part("Body", (0, 22, 50))
-    pk.ybody(q, ((-84, 24, 58, 50), (-60, 18, 60, 74), (60, 18, 60, 78), (116, 24, 54, 60), (128, 32, 50, 24)), lambda i, j: skin(i, j), n=18, front="skin", back="skin")
+    pk.ybody(q, ((-84, 16, 58, 50), (-60, 6, 60, 74), (60, 6, 60, 78), (116, 14, 54, 60), (128, 28, 50, 24)), lambda i, j: skin(i, j), n=18, front="skin", back="skin")
     for s in (1, -1):
         for y, x in ((-56, 76), (92, 78)):
             L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * x, y, 40), "Body")
@@ -36,7 +36,7 @@ def _shell():
     for a in range(0, 360, 15):                                                  # flared violet rim
         p, n = pk.zsurf(ST, 72, a + rnd.uniform(-3, 3), 1, 0.82)
         pk.pillow(q, (p[0] + n[0] * 9, p[1] + n[1] * 9, p[2] - 3), (18, 14, 12), lambda j: M["rim" if j % 2 else "rim_l"], (n[0], n[1], -0.35), (0, 0, 1), 0.3)
-    G = ((128, 50, PU, 0.2, 0.42), (128, 130, PU, 0.2, 0.42), (128, 270, CY, 0.16, 0.32), (104, 0, CY, 0.22, 0.4), (104, 180, CY, 0.22, 0.4),
+    G = ((128, 50, PU, 0.2, 0.42), (128, 130, PU, 0.2, 0.42), (128, 270, CY, 0.16, 0.32), (104, 0, CY, 0.16, 0.32), (104, 180, CY, 0.16, 0.32),
          (104, 225, PU, 0.13, 0.26), (104, 315, PU, 0.13, 0.26), (110, 90, CY, 0.18, 0.36), (82, 25, PU, 0.12, 0.22), (82, 155, PU, 0.12, 0.22),
          (82, 335, CY, 0.11, 0.2), (82, 205, CY, 0.11, 0.2), (82, 90, PU, 0.13, 0.24))
     for z0, a, col, r, h in G:
@@ -63,6 +63,6 @@ def _head():
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 9, 12, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["skin_d"])           # stern brow
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, light=1.3,
+pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, light=1.3, side_az=70,
         glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.3, "pu": 0.9, "pu_l": 0.8, "pu_d": 0.6, "glow": 2.5},
         shots=[((0, 22, 120), 0, 89.9, 280), ((-80, -64, 32), -40, 10, 130)])     # A: Panzer von oben, B: Fuss mit Kristallkrallen
