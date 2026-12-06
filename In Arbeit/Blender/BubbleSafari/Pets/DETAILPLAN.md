@@ -1,5 +1,11 @@
 # Detailplan Pets – Runde 3 (Stand 06.12.2026)
 
+**Fortschritt:** Phase 0 erledigt (Detailkacheln A/B, `pet_farben.py`, Draufsicht mit Licht von oben). Phase 1 erledigt:
+Belichtung +0,45 und matte Weißtöne (Hase ΔE 14,6 → 10,7), zufällige Plattentöne und Relief, weichere Kanten, neue Bausteine
+(`ohr`, `pfote`, `auge_gelb`, `braue`, `kristall`/`kristalle`, `moos2`, `moss_drip`, `sprout`), dickere Blüten, erhabene Pilzpunkte.
+Abnahme bestanden: Wiesenhase (92/84/90) und Moosschildkröte (82/83/81, ΔE 8,9). **Weiter mit Phase 2** (Reihenfolge unten).
+Hinweis: Alle anderen Pets bekommen die Kit-Änderungen (Belichtung, Töne, Relief) erst beim nächsten `go_pet.sh … all`.
+
 Grundlage: alle 24 `Renders/check.png` angesehen. Oben ist jeweils die Zeile aus `Konzepte/details-<welt>.webp`
 (3/4, FACE, DETAIL A, DETAIL B), unten das Modell (Hero, Gesicht, Seite, Draufsicht).
 Die Silhouetten stimmen meist schon (vorne 76–93 %). Die Abstände liegen fast nur noch bei Details, Farben und Oberflächen.

@@ -23,7 +23,7 @@ def _body():
             pk.pillow(L, (s * x, y - 10, 7), (25, 26, 7.5), lambda j: M["grey_l" if j in (4, 5) else "grey_d"], ch=0.3)
             pk.pillow(L, (s * (x + 6), y - 8, 44), (12, 12, 10), lambda j: lime(0, j), (s, -0.4, 0.4), ch=0.34)        # moss patch
             for k in (-13, 0, 13):                                               # 3 big cream claws
-                pk.bp.chunk(L, p3(s * x + k, y - 30, 9), p3(s * x + k * 1.15, y - 47, 5), V((0, 0, 1)), 0.11, 0.12, 0.075, 0.07, M["cream" if k else "claw"], 0.3)
+                pk.bp.chunk(L, p3(s * x + k, y - 28, 9), p3(s * x + k * 1.15, y - 46, 6), V((0, 0, 1)), 0.13, 0.15, 0.1, 0.1, M["cream" if k else "claw"], 0.3)
 
 def _shell():
     """Rocky shell: separate grey stone slabs, each with a lime moss cushion on its upper part; sprouts on top (details-sumpf row 3)."""
@@ -35,16 +35,17 @@ def _shell():
         pk.pillow(q, p, (13, 7, 8), lambda j: M["grey_l" if j % 2 else "grey"], (n[0], n[1], -0.15), (0, 0, 1), 0.3)
     P = pk.plates(q, ST, ((72, 14, 0, 22, 15), (98, 12, 15, 22, 15), (122, 10, 0, 20, 14), (142, 7, 25, 18, 13)),
                   lambda r, k: M[("grey", "grey_l", "grey_d")[(r + k) % 3]], e=0, ex=0.82, th=8, seed=3, top=20)
-    for i, (p, n, up, r) in enumerate(P):                                        # moss on top of each slab
-        if rnd.random() < 0.95:
-            c = V(p) + V(up) * (r * 0.25) + V(n) * 5
-            pk.pillow(q, tuple(c), (r * 1.15, 5, r * 0.8), lambda j: lime(i, j, j in (4, 5)), n, up, 0.3, 0.9)
-            pk.moss(q, [(tuple(c + V(n) * 3 + V(up) * rnd.uniform(-4, 4) + V(n).cross(V(up)) * rnd.uniform(-r * 0.6, r * 0.6)), n) for _ in range(2)], i, (4, 6), ("lime", "lime_l", "lime_d"), 0.3)
+    for i, (p, n, up, r) in enumerate(P):                                        # irregular moss heaps on the upper part of each slab (no key caps)
+        hi = V(p).z > 90                                                         # upper slabs: big connected cushions, rim slabs: grey stone shows
+        if hi or rnd.random() < 0.6:
+            sd = V(n).cross(V(up)); k = rnd.randint(4, 6) if hi else 2
+            pts = [(tuple(V(p) + V(n) * 4 + V(up) * rnd.uniform(-r * (0.6 if hi else 0.1), r * 0.6) + sd * rnd.uniform(-r * 0.85, r * 0.85)), n) for _ in range(k)]
+            pk.moos2(q, pts, seed=i, size=(8, 12) if hi else (6, 9), keys=("lime_l", "lime", "lime_d"), height=(1, 2))
+            if V(p).z < 110 and rnd.random() < 0.45:                              # moss dripping over the slab edge
+                pk.moss_drip(q, tuple(V(p) + V(n) * 4 - V(up) * (r * 0.2) + sd * rnd.uniform(-r * 0.4, r * 0.4)), tuple(-V(up)), n, r * 0.9, 5, ("lime", "lime_d", "lime_l"), i)
     for i, (z, a) in enumerate(((164, 90), (150, 30), (150, 150), (140, 260), (128, 330), (122, 210), (112, 100), (136, 70), (118, 280), (146, 200), (104, 10), (104, 170))):
         p, n = pk.zsurf(ST, z, a, 9, 0.82) if z < 160 else ((0, 30, 176), (0, 0, 1)); top = V(p) + V((n[0] * 0.3, n[1] * 0.3, 1)).normalized() * 16
-        pk.limb(q, [tuple(p) + (2.5, 2.5), tuple(top) + (2.2, 2.2)], lambda j: M["lime_d"], up=(1, 0, 0))           # sprout with 2 leaves
-        for k in (-1, 1):
-            pk.pillow(q, tuple(top + V((k * 6, 0, 2))), (6, 4, 3), M["lime" if k > 0 else "lime_l"], (0, 0, 1), (0, 1, 0), 0.34)
+        pk.sprout(q, tuple(V(p) + V((n[0], n[1], 0.6)) * 10), (n[0] * 0.3, n[1] * 0.3, 1), 24, ("lime_l", "lime"), i * 0.37)                                # two-leaf sprout
 
 HT = ((-146, 56, 108, 34), (-136, 46, 124, 46), (-116, 40, 134, 52), (-92, 42, 132, 50), (-66, 50, 120, 40))
 def _head():
@@ -56,15 +57,17 @@ def _head():
         return grey(i, j, sn > 0.5)
     pk.ybody(q, HT, mat, n=18, ex=0.62, front="grey_l", back="grey")
     pk.line(d, [(-34, -148, 82), (-14, -151, 80), (0, -152, 80), (14, -151, 80), (34, -148, 82)], 2.4, 1.6, key="dark")       # mouth
+    for x in (-21, -7, 7, 21):                                                         # cream tooth row under the mouth line
+        pk.pillow(q, (x, -150.5 + abs(x) * 0.08, 75), (6, 2.5, 4.5), M["cream"], ch=0.25)
     pk.pillow(q, (0, -140, 88), (36, 10, 16), lambda j: M["cream" if j % 3 else "cream2"], ch=0.3)                        # cream muzzle + jaw
     pk.pillow(q, (0, -112, 126), (30, 18, 7), lambda j: lime(1, j, True), (0, 0, 1), (0, 1, 0), ch=0.3)                        # moss cap on the head
     pk.moss(q, [((x, y, 132), (0, 0, 1)) for x, y in ((-16, -118), (0, -124), (16, -118), (-8, -102), (10, -100))], 5, (5, 7), ("lime", "lime_l", "lime_d"))
     for s in (1, -1):
         pk.pillow(q, (s * 8, -151, 96), (2.5, 1.5, 2), M["dark"], ch=0.45)
         y0 = min(pk.yfront(HT, s * 26 + dx, 110 + dz, 0.62) for dx in (-8, 8) for dz in (-6, 6))
-        E = pk.eye(q, (s * 26, y0 - 0.6, 110), (s * 0.4, -1, 0.1), 11, 9, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
-        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 5.5), M["eye"], (s * 0.4, -1, 0.1), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 10, 8, -0.02), E(s * 10, 16, -0.02), V((s * 0.4, -1, 0.3)), 0.09, 0.08, M["dark"])           # stern brow, low at the nose
+        E = pk.auge_gelb(q, (s * 26, y0 - 0.6, 110), (s * 0.4, -1, 0.1), 11, 9, ("dark", "yel", "eye", "shine"))
+        pk.braue(q, E, 11, 9, "grey_d", s, th=5, drop=8)                                  # stern grey-olive wedge brow
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Moosschildkroete", "sumpf", 2, COL, FUR, STEPS, HERE, light=1.15, glow={"yel": 0.8})
+pk.main("Moosschildkroete", "sumpf", 2, COL, FUR, STEPS, HERE, light=1.15, glow={"yel": 0.8},
+        shots=[((0, 22, 110), 0, 90, 270), ((84, -62, 32), 40, 8, 110)])     # A: Panzer von oben, B: linkes Vorderbein mit Krallen

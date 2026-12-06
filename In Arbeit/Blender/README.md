@@ -31,14 +31,17 @@ Ablauf je Tier: `python _Skripte/pet_mass.py <welt> <zeile> <png>` (Maße) → B
 
 | Welt | Überdeckung vorne/Seite/hinten in % |
 |---|---|
-| Wiese | Wiesenhase 93/84/90, Bluetenlamm 84/82/85, Blumenigel 90/85/90, Loewenzahnfuchs 86/77/87 |
+| Wiese | Wiesenhase 92/84/90, Bluetenlamm 84/82/85, Blumenigel 90/85/90, Loewenzahnfuchs 86/77/87 |
 | Pilzwald | Moosmaus 87/78/87, Pilzkroete 87/85/86, Pilzhutwaschbaer 85/80/84, Moosdachs 84/83/83 |
-| Sumpf | Seerosenfrosch 88/86/87, Schilfente 79/74/77, Moosschildkroete 81/81/80, Nebelotter 77/79/84 |
+| Sumpf | Seerosenfrosch 88/86/87, Schilfente 79/74/77, Moosschildkroete 82/83/81, Nebelotter 77/79/84 |
 | Wüste | Fennek 84/74/84, Kamel 76/69/80, Chamaeleon 82/78/82, Wuestenschildkroete 83/80/84 |
 | Schnee | Pinguin 82/78/83, Schneeeule 77/77/83, Polarfuchs 80/72/83, Seehund 76/78/78 |
 | Kristall | Kristallmaus 76/75/84, Gluehfledermaus 73/65/77, Edelsteinschildkroete 85/82/84, Kristallechse 77/67/74 |
 
 Stand 06.12.2026: alle 24 nach `Konzepte/details-<welt>.webp` überarbeitet (Liste `Pets/UEBERARBEITUNG.md`). Übersicht neu bauen: `python _Skripte/pet_uebersicht.py`.
+Prüfen (Runde 3): `check.png` = Konzeptzeile (3/4 | FACE | DETAIL A | DETAIL B), darunter Modell (hero | face | detA | detB), unten Seite | Draufsicht.
+DETAIL-Kacheln über `shots=[(ziel_px, azimut, elevation, breite_px), …]` in `pk.main`. Farben: `python _Skripte/pet_farben.py <Tier>` (ΔE, Ziel < 10).
+Neue Bausteine: `ohr`, `pfote`, `auge_gelb`, `braue`, `kristall(e)`, `moos2`, `moss_drip`, `sprout`; Testbild `_Skripte/kittest/kittest.py`. Plan: `BubbleSafari/Pets/DETAILPLAN.md`.
 Schwächen: Seitenwerte bei Kamel, Glühfledermaus und Kristallechse niedrig, weil die SIDE-Ansicht im Blatt schräg (3/4) ist und die Konzept-Maske Beinlücken füllt; weiße Materialien glänzen etwas.
 
 ## Blockfiguren
