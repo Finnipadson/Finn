@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): chunky toad, faces -Y, +-96 wide, z 0..165 (+ toadstool to 195), y -114..+106.
 #   orange-brown body + legs with toes, cream belly/jaw at the front, big yellow eyes x +-40 z 128 under a red cap brow;
 #   red toadstool cap with big white dots over back + head top, moss rim all round, 7 small toadstools (top, shoulders, flanks, back).
-COL = dict(org="#E07A2E", org_l="#F2944A", org_d="#B85A22", edge="#FFD9B0", cream="#F6E3C8", cream2="#E9CFAE", red="#E0342A", red_d="#B8241E",
-           red_l="#F0503E", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0", yel="#FFC81E", eye="#1C0A05", mouth="#5A2A14", moss="#7FAF3A", moss_l="#A2C952", moss_d="#58882A")
+COL = dict(org="#F08A2A", org_l="#FFAA4A", org_d="#C86A20", brow="#8A3A16", edge="#FFD9B0", cream="#F8E0CC", cream2="#EED0B6", red="#E8452A", red_d="#C83020",
+           red_l="#F45A3C", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0", yel="#FFC81E", eye="#1C0A05", mouth="#5A2A14", moss="#8CA420", moss_l="#A8B428", moss_d="#5E6A12")
 FUR = ("org", "org_l", "org_d", "cream", "cream2")
 org = pk.mix("org", "org_l", "org_d"); red = pk.mix("red", "red_l", "red_d")
 BT = ((-100, 66, 128, 52), (-88, 30, 140, 62), (-60, 10, 144, 72), (-10, 10, 144, 74), (44, 12, 138, 74), (80, 20, 116, 66), (100, 42, 88, 44))
@@ -36,11 +36,11 @@ def _cap():
         return red(i, j, 5 < j < 15)
     pk.zbody(q, DOME, mat, n=22, ex=0.8, seed=6, top="red")
     rnd = random.Random(5)
-    for z, step, off, r in ((122, 40, 0, 15), (146, 60, 30, 14), (163, 120, 0, 12)):
+    for z, step, off, r in ((122, 45, 0, 15), (138, 45, 22, 9), (152, 60, 0, 13), (166, 72, 30, 8), (174, 90, 0, 10)):
         for a in range(0, 360, step):
             if 235 < (a + off) % 360 < 305 and z < 140: continue                   # keep the brow free
             p, n = pk.zsurf(DOME, z, a + off + rnd.uniform(-8, 8), 0.5, 0.8); up = 0.4 if z < 130 else 1.0 if z < 150 else 2.0
-            pk.pillow(q, p, (r, 4.5, r), M["dot"], (n[0], n[1], up), (0, 0, 1) if up < 1.5 else (0, 1, 0), 0.36, 0.95)
+            pk.pillow(q, p, (r, 6, r), M["dot"], (n[0], n[1], up), (0, 0, 1) if up < 1.5 else (0, 1, 0), 0.36, 0.95)
     pk.pillow(q, (0, -10, 179), (12, 2.5, 12), M["dot"], (0, 0, 1), (0, 1, 0), 0.36, 0.95)
     pts = []                                                                     # thick blocky moss rim round the dome
     for z in (82, 92, 102, 110):
@@ -65,12 +65,12 @@ def _head():
         pk.pillow(q, (s * 40, -88, 142), (24, 14, 22), lambda j: org(1, j, j in (4, 5)), (s * 0.25, -1, 0.2), ch=0.34)   # eye bulge
         E = pk.eye(q, (s * EYE_X, -102.5, EYE_Z), (s * 0.25, -1, 0.15), 15, 15, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.06)
         pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (6, 0.8, 10), M["eye"], (s * 0.25, -1, 0.15), ch=0.4, taper=0.9)          # pupil
-        pk.bp.chunk(q, E(-s * 22, 15, -0.05), E(s * 22, 26, -0.05), V((s * 0.25, -1, 0.6)).normalized(), 0.16, 0.12, 0.16, 0.12, M["red"], 0.3)   # thick red cap brow, low at the nose
-        for k in (-8, 8): pk.pillow(q, tuple(E(k, 26 + k * s * 0.25, 0.02) * 100), (4, 1.5, 4), M["dot"], (s * 0.25, -1, 0.6), ch=0.4)
+        pk.braue(q, E, 15, 15, "brow", s, th=7, lift=3, drop=8, depth=0.1)                    # dark orange-brown wedge brow
         pk.pillow(q, (s * 10, -112, 122), (3, 2, 2.5), M["mouth"], ch=0.45)                                             # nostrils
     pk.pillow(q, (0, -104, 112), (50, 10, 10), lambda j: org(0, j, j in (4, 5)), ch=0.34)                                 # upper lip
     pk.line(d, [(-46, -112, 102), (-25, -114.5, 100), (0, -115.5, 99), (25, -114.5, 100), (46, -112, 102)], 2.6, 1.8, key="mouth")
     pk.pillow(q, (0, -100, 90), (48, 10, 12), lambda j: M["cream" if j % 2 else "cream2"], ch=0.34)                     # jaw
 
 STEPS = [("body", _body), ("cap", _cap), ("head", _head)]
-pk.main("Pilzkroete", "pilzwald", 1, COL, FUR, STEPS, HERE)
+pk.main("Pilzkroete", "pilzwald", 1, COL, FUR, STEPS, HERE,
+        shots=[((0, 0, 150), 0, 89.9, 250), ((0, -70, 22), 0, 5, 200)])     # A: Hut von oben, B: Vorderfuesse + Kehle
