@@ -25,6 +25,7 @@ def _body():
         if (i, j) in SPOT: return M["grey_d"]
         return grey(i, j, 5 < j < 14)
     pk.ybody(q, BT, mat, n=20, ex=0.74, front="white", back="grey")
+    for s in (1, -1): pk.pillow(q, (s * 74, 0, 24), (28, 64, 32), lambda j: M["grey_d"] if j % 5 == 1 else grey(2, j, j % 3 == 0), ch=0.62, taper=0.62)   # wide lower flanks (flared base)
     for s in (1, -1):                                                              # front flippers
         F, fd = part(f"Flipper{'L' if s > 0 else 'R'}", (s * 56, -60, 24), "Body")
         pk.lf(F, (s * 50, -56, 26), (s * 110, -78, 6), (0.2 * s, -0.1, 1), 44, 0, mats=("blue", "blue_l"), th=13, fold=3, wide=0.55, neck=0.8)
@@ -72,5 +73,5 @@ def _head():
         pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 15, -0.01), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Seehund", "schnee", 3, COL, FUR, STEPS, HERE, light=1.2, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
+pk.main("Seehund", "schnee", 3, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (-10, 0, 0)},  light=1.2, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
         shots=[((0, -130, 132), 0, 3, 130), ((0, 10, 80), 0, 89.9, 320)])     # A: offenes Maul von vorne, B: ganz von oben
