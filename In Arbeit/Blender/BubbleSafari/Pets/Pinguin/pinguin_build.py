@@ -7,8 +7,8 @@ from _petkit import p3, V, M, part
 # PLAN (sheet px): upright penguin, faces -Y. egg body z 14..212 (+-78 at z 70, +-48 at the head), y -50..58; navy back + head,
 #   white belly z 20..140; orange hooked beak to y -99 z 128..144; yellow eyes x +-24 z 160 + stern brows; feathered flippers hanging
 #   out to +-92 (z 40..124) with ice-blue tips; tail feathers back to y 100; crest of 9 ice crystals on the head + 4 down the back.
-COL = dict(navy="#2A3266", navy_l="#3A4480", navy_d="#1E2450", edge="#8A9AD8", white="#FFFFFF", white2="#F0F4FA", ice="#6EB8F0", ice_l="#B8E2FF",
-           ice_d="#3A88D0", beak="#FFB01E", beak_d="#E08A10", foot="#FF9A1E", foot_l="#FFB54A", yel="#FFD21E", dark="#141A3A")
+COL = dict(navy="#3A4A8A", navy_l="#5262A8", navy_d="#28346C", edge="#8A9AD8", white="#FFFFFF", white2="#F0F4FA", ice="#5A90E8", ice_l="#9CC8F4",
+           ice_d="#3867D9", beak="#FFC21E", beak_d="#F0A010", foot="#FF9A1E", foot_l="#FFB54A", yel="#FFD21E", dark="#141A3A")
 FUR = ("navy", "navy_l", "navy_d", "white", "white2")
 navy = pk.mix("navy", "navy_l", "navy_d")
 BT = ((14, -36, 36, 38), (28, -50, 50, 50), (54, -56, 58, 58), (82, -54, 56, 62), (108, -50, 50, 60), (132, -48, 44, 54), (152, -60, 42, 48),
@@ -53,9 +53,10 @@ def _head():
               (s * 18, 26, 176, (s * 0.3, 0.50, 0.45), 0.85), (s * 34, -22, 184, (s * 0.8, 0.10, 0.8), 0.8), (s * 34, 0, 184, (s * 0.7, 0.35, 0.6), 0.85),
               (s * 32, 20, 166, (s * 0.6, 0.50, 0.35), 0.75)]
     for k, (x, y, z, dn, f) in enumerate(C):
-        f *= 0.62; n = V((dn[0] * 1.7, dn[1], dn[2])).normalized(); b = p3(x, y, z - 10)
+        f *= 0.72; n = V((dn[0] * 1.7, dn[1], dn[2])).normalized(); b = p3(x, y, z - 10)
         pk.bp.gem(q, b, n, 0.21 * f, 0.46 * f, [M["navy_l"], M["navy"], M["navy_d"]], sides=4, turn=0.5, waist=0.4)           # navy feather spike
         pk.bp.gem(q, b + n * (0.36 * f), n, 0.12 * f, 0.36 * f, GEM(), sides=4, turn=0.5, waist=0.35)                        # ice tip
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, light=1.1, glow={"ice": 1.5, "ice_l": 1.5, "ice_d": 1.2})
+pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, light=1.1, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
+        shots=[((0, 0, 195), 90, 5, 190), ((76, 40, 90), 90, 5, 160)])     # A: Kamm von der Seite, B: Flosse von der Seite
