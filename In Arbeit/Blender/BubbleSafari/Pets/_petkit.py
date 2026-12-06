@@ -199,6 +199,19 @@ def load_sheet(world, row):
     return sheet
 
 TOP_SUN = 6.0
+def score_side(sheet, out, az=90):
+    """Side score at the angle the concept sheet shows: az 90 = true side (its LEFT), smaller = turned towards the viewer
+    (most SIDE boxes in ansichten-*.webp are drawn a little 3/4). The model roots are rotated about z for the mask only."""
+    import bpy
+    roots = [o for o in bpy.data.collections[f"BK_{NAME}"].all_objects if o.parent is None]
+    import mathutils; ang = math.radians(90 - az); R = mathutils.Matrix.Rotation(ang, 4, "Z"); Ri = R.inverted()
+    for o in roots: o.matrix_world = R @ o.matrix_world
+    try: r = ct.score_views(NAME, sheet, os.path.join(out, "score_side.png"), views=("side",))
+    finally:
+        for o in roots: o.matrix_world = Ri @ o.matrix_world
+    if az != 90: print(f"SIDE measured at azimuth {az} (sheet SIDE box drawn turned towards the viewer)")
+    return r
+
 def ortho_views(out_dir):
     import bpy
     sc = bpy.context.scene; cam = sc.camera; old = (cam.data.type, cam.location.copy(), cam.rotation_euler.copy(), sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y)
@@ -258,7 +271,7 @@ def detail_views(out_dir, shots):
         bk.render_still(os.path.join(out_dir, f"det{tag}.png"))
     cam.data.type, cam.data.ortho_scale, cam.location, cam.rotation_euler, sc.render.resolution_x, sc.render.resolution_y = old
 
-def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, shots=None):
+def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None):
     """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]
     glow = {colour key: emission strength} for crystals / ice / glowing eyes.
     shots = 2 close-ups for DETAIL A / B of the detail sheet, see detail_views()."""
@@ -270,7 +283,13 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, shots=No
     build(steps, col, fur); bk.isolate(NAME)
     bk.setup_stage(NAME, "studio", light=light, azimuth=32.0, elevation=12.0, lens=70, res=1080, margin=0.92)
     bpy.context.scene.eevee.taa_render_samples = 128; bpy.context.scene.view_settings.exposure = EXPOSURE
-    print(ct.score_views(NAME, load_sheet(world, row), os.path.join(out, "score.png")))
+    sheet = load_sheet(world, row)
+    if mode == "scan":                                         # which side angle does the sheet show? (90 = true side)
+        for az in (90, 80, 70, 60, 50): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
+        return
+    print(ct.score_views(NAME, sheet, os.path.join(out, "score.png"), views=("front", "back")))
+    print(score_side(sheet, out, side_az))
+    if mode == "score": return
     print(bk.contact_sheet(NAME, os.path.join(out, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
     ortho_views(out)
     open(os.path.join(out, "info.txt"), "w").write(f"{NAME} {world} {row}")
