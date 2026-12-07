@@ -1,0 +1,17 @@
+{
+ "name": "Seerosenfrosch",
+ "height_studs": 4.0,
+ "colors": 18,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 8708,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.84,
+  4.68,
+  4.0
+ ]
+}

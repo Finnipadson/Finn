@@ -1,0 +1,17 @@
+{
+ "name": "Wuestenschildkroete",
+ "height_studs": 4.0,
+ "colors": 19,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 10660,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.73,
+  5.93,
+  4.0
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "name": "Nebelotter",
+ "height_studs": 4.0,
+ "colors": 17,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 17690,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.62,
+  6.52,
+  4.0
+ ]
+}

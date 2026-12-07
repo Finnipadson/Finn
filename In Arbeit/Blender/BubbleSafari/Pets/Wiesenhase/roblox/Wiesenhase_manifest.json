@@ -1,0 +1,17 @@
+{
+ "name": "Wiesenhase",
+ "height_studs": 4.0,
+ "colors": 24,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 17268,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.1,
+  3.15,
+  4.0
+ ]
+}

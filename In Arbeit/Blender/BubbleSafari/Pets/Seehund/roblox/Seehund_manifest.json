@@ -1,0 +1,22 @@
+{
+ "name": "Seehund",
+ "height_studs": 4.0,
+ "colors": 21,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 320,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 4664,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  5.07,
+  6.1,
+  4.0
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "Blumenigel",
+ "height_studs": 4.0,
+ "colors": 26,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 10152,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.66,
+  5.49,
+  4.0
+ ]
+}

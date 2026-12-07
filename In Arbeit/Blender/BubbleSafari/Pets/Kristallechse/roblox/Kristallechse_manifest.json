@@ -1,0 +1,22 @@
+{
+ "name": "Kristallechse",
+ "height_studs": 4.0,
+ "colors": 22,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 1940,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 4440,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.73,
+  5.92,
+  4.0
+ ]
+}

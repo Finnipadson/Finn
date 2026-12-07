@@ -1,0 +1,22 @@
+{
+ "name": "Pinguin",
+ "height_studs": 4.0,
+ "colors": 17,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 520,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 4470,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.01,
+  2.96,
+  4.0
+ ]
+}

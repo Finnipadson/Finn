@@ -1,0 +1,27 @@
+{
+ "name": "Polarfuchs",
+ "height_studs": 4.0,
+ "colors": 13,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 468,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 5436,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.46,
+  5.63,
+  4.0
+ ]
+}

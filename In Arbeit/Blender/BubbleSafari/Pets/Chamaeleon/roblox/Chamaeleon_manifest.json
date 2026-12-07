@@ -1,0 +1,17 @@
+{
+ "name": "Chamaeleon",
+ "height_studs": 4.0,
+ "colors": 14,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 8612,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.87,
+  6.35,
+  4.0
+ ]
+}

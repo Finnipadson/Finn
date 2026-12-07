@@ -1,0 +1,22 @@
+{
+ "name": "Schneeeule",
+ "height_studs": 4.0,
+ "colors": 16,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 1394,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 11154,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.23,
+  3.72,
+  4.0
+ ]
+}

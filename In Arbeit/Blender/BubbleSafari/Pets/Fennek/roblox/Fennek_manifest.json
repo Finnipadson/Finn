@@ -1,0 +1,17 @@
+{
+ "name": "Fennek",
+ "height_studs": 4.0,
+ "colors": 17,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 9632,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.94,
+  4.58,
+  4.0
+ ]
+}

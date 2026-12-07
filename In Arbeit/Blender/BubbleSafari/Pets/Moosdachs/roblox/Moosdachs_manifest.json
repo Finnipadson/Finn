@@ -1,0 +1,32 @@
+{
+ "name": "Moosdachs",
+ "height_studs": 4.0,
+ "colors": 27,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_3",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_4",
+   "tris": 15600,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.73,
+  5.31,
+  4.0
+ ]
+}

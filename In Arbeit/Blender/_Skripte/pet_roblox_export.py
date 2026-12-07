@@ -1,0 +1,100 @@
+"""pet_roblox_export.py - Bubble-Safari-Pet (.blend) -> Roblox-FBX mit EINER Paletten-Textur.
+Headless: blender -b <pet>.blend --python pet_roblox_export.py -- <out_dir> <Name> [hoehe_studs]
+- Umriss (Solidify BK_Outline*) und Bevel werden weggelassen (Bevel verdreifacht die Dreiecke).
+- Alle Farben in eine 256-px-Palette (8x8 Zellen a 32 px); jede Flaeche bekommt die UV der Zellmitte.
+- Nicht leuchtende Flaechen -> Panzer_1..n (je <= 18000 Dreiecke), leuchtende -> Glow (in Roblox Neon).
+- 1 BU = 1 Stud, Boden bei 0, mittig, Vorderseite (-Y in Blender) -> -Z in Roblox."""
+import bpy, bmesh, sys, os, json
+from mathutils import Vector
+argv = sys.argv[sys.argv.index("--") + 1:]
+OUT, NAME = argv[0], argv[1]; H = float(argv[2]) if len(argv) > 2 else 4.0
+MAX_TRIS, GRID, CELLPX = 18000, 8, 32
+os.makedirs(OUT, exist_ok=True)
+
+def lin2srgb(c): return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+def mat_color(m):
+    if m.get("bk_color") is not None: return tuple(lin2srgb(v) for v in tuple(m["bk_color"])[:3])
+    if m.use_nodes:
+        bs = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bs: return tuple(lin2srgb(v) for v in tuple(bs.inputs[0].default_value)[:3])
+    return tuple(m.diffuse_color[:3])
+
+src = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render and "Pedestal" not in o.name and "Plate" not in o.name]
+for o in src:
+    for md in o.modifiers:
+        if md.type in ("SOLIDIFY", "BEVEL"): md.show_viewport = False
+bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
+faces, colors = [], {}          # faces: (glow, colour index, [world coords])
+for o in src:
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(deps)); me.transform(o.matrix_world)
+    for p in me.polygons:
+        m = me.materials[p.material_index] if p.material_index < len(me.materials) else None
+        if m is None or m.name in ("BK_Outline", "Material") or m.name.startswith("BK_Outline"): continue
+        c = tuple(round(v, 3) for v in mat_color(m)); glow = bool(m.get("bk_glow", 0))
+        ci = colors.setdefault(c, len(colors))
+        faces.append((glow, ci, [me.vertices[i].co.copy() for i in p.vertices]))
+    bpy.data.meshes.remove(me)
+assert len(colors) <= GRID * GRID, f"zu viele Farben: {len(colors)}"
+
+# palette texture (written as PNG by hand - Blender's img.pixels + save() gave a black image)
+import zlib, struct
+W = GRID * CELLPX; rows = []
+cell = {i: c for c, i in colors.items()}
+for y in range(W):
+    cy = (W - 1 - y) // CELLPX; r = bytearray(1)     # filter byte 0; PNG row 0 = top = UV v 1
+    for x in range(W):
+        c = cell.get(cy * GRID + x // CELLPX, (1.0, 1.0, 1.0)); r += bytes(int(round(max(0, min(1, v)) * 255)) for v in c)
+    rows.append(bytes(r))
+def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+tex = os.path.join(OUT, f"{NAME}_palette.png")
+SIG = bytes([137, 80, 78, 71, 13, 10, 26, 10])
+open(tex, "wb").write(SIG + chunk(b"IHDR", struct.pack(">IIBBBBB", W, W, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+img = bpy.data.images.load(tex)
+uv_of = lambda i: (((i % GRID) + 0.5) / GRID, ((i // GRID) + 0.5) / GRID)
+
+allp = [v for f in faces for v in f[2]]
+lo = Vector([min(v[i] for v in allp) for i in range(3)]); hi = Vector([max(v[i] for v in allp) for i in range(3)])
+k = H / (hi.z - lo.z); off = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+em = bpy.data.materials.new(f"RBX_{NAME}"); em.use_nodes = True
+bs = next(n for n in em.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+it = em.node_tree.nodes.new("ShaderNodeTexImage"); it.image = img; em.node_tree.links.new(it.outputs["Color"], bs.inputs[0])
+
+def simplify(fl):
+    """Merges coplanar neighbour faces of the SAME colour (lossless for the blocky look), then triangulates.
+    Returns [(colour index, [3 coords])]."""
+    if not fl: return []
+    bm = bmesh.new()
+    for glow, ci, vs in fl:
+        try: nf = bm.faces.new([bm.verts.new((v - off) * k) for v in vs]); nf.material_index = ci
+        except ValueError: pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    if SIMPLIFY:
+        bmesh.ops.dissolve_limit(bm, angle_limit=0.0175, use_dissolve_boundaries=False, verts=list(bm.verts), edges=list(bm.edges), delimit={"MATERIAL"})
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    out = [(f.material_index, [v.co.copy() for v in f.verts]) for f in bm.faces]; bm.free(); return out
+
+SIMPLIFY = "--raw" not in argv
+glow_t = simplify([f for f in faces if f[0]]); body_t = simplify([f for f in faces if not f[0]])
+groups = {"Glow": glow_t}; n = 1
+for i in range(0, max(len(body_t), 1), MAX_TRIS): groups[f"Panzer_{n}"] = body_t[i:i + MAX_TRIS]; n += 1
+objs, manifest = [], {"name": NAME, "height_studs": H, "colors": len(colors), "tris_raw": sum(len(f[2]) - 2 for f in faces), "parts": []}
+for g, fl in groups.items():
+    if not fl: continue
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
+    for ci, vs in fl:
+        try: nf = bm.faces.new([bm.verts.new(v) for v in vs])
+        except ValueError: continue
+        for l in nf.loops: l[uvl].uv = uv_of(ci)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # UVs live on loops, colour borders stay sharp
+    me = bpy.data.meshes.new(g); bm.to_mesh(me); bm.free(); me.materials.append(em)
+    ob = bpy.data.objects.new(g, me); bpy.context.scene.collection.objects.link(ob); objs.append(ob)
+    manifest["parts"].append({"mesh": g, "tris": len(fl), "neon": g == "Glow"})
+bpy.ops.object.select_all(action="DESELECT")
+for ob in objs: ob.select_set(True)
+bpy.context.view_layer.objects.active = objs[0]
+fbx = os.path.join(OUT, f"{NAME}.fbx")
+bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",
+                         path_mode="COPY", embed_textures=True, use_mesh_modifiers=False)
+manifest["size_studs"] = [round(v * k, 2) for v in (hi - lo)]
+json.dump(manifest, open(os.path.join(OUT, f"{NAME}_manifest.json"), "w"), indent=1)
+print("EXPORT", NAME, json.dumps(manifest))

@@ -1,0 +1,17 @@
+{
+ "name": "Schilfente",
+ "height_studs": 4.0,
+ "colors": 28,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 7230,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.49,
+  3.58,
+  4.0
+ ]
+}

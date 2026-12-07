@@ -1,0 +1,22 @@
+{
+ "name": "Edelsteinschildkroete",
+ "height_studs": 4.0,
+ "colors": 21,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 1000,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 6972,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.71,
+  5.83,
+  4.0
+ ]
+}

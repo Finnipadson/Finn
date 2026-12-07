@@ -1,0 +1,22 @@
+{
+ "name": "Pilzkroete",
+ "height_studs": 4.0,
+ "colors": 21,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 7692,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.66,
+  4.58,
+  4.0
+ ]
+}

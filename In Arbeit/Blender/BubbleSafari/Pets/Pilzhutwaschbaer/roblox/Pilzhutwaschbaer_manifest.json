@@ -1,0 +1,27 @@
+{
+ "name": "Pilzhutwaschbaer",
+ "height_studs": 4.0,
+ "colors": 31,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 16,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 4120,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.96,
+  4.51,
+  4.0
+ ]
+}

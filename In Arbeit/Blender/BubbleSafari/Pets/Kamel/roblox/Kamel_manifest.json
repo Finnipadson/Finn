@@ -1,0 +1,17 @@
+{
+ "name": "Kamel",
+ "height_studs": 4.0,
+ "colors": 17,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 10296,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.04,
+  4.81,
+  4.0
+ ]
+}

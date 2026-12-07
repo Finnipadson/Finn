@@ -1,0 +1,22 @@
+{
+ "name": "Kristallmaus",
+ "height_studs": 4.0,
+ "colors": 24,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 1444,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 4104,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.72,
+  4.95,
+  4.0
+ ]
+}

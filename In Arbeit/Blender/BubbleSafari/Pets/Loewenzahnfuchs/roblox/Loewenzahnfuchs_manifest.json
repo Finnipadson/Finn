@@ -1,0 +1,22 @@
+{
+ "name": "Loewenzahnfuchs",
+ "height_studs": 4.0,
+ "colors": 28,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 18000,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 3456,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.3,
+  4.2,
+  4.0
+ ]
+}

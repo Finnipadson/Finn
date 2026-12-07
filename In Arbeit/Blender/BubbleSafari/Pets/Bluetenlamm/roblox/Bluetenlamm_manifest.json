@@ -1,0 +1,27 @@
+{
+ "name": "Bluetenlamm",
+ "height_studs": 4.0,
+ "colors": 25,
+ "parts": [
+  {
+   "mesh": "Panzer_1",
+   "tris": 17998,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_2",
+   "tris": 17996,
+   "neon": false
+  },
+  {
+   "mesh": "Panzer_3",
+   "tris": 9862,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.32,
+  4.02,
+  4.0
+ ]
+}

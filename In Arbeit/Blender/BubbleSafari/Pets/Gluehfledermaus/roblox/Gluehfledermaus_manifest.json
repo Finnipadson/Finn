@@ -1,0 +1,22 @@
+{
+ "name": "Gluehfledermaus",
+ "height_studs": 4.0,
+ "colors": 27,
+ "parts": [
+  {
+   "mesh": "Glow",
+   "tris": 1536,
+   "neon": true
+  },
+  {
+   "mesh": "Panzer_1",
+   "tris": 4864,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  6.39,
+  4.14,
+  4.0
+ ]
+}
