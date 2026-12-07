@@ -27,7 +27,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Phase 5 – Veröffentlichen
 - [x] 24 Pets als Blender-Blockfiguren (06.12.2026, `Blender/BubbleSafari/Pets/`, siehe [[Blender-Modelle]])
 - [x] Alle 24 Pets nach den Detailblättern überarbeitet (06.12.2026)
-- [ ] Pets nach Roblox exportieren + in `TierModelle` einbauen
+- [x] Alle 24 Pets in Roblox (07.12.2026: hochgeladen, in `TierMeshes`, alte Versionen in `ServerStorage.TierMeshes_Backup`; Einbau-Skript `Scripts/Bauen/PetMeshes.lua`)
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)
 
