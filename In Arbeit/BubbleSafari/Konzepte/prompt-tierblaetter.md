@@ -85,3 +85,50 @@ CONSISTENCY - CHECK EVERY ROW BEFORE FINISHING:
 3. GEM TURTLE (uncommon): grey-purple turtle, shell covered with cyan and purple crystals, crystal claws, cyan eyes.
 4. CRYSTAL LIZARD (rare): dark blue-purple lizard, crystal spikes along the back and the curled tail, white belly, purple eyes.
 ```
+
+## Seltene Tiere (Episch / Legendär / Mythisch) – 3 pro Welt
+
+Gleiches Bild `tiere-v2-<welt>.webp` anhängen (die 3 Tiere der UNTEREN Reihe). Ergebnis: `ansichten-<welt>-selten.webp`.
+
+### Kristall
+```
+Create ONE clean model reference sheet (turnaround) for 3 game pets from the world "Crystal Cave".
+The attached image shows these exact pets: the THREE pets of the BOTTOM row (wolf, moth, dragon).
+Keep their design, colours, proportions, crystals and facial expression IDENTICAL. Do not redesign, do not add anything.
+Ignore the top row.
+
+STYLE (same as the attached image): cute chunky voxel figures built from many small cubes, bright colours,
+even soft studio light from the front-top, soft contact shadow only, plain very light grey background.
+
+LAYOUT: 3:2 landscape, highest resolution. 3 ROWS = 3 pets (one pet per row, in the order below, top to bottom).
+4 COLUMNS = 4 views of that pet:
+FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT) | BACK | TOP (seen straight from above, head pointing to image BOTTOM)
+- all 4 views of one pet: same size, same pose, standing (or hovering) on one shared ground line, orthographic,
+  no perspective, no camera tilt, no foreshortening
+- small name label at the left of each row, small labels FRONT / SIDE / BACK / TOP above the columns, no other text
+- generous empty space between all figures; nothing overlaps, nothing is cut off by the border
+  (spread wings must fit completely inside their cell)
+
+PETS (top to bottom):
+1. CRYSTAL WOLF (epic): blue-grey wolf standing on all four legs, snarling open mouth with white fangs, cyan eyes,
+   white muzzle, big mane of cyan and purple crystals around the neck and shoulders, crystals along the back,
+   bushy tail made of crystals held up and away from the body, dark purple paws with light claws.
+2. CRYSTAL MOTH (legendary): hovering moth, fuzzy purple body, glowing cyan eyes, two curled antennae,
+   FOUR wings spread wide and flat (two big upper wings, two smaller lower wings), wings light cyan with
+   dark purple frames and diamond-shaped cyan spots. No floating crystals around it.
+3. CRYSTAL DRAGON (mythic): purple dragon standing on all four legs, long neck, head raised, roaring open mouth with teeth,
+   glowing purple eyes, crystal horns and a crystal crest on the head, pale crystal belly plates,
+   cyan and purple crystal spikes along neck, back and the long curved tail, TWO big wings spread wide
+   with purple-pink membranes and dark purple bones. No magic swirl, no floating crystals, no glowing ring on the ground.
+
+POSE (identical in all views): the same pose as in the attached image, legs slightly apart and fully visible,
+tails held away from the body, wings fully spread, mouths and eyes exactly as in the attached image.
+
+CONSISTENCY - CHECK EVERY ROW BEFORE FINISHING:
+1. Same pet in all 4 views: same colours and the same number of legs, toes, wings, antennae, horns, crystals.
+2. The BACK view is a true rear view (crystal mane, wing backs, tail fully designed), not a copy of the front.
+3. The TOP view is a true top-down view of the same pose: it shows how wide wings, legs, mane and tail stand out.
+4. The moth has exactly 4 wings and 2 antennae in every view; the dragon has exactly 2 wings and 4 legs in every view.
+5. No particles, sparkles, floating crystals, glow haze, magic swirls, motion lines or smoke around the pets.
+6. No pedestal, no ground decoration, no other objects.
+```

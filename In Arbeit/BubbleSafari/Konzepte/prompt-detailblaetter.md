@@ -90,3 +90,14 @@ CONSISTENCY - CHECK EVERY ROW BEFORE FINISHING:
 3. GEM TURTLE - DETAIL A: shell with all crystals seen straight from above. DETAIL B: one foot with the crystal claws and the leg crystal.
 4. CRYSTAL LIZARD - DETAIL A: crystal crown on the head, side view. DETAIL B: the curled tail with its crystals, side view.
 ```
+
+## Seltene Tiere (3 pro Welt)
+
+`ansichten-<welt>-selten.webp` anhängen, Vorlage oben nehmen, aber „4 game pets“ → „3 game pets“ und „4 ROWS“ → „3 ROWS“. Ergebnis: `details-<welt>-selten.webp`.
+
+### Kristall
+```
+1. CRYSTAL WOLF - DETAIL A: the crystal mane around neck and shoulders seen from above (count the big crystals). DETAIL B: snarling mouth with fangs, side view of the head.
+2. CRYSTAL MOTH - DETAIL A: ONE upper and ONE lower wing spread flat, seen straight from the front: frame, spot pattern and colours. DETAIL B: head with eyes and both curled antennae from the front.
+3. CRYSTAL DRAGON - DETAIL A: head with horns, crest and open mouth with teeth, side view. DETAIL B: ONE wing spread flat seen straight from the front: bones, membrane panels and colours.
+```
