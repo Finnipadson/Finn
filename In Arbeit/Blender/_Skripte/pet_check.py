@@ -6,8 +6,9 @@ import sys, os, numpy as np
 from PIL import Image
 out = sys.argv[1]; NAME, world, row = open(os.path.join(out, "info.txt")).read().split(); row = int(row); H = 280; BG = (237, 237, 240)
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "BubbleSafari", "Konzepte", f"details-{world}.webp")
-d = Image.open(K).convert("RGB"); W, Hd = d.size; hdr = int(Hd * 0.045); band = (Hd - hdr) / 4
-top = d.crop((int(W * 0.13), int(hdr + row * band), W, int(hdr + (row + 1) * band))); top = top.resize((int(top.width * H / top.height), H), Image.LANCZOS)
+NR = 3 if world.endswith("-selten") else 4                      # seltene Tiere: 3 Zeilen je Blatt
+d = Image.open(K).convert("RGB"); W, Hd = d.size; hdr = int(Hd * 0.045) if NR == 4 else 14; band = (Hd - hdr) / NR
+top = d.crop((int(W * (0.13 if NR == 4 else 0.11)), int(hdr + row * band), W, int(hdr + (row + 1) * band))); top = top.resize((int(top.width * H / top.height), H), Image.LANCZOS)
 def fit(p, h=H):
     if not os.path.exists(p): return Image.new("RGB", (h, h), (255, 220, 220))          # rosa = Kachel fehlt (shots= im Bauskript setzen)
     b = Image.open(p).convert("RGBA"); al = np.asarray(b)[..., 3] > 40

@@ -30,18 +30,20 @@ def runs(prof, thr, min_gap):
         else: i += 1
     return out
 
+NROWS, LEFT = 4, 232        # 3-Zeilen-Blaetter (seltene Tiere): NROWS=3, LEFT=185 (Drachenfluegel ragt in die Namensspalte)
+
 def grid(a, fg):
     """Zeilen/Spalten-Grenzen: Minimum des (geglaetteten) Profils nahe der Vorlagen-Position (Blaetter folgen alle derselben Vorlage)."""
     H, W = fg.shape
-    body = fg.copy(); body[:58] = False; body[:, :232] = False        # Spalten-Ueberschriften + Namen weg
+    body = fg.copy(); body[:58] = False; body[:, :LEFT] = False        # Spalten-Ueberschriften + Namen weg
     def cuts(prof, guesses, win):
         k = np.ones(9) / 9; p = np.convolve(prof.astype(float), k, "same"); out = []
         for g in guesses:
             g0, g1 = int(g - win), int(g + win); out.append(g0 + int(np.argmin(p[g0:g1])))
         return out
-    ry = cuts(body.sum(1), (H * 0.29, H * 0.515, H * 0.73), H * 0.06)
+    ry = cuts(body.sum(1), (H * 0.29, H * 0.515, H * 0.73) if NROWS == 4 else (H * 0.36, H * 0.635), H * 0.06)
     cx = cuts(body.sum(0), (W * 0.335, W * 0.555, W * 0.765), W * 0.05)
-    rows = list(zip([58] + ry, ry + [H - 4])); cols = list(zip([232] + cx, cx + [W - 4]))
+    rows = list(zip([58] + ry, ry + [H - 4])); cols = list(zip([LEFT] + cx, cx + [W - 4]))
     return rows, cols
 
 def components(m):
@@ -93,7 +95,7 @@ def cell_mask(c, bg):
 def scan(path):
     a = load(path); bg = bg_color(a); fg = fg_raw(a, bg)
     rows, cols = grid(a, fg)
-    assert len(rows) == 4 and len(cols) == 4, ("Raster", rows, cols)
+    assert len(rows) == NROWS and len(cols) == 4, ("Raster", rows, cols)
     out = {"bg": bg}
     for r, (y0, y1) in enumerate(rows):
         for v, (x0, x1) in enumerate(cols):
@@ -107,12 +109,13 @@ def scan(path):
     return a, out
 
 if __name__ == "__main__":
+    if "--rows3" in sys.argv: sys.argv.remove("--rows3"); NROWS, LEFT = 3, 185
     src, dst = sys.argv[1], sys.argv[2]
     a, out = scan(src)
     np.savez_compressed(dst, **out)
     if len(sys.argv) > 3:
         dbg = a.copy()
-        for r in range(4):
+        for r in range(NROWS):
             for v in VIEWS:
                 x0, y0, x1, y1 = out[f"{r}_{v}_box"]; m = out[f"{r}_{v}_m"]
                 sub = dbg[y0:y1, x0:x1]; sub[~m] = sub[~m] * 0.4 + np.array([1, 0.2, 0.2]) * 0.6
