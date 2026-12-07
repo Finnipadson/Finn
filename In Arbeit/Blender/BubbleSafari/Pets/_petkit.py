@@ -262,7 +262,7 @@ def detail_views(out_dir, shots):
     import bpy
     sc = bpy.context.scene; cam = sc.camera; old = (cam.data.type, cam.data.ortho_scale, cam.location.copy(), cam.rotation_euler.copy(), sc.render.resolution_x, sc.render.resolution_y)
     sc.render.resolution_x = sc.render.resolution_y = 480; cam.data.type = "ORTHO"
-    for tag, sh in zip("AB", shots or ()):
+    for tag, sh in zip("ABCDEFGH", shots or ()):
         if sh is None: continue
         t, az, el, size = sh; T = p3(*t); a, e = math.radians(az), math.radians(el)
         d = V((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))

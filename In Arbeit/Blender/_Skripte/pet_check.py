@@ -5,6 +5,27 @@
 import sys, os, numpy as np
 from PIL import Image
 out = sys.argv[1]; NAME, world, row = open(os.path.join(out, "info.txt")).read().split(); row = int(row); H = 280; BG = (237, 237, 240)
+J = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "BubbleSafari", "Pets", "_scan", f"{world}_check.json")
+if os.path.exists(J):                                                  # single-animal sheet (e.g. kristallwolf-v2): boxes from <world>_check.json
+    import json; cfg = json.load(open(J)); KD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "BubbleSafari", "Konzepte")
+    def tile(im, h=H):
+        im = im.convert("RGBA"); al = np.asarray(im)[..., 3] > 40
+        if al.all() or not al.any():
+            a = np.asarray(im.convert("RGB")).astype(int); al = np.abs(a - a[2, 2]).sum(-1) > 40; im.putalpha(Image.fromarray((al * 255).astype(np.uint8)))
+        ys, xs = np.nonzero(al); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); s = h / max(im.width, im.height)
+        t = Image.new("RGB", (h, h), BG); im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS); t.paste(im, ((h - im.width) // 2, (h - im.height) // 2), im); return t
+    cols = cfg["concept"]; o = Image.new("RGB", (len(cols) * (H + 6), 3 * H + 20), (255, 255, 255))
+    for i, (f, box, m) in enumerate(cols):
+        o.paste(tile(Image.open(os.path.join(KD, f)).crop(tuple(box))), (i * (H + 6), 0))
+        p = os.path.join(out, m)
+        if os.path.exists(p):
+            im = Image.open(p)
+            if m.startswith("det"): t = Image.new("RGB", im.size, BG); t.paste(im.convert("RGBA"), (0, 0), im.convert("RGBA")); o.paste(t.resize((H, H), Image.LANCZOS), (i * (H + 6), H + 10))
+            else: o.paste(tile(im), (i * (H + 6), H + 10))
+    f, box = cfg["top"]
+    for i, im in enumerate((Image.open(os.path.join(out, f"{NAME}_side.png")), Image.open(os.path.join(KD, f)).crop(tuple(box)), Image.open(os.path.join(out, f"{NAME}_top.png")))):
+        o.paste(tile(im), (i * (H + 6), 2 * H + 20))
+    o.save(os.path.join(out, "check.png")); sys.exit(0)
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "BubbleSafari", "Konzepte", f"details-{world}.webp")
 NR = 3 if world.endswith("-selten") else 4                      # seltene Tiere: 3 Zeilen je Blatt
 d = Image.open(K).convert("RGB"); W, Hd = d.size; hdr = int(Hd * 0.045) if NR == 4 else 14; band = (Hd - hdr) / NR
