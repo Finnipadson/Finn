@@ -18,7 +18,7 @@ from mathutils import Euler
 #   MANE ~40 shards around the head (front ring alternates cyan / purple, swept back, crest cyan to z ~262); white neck ruff to z ~58,
 #   white chest V to z ~45. SPINE ridge 7 cyan shards y -5..96. TAIL fan ~16 shards (purple inside, cyan outside, tallest to z ~245).
 COL = dict(fur="#474B98", fur_l="#5862B6", fur_d="#363A80", fur_h="#8E9AE4", edge="#A9B2F0", dark="#24265E",
-           white="#EEF1F8", white2="#C9CFE8", nose="#15142A", mouth="#9A2462", tongue="#E0609A", teeth="#FFFFFF",
+           white="#EEF1F8", white2="#C9CFE8", nose="#15142A", nose_h="#4E4C86", mouth="#9A2462", tongue="#E0609A", teeth="#FFFFFF",
            ear="#D04A9A", ear2="#A83486", ear_l="#F07EBE", toe="#6672CC", toe_l="#8D99E3",
            cy_l="#86E3FF", cy="#3CC6F0", cy_d="#1F86D2", pu_l="#B98CF6", pu="#8B4FE3", pu_d="#5E30B4",
            glow="#5FEFFF", glow_l="#D2FCFF", rim="#10203A", shine="#FFFFFF")
@@ -194,7 +194,9 @@ def _head():
     wedge(q, -148, 22, 126, 146, -190, 14, 128, 144, "white")
     wedge(q, -150, 18, 144, 152, -190, 12, 142, 149, "fur_l")
     blk(q, -7, 7, -158, -144, 150, 162, "fur_l", (-14, 0, 0))
-    blk(q, -10, 10, -200, -188, 143, 153, "nose", (-8, 0, 0)); blk(q, -6, 6, -198, -190, 139, 144, "nose")
+    blk(q, -11, 11, -198, -182, 143, 153, "nose", (-12, 0, 0))                          # nose: one solid black cap on the muzzle tip
+    blk(q, -7.5, 7.5, -197, -186, 138, 146, "nose", (-6, 0, 0))                                      #   lower part, overlapping (no gap -> no "hole")
+    blk(q, -5, 5, -196, -188, 152.5, 154.5, "nose_h", (-12, 0, 0))                        #   highlight on top
     wedge(q, -146, 18, 121, 130, -194, 10, 123, 131, "white2")                         # upper lip
     for s in (1, -1):
         pk.bp.chunk(q, p3(s * 9.5, -189, 125), p3(s * 9.5, -190, 107), V((0, -1, 0)), 0.065, 0.05, 0.012, 0.01, M["teeth"], 0.3)   # upper fangs
@@ -227,6 +229,14 @@ def _mane():
             if 55 < a < 125 and back < 0.6: a += step; k += 1; continue                 # ears + crest stand there
             shard(q, (c * R[0], y, C[1] + s * R[1]), (c, back, s + up), 10.5 * L / 50, L, (CY, PU)[(k + keys0) % 2], face=face)
             a += step; k += 1
+    ztop = lambda y: 196 - max(0.0, y + 104) * 0.55
+    def in_neck(x, y, z):                                                       # solid neck behind the head: no hollow inside the mane
+        return -130 <= y <= -36 and abs(x) <= 31 and 112 <= z <= ztop(y) - 0.025 * x * x
+    bricks(q, in_neck, (-34, -132, 110), (34, -34, 200), 12, seed=31)
+    for j, y in enumerate((-92, -78, -64, -50)):                                # crystals lying on the neck, flowing back (seen from behind / above)
+        for i, x in enumerate((-24, -12, 0, 12, 24)):
+            L = (44 - j * 4) * rnd.uniform(0.9, 1.08)
+            shard(q, (x, y, ztop(y) - 6 - 0.02 * x * x), (x / 34, 1, 0.5), 0.24 * L, L, (CY, PU)[(i + j) % 2], face=(0, 0, 1), flat=0.7)
     ring(-120, -38, 218, 18, (40, 44), 0.3, 48)                                     # front ring, alternating cyan / purple
     ring(-100, -29, 209, 18, (44, 48), 0.6, 54, keys0=1)
     for sx in (-1, 1):                                                         # SIDE view: rays around the neck (up, back, down)
