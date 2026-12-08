@@ -196,3 +196,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## HUD + Seitenknöpfe größer (08.12.2026)
 - Geld/Einkommen/Stufe/Kraftknopf liegen in `gui.HudLinks`, die Seitenknöpfe in `gui.SeitenLeiste` (links mittig); beide mit UIScale `Skala` = clamp(ViewportY/850, 0.75, 1.4) in `hudSkalieren`. Der Pustkraft-Regler wird mitverschoben (x = 300·Skala + 30).
 - Falle: `TextBounds` ist unter UIScale skaliert, Offsets nicht → beim Kraftknopf durch den Faktor teilen.
+
+## Läden neu: Händlertheke + Alchemisten-Regal (08.12.2026, Konzepte/laden-*.webp)
+- Ein `do`-Block in Client.client.lua baut `VerkaufLaden` und `SeifenLaden` (eigener Holzrahmen via `ladenFenster`, UIScale wie Index). Nur 4 Top-Level-Locals (verkaufFenster/-Zeichnen, seifenFenster/-Zeichnen).
+- Seifenregal passt sich `#D.Seifen` an (max 4 pro Brett); aktuell nur 3 Seifen.
