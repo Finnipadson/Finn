@@ -1707,11 +1707,11 @@ do
 	}
 	local gewaehlt = D.Biome[1].id
 
-	indexFenster = neu("Frame", { Name = "IndexBuch", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
+	indexFenster = neu("Frame", { Name = "IndexBuch", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
 	local skala = neu("UIScale", { Parent = indexFenster })
-	local function skalieren() -- passt das Buch in kleine Bildschirme
+	local function skalieren() -- Buch fuellt ~3/4 der Breite und ~4/5 der Hoehe (Reiter + Titel mitgerechnet)
 		local v = cam.ViewportSize
-		skala.Scale = math.clamp(math.min((v.X - 40) / (B + 160), (v.Y - 40) / (H + 110)), 0.4, 1)
+		skala.Scale = math.clamp(math.min(v.X * 0.78 / (B + 110), v.Y * 0.76 / (H + 70)), 0.4, 2)
 	end
 	cam:GetPropertyChangedSignal("ViewportSize"):Connect(skalieren)
 	skalieren()
