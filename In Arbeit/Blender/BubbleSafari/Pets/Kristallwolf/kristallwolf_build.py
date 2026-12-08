@@ -122,7 +122,7 @@ def _body():
     for k in range(13):                                                          # white neck ruff + chest V: fur blades pointing down
         x = -27 + (k % 7) * 9 if k < 7 else -22 + (k - 7) * 9
         z = 104 - (k >= 7) * 22 - abs(x) * 0.3
-        pk.fur(q, [((x, -118 + (k >= 7) * 10, z), (x * 0.012, -1, -0.1), (x * 0.006, -0.25, -1))], ("white", "white2"), L=(24, 30), w=(13, 15), seed=50 + k, th=5)
+        pk.fur(q, [((x, -118 + (k >= 7) * 10, z), (x * 0.012, -1, -0.1), (x * 0.006, -0.25, -1))], ("white", "white2"), L=(32, 38), w=(15, 17), seed=50 + k, th=5)
     rnd = random.Random(3); k = 0                                                # layered fur blades (Hirsch / Polarfuchs style)
     for i, y in enumerate(range(-96, 126, 14)):
         for a0 in range(-20, 201, 22):
@@ -142,16 +142,28 @@ def _body():
                 L, ld = part(nm, (s * 54, -94 + o, 104), "Body")
                 pk.limb(L, [(s * 46, -88 + o, 116, 21, 24), (s * 48, -94 + o, 60, 18, 20), (s * 50, -98 + o, 20, 17, 17)], lambda j: fur(2, j, j in (2, 3, 4)))
                 gem(L, (s * 47, -114 + o, 66), (s * 0.3, -1, 0), 9, 15)
+                for kk, (zz, dx) in enumerate(((104, -8), (100, 8), (90, 0), (44, -7), (40, 8))):   # fur blades on the front of the leg (gem stays free)
+                    pk.fur(L, [((s * 47 + dx, -112 + o, zz), (dx * 0.03, -1, 0), (0, -0.2, -1))], ("fur", "fur_l", "fur_h"), L=(16, 18), w=(12, 13), seed=600 + kk + (s > 0) * 9, th=4)
+                for kk, (zz, a) in enumerate(((104, 0), (92, 1), (80, 0), (48, 1), (36, 0))):   # fur blades down the outside of the leg
+                    for side in ((s, -0.3, 0), (s * 0.4, 0.9, 0)):
+                        pk.fur(L, [((s * (47 + 19 * abs(side[0]) / max(abs(side[0]), 0.01) * (1 if side[1] < 0 else 0.6)), -92 + o + 20 * side[1], zz - a * 4), side, (0, 0.2, -1))],
+                               ("fur", "fur_l", "fur_d"), L=(16, 19), w=(12, 13), seed=400 + kk * 3 + (s > 0) * 50 + (side[1] > 0), th=4)
                 for kk in range(4):                                             # fur on the shoulder
                     pk.fur(L, [((s * 62, -96 + o + kk * 8, 112 - kk * 7), (s, -0.1, 0.1), (0, 0.3, -1))], ("fur", "fur_l"), L=(18, 20), w=(12, 13), seed=80 + kk + (s > 0) * 7, th=4)
-                pk.pfote(L, (s * 52, -102 + o, 10), 26, 18, 10, ("fur_l", "toe_l"), toes=4, claw="pu", claw_len=8)
+                pk.pfote(L, (s * 52, -102 + o, 10), 26, 18, 10, ("fur_l", "toe_l"), toes=4)
+                for kk in range(4):                                             # big purple crystal claws
+                    shard(L, (s * 52 + (kk - 1.5) * 26 * 0.49, -102 + o - 26, 8), (0, -1, -0.55), 6.5, 19, PU)
             else:
                 L, ld = part(nm, (s * 46, 92 + o, 110), "Body")
                 pk.limb(L, [(s * 44, 88 + o * 0.5, 126, 24, 36), (s * 44, 96 + o * 0.8, 76, 21, 28)], lambda j: fur(1, j, j in (2, 3, 4)))   # big thigh
                 for kk in range(5):                                             # fur on the thigh
                     pk.fur(L, [((s * 66, 76 + o * 0.6 + kk * 10, 120 - (kk % 2) * 14), (s, 0, 0.1), (0, 0.4, -1))], ("fur", "fur_l", "fur_d"), L=(20, 22), w=(13, 14), seed=90 + kk + (s > 0) * 7, th=4)
+                for kk, zz in enumerate((70, 56, 42)):                             # fur on the hock
+                    pk.fur(L, [((s * 60, 102 + o * 0.9, zz), (s, 0, 0), (0, 0.3, -1))], ("fur", "fur_l"), L=(16, 18), w=(11, 12), seed=500 + kk + (s > 0) * 9, th=4)
                 pk.limb(L, [(s * 44, 98 + o * 0.8, 80, 16, 17), (s * 44, 110 + o, 46, 15, 16), (s * 45, 106 + o, 20, 15, 15)], lambda j: fur(3, j))
-                pk.pfote(L, (s * 46, 102 + o, 10), 24, 18, 10, ("fur_l", "toe_l"), toes=4, claw="pu", claw_len=8)
+                pk.pfote(L, (s * 46, 102 + o, 10), 24, 18, 10, ("fur_l", "toe_l"), toes=4)
+                for kk in range(4):                                             # big purple crystal claws
+                    shard(L, (s * 46 + (kk - 1.5) * 24 * 0.49, 102 + o - 26, 8), (0, -1, -0.55), 6.5, 19, PU)
 
 # ---------------------------------------------------------------- head
 EYE = tuple((a * 1.3, b * 1.3) for a, b in ((-10, -5), (-8, 1), (11, 8), (14, 5), (9, -2), (-2, -7)))                  # slanted eye outline (a = outward, b = up) around its centre
@@ -170,7 +182,7 @@ def wedge(q, y0, x0, z0b, z0t, y1, x1, z1b, z1t, key):
     sec = lambda y, x, zb, zt: [p3(-x, y, zb), p3(x, y, zb), p3(x, y, zt), p3(-x, y, zt)]
     pk.bp.hexa(q, sec(y0, x0, z0b, z0t), sec(y1, x1, z1b, z1t), M[key])
 
-EAR = ((0.0, 1.0), (0.25, 0.92), (0.5, 0.7), (0.75, 0.42), (0.92, 0.18), (1.0, 0.06))
+EAR = ((0.0, 1.0), (0.3, 0.78), (0.6, 0.48), (0.85, 0.2), (1.0, 0.05))
 def ear(e, s):
     """Tall triangular ear: indigo block prism with a darker back plate, solid pink inner triangle (concept FACE / HEAD SIDE)."""
     n = V((s * 0.22, -1, 0.06)).normalized(); A, B, T = V((s * 20, -128, 184)), V((s * 52, -126, 184)), V((s * 48, -132, 236))
@@ -195,8 +207,10 @@ def _head():
     pk.pillow(q, (0, -194, 153), (7, 6, 2.5), M["nose_h"], (0, -0.2, 1), (0, -1, 0), ch=0.4)
     for s in (1, -1):
         y0 = min(pk.yfront(HT, s * 21 + dx, 161 + dz, 0.66) for dx in (-11, 11) for dz in (-6, 6))
-        E = pk.eye(q, (s * 21, y0 - 0.6, 161), (s * 0.35, -1, 0.08), 12, 6.5, ("rim", "glow", "glow_l", "shine"), iris=False, e0=-0.05)
-        pk.braue(q, E, 12, 6.5, "dark", s, w=18, th=6, lift=2.0, drop=11, depth=0.09)  # heavy angry brow, low at the nose
+        nE = (s * 0.35, -1, 0.08); eye(q, s, (s * 21, y0 - 0.4, 161), nE)
+        n_, u_, sd_ = pk.frame(nE); C_ = p3(s * 21, y0 - 0.4, 161)
+        E = lambda a, b, e, C_=C_, n_=n_, u_=u_, sd_=sd_: C_ + sd_ * (a / 100) + u_ * (b / 100) + n_ * e
+        pk.braue(q, E, 14, 9, "dark", s, w=15, th=6, lift=1.5, drop=12, depth=0.09)  # heavy angry brow, low at the nose  # heavy angry brow, low at the nose
         pts = []                                                                         # jagged white cheek ruff, out and back
         for k in range(6):
             pts.append(((s * (32 + (k % 3) * 3), -134 + (k % 2) * 8, 112 + k * 8), (s, -0.25, 0.05 * (k - 3)), (s * 0.5, 0.7, -0.3)))
@@ -217,7 +231,7 @@ def _head():
         for y, z in ((-170, 96), (-158, 99)): pk.bp.chunk(J, p3(s * 11, y, z), p3(s * 11, y, z + 6), V((s, 0, 0)), 0.035, 0.03, 0.01, 0.01, M["teeth"], 0.3)
     for s in (1, -1):
         e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 38, -128, 190), "Head")
-        pk.ohr(e, (s * 34, -126, 184), (s * 48, -132, 238), (s * 0.3, -1, 0.1), 36, 12, ("fur", "fur_d"), ("ear2", "ear", "ear_l"), rows=9, shape=EAR, seed=4 + s)
+        ear(e, s)                                                               # smooth triangular ear (like Polarfuchs), pink inside
 
 # ---------------------------------------------------------------- mane, tail
 def _mane():
@@ -240,12 +254,12 @@ def _mane():
         for i, x in enumerate((-24, -12, 0, 12, 24)):
             L = (44 - j * 4) * rnd.uniform(0.9, 1.08)
             shard(q, (x, y, ztop(y) - 6 - 0.02 * x * x), (x / 34, 1, 0.5), 0.24 * L, L, (CY, PU)[(i + j) % 2], face=(0, 0, 1), flat=0.7)
-    ring(-120, -38, 218, 18, (40, 44), 0.3, 48)                                     # front ring, alternating cyan / purple
-    ring(-100, -29, 209, 18, (44, 48), 0.6, 54, keys0=1)
+    ring(-120, -38, 218, 18, (43, 44), 0.3, 48)                                     # front ring, alternating cyan / purple
+    ring(-100, -29, 209, 18, (48, 48), 0.6, 54, keys0=1)
     for sx in (-1, 1):                                                         # SIDE view: rays around the neck (up, back, down)
         for k, (psi, L) in enumerate(((20, 56), (48, 52), (78, 46), (108, 42), (138, 40), (166, 36))):
-            ps = math.radians(psi); dv = V((sx * 0.32, math.sin(ps), math.cos(ps)))
-            c = V((sx * 22, -80, 160)) + V((0, math.sin(ps), math.cos(ps))) * 40
+            ps = math.radians(psi); dv = V((sx * 0.7, math.sin(ps), math.cos(ps)))
+            c = V((sx * 28, -80, 160)) + V((0, math.sin(ps), math.cos(ps))) * 40
             shard(q, tuple(c), tuple(dv), 0.24 * L, L, (CY, PU)[(k + (sx > 0)) % 2], face=(1, 0, 0), flat=0.7)
             if k < 4:
                 ps2 = math.radians(psi + 14); c2 = V((sx * 36, -72, 160)) + V((0, math.sin(ps2), math.cos(ps2))) * 34
