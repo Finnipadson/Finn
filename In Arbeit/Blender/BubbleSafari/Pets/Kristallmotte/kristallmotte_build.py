@@ -11,11 +11,12 @@ from _petkit import p3, V, M, part
 #   wings: dark vein grid, violet cells -> blue -> cyan rim band, glowing cyan diamond windows in a ring; swept back a little (side view).
 COL = dict(fur="#4D35C3", fur_l="#7446DC", fur_d="#3827A1", fur2="#916BF0", lav="#AC9DF5", pale="#C7E1F7", dark="#261471",
            vein="#22125E", wv="#5A3ED0", wv_l="#7E5AE6", wb="#366CE4", wb_l="#4CB2F5", wc="#78DFFB", wc_l="#B8F0FF",
-           win="#5CF0FF", win_l="#D8FCFF", glow="#40E8FF", rim="#141040", beak="#B8AEF0",
+           win="#5CF0FF", win_l="#D8FCFF", glow="#40E8FF", rim="#141040", shine="#FFFFFF", beak="#B8AEF0",
            pu="#7446DC", pu_l="#916BF0", pu_d="#4D35C3")
 FUR = ("fur", "fur_l", "fur_d", "lav", "pale")
 fur = pk.mix("fur", "fur_l", "fur_d", "fur2")
-KR = 0.45              # wings cupped backwards: y grows with the distance from the wing root (sheet SIDE)
+KR = 0.12              # wings cupped backwards: y grows with the distance from the wing root (sheet SIDE)
+TILT = 0.36             # wings lean back with height (TOP view shows the wing surface)
 SWEEP = 0.3            # wings swept back: y grows by SWEEP per px of x (side view shows the wing area)
 
 BT = ((12, -26, -12, 5), (22, -34, -10, 10), (36, -42, -10, 16), (52, -52, -14, 23), (70, -60, -18, 27), (88, -66, -22, 28),
@@ -69,13 +70,14 @@ def wing(s, key, R, outline, TB, NC, windows, t0=0.12):
     nrm = V((0, -1, 0))
     def P(t, u):
         a = A0 + (A1 - A0) * u; r = rad(a) * (t0 + (1 - t0) * t)
-        return V((s * (R[0] + r * math.cos(a)), -40 + r * KR, R[1] + r * math.sin(a))) / 100
+        dz = r * math.sin(a); return V((s * (R[0] + r * math.cos(a)), -40 + r * KR + abs(dz) * TILT, R[1] + dz)) / 100
     NR = len(TB) - 1
     def cellcol(i, j):
         h = (i * 3 + j * 5) % 4
-        if i == NR - 1: return ("wc", "wc_l", "wb_l", "wc")[h]
-        if i == NR - 2: return ("wb", "wv_l", "wb_l", "wb")[h]
-        return ("wv_l", "wv", "wb", "wv_l")[h]
+        if i == NR - 1: return ("wc", "wc_l", "wc", "wc_l")[h]                       # broad pale cyan rim (concept)
+        if i == NR - 2: return ("wb_l", "wc", "wb_l", "wb")[h]
+        if i == NR - 3: return ("wb", "wv_l", "wb", "wv")[h]
+        return ("wv", "fur_d", "wv", "wv_l")[h]                                    # deep violet towards the root
     TH, TV = 0.05, 0.03
     for i in range(NR):
         for j in range(NC):
@@ -87,17 +89,19 @@ def wing(s, key, R, outline, TB, NC, windows, t0=0.12):
             for k in range(sub):
                 ua, ub = u0 + (u1 - u0) * k / sub, u0 + (u1 - u0) * (k + 1) / sub
                 c4 = [P(ti0, ua), P(ti0, ub), P(ti1, ub), P(ti1, ua)]
-                pk.bp.hexa(W, [p - nrm * TV / 2 for p in c4], [p + nrm * TV / 2 for p in c4], M["vein"])      # vein plate
-                cen = sum(c4, V()) / 4; ins = [cen + (p - cen) * 0.86 for p in c4]
+                pk.bp.hexa(W, [p - nrm * TV / 2 for p in c4], [p + nrm * TV / 2 for p in c4], M["dark"])      # thin seam plate (tile mosaic, no lead lines)
+                cen = sum(c4, V()) / 4; ins = [cen + (p - cen) * 0.93 for p in c4]
                 off = nrm * ((i + j + k) % 2) * 0.006
                 pk.bp.hexa(W, [p - nrm * TH / 2 + off for p in ins], [p + nrm * TH / 2 + off for p in ins], M[cellcol(i, j + k)])
-            if (i, j) in windows:                                                                     # big glowing diamond window
-                um, tm, dt, du = (u0 + u1) / 2, (ti0 + ti1) / 2, (ti1 - ti0) / 2, (u1 - u0) / 2
-                for f, key2, h0, h1 in ((1.12, "vein", 0.0, 0.022), (0.94, "win", 0.018, 0.016), (0.4, "win_l", 0.03, 0.014)):
-                    dia = [P(tm - dt * f, um), P(tm, um + du * f), P(tm + dt * f, um), P(tm, um - du * f)]
-                    for sg in (1, -1):
-                        lo = [p + nrm * sg * (TH / 2 + h0 - 0.006) for p in dia]
-                        pk.bp.hexa(W, lo, [p + nrm * sg * h1 for p in lo], M[key2])
+    for tm, um, h in windows:                                                                          # big glowing hex windows in an arc
+        c = P(tm, um); a = (P(tm + 0.02, um) - P(tm - 0.02, um)).normalized(); b = (P(tm, um + 0.02) - P(tm, um - 0.02)).normalized()
+        b = (b - a * a.dot(b)).normalized(); nn = a.cross(b).normalized()
+        if nn.y > 0: nn = -nn
+        hexa = lambda k: [c + (a * math.cos(t) * 1.55 + b * math.sin(t) * 0.95) * (h * k / 100) for t in [math.pi / 3 * q for q in range(6)]]   # pointy along the wing ray
+        for k, key2, h0, h1 in ((1.32, "fur_d", 0.0, 0.02), (1.0, "win", 0.016, 0.016), (0.32, "win_l", 0.028, 0.014)):
+            for sg in (1, -1):
+                lo = [p_ + nn * sg * (TH / 2 + h0 - 0.006) for p_ in hexa(k)]
+                pk.bp.loft(W, [lo, [p_ + nn * sg * h1 for p_ in lo]], M[key2])
     # thick dark root bar where the wing meets the body
     pk.pillow(W, (s * (R[0] + 4), -38, R[1]), (8, 9, 12), M["fur_d"], ch=0.4)
 
@@ -105,9 +109,18 @@ UPPER = ((62, 100), (100, 106), (108, 120), (118, 136), (126, 152), (132, 174), 
 LOWER = ((30, 56), (48, 42), (70, 32), (90, 22), (100, 28), (108, 44), (110, 58), (104, 72), (94, 88), (80, 102), (56, 108))
 def _wings():
     for s in (1, -1):
-        wing(s, "U", (24, 128), UPPER, (0, 0.34, 0.62, 0.84, 1.0), 5, {(1, 1), (1, 3), (2, 0), (2, 2), (2, 4)})
-        wing(s, "D", (22, 88), LOWER, (0, 0.38, 0.74, 1.0), 4, {(1, 1), (1, 3), (0, 2)})
+        wing(s, "U", (24, 128), UPPER, (0, 0.2, 0.38, 0.56, 0.72, 0.87, 1.0), 7, [(0.46, 0.16, 11), (0.56, 0.42, 12.5), (0.6, 0.67, 12.5), (0.5, 0.9, 10), (0.82, 0.52, 8)])   # mosaic of small tiles,
+        wing(s, "D", (22, 88), LOWER, (0, 0.28, 0.52, 0.76, 1.0), 5, [(0.5, 0.28, 10.5), (0.56, 0.68, 10.5), (0.82, 0.48, 7)])                             # windows in an arc
 
+EYE = tuple((a * 1.15, b * 1.25) for a, b in ((-9, -6), (-8, 2), (4, 8), (11, 6), (11, -1), (2, -7)))   # almond eye, outer corner up
+def eye(q, s, c, n):
+    """Glowing almond eye (concept FACE): thin dark rim, cyan glow, light centre, white highlight - not a square goggle."""
+    n, u, sd = pk.frame(n); C = p3(*c); sd = sd * s
+    poly = lambda k, e, da=0, db=0: [C + sd * ((a * k + da) / 100) + u * ((b * k + db) / 100) + n * (e / 100) for a, b in EYE]
+    pk.bp.loft(q, [poly(1.2, -2), poly(1.2, 0.8)], M["rim"])
+    pk.bp.loft(q, [poly(1.0, 0.4), poly(1.0, 1.5)], M["glow"])
+    pk.bp.loft(q, [poly(0.45, 1.0, 0, 0.5), poly(0.45, 2.0, 0, 0.5)], M["win_l"])
+    pk.bp.loft(q, [poly(0.18, 1.4, -3, 2.5), poly(0.18, 2.4, -3, 2.5)], M["shine"])
 EYE_X, EYE_Z = 13, 173
 HT = ((150, -86, -48, 22), (160, -92, -46, 26), (172, -93, -45, 27), (182, -89, -47, 24), (190, -80, -52, 16))
 def _head():
@@ -115,7 +128,7 @@ def _head():
     pk.zbody(q, HT, lambda i, j: fur(i, j, i >= 3), ex=0.66, seed=7, top="fur")
     for s in (1, -1):
         y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.66) for dx in (-8, 8) for dz in (-7, 7))
-        E = pk.eye(q, (s * EYE_X, y0 - 0.8, EYE_Z), (s * 0.3, -1, 0.05), 9.5, 8.5, ("rim", "glow", "rim", "shine"), iris=False, e0=-0.05)
+        eye(q, s, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.3, -1, 0.05))
     pk.bp.chunk(q, p3(0, -96, 160), p3(0, -99, 151), V((0, -1, 0)), 0.07, 0.05, 0.025, 0.02, M["beak"], 0.3)   # pale beak-like proboscis
     # fur tufts on the crown + cheeks
     pts = [((s * 16, -70, 192), (s * 0.4, -0.2, 1), (s * 0.4, 0.3, 0.6)) for s in (1, -1)] + [((0, -60, 194), (0, 0.2, 1), (0, 1, 0.3))]
@@ -127,6 +140,14 @@ def _head():
             z = 152 + k * 9; (x, y, _), nn = pk.zsurf(HT, z, 90 - s * 90 + s * 10, 1.0, 0.66)
             pts.append(((x, y, z), (nn[0], nn[1] - 0.3, 0), (s * 0.6, 0.5, -0.4)))
     pk.fur(q, pts, ("lav", "fur2", "fur_l"), L=(14, 19), w=(10, 12), seed=9, th=4.5)
+    pts = []                                                                                    # fluffy head (concept FACE): fur blades all around
+    for r, z in enumerate((160, 172, 184)):
+        for a in range(-40, 221, 26):
+            aa = a + (13 if r % 2 else 0)
+            if 215 < aa % 360 < 325: continue                                                   # face stays free
+            (x, y, _), nn = pk.zsurf(HT, z, aa, 0.5, 0.66)
+            pts.append(((x, y, z), nn, (nn[0] * 0.6, 0.6, 0.5 - r * 0.4)))
+    pk.fur(q, pts, ("fur_l", "fur2", "lav"), L=(13, 17), w=(10, 12), seed=12, th=4.0)
     # antennae: chains of blocks rising from the crown into an outward curl (front plane, slightly in front of the head)
     for s in (1, -1):
         A, _ = part(f"Antenne{'L' if s > 0 else 'R'}", (s * 8, -74, 190), "Head")
@@ -138,6 +159,16 @@ def _head():
         for k, p in enumerate(path):
             sz = 5.2 - k * 0.12
             pk.pillow(A, p, (sz, sz, sz), M["pu_l" if k % 2 else "pu"], ch=0.3, taper=0.9)
+
+_build = pk.build
+def build_thin(*a, **k):
+    P = _build(*a, **k)
+    import bpy
+    for o in bpy.data.collections[f"BK_{pk.NAME}"].all_objects:
+        m = o.modifiers.get("BK_Outline")
+        if m and "_Wing" in o.name: m.thickness *= 0.45
+    return P
+pk.build = build_thin
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
 pk.main("Kristallmotte", "kristall-selten", 1, COL, FUR, STEPS, HERE, light=1.2, side_az=60, moves={"Head": (0, 0, -12)},
