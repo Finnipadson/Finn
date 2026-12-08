@@ -12,7 +12,7 @@ local TM = require(RS:WaitForChild("TierModelle"))
 local U = require(RS:WaitForChild("UIStil"))
 local Remotes = RS:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten" } do
+for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten", "AlleVerkaufen" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -175,12 +175,16 @@ local function tierAktionMenue(tier, ueber)
 	U.rahmen("KarteGrau", { Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = menue })
 	text({ Size = UDim2.new(1, -10, 0, 30), Position = UDim2.fromOffset(5, 4), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, ZIndex = 31, Parent = menue })
 	local a = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 40), Text = if tier.gehege then "Raus aus dem Gehege" else "Ins Gehege", ZIndex = 31, Parent = menue }, rgb(90, 200, 110))
-	local v = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 94), Text = "Verkaufen $" .. D.format(D.verkaufspreis(tier)), ZIndex = 31, Parent = menue }, rgb(240, 150, 60))
+	local v = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 94), Text = if tier.gesperrt then "Gesperrt" else "Verkaufen $" .. D.format(D.verkaufspreis(tier)), ZIndex = 31, Parent = menue }, if tier.gesperrt then rgb(150, 150, 160) else rgb(240, 150, 60))
 	local inHand = spieler:GetAttribute("Hand") == tier.id
 	local h = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 148), Text = if inHand then "Weglegen" else "In die Hand", ZIndex = 31, Parent = menue }, rgb(80, 170, 255))
 	h.Visible = not tier.gehege
 	a.Activated:Connect(function() R.TierAktion:FireServer(tier.id, if tier.gehege then "raus" else "gehege"); menueZu() end)
-	v.Activated:Connect(function() R.TierAktion:FireServer(tier.id, "verkaufen"); menueZu() end)
+	v.Activated:Connect(function()
+		if tier.gesperrt then return end
+		R.TierAktion:FireServer(tier.id, "verkaufen")
+		menueZu()
+	end)
 	h.Activated:Connect(function() R.Halten:FireServer(if inHand then 0 else tier.id); menueZu() end)
 end
 
@@ -227,6 +231,9 @@ local function rucksackZeichnen()
 			k.LayoutOrder = n
 			k.Activated:Connect(function() tierAktionMenue(t, k) end)
 			text({ Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(-5, -7), Text = tostring(n % 10), TextColor3 = U.CREME, RandDicke = 2, ZIndex = k.ZIndex + 4, Parent = k }) -- Taste
+			if t.gesperrt then -- gesperrt: kleines Schloss unten links
+				U.icon("Schloss", { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(0, -4, 1, -30), ZIndex = k.ZIndex + 4, Parent = k })
+			end
 			if t.id == hand then -- Tier in der Hand: goldener Rahmen + Pfoten-Abzeichen
 				neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = k.ZIndex + 2, Parent = k }, { ecke(12), rand(4, rgb(255, 200, 40)) })
 				U.icon("Pfote", { Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, -18, 0, -10), ZIndex = k.ZIndex + 4, Parent = k })
@@ -295,12 +302,100 @@ local function tierFensterZeichnen()
 		text({ Size = UDim2.new(0.38, 0, 0, 30), Position = UDim2.fromOffset(74, 6), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = z })
 		text({ Size = UDim2.new(0.45, 0, 0, 24), Position = UDim2.fromOffset(74, 38), Text = (if t.gehege then "Im Gehege · " else "Rucksack · ") .. "$" .. D.format(D.einkommen(t)) .. "/s", TextColor3 = U.BRAUN, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 0, ZIndex = 22, Parent = z })
 		local a = knopf({ Size = UDim2.fromOffset(100, 40), Position = UDim2.new(1, -214, 0, 15), Text = if t.gehege then "RAUS" else "GEHEGE", ZIndex = 22, Parent = z }, rgb(90, 200, 110))
-		local v = knopf({ Size = UDim2.fromOffset(100, 40), Position = UDim2.new(1, -108, 0, 15), Text = "VERKAUFEN", ZIndex = 22, Parent = z }, rgb(240, 150, 60))
+		local v = knopf({ Size = UDim2.fromOffset(100, 40), Position = UDim2.new(1, -108, 0, 15), Text = if t.gesperrt then "GESPERRT" else "VERKAUFEN", ZIndex = 22, Parent = z }, if t.gesperrt then rgb(150, 150, 160) else rgb(240, 150, 60))
 		a.Activated:Connect(function() R.TierAktion:FireServer(t.id, if t.gehege then "raus" else "gehege") end)
-		v.Activated:Connect(function() R.TierAktion:FireServer(t.id, "verkaufen") end)
+		v.Activated:Connect(function() if not t.gesperrt then R.TierAktion:FireServer(t.id, "verkaufen") end end)
 	end
 	gehegeZaehler.Text = "Gehege " .. imGehege .. "/" .. status.Plaetze
 end
+
+-- ===== Fenster: Tiere verkaufen (Verkaufsladen) =====
+-- Nur Tiere aus dem Rucksack. Schloss sperrt ein Tier gegen versehentliches Verkaufen (auch bei "Alle verkaufen").
+local verkaufFenster, verkaufInhalt = fenster("Tiere verkaufen", 580, 540)
+verkaufInhalt.Position = UDim2.fromOffset(20, 140)
+verkaufInhalt.Size = UDim2.new(1, -40, 1, -160)
+local wertBox = U.rahmen("PilleHolz", { Size = UDim2.fromOffset(250, 56), Position = UDim2.fromOffset(24, 60), ZIndex = 21, Parent = verkaufFenster })
+U.icon("Geldsack", { Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(-8, 0), ZIndex = 22, Parent = wertBox })
+text({ Size = UDim2.fromOffset(170, 16), Position = UDim2.fromOffset(52, 5), Text = "RUCKSACK-WERT", TextColor3 = U.CREME, RandDicke = 2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = wertBox })
+local wertText = text({ Size = UDim2.fromOffset(180, 28), Position = UDim2.fromOffset(52, 21), Text = "$0", TextColor3 = rgb(120, 255, 120), RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = wertBox })
+local alleKnopf = knopf({ Size = UDim2.fromOffset(250, 56), Position = UDim2.new(1, -274, 0, 60), Text = "ALLE VERKAUFEN (0)", ZIndex = 21, Parent = verkaufFenster }, rgb(90, 200, 110))
+local verkaufHinweis = text({ Size = UDim2.new(1, -48, 0, 18), Position = UDim2.fromOffset(24, 118), Text = "Gesperrte Tiere werden nicht verkauft.", TextColor3 = U.BRAUN, RandDicke = 0, ZIndex = 21, Parent = verkaufFenster })
+local alleSicher = false -- zweiter Klick bestaetigt
+local sicherZaehler = 0
+local alleIds = {}
+
+local function alleZuruecksetzen()
+	alleSicher = false
+	alleKnopf.BackgroundColor3 = if #alleIds > 0 then rgb(90, 200, 110) else rgb(150, 150, 160)
+	alleKnopf.Text = "ALLE VERKAUFEN (" .. #alleIds .. ")"
+	verkaufHinweis.Text = "Gesperrte Tiere werden nicht verkauft."
+	verkaufHinweis.TextColor3 = U.BRAUN
+end
+
+local function verkaufZeichnen()
+	for _, c in verkaufInhalt:GetChildren() do
+		if c:IsA("GuiObject") then c:Destroy() end
+	end
+	table.clear(alleIds)
+	local liste = {}
+	local wert = 0
+	for _, t in status.Tiere do
+		if not t.gehege and t.id < versteckAb then
+			table.insert(liste, t)
+			if not t.gesperrt then
+				wert += D.verkaufspreis(t)
+				table.insert(alleIds, t.id)
+			end
+		end
+	end
+	table.sort(liste, function(a, b) return D.verkaufspreis(a) > D.verkaufspreis(b) end)
+	wertText.Text = "$" .. D.format(wert)
+	alleZuruecksetzen()
+	if #liste == 0 then
+		text({ Size = UDim2.new(1, -14, 0, 40), Text = "Dein Rucksack ist leer – puste ein paar Blasen!", TextColor3 = U.BRAUN, RandDicke = 0, LayoutOrder = 1, ZIndex = 22, Parent = verkaufInhalt })
+		return
+	end
+	for i, t in liste do
+		local art = D.Tiere[t.art]
+		local z = neu("Frame", { Size = UDim2.new(1, -14, 0, 74), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 21, Parent = verkaufInhalt })
+		U.rahmen(if t.gesperrt then "KarteGold" else "KarteGrau", { Size = UDim2.fromScale(1, 1), ZIndex = 21, Parent = z })
+		local k = tierKachel(t, z, UDim2.fromOffset(62, 62))
+		k.Position = UDim2.fromOffset(6, 6)
+		k.ZIndex = 22
+		text({ Size = UDim2.new(0.42, 0, 0, 28), Position = UDim2.fromOffset(74, 6), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = z })
+		local zusatz = D.Seltenheit[art.selten].name .. (if (t.groesse or 1) > 1 then " · " .. D.Groessen[t.groesse].name else "")
+		text({ Size = UDim2.new(0.42, 0, 0, 20), Position = UDim2.fromOffset(74, 36), Text = zusatz .. " · $" .. D.format(D.einkommen(t)) .. "/s", TextColor3 = U.BRAUN, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 0, ZIndex = 22, Parent = z })
+		-- Schloss: offen = blass, gesperrt = kraeftig auf Gold
+		local schloss = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(52, 52), Position = UDim2.new(1, -222, 0, 11), ImageColor3 = if t.gesperrt then rgb(255, 215, 90) else rgb(255, 255, 255), ZIndex = 22, Parent = z }, "ImageButton")
+		U.icon("Schloss", { Size = UDim2.fromScale(0.62, 0.62), Position = UDim2.fromScale(0.19, 0.17), ImageTransparency = if t.gesperrt then 0 else 0.55, ImageColor3 = if t.gesperrt then rgb(255, 255, 255) else rgb(170, 170, 180), ZIndex = 23, Parent = schloss })
+		druckEffekt(schloss)
+		schloss.Activated:Connect(function() R.TierAktion:FireServer(t.id, "sperren") end)
+		text({ Size = UDim2.fromOffset(150, 22), Position = UDim2.new(1, -162, 0, 6), Text = "$" .. D.format(D.verkaufspreis(t)), TextColor3 = if t.gesperrt then rgb(200, 200, 200) else rgb(120, 255, 120), ZIndex = 22, Parent = z })
+		local v = knopf({ Size = UDim2.fromOffset(150, 40), Position = UDim2.new(1, -162, 0, 28), Text = if t.gesperrt then "GESPERRT" else "VERKAUFEN", ZIndex = 22, Parent = z }, if t.gesperrt then rgb(150, 150, 160) else rgb(240, 80, 80))
+		v.Activated:Connect(function()
+			if not t.gesperrt then R.TierAktion:FireServer(t.id, "verkaufen") end
+		end)
+	end
+end
+
+alleKnopf.Activated:Connect(function()
+	if #alleIds == 0 then return end
+	if not alleSicher then
+		alleSicher = true
+		alleKnopf.BackgroundColor3 = rgb(240, 150, 60)
+		alleKnopf.Text = "SICHER?"
+		verkaufHinweis.Text = #alleIds .. (if #alleIds == 1 then " Tier" else " Tiere") .. " verkaufen? Tippe nochmal auf SICHER?"
+		verkaufHinweis.TextColor3 = rgb(200, 60, 40)
+		sicherZaehler += 1
+		local merk = sicherZaehler
+		task.delay(3, function() -- ohne zweiten Klick nach 3 s zurueck
+			if alleSicher and sicherZaehler == merk then alleZuruecksetzen() end
+		end)
+		return
+	end
+	R.AlleVerkaufen:FireServer(table.clone(alleIds))
+	alleZuruecksetzen()
+end)
 
 -- ===== Fenster: Seifenladen =====
 local seifenFenster, seifenInhalt = fenster("Seifenladen", 520, 420)
@@ -351,6 +446,7 @@ R.LadenOeffnen.OnClientEvent:Connect(function(art)
 	seifenZeichnen()
 	seifenFenster.Visible = true
 	tierFenster.Visible = false
+	verkaufFenster.Visible = false
 end)
 
 -- ===== Seiten-Knoepfe =====
@@ -366,11 +462,13 @@ seitenKnopf("Tiere", -70, rgb(255, 150, 60), function()
 	tierFensterZeichnen()
 	tierFenster.Visible = not tierFenster.Visible
 	seifenFenster.Visible = false
+	verkaufFenster.Visible = false
 end)
 seitenKnopf("Seifen", 0, rgb(80, 170, 255), function()
 	seifenZeichnen()
 	seifenFenster.Visible = not seifenFenster.Visible
 	tierFenster.Visible = false
+	verkaufFenster.Visible = false
 end)
 
 rucksackZeichnen()
@@ -1669,7 +1767,7 @@ end)
 optZeichnen()
 
 local function alleFensterZu()
-	tierFenster.Visible, seifenFenster.Visible, indexFenster.Visible, optFenster.Visible = false, false, false, false
+	tierFenster.Visible, seifenFenster.Visible, indexFenster.Visible, optFenster.Visible, verkaufFenster.Visible = false, false, false, false, false
 end
 seitenKnopf("Index", 70, rgb(150, 110, 230), function()
 	local war = indexFenster.Visible
@@ -1686,10 +1784,10 @@ seitenKnopf("Optionen", 140, rgb(120, 130, 150), function()
 end)
 
 R.LadenOeffnen.OnClientEvent:Connect(function(art)
-	if art == "tiere" then
+	if art == "tiere" then -- Verkaufsladen
 		alleFensterZu()
-		tierFensterZeichnen()
-		tierFenster.Visible = true
+		verkaufZeichnen()
+		verkaufFenster.Visible = true
 	elseif art == "index" then
 		alleFensterZu()
 		indexZeichnen()
@@ -1705,6 +1803,7 @@ R.Status.OnClientEvent:Connect(function(s)
 	status.Einstellungen = status.Einstellungen or { Schnell = false }
 	rucksackZeichnen()
 	if tierFenster.Visible then tierFensterZeichnen() end
+	if verkaufFenster.Visible then verkaufZeichnen() end
 	if seifenFenster.Visible then seifenZeichnen() end
 	if indexFenster.Visible then indexZeichnen() end
 	optZeichnen()

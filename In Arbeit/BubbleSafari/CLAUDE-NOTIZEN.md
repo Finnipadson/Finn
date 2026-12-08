@@ -181,5 +181,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Pustkraft-Regler + Tier in der Hand (08.12.2026, nach Video des Users)
 - **Regler:** Blasen-Knopf (Weite-Icon) rechts neben „Stufe · Pustkraft“ öffnet `KraftRegler` (Panel neben dem HUD): Schiene mit Biom-Marken (Kraft, ab der das nächste Biom erreicht wird), Blasen-Griff, „Landet in: <Biom>“, MAX-Knopf. Speichert `d.KraftWahl` (-1 = MAX) über Remote `KraftSetzen`; Attribut `KraftWahl`. Server: `D.landeWeite(D.kraftGenutzt(stufe, wahl), seife)` beim Pusten – Client rechnet gleich.
-- **Tier in der Hand:** Rucksack-Menü „In die Hand“/„Weglegen“ oder Tasten 1–0 (Nummer-Abzeichen auf den Feldern, gehaltenes Feld goldener Rahmen + Pfote). Remote `Halten(id|0)`, Attribut `Hand`. Server baut `HandTier` (TierModelle, auf 2,3 Studs skaliert, an HRP geschweisst, kein PetIdle) – für alle sichtbar, nach Respawn wieder dran, fällt weg bei Gehege/Verkauf.
+- **Tier in der Hand:** Rucksack-Menü „In die Hand“/„Weglegen“ oder Tasten 1–0 (Nummer-Abzeichen auf den Feldern, gehaltenes Feld goldener Rahmen + Pfote). Remote `Halten(id|0)`, Attribut `Hand`. Server baut `HandTier` (TierModelle in echter Gehege-Größe, Rückseite ≥0,9 Studs vor der Brust, Unterkante auf Handhöhe, an HRP geschweisst, kein PetIdle) – für alle sichtbar, nach Respawn wieder dran, fällt weg bei Gehege/Verkauf.
 - **Falle Avatar-Gelenke:** Der Place nutzt die neuen Gelenke (`AnimationConstraint` statt Motor6D). C0/Attachment drehen wirkt nicht → Arme setzt jeder Client in `RunService.PreSimulation` per `Transform` (nach der Animation) für alle Figuren mit `HandTier`.
+
+## Verkaufsladen neu (08.12.2026, nach Video des Users)
+- VerkaufStand öffnet `Tiere verkaufen` (nicht mehr „Meine Tiere“): nur Rucksack-Tiere, Rucksack-Wert, „ALLE VERKAUFEN (n)“ → zweiter Klick innerhalb 3 s auf „SICHER?“ (Remote `AlleVerkaufen(ids)`, Server verkauft nur gültige, ungesperrte Rucksack-Tiere).
+- **Sperren:** Schloss je Zeile → `TierAktion(id, "sperren")`, Feld `tier.gesperrt` (true/nil, gespeichert). Server lehnt `verkaufen` gesperrter Tiere ab; Rucksack-Menü/„Meine Tiere“ zeigen GESPERRT; Rucksackfeld kleines Schloss.

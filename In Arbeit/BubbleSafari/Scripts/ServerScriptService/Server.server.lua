@@ -33,6 +33,7 @@ local R = {
 	Pusten = remote("Pusten", "RemoteFunction"),
 	TierAktion = remote("TierAktion"),
 	BesteAufstellen = remote("BesteAufstellen"),
+	AlleVerkaufen = remote("AlleVerkaufen"),
 	SeifeKaufen = remote("SeifeKaufen"),
 	SeifeAusruesten = remote("SeifeAusruesten"),
 	TrainingStop = remote("TrainingStop"),
@@ -104,11 +105,10 @@ local function handAnbauen(p)
 	local m = TM.bauen(t.art, t.groesse, t.material)
 	if not m then return end
 	CollectionService:RemoveTag(m, "PetIdle") -- angeschweisst: keine Glieder-Animation
-	local gr = m:GetExtentsSize()
-	m:ScaleTo(m:GetScale() * 2.3 / math.max(gr.X, gr.Y, gr.Z)) -- passt in die Arme
+	-- echte Groesse wie im Gehege (nicht skalieren)
 	local box, groesse = m:GetBoundingBox()
-	-- Unterkante knapp unter den Haenden, Mitte vor der Brust, Blick in Laufrichtung
-	local ziel = hrp.CFrame * CFrame.new(0, 0.3 + groesse.Y / 2, -1.85)
+	-- Unterkante auf Haendhoehe, Rueckseite knapp vor der Brust (grosse Tiere ragen weiter nach vorn), Blick in Laufrichtung
+	local ziel = hrp.CFrame * CFrame.new(0, 0.3 + groesse.Y / 2, -math.max(1.85, 0.9 + groesse.Z / 2))
 	m:PivotTo(ziel * box:ToObjectSpace(m:GetPivot()))
 	for _, teil in m:GetDescendants() do
 		if teil:IsA("BasePart") then
@@ -623,7 +623,13 @@ R.TierAktion.OnServerEvent:Connect(function(p, id, aktion)
 		end
 		t.gehege = false
 		tierEntfernen(g, id)
+	elseif aktion == "sperren" then
+		t.gesperrt = not t.gesperrt or nil -- nil statt false: spart Platz im Spielstand
 	elseif aktion == "verkaufen" then
+		if t.gesperrt then
+			meldung(p, D.Tiere[t.art].name .. " ist gesperrt – erst entsperren.", "schlecht")
+			return
+		end
 		local preis = D.verkaufspreis(t)
 		d.Geld += preis
 		if t.gehege then tierEntfernen(g, id) end
@@ -632,6 +638,31 @@ R.TierAktion.OnServerEvent:Connect(function(p, id, aktion)
 	else
 		return
 	end
+	einkommenNeu(p)
+	attributeSetzen(p)
+	statusSenden(p)
+end)
+
+-- Verkaufsladen: alle angezeigten Rucksack-Tiere verkaufen (gesperrte und Gehege-Tiere bleiben)
+R.AlleVerkaufen.OnServerEvent:Connect(function(p, ids)
+	local d = Spieldaten.holen(p)
+	if not d or typeof(ids) ~= "table" or #ids > D.RUCKSACK then return end
+	local gewollt = {}
+	for _, id in ids do
+		if typeof(id) == "number" then gewollt[id] = true end
+	end
+	local summe, n = 0, 0
+	for i = #d.Tiere, 1, -1 do
+		local t = d.Tiere[i]
+		if gewollt[t.id] and not t.gehege and not t.gesperrt then
+			summe += D.verkaufspreis(t)
+			n += 1
+			table.remove(d.Tiere, i)
+		end
+	end
+	if n == 0 then return end
+	d.Geld += summe
+	meldung(p, n .. (if n == 1 then " Tier" else " Tiere") .. " verkauft: +$" .. D.format(summe), "gut")
 	einkommenNeu(p)
 	attributeSetzen(p)
 	statusSenden(p)
