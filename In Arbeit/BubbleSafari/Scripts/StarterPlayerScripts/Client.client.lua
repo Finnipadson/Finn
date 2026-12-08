@@ -12,7 +12,7 @@ local TM = require(RS:WaitForChild("TierModelle"))
 local U = require(RS:WaitForChild("UIStil"))
 local Remotes = RS:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung" } do
+for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -96,12 +96,23 @@ local ekBox = U.rahmen("KnopfGruen", { Size = UDim2.fromOffset(150, 38), Positio
 local ekText = text({ Size = UDim2.new(1, -20, 0.66, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "+$0/s", Parent = ekBox })
 local stufeText = text({ Size = UDim2.fromOffset(280, 24), Position = UDim2.fromOffset(20, 158), Text = "", TextXAlignment = Enum.TextXAlignment.Left, Parent = gui })
 
+-- Zahnrad-Ersatz: runde Blase mit Weite-Icon rechts neben der Pustkraft, oeffnet den Pustkraft-Regler
+local kraftKnopf = U.bild("R_BlaseRund", { Name = "KraftKnopf", Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(250, 150), Parent = gui }, "ImageButton")
+U.icon("Weite", { Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.14), Parent = kraftKnopf })
+druckEffekt(kraftKnopf)
+stufeText:GetPropertyChangedSignal("TextBounds"):Connect(function()
+	kraftKnopf.Position = UDim2.fromOffset(20 + stufeText.TextBounds.X + 8, 150)
+end)
+
 local function hudAktualisieren()
 	geldText.Text = "$" .. D.format(spieler:GetAttribute("Geld") or 0)
 	ekText.Text = "+$" .. D.format(spieler:GetAttribute("Einkommen") or 0) .. "/s"
-	stufeText.Text = "Stufe " .. (spieler:GetAttribute("Stufe") or 1) .. " · Pustkraft " .. math.floor(spieler:GetAttribute("Pustkraft") or 10)
+	local max = math.floor(spieler:GetAttribute("Pustkraft") or 10)
+	local wahl = spieler:GetAttribute("KraftWahl") or -1
+	local kraft = if wahl >= 0 and wahl < max then math.floor(wahl) .. " / " .. max else tostring(max)
+	stufeText.Text = "Stufe " .. (spieler:GetAttribute("Stufe") or 1) .. " · Pustkraft " .. kraft
 end
-for _, a in { "Geld", "Einkommen", "Stufe", "Pustkraft" } do
+for _, a in { "Geld", "Einkommen", "Stufe", "Pustkraft", "KraftWahl" } do
 	spieler:GetAttributeChangedSignal(a):Connect(hudAktualisieren)
 end
 hudAktualisieren()
@@ -160,13 +171,17 @@ end
 local function tierAktionMenue(tier, ueber)
 	menueZu()
 	local art = D.Tiere[tier.art]
-	menue = neu("Frame", { Size = UDim2.fromOffset(230, 160), Position = UDim2.new(0, ueber.AbsolutePosition.X - 75, 0, ueber.AbsolutePosition.Y - 130), BackgroundTransparency = 1, ZIndex = 30, Parent = gui })
+	menue = neu("Frame", { Size = UDim2.fromOffset(230, 214), Position = UDim2.new(0, ueber.AbsolutePosition.X - 75, 0, ueber.AbsolutePosition.Y - 184), BackgroundTransparency = 1, ZIndex = 30, Parent = gui })
 	U.rahmen("KarteGrau", { Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = menue })
 	text({ Size = UDim2.new(1, -10, 0, 30), Position = UDim2.fromOffset(5, 4), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, ZIndex = 31, Parent = menue })
 	local a = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 40), Text = if tier.gehege then "Raus aus dem Gehege" else "Ins Gehege", ZIndex = 31, Parent = menue }, rgb(90, 200, 110))
 	local v = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 94), Text = "Verkaufen $" .. D.format(D.verkaufspreis(tier)), ZIndex = 31, Parent = menue }, rgb(240, 150, 60))
+	local inHand = spieler:GetAttribute("Hand") == tier.id
+	local h = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 148), Text = if inHand then "Weglegen" else "In die Hand", ZIndex = 31, Parent = menue }, rgb(80, 170, 255))
+	h.Visible = not tier.gehege
 	a.Activated:Connect(function() R.TierAktion:FireServer(tier.id, if tier.gehege then "raus" else "gehege"); menueZu() end)
 	v.Activated:Connect(function() R.TierAktion:FireServer(tier.id, "verkaufen"); menueZu() end)
+	h.Activated:Connect(function() R.Halten:FireServer(if inHand then 0 else tier.id); menueZu() end)
 end
 
 local function tierKachel(tier, parent, groesse)
@@ -196,17 +211,26 @@ local function tierKachel(tier, parent, groesse)
 	return k
 end
 
+local rucksackIds = {} -- Platz 1..10 -> Tier-Id (fuer die Tasten 1-0)
 local function rucksackZeichnen()
 	for _, c in leiste:GetChildren() do
 		if c:IsA("GuiObject") then c:Destroy() end
 	end
+	table.clear(rucksackIds)
+	local hand = spieler:GetAttribute("Hand") or 0
 	local n = 0
 	for _, t in status.Tiere do
 		if not t.gehege and t.id < versteckAb then
 			n += 1
+			rucksackIds[n] = t.id
 			local k = tierKachel(t, leiste, UDim2.fromOffset(70, 70))
 			k.LayoutOrder = n
 			k.Activated:Connect(function() tierAktionMenue(t, k) end)
+			text({ Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(-5, -7), Text = tostring(n % 10), TextColor3 = U.CREME, RandDicke = 2, ZIndex = k.ZIndex + 4, Parent = k }) -- Taste
+			if t.id == hand then -- Tier in der Hand: goldener Rahmen + Pfoten-Abzeichen
+				neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = k.ZIndex + 2, Parent = k }, { ecke(12), rand(4, rgb(255, 200, 40)) })
+				U.icon("Pfote", { Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, -18, 0, -10), ZIndex = k.ZIndex + 4, Parent = k })
+			end
 		end
 	end
 	for i = n + 1, D.RUCKSACK do
@@ -214,6 +238,31 @@ local function rucksackZeichnen()
 	end
 	rucksackTitel.Text = "Rucksack " .. n .. "/" .. D.RUCKSACK
 end
+spieler:GetAttributeChangedSignal("Hand"):Connect(function() rucksackZeichnen() end)
+-- Tier in der Hand: Arme nach vorn. Jeder Client fuer alle Figuren mit "HandTier" (vom Server angebaut),
+-- in PreSimulation = nach der Animation, damit Lauf-/Stand-Animation die Arme nicht wieder runterzieht.
+local HALTE_ARME = { RightShoulder = 1, LeftShoulder = -1 } -- R15 (Motor6D oder neue AnimationConstraint-Gelenke)
+RunService.PreSimulation:Connect(function()
+	for _, pl in Players:GetPlayers() do
+		local c = pl.Character
+		if c and c:FindFirstChild("HandTier") then
+			for name, seite in HALTE_ARME do
+				local j = c:FindFirstChild(name, true)
+				if j and (j:IsA("Motor6D") or j:IsA("AnimationConstraint")) then
+					j.Transform = CFrame.fromEulerAnglesYXZ(math.rad(80), math.rad(16 * seite), 0)
+				end
+			end
+		end
+	end
+end)
+-- Tasten 1-0: Tier aus dem Rucksack in die Hand nehmen / weglegen
+local ZIFFERN = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven, Enum.KeyCode.Eight, Enum.KeyCode.Nine, Enum.KeyCode.Zero }
+UIS.InputBegan:Connect(function(i, verarbeitet)
+	if verarbeitet then return end
+	local platz = table.find(ZIFFERN, i.KeyCode)
+	local id = platz and rucksackIds[platz]
+	if id then R.Halten:FireServer(if spieler:GetAttribute("Hand") == id then 0 else id) end
+end)
 
 -- ===== Fenster: Meine Tiere =====
 local tierFenster, tierInhalt = fenster("Meine Tiere", 560, 520)
@@ -476,6 +525,117 @@ local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = 
 	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
+
+-- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
+do
+	local B, H = 460, 196
+	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), Position = UDim2.fromOffset(330, 44), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
+	U.rahmen("Panel", { Size = UDim2.fromScale(1, 1), ZIndex = 25, Parent = panel })
+	U.icon("Weite", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(22, 0), ZIndex = 26, Parent = panel })
+	local titel = text({ Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(62, 2), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, ZIndex = 26, Parent = panel })
+	local zu = U.bild("I_Kreuz", { Size = UDim2.fromOffset(50, 50), Position = UDim2.new(1, -42, 0, -12), ZIndex = 28, Parent = panel }, "ImageButton")
+	druckEffekt(zu)
+
+	-- Schiene: Holzbalken, blaue Fuellung, Biom-Marken, Blasen-Knopf
+	local spur = neu("TextButton", { Size = UDim2.fromOffset(B - 72, 34), Position = UDim2.fromOffset(36, 72), BackgroundColor3 = rgb(70, 42, 24), Text = "", AutoButtonColor = false, ZIndex = 26, Parent = panel }, { ecke(17), rand(3, U.HOLZ) })
+	local fuellung = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(80, 170, 255), ZIndex = 27, Parent = spur }, {
+		ecke(17),
+		neu("UIGradient", { Color = ColorSequence.new(rgb(140, 215, 255), rgb(60, 140, 245)), Rotation = 90 }),
+	})
+	local marken = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 28, Parent = spur })
+	local griff = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), ZIndex = 30, Parent = spur })
+	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(36, 110), Text = "MIN", TextColor3 = U.BRAUN, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
+	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.new(1, -86, 0, 110), Text = "MAX", TextColor3 = U.BRAUN, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 26, Parent = panel })
+
+	-- Zeile unten: wo die Blase landet + MAX-Knopf
+	local biomIcon = U.icon("Wiese", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(26, 136), ZIndex = 26, Parent = panel })
+	local landet = text({ Size = UDim2.fromOffset(B - 200, 28), Position = UDim2.fromOffset(70, 141), Text = "", RichText = true, TextColor3 = U.BRAUN, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
+	local maxKnopf = knopf({ Size = UDim2.fromOffset(96, 46), Position = UDim2.new(1, -118, 0, 132), Text = "MAX", ZIndex = 26, Parent = panel }, rgb(90, 200, 110))
+
+	local function maxKraft() return math.max(1, math.floor(spieler:GetAttribute("Pustkraft") or 10)) end
+	local function seifeWeite() return (D.Seifen[spieler:GetAttribute("Seife") or 1] or D.Seifen[1]).weite end
+	local function gewaehlt()
+		local w = spieler:GetAttribute("KraftWahl") or -1
+		return if w < 0 then maxKraft() else math.min(math.floor(w), maxKraft())
+	end
+	local function hex(c) return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5)) end
+
+	local function markenZeichnen()
+		marken:ClearAllChildren()
+		local max = maxKraft()
+		for i = 2, #D.Biome do
+			local b = D.Biome[i]
+			local k = b.von / (10 * seifeWeite()) -- ab dieser Kraft landet die Blase in Biom b
+			if k < max then
+				neu("Frame", { Size = UDim2.fromOffset(5, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(k / max, 0.5), BackgroundColor3 = BIOM_FARBE[b.id] or rgb(255, 255, 255), ZIndex = 29, Parent = marken }, { ecke(2), rand(1.5, rgb(40, 40, 70)) })
+			end
+		end
+	end
+
+	local function zeigen(k)
+		local max = maxKraft()
+		k = math.clamp(k, 0, max)
+		local a = k / max
+		fuellung.Size = UDim2.fromScale(math.max(a, 0.001), 1)
+		fuellung.Visible = a > 0.02
+		griff.Position = UDim2.fromScale(a, 0.5)
+		if k >= max then
+			titel.Text = 'PUSTKRAFT <font color="#5AC8FF">' .. max .. '</font> <font color="#7CF07C">MAX</font>'
+		else
+			titel.Text = 'PUSTKRAFT <font color="#5AC8FF">' .. k .. '</font> / ' .. max
+		end
+		local b = D.biomBei(D.landeWeite(k, spieler:GetAttribute("Seife") or 1))
+		landet.Text = 'Landet in: <font color="' .. hex((BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(60, 30, 10), 0.35)) .. '">' .. b.name .. "</font>"
+		U.setzeBild(biomIcon, "I_" .. (U.BIOM_ICON[b.id] or "Wiese"))
+	end
+
+	local ziehen, wert = false, nil
+	local function ausX(x)
+		local a = math.clamp((x - spur.AbsolutePosition.X) / spur.AbsoluteSize.X, 0, 1)
+		return math.floor(a * maxKraft() + 0.5)
+	end
+	local function senden(k)
+		R.KraftSetzen:FireServer(if k >= maxKraft() then -1 else k)
+	end
+	spur.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			ziehen = true
+			wert = ausX(i.Position.X)
+			zeigen(wert)
+		end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if ziehen and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			wert = ausX(i.Position.X)
+			zeigen(wert)
+		end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if ziehen and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
+			ziehen = false
+			senden(wert)
+		end
+	end)
+	maxKnopf.Activated:Connect(function()
+		wert = maxKraft()
+		zeigen(wert)
+		senden(wert)
+	end)
+
+	local function auffrischen()
+		markenZeichnen()
+		if not ziehen then zeigen(gewaehlt()) end
+	end
+	for _, a in { "Pustkraft", "KraftWahl", "Seife" } do
+		spieler:GetAttributeChangedSignal(a):Connect(auffrischen)
+	end
+	zu.Activated:Connect(function() panel.Visible = false end)
+	kraftKnopf.Activated:Connect(function()
+		panel.Visible = not panel.Visible
+		if panel.Visible then auffrischen() end
+	end)
+	auffrischen()
+end
 local function zonenLeiste(aktiv)
 	zonenFrame.Visible = true
 	for _, c in zonenFrame:GetChildren() do

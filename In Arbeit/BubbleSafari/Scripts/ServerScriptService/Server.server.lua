@@ -45,6 +45,8 @@ local R = {
 	X2Nehmen = remote("X2Nehmen"),
 	X2Aktiv = remote("X2Aktiv"),
 	Einstellung = remote("Einstellung"),
+	KraftSetzen = remote("KraftSetzen"),
+	Halten = remote("Halten"),
 }
 
 local function meldung(p, text, art)
@@ -75,9 +77,69 @@ local function findeTier(d, id)
 	end
 end
 
+-- ===== Tier in der Hand (fuer alle sichtbar) =====
+local CollectionService = game:GetService("CollectionService")
+local handVon = {} -- [player] = Tier-Id
+local function handModellWeg(p)
+	local c = p.Character
+	if not c then return end
+	local alt = c:FindFirstChild("HandTier")
+	if alt then alt:Destroy() end
+end
+
+local function handAnbauen(p)
+	handModellWeg(p)
+	local id = handVon[p]
+	local c = p.Character
+	local d = Spieldaten.holen(p)
+	if not id or not c or not d then return end
+	local t = findeTier(d, id)
+	if not t or t.gehege then
+		handVon[p] = nil
+		p:SetAttribute("Hand", 0)
+		return
+	end
+	local hrp = c:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	local m = TM.bauen(t.art, t.groesse, t.material)
+	if not m then return end
+	CollectionService:RemoveTag(m, "PetIdle") -- angeschweisst: keine Glieder-Animation
+	local gr = m:GetExtentsSize()
+	m:ScaleTo(m:GetScale() * 2.3 / math.max(gr.X, gr.Y, gr.Z)) -- passt in die Arme
+	local box, groesse = m:GetBoundingBox()
+	-- Unterkante knapp unter den Haenden, Mitte vor der Brust, Blick in Laufrichtung
+	local ziel = hrp.CFrame * CFrame.new(0, 0.3 + groesse.Y / 2, -1.85)
+	m:PivotTo(ziel * box:ToObjectSpace(m:GetPivot()))
+	for _, teil in m:GetDescendants() do
+		if teil:IsA("BasePart") then
+			teil.Anchored = false
+			teil.CanCollide, teil.CanQuery, teil.CanTouch = false, false, false
+			teil.Massless = true
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1 = hrp, teil
+			w.Parent = teil
+		end
+	end
+	m.Name = "HandTier"
+	m:SetAttribute("TierId", id)
+	m.Parent = c -- Armhaltung setzt jeder Client (Client.client.lua, "Tier in der Hand")
+end
+
+local function handPruefen(p, d)
+	local id = handVon[p]
+	if not id then return end
+	local t = findeTier(d, id)
+	if not t or t.gehege then
+		handVon[p] = nil
+		p:SetAttribute("Hand", 0)
+		handModellWeg(p)
+	end
+end
+
 local function statusSenden(p)
 	local d = Spieldaten.holen(p)
 	if not d then return end
+	handPruefen(p, d)
 	R.Status:FireClient(p, {
 		Tiere = d.Tiere, Seife = d.Seife, SeifenBesitz = d.SeifenBesitz, Plaetze = d.Plaetze,
 		Index = d.Index, Blasebalg = d.Blasebalg, IndexBelohnt = d.IndexBelohnt, Einstellungen = d.Einstellungen,
@@ -93,6 +155,7 @@ local function attributeSetzen(p)
 	p:SetAttribute("XP", d.XP)
 	p:SetAttribute("XPBedarf", D.xpBedarf(d.Stufe))
 	p:SetAttribute("Pustkraft", D.pustkraft(d.Stufe))
+	p:SetAttribute("KraftWahl", d.KraftWahl or -1)
 	p:SetAttribute("Blasebalg", d.Blasebalg)
 	p:SetAttribute("Seife", d.Seife)
 	p:SetAttribute("Tutorial", d.Tutorial)
@@ -368,6 +431,10 @@ end
 
 local function spielerKommt(p)
 	local d, fehler = Spieldaten.laden(p)
+	p.CharacterAdded:Connect(function(c)
+		c:WaitForChild("HumanoidRootPart", 10)
+		if handVon[p] then task.defer(handAnbauen, p) end
+	end)
 	if not d then
 		if p.Parent then p:Kick("Deine Daten konnten nicht geladen werden. Bitte versuche es gleich noch einmal.") end
 		return
@@ -403,7 +470,7 @@ Players.PlayerRemoving:Connect(function(p)
 	Spieldaten.entfernen(p)
 	if g then grundstueckLeeren(g) end
 	maschineSetzen(p, nil)
-	plotVon[p], einkommen[p], gestoppt[p], trainAcc[p], naechstesPusten[p], serie[p] = nil, nil, nil, nil, nil, nil
+	plotVon[p], einkommen[p], gestoppt[p], trainAcc[p], naechstesPusten[p], serie[p], handVon[p] = nil, nil, nil, nil, nil, nil, nil
 end)
 
 for i = 1, 8 do
@@ -616,6 +683,36 @@ local function indexPruefen(p, d, biomId, verzoegerung)
 	end)
 end
 
+-- Pustkraft-Regler: wert < 0 = MAX, sonst feste Kraft
+R.KraftSetzen.OnServerEvent:Connect(function(p, wert)
+	local d = Spieldaten.holen(p)
+	if not d or typeof(wert) ~= "number" or wert ~= wert then return end
+	local max = D.pustkraft(d.Stufe)
+	d.KraftWahl = if wert < 0 or wert >= max then -1 else math.floor(math.clamp(wert, 0, max) + 0.5)
+	p:SetAttribute("KraftWahl", d.KraftWahl)
+end)
+
+-- Tier in die Hand nehmen (id) / weglegen (0 oder dasselbe Tier)
+R.Halten.OnServerEvent:Connect(function(p, id)
+	local d = Spieldaten.holen(p)
+	if not d or typeof(id) ~= "number" then return end
+	if id == 0 or id == handVon[p] then
+		handVon[p] = nil
+		p:SetAttribute("Hand", 0)
+		handModellWeg(p)
+		return
+	end
+	local t = findeTier(d, id)
+	if not t then return end
+	if t.gehege then
+		meldung(p, "Tiere im Gehege kannst du nicht tragen.", "schlecht")
+		return
+	end
+	handVon[p] = id
+	p:SetAttribute("Hand", id)
+	handAnbauen(p)
+end)
+
 R.Einstellung.OnServerEvent:Connect(function(p, schluessel, wert)
 	local d = Spieldaten.holen(p)
 	if not d or schluessel ~= "Schnell" or typeof(wert) ~= "boolean" then return end
@@ -807,7 +904,7 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	-- TODO Phase 5: Zeiger-Zeitpunkt serverseitig pruefen (Client meldet den Zeigerwert)
 	local multi, qText, zone = D.qualitaet(math.clamp(zeiger, 0, 1))
 	serie[p] = if zone == "perfekt" or zone == "max" then math.min((serie[p] or 0) + 1, 5) else 0
-	local w = math.clamp(D.weite(d.Stufe, d.Seife), 40, D.TAL_ENDE - 30)
+	local w = D.landeWeite(D.kraftGenutzt(d.Stufe, d.KraftWahl), d.Seife) -- Pustkraft-Regler
 	local biom, g0 = D.biomBei(w)
 	local glueck = g0 * (1 + D.Seifen[d.Seife].glueck + serie[p] * 0.1) * multi -- Treffer-Multi = Glueck
 	local liste = D.chancen(biom.id, glueck)

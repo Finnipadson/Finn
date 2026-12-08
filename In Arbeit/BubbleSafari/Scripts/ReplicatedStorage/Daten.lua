@@ -215,8 +215,21 @@ function D.qualitaet(z)
 end
 
 -- Weite haengt nur von Pustkraft (Training) und Seife ab
+function D.weiteBei(kraft, seife)
+	return kraft * 10 * D.Seifen[seife].weite
+end
 function D.weite(stufe, seife)
-	return D.pustkraft(stufe) * 10 * D.Seifen[seife].weite
+	return D.weiteBei(D.pustkraft(stufe), seife)
+end
+-- Pustkraft-Regler: wahl < 0 = immer MAX, sonst feste Kraft (hoechstens das Maximum der Stufe)
+function D.kraftGenutzt(stufe, wahl)
+	local max = D.pustkraft(stufe)
+	if type(wahl) ~= "number" or wahl < 0 then return max end
+	return math.clamp(wahl, 0, max)
+end
+-- Wo landet die Blase bei dieser Kraft? (gleiche Grenzen wie der Server beim Pusten)
+function D.landeWeite(kraft, seife)
+	return math.clamp(D.weiteBei(kraft, seife), 40, D.TAL_ENDE - 30)
 end
 
 function D.biomBei(w)

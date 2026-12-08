@@ -23,6 +23,7 @@ local STANDARD = {
 	Tutorial = 1, -- 1 Blasebalg, 2 Pusten, 3 Gehege, 4 fertig
 	Einstellungen = { Schnell = false },
 	IndexBelohnt = {},
+	KraftWahl = -1, -- Pustkraft-Regler: -1 = MAX
 }
 
 local store
