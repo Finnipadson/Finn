@@ -1689,67 +1689,200 @@ UIS.InputBegan:Connect(function(i, verarbeitet)
 	end
 end)
 
--- ===== Fenster: Tier-Index =====
-local indexFenster, indexInhalt = fenster("Tier-Index", 660, 580)
-local indexZaehler = text({ Size = UDim2.fromOffset(300, 34), Position = UDim2.new(1, -324, 1, -58), Text = "", ZIndex = 21, Parent = indexFenster })
+-- ===== Fenster: Tier-Index als Forscher-Tagebuch (Vorlage Konzepte/index-tagebuch.webp) =====
+-- Links Biom-Lesezeichen + Biom-Abzeichen + Belohnung, rechts 7 Tierkarten (4 + 3), unten Gesamt-Fortschritt.
+local indexFenster, indexZeichnen
+do
+	local B, H = 1080, 620
+	local GOLD, GOLD_D = rgb(242, 192, 82), rgb(150, 100, 30)
+	local DUNKEL = rgb(72, 40, 24)
+	local PAPIER, PAPIER_D = rgb(252, 243, 222), rgb(228, 208, 172)
+	local SELTEN_FARBE = {
+		Gewoehnlich = rgb(140, 140, 140), Ungewoehnlich = rgb(105, 165, 75), Selten = rgb(85, 135, 200),
+		Episch = rgb(135, 85, 200), Legendaer = rgb(215, 165, 55), Mythisch = rgb(226, 220, 246),
+	}
+	local TAB_FARBE = {
+		Wiese = rgb(96, 152, 52), Pilzwald = rgb(140, 56, 62), Sumpf = rgb(70, 96, 56),
+		Wueste = rgb(168, 106, 50), Schnee = rgb(70, 92, 132), Kristall = rgb(120, 76, 152),
+	}
+	local gewaehlt = D.Biome[1].id
 
-local function vorschau(parent, artId, silhouette)
-	local vp = neu("ViewportFrame", { Size = UDim2.new(1, 0, 0.72, 0), BackgroundTransparency = 1, ZIndex = parent.ZIndex + 1, Parent = parent })
-	local m = TM.bauen(artId, 1, 1)
-	if not m then return end
-	if silhouette then
-		for _, p in m:GetDescendants() do
-			if p:IsA("BasePart") then
-				if p:IsA("MeshPart") then p.TextureID = "" end
-				p.Color = rgb(25, 25, 35)
-				p.Material = Enum.Material.SmoothPlastic
-			elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
-				p:Destroy()
-			end
-		end
+	indexFenster = neu("Frame", { Name = "IndexBuch", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
+	local skala = neu("UIScale", { Parent = indexFenster })
+	local function skalieren() -- passt das Buch in kleine Bildschirme
+		local v = cam.ViewportSize
+		skala.Scale = math.clamp(math.min((v.X - 40) / (B + 160), (v.Y - 40) / (H + 110)), 0.4, 1)
 	end
-	m:PivotTo(CFrame.Angles(0, math.rad(-25), 0))
-	m.Parent = vp
-	local h = TM.hoehe(m)
-	local a = m:GetExtentsSize()
-	local vc = Instance.new("Camera")
-	vc.FieldOfView = 40
-	local dist = math.max(h, a.Z, a.X) * 1.35
-	vc.CFrame = CFrame.lookAt(Vector3.new(dist * 0.35, h * 0.75, -dist), Vector3.new(0, h * 0.45, 0))
-	vc.Parent = vp
-	vp.CurrentCamera = vc
-end
+	cam:GetPropertyChangedSignal("ViewportSize"):Connect(skalieren)
+	skalieren()
 
-local function indexZeichnen()
-	for _, c in indexInhalt:GetChildren() do
-		if c:IsA("GuiObject") then c:Destroy() end
-	end
-	local gesamt, hat = 0, 0
-	for bi, b in D.Biome do
-		local kopf = text({ Size = UDim2.new(1, -10, 0, 34), Text = b.name, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, LayoutOrder = bi * 10, ZIndex = 21, Parent = indexInhalt })
-		neu("UIPadding", { PaddingLeft = UDim.new(0, 42), Parent = kopf })
-		if U.BIOM_ICON[b.id] then U.icon(U.BIOM_ICON[b.id], { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(-42, -1), ZIndex = 22, Parent = kopf }) end
-		local reihe = neu("Frame", { Size = UDim2.new(1, -10, 0, 96), BackgroundTransparency = 1, LayoutOrder = bi * 10 + 1, ZIndex = 21, Parent = indexInhalt }, {
-			neu("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+	-- Einband, Seitenstapel, Seiten
+	neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 1, Parent = indexFenster }, {
+		ecke(30), rand(5, DUNKEL),
+		neu("UIGradient", { Color = ColorSequence.new(rgb(150, 72, 44), rgb(104, 48, 30)), Rotation = 90 }),
+	})
+	local FALZ = math.floor(B * 0.4) -- wie im Konzept: linke Seite schmaler, rechte breiter
+	for _, seite in { { 36, FALZ - 44 }, { FALZ + 8, B - 44 - (FALZ + 8) } } do
+		local x, SB = seite[1], seite[2]
+		neu("Frame", { Size = UDim2.fromOffset(SB, H - 56), Position = UDim2.fromOffset(x + (if x < FALZ then -4 else 4), 32), BackgroundColor3 = PAPIER_D, ZIndex = 2, Parent = indexFenster }, { ecke(14), rand(2, rgb(170, 130, 90)) })
+		neu("Frame", { Size = UDim2.fromOffset(SB, H - 60), Position = UDim2.fromOffset(x, 26), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 3, Parent = indexFenster }, {
+			ecke(14), rand(2, rgb(205, 178, 135)),
+			-- zur Buchmitte hin etwas dunkler (Falz)
+			neu("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, PAPIER), ColorSequenceKeypoint.new(0.85, PAPIER), ColorSequenceKeypoint.new(1, PAPIER_D) }), Rotation = if x < FALZ then 0 else 180 }),
 		})
-		local n, voll = 0, 0
-		for i, t in D.TierListe do
-			if t.biom == b.id then
-				voll += 1
-				local bekannt = status.Index[t.id]
-				if bekannt then n += 1 end
-				local farbe = D.Seltenheit[t.selten].farbe
-				local kachel = neu("Frame", { Size = UDim2.fromOffset(80, 92), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 22, Parent = reihe })
-				U.bild(if bekannt then U.KARTE[t.selten] else "R_KarteGrau", { Size = UDim2.fromScale(1, 1), ImageColor3 = if bekannt then (U.KARTE_TON[t.selten] or rgb(255, 255, 255)) else rgb(170, 170, 180), ZIndex = 22, Parent = kachel })
-				vorschau(kachel, t.id, not bekannt)
-				text({ Size = UDim2.new(1, -10, 0, 20), Position = UDim2.new(0, 5, 1, -26), Text = if bekannt then t.name else "???", TextColor3 = if bekannt then farbe else rgb(200, 200, 210), ZIndex = 23, Parent = kachel })
+	end
+	-- Lesezeichen-Band unten in der Mitte
+	neu("Frame", { Size = UDim2.fromOffset(30, 64), Position = UDim2.fromOffset(FALZ - 11, H - 34), BackgroundColor3 = rgb(196, 46, 40), ZIndex = 5, Parent = indexFenster }, { ecke(4), rand(2, rgb(110, 20, 20)) })
+	-- Gold-Ecken
+	for _, e in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do
+		neu("Frame", { Size = UDim2.fromOffset(64, 64), AnchorPoint = Vector2.new(e[1], e[2]), Position = UDim2.new(e[1], if e[1] == 0 then -8 else 8, e[2], if e[2] == 0 then -8 else 8), BackgroundColor3 = GOLD, ZIndex = 6, Parent = indexFenster }, {
+			ecke(16), rand(3, GOLD_D),
+			neu("UIGradient", { Color = ColorSequence.new(rgb(255, 255, 255), rgb(215, 200, 170)), Rotation = 90 }),
+		})
+	end
+	-- Titel-Schild + Schliessen
+	local schild = neu("Frame", { Size = UDim2.fromOffset(380, 78), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -46), BackgroundColor3 = GOLD, ZIndex = 7, Parent = indexFenster }, {
+		ecke(20), rand(4, GOLD_D),
+		neu("UIGradient", { Color = ColorSequence.new(rgb(255, 255, 255), rgb(222, 205, 170)), Rotation = 90 }),
+	})
+	local titel = text({ Size = UDim2.new(1, -40, 0.72, 0), Position = UDim2.new(0, 20, 0.14, 0), Text = "TIER-INDEX", TextColor3 = DUNKEL, RandDicke = 0, ZIndex = 8, Parent = schild })
+	neu("UIStroke", { Thickness = 2, Color = rgb(255, 238, 180), Parent = titel })
+	local zu = U.bild("I_Kreuz", { Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -52, 0, -26), ZIndex = 9, Parent = indexFenster }, "ImageButton")
+	druckEffekt(zu)
+	zu.Activated:Connect(function() indexFenster.Visible = false end)
+
+	local dyn = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 4, Parent = indexFenster })
+
+	-- 3D-Bild eines Tiers (unbekannt = braune Silhouette)
+	local function tierBild(vp, artId, silhouette)
+		local m = TM.bauen(artId, 1, 1)
+		if not m then return end
+		if silhouette then
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					if p:IsA("MeshPart") then p.TextureID = "" end
+					p.Color = rgb(118, 94, 74)
+					p.Material = Enum.Material.SmoothPlastic
+				elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
+					p:Destroy()
+				end
+			end
+			vp.Ambient, vp.LightColor = rgb(255, 255, 255), rgb(0, 0, 0) -- flach wie ein Schattenriss
+		end
+		m:PivotTo(CFrame.Angles(0, math.rad(-28), 0))
+		m.Parent = vp
+		local a = m:GetExtentsSize()
+		local h = a.Y
+		local vc = Instance.new("Camera")
+		vc.FieldOfView = 34
+		local dist = math.max(h, a.Z, a.X) * 1.55
+		vc.CFrame = CFrame.lookAt(Vector3.new(dist * 0.32, h * 0.7, -dist), Vector3.new(0, h * 0.46, 0))
+		vc.Parent = vp
+		vp.CurrentCamera = vc
+	end
+
+	local function tierKarte(t, x, y, w, h)
+		local bekannt = status.Index[t.id]
+		local k = neu("Frame", { Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y), BackgroundColor3 = rgb(247, 235, 210), ZIndex = 4, Parent = dyn }, { ecke(10), rand(3, GOLD) })
+		for _, e in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do -- Foto-Ecken
+			neu("Frame", { Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(e[1], e[2]), Position = UDim2.new(e[1], if e[1] == 0 then -3 else 3, e[2], if e[2] == 0 then -3 else 3), BackgroundColor3 = GOLD, Rotation = 45, ZIndex = 7, Parent = k }, { rand(1.5, GOLD_D) })
+		end
+		local bh = math.floor(h * 0.6)
+		local vp = neu("ViewportFrame", { Size = UDim2.fromOffset(w - 12, bh), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = if bekannt then (BIOM_FARBE[t.biom] or rgb(200, 220, 180)):Lerp(rgb(255, 255, 255), 0.55) else rgb(236, 222, 194), ZIndex = 5, Parent = k }, { ecke(7) })
+		tierBild(vp, t.id, not bekannt)
+		if bekannt then -- rotes Siegel mit Pfote
+			local siegel = neu("Frame", { Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -30, 0, -6), BackgroundColor3 = rgb(168, 36, 36), ZIndex = 8, Parent = k }, { neu("UICorner", { CornerRadius = UDim.new(0.5, 0) }), rand(2, rgb(105, 18, 18)) })
+			U.icon("Pfote", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), ZIndex = 9, Parent = siegel })
+		end
+		text({ Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(5, bh + 10), Text = if bekannt then t.name else "???", TextColor3 = DUNKEL, RandDicke = 0, ZIndex = 5, Parent = k })
+		local sf = SELTEN_FARBE[t.selten] or rgb(140, 140, 140)
+		local streifen = neu("Frame", { Size = UDim2.new(1, -12, 0, 26), Position = UDim2.new(0, 6, 1, -32), BackgroundColor3 = sf, ZIndex = 5, Parent = k }, { ecke(6) })
+		text({ Size = UDim2.new(1, -10, 0.8, 0), Position = UDim2.new(0, 5, 0.1, 0), Text = D.Seltenheit[t.selten].name, TextColor3 = if t.selten == "Mythisch" then DUNKEL else rgb(255, 255, 255), RandDicke = if t.selten == "Mythisch" then 0 else 2, ZIndex = 6, Parent = streifen })
+	end
+
+	indexZeichnen = function()
+		dyn:ClearAllChildren()
+		-- Gesamtzaehler + Zaehler je Biom
+		local gesamt, hat = 0, 0
+		local proBiom = {}
+		for _, t in D.TierListe do
+			gesamt += 1
+			proBiom[t.biom] = proBiom[t.biom] or { n = 0, voll = 0 }
+			proBiom[t.biom].voll += 1
+			if status.Index[t.id] then
+				hat += 1
+				proBiom[t.biom].n += 1
 			end
 		end
-		gesamt += voll
-		hat += n
-		kopf.Text = b.name .. "  " .. n .. "/" .. voll .. (if status.IndexBelohnt[b.id] then "  · Belohnung erhalten" else "  · Belohnung: $" .. D.format(D.IndexBelohnung[b.id] or 0))
+
+		-- Lesezeichen links
+		for i, b in D.Biome do
+			local an = b.id == gewaehlt
+			local f = TAB_FARBE[b.id] or rgb(120, 120, 120)
+			local w = if an then 262 else 238
+			local tab = neu("TextButton", { Size = UDim2.fromOffset(w, 62), Position = UDim2.fromOffset(-72, 64 + (i - 1) * 76), BackgroundColor3 = if an then f:Lerp(rgb(255, 255, 255), 0.18) else f, Text = "", AutoButtonColor = false, ZIndex = if an then 3 else 2, Parent = dyn }, { ecke(12), rand(3, if an then GOLD else f:Lerp(rgb(0, 0, 0), 0.4)) })
+			if an then -- Pfeilspitze nach rechts
+				neu("Frame", { Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Rotation = 45, BackgroundColor3 = tab.BackgroundColor3, ZIndex = 2, Parent = tab }, { ecke(6) })
+			end
+			U.icon(U.BIOM_ICON[b.id] or "Wiese", { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(14, 8), ZIndex = 4, Parent = tab })
+			local p = proBiom[b.id] or { n = 0, voll = 0 }
+			text({ Size = UDim2.new(1, -84, 0, 34), Position = UDim2.fromOffset(68, 6), Text = b.name, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 2, ZIndex = 4, Parent = tab })
+			text({ Size = UDim2.new(1, -84, 0, 18), Position = UDim2.fromOffset(68, 38), Text = p.n .. "/" .. p.voll .. (if status.IndexBelohnt[b.id] then " · fertig" else ""), TextColor3 = rgb(255, 240, 200), TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 2, ZIndex = 4, Parent = tab })
+			druckEffekt(tab)
+			tab.Activated:Connect(function()
+				if gewaehlt ~= b.id then
+					gewaehlt = b.id
+					indexZeichnen()
+				end
+			end)
+		end
+
+		-- Biom-Abzeichen + Fortschritt
+		local bio = D.Biome[1]
+		for _, b in D.Biome do if b.id == gewaehlt then bio = b end end
+		local p = proBiom[bio.id] or { n = 0, voll = 0 }
+		local kreis = neu("Frame", { Size = UDim2.fromOffset(190, 190), Position = UDim2.fromOffset(224, 58), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 4, Parent = dyn }, {
+			neu("UICorner", { CornerRadius = UDim.new(0.5, 0) }), rand(9, GOLD),
+			neu("UIGradient", { Color = ColorSequence.new(rgb(185, 225, 250), (BIOM_FARBE[bio.id] or rgb(150, 200, 120)):Lerp(rgb(255, 255, 255), 0.25)), Rotation = 90 }),
+		})
+		U.icon(U.BIOM_ICON[bio.id] or "Wiese", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.1), ZIndex = 5, Parent = kreis })
+		local pille = neu("Frame", { Size = UDim2.fromOffset(122, 50), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -4), BackgroundColor3 = rgb(96, 62, 30), ZIndex = 6, Parent = kreis }, { ecke(16), rand(4, GOLD) })
+		text({ Size = UDim2.new(1, -16, 0.78, 0), Position = UDim2.new(0, 8, 0.11, 0), Text = p.n .. "/" .. p.voll, TextColor3 = rgb(255, 236, 190), RandDicke = 0, ZIndex = 7, Parent = pille })
+		text({ Size = UDim2.fromOffset(210, 28), Position = UDim2.fromOffset(214, 272), Text = bio.name, TextColor3 = DUNKEL, RandDicke = 0, ZIndex = 4, Parent = dyn })
+
+		-- Belohnung
+		local box = neu("Frame", { Size = UDim2.fromOffset(204, 100), Position = UDim2.fromOffset(217, 318), BackgroundColor3 = rgb(250, 238, 210), ZIndex = 4, Parent = dyn }, { ecke(14), rand(4, GOLD) })
+		local erhalten = status.IndexBelohnt[bio.id]
+		U.icon(if erhalten then "Haken" else "Muenze", { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(10, 19), ZIndex = 5, Parent = box })
+		text({ Size = UDim2.fromOffset(118, 26), Position = UDim2.fromOffset(78, 16), Text = if erhalten then "Belohnung" else "Belohnung:", TextColor3 = DUNKEL, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, Parent = box })
+		text({ Size = UDim2.fromOffset(118, 38), Position = UDim2.fromOffset(78, 44), Text = if erhalten then "erhalten!" else "$" .. D.format(D.IndexBelohnung[bio.id] or 0), TextColor3 = if erhalten then rgb(70, 150, 60) else DUNKEL, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, Parent = box })
+		text({ Size = UDim2.fromOffset(204, 20), Position = UDim2.fromOffset(217, 426), Text = if erhalten then "" else "Fang alle " .. p.voll .. " Tiere dieses Bioms.", TextColor3 = U.BRAUN, RandDicke = 0, ZIndex = 4, Parent = dyn })
+
+		-- Tierkarten rechts: 4 oben, 3 darunter mittig
+		local liste = {}
+		for _, t in D.TierListe do
+			if t.biom == bio.id then table.insert(liste, t) end
+		end
+		local x0, abst = FALZ + 24, 12
+		local w = math.floor((B - 44 - x0 - 16 - 3 * abst) / 4)
+		local h = 212
+		for i, t in liste do
+			local reihe = if i <= 4 then 0 else 1
+			local inReihe = if reihe == 0 then math.min(#liste, 4) else #liste - 4
+			local spalte = if reihe == 0 then i - 1 else i - 5
+			local breite = inReihe * w + (inReihe - 1) * abst
+			local start = x0 + (4 * w + 3 * abst - breite) / 2
+			tierKarte(t, start + spalte * (w + abst), 48 + reihe * (h + 16), w, h)
+		end
+
+		-- Gesamt-Fortschritt unten rechts
+		local leiste = neu("Frame", { Size = UDim2.fromOffset(4 * w + 3 * abst, 54), Position = UDim2.fromOffset(x0, H - 96), BackgroundColor3 = rgb(250, 238, 210), ZIndex = 4, Parent = dyn }, { ecke(16), rand(4, GOLD) })
+		text({ Size = UDim2.fromOffset(210, 34), Position = UDim2.fromOffset(16, 10), Text = "Entdeckt: " .. hat .. "/" .. gesamt, TextColor3 = DUNKEL, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, Parent = leiste })
+		local spur = neu("Frame", { Size = UDim2.new(1, -250, 0, 22), Position = UDim2.fromOffset(234, 16), BackgroundColor3 = rgb(120, 92, 62), ZIndex = 5, Parent = leiste }, { ecke(11) })
+		neu("Frame", { Size = UDim2.fromScale(math.clamp(hat / math.max(gesamt, 1), 0.04, 1), 1), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 6, Parent = spur }, {
+			ecke(11), neu("UIGradient", { Color = ColorSequence.new(rgb(120, 200, 255), rgb(50, 130, 230)), Rotation = 90 }),
+		})
 	end
-	indexZaehler.Text = "Freigeschaltet: " .. hat .. "/" .. gesamt
 end
 
 -- ===== Fenster: Einstellungen =====

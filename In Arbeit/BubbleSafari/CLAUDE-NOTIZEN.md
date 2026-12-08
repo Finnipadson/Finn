@@ -187,3 +187,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Verkaufsladen neu (08.12.2026, nach Video des Users)
 - VerkaufStand öffnet `Tiere verkaufen` (nicht mehr „Meine Tiere“): nur Rucksack-Tiere, Rucksack-Wert, „ALLE VERKAUFEN (n)“ → zweiter Klick innerhalb 3 s auf „SICHER?“ (Remote `AlleVerkaufen(ids)`, Server verkauft nur gültige, ungesperrte Rucksack-Tiere).
 - **Sperren:** Schloss je Zeile → `TierAktion(id, "sperren")`, Feld `tier.gesperrt` (true/nil, gespeichert). Server lehnt `verkaufen` gesperrter Tiere ab; Rucksack-Menü/„Meine Tiere“ zeigen GESPERRT; Rucksackfeld kleines Schloss.
+
+## Tier-Index als Forscher-Tagebuch (08.12.2026, Konzept `Konzepte/index-tagebuch.webp`)
+- Client.client.lua: `do`-Block „Fenster: Tier-Index“ baut Frame `IndexBuch` (1080×620, UIScale passt an Viewport an). Linke Seite (40 %): Biom-Reiter links raus (aktiv breiter + Pfeilspitze), Biom-Abzeichen mit n/7, Belohnungsbox; rechte Seite (60 %): 7 Karten (4+3) mit ViewportFrame-Modell bzw. brauner Silhouette, rotes Pfoten-Siegel wenn entdeckt, Seltenheits-Streifen, unten „Entdeckt: x/y“-Balken.
+- `indexZeichnen()` baut nur den Container `dyn` neu; Reiter-Klick setzt `gewaehlt`. Client-Haupt-Chunk ist am 200-Locals-Limit → neuer Code nur in `do`-Blöcken.
