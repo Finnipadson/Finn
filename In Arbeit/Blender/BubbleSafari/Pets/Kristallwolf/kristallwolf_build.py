@@ -131,6 +131,10 @@ def _body():
             pp, n = pk.ysurf(BT, y, aa, -1, EX); k += 1
             keys = ("fur_d", "fur") if n[2] < -0.3 else ("fur", "fur_l") if n[2] < 0.5 else ("fur_l", "fur_h")
             pk.fur(q, [(pp, n, (0, 0.85, -0.5))], keys, L=(20, 24), w=(14, 16), seed=300 + k, th=4.5)
+    pk.pillow(q, (0, 132, 94), (34, 10, 30), lambda j: fur(7, j, j in (2, 3)), (0, 1, 0), ch=0.35)   # round rump (no hollow from behind)
+    pk.pillow(q, (0, 140, 70), (17, 6, 10), M["white2"], (0, 1, -0.2), ch=0.35)     # white fluffy patch under the tail (BACK view)
+    for k, (x, z) in enumerate(((-11, 76), (11, 76), (0, 72))):                     #   one soft white triangle, not a row of teeth
+        pk.fur(q, [((x, 147, z), (x * 0.02, 1, -0.1), (x * -0.012, 0.1, -1))], ("white", "white2"), L=(26, 30), w=(19, 21), seed=700 + k, th=6)
     for k, y in enumerate((-6, 12, 30, 48, 65, 81, 96)):                        # SPINE RIDGE: 7 cyan crystals getting smaller to the tail
         z = pk.lerp(BT, y)[1] - 3; f = 1 - k * 0.09
         shard(q, (0, y, z), (0, 0.42, 1), 16 * f, 46 * f, CY)
@@ -155,15 +159,23 @@ def _body():
                     shard(L, (s * 52 + (kk - 1.5) * 26 * 0.49, -102 + o - 26, 8), (0, -1, -0.55), 6.5, 19, PU)
             else:
                 L, ld = part(nm, (s * 46, 92 + o, 110), "Body")
-                pk.limb(L, [(s * 44, 88 + o * 0.5, 126, 24, 36), (s * 44, 96 + o * 0.8, 76, 21, 28)], lambda j: fur(1, j, j in (2, 3, 4)))   # big thigh
-                for kk in range(5):                                             # fur on the thigh
-                    pk.fur(L, [((s * 66, 76 + o * 0.6 + kk * 10, 120 - (kk % 2) * 14), (s, 0, 0.1), (0, 0.4, -1))], ("fur", "fur_l", "fur_d"), L=(20, 22), w=(13, 14), seed=90 + kk + (s > 0) * 7, th=4)
-                for kk, zz in enumerate((70, 56, 42)):                             # fur on the hock
-                    pk.fur(L, [((s * 60, 102 + o * 0.9, zz), (s, 0, 0), (0, 0.3, -1))], ("fur", "fur_l"), L=(16, 18), w=(11, 12), seed=500 + kk + (s > 0) * 9, th=4)
-                pk.limb(L, [(s * 44, 98 + o * 0.8, 80, 16, 17), (s * 44, 110 + o, 46, 15, 16), (s * 45, 106 + o, 20, 15, 15)], lambda j: fur(3, j))
-                pk.pfote(L, (s * 46, 102 + o, 10), 24, 18, 10, ("fur_l", "toe_l"), toes=4)
+                hy = 90 + o * 0.5                                               # HAUNCH: big round thigh block, lighter plate outside
+                pk.pillow(L, (s * 48, hy, 98), (21, 34, 32), lambda j: fur(1, j, j in (2, 3, 4)), (0, 1, 0))
+                pk.pillow(L, (s * 66, hy - 2, 100), (24, 4, 22), lambda j: M["fur_l" if j % 3 else "fur"], (s, 0, 0.05), ch=0.35)
+                for kk, (dy, dz) in enumerate(((-12, 112), (6, 116), (14, 98))):         # pale squares on the haunch (concept SIDE / 3/4)
+                    pk.pillow(L, (s * 69.5, hy + dy, dz), (5.5, 1.6, 5.5), M["fur_h"], (s, 0, 0.05), ch=0.25)
+                gem(L, (s * 70, hy - 8, 92), (s, 0, 0.08), 7, 10)                 # small glowing hip crystal
+                for kk in range(5):                                             # fur blades on the back of the haunch, pointing down
+                    pk.fur(L, [((s * (54 + (kk % 2) * 8), hy + 30, 118 - kk * 12), (s * 0.3, 1, 0), (0, 0.2, -1))], ("fur", "fur_l", "fur_d"), L=(20, 22), w=(13, 14), seed=90 + kk + (s > 0) * 7, th=4)
+                # bent leg: haunch -> hock (back) -> paw (forward); square-ish chunky sections like the front legs
+                pk.limb(L, [(s * 47, 98 + o * 0.6, 84, 18, 20), (s * 47, 116 + o, 52, 16, 17)], lambda j: fur(3, j, j in (2, 3)))
+                pk.limb(L, [(s * 47, 117 + o, 56, 16, 17), (s * 47, 112 + o, 34, 15, 16), (s * 47, 106 + o, 16, 16, 16)], lambda j: fur(4, j, j in (2, 3)))
+                pk.pillow(L, (s * 47, 122 + o, 54), (12, 6, 9), M["fur_d"], (0, 1, -0.3), ch=0.3)           # hock knob at the back
+                for kk, zz in enumerate((48, 36)):                                 # fur tuft behind the hock
+                    pk.fur(L, [((s * (47 + (kk - 0.5) * 8), 127 + o, zz), (0, 1, 0), (0, 0.4, -1))], ("fur", "fur_l"), L=(15, 17), w=(15, 16), seed=500 + kk + (s > 0) * 9, th=5)
+                pk.pfote(L, (s * 47, 100 + o, 10), 28, 20, 10, ("fur_l", "toe_l"), toes=4)
                 for kk in range(4):                                             # big purple crystal claws
-                    shard(L, (s * 46 + (kk - 1.5) * 24 * 0.49, 102 + o - 26, 8), (0, -1, -0.55), 6.5, 19, PU)
+                    shard(L, (s * 47 + (kk - 1.5) * 28 * 0.49, 100 + o - 28, 8), (0, -1, -0.55), 7, 20, PU)
 
 # ---------------------------------------------------------------- head
 EYE = tuple((a * 1.3, b * 1.3) for a, b in ((-10, -5), (-8, 1), (11, 8), (14, 5), (9, -2), (-2, -7)))                  # slanted eye outline (a = outward, b = up) around its centre
