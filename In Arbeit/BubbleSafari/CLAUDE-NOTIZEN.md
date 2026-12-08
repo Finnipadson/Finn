@@ -192,3 +192,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Tier-Index als Forscher-Tagebuch (08.12.2026, Konzept `Konzepte/index-tagebuch.webp`)
 - Client.client.lua: `do`-Block „Fenster: Tier-Index“ baut Frame `IndexBuch` (Design 1080×620; UIScale = min(78 % Breite, 76 % Höhe), max 2 → füllt den Großteil des Bildschirms, User wollte ihn groß). Linke Seite (40 %): Biom-Reiter links raus (aktiv breiter + Pfeilspitze), Biom-Abzeichen mit n/7, Belohnungsbox; rechte Seite (60 %): 7 Karten (4+3) mit ViewportFrame-Modell bzw. brauner Silhouette, rotes Pfoten-Siegel wenn entdeckt, Seltenheits-Streifen, unten „Entdeckt: x/y“-Balken.
 - `indexZeichnen()` baut nur den Container `dyn` neu; Reiter-Klick setzt `gewaehlt`. Client-Haupt-Chunk ist am 200-Locals-Limit → neuer Code nur in `do`-Blöcken.
+
+## HUD + Seitenknöpfe größer (08.12.2026)
+- Geld/Einkommen/Stufe/Kraftknopf liegen in `gui.HudLinks`, die Seitenknöpfe in `gui.SeitenLeiste` (links mittig); beide mit UIScale `Skala` = clamp(ViewportY/850, 0.75, 1.4) in `hudSkalieren`. Der Pustkraft-Regler wird mitverschoben (x = 300·Skala + 30).
+- Falle: `TextBounds` ist unter UIScale skaliert, Offsets nicht → beim Kraftknopf durch den Faktor teilen.

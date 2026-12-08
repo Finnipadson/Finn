@@ -89,20 +89,36 @@ end
 local gui = neu("ScreenGui", { Name = "BubbleUI", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = spieler:WaitForChild("PlayerGui") })
 
 -- ===== HUD oben links =====
-local geldBox = U.rahmen("PilleHolz", { Size = UDim2.fromOffset(240, 56), Position = UDim2.fromOffset(62, 62), Parent = gui })
+-- HUD + Seitenknoepfe liegen in Rahmen mit UIScale (Groesse je nach Bildschirmhoehe, siehe hudSkalieren)
+neu("Frame", { Name = "HudLinks", Size = UDim2.fromOffset(330, 200), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+neu("Frame", { Name = "SeitenLeiste", Size = UDim2.fromOffset(110, 420), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 30), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+local geldBox = U.rahmen("PilleHolz", { Size = UDim2.fromOffset(240, 56), Position = UDim2.fromOffset(62, 62), Parent = gui.HudLinks })
 U.icon("Muenze", { Size = UDim2.fromOffset(74, 74), Position = UDim2.fromOffset(-44, -9), ZIndex = 2, Parent = geldBox })
 local geldText = text({ Size = UDim2.new(1, -46, 0, 40), Position = UDim2.fromOffset(34, 8), Text = "$0", RandDicke = 3, Parent = geldBox })
-local ekBox = U.rahmen("KnopfGruen", { Size = UDim2.fromOffset(150, 38), Position = UDim2.fromOffset(110, 114), Parent = gui })
+local ekBox = U.rahmen("KnopfGruen", { Size = UDim2.fromOffset(150, 38), Position = UDim2.fromOffset(110, 114), Parent = gui.HudLinks })
 local ekText = text({ Size = UDim2.new(1, -20, 0.66, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "+$0/s", Parent = ekBox })
-local stufeText = text({ Size = UDim2.fromOffset(280, 24), Position = UDim2.fromOffset(20, 158), Text = "", TextXAlignment = Enum.TextXAlignment.Left, Parent = gui })
+local stufeText = text({ Size = UDim2.fromOffset(280, 24), Position = UDim2.fromOffset(20, 158), Text = "", TextXAlignment = Enum.TextXAlignment.Left, Parent = gui.HudLinks })
 
 -- Zahnrad-Ersatz: runde Blase mit Weite-Icon rechts neben der Pustkraft, oeffnet den Pustkraft-Regler
-local kraftKnopf = U.bild("R_BlaseRund", { Name = "KraftKnopf", Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(250, 150), Parent = gui }, "ImageButton")
+local kraftKnopf = U.bild("R_BlaseRund", { Name = "KraftKnopf", Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(250, 150), Parent = gui.HudLinks }, "ImageButton")
 U.icon("Weite", { Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.14), Parent = kraftKnopf })
 druckEffekt(kraftKnopf)
 stufeText:GetPropertyChangedSignal("TextBounds"):Connect(function()
-	kraftKnopf.Position = UDim2.fromOffset(20 + stufeText.TextBounds.X + 8, 150)
+	local f = stufeText.AbsoluteSize.X / stufeText.Size.X.Offset -- TextBounds ist skaliert, Position nicht
+	kraftKnopf.Position = UDim2.fromOffset(20 + stufeText.TextBounds.X / (f > 0 and f or 1) + 8, 150)
 end)
+
+do
+	local function hudSkalieren()
+		local s = math.clamp(cam.ViewportSize.Y / 850, 0.75, 1.4)
+		gui.HudLinks.Skala.Scale = s
+		gui.SeitenLeiste.Skala.Scale = s
+		local regler = gui:FindFirstChild("KraftRegler")
+		if regler then regler.Position = UDim2.fromOffset(math.floor(300 * s) + 30, 44) end
+	end
+	cam:GetPropertyChangedSignal("ViewportSize"):Connect(hudSkalieren)
+	hudSkalieren()
+end
 
 local function hudAktualisieren()
 	geldText.Text = "$" .. D.format(spieler:GetAttribute("Geld") or 0)
@@ -452,7 +468,7 @@ end)
 -- ===== Seiten-Knoepfe =====
 local SEITEN_ICON = { Tiere = "Rucksack", Seifen = "Seife1", Index = "Buch", Optionen = "Stern" }
 local function seitenKnopf(t, y, farbe, f)
-	local b = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(80, 80), Position = UDim2.new(0, 14, 0.5, y / 70 * 100 - 130), Parent = gui }, "ImageButton")
+	local b = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(14, (y + 70) / 70 * 100 + 10), Parent = gui.SeitenLeiste }, "ImageButton")
 	U.icon(SEITEN_ICON[t] or "Stern", { Size = UDim2.fromScale(0.66, 0.66), Position = UDim2.fromScale(0.17, 0.15), Parent = b })
 	text({ Size = UDim2.fromOffset(110, 24), Position = UDim2.new(0.5, -55, 1, -10), Text = t, RandDicke = 3, Parent = b })
 	druckEffekt(b)
@@ -627,7 +643,7 @@ local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), S
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
 do
 	local B, H = 460, 196
-	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), Position = UDim2.fromOffset(330, 44), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
+	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), Position = UDim2.fromOffset(math.floor(300 * gui.HudLinks.Skala.Scale) + 30, 44), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
 	U.rahmen("Panel", { Size = UDim2.fromScale(1, 1), ZIndex = 25, Parent = panel })
 	U.icon("Weite", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(22, 0), ZIndex = 26, Parent = panel })
 	local titel = text({ Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(62, 2), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, ZIndex = 26, Parent = panel })
