@@ -77,6 +77,37 @@ def einpassen(img, w, h, rand=4):
     return zelle
 
 
+def zelle_greifen(src, x0, y0, x1, y1, extra=28):
+    """Schneidet eine Rasterzelle mit Zugabe aus und behaelt nur Teile, deren Mitte in der Zelle liegt.
+    So werden Icons, die ueber das starre Raster hinausragen, nicht mehr abgeschnitten, und
+    Nachbar-Icons fallen trotzdem weg."""
+    bx0, by0 = max(0, x0 - extra), max(0, y0 - extra)
+    bx1, by1 = min(src.width, x1 + extra), min(src.height, y1 + extra)
+    a = np.asarray(src.crop((bx0, by0, bx1, by1))).copy()
+    m = a[:, :, 3] > 40
+    H, W = m.shape
+    lab = np.zeros((H, W), bool)
+    behalten = np.zeros((H, W), bool)
+    for y in range(H):
+        for x in range(W):
+            if m[y, x] and not lab[y, x]:
+                q = deque([(y, x)]); lab[y, x] = True; px = []
+                while q:
+                    cy, cx = q.popleft(); px.append((cy, cx))
+                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < H and 0 <= nx < W and m[ny, nx] and not lab[ny, nx]:
+                            lab[ny, nx] = True; q.append((ny, nx))
+                ys = [p[0] for p in px]; xs = [p[1] for p in px]
+                my, mx = (min(ys) + max(ys)) / 2 + by0, (min(xs) + max(xs)) / 2 + bx0
+                if x0 <= mx < x1 and y0 <= my < y1:
+                    for p in px: behalten[p] = True
+    # halbtransparente Kantenpixel neben behaltenen Teilen mitnehmen
+    nah = behalten | np.roll(behalten, 1, 0) | np.roll(behalten, -1, 0) | np.roll(behalten, 1, 1) | np.roll(behalten, -1, 1)
+    a[~nah, 3] = 0
+    return Image.fromarray(a, "RGBA")
+
+
 rects = {}
 
 # --- Atlas 1: Icons (6x5) + Seifen (2 Spalten x 4 Reihen) ---
@@ -90,7 +121,7 @@ A1 = Image.new("RGBA", (1024, 640), (0, 0, 0, 0))
 cw, ch = src.width / 6, src.height / 5
 for i, n in enumerate(ICONS):
     c, r = i % 6, i // 6
-    zelle = src.crop((round(c * cw) + 4, round(r * ch) + 10, round((c + 1) * cw) - 4, round((r + 1) * ch) - 6))
+    zelle = zelle_greifen(src, round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch))
     x, y = c * 128, r * 128
     A1.paste(einpassen(zelle, 128, 128), (x, y))
     rects["I_" + n] = {"a": 1, "x": x, "y": y, "w": 128, "h": 128}

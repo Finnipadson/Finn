@@ -3,7 +3,7 @@
 -- U.rahmen(name, props)    -> ImageLabel als 9-Slice-Rahmen (R_Panel, R_KnopfGruen, R_KarteGold, ...)
 -- U.KARTE[selten]          -> Rahmenname je Seltenheit, U.knopfBild(farbe) -> Rahmenname + Toenung
 local U = {}
-U.ATLAS = { "rbxassetid://80373424440122", "rbxassetid://94713894914950" }
+U.ATLAS = { "rbxassetid://94878573709278", "rbxassetid://94713894914950" }
 local A = {
 	I_Muenze = { 1, 0, 0, 128, 128 },
 	I_Rucksack = { 1, 128, 0, 128, 128 },
