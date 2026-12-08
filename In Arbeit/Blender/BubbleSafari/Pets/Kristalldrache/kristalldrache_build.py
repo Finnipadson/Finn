@@ -59,12 +59,22 @@ def _body():
     for s in (1, -1):
         o = 0 if s > 0 else 22                                                     # SIDE: the far legs stand a little behind
         L, ld = part(f"LegF{'L' if s > 0 else 'R'}", (s * 56, -84 + o, 104), "Body")
-        pk.limb(L, [(s * 54, -82 + o, 112, 22, 24), (s * 60, -72 + o, 58, 18, 19)], lambda j: fur(2, j, j in (2, 3, 4)))          # upper arm, elbow back
+        pk.limb(L, [(s * 52, -82 + o, 102, 18, 19), (s * 57, -77 + o, 80, 17, 18), (s * 58, -72 + o, 58, 16, 17)], lambda j: fur(2, j, j in (2, 3, 4)))          # upper arm, elbow back
         pk.limb(L, [(s * 60, -72 + o, 62, 16, 17), (s * 62, -90 + o, 22, 15, 15)], lambda j: fur(4, j, j in (2, 3)))              # forearm forward
         pk.pillow(L, (s * 62, -68 + o, 58), (14, 12, 12), M["fur_d"], (0, 1, 0), ch=0.35)                                       # elbow
         for k, z in enumerate((100, 86, 72, 44, 32)):                                                                            # leg scales
             pk.fur(L, [((s * 76, -84 + o + (z < 60) * -10, z), (s, -0.2, 0), (0, 0.3, -1))], ("fur", "fur_l", "fur_d"), L=(15, 17), w=(12, 13), seed=60 + k + (s > 0) * 9, th=4)
-        pk.pillow(L, (s * 60, -86 + o, 98), (17, 20, 20), lambda j: fur(1, j, j in (2, 3, 4)), (s * 0.4, -1, 0.2), ch=0.4)   # shoulder muscle
+        pk.pillow(L, (s * 58, -84 + o, 96), (15, 17, 15), lambda j: fur(1, j, j in (2, 3, 4)), (0, -1, 0), (s * 0.35, 0, 1), ch=0.45, taper=0.72)   # rounded shoulder
+        for k, (x, y, z, n) in enumerate(((74, -74, 82, (1, 0.3, 0)), (74, -66, 68, (1, 0.4, 0)), (68, -62, 82, (0.5, 1, 0)), (68, -58, 66, (0.5, 1, 0)),
+                                           (74, -82, 60, (1, 0, 0)), (62, -60, 96, (0.4, 1, 0.3)))):                 # scales on the outside / back of the upper arm
+            pk.fur(L, [((s * (x - 2), y + o, z), (s * n[0], n[1], n[2]), (0, 0.2, -1))], ("fur", "fur_l", "fur_d") if k % 2 else ("fur_l", "fur2", "fur"),
+                   L=(13, 15), w=(12, 13), seed=400 + k + (s > 0) * 30, th=4)
+        for r, y in enumerate((-98, -86, -74)):                                                    # shoulder scales: overlapping blades over the top and outside
+            for k, a in enumerate((100, 70, 40, 10, -20)):
+                aa = math.radians(a + (12 if r % 2 else 0)); n = V((s * math.cos(aa), 0, math.sin(aa)))
+                pc = V((s * 58, y + o, 96)) + V((n.x * 14, 0, n.z * 14))
+                pk.fur(L, [(tuple(pc), tuple(n), (s * 0.3 * math.sin(aa), 0.25, -1))], ("fur_l", "fur", "fur_d") if (r + k) % 2 else ("fur2", "fur_l", "fur"),
+                       L=(13, 15), w=(12, 13), seed=300 + r * 10 + k + (s > 0) * 50, th=4)
         for k, (dx, y, z) in enumerate(((-7, -106, 102), (7, -106, 100), (0, -105, 86), (-6, -102, 72), (6, -101, 70),       # scales on the front of the leg
                                         (0, -96, 54), (-5, -100, 40), (5, -101, 38), (0, -104, 26))):
             pk.fur(L, [((s * (58 + dx + (z < 60) * 3), y + o, z), (s * 0.15, -1, 0.1), (0, -0.25, -1))], ("fur_l", "fur", "fur_d") if k % 2 else ("fur2", "fur_l", "fur"),
