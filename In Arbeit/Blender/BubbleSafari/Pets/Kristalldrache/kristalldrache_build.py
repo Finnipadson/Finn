@@ -1,0 +1,238 @@
+"""Kristalldrache v2 - Bubble-Safari-Pet (Kristall, selten), Blockfiguren-Bauweise, nach ansichten-kristall-selten.webp Zeile 3
++ details-kristall-selten.webp Zeile 3 (3/4, FACE, DETAIL A Kopf, DETAIL B Fluegel). KEINE Plattform.
+Headless: blender -b --factory-startup --python kristalldrache_build.py -- <ABS Renders> [sheet|still|all|score]"""
+import sys, os, math, random, importlib
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
+import _petkit as pk; importlib.reload(pk)
+from _petkit import p3, V, M, part
+# PLAN (sheet px = mask px, ground z 0, faces -Y, x+ = its left; side px X -> y = X - 160), measured on the concept grid:
+#   FRONT 313 x 266: wings RAISED, wrist knob x +-105 z 248, outer corner x +-150 z 178, finger tips (cyan crystal claws)
+#     x +-153 z 115 / +-110 z 102 / +-72 z 106; membrane purple at the bones -> magenta -> pink at the scalloped edge.
+#     head z 180..240 (crest to z 262), eyes magenta x +-15 z 206, mouth OPEN z 165..192; pale lavender belly plates x +-25 from z 50
+#     up the throat to z 165 (stacked V-scales); big cyan crystal on each shoulder x +-62 z 60..100; chunky front legs x +-62,
+#     paws x +-(42..84) with 4 lilac claws; hind paws visible outside at x +-92.
+#   SIDE 332 x 263: snout y -155 z 200..215, skull back y -60, eye y -115 z 207; lower jaw tip y -140 z 160; S-neck centre y ~-82,
+#     front edge y -105 (pale plates), crest crystals sweep back from the forehead to y -30 and down the neck; body y -100..100,
+#     belly z 45, back z 118; haunch y -10..60 z 20..110 with a cyan hip crystal; tail drops to y 140 z 45, curls up to a cyan tip
+#     crystal y 140 z 125; crystal spikes (cyan / purple) along spine and tail.
+#   TOP: wings spread sideways x +-155, tail straight back, head forward.
+# CONFLICT: SIDE (drawn turned) shows the wing reaching far back (to y +155); TOP shows only ~80 px depth -> TOP + FRONT win,
+#   wings lean back moderately (WT).
+COL = dict(fur="#4C32AC", fur_l="#6143CD", fur_d="#392389", fur2="#8452E9", dark="#241660", belly="#C9CCF6", belly2="#A79DEE", belly3="#E2E4FB",
+           pink="#F06CE6", pink_l="#F8A6F2", mag="#C548F0", mem="#6A48D4", mem_d="#5236B8", mem_l="#8452E9", bone="#3A2490", bone_l="#4F35B0",
+           cy="#4BADF2", cy_l="#9DE4FF", cy_d="#2B6FD0", pu="#8452E9", pu_l="#C59AF6", pu_d="#5A35B8",
+           mouth="#5A1048", tongue="#E060A8", teeth="#F4F0FF", claw="#D9B8F8", claw_l="#F2E2FF", glow="#FF4CE8", glow_l="#FFC4F6",
+           rim="#1A0E40", nose="#1A0E40", shine="#FFFFFF")
+FUR = ("fur", "fur_l", "fur_d", "belly", "belly2")
+fur = pk.mix("fur", "fur_l", "fur_d", "fur2")
+CY = ("cy_l", "cy", "cy_d"); PU = ("pu_l", "pu", "pu_d")
+EX = 0.7
+def kr(q, p, d, r, h, keys): pk.kristall(q, p, d, r, h, keys, sides=6)
+def plate(q, c, n, w, h, key, d=2.6):
+    """Flat chunky belly / throat plate, its lower edge tilted out (roof tiles)."""
+    pk.pillow(q, c, (w, d, h), M[key], n, (0, 0, 1), ch=0.3, taper=0.8)
+def scales(q, T, kind, rows, angs, flow, keyf, L=17, w=13, e=-1, ex=EX, seed=1, skip=None):
+    """Overlapping block scales (leaf blades, Hirsch / wolf fur style) on a ybody / zbody surface."""
+    rnd = random.Random(seed); k = 0
+    for i, r in enumerate(rows):
+        for a in angs:
+            aa = a + rnd.uniform(-5, 5) + (9 if i % 2 else 0)
+            p, n = (pk.ysurf if kind == "y" else pk.zsurf)(T, r, aa, e, ex)
+            if skip and skip(p, n): continue
+            k += 1; pk.fur(q, [(p, n, flow(p, n))], keyf(p, n), L=(L, L * 1.15), w=(w, w * 1.1), seed=seed * 100 + k, th=4.5)
+
+# ---------------------------------------------------------------- body, legs
+BT = ((-104, 58, 110, 30), (-86, 46, 124, 43), (-56, 42, 130, 50), (-16, 44, 124, 48), (24, 46, 118, 46), (60, 48, 110, 42), (86, 54, 100, 32), (102, 62, 90, 20))
+def _body():
+    q, d = part("Body", (0, -10, 90))
+    pk.ybody(q, BT, lambda i, j: fur(i, j, math.sin(math.radians(pk.ang(j, 18))) > 0.5), n=18, ex=EX, seed=3, front="fur", back="fur_d")
+    dark = lambda p, n: ("fur_d", "fur") if n[2] < -0.3 else ("fur", "fur_l") if n[2] < 0.5 else ("fur_l", "fur2")
+    scales(q, BT, "y", range(-80, 100, 13), [a for a in range(-30, 211, 20) if not 78 < a < 102], lambda p, n: (0, 0.85, -0.45), dark, seed=3,
+           skip=lambda p, n: p[1] < -70 and abs(p[0]) < 34 and n[2] < 0.6)
+    # pale belly: clean overlapping plates in a brick pattern (FRONT / 3/4: pale strip from the throat down between the front legs)
+    for r, z in enumerate(range(52, 134, 9)):
+        xs = (-12, 0, 12) if r % 2 == 0 else (-18, -6, 6, 18)
+        for k, x in enumerate(xs):
+            if abs(x) > 12 + min(r, 5) * 1.6: continue
+            y = (pk.yfront(BT, x, z, EX) or -100) - 2.2
+            plate(q, (x, y, z), (x * 0.01, -1, -0.15), 8.5, 6.5, ("belly", "belly3", "belly", "belly2")[(r + k) % 4])
+    for s in (1, -1):
+        o = 0 if s > 0 else 22                                                     # SIDE: the far legs stand a little behind
+        L, ld = part(f"LegF{'L' if s > 0 else 'R'}", (s * 56, -84 + o, 104), "Body")
+        pk.limb(L, [(s * 54, -82 + o, 112, 22, 24), (s * 60, -72 + o, 58, 18, 19)], lambda j: fur(2, j, j in (2, 3, 4)))          # upper arm, elbow back
+        pk.limb(L, [(s * 60, -72 + o, 62, 16, 17), (s * 62, -90 + o, 22, 15, 15)], lambda j: fur(4, j, j in (2, 3)))              # forearm forward
+        pk.pillow(L, (s * 62, -68 + o, 58), (14, 12, 12), M["fur_d"], (0, 1, 0), ch=0.35)                                       # elbow
+        for k, z in enumerate((100, 86, 72, 44, 32)):                                                                            # leg scales
+            pk.fur(L, [((s * 76, -84 + o + (z < 60) * -10, z), (s, -0.2, 0), (0, 0.3, -1))], ("fur", "fur_l", "fur_d"), L=(15, 17), w=(12, 13), seed=60 + k + (s > 0) * 9, th=4)
+        pk.pillow(L, (s * 60, -86 + o, 98), (17, 20, 20), lambda j: fur(1, j, j in (2, 3, 4)), (s * 0.4, -1, 0.2), ch=0.4)   # shoulder muscle
+        for k, (dx, y, z) in enumerate(((-7, -106, 102), (7, -106, 100), (0, -105, 86), (-6, -102, 72), (6, -101, 70),       # scales on the front of the leg
+                                        (0, -96, 54), (-5, -100, 40), (5, -101, 38), (0, -104, 26))):
+            pk.fur(L, [((s * (58 + dx + (z < 60) * 3), y + o, z), (s * 0.15, -1, 0.1), (0, -0.25, -1))], ("fur_l", "fur", "fur_d") if k % 2 else ("fur2", "fur_l", "fur"),
+                   L=(13, 15), w=(12, 13), seed=150 + k + (s > 0) * 20, th=4)
+        pk.pfote(L, (s * 63, -100 + o, 10), 24, 18, 10, ("fur_l", "fur2"), toes=4)
+        for k in range(4):                                                                                                       # lilac claws
+            kr(L, (s * 63 + (k - 1.5) * 24 * 0.49, -100 + o - 26, 7), (0, -1, -0.5), 5, 14, ("claw_l", "claw", "pu_l"))
+        kr(L, (s * 66, -104 + o, 82), (s * 0.45, -0.55, 1), 11, 40, CY)                                                          # BIG shoulder crystal
+        kr(L, (s * 76, -92 + o, 78), (s * 0.9, -0.1, 0.7), 7, 24, CY)
+        kr(L, (s * 70, -100 + o, 92), (s * 0.8, -0.5, 0.6), 6, 18, PU)
+        oh = 0 if s > 0 else -16
+        H, hd = part(f"LegB{'L' if s > 0 else 'R'}", (s * 50, 24 + oh, 96), "Body")
+        pk.ybody(H, tuple((y + oh, zb, zt, hw, s * 53) for y, zb, zt, hw in ((-14, 48, 86, 13), (0, 34, 102, 18), (20, 28, 110, 21), (42, 30, 106, 20), (62, 46, 88, 14))),
+                 lambda i, j: fur(i + 3, j, math.sin(math.radians(pk.ang(j, 14))) > 0.4), n=14, ex=EX, seed=21 + (s > 0), front='fur', back='fur_d')   # round thigh
+        scales(H, ((-8 + oh, 40, 104, 20, s * 52), (26 + oh, 34, 110, 22, s * 52), (60 + oh, 40, 104, 20, s * 52)), "y", (0 + oh, 26 + oh, 50 + oh),
+               (-30, -5, 20, 45) if s > 0 else (135, 160, 185, 210), lambda p, n: (0, 0.7, -0.7), dark, L=16, w=13, seed=70 + (s > 0))
+        pk.limb(H, [(s * 54, 40 + oh, 52, 16, 17), (s * 54, 62 + oh, 30, 14, 15), (s * 54, 54 + oh, 14, 14, 14)], lambda j: fur(5, j, j in (2, 3)))
+        pk.pfote(H, (s * 54, 48 + oh, 10), 24, 18, 10, ("fur_l", "fur2"), toes=4)
+        for k in range(4):
+            kr(H, (s * 54 + (k - 1.5) * 24 * 0.49, 48 + oh - 26, 7), (0, -1, -0.5), 5, 14, ("claw_l", "claw", "pu_l"))
+        kr(H, (s * 72, 22 + oh, 78), (s * 1, -0.2, 0.55), 9, 30, CY)                                                            # hip crystal (SIDE)
+        kr(H, (s * 70, 40 + oh, 96), (s * 0.8, 0.4, 0.8), 6, 20, PU)
+    for k, y in enumerate((-58, -36, -14, 8, 30, 52, 74)):                                     # spine: big cyan crystals, purple ones beside
+        z = pk.ysurf(BT, y, 90, -4, EX)[0][2]; f = 1 - k * 0.06
+        kr(q, (0, y, z), (0, 0.35, 1), 9 * f, 32 * f, CY)
+        for sx in (1, -1): kr(q, (sx * 12, y + 9, z - 3), (sx * 0.55, 0.4, 1), 5.5 * f, 18 * f, PU)
+
+def _tail():
+    q, d = part("Tail", (0, 90, 78), "Body")
+    C = [(0, 82, 80, 20, 18), (0, 106, 64, 17, 15), (0, 128, 52, 14, 12), (0, 148, 46, 12, 10), (0, 164, 54, 10, 9), (0, 170, 74, 8, 7),
+         (0, 163, 96, 7, 6), (0, 150, 110, 6, 5)]
+    pk.tube(q, C, lambda i, j: fur(i // 2, j, 3 < j < 12), n=14, ex=EX, seed=5, cap1="fur_d")
+    for t in [x * 0.5 for x in range(1, 13)]:                                                  # tail scales on the sides
+        for a in (20, 160, -40, 220):
+            p, n = pk.tube_surf(C, t, a, -1, EX); c0, c1 = V(C[min(int(t), 6)][:3]), V(C[min(int(t), 6) + 1][:3])
+            pk.fur(q, [(p, n, tuple((c1 - c0).normalized()))], ("fur", "fur_l", "fur_d"), L=(14, 16), w=(11, 12), seed=int(t * 40 + a), th=4)
+    for k in range(1, 14):                                                                     # crystal spikes along the top, smaller to the tip
+        p, n = pk.tube_surf(C, k * 0.5, 90, -2, EX)
+        kr(q, p, n, 6.5 - k * 0.25, 22 - k * 0.8, CY if k % 2 else PU)
+    kr(q, (0, 146, 113), (0, -0.55, 1), 7, 28, CY)                                              # cyan tip crystal
+    kr(q, (0, 150, 110), (0.6, -0.2, 0.8), 4.5, 16, PU); kr(q, (0, 150, 110), (-0.6, -0.2, 0.8), 4.5, 16, PU)
+
+# ---------------------------------------------------------------- wings (DETAIL B)
+WT = 0.24          # wings lean back with height (TOP view: ~80 px deep)
+def wing(s):
+    W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 40, -18, 126), "Body")
+    Y = lambda x, y, z: V((s * x, y, z))
+    S, WR, CO = Y(40, -18, 126), Y(100, -34, 248), Y(152, 118, 214)          # flat top edge out to x 152 (FRONT)          # root over the front of the body (SIDE X 145), wrist high
+    TIPS = [Y(156, 70, 124), Y(120, 8, 100), Y(80, -22, 106)]        # cupped: inner panels face the front, outer the side
+    th = 0.04
+    def col(t, k):                                       # t = 0 at the bones .. 1 at the free edge: purple -> magenta -> pink
+        h = k % 3
+        if t < 0.14: return ("mem_d", "mem", "mem_d")[h]
+        if t < 0.28: return ("mem", "mem_l", "mem")[h]
+        if t < 0.44: return ("mem_l", "mag", "mem_l")[h]
+        if t < 0.62: return ("mag", "pink", "mag")[h]
+        return ("pink", "pink_l", "pink")[h]
+    def panel(apex, a, b, k0, sag=0.16, NR=7, NC=3, bones=(True, True)):
+        """Membrane fan between two bones: small tiles (mosaic), scalloped free edge (sag), gradient from the apex."""
+        A, B, C = apex, a, b
+        nrm = (B - A).cross(C - A).normalized()
+        if nrm.y > 0: nrm = -nrm
+        edge = lambda u: B.lerp(C, u).lerp(A, math.sin(math.pi * u) * sag)
+        P = lambda t, u: (A + (edge(u) - A) * t) / 100
+        for i in range(NR):
+            for j in range(NC):
+                t0, t1, u0, u1 = i / NR, (i + 1) / NR, j / NC, (j + 1) / NC
+                c4 = [P(t0, u0), P(t0, u1), P(t1, u1), P(t1, u0)]
+                cen = sum(c4, V()) / 4; c4 = [cen + (p - cen) * 0.95 for p in c4]
+                off = nrm * ((i + j) % 2) * 0.006
+                pk.bp.hexa(W, [p - nrm * th / 2 + off for p in c4], [p + nrm * th / 2 + off for p in c4], M[col((t0 + t1) / 2, i * 2 + j + k0)])
+        return nrm
+    nrm = panel(WR, CO, TIPS[0], 0, sag=0.12, NR=9, NC=3)            # all fingers fan out from the wrist (bat wing, scalloped)
+    panel(WR, TIPS[0], TIPS[1], 1, sag=0.13, NR=8, NC=3)
+    panel(WR, TIPS[1], TIPS[2], 2, sag=0.13, NR=8, NC=3)
+    panel(WR, TIPS[2], S, 1, sag=0.08, NC=2)
+    bone = lambda j: M["bone" if j % 2 else "bone_l"]
+    seg = lambda a, b, r0, r1: pk.limb(W, [tuple(a) + (r0, r0), tuple(b) + (r1, r1)], bone, up=(0, -1, 0))
+    seg(S, WR, 10, 8); seg(WR, CO, 7.5, 5.5)                                                    # arm, top bone
+    for a in TIPS: seg(WR, a, 6, 4.5)                                                           # fingers
+    for a, b, n_, r in ((S, WR, 2, 8), (WR, CO, 4, 7), (WR, TIPS[0], 2, 6), (WR, TIPS[1], 1, 6), (WR, TIPS[2], 1, 6)):   # knuckle blocks (DETAIL B: mostly on the top bone)
+        for k in range(n_):
+            p = a.lerp(b, (k + 1) / (n_ + 1)); pk.pillow(W, tuple(p), (r, r * 0.8, r * 0.75), M["fur_d"], tuple((b - a).normalized()), tuple(nrm), ch=0.35)
+    for a in TIPS:                                                                              # cyan crystal claws at the finger tips
+        kr(W, tuple(a), (0, 0.05, -1), 5, 18, CY)
+    kr(W, tuple(CO), (s * 0.8, 0.1, -0.2), 4.5, 14, CY)
+    pk.pillow(W, tuple(WR), (11, 10, 10), M["fur_d"], ch=0.35)                                   # wrist knob
+    kr(W, tuple(WR + V((0, 0, 4))), (-s * 0.35, -0.1, 1), 6.5, 20, PU)                          # thumb claw on the wrist (purple)
+    kr(W, tuple(WR + V((s * 4, 0, 2))), (s * 0.5, -0.3, 0.8), 4, 12, CY)
+
+def _wings():
+    for s in (1, -1): wing(s)
+
+# ---------------------------------------------------------------- neck, head (FACE, DETAIL A)
+NC_ = [(0, -78, 112, 28, 28), (0, -84, 138, 24, 25), (0, -88, 160, 21, 22), (0, -88, 180, 19, 20), (0, -86, 198, 18, 19)]
+def _neck():
+    q, d = part("Neck", (0, -80, 130), "Body")
+    pk.tube(q, NC_, lambda i, j: fur(i + 3, j, False), n=16, ex=EX, seed=8)
+    ctr = lambda z: pk.lerp(((112, -78), (138, -84), (160, -88), (180, -88), (198, -86)), z)[0]
+    for r, z in enumerate(range(124, 192, 9)):                                                  # pale throat plates (brick pattern)
+        rad = 28 - (z - 112) * 0.115
+        for k, x in enumerate((-7, 7) if r % 2 else (-11, 0, 11)):
+            if abs(x) > rad * 0.5: continue
+            plate(q, (x, ctr(z) - math.sqrt(max(rad * rad * 0.74 - x * x, 1)) - 2.0, z), (x * 0.02, -1, -0.12), 8, 6, ("belly", "belly3", "belly", "belly2")[(r + k) % 4])
+    for t in [x * 0.5 for x in range(0, 9)]:                                                    # side scales on the neck
+        for a in (10, 170):
+            p, n = pk.tube_surf(NC_, t, a, -1, EX)
+            pk.fur(q, [(p, n, (0, 0.3, -1))], ("fur", "fur_l", "fur_d"), L=(14, 16), w=(12, 13), seed=int(t * 30 + a), th=4)
+    for k, (y, z) in enumerate(((-68, 186), (-64, 166), (-60, 146), (-55, 126))):              # crest continues down the back of the neck
+        kr(q, (0, y, z), (0, 1, 0.45), 8 - k * 0.6, 30 - k * 3, CY if k % 2 == 0 else PU)
+        for sx in (1, -1): kr(q, (sx * 10, y + 2, z - 6), (sx * 0.5, 1, 0.3), 4.5, 15, PU if k % 2 == 0 else CY)
+
+EYE = tuple((a * 1.15, b * 1.15) for a, b in ((-9, -4), (-7, 2), (5, 6), (11, 4), (10, -2), (1, -5)))           # slanted almond eye, outer corner up (a = outward, b = up)
+def eye(q, s, c, n):
+    n, u, sd = pk.frame(n); C = p3(*c); sd = sd * s
+    poly = lambda k, e, da=0, db=0: [C + sd * ((a * k + da) / 100) + u * ((b * k + db) / 100) + n * (e / 100) for a, b in EYE]
+    pk.bp.loft(q, [poly(1.22, -2), poly(1.22, 0.8)], M["rim"])
+    pk.bp.loft(q, [poly(1.0, 0.4), poly(1.0, 1.5)], M["glow"])
+    pk.bp.loft(q, [poly(0.45, 1.0, 1, 0.5), poly(0.45, 2.0, 1, 0.5)], M["glow_l"])
+    pk.bp.loft(q, [poly(0.18, 1.4, -3, 2), poly(0.18, 2.4, -3, 2)], M["shine"])
+    return lambda a, b, e: C + sd * (a / 100) + u * (b / 100) + n * e
+
+# DETAIL A / 3/4: long low snout with a slight upturn at the nose, flat skull, eye set back under a heavy brow; the head is SHORT
+# behind the eye - the long crystal mane sweeps back from the skull over the neck (not an upright crown).
+HT = ((-166, 195, 206, 8), (-154, 191, 211, 11), (-140, 189, 214, 13), (-126, 188, 218, 16), (-112, 188, 226, 20), (-99, 188, 230, 22), (-87, 190, 228, 21), (-77, 194, 220, 17))
+JT = ((-150, 147, 156, 7), (-134, 149, 162, 10), (-116, 155, 171, 13), (-100, 164, 181, 15), (-86, 173, 190, 14))      # lower jaw, opened ~30 deg
+def _head():
+    q, d = part("Head", (0, -104, 214), "Neck")
+    def mat(i, j):
+        a = pk.ang(j, 18); sn = math.sin(math.radians(a))
+        if i <= 3 and sn < -0.55: return M["belly2"]                                           # pale upper lip edge
+        return fur(i, j, sn > 0.5)
+    pk.ybody(q, HT, mat, n=18, ex=0.66, seed=11, front="fur_l", back="fur")
+    scales(q, HT, "y", (-100, -88), (25, 155), lambda p, n: (0, 1, -0.2), lambda p, n: ("fur", "fur_l"), L=13, w=11, ex=0.66, seed=12)
+    pk.pillow(q, (0, -116, 181), (13, 30, 8), M["mouth"], ch=0.3)                                # dark mouth inside
+    pk.pillow(q, (0, -146, 213), (8, 16, 2.5), M["fur_l"], (0, -0.2, 1), (0, -1, 0), ch=0.35)      # snout ridge plate
+    pk.pillow(q, (0, -124, 220), (10, 10, 2.5), M["fur2"], (0, -0.35, 1), (0, -1, 0), ch=0.35)     # forehead plate
+    for s in (1, -1):
+        pk.pillow(q, (s * 5, -165, 204), (2.6, 2.2, 2.0), M["nose"], (s * 0.3, -1, 0.5), ch=0.4)   # nostrils
+        kr(q, (s * 6, -160, 208), (s * 0.3, -0.4, 1), 2.6, 8, PU)                                 # little nose horns (DETAIL A)
+        pk.bp.chunk(q, p3(s * 7.5, -150, 190), p3(s * 7.5, -151, 177), V((0, -1, 0)), 0.05, 0.04, 0.008, 0.008, M["teeth"], 0.3)   # upper fangs
+        for k in range(6):                                                                     # jagged triangular upper tooth row
+            y = -141 + k * 8.5; x = 9.5 + k * 1.9; L = 7 if k % 2 == 0 else 5
+            pk.bp.chunk(q, p3(s * x, y, 189), p3(s * x, y, 189 - L), V((s, 0, 0)), 0.045, 0.04, 0.006, 0.006, M["teeth"], 0.3)
+        pe, ne = pk.ysurf(HT, -112, 90 - s * 58, 0.4, 0.66)                                    # on the side of the skull, set back
+        nE = (ne[0] * 0.75, -1.0, 0.25); E = eye(q, s, pe, nE)
+        pk.braue(q, E, 14, 8, "fur_d", s, w=16, th=5, lift=1.0, drop=9, depth=0.07)                 # heavy brow ridge, low at the nose
+        kr(q, (s * 19, -88, 192), (s * 0.85, 0.6, -0.15), 4.5, 18, PU)                            # small cheek spike at the jaw hinge
+    # crystal mane: long crystals sweep BACK and up from the skull in 3 layers (centre, middle, outer), cyan / purple alternating
+    for x, y, z, n, r, h, k in (
+            (0, -112, 228, (0, 0.55, 1), 7, 26, PU), (0, -100, 232, (0, 0.9, 0.85), 9.5, 42, CY), (0, -86, 230, (0, 1, 0.6), 9, 44, PU),
+            (0, -76, 222, (0, 1, 0.42), 8, 38, CY),
+            (9, -108, 228, (0.3, 0.7, 1), 6, 26, CY), (12, -96, 228, (0.35, 1, 0.75), 8, 38, PU), (12, -84, 224, (0.4, 1, 0.5), 8, 40, CY),
+            (12, -74, 214, (0.45, 1, 0.3), 7, 32, PU),
+            (19, -100, 220, (0.75, 0.9, 0.55), 6.5, 30, CY), (21, -88, 214, (0.8, 1, 0.3), 7, 34, PU), (20, -78, 204, (0.8, 1, 0.1), 6, 28, CY)):
+        for sx in ((1,) if x == 0 else (1, -1)):
+            kr(q, (sx * x, y, z), (sx * n[0], n[1], n[2]), r, h, k)
+    J, jd = part("Jaw", (0, -86, 184), "Head")
+    pk.ybody(J, JT, lambda i, j: M["belly2" if math.sin(math.radians(pk.ang(j, 14))) < -0.2 else ("fur_l" if (i + j) % 3 else "fur")], n=14, ex=0.66, front="fur_l", back="fur")
+    pk.pillow(J, (0, -118, 168), (9, 24, 3), M["tongue"], ch=0.35)
+    top = lambda y: pk.lerp(tuple((a, c) for a, b, c, w in JT), y)[0]
+    for s in (1, -1):
+        pk.bp.chunk(J, p3(s * 6.5, -143, top(-143) - 1), p3(s * 6.5, -144, top(-143) + 10), V((0, -1, 0)), 0.045, 0.036, 0.007, 0.007, M["teeth"], 0.3)   # lower fangs
+        for k in range(5):
+            y = -132 + k * 8.5; x = 8.5 + k * 1.6; L = 6 if k % 2 else 4.5
+            pk.bp.chunk(J, p3(s * x, y, top(y) - 1), p3(s * x, y, top(y) - 1 + L), V((s, 0, 0)), 0.04, 0.036, 0.006, 0.006, M["teeth"], 0.3)
+
+STEPS = [("body", _body), ("tail", _tail), ("wings", _wings), ("neck", _neck), ("head", _head)]
+pk.main("Kristalldrache", "kristall-selten", 2, COL, FUR, STEPS, HERE, light=1.2, side_az=70, gaps=0.4,
+        glow={"glow": 3.0, "glow_l": 2.0, "cy": 1.1, "cy_l": 1.0, "cy_d": 0.6, "pink": 0.25, "pink_l": 0.2, "mag": 0.15},
+        shots=[((0, -110, 210), 70, 6, 160), ((110, -20, 170), 15, 4, 220)])     # A: Kopf von der Seite (DETAIL A), B: linker Fluegel (DETAIL B)
