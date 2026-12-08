@@ -2,20 +2,61 @@
  "name": "Pilzhutwaschbaer",
  "height_studs": 4.0,
  "colors": 31,
+ "tris_raw": 22136,
  "parts": [
   {
-   "mesh": "Glow",
+   "mesh": "Body_Glow",
    "tris": 16,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 18000,
+   "mesh": "Body",
+   "tris": 11204,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
-   "tris": 4120,
+   "mesh": "EarL",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "Hat",
+   "tris": 5352,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2172,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 184,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 184,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 2492,
    "neon": false
   }
  ],
@@ -23,5 +64,87 @@
   2.96,
   4.51,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.002,
+    -0.259,
+    -0.946
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.765,
+    -0.782,
+    0.937
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.769,
+    -0.782,
+    0.937
+   ]
+  },
+  "Hat": {
+   "parent": "Head",
+   "pivot": [
+    -0.002,
+    -0.886,
+    0.623
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.002,
+    -1.061,
+    -0.074
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.73,
+    0.543,
+    -1.19
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.734,
+    0.543,
+    -1.19
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.625,
+    -1.061,
+    -1.294
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.63,
+    -1.061,
+    -1.294
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.002,
+    0.891,
+    -1.294
+   ]
+  }
+ }
 }

@@ -171,3 +171,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Namen: Loewenzahnfuchs = `Pusteblumenfuchs`, Pilzkroete = `Fliegenpilzkroete`, Seehund = `Robbe`, Gluehfledermaus = `Leuchtfledermaus`.
 - Dreiecke: meist 5–25k; schwer: Moosdachs ~70k, Bluetenlamm 46k, Moosschildkroete 44k, Moosmaus 37k (jeder Block ist eigene Box → Zusammenfassen bringt nichts; ggf. Fell-Schindeln ausdünnen).
 - Geprüft: Playtest-Server baut alle 24 als Mesh (`Koerper` da, keine Warnungen); Edit-Vorschau mit `TierModelle.bauen` je Welt von vorne: alle 24 schauen nach vorne, Farben/Gesichter/Glow stimmen. Studio ist im Playtest einmal weggebrochen (Änderungen blieben erhalten); Playtest-Viewport ist schwarz, wenn Studio im Hintergrund ist → Edit-Vorschau nehmen.
+
+## Idle-Animation + Glieder-Pets (08.12.2026)
+- 27 Blender-Pets (24 + Kristallwolf/-motte/-drache) neu exportiert mit `pet_roblox_export.py --glieder`: ein MeshPart je Blender-Teil (`<Key>`, `<Key>_Glow`), Manifest hat `joints` (Eltern + Drehpunkt).
+- Asset-IDs: `Blender/BubbleSafari/Pets/glieder_ids.json`. `Blender/_Skripte/pet_glieder_lua.py` erzeugt daraus `Scripts/Bauen/PetGlieder.lua` (Edit-Modus, baut `ReplicatedStorage.TierMeshes`, alte Einträge -> `ServerStorage.TierMeshes_Backup`).
+- Achsen Blender -> Roblox: (x,y,z) -> (-x,z,y), 1 BU = 1 Stud. Drehpunkt-Attribute `J_<Glied>` (Modellraum, Skala 1, Boden-Mitte=0) + `E_<Glied>` (Eltern) am Model; `TierModelle.lua` kopiert sie und setzt Tag `PetIdle`.
+- `StarterPlayerScripts/PetIdle.client.lua`: Body atmet, Beine gegenläufig (bleiben am Boden), Kopf schaut, Kiefer, Schwanz, Ohren zucken, Flügel, Antennen, Flossen; nur Pets < 150 Studs; BulkMoveTo.
+- Ohne Idle (noch Block-Bau, kein Blender-Mesh): Glimmereule, Wurzelgeistelch, Pilzkoenigbaer, Irrlichtreiher, Seerosenkrokodil, Schneeleopard, Nebelschlange, Yeti, Eisrentier. Hub-Karussell-Modelle (Map.lua, Edit-Modus gebaut) bräuchten Neubau für den Tag.

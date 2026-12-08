@@ -2,15 +2,51 @@
  "name": "Pinguin",
  "height_studs": 4.0,
  "colors": 17,
+ "tris_raw": 4990,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 520,
+   "mesh": "Body",
+   "tris": 2574,
+   "neon": false
+  },
+  {
+   "mesh": "FootL",
+   "tris": 240,
+   "neon": false
+  },
+  {
+   "mesh": "FootR",
+   "tris": 240,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 400,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 4470,
+   "mesh": "Head",
+   "tris": 952,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 60,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 230,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 60,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 230,
    "neon": false
   }
  ],
@@ -18,5 +54,55 @@
   3.01,
   2.96,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.082,
+    -0.456
+   ]
+  },
+  "FootL": {
+   "parent": "Body",
+   "pivot": [
+    0.402,
+    -0.134,
+    -1.846
+   ]
+  },
+  "FootR": {
+   "parent": "Body",
+   "pivot": [
+    -0.402,
+    -0.134,
+    -1.846
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.536,
+    0.533
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.927,
+    0.02,
+    -0.054
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.927,
+    0.02,
+    -0.054
+   ]
+  }
+ }
 }

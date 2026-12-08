@@ -2,10 +2,46 @@
  "name": "Schilfente",
  "height_studs": 4.0,
  "colors": 28,
+ "tris_raw": 7230,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 7230,
+   "mesh": "Body",
+   "tris": 1912,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 1840,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "Neck",
+   "tris": 144,
+   "neon": false
+  },
+  {
+   "mesh": "Reeds",
+   "tris": 694,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1196,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1196,
    "neon": false
   }
  ],
@@ -13,5 +49,71 @@
   2.49,
   3.58,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.004,
+    0.183,
+    -0.853
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.135,
+    -0.276,
+    0.621
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.487,
+    0.019,
+    -1.508
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.496,
+    0.019,
+    -1.508
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    -0.135,
+    -0.44,
+    0.032
+   ]
+  },
+  "Reeds": {
+   "parent": "Body",
+   "pivot": [
+    0.586,
+    0.74,
+    -0.198
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    1.061,
+    0.347,
+    -0.624
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -1.069,
+    0.347,
+    -0.624
+   ]
+  }
+ }
 }

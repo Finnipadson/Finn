@@ -2,10 +2,51 @@
  "name": "Wiesenhase",
  "height_studs": 4.0,
  "colors": 24,
+ "tris_raw": 17268,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 17268,
+   "mesh": "Body",
+   "tris": 6656,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 408,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 408,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 5048,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 988,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 984,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 140,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 140,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 2492,
    "neon": false
   }
  ],
@@ -13,5 +54,79 @@
   2.1,
   3.15,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.002,
+    -0.161,
+    -1.221
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.337,
+    -0.499,
+    0.574
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.34,
+    -0.499,
+    0.574
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.002,
+    -0.533,
+    -0.07
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.676,
+    0.212,
+    -1.458
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.679,
+    0.212,
+    -1.458
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.405,
+    -0.872,
+    -1.289
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.408,
+    -0.872,
+    -1.289
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.002,
+    1.025,
+    -0.95
+   ]
+  }
+ }
 }

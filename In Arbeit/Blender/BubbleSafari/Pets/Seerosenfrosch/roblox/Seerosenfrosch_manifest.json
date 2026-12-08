@@ -2,10 +2,41 @@
  "name": "Seerosenfrosch",
  "height_studs": 4.0,
  "colors": 18,
+ "tris_raw": 8708,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 8708,
+   "mesh": "Body",
+   "tris": 2948,
+   "neon": false
+  },
+  {
+   "mesh": "Face",
+   "tris": 912,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 720,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 720,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 448,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 448,
+   "neon": false
+  },
+  {
+   "mesh": "Pad",
+   "tris": 2512,
    "neon": false
   }
  ],
@@ -13,5 +44,63 @@
   4.84,
   4.68,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.371,
+    -0.606
+   ]
+  },
+  "Face": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.607,
+    0.186
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.543,
+    0.964,
+    -1.001
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.543,
+    0.964,
+    -1.001
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.108,
+    -1.212,
+    -0.803
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.108,
+    -1.212,
+    -0.803
+   ]
+  },
+  "Pad": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.529,
+    0.977
+   ]
+  }
+ }
 }

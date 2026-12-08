@@ -2,25 +2,56 @@
  "name": "Moosschildkroete",
  "height_studs": 4.0,
  "colors": 14,
+ "tris_raw": 44284,
  "parts": [
   {
-   "mesh": "Glow",
+   "mesh": "Body",
+   "tris": 1056,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
    "tris": 56,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
+   "mesh": "Head",
+   "tris": 2136,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 248,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 248,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 248,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 248,
+   "neon": false
+  },
+  {
+   "mesh": "Shell",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
+   "mesh": "Shell_2",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_3",
-   "tris": 8228,
+   "mesh": "Shell_3",
+   "tris": 4044,
    "neon": false
   }
  ],
@@ -28,5 +59,63 @@
   4.96,
   5.97,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.04,
+    0.418,
+    -1.011
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.04,
+    -1.736,
+    -0.423
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.684,
+    1.828,
+    -1.207
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.763,
+    1.828,
+    -1.207
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.605,
+    -1.11,
+    -1.207
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.685,
+    -1.11,
+    -1.207
+   ]
+  },
+  "Shell": {
+   "parent": "Body",
+   "pivot": [
+    -0.04,
+    0.457,
+    -0.032
+   ]
+  }
+ }
 }

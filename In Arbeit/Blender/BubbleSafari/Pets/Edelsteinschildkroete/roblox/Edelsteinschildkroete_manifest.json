@@ -2,15 +2,71 @@
  "name": "Edelsteinschildkroete",
  "height_studs": 4.0,
  "colors": 21,
+ "tris_raw": 7972,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 1000,
+   "mesh": "Body",
+   "tris": 1056,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 88,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 6972,
+   "mesh": "Head",
+   "tris": 1628,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 116,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 132,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 116,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 132,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 116,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 132,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 116,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 132,
+   "neon": false
+  },
+  {
+   "mesh": "Shell_Glow",
+   "tris": 448,
+   "neon": true
+  },
+  {
+   "mesh": "Shell",
+   "tris": 3760,
    "neon": false
   }
  ],
@@ -18,5 +74,63 @@
   4.71,
   5.83,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.426,
+    -1.045
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.87,
+    -0.556
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.468,
+    1.743,
+    -1.233
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.468,
+    1.743,
+    -1.233
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.43,
+    -1.042,
+    -1.233
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.43,
+    -1.042,
+    -1.233
+   ]
+  },
+  "Shell": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.426,
+    -0.104
+   ]
+  }
+ }
 }

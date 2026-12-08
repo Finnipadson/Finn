@@ -2,15 +2,76 @@
  "name": "Gluehfledermaus",
  "height_studs": 4.0,
  "colors": 27,
+ "tris_raw": 6400,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 1536,
+   "mesh": "Body_Glow",
+   "tris": 80,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 4864,
+   "mesh": "Body",
+   "tris": 1208,
+   "neon": false
+  },
+  {
+   "mesh": "EarL_Glow",
+   "tris": 308,
+   "neon": true
+  },
+  {
+   "mesh": "EarL",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "EarR_Glow",
+   "tris": 308,
+   "neon": true
+  },
+  {
+   "mesh": "EarR",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "FootL",
+   "tris": 112,
+   "neon": false
+  },
+  {
+   "mesh": "FootR",
+   "tris": 112,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 128,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1912,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 356,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 640,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 356,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 640,
    "neon": false
   }
  ],
@@ -18,5 +79,71 @@
   6.39,
   4.14,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    -0.024,
+    -0.145
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.523,
+    -0.965,
+    0.83
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.523,
+    -0.965,
+    0.83
+   ]
+  },
+  "FootL": {
+   "parent": "Body",
+   "pivot": [
+    0.279,
+    0.708,
+    -0.842
+   ]
+  },
+  "FootR": {
+   "parent": "Body",
+   "pivot": [
+    -0.279,
+    0.708,
+    -0.842
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.139,
+    0.308
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.453,
+    0.185,
+    0.343
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.453,
+    0.185,
+    0.343
+   ]
+  }
+ }
 }

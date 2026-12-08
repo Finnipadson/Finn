@@ -2,15 +2,56 @@
  "name": "Schneeeule",
  "height_studs": 4.0,
  "colors": 16,
+ "tris_raw": 12548,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 1394,
+   "mesh": "Body_Glow",
+   "tris": 690,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 11154,
+   "mesh": "Body",
+   "tris": 8326,
+   "neon": false
+  },
+  {
+   "mesh": "FootL",
+   "tris": 144,
+   "neon": false
+  },
+  {
+   "mesh": "FootR",
+   "tris": 144,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 244,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1500,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 230,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 520,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 230,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 520,
    "neon": false
   }
  ],
@@ -18,5 +59,55 @@
   3.23,
   3.72,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.247,
+    -0.356
+   ]
+  },
+  "FootL": {
+   "parent": "Body",
+   "pivot": [
+    0.431,
+    -0.579,
+    -1.781
+   ]
+  },
+  "FootR": {
+   "parent": "Body",
+   "pivot": [
+    -0.431,
+    -0.579,
+    -1.781
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.043,
+    0.903
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    1.293,
+    0.084,
+    -0.025
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -1.293,
+    0.084,
+    -0.025
+   ]
+  }
+ }
 }

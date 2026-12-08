@@ -2,15 +2,76 @@
  "name": "Kristallechse",
  "height_studs": 4.0,
  "colors": 22,
+ "tris_raw": 6380,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 1940,
+   "mesh": "Body_Glow",
+   "tris": 468,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 4440,
+   "mesh": "Body",
+   "tris": 1280,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 556,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2466,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 260,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 224,
    "neon": false
   }
  ],
@@ -18,5 +79,63 @@
   3.73,
   5.92,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    -0.186,
+    -1.018
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.836,
+    0.049
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.712,
+    0.622,
+    -1.018
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.712,
+    0.622,
+    -1.018
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.809,
+    -0.736,
+    -1.018
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.809,
+    -0.736,
+    -1.018
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.622,
+    -0.953
+   ]
+  }
+ }
 }

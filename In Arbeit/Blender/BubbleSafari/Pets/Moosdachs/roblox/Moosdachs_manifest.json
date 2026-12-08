@@ -2,25 +2,61 @@
  "name": "Moosdachs",
  "height_studs": 4.0,
  "colors": 27,
+ "tris_raw": 69600,
  "parts": [
   {
-   "mesh": "Panzer_1",
+   "mesh": "Body",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
+   "mesh": "Body_2",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_3",
+   "mesh": "Body_3",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_4",
-   "tris": 15600,
+   "mesh": "Body_4",
+   "tris": 12124,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2436,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 200,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 200,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 200,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 200,
    "neon": false
   }
  ],
@@ -28,5 +64,71 @@
   3.73,
   5.31,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.005,
+    0.586,
+    -0.353
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.91,
+    -0.951,
+    1.367
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.92,
+    -0.951,
+    1.367
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.005,
+    -1.427,
+    0.013
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.129,
+    1.793,
+    -1.085
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.14,
+    1.793,
+    -1.085
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.056,
+    -0.769,
+    -1.085
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.066,
+    -0.769,
+    -1.085
+   ]
+  }
+ }
 }

@@ -2,15 +2,36 @@
  "name": "Blumenigel",
  "height_studs": 4.0,
  "colors": 26,
+ "tris_raw": 28152,
  "parts": [
   {
-   "mesh": "Panzer_1",
+   "mesh": "Body",
+   "tris": 2000,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 1782,
+   "neon": false
+  },
+  {
+   "mesh": "Quills",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
-   "tris": 10152,
+   "mesh": "Quills_2",
+   "tris": 6128,
    "neon": false
   }
  ],
@@ -18,5 +39,47 @@
   4.66,
   5.49,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.009,
+    0.396,
+    -0.786
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.892,
+    -1.29,
+    0.097
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.874,
+    -1.29,
+    0.097
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.009,
+    -1.411,
+    -0.786
+   ]
+  },
+  "Quills": {
+   "parent": "Body",
+   "pivot": [
+    0.009,
+    0.396,
+    0.017
+   ]
+  }
+ }
 }

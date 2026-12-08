@@ -983,12 +983,25 @@ function T.bauen(artId, groesse, material)
 					p.CFrame = CFrame.new(0, gr2.Y / 2, 0) * (cf:Inverse() * p.CFrame)
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 					local vol = p.Size.X * p.Size.Y * p.Size.Z
-					if p.Name:sub(1, 6) == "Panzer" and vol > groesst then groesst, mp = vol, p end
+					local glied = p:GetAttribute("Glied")
+					local rumpf = p.Name:sub(1, 6) == "Panzer" or (glied == "Body" and p.Material ~= Enum.Material.Neon)
+					if rumpf and vol > groesst then groesst, mp = vol, p end
 					p.Parent = m
 				end
 			end
 			kopie:Destroy()
 			if mp then mp.Name = "Koerper" end
+			-- Glieder fuer die Idle-Animation (PetIdle.client.lua): Drehpunkte J_<Teil> (Modellraum bei Skala 1, Boden-Mitte = 0),
+			-- Eltern E_<Teil>; die Vorlage speichert sie relativ zur Bounding-Box-Mitte und geteilt durch die Hoehe.
+			local glieder = false
+			for name, wert in vorlage:GetAttributes() do
+				if name:sub(1, 2) == "J_" and typeof(wert) == "Vector3" then
+					m:SetAttribute(name, Vector3.new(0, gr2.Y / 2, 0) + wert * gr2.Y)
+					m:SetAttribute("E_" .. name:sub(3), vorlage:GetAttribute("E_" .. name:sub(3)) or "")
+					glieder = true
+				end
+			end
+			if glieder then game:GetService("CollectionService"):AddTag(m, "PetIdle") end
 		else
 			mp = vorlage:Clone()
 			mp.Name = "Koerper"

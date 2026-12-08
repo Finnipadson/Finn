@@ -12,6 +12,7 @@ local liste = {
 	{ "ServerScriptService/Tierschau.server.lua", "Script", game.ServerScriptService, "Tierschau" },
 	{ "StarterPlayerScripts/Client.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "Client" },
 	{ "StarterPlayerScripts/LadenAnimation.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "LadenAnimation" },
+	{ "StarterPlayerScripts/PetIdle.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "PetIdle" },
 }
 local out = {}
 for _, e in liste do

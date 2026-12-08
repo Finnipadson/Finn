@@ -2,15 +2,51 @@
  "name": "Loewenzahnfuchs",
  "height_studs": 4.0,
  "colors": 28,
+ "tris_raw": 21456,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 18000,
+   "mesh": "Body",
+   "tris": 6782,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
-   "tris": 3456,
+   "mesh": "EarL",
+   "tris": 384,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 384,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 6208,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 212,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 212,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 152,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 152,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 6866,
    "neon": false
   }
  ],
@@ -18,5 +54,79 @@
   2.3,
   4.2,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.001,
+    -0.126,
+    -0.67
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.562,
+    -0.887,
+    1.148
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.561,
+    -0.887,
+    1.148
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -0.953,
+    -0.009
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.463,
+    0.882,
+    -0.835
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.462,
+    0.584,
+    -0.835
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.397,
+    -1.068,
+    -0.901
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.396,
+    -0.771,
+    -0.901
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    0.964,
+    -0.504
+   ]
+  }
+ }
 }

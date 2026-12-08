@@ -2,20 +2,51 @@
  "name": "Bluetenlamm",
  "height_studs": 4.0,
  "colors": 25,
+ "tris_raw": 45856,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 17998,
+   "mesh": "Body",
+   "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
-   "tris": 17996,
+   "mesh": "Body_2",
+   "tris": 8896,
    "neon": false
   },
   {
-   "mesh": "Panzer_3",
-   "tris": 9862,
+   "mesh": "EarL",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 17048,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 416,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 416,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 416,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 416,
    "neon": false
   }
  ],
@@ -23,5 +54,71 @@
   3.32,
   4.02,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.195,
+    -0.635
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.97,
+    -0.775,
+    0.802
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.97,
+    -0.775,
+    0.802
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.703,
+    -0.024
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.539,
+    1.022,
+    -1.066
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.539,
+    1.022,
+    -1.066
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.539,
+    -0.595,
+    -1.066
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.539,
+    -0.595,
+    -1.066
+   ]
+  }
+ }
 }

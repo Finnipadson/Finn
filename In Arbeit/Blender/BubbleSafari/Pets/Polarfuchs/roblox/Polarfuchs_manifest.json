@@ -2,20 +2,66 @@
  "name": "Polarfuchs",
  "height_studs": 4.0,
  "colors": 13,
+ "tris_raw": 23904,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 468,
+   "mesh": "Body_Glow",
+   "tris": 300,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 18000,
+   "mesh": "Body",
+   "tris": 9780,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
-   "tris": 5436,
+   "mesh": "EarL",
+   "tris": 104,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 104,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 108,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 4272,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 350,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 350,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 290,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 290,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 60,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 7788,
    "neon": false
   }
  ],
@@ -23,5 +69,79 @@
   2.46,
   5.63,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.019,
+    -0.415,
+    -0.545
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.57,
+    -1.454,
+    1.36
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.608,
+    -1.454,
+    1.36
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.019,
+    -1.385,
+    0.424
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.57,
+    0.728,
+    -0.892
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.608,
+    0.728,
+    -0.892
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    -1.454,
+    -0.892
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.539,
+    -1.454,
+    -0.892
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.019,
+    0.936,
+    -0.441
+   ]
+  }
+ }
 }

@@ -3,7 +3,10 @@ Headless: blender -b <pet>.blend --python pet_roblox_export.py -- <out_dir> <Nam
 - Umriss (Solidify BK_Outline*) und Bevel werden weggelassen (Bevel verdreifacht die Dreiecke).
 - Alle Farben in eine 256-px-Palette (8x8 Zellen a 32 px); jede Flaeche bekommt die UV der Zellmitte.
 - Nicht leuchtende Flaechen -> Panzer_1..n (je <= 18000 Dreiecke), leuchtende -> Glow (in Roblox Neon).
-- 1 BU = 1 Stud, Boden bei 0, mittig, Vorderseite (-Y in Blender) -> -Z in Roblox."""
+- 1 BU = 1 Stud, Boden bei 0, mittig, Vorderseite (-Y in Blender) -> -Z in Roblox.
+- --glieder: je Blender-Teil (Body, Head, Jaw, Tail, WingL, EarR, ...) eigene Meshes <Teil>, <Teil>_Glow, <Teil>_2 ...;
+  das Manifest bekommt "joints" {Teil: {parent, pivot}} (pivot relativ zur Bounding-Box-Mitte, Studs, Blender-Achsen)
+  -> Idle-Animation in Roblox (PetIdle.client.lua)."""
 import bpy, bmesh, sys, os, json
 from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -24,7 +27,14 @@ for o in src:
     for md in o.modifiers:
         if md.type in ("SOLIDIFY", "BEVEL"): md.show_viewport = False
 bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
-faces, colors = [], {}          # faces: (glow, colour index, [world coords])
+GLIEDER = "--glieder" in argv
+key_of = lambda o: o.name.split("_")[1] if o.name.count("_") >= 1 else None   # <Pet>_<Teil>[_Trim|_Print]
+joints = {}
+for o in src:
+    kk = key_of(o)
+    if kk and kk not in joints and not o.name.endswith(("_Trim", "_Print")):
+        joints[kk] = {"parent": key_of(o.parent) if o.parent else None, "pivot_bu": tuple(o.matrix_world.translation)}
+faces, colors = [], {}          # faces: (glow, colour index, [world coords], joint key)
 for o in src:
     me = bpy.data.meshes.new_from_object(o.evaluated_get(deps)); me.transform(o.matrix_world)
     for p in me.polygons:
@@ -32,7 +42,7 @@ for o in src:
         if m is None or m.name in ("BK_Outline", "Material") or m.name.startswith("BK_Outline"): continue
         c = tuple(round(v, 3) for v in mat_color(m)); glow = bool(m.get("bk_glow", 0))
         ci = colors.setdefault(c, len(colors))
-        faces.append((glow, ci, [me.vertices[i].co.copy() for i in p.vertices]))
+        faces.append((glow, ci, [me.vertices[i].co.copy() for i in p.vertices], key_of(o) or "Body"))
     bpy.data.meshes.remove(me)
 assert len(colors) <= GRID * GRID, f"zu viele Farben: {len(colors)}"
 
@@ -64,7 +74,7 @@ def simplify(fl):
     Returns [(colour index, [3 coords])]."""
     if not fl: return []
     bm = bmesh.new()
-    for glow, ci, vs in fl:
+    for glow, ci, vs, *_ in fl:
         try: nf = bm.faces.new([bm.verts.new((v - off) * k) for v in vs]); nf.material_index = ci
         except ValueError: pass
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
@@ -74,9 +84,16 @@ def simplify(fl):
     out = [(f.material_index, [v.co.copy() for v in f.verts]) for f in bm.faces]; bm.free(); return out
 
 SIMPLIFY = "--raw" not in argv
-glow_t = simplify([f for f in faces if f[0]]); body_t = simplify([f for f in faces if not f[0]])
-groups = {"Glow": glow_t}; n = 1
-for i in range(0, max(len(body_t), 1), MAX_TRIS): groups[f"Panzer_{n}"] = body_t[i:i + MAX_TRIS]; n += 1
+groups = {}
+if GLIEDER:
+    for kk in sorted({f[3] for f in faces}):
+        gl = simplify([f for f in faces if f[0] and f[3] == kk]); bo = simplify([f for f in faces if not f[0] and f[3] == kk])
+        if gl: groups[f"{kk}_Glow"] = gl
+        for n, i in enumerate(range(0, len(bo), MAX_TRIS)): groups[kk if n == 0 else f"{kk}_{n + 1}"] = bo[i:i + MAX_TRIS]
+else:
+    glow_t = simplify([f for f in faces if f[0]]); body_t = simplify([f for f in faces if not f[0]])
+    groups = {"Glow": glow_t}; n = 1
+    for i in range(0, max(len(body_t), 1), MAX_TRIS): groups[f"Panzer_{n}"] = body_t[i:i + MAX_TRIS]; n += 1
 objs, manifest = [], {"name": NAME, "height_studs": H, "colors": len(colors), "tris_raw": sum(len(f[2]) - 2 for f in faces), "parts": []}
 for g, fl in groups.items():
     if not fl: continue
@@ -88,7 +105,7 @@ for g, fl in groups.items():
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # UVs live on loops, colour borders stay sharp
     me = bpy.data.meshes.new(g); bm.to_mesh(me); bm.free(); me.materials.append(em)
     ob = bpy.data.objects.new(g, me); bpy.context.scene.collection.objects.link(ob); objs.append(ob)
-    manifest["parts"].append({"mesh": g, "tris": len(fl), "neon": g == "Glow"})
+    manifest["parts"].append({"mesh": g, "tris": len(fl), "neon": g == "Glow" or g.endswith("_Glow")})
 bpy.ops.object.select_all(action="DESELECT")
 for ob in objs: ob.select_set(True)
 bpy.context.view_layer.objects.active = objs[0]
@@ -96,5 +113,7 @@ fbx = os.path.join(OUT, f"{NAME}.fbx")
 bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",
                          path_mode="COPY", embed_textures=True, use_mesh_modifiers=False)
 manifest["size_studs"] = [round(v * k, 2) for v in (hi - lo)]
+mid = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2))
+if GLIEDER: manifest["joints"] = {kk: {"parent": j["parent"], "pivot": [round(v, 3) for v in (Vector(j["pivot_bu"]) - mid) * k]} for kk, j in joints.items()}
 json.dump(manifest, open(os.path.join(OUT, f"{NAME}_manifest.json"), "w"), indent=1)
 print("EXPORT", NAME, json.dumps(manifest))

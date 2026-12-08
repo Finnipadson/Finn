@@ -2,10 +2,51 @@
  "name": "Kamel",
  "height_studs": 4.0,
  "colors": 17,
+ "tris_raw": 10296,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 10296,
+   "mesh": "Body",
+   "tris": 2270,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 3004,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 176,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 176,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 176,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 176,
+   "neon": false
+  },
+  {
+   "mesh": "Neck",
+   "tris": 140,
+   "neon": false
+  },
+  {
+   "mesh": "Saddle",
+   "tris": 4060,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 104,
    "neon": false
   }
  ],
@@ -13,5 +54,79 @@
   2.04,
   4.81,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.575,
+    -0.224
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.0,
+    -1.321,
+    1.158
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.514,
+    1.732,
+    -0.449
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.514,
+    1.732,
+    -0.449
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.482,
+    -0.389,
+    -0.449
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.482,
+    -0.389,
+    -0.449
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.742,
+    0.322
+   ]
+  },
+  "Saddle": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.8,
+    0.418
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.15,
+    0.065
+   ]
+  }
+ }
 }

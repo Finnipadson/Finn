@@ -1,0 +1,208 @@
+{
+ "name": "Kristalldrache",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 39752,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 392,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 12094,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 864,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2772,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 696,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 56,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1816,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 56,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1816,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 112,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 2190,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 112,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 2190,
+   "neon": false
+  },
+  {
+   "mesh": "Neck_Glow",
+   "tris": 336,
+   "neon": true
+  },
+  {
+   "mesh": "Neck",
+   "tris": 3784,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 448,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 5110,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 976,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1384,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 976,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1384,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.9,
+  5.16,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    -0.305,
+    -0.673
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.0,
+    -1.67,
+    1.127
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.496,
+    0.779
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.523,
+    0.043,
+    -0.586
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.523,
+    -0.189,
+    -0.586
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.813,
+    -1.38,
+    -0.47
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.813,
+    -1.06,
+    -0.47
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.322,
+    -0.093
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.147,
+    -0.848
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.581,
+    -0.218,
+    -0.151
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.581,
+    -0.218,
+    -0.151
+   ]
+  }
+ }
+}

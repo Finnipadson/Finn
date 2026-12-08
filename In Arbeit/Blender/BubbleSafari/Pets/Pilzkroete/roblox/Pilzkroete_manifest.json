@@ -2,15 +2,46 @@
  "name": "Pilzkroete",
  "height_studs": 4.0,
  "colors": 21,
+ "tris_raw": 25692,
  "parts": [
   {
-   "mesh": "Panzer_1",
+   "mesh": "Body",
+   "tris": 1504,
+   "neon": false
+  },
+  {
+   "mesh": "Cap",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Panzer_2",
-   "tris": 7692,
+   "mesh": "Cap_2",
+   "tris": 4740,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 840,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 168,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 168,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 136,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 136,
    "neon": false
   }
  ],
@@ -18,5 +49,63 @@
   3.66,
   4.58,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.001,
+    -0.02,
+    -0.626
+   ]
+  },
+  "Cap": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -0.02,
+    0.543
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -1.774,
+    0.153
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.287,
+    0.954,
+    -1.211
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.286,
+    0.954,
+    -1.211
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.131,
+    -1.19,
+    -1.211
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.13,
+    -1.19,
+    -1.211
+   ]
+  }
+ }
 }

@@ -2,10 +2,41 @@
  "name": "Wuestenschildkroete",
  "height_studs": 4.0,
  "colors": 19,
+ "tris_raw": 10660,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 10660,
+   "mesh": "Body",
+   "tris": 1056,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 1736,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "Shell",
+   "tris": 7000,
    "neon": false
   }
  ],
@@ -13,5 +44,63 @@
   4.73,
   5.93,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.521,
+    -1.031
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.781,
+    -0.264
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.65,
+    1.941,
+    -1.223
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.65,
+    1.941,
+    -1.223
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.573,
+    -1.052,
+    -1.223
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.573,
+    -1.052,
+    -1.223
+   ]
+  },
+  "Shell": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.56,
+    -0.072
+   ]
+  }
+ }
 }

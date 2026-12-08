@@ -2,15 +2,51 @@
  "name": "Seehund",
  "height_studs": 4.0,
  "colors": 21,
+ "tris_raw": 4984,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 320,
+   "mesh": "Body_Glow",
+   "tris": 160,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 4664,
+   "mesh": "Body",
+   "tris": 2052,
+   "neon": false
+  },
+  {
+   "mesh": "FlipperL_Glow",
+   "tris": 60,
+   "neon": true
+  },
+  {
+   "mesh": "FlipperL",
+   "tris": 94,
+   "neon": false
+  },
+  {
+   "mesh": "FlipperR_Glow",
+   "tris": 60,
+   "neon": true
+  },
+  {
+   "mesh": "FlipperR",
+   "tris": 94,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2332,
+   "neon": false
+  },
+  {
+   "mesh": "TailFin_Glow",
+   "tris": 40,
+   "neon": true
+  },
+  {
+   "mesh": "TailFin",
+   "tris": 92,
    "neon": false
   }
  ],
@@ -18,5 +54,47 @@
   5.07,
   6.1,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    -0.168,
+    -0.521
+   ]
+  },
+  "FlipperL": {
+   "parent": "Body",
+   "pivot": [
+    1.062,
+    -1.306,
+    -1.393
+   ]
+  },
+  "FlipperR": {
+   "parent": "Body",
+   "pivot": [
+    -1.062,
+    -1.306,
+    -1.393
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.19,
+    -1.989,
+    0.807
+   ]
+  },
+  "TailFin": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.88,
+    -1.469
+   ]
+  }
+ }
 }

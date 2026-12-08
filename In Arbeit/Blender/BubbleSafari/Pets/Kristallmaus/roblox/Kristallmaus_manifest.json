@@ -2,15 +2,76 @@
  "name": "Kristallmaus",
  "height_studs": 4.0,
  "colors": 24,
+ "tris_raw": 5548,
  "parts": [
   {
-   "mesh": "Glow",
-   "tris": 1444,
+   "mesh": "Body_Glow",
+   "tris": 520,
    "neon": true
   },
   {
-   "mesh": "Panzer_1",
-   "tris": 4104,
+   "mesh": "Body",
+   "tris": 1280,
+   "neon": false
+  },
+  {
+   "mesh": "EarL_Glow",
+   "tris": 280,
+   "neon": true
+  },
+  {
+   "mesh": "EarL",
+   "tris": 60,
+   "neon": false
+  },
+  {
+   "mesh": "EarR_Glow",
+   "tris": 280,
+   "neon": true
+  },
+  {
+   "mesh": "EarR",
+   "tris": 60,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 88,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2004,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 184,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 184,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 124,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 276,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 84,
    "neon": false
   }
  ],
@@ -18,5 +79,79 @@
   3.72,
   4.95,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.013,
+    0.046,
+    -0.955
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.954,
+    -0.645,
+    0.841
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.98,
+    -0.645,
+    0.841
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.013,
+    -1.336,
+    0.081
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.781,
+    0.771,
+    -1.197
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.807,
+    0.771,
+    -1.197
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.678,
+    -0.956,
+    -1.301
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.704,
+    -0.956,
+    -1.301
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.125,
+    1.185,
+    -1.37
+   ]
+  }
+ }
 }

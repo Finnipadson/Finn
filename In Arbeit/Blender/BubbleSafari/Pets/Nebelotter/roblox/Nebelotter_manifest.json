@@ -2,10 +2,51 @@
  "name": "Nebelotter",
  "height_studs": 4.0,
  "colors": 17,
+ "tris_raw": 17690,
  "parts": [
   {
-   "mesh": "Panzer_1",
-   "tris": 17690,
+   "mesh": "Body",
+   "tris": 11644,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 60,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 60,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2736,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 388,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 388,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 328,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 328,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1740,
    "neon": false
   }
  ],
@@ -13,5 +54,79 @@
   3.62,
   6.52,
   4.0
- ]
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.011,
+    -0.517,
+    -0.955
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.598,
+    -1.415,
+    1.496
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.922,
+    -1.415,
+    1.496
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.162,
+    -2.002,
+    0.944
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.874,
+    0.588,
+    -1.128
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.852,
+    0.588,
+    -1.128
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.701,
+    -1.898,
+    -0.955
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.68,
+    -1.898,
+    -0.955
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.011,
+    1.244,
+    -1.301
+   ]
+  }
+ }
 }
