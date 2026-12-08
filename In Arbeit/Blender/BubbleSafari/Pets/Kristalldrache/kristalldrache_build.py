@@ -179,7 +179,7 @@ def _neck():
         kr(q, (0, y, z), (0, 0.6, 0.8), 7 - k * 0.5, 20 - k * 2, CY if k % 2 == 0 else PU)
         for sx in (1, -1): kr(q, (sx * 10, y + 2, z - 6), (sx * 0.5, 1, 0.3), 4.5, 15, PU if k % 2 == 0 else CY)
 
-EYE = tuple((a * 1.15, b * 1.15) for a, b in ((-9, -4), (-7, 2), (5, 6), (11, 4), (10, -2), (1, -5)))           # slanted almond eye, outer corner up (a = outward, b = up)
+EYE = tuple((a * 0.92, b * 0.92) for a, b in ((-9, -4), (-7, 2), (5, 6), (11, 4), (10, -2), (1, -5)))           # slanted almond eye, outer corner up (a = outward, b = up)
 def eye(q, s, c, n):
     n, u, sd = pk.frame(n); C = p3(*c); sd = sd * s
     poly = lambda k, e, da=0, db=0: [C + sd * ((a * k + da) / 100) + u * ((b * k + db) / 100) + n * (e / 100) for a, b in EYE]
@@ -191,31 +191,41 @@ def eye(q, s, c, n):
 
 # DETAIL A / 3/4: long low snout with a slight upturn at the nose, flat skull, eye set back under a heavy brow; the head is SHORT
 # behind the eye - the long crystal mane sweeps back from the skull over the neck (not an upright crown).
-HT = ((-166, 195, 206, 8), (-154, 191, 211, 11), (-140, 189, 214, 13), (-126, 188, 218, 16), (-112, 188, 226, 20), (-99, 188, 230, 22), (-87, 190, 228, 21), (-77, 194, 220, 17))
-JT = ((-150, 147, 156, 7), (-134, 149, 162, 10), (-116, 155, 171, 13), (-100, 164, 181, 15), (-86, 173, 190, 14))      # lower jaw, opened ~30 deg
+# DETAIL A / FACE: blocky dragon head built from chunky blocks - squared cranium, long flat snout with a raised nose block,
+# glowing eyes set INTO the skull under heavy V-brows (angry), pale cheek plates, thick lower jaw opened ~30 deg with a pale
+# underside, jagged white teeth on both jaws, pink tongue, crystal mane sweeping back.
+HINGE = V((0, -92, 190)); JD = V((0, -0.87, -0.5)); JU = V((0, -0.5, 0.87))                        # lower jaw: direction / its up
 def _head():
     q, d = part("Head", (0, -104, 214), "Neck")
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a))
-        if i <= 3 and sn < -0.55: return M["belly2"]                                           # pale upper lip edge
-        return fur(i, j, sn > 0.5)
-    pk.ybody(q, HT, mat, n=18, ex=0.66, seed=11, front="fur_l", back="fur")
-    scales(q, HT, "y", (-100, -88), (25, 155), lambda p, n: (0, 1, -0.2), lambda p, n: ("fur", "fur_l"), L=13, w=11, ex=0.66, seed=12)
-    pk.pillow(q, (0, -116, 181), (13, 30, 8), M["mouth"], ch=0.3)                                # dark mouth inside
-    pk.pillow(q, (0, -146, 213), (8, 16, 2.5), M["fur_l"], (0, -0.2, 1), (0, -1, 0), ch=0.35)      # snout ridge plate
-    pk.pillow(q, (0, -124, 220), (10, 10, 2.5), M["fur2"], (0, -0.35, 1), (0, -1, 0), ch=0.35)     # forehead plate
+    blk = lambda c, r, key, n=(0, -1, 0), up=(0, 0, 1), ch=0.34, taper=0.84: pk.pillow(q, c, r, M[key] if isinstance(key, str) else key, n, up, ch=ch, taper=taper)
+    blk((0, -96, 212), (21, 17, 18), lambda j: fur(1, j, j in (3, 4, 5)))                          # cranium
+    blk((0, -84, 206), (18, 8, 15), "fur_d")                                                      # back of the skull
+    blk((0, -137, 203), (12.5, 24, 9.5), lambda j: fur(2, j, j in (3, 4)), taper=0.9)             # long flat snout
+    blk((0, -161, 206), (11, 4.5, 8.5), "fur", taper=0.8)                                         # squared nose block
+    blk((0, -156, 214.5), (8, 7, 3), "fur_l")                                                     # raised nose bump on top
+    for k, y in enumerate((-142, -128, -114)):                                                    # plates along the snout ridge
+        blk((0, y, 213.5 + k * 1.5), (7 - k * 0.3 + k, 5.5, 2.4), "fur2" if k % 2 == 0 else "fur_l")
+    blk((0, -122, 186), (10.5, 26, 5), "mouth")                                                   # dark mouth inside (roof)
     for s in (1, -1):
-        pk.pillow(q, (s * 5, -165, 204), (2.6, 2.2, 2.0), M["nose"], (s * 0.3, -1, 0.5), ch=0.4)   # nostrils
-        kr(q, (s * 6, -160, 208), (s * 0.3, -0.4, 1), 2.6, 8, PU)                                 # little nose horns (DETAIL A)
-        pk.bp.chunk(q, p3(s * 7.5, -150, 190), p3(s * 7.5, -151, 177), V((0, -1, 0)), 0.05, 0.04, 0.008, 0.008, M["teeth"], 0.3)   # upper fangs
+        blk((s * 5, -165.6, 209), (2.4, 1.2, 2.0), "nose", ch=0.4)                                 # nostrils on the nose front
+        blk((s * 11.5, -134, 194), (2.6, 22, 3.2), "belly2", taper=0.9)                            # pale upper lip edge
+        blk((s * 18, -104, 199), (4, 11, 9), "fur2", (s, -0.3, 0))                                # pale cheek plate (DETAIL A)
+        blk((s * 20, -95, 207), (3.5, 8, 6), "fur_l", (s, -0.1, 0))
+        for k, y in enumerate((-152, -139, -126)):                                                # plates along the snout side
+            blk((s * 12.2, y, 205.5 - k * 0.5), (1.6, 6, 4.5 + k * 0.6), "fur_l" if k % 2 == 0 else "fur2", (s, 0, 0), (0, 0, 1))
+        # eye: dark socket block on the front-side corner of the cranium, glowing almond eye inside, V brow above
+        nE = V((s * 0.55, -0.83, 0.08)).normalized(); c = V((s * 14.5, -113.4, 214))
+        blk(tuple(c - nE * 1.0), (7, 2, 5), "rim", tuple(nE), ch=0.3)
+        eye(q, s, tuple(c + nE * 0.6), tuple(nE))
+        blk((s * 9.5, -117, 223.5), (9, 6, 3.4), "fur_d", (0, -1, 0), (-s * 0.42, 0, 1))           # heavy brow, low at the nose (angry V)
+        blk((s * 18, -110, 225), (5, 7, 3.4), "fur_d", (s * 0.6, -0.8, 0), (s * 0.25, 0, 1))
+        pk.bp.chunk(q, p3(s * 8, -150, 194), p3(s * 8, -150.5, 179), V((0, -1, 0)), 0.05, 0.042, 0.008, 0.008, M["teeth"], 0.3)   # big upper fangs
         for k in range(6):                                                                     # jagged triangular upper tooth row
-            y = -141 + k * 8.5; x = 9.5 + k * 1.9; L = 7 if k % 2 == 0 else 5
-            pk.bp.chunk(q, p3(s * x, y, 189), p3(s * x, y, 189 - L), V((s, 0, 0)), 0.045, 0.04, 0.006, 0.006, M["teeth"], 0.3)
-        pe, ne = pk.ysurf(HT, -112, 90 - s * 58, 0.4, 0.66)                                    # on the side of the skull, set back
-        nE = (ne[0] * 0.75, -1.0, 0.25); E = eye(q, s, pe, nE)
-        pk.braue(q, E, 14, 8, "fur_d", s, w=16, th=5, lift=1.0, drop=9, depth=0.07)                 # heavy brow ridge, low at the nose
+            y = -142 + k * 8; x = 10 + k * 0.8; L = 7 if k % 2 == 0 else 4.5
+            pk.bp.chunk(q, p3(s * x, y, 192), p3(s * x, y, 192 - L), V((s, 0, 0)), 0.045, 0.04, 0.006, 0.006, M["teeth"], 0.3)
         kr(q, (s * 19, -88, 192), (s * 1, 0.45, -0.1), 5.5, 24, PU)                               # cheek spikes at the jaw hinge (FRONT: head wider there)
         kr(q, (s * 18, -98, 186), (s * 1, 0.2, -0.35), 4.5, 18, CY)
+        kr(q, (s * 22, -100, 206), (s * 1, 0.5, 0.15), 4, 16, CY)
     # crystal mane: long crystals sweep BACK and up from the skull in 3 layers (centre, middle, outer), cyan / purple alternating
     for x, y, z, n, r, h, k in (
             (0, -112, 228, (0, 0.55, 1), 7, 26, PU), (0, -100, 232, (0, 0.45, 1), 10, 46, CY), (0, -86, 230, (0, 1, 0.6), 9, 44, PU),
@@ -225,15 +235,19 @@ def _head():
             (19, -100, 220, (0.75, 0.9, 0.55), 6.5, 30, CY), (21, -88, 214, (0.8, 1, 0.3), 7, 34, PU), (20, -78, 204, (0.8, 1, 0.1), 6, 28, CY)):
         for sx in ((1,) if x == 0 else (1, -1)):
             kr(q, (sx * x, y, z), (sx * n[0], n[1], n[2]), r, h, k)
-    J, jd = part("Jaw", (0, -86, 184), "Head")
-    pk.ybody(J, JT, lambda i, j: M["belly2" if math.sin(math.radians(pk.ang(j, 14))) < -0.2 else ("fur_l" if (i + j) % 3 else "fur")], n=14, ex=0.66, front="fur_l", back="fur")
-    pk.pillow(J, (0, -118, 168), (9, 24, 3), M["tongue"], ch=0.35)
-    top = lambda y: pk.lerp(tuple((a, c) for a, b, c, w in JT), y)[0]
+    # lower jaw (thick, pale underside, teeth on top)
+    J, jd = part("Jaw", tuple(HINGE), "Head")
+    at = lambda t, u=0, x=0: tuple(HINGE + JD * t + JU * u + V((x, 0, 0)))
+    pk.pillow(J, at(32, 0), (11, 32, 5.5), lambda j: fur(4, j, j in (3, 4)), tuple(JD), tuple(JU), ch=0.34, taper=0.88)   # jaw
+    pk.pillow(J, at(34, -6), (9.5, 28, 3), M["belly"], tuple(JD), tuple(JU), ch=0.34)                                     # pale chin / throat underside
+    pk.pillow(J, at(62, 0.5), (8.5, 3.5, 6), M["fur_l"], tuple(JD), tuple(JU), ch=0.34)                                   # squared chin front
+    pk.pillow(J, at(36, 5), (7, 22, 1.5), M["tongue"], tuple(JD), tuple(JU), ch=0.35)                                      # tongue
     for s in (1, -1):
-        pk.bp.chunk(J, p3(s * 6.5, -143, top(-143) - 1), p3(s * 6.5, -144, top(-143) + 10), V((0, -1, 0)), 0.045, 0.036, 0.007, 0.007, M["teeth"], 0.3)   # lower fangs
+        pk.pillow(J, at(20, 1, s * 11), (2.5, 12, 6), M["belly2"], tuple(JD), tuple(JU), ch=0.3)                           # pale jaw side plate
+        a = V(at(57, 5, s * 6.5)); pk.bp.chunk(J, p3(*(a - JU * 1)), p3(*(a + JU * 11)), JD, 0.045, 0.036, 0.007, 0.007, M["teeth"], 0.3)  # lower fangs
         for k in range(5):
-            y = -132 + k * 8.5; x = 8.5 + k * 1.6; L = 6 if k % 2 else 4.5
-            pk.bp.chunk(J, p3(s * x, y, top(y) - 1), p3(s * x, y, top(y) - 1 + L), V((s, 0, 0)), 0.04, 0.036, 0.006, 0.006, M["teeth"], 0.3)
+            a = V(at(48 - k * 8, 5, s * (8.5 - k * 0.3))); L = 6 if k % 2 else 4.5
+            pk.bp.chunk(J, p3(*(a - JU * 1)), p3(*(a + JU * L)), V((s, 0, 0)), 0.04, 0.036, 0.006, 0.006, M["teeth"], 0.3)
 
 STEPS = [("body", _body), ("tail", _tail), ("wings", _wings), ("neck", _neck), ("head", _head)]
 pk.main("Kristalldrache", "kristall-selten", 2, COL, FUR, STEPS, HERE, light=1.2, side_az=70, gaps=0.4,
