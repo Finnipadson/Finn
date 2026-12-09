@@ -100,7 +100,14 @@ D.Blasebaelge = {
 	{ name = "Lila-Samt-Blasebalg", preis = 60000, xp = 20, farbe = Color3.fromRGB(150, 80, 210), material = Enum.Material.Fabric },
 }
 
-D.Groessen = { { name = "", skala = 1, mult = 1 }, { name = "GROSS", skala = 1.6, mult = 4 }, { name = "RIESIG", skala = 2.6, mult = 9 } }
+D.Groessen = { { name = "", skala = 1, mult = 1 }, { name = "GROSS", skala = 1.8, mult = 4 }, { name = "RIESIG", skala = 2.8, mult = 9 } }
+-- Jedes Tier ist etwas anders gross (0,8x .. 1,2x), fest aus der Tier-Id berechnet -> gleich auf Server und Client,
+-- ohne Speicherfeld. Beeinflusst nur das Aussehen, nicht Einkommen/Preis.
+function D.groessenVariation(id)
+	if type(id) ~= "number" then return 1 end
+	local x = math.sin(id * 12.9898 + 78.233) * 43758.5453
+	return 0.8 + 0.4 * (x - math.floor(x))
+end
 
 -- Groesse ist ein eigener Zufallswurf; Glueck erhoeht ihn leicht (max. 25 % / 5 %)
 function D.groessenChancen(glueck)

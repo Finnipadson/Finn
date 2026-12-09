@@ -212,7 +212,7 @@ local function tierKachel(tier, parent, groesse)
 	druckEffekt(k)
 	-- 3D-Vorschau
 	local vp = neu("ViewportFrame", { Size = UDim2.new(1, 0, 0.72, 0), BackgroundTransparency = 1, Parent = k })
-	local m = TM.bauen(tier.art, tier.groesse, tier.material)
+	local m = TM.bauen(tier.art, tier.groesse, tier.material, tier.id)
 	if m then
 		m:PivotTo(CFrame.Angles(0, math.rad(-25), 0))
 		m.Parent = vp
@@ -397,7 +397,7 @@ do
 		local farbe = SELTEN_FARBE[art.selten] or SELTEN_FARBE.Gewoehnlich
 		local p = kasten({ Size = UDim2.fromOffset(g, g), BackgroundColor3 = farbe:Lerp(rgb(255, 255, 255), 0.72), Parent = parent }, 12, 4, farbe)
 		local vp = neu("ViewportFrame", { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, Parent = p })
-		local m = TM.bauen(t.art, t.groesse, t.material)
+		local m = TM.bauen(t.art, t.groesse, t.material, t.id)
 		if m then
 			m:PivotTo(CFrame.Angles(0, math.rad(-25), 0))
 			m.Parent = vp
@@ -1207,7 +1207,7 @@ local function sequenz(res, startPos, blase, innen)
 	zonenFrame.Visible = false
 
 	-- Tier vorbereiten
-	local tier = TM.bauen(res.art, res.groesse, res.material)
+	local tier = TM.bauen(res.art, res.groesse, res.material, res.tierId)
 	local h = TM.hoehe(tier)
 	local kurz = (not res.neu) and res.selten == "Gewoehnlich"
 	local chanceZiel = res.chance

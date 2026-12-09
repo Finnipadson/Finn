@@ -1,5 +1,5 @@
 -- Bubble Safari: Block-Tiere per Skript bauen (ModuleScript in ReplicatedStorage)
--- Vorne = -Z. Pivot = Boden-Mitte. T.bauen(artId, groesse, material) -> Model
+-- Vorne = -Z. Pivot = Boden-Mitte. T.bauen(artId, groesse, material, tierId) -> Model (tierId = eigene Groessen-Variation)
 local T = {}
 
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
@@ -865,7 +865,7 @@ end
 
 local GOLD, DIAMANT = rgb(255, 196, 50), rgb(160, 225, 255)
 
-function T.bauen(artId, groesse, material)
+function T.bauen(artId, groesse, material, tierId)
 	local s = S[artId]
 	if not s then return nil end
 	local m = Instance.new("Model")
@@ -1079,7 +1079,8 @@ function T.bauen(artId, groesse, material)
 		end
 	end
 
-	local skala = (s.skala or 1) * (if groesse then require(script.Parent.Daten).Groessen[groesse].skala else 1)
+	local Dt = require(script.Parent.Daten)
+	local skala = (s.skala or 1) * (if groesse then Dt.Groessen[groesse].skala else 1) * Dt.groessenVariation(tierId)
 	if skala ~= 1 then m:ScaleTo(skala) end
 	m:SetAttribute("Art", artId)
 	return m

@@ -102,7 +102,7 @@ local function handAnbauen(p)
 	end
 	local hrp = c:FindFirstChild("HumanoidRootPart")
 	if not hrp then return end
-	local m = TM.bauen(t.art, t.groesse, t.material)
+	local m = TM.bauen(t.art, t.groesse, t.material, t.id)
 	if not m then return end
 	CollectionService:RemoveTag(m, "PetIdle") -- angeschweisst: keine Glieder-Animation
 	-- echte Groesse wie im Gehege (nicht skalieren)
@@ -312,7 +312,7 @@ end
 local function tierAufstellen(g, tier)
 	local f = gehegeOrdner(g)
 	if f:FindFirstChild(tostring(tier.id)) then return end
-	local m = TM.bauen(tier.art, tier.groesse, tier.material)
+	local m = TM.bauen(tier.art, tier.groesse, tier.material, tier.id)
 	if not m then return end
 	m.Name = tostring(tier.id)
 	local flaeche = g.GehegeFlaeche

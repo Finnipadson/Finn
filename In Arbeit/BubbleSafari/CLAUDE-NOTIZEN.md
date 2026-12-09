@@ -201,3 +201,6 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Ein `do`-Block in Client.client.lua baut `VerkaufLaden` und `SeifenLaden` (eigener Holzrahmen via `ladenFenster`, UIScale wie Index). Nur 4 Top-Level-Locals (verkaufFenster/-Zeichnen, seifenFenster/-Zeichnen).
 - Seifenregal passt sich `#D.Seifen` an (max 4 pro Brett); aktuell nur 3 Seifen.
 - 15 Seifen (09.12.2026): Preise 0 → 300B, Weite 1,0 → 4,0, Glück 0 → +160%. Feld `icon` = Flasche Seife1..15 im Atlas; Seife9–15 sind in `atlas_bauen.py` umgefärbte Varianten. Reihenfolge in `D.Seifen` nie ändern (Besitz wird per Index gespeichert). Seifenregal scrollt (2 Bretter sichtbar).
+
+## Tier-Größen variieren (09.12.2026)
+- `D.groessenVariation(id)` = 0,8–1,2× fest aus der Tier-Id (kein Speicherfeld), `TM.bauen(art, groesse, material, tierId)` multipliziert sie mit. GROSS = 1,8×, RIESIG = 2,8× (vorher 1,6/2,6). Nur Optik, Einkommen unverändert. Gilt in Gehege, Hand, Enthüllung (UI-Vorschauen passen die Kamera an, wirken daher gleich groß).
