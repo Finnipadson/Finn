@@ -346,3 +346,82 @@ for p in PETS:
             "```", d, "```", ""]
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt-seltene-pets.md"), "w", encoding="utf-8").write("\n".join(out))
 print(len(PETS), "Pets geschrieben")
+
+# --- Serien-Prompt: EIN Prompt pro Welt, die Bild-KI erstellt alle 6 Blaetter (3 Pets x Ansichten + Details) nacheinander ---
+SERIE = """You will create a SERIES of {n} images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image, write only one short line "Done: <file name> - next: <next file name>" and then
+IMMEDIATELY continue with the next image in the same reply if you can; if you have to stop, continue with the next image
+as soon as I write "next". Never skip an image, never merge two images into one, never change the order.
+
+ATTACHED IMAGES:
+- image A ({bild}): the pet designs. The 3 pets of the BOTTOM row are the pets of this series (left, middle, right).
+  Keep their design, colours, pose, accessories and facial expression. Ignore the top row and all particles, sparkles,
+  swirls, mist and ground effects in that image.
+- image B (ansichten-kristallwolf-v2.webp): the STYLE and LAYOUT of every TURNAROUND sheet. Copy the block style, line weight,
+  light, background, box layout, labels and swatches exactly. Do NOT copy the wolf itself.
+- image C (details-kristallwolf-v2.webp): the STYLE and LAYOUT of every DETAIL sheet (2 rows x 4 framed boxes). Do NOT copy the wolf.
+
+JOB LIST:
+{jobs}
+
+RULES FOR EVERY TURNAROUND SHEET (one 16:9 landscape image per pet):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile with only ONE eye visible) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 callouts of that pet | TOP VIEW (whole pet straight from above,
+  orthographic, head pointing to the image BOTTOM)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes; small labels under each view and box
+- clean very light grey background, even soft studio light from the front-top, soft contact shadows only, NO pedestal, NO ground decoration
+
+RULES FOR EVERY DETAIL SHEET (one 16:9 landscape image per pet, made from the turnaround sheet you just created for that pet):
+- 2 rows x 4 equal framed boxes as listed for that pet, small label under each box, magnified, sharp, orthographic close-ups
+- the pet EXACTLY as in its turnaround sheet: same design, colours, proportions, counts and expression - no redesign
+
+STYLE FOR ALL IMAGES (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never a perfect voxel grid
+- crystals, horns, claws, teeth and gems are sharp faceted prisms with light/mid/dark facets
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- only the palette colours of that pet; glow only as small accents where listed
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. Asymmetric parts: the pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE; follow the positions listed.
+3. Fixed states never change between views. Identical proportions in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose.
+5. No particles, sparkles, floating objects, magic swirls, mist, smoke, water or glow haze anywhere.
+6. Nothing cut off by the border, nothing overlaps, no text except view labels and swatch labels, no watermark.
+7. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 3 PETS:
+{pets}"""
+
+PET_KURZ = """PET {i} - {name_en} ({pos} pet of the bottom row: {kurz})
+- SUBJECT: {subject}
+- FACE: {face}
+- PALETTE:
+{palette}
+- TURNAROUND CALLOUTS: {callouts}
+- ASYMMETRIC PARTS:
+{asym}
+- FIXED STATES: {fixed}
+- COUNTS: {counts}
+- BACK VIEW shows: {back}. Extra: {platz}
+- DETAIL SHEET BOXES:
+{boxen}"""
+
+serie = ["# Serien-Prompts: alle Blätter einer Welt in EINEM Chat", "",
+         "Pro Welt **ein** neuer Chat (ChatGPT / Gemini). **3 Bilder anhängen:** `tiere-v2-<welt>.webp`, `ansichten-kristallwolf-v2.webp`, `details-kristallwolf-v2.webp`.",
+         "Dann den Prompt der Welt einfügen. Die KI macht 6 Bilder nacheinander (je Pet Ansichten + Details). Hört sie nach einem Bild auf: `next` schreiben.",
+         "Ist ein Bild falsch: den Fehler auf Englisch nennen (z. B. „the SIDE view shows both eyes – redo it as a true 90 degree profile“), danach `next`.",
+         "Speichern unter den Dateinamen aus der JOB LIST in `Konzepte/`.", ""]
+for w in WELT:
+    ps = [p for p in PETS if p["welt"] == w]
+    jobs, pets = [], []
+    for i, p in enumerate(ps, 1):
+        jobs += [f"{2 * i - 1}. ansichten-{p['datei']}.webp - TURNAROUND sheet of PET {i}",
+                 f"{2 * i}. details-{p['datei']}.webp - DETAIL sheet of PET {i}"]
+        pets.append(PET_KURZ.format(i=i, name_en=p["datei"].upper(), pos=POS[p["pos"]], **{k: v for k, v in p.items() if k != "pos"}))
+    txt = SERIE.format(n=2 * len(ps), bild=f"tiere-v2-{w}.webp", jobs="\n".join(jobs), pets="\n\n".join(pets))
+    serie += [f"## {WELT[w]}: " + ", ".join(p["name"] for p in ps), "", "```", txt, "```", ""]
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt-seltene-pets-serie.md"), "w", encoding="utf-8").write("\n".join(serie))
+print("Serie geschrieben")
