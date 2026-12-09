@@ -96,7 +96,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Coolness-Kurve Tiere (28.11.):** Sprung süß → krass war zu hart. Stufen: Wiese süß · Pilzwald verspielt-abenteuerlich · Sumpf etwas wild · Wüste tough · Schnee wild/stark · Kristall magisch-gefährlich (Brücke zu Vulkan) · ab 7 krass. Innerhalb jedes Bioms steigt die Coolness mit der Seltenheit (Legendär/Mythisch majestätisch). Jedes Biom braucht 7 Tiere (Gewöhnlich ×2 … Mythisch) – Konzeptbilder 4–12 haben nur 6, je eins ergänzen.
 
 ## UI-Umbau (Atlas-UI, 2026-11-29)
-- Konzeptbilder → `UI/atlas_bauen.py` → `UI/atlas_icons.png` (Asset 94878573709278) + `UI/atlas_rahmen.png` (Asset 94713894914950), Rechtecke in `UI/atlas_daten.lua`.
+- Konzeptbilder → `UI/atlas_bauen.py` → `UI/atlas_icons.png` (Asset 100951168135305) + `UI/atlas_rahmen.png` (Asset 94713894914950), Rechtecke in `UI/atlas_daten.lua`.
 - Icons werden per `zelle_greifen` ausgeschnitten (Rasterzelle + 28 px Zugabe, nur Teile mit Mitte in der Zelle) – das alte starre Raster hat Biom-Icons oben abgeschnitten.
 - `ReplicatedStorage/UIStil.lua`: `U.icon("Name")`, `U.rahmen("Panel")`, `U.knopfBild(farbe)`, `U.KARTE[selten]`. Atlas neu bauen → neu hochladen → IDs in `U.ATLAS` ersetzen.
 - Ordner `BubbleSafari\UI` ist in Studio für Uploads freigegeben.
@@ -200,3 +200,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Läden neu: Händlertheke + Alchemisten-Regal (08.12.2026, Konzepte/laden-*.webp)
 - Ein `do`-Block in Client.client.lua baut `VerkaufLaden` und `SeifenLaden` (eigener Holzrahmen via `ladenFenster`, UIScale wie Index). Nur 4 Top-Level-Locals (verkaufFenster/-Zeichnen, seifenFenster/-Zeichnen).
 - Seifenregal passt sich `#D.Seifen` an (max 4 pro Brett); aktuell nur 3 Seifen.
+- 15 Seifen (09.12.2026): Preise 0 → 300B, Weite 1,0 → 4,0, Glück 0 → +160%. Feld `icon` = Flasche Seife1..15 im Atlas; Seife9–15 sind in `atlas_bauen.py` umgefärbte Varianten. Reihenfolge in `D.Seifen` nie ändern (Besitz wird per Index gespeichert). Seifenregal scrollt (2 Bretter sichtbar).

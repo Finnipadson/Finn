@@ -1,9 +1,9 @@
 -- Bubble Safari: UI-Stil (Atlas-Bilder aus Konzepte/ui-icons, ui-rahmen, seifen-flaschen; gebaut mit UI/atlas_bauen.py)
--- U.icon(name, props)      -> ImageLabel mit Icon (I_Muenze, I_Rucksack, ... / Seife1..8)
+-- U.icon(name, props)      -> ImageLabel mit Icon (I_Muenze, I_Rucksack, ... / Seife1..15)
 -- U.rahmen(name, props)    -> ImageLabel als 9-Slice-Rahmen (R_Panel, R_KnopfGruen, R_KarteGold, ...)
 -- U.KARTE[selten]          -> Rahmenname je Seltenheit, U.knopfBild(farbe) -> Rahmenname + Toenung
 local U = {}
-U.ATLAS = { "rbxassetid://94878573709278", "rbxassetid://94713894914950" }
+U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950" }
 local A = {
 	I_Muenze = { 1, 0, 0, 128, 128 },
 	I_Rucksack = { 1, 128, 0, 128, 128 },
@@ -43,6 +43,13 @@ local A = {
 	Seife6 = { 1, 896, 320, 128, 160 },
 	Seife7 = { 1, 768, 480, 128, 160 },
 	Seife8 = { 1, 896, 480, 128, 160 },
+	Seife9 = { 1, 0, 640, 128, 160 },
+	Seife10 = { 1, 128, 640, 128, 160 },
+	Seife11 = { 1, 256, 640, 128, 160 },
+	Seife12 = { 1, 384, 640, 128, 160 },
+	Seife13 = { 1, 512, 640, 128, 160 },
+	Seife14 = { 1, 640, 640, 128, 160 },
+	Seife15 = { 1, 768, 640, 128, 160 },
 	R_Panel = { 2, 0, 0, 363, 206, {28, 66, 28, 30} },
 	R_KnopfGruen = { 2, 367, 0, 181, 83, {26, 24, 26, 24} },
 	R_KnopfRot = { 2, 552, 0, 169, 83, {26, 24, 26, 24} },

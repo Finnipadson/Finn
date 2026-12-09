@@ -550,17 +550,19 @@ do
 		local REIHEN = math.ceil(n / SP)
 		local KB, KH, LUECKE, REIHE_H = 210, 300, 26, 330
 		local B = math.max(760, SP * KB + (SP - 1) * LUECKE + 140)
-		local H = 110 + REIHEN * REIHE_H + 120
+		local SICHTBAR = math.min(REIHEN, 2) -- so viele Bretter sichtbar, Rest per Scrollen
+		local H = 110 + SICHTBAR * REIHE_H + 120
 		local f = ladenFenster("SeifenLaden", "SEIFENLADEN", "Stab", B, H)
 		seifenFenster = f
 		-- Rueckwand des Regals
 		kasten({ Size = UDim2.new(1, -60, 1, -200), Position = UDim2.fromOffset(30, 70), ZIndex = 2, Parent = f }, 14, 3, DUNKEL, rgb(92, 52, 30), rgb(62, 34, 20))
-		-- Regalbretter
+		-- Regal zum Scrollen (Bretter + Karten), x-Koordinaten darin = Fenster-x minus 20
+		local regal = neu("ScrollingFrame", { Size = UDim2.fromOffset(B - 40, SICHTBAR * REIHE_H + 8), Position = UDim2.fromOffset(20, 66), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 10, ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.fromOffset(0, REIHEN * REIHE_H + 10), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 3, Parent = f })
 		for r = 1, REIHEN do
-			local y = 70 + r * REIHE_H - 14
-			kasten({ Size = UDim2.new(1, -40, 0, 20), Position = UDim2.fromOffset(20, y), ZIndex = 3, Parent = f }, 5, 2, DUNKEL, rgb(176, 108, 60), rgb(118, 66, 34))
-			for _, x in { 60, B - 84 } do
-				kasten({ Size = UDim2.fromOffset(24, 30), Position = UDim2.fromOffset(x, y + 12), ZIndex = 3, Parent = f }, 5, 2, GOLD_D, rgb(255, 220, 120), rgb(214, 156, 50))
+			local y = r * REIHE_H - 10
+			kasten({ Size = UDim2.new(1, -14, 0, 20), Position = UDim2.fromOffset(0, y), Parent = regal }, 5, 2, DUNKEL, rgb(176, 108, 60), rgb(118, 66, 34))
+			for _, x in { 40, B - 110 } do
+				kasten({ Size = UDim2.fromOffset(24, 26), Position = UDim2.fromOffset(x, y + 14), Parent = regal }, 5, 2, GOLD_D, rgb(255, 220, 120), rgb(214, 156, 50))
 			end
 		end
 		-- Geld-Schild unten mit tuerkisen Leuchtleisten
@@ -579,7 +581,7 @@ do
 			local bl = U.icon("Blase", { Size = UDim2.fromOffset(b[3], b[3]), Position = UDim2.fromOffset(b[1], b[2]), ImageTransparency = 0.15, ZIndex = 9, Parent = f })
 			TweenService:Create(bl, TweenInfo.new(1.6 + b[3] / 40, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(b[1], b[2] - 14) }):Play()
 		end
-		local dyn = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 7, Parent = f })
+		local dyn = neu("Frame", { Size = UDim2.new(1, 0, 0, REIHEN * REIHE_H + 10), BackgroundTransparency = 1, ZIndex = 2, Parent = regal })
 
 		local function chip(parent, x, icon, wert, farbe)
 			local c = kasten({ Size = UDim2.fromOffset(88, 36), Position = UDim2.fromOffset(x, 0), BackgroundColor3 = rgb(236, 224, 198), Parent = parent }, 8, 2, rgb(196, 170, 128))
@@ -598,14 +600,14 @@ do
 				local hat = status.SeifenBesitz[tostring(i)]
 				local an = status.Seife == i
 				local genug = geld >= s.preis
-				local karte = kasten({ Size = UDim2.fromOffset(KB, KH), Position = UDim2.fromOffset(x0 + spalte * (KB + LUECKE), 70 + reihe * REIHE_H + 12), Parent = dyn }, 14, if an then 5 else 4, if an then GOLD else rgb(120, 72, 40), PAPIER, PAPIER_D)
+				local karte = kasten({ Size = UDim2.fromOffset(KB, KH), Position = UDim2.fromOffset(x0 - 20 + spalte * (KB + LUECKE), reihe * REIHE_H + 14), Parent = dyn }, 14, if an then 5 else 4, if an then GOLD else rgb(120, 72, 40), PAPIER, PAPIER_D)
 				if an then -- Gold-Schein + Haken
 					kasten({ Size = UDim2.new(1, 18, 1, 18), Position = UDim2.fromOffset(-9, -9), BackgroundColor3 = rgb(255, 210, 80), BackgroundTransparency = 0.55, ZIndex = 0, Parent = karte }, 20)
 					U.icon("Haken", { Size = UDim2.fromOffset(52, 52), Position = UDim2.new(1, -40, 0, -14), ZIndex = 4, Parent = karte })
 				end
 				-- Lichtschein hinter der Flasche in Seifenfarbe
 				kasten({ Size = UDim2.fromOffset(120, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 18), BackgroundColor3 = s.farbe, BackgroundTransparency = 0.55, Parent = karte }, 60)
-				U.icon("Seife" .. math.min(i, 8), { Size = UDim2.fromOffset(112, 140), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), ImageTransparency = if hat or genug then 0 else 0.35, ImageColor3 = if hat or genug then rgb(255, 255, 255) else rgb(170, 170, 170), ZIndex = 2, Parent = karte })
+				U.icon("Seife" .. (s.icon or 1), { Size = UDim2.fromOffset(112, 140), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), ImageTransparency = if hat or genug then 0 else 0.35, ImageColor3 = if hat or genug then rgb(255, 255, 255) else rgb(170, 170, 170), ZIndex = 2, Parent = karte })
 				local schild = kasten({ Size = UDim2.new(1, -24, 0, 38), Position = UDim2.fromOffset(12, 152), BackgroundColor3 = rgb(248, 234, 204), ZIndex = 3, Parent = karte }, 10, 2, rgb(190, 150, 100))
 				text({ Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 5), Text = s.name, TextColor3 = TEXT_D, RandDicke = 0, Parent = schild })
 				local chips = neu("Frame", { Size = UDim2.fromOffset(if s.glueck > 0 then 184 else 88, 36), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 198), BackgroundTransparency = 1, ZIndex = 3, Parent = karte })

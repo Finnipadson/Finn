@@ -117,7 +117,7 @@ ICONS = ["Muenze", "Rucksack", "Pfote", "Tasche", "Zaun", "Seife",
          "Wiese", "Pilzwald", "Sumpf", "Wueste", "Schnee", "Kristall",
          "Blase", "Stab", "Blasebalg", "Stern", "Boost", "Tuer"]
 src = freistellen(Image.open(K + "ui-icons.webp"))
-A1 = Image.new("RGBA", (1024, 640), (0, 0, 0, 0))
+A1 = Image.new("RGBA", (1024, 800), (0, 0, 0, 0))
 cw, ch = src.width / 6, src.height / 5
 for i, n in enumerate(ICONS):
     c, r = i % 6, i // 6
@@ -133,6 +133,32 @@ for i in range(8):
     x, y = 768 + (i % 2) * 128, (i // 2) * 160
     A1.paste(einpassen(zelle, 128, 160), (x, y))
     rects["Seife%d" % (i + 1)] = {"a": 1, "x": x, "y": y, "w": 128, "h": 160}
+# Seife9..15: umgefaerbte Varianten vorhandener Flaschen (nur bunte Pixel bekommen den neuen Farbton)
+def umfaerben(img, ziel_h, sat=1.0, val=1.0):
+    a = np.asarray(img)
+    hsv = np.asarray(img.convert("RGB").convert("HSV")).astype(float)
+    h, s_, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    bunt = s_ > 60
+    h = np.where(bunt, ziel_h * 255 / 360, h)
+    s_ = np.where(bunt, np.clip(s_ * sat, 0, 255), s_)
+    v = np.where(bunt, np.clip(v * val, 0, 255), v)
+    rgb = Image.fromarray(np.dstack([h, s_, v]).astype(np.uint8), "HSV").convert("RGB")
+    return Image.merge("RGBA", (*rgb.split(), Image.fromarray(a[..., 3])))
+VARIANTEN = [  # (Quelle SeifeN, Farbton in Grad, Saettigung, Helligkeit)
+    (1, 38, 1.0, 1.05),   # Seife9  Honig (bernstein)
+    (1, 160, 0.85, 1.0),  # Seife10 Minze
+    (4, 265, 0.7, 1.0),   # Seife11 Lavendel
+    (2, 28, 1.4, 1.15),   # Seife12 Herbst (orange Blatt)
+    (8, 200, 1.2, 0.85),  # Seife13 Ozean
+    (8, 352, 1.1, 0.95),  # Seife14 Rubin
+    (8, 140, 1.0, 0.95),  # Seife15 Smaragd
+]
+for k, (q, hz, sa, va) in enumerate(VARIANTEN):
+    r = rects["Seife%d" % q]
+    neu = umfaerben(A1.crop((r["x"], r["y"], r["x"] + 128, r["y"] + 160)), hz, sa, va)
+    x, y = k * 128, 640
+    A1.paste(neu, (x, y))
+    rects["Seife%d" % (9 + k)] = {"a": 1, "x": x, "y": y, "w": 128, "h": 160}
 A1.save("atlas_icons.png")
 
 # --- Atlas 2: Rahmen (halbe Groesse), Slice-Rand je Element ---

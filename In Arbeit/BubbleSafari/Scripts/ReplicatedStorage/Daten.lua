@@ -76,9 +76,22 @@ D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end
 
 D.Seifen = {
-	{ name = "Kernseife", preis = 0, weite = 1.0, glueck = 0, farbe = Color3.fromRGB(235, 245, 255) },
-	{ name = "Honigseife", preis = 500, weite = 1.3, glueck = 0, farbe = Color3.fromRGB(255, 200, 70) },
-	{ name = "Minzseife", preis = 15000, weite = 1.7, glueck = 0.10, farbe = Color3.fromRGB(110, 240, 190) },
+	-- Reihenfolge nie aendern (SeifenBesitz/Seife speichern den Index). icon = Flasche im UI-Atlas (Seife1..15)
+	{ name = "Kernseife", preis = 0, weite = 1.0, glueck = 0, icon = 1, farbe = Color3.fromRGB(235, 245, 255) },
+	{ name = "Honigseife", preis = 500, weite = 1.3, glueck = 0, icon = 9, farbe = Color3.fromRGB(255, 200, 70) },
+	{ name = "Minzseife", preis = 15000, weite = 1.7, glueck = 0.10, icon = 10, farbe = Color3.fromRGB(110, 240, 190) },
+	{ name = "Wiesenseife", preis = 150e3, weite = 1.9, glueck = 0.15, icon = 2, farbe = Color3.fromRGB(130, 220, 90) },
+	{ name = "Rosenseife", preis = 1e6, weite = 2.1, glueck = 0.20, icon = 4, farbe = Color3.fromRGB(255, 140, 190) },
+	{ name = "Lavendelseife", preis = 5e6, weite = 2.3, glueck = 0.25, icon = 11, farbe = Color3.fromRGB(190, 160, 250) },
+	{ name = "Herbstseife", preis = 25e6, weite = 2.5, glueck = 0.30, icon = 12, farbe = Color3.fromRGB(255, 150, 60) },
+	{ name = "Sternenseife", preis = 100e6, weite = 2.7, glueck = 0.40, icon = 3, farbe = Color3.fromRGB(170, 110, 255) },
+	{ name = "Eisseife", preis = 400e6, weite = 2.9, glueck = 0.50, icon = 8, farbe = Color3.fromRGB(180, 235, 255) },
+	{ name = "Ozeanseife", preis = 1.5e9, weite = 3.1, glueck = 0.60, icon = 13, farbe = Color3.fromRGB(70, 150, 240) },
+	{ name = "Rubinseife", preis = 5e9, weite = 3.3, glueck = 0.75, icon = 14, farbe = Color3.fromRGB(240, 70, 90) },
+	{ name = "Smaragdseife", preis = 15e9, weite = 3.5, glueck = 0.90, icon = 15, farbe = Color3.fromRGB(70, 220, 120) },
+	{ name = "Königsseife", preis = 40e9, weite = 3.7, glueck = 1.10, icon = 5, farbe = Color3.fromRGB(255, 205, 60) },
+	{ name = "Regenbogenseife", preis = 100e9, weite = 3.9, glueck = 1.30, icon = 6, farbe = Color3.fromRGB(255, 160, 220) },
+	{ name = "Galaxieseife", preis = 300e9, weite = 4.0, glueck = 1.60, icon = 7, farbe = Color3.fromRGB(90, 70, 200) },
 }
 
 D.Blasebaelge = {
