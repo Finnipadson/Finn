@@ -204,3 +204,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Tier-Größen variieren (09.12.2026)
 - `D.groessenVariation(id)` = 0,8–1,2× fest aus der Tier-Id (kein Speicherfeld), `TM.bauen(art, groesse, material, tierId)` multipliziert sie mit. GROSS = 1,8×, RIESIG = 2,8× (vorher 1,6/2,6). Nur Optik, Einkommen unverändert. Gilt in Gehege, Hand, Enthüllung (UI-Vorschauen passen die Kamera an, wirken daher gleich groß).
+
+## Seltene Pets (Episch/Legendär/Mythisch, Welten 1–5) – Vorlagen (09.12.2026)
+- Stand: 27 Pets als Blender-Blockfiguren fertig (24 Gewöhnlich–Selten + Kristallwolf/-motte/-drache). Es fehlen 15: Blütenhirsch, Rosenpfau, Frühlings-Einhorn, Glimmer-Eule, Pilzkönig-Bär, Wurzelgeist-Elch, Seerosen-Krokodil, Irrlicht-Reiher, Nebelschlange, Karakal, Panzer-Skorpion, Sphinx-Katze, Schneeleopard, Eis-Rentier, Yeti.
+- Prompts je Pet (Ansichten- + Detailblatt im Kristallwolf-v2-Format): `Konzepte/prompt-seltene-pets.md` (erzeugt von `prompt_seltene_pets.py`). Erwartete Dateien `Konzepte/ansichten-<pet>.webp` + `details-<pet>.webp`, dann Bau wie Kristallwolf (`Pets/<Name>/<name>_build.py`, `pet_scan_einzel.py`, `go_pet.sh`).
