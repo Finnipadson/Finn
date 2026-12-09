@@ -28,7 +28,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | {callouts} | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | {callouts} | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, {spread} stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box

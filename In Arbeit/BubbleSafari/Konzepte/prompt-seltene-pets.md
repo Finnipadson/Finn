@@ -39,7 +39,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | ANTLER (one antler with its blossoms) | GARLAND (neck and back flowers) | HOOF | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | ANTLER (one antler with its blossoms) | GARLAND (neck and back flowers) | HOOF | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, antlers and tail stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -129,7 +129,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | TAIL FEATHER (one feather with its gem eye) | ROSE CROWN | FOOT | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | TAIL FEATHER (one feather with its gem eye) | ROSE CROWN | FOOT | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, the tail fan and the wings stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -219,7 +219,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | HORN + FLOWER CROWN | MANE | HOOF | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | HORN + FLOWER CROWN | MANE | HOOF | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, mane and tail stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -309,7 +309,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | TWIG ANTLERS + TOADSTOOLS | WING | TALONS | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | TWIG ANTLERS + TOADSTOOLS | WING | TALONS | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, wings and twig antlers stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -399,7 +399,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | CROWN + TOADSTOOLS | CAPE (from behind) | PAW | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | CROWN + TOADSTOOLS | CAPE (from behind) | PAW | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, the cape stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -489,7 +489,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | ANTLER + LANTERN | GLOWING VEINS (leg close-up) | HOOF | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | ANTLER + LANTERN | GLOWING VEINS (leg close-up) | HOOF | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, antlers and the raised leg stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -580,7 +580,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | OPEN JAWS (from the side) | LILY PAD + LOTUS | FOOT | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | OPEN JAWS (from the side) | LILY PAD + LOTUS | FOOT | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, legs and tail stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -670,7 +670,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | HEAD + CREST + WISPS | WING (folded) | FOOT | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | HEAD + CREST + WISPS | WING (folded) | FOOT | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, wings and beak stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -760,7 +760,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | OPEN MOUTH + FANGS (from the side) | BELLY PLATES | COIL + LOTUS | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | OPEN MOUTH + FANGS (from the side) | BELLY PLATES | COIL + LOTUS | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, the coil stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -850,7 +850,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | EARS + TUFTS | SCAR (hind leg) | PAW | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | EARS + TUFTS | SCAR (hind leg) | PAW | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, ears, legs and tail stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -940,7 +940,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | PINCER (open, from above) | TAIL + STINGER (from the side) | LEG | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | PINCER (open, from above) | TAIL + STINGER (from the side) | LEG | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, pincers, legs and tail stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -1030,7 +1030,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | HEADDRESS + GEM | LEG ARMOUR | TAIL RINGS | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | HEADDRESS + GEM | LEG ARMOUR | TAIL RINGS | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, tail and headdress stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -1121,7 +1121,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | SPINE CRYSTALS | TAIL + CRYSTAL TIP | PAW | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | SPINE CRYSTALS | TAIL + CRYSTAL TIP | PAW | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, legs and the curled tail stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -1211,7 +1211,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | CRYSTAL ANTLER | SHOULDER CRYSTALS | LEG CRYSTALS + HOOF | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | CRYSTAL ANTLER | SHOULDER CRYSTALS | LEG CRYSTALS + HOOF | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, antlers and legs stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
@@ -1301,7 +1301,7 @@ LAYOUT (one 16:9 landscape sheet, clean very light grey background, even soft st
 soft contact shadows only, no dramatic shadows, no rim glow, NO pedestal, NO ground decoration):
 - TOP ROW, same scale, same height, all standing on ONE shared ground line, orthographic, no perspective:
   FRONT view | SIDE view (shows the pet's LEFT side, head pointing to image LEFT) | BACK view | 3/4 view (turned to its right, ~10% larger)
-- BOTTOM ROW, 5 framed boxes: FACE (head straight from the front) | HEAD SIDE | SHOULDER CRYSTALS | FOREARM + FIST | KNEE CRYSTALS + FOOT | TOP VIEW (the whole pet seen
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | SHOULDER CRYSTALS | FOREARM + FIST | KNEE CRYSTALS + FOOT | TOP VIEW (the whole pet seen
   straight from above, orthographic, head pointing to the image BOTTOM - shows how far legs, arms and shoulder crystals stand away from the body)
 - right of the bottom row: colour swatches labelled MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
 - small text labels under each view and box
