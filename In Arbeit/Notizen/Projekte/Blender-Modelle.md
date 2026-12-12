@@ -13,6 +13,7 @@
 - **Kristallhai** – Version 2 (02.12.2026), komplett neu nach dem alten Konzeptblatt (84/89/81 %); animiert (6-s-Loop: schwimmt, schnappt zu, Plattenwelle); offen: Roblox (Export im Ordner ist noch Version 1)
 - **Kristallskorpion** – Version 3 (02.12.2026), komplett neu nach dem alten Konzeptblatt (83/78/82 %); animiert (6-s-Loop: trippelt, schnappt, sticht zu, Energiewelle in der Platte); offen: Roblox (Export im Ordner ist noch eine alte Version)
 - **Kraken** – Kraken-König im Block-Stil auf Dreizack-Platte (02.12.2026), Bau aus zwei Konzeptblättern (86/65/84 %); animiert (6-s-Loop: Tentakel schlängeln, Schlag, Lichtringe in der Platte); offen: Roblox
+- **Kristallkerberus** – dreiköpfiger Kristallwolf (Boss) im Block-Stil auf runder Zahnrad-Platte (12.12.2026), Bau aus zwei Konzeptblättern (88/77/80 %); offen: Animation, Roblox
 - **Mammut** – Eis-Mammut im Block-Stil auf Frost-Platte (02.12.2026), Bau aus zwei Konzeptblättern (94/88/87 %); animiert (6-s-Loop: Aufbäumen, Schnee-Trompeten, Stampfer mit Eisspitzen); offen: Roblox
 - **Hummerkönig** – gekrönter Lava-Hummer im Block-Stil auf Lava-Platte (02.12.2026), Bau aus zwei Konzeptblättern (83/79/82 %); animiert (6-s-Loop: Scheren schnappen, Drohpose, Schlag mit Lava-Ausbruch); offen: Roblox
 - **Hirschkönig** – gekrönter Wald-Hirsch im Block-Stil auf eckiger Wald-Platte (02.12.2026), Bau aus zwei Konzeptblättern (83/84/82 %); animiert (6-s-Loop: Scharren, Verneigen, Stampfer mit Blätterwirbel); offen: Roblox
