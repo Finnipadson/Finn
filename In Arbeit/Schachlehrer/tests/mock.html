@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schachlehrer – Testseite (Nachbildung der chess.com-Schnittstelle)</title>
+<style>
+  body{margin:0;background:#302e2b;color:#ddd;font:14px system-ui;display:flex;gap:24px;padding:24px}
+  wc-chess-board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:560px;height:560px;position:relative}
+  wc-chess-board .sq{display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1}
+  .l{background:#ebecd0}.d{background:#779556}
+  .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.b{color:#111}
+  .hl{box-shadow:inset 0 0 0 999px rgba(255,255,0,.35)}
+  wc-move-list{display:block;width:240px;background:#262421;padding:10px;border-radius:8px}
+  .main-line-row{display:flex;gap:10px;padding:3px 0}
+  .node{min-width:70px}
+</style>
+</head>
+<body>
+<wc-chess-board id="board-play-computer" class="board"></wc-chess-board>
+<wc-move-list class="move-list"></wc-move-list>
+<script src="/files/lib/chess.js"></script>
+<script>
+  // Nachbildung der Teile von chess.coms Brett-API, die Schachlehrer benutzt
+  const q = new URLSearchParams(location.search);
+  const chess = new SLChess(q.get('fen') || undefined);
+  const startFen = chess.fen();
+  const hist = [];
+  let flipped = q.get('flip') === '1';
+  const board = document.querySelector('wc-chess-board');
+  if (flipped) board.classList.add('flipped');
+  const isAnalysis = location.pathname.startsWith('/analysis');
+  board.game = {
+    getFEN: () => chess.fen(),
+    getHistoryFENs: () => hist.map((h) => h.fen),
+    getMode: () => ({ name: isAnalysis ? 'analysis' : 'playing', usePlayingAs: !isAnalysis }),
+    getPlayingAs: () => (flipped ? 2 : 1),
+    getHeaders: () => (q.get('fen') ? { FEN: startFen } : {}),
+    getOptions: () => ({ flipped }),
+    isGameOver: () => chess.game_over(),
+  };
+  const G = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
+  function render() {
+    board.textContent = '';
+    const last = hist[hist.length - 1];
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        const f = flipped ? 7 - x : x, r = flipped ? y : 7 - y;
+        const sq = 'abcdefgh'[f] + (r + 1);
+        const d = document.createElement('div');
+        d.className = 'sq ' + ((f + r) % 2 ? 'l' : 'd') + (last && (last.from === sq || last.to === sq) ? ' hl' : '');
+        const p = chess.get(sq);
+        if (p) {
+          d.innerHTML = '<span class="piece ' + p.color + p.type + ' square-' + (f + 1) + (r + 1) + ' ' + p.color + '">' + G[p.type] + '</span>';
+        }
+        board.appendChild(d);
+      }
+    const ml = document.querySelector('wc-move-list');
+    ml.textContent = '';
+    for (let i = 0; i < hist.length; i += 2) {
+      const row = document.createElement('div');
+      row.className = 'main-line-row move-list-row';
+      row.innerHTML = '<span>' + (i / 2 + 1) + '.</span>';
+      for (let j = i; j < Math.min(i + 2, hist.length); j++) {
+        const n = document.createElement('div');
+        n.className = 'node ' + (j % 2 ? 'black-move' : 'white-move') + ' main-line-ply';
+        n.dataset.node = '0-' + j;
+        n.innerHTML = '<span class="node-highlight-content">' + hist[j].san + ' </span>';
+        row.appendChild(n);
+      }
+      ml.appendChild(row);
+    }
+  }
+  window.mockMove = (uci) => {
+    const m = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
+    if (!m) return false;
+    hist.push({ fen: chess.fen(), san: m.san, from: m.from, to: m.to });
+    render();
+    return m.san;
+  };
+  render();
+
+  // browser.*-Ersatz: Engine läuft im Testserver (echtes background.js)
+  const store = {};
+  const listeners = [];
+  window.browser = {
+    storage: {
+      local: {
+        get: async (k) => ({ [k]: store[k] }),
+        set: async (o) => {
+          Object.assign(store, o);
+          listeners.forEach((f) => f({ sl_settings: { newValue: o.sl_settings } }, 'local'));
+        },
+      },
+      onChanged: { addListener: (f) => listeners.push(f) },
+    },
+    runtime: {
+      sendMessage: async (msg) => {
+        if (msg.type !== 'analyze') return true;
+        const r = await fetch('/analyze', {
+          method: 'POST',
+          body: JSON.stringify(Object.assign({ url: 'https://www.chess.com' + location.pathname }, msg)),
+        });
+        if (!r.ok) throw new Error(await r.text());
+        return r.json();
+      },
+    },
+  };
+  window.__slStore = store;
+</script>
+<script src="/files/shared/areas.js"></script>
+<script src="/files/content/explain.js"></script>
+<script src="/files/content/classify.js"></script>
+<script src="/files/content/content.js"></script>
+</body>
+</html>

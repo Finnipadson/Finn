@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schachlehrer</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon.svg" alt="" width="28" height="28">
+    <h1><span>Schach</span>lehrer</h1>
+  </header>
+
+  <div id="tabstate" class="state">Prüfe aktuelle Seite …</div>
+
+  <section>
+    <h2>Modus</h2>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="hints"><span>Hinweise<small>Top 3 per Knopf / H</small></span></label>
+      <label><input type="radio" name="mode" value="live"><span>Live-Bewertung<small>Symbole neben den Zügen</small></span></label>
+    </div>
+    <label class="sw"><input type="checkbox" id="liveShowTop"><span>Top-Züge auch im Live-Modus zeigen</span></label>
+    <label class="sw"><input type="checkbox" id="rateOpponent"><span>Auch Züge des Bots bewerten</span></label>
+  </section>
+
+  <section>
+    <h2>Wo soll es laufen?</h2>
+    <div id="areas"></div>
+    <div class="locked">
+      <b>🔒 Immer gesperrt:</b> Partien gegen Menschen (Live, Täglich, Turniere, Arena),
+      gewertete Puzzles, Puzzle Rush und Puzzle Battle.
+    </div>
+  </section>
+
+  <section>
+    <h2>Engine</h2>
+    <label class="range">Rechenzeit pro Stellung: <b id="mtval"></b>
+      <input type="range" id="movetime" min="200" max="5000" step="100">
+    </label>
+    <div class="muted">Länger = genauer, aber langsamer. Stockfish 19 (lite) läuft lokal auf deinem PC.</div>
+  </section>
+
+  <footer>Kürzel: <kbd>H</kbd> Hinweise an/aus · <kbd>Esc</kbd> ausblenden</footer>
+  <script src="../shared/areas.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

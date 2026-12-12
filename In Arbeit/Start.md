@@ -21,6 +21,7 @@ Zentrale Übersicht über alle Projekte.
 | [[Blender-Modelle]] | 3D-Modelle + Animation (Blender): Steinwolf, Lavadrache, Skorpion, Voxel-Drache, 24 Bubble-Safari-Pets (überarbeitet 06.12.) | alle vier fertig animiert (60 fps) |
 | [[Himmelsinseln]] | Roblox-RPG: Hub + 4 Elementinseln mit Bossen | Hub + Lavainsel gebaut, Bosskampf Lavadrache spielbar |
 | [[Bubble Safari]] | Roblox: Seifenblasen pusten, Tiere fangen, Gehege | Phase 1 spielbar, Phase 2 offen |
+| [[Schachlehrer]] | Firefox-Add-on für chess.com: Top-3-Züge + Live-Bewertung (nur Bots/Analyse/Puzzles) | v1.0 fertig, Test in echtem Firefox steht aus |
 
 Ältere/kleinere Projekte: [[Weitere Projekte]]
 
