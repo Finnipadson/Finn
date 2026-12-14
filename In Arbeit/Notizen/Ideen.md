@@ -20,6 +20,11 @@ Ideen-Inbox für **neue** Sachen: ein neues Spiel, eine neue App, irgendwas, das
 		- Turm-Test: `In Arbeit/Grafiktest/godot-turm/` (Godot, Turm komplett aus Code: Grundriss pro Stockwerk, Fenster + Dreck per Shader, Wüstenstadt drumherum, Gondel). 3 Varianten: 1 Wüstennadel (Y-Form, 895 m, ~25.600 Fenster), 2 Drehturm (gedreht, gold, 610 m, ~16.600), 3 Stapel-Riese (gestapelte Blöcke, 1.282 m, ~50.500). Vergleichsbild `turm-varianten.png`
 		- Grafik-Upgrade (15.11.2026): echte Rahmen/Brüstungen als 3D-Teile (MultiMesh), Räume hinter den Fenstern per Interior Mapping (`shader/turm.gdshader`), Spiegelungen (SSR) + indirektes Licht, Spitze aus Segmenten mit Ringen. Vergleich `vorher-nachher.png`. User-Favoriten: Design 1 oder 2. Falls noch nicht genug: Blender für Detailmodell
 	- Eigene Themen-Ideen: Wüste Sandkorn für Sandkorn sieben (irgendwo liegt ein Ring), alle Blätter eines Waldes rechen (Wind weht neue nach), den Himmel von Wolken freiwischen, einen Berg löffelweise abtragen
+- [x] **Incremental mit Automatisierung** (14.12.2026) ✅ Idee „Paketfieber“ ist jetzt eigenes Projekt: [[Paketfieber]]
+	- Idee: Incremental-Spiel, das mit der Zeit immer befriedigender wird, weil man viele Maschinen, Förderbänder usw. baut und alles automatisiert
+	- Trends (Dezember 2026): Desktop-Begleiter am Bildschirmrand, Automatisierung per Programmieren, Glücks-Mischformen (Spielautomat, Rubbellose), auf Roblox Tycoons mit Seltenheiten und Mutationen
+	- Weitere Konzepte aus dem Brainstorm: Kreislauf (Recycling-Fabrik) kombiniert mit Ineinander (Fabriken in Fabriken), Tiefgang, Wichtelwerk, Ringwerk, Bergversetzer, Mosaikwerk, Kugelwerk, Randwerk, Taktwerk, Lootwerk, Schlüpfwerk, Glibberwerk; kurz: Ameisenstaat, Bonbonfabrik, Trankküche, Gewächshaus, Kurbelwerk, Wetterwerk, Sprudelwerk
+	- Claudes Favoriten außer Paketfieber: Bergversetzer, Kugelwerk
 
 ## Tools & Apps
 
