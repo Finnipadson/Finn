@@ -362,6 +362,68 @@ Bänder baut man in Ego-Sicht von Punkt zu Punkt (Klick am Anfang, Klick am Ende
 - **Leitstand und Sortierplan:** Übersicht aller Ausgangstore, jedem Tor weist man einen oder mehrere Ortsteile zu. Der Leitstand sucht für jedes Ziel den Weg durch das Bandnetz und stellt alle Weichen so ein, dass jedes Paket den kürzesten Weg zu seinem Tor nimmt. Neu gebaute Weichen sind sofort richtig eingestellt.
 - **Aufrüst-Welle:** „Alle Gummibänder auf Expressband“ → die Drohnen fliegen los und rüsten Feld für Feld auf, jedes mit Plopp und Funken. Die ganze Halle verwandelt sich in einer Welle.
 
+### Die Halle am Start (Tag 1)
+
+Koordinaten in Feldern: x von West nach Ost, y von Süd (Eingangswand zur Straße) nach Nord. West- und Südwand bleiben fest, die Halle wächst nach Norden und Osten (siehe „Wirtschaft und Balance“) – alle Koordinaten bleiben also gültig. Hallenhöhe 6 m, Tore 2 Felder breit und 3 m hoch.
+
+```
+      x: 0 1 2 3 4 5 6 7 8 9 0 1 2 3      Nordwand (wandert nach hinten)
+       # = = # = = # # # # # # # # # #
+    y8 # ● . . ▲ . . . . . . . . . . #
+    y7 K . . . . . . . . . . . . . . #
+    y6 K . . . . . . . . . . . . . . #
+    y5 # . . . . . . . . . . . . . . #
+    y4 S T @ . . . . . . . . . . . . #  Ostwand (wandert
+    y3 S T . . . . . . . . . . . . . #  zur Seite)
+    y2 F . . . . . . . . . x x x . . #
+    y1 F . . . . . . . . . x x x . . #
+    y0 # . . . . . . e . . x x x . . #
+       # # # # # # # E E # # # # # # #
+         Südwand = Eingangswand (Straße, fest)
+```
+
+Die x-Zeile zeigt nur die letzte Ziffer (… 9 0 1 2 3 = x 9 bis 13). `T` Annahmetisch (später Klärtisch) · `S` Seitentür für den Lieferwagen (Tag 1–2) · `K` Adventskalender an der Wand · `@` dein Startplatz, Blick nach Westen auf den Tisch · `●` `▲` Bollerwagen vor ihren Ausgangstoren (`=`) · `E` Eingangstor mit Einlauf `e` (ab Tag 3) · `x` Sperrgut-Platz (ab Tag 8) · `F` Tür zum Fundbüro (ab Tag 15)
+
+- **Tag 1–2:** Der Lieferwagen hält vor der Seitentür und kippt seine 6 Pakete direkt auf den Tisch. Wurfweiten vom Tisch: zum ●-Wagen 4,5 m, zum ▲-Wagen 5,4 m (Wurf bis 6 m) – ▲ ist mit Absicht der schwierigere Wurf.
+- **Tag 3:** Das Eingangstor öffnet. Die Punktlinie zeigt das erste Band: vom Einlauf (6|0) nach Norden bis (6|3), dann nach Westen bis (1|3) an den Tisch – 8 Felder, 16 €. Das Tor für ■ Tannenhang setzt man selbst; ein leuchtender Umriss schlägt die Nordwand bei x 7–8 vor.
+- **Sperrgut-Platz** (x 9–11, y 0–2) ist von Anfang an gestrichelt markiert und nicht bebaubar, ab Tag 8 gelb-schwarz umrandet mit dem Hallenkran darüber.
+- **Galerie (Tag 12):** hängt in 3,5 m Höhe an der Nordwand, 2 Felder tief, ohne Stützen – darunter bleibt alles bebaubar. Die Treppe (1×3 Felder) steht in der Nordost-Ecke und wandert beim Erweitern mit.
+- **Fundbüro (Tag 15):** in einem Anbau außerhalb der Halle, Tür in der Westwand bei y 1–2. Es kostet keine Felder.
+
+### Größe und Platz der Teile
+
+Alles steht auf Feldern (1 Feld = 1 m) und lässt sich mit R in 90°-Schritten drehen. Länge zählt in Laufrichtung der Pakete. **Drübersteigen** kann man nur, was höchstens 0,5 m hoch ist (Bandfelder, Waage, Rollen-Ausschleuser, Puffer); alles Höhere muss man umlaufen.
+
+| Teil | Platz (Länge × Breite) | Höhe | Anschluss und Regeln |
+|---|---|---|---|
+| Bandfeld (alle Stufen) | 1×1 | 0,45 m | gerade oder als Kurve; eine Kurve belegt 1 Feld |
+| Verteiler | 1×1 | 0,45 m | Eingang hinten, Ausgänge geradeaus und zu einer Seite (R wählt die Seite) |
+| Zusammenführung | 1×1 | 0,45 m | Eingänge hinten und an einer Seite, Ausgang vorne |
+| Brücke | 2 + bis 4 + 2 Felder lang, 1 breit | bis 1,2 m | Auf- und Abfahrt je 2 Felder, darunter genau ein Band; man kann nicht drunter durch |
+| Überfahrt | 1 Bandfeld + je 1 Rampenfeld links und rechts | 0,45 m | Rampenfelder bleiben frei, sonst kommt der Stapler nicht drüber |
+| Puffer | 4×2 | 0,45 m | Ein- und Ausgang an den Schmalseiten |
+| Eingangstor | 2 breit in der Südwand | Tor 3 m | innen 1 Feld Einlauf, an dem das erste Band ansetzt; draußen der Andockplatz |
+| Vereinzeler | 2×1 | 0,8 m | in eine Bandstrecke gesetzt |
+| Teleskopband | 2×1 innen am Tor | 0,8 m | fährt nach draußen in den Lkw |
+| Scanner-Tor | 1×1 | 1,6 m | Bügel über dem Band, das Band läuft hindurch |
+| Kippwender | 2×1 | 0,9 m | in eine Bandstrecke gesetzt |
+| Scantunnel | 3×1 | 2,0 m | das Band läuft hindurch |
+| Waage | 1×1 | 0,45 m | ersetzt ein Bandfeld |
+| Annahme- und Klärtisch | 1×2 | 0,9 m | Band endet an einer Längsseite, gegenüber 1 Feld Stehplatz |
+| Nachcodierplatz | 2×2 | 0,9 m | Band kommt an einer Seite an, Rückführband geht an einer anderen ab; Stehplatz im Teil |
+| Abweiser | 1×1 | 0,8 m | sitzt auf einem Bandfeld, schleust aufs seitliche Nachbarfeld aus |
+| Pusher | 1×1 + 1 Zylinderfeld gegenüber dem Ausgang | 0,8 m | das Zylinderfeld ist nicht begehbar |
+| Rollen-Ausschleuser | 2×1 | 0,45 m | schleust am zweiten Feld schräg aus |
+| Schiebeschuh-Sorter | 6×1 | 0,6 m | bis zu 4 Ausgänge auf den Feldern 2–5, auf beiden Seiten |
+| Kippschalen-Rundlauf | Schleife, 1 breit, Kurven mit mindestens 2 Feldern Radius | 0,8 m | Einschleusung 2×1 schräg von der Seite; Abwurfstelle 1 Feld an der Schleife plus Rutsche bis 3 Felder |
+| Ausgangstor | 2 breit in Nord-, Ost- oder Westwand | Tor 3 m | innen 1 Wagenfeld (Bollerwagen oder Rollwagen, je 1×1), dort endet das Band oder die Rutsche |
+| Containerwechsler | 1×2 neben dem Wagenfeld | 1,2 m | – |
+| Sperrgut-Platz | 3×3 | – | fest an der Eingangswand (siehe Karte) |
+| Gabelstapler | 2×1 | 2,1 m | braucht Wege von 2 Feldern Breite, über Bänder nur an Überfahrten |
+| Treppe zur Galerie | 1×3 | – | wandert mit der Galerie |
+
+Ohne eigenen Platz: Leser in der Weiche, Sanft-Aufsatz, Geschlossenes Deck, Leitstand (auf der Galerie), Aushilfen (stehen auf den Stehplätzen), Bau-Drohnen.
+
 ### Aushilfen
 
 - Höchstens 12 in Saison 1. Namen: Jule, Ole, Mehmet, Frieda, Bo, Lina, Kalle, Aylin, Piet, Smilla, Theo, Greta.
@@ -842,4 +904,4 @@ Im Spiel ohne Firmennamen, zum Beispiel als Tipp beim Laden: „Wusstest du? Das
 ## Stand
 
 - 14.12.2026: Bauplan erstellt und geprüft (Tagessoll, Aufkommen, Preise und Einnahmen nachgerechnet), noch kein Code.
-- 14.12.2026: Umgestellt auf Godot 4.7 als 3D-Spiel in Ego-Sicht mit Grafikstil nach dem Video „Lost Bitcoin“: Look, Bedienung, HUD, Klang und Technik neu, Werkzeuge in der Hand, Phase 0 (Look-Probe) dazu. Noch kein Code.
+- 14.12.2026: Umgestellt auf Godot 4.7 als 3D-Spiel in Ego-Sicht mit Grafikstil nach dem Video „Lost Bitcoin“: Look, Bedienung, HUD, Klang und Technik neu, Werkzeuge in der Hand, Phase 0 (Look-Probe) dazu. Startaufbau der Halle mit Karte und Platzbedarf aller Teile ergänzt. Noch kein Code.
