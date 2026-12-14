@@ -22,7 +22,7 @@ Zentrale Übersicht über alle Projekte.
 | [[Himmelsinseln]] | Roblox-RPG: Hub + 4 Elementinseln mit Bossen | Hub + Lavainsel gebaut, Bosskampf Lavadrache spielbar |
 | [[Bubble Safari]] | Roblox: Seifenblasen pusten, Tiere fangen, Gehege | Phase 1 spielbar, Phase 2 offen |
 | [[Schachlehrer]] | Firefox-Add-on für chess.com: Top-3-Züge + Live-Bewertung (nur Bots/Analyse/Puzzles) | v1.0 fertig, Test in echtem Firefox steht aus |
-| [[Paketfieber]] | Incremental-Aufbauspiel (Browser): Paket-Sortierzentrum im Weihnachtsstress | Bauplan fertig, noch kein Code |
+| [[Paketfieber]] | Incremental-Aufbauspiel (Godot, 3D-Ego-Sicht): Paket-Sortierzentrum im Weihnachtsstress | Bauplan fertig, noch kein Code |
 
 Ältere/kleinere Projekte: [[Weitere Projekte]]
 

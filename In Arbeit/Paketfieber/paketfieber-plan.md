@@ -1,8 +1,8 @@
 # Paketfieber – Bauplan
 
-Incremental-Automatisierungsspiel im Weihnachtsstress. Aus einer winzigen Paketannahme im verschneiten Dorf **Kleinpackhausen** wird Tag für Tag ein riesiges Sortierzentrum: Erst sortierst du jedes Paket selbst, dann übernehmen Aushilfen, Förderbänder, Scanner, Weichen, Sorter und Roboter – bis zehntausende Pakete pro Stunde durch deine Halle rauschen.
+Incremental-Automatisierungsspiel im Weihnachtsstress, gebaut in **Godot 4.7 als 3D-Spiel**. Aus einer winzigen Paketannahme im verschneiten Dorf **Kleinpackhausen** wird Tag für Tag ein riesiges Sortierzentrum: Erst sortierst und wirfst du jedes Paket selbst, dann übernehmen Aushilfen, Förderbänder, Scanner, Weichen, Sorter und Roboter – bis zehntausende Pakete pro Stunde durch deine Halle rauschen. Du läufst dabei selbst durch die Halle (Ego-Sicht) und baust direkt in der Welt.
 
-Stand: Bauplan vom 14.12.2026, noch kein Code. Entstanden aus der Ideensammlung „Incremental mit Automatisierung“ ([[Ideen]]).
+Stand: Bauplan vom 14.12.2026, noch kein Code. Entstanden aus der Ideensammlung „Incremental mit Automatisierung“ ([[Ideen]]). Grafikstil nach dem Video zum Spiel „Lost Bitcoin“ (siehe „Look“).
 
 ## Idee
 
@@ -14,7 +14,7 @@ Was Paketfieber besonders macht:
 2. **Erst selbst, dann Maschine.** Jede Maschine übernimmt einen Handgriff, den du vorher selbst gemacht hast (Tabelle „Handgriff → Maschine“).
 3. **Adventskalender als Fortschritt.** 24 Tage, jeden Morgen ein Türchen mit etwas Neuem, jeden Tag mehr Pakete. Heiligabend ist das Finale.
 4. **Fieberthermometer statt Kombozähler.** Läuft die Halle fehlerfrei, steigt das „Paketfieber“ bis 41,5 °C – und jedes Paket bringt bis zu dreifach.
-5. **Echte Technik, eigener Look.** Abweiser, Pusher, Kippschalen-Sorter, Scantunnel, Nachcodierung und Roboter-Sortierung gibt es wirklich – hier in einem gemütlichen Pixel-Winterdorf.
+5. **Echte Technik zum Anfassen.** Abweiser, Pusher, Kippschalen-Sorter, Scantunnel, Nachcodierung und Roboter-Sortierung gibt es wirklich – hier stehst du in 3D mittendrin, in einer warm beleuchteten Halle im verschneiten Winterdorf.
 6. **Die Welt reagiert.** Jeder Ortsteil, der Pakete bekommt, wird festlicher: Kerzen, Lichterketten, Sterne, Schneemänner. Der Baum auf dem Marktplatz wächst mit.
 
 ## Entscheidungen
@@ -22,37 +22,40 @@ Was Paketfieber besonders macht:
 | Thema | Entscheidung |
 |---|---|
 | Name | Paketfieber |
-| Datei | `In Arbeit/Paketfieber/paketfieber.html` (eine Datei) |
-| Technik | HTML5 Canvas 2D + Vanilla JS, keine Bibliotheken. Leisten und Fenster als HTML über dem Canvas. Ton per Web Audio synthetisiert |
-| Look | Pixel-Art von oben, alles prozedural im Code gezeichnet (keine Bilddateien). Warme Kartonfarben auf kühlem Hallenbeton, draußen verschneites Dorf |
-| Plattform | PC mit Maus und Tastatur. Touch erst später (Bauen mit dem Finger ist ein eigenes Thema) |
+| Engine | Godot 4.7 (wie [[Clean the Skyscraper]]), GDScript, Renderer Forward+ |
+| Ordner | `In Arbeit/Paketfieber/` wird das Godot-Projekt (`project.godot`, Start über `start.bat`) |
+| Look | Stilisierte 3D-Grafik nach dem Stil-Vorbild „Lost Bitcoin“: klobige, vereinfachte Formen, warmes Licht, Dunst, Warnstreifen, Geräte mit LEDs und Röhrenbildschirmen, dunkle Bedienfelder mit orangem Akzent. Eigene Welt: warme Paket-Halle im verschneiten Winterdorf |
+| Kamera | Ego-Sicht: Du läufst durch die Halle, das Werkzeug in der Hand. Dazu eine Planansicht von schräg oben (Tab) zum Bauen großer Anlagen |
+| Plattform | PC (Windows) mit Maus und Tastatur, Export als .exe. Controller vielleicht später |
 | Druck | Gemütlich: kein Game Over. Rückstau sieht man (Paketberg, Lkw-Schlange), er kostet nur Zeit |
-| Pause | Simulation steht wirklich, Bauen bleibt erlaubt |
+| Pause | Esc öffnet das Menü und hält alles an. In der Planansicht kann man die Halle anhalten und trotzdem bauen |
 | Abreißen | 100 % Rückerstattung – Umbauen soll nie wehtun |
 | Spielzeit | Saison 1: 5–7 Stunden, danach weitere Saisons (Prestige) |
 | Offline | Läuft mit dem zuletzt gemessenen Durchsatz weiter, max. 8 h (ausbaubar) |
 | Währungen | € (Hauptwährung), Briefmarken (Sammeln), Ruf (Prestige). Kein Echtgeld, keine Werbung |
-| Speichern | `localStorage` Key `paketfieber_v1`, Autosave alle 30 s und beim Schließen, Export/Import als Text |
+| Speichern | `user://paketfieber_v1.json` (Versionsnummer im Namen), Autosave alle 30 s und beim Beenden, Export/Import als Text über die Zwischenablage |
+| Modelle | Einfache Teile (Pakete, Bänder, Rollwagen, Halle) aus Code; Figuren, Gabelstapler, Lkw und große Maschinen in Blender (über Blender-MCP) als .glb; CC0-Kits (z. B. Kenney) nur, wenn du sie herunterlädst |
+| Klang | aus Code erzeugt (wie bei Clean the Skyscraper), Maschinen als 3D-Ton im Raum |
 | Namen | Nur erfundene Firmen und Orte. Keine echten Paketdienste, Logos oder Firmenfarben |
 
 ## So fühlt es sich an
 
 ### Die ersten 10 Minuten
 
-- **0:00** Titelbild: verschneites Dorf bei Nacht, eine kleine Halle mit warmem Licht. „Neues Spiel“ → Kamera fährt in die Halle (unter 3 s).
-- **0:03** Ein großes Türchen mit der „1“ wackelt. Klick → Holz knarzt, Licht fällt heraus: „Deine Paketannahme öffnet!“
-- **0:08** Ein Lieferwagen setzt rückwärts an den Annahmetisch (piep, piep) und kippt 6 Pakete darauf. Ein einziger gelber Satz: „Zieh jedes Paket in den Wagen mit dem gleichen Zeichen.“ Der rote ●-Bollerwagen und der blaue ▲-Bollerwagen leuchten.
-- **0:10** Erstes Paket gezogen → plopp, der Karton staucht sich, „+2 €“ fliegt zum Geldzähler. Oben steht „Tag 1: 1/20 Pakete“.
-- **0:28** Die nächste Ladung kommt. Nur wenn noch nicht passiert: „Du kannst Pakete auch werfen!“ Treffer geben „Zielwurf!“ und eine steigende Tonfolge.
+- **0:00** Titelbild: verschneites Dorf in der Abenddämmerung, eine kleine Halle mit warmem Licht in den Fenstern. „Neues Spiel“ → die Kamera fliegt durchs Tor in die Halle und wird zu deinen Augen (unter 3 s). Du stehst am Annahmetisch, die Hände leer.
+- **0:03** An der Wand hängt ein großer Adventskalender, das Türchen „1“ wackelt und leuchtet. Hinweis unten: „E: Türchen öffnen“. Holz knarzt, Licht fällt heraus: „Deine Paketannahme öffnet!“
+- **0:08** Ein Lieferwagen setzt rückwärts an die Seitentür (piep, piep), der Fahrer kippt 6 Pakete auf den Tisch. Links erscheint die erste Aufgabenkarte „TAG 1 · ERSTE PAKETE 0/3“ (Paket nehmen, in den richtigen Wagen legen, 20 Pakete zustellen). Der rote ●-Bollerwagen und der blaue ▲-Bollerwagen leuchten.
+- **0:10** Fadenkreuz aufs Paket, Linksklick: Du hältst es vor dir. Am Bollerwagen noch einmal klicken → plopp, der Karton staucht sich, „+2 €“ fliegt in die Geld-Anzeige oben links.
+- **0:28** Die nächste Ladung kommt. Nur wenn noch nicht passiert: „Rechte Maustaste halten: werfen“. Ein Wurfbogen zeigt, wo das Paket landet. Treffer geben „Zielwurf!“ und eine steigende Tonfolge.
 - **0:40** Der erste Bollerwagen ist voll (6 Pakete). Ein kleiner Lieferwagen holt ihn ab, hupt und fährt los: „+2 € Lieferbonus“, Münzen fliegen. Ein leerer Bollerwagen rollt nach.
-- **1:15** 20/20 → Stempel „Tag 1 geschafft!“, der Kalender blättert um, draußen wird es kurz Morgen.
-- **1:20** Türchen 2: „Deine erste Aushilfe: Jule.“ Jule stellt sich an den Tisch und sortiert mit – langsam, aber ohne dich. Zum ersten Mal läuft etwas von allein.
-- **3:15** Türchen 3: Förderband. Ab heute kommen so viele Pakete, dass der Lieferwagen am großen Eingangstor entlädt. Eine leuchtende Punktlinie auf dem Boden zeigt, wo das erste Band hin soll: vom Tor zum Tisch. Kurz danach fährt das erste Glitzerpaket übers neue Band – Klick, „Geschnappt!“
-- **5:30** Türchen 4: Abweiser. Du klickst ihn an, wählst ●, und das erste Paket biegt ohne dich in den richtigen Bollerwagen ab. Um diesen Moment geht es im ganzen Spiel.
+- **1:15** 20/20 → Stempel „Tag 1 geschafft!“ mitten im Bild, vor den Fenstern wird es kurz Morgen, das nächste Türchen wackelt.
+- **1:20** Türchen 2: „Deine erste Aushilfe: Jule.“ Jule (Bommelmütze, Warnweste, Namensschild über dem Kopf) stellt sich an den Tisch und sortiert mit – langsam, aber ohne dich. Zum ersten Mal läuft etwas von allein.
+- **3:15** Türchen 3: Förderband – und ein Akkuschrauber für die Werkzeugleiste. Ab heute kommen so viele Pakete, dass der Lieferwagen am großen Eingangstor entlädt. Eine leuchtende Punktlinie auf dem Boden zeigt, wo das erste Band hin soll: vom Tor zum Tisch. Q öffnet das Baumenü und nimmt den Schrauber in die Hand; die Bauvorschau ist grün, wo es passt, und rot mit Grund, wo nicht („Ein Band muss an ein Band, ein Tor oder einen Tisch anschließen“). Kurz danach fährt das erste Glitzerpaket mit blauer Lichtsäule übers neue Band – anschauen, klicken, „Geschnappt!“
+- **5:30** Türchen 4: Abweiser. Du baust ihn ans Band, schaust ihn an, drückst E und wählst ●. Das erste Paket biegt ohne dich in den richtigen Bollerwagen ab. Um diesen Moment geht es im ganzen Spiel.
 
 ### Ein Moment nach drei Stunden
 
-Tag 20. Der Kippschalen-Rundlauf läuft seit zehn Minuten: 60 Schalen kreisen, kippen im Takt und lassen Pakete in acht Rutschen fallen. Zwei Expressbänder speisen ein, der Scantunnel piept wie ein Metronom. Das Thermometer steht auf 41,2 °C, in der Musik klingeln Schellen. Draußen fahren die Lkw im Minutentakt ins Dorf, und der Schlossberg hat gerade seine Lichterkette bekommen. Dann steigt über dem Band eine goldene Lichtsäule auf – „LEGENDÄR!“, ein Schneekugel-Paket – und du schnappst es im Vorbeifahren.
+Tag 20. Du stehst oben auf der Galerie neben dem Leitstand, unter dir kreisen 60 Kippschalen und lassen Pakete im Takt in acht Rutschen fallen. Zwei Expressbänder speisen ein, der Scantunnel piept wie ein Metronom, an der Wand klackert die Abfahrtstafel. Das Thermometer oben rechts steht auf 41,2 °C, die Bänder glühen leicht orange, in der Musik klingeln Schellen. Durch das offene Tor siehst du die Lkw im Minutentakt ins Dorf fahren, und auf dem Schlossberg geht gerade die Lichterkette an. Dann steigt über dem Band eine goldene Lichtsäule auf – „LEGENDÄR!“, ein Schneekugel-Paket. Du nimmst die Treppe nach unten und schnappst es im Vorbeifahren.
 
 ### Prinzipien und wie sie hier umgesetzt sind
 
@@ -61,11 +64,11 @@ Tag 20. Der Kippschalen-Rundlauf läuft seit zehn Minuten: 60 Schalen kreisen, k
 | Erst selbst, dann Maschine | Jeder Handgriff bekommt später eine Maschine (Tabelle unten) |
 | Alles ist sichtbar | Jedes Paket fährt wirklich übers Band, Geld fliegt als „+1 €“ hoch, Lkw fahren sichtbar ins Dorf |
 | Gemeinsamer Takt | Maschinenklänge und Scanner-Piepser rasten auf den Takt der Musik ein, so groovt die Halle |
-| Engpass sehen | Lämpchen an jeder Maschine (grün/gelb/rot), Leitstand-Ansicht zeigt den größten Engpass mit Namen |
+| Engpass sehen | Lämpchen an jeder Maschine (grün/gelb/rot), die Planansicht zeigt den größten Engpass mit Namen |
 | Perfektion belohnen | Fieberthermometer: fehlerfreie Halle = bis ×3 |
-| Bauen ohne Frust | Bänder mit der Maus ziehen, 100 % Rückerstattung, Rückgängig, Baupläne, später Bau-Drohnen |
+| Bauen ohne Frust | Bauvorschau grün/rot mit Grund, Bänder in Ego-Sicht von Punkt zu Punkt setzen oder in der Planansicht ziehen, 100 % Rückerstattung, Rückgängig, Baupläne, später Bau-Drohnen |
 | Stufen erkennen | Holzrollen → Gummiband → Expressband → Turboband, schnellere Bänder sehen auch schneller aus |
-| Rauszoomen | Halle → Dorf (Saison 1), später Stadt, Region, Welt |
+| Rauszoomen | Ego-Sicht → Planansicht → Dorf (Saison 1), später Stadt, Region, Welt |
 | Zurückkommen lohnt sich | „Während du weg warst“-Bildschirm, wartende Türchen |
 | Prestige ohne Schmerz | Alte Standorte laufen als Zubringer weiter, Baupläne bleiben erhalten (Ruf-Baum) |
 
@@ -89,14 +92,14 @@ Ist das Aufkommen größer als die Kapazität, wächst draußen ein Paketberg un
 ### Adventskalender: 24 Tage (Saison 1)
 
 - Jeder Tag hat ein **Tagessoll** (zugestellte Pakete). Ein Tag dauert genau so lange, bis sein Soll erfüllt ist – es gibt keine Uhr. Dann kommt ein kurzer „Feierabend“-Moment (2 s, das Spiel läuft weiter), der Kalender blättert sofort zum nächsten Morgen um, und das neue Türchen wartet, bis du es öffnest.
-- **Türchen öffnen** = Belohnung in 3 Takten: Vorfreude (Türchen wackelt, Glöckchen), Öffnen (Holz knarzt, Licht, Funken), Ergebnis (der Inhalt fliegt in die Bauleiste und leuchtet dort, bis man ihn benutzt).
+- **Türchen öffnen** = Belohnung in 3 Takten: Vorfreude (Türchen wackelt, Glöckchen), Öffnen (Holz knarzt, Licht, Funken), Ergebnis (der Inhalt fliegt ins Baumenü oder in die Werkzeugleiste und leuchtet dort, bis man ihn benutzt).
 - **Tagessoll:** 20 Pakete an Tag 1, danach ×1,42 pro Tag (auf runde Zahlen gerundet). Saison 1 hat damit rund 213.000 Pakete.
 - **Tagesbewertung:** ★ Soll erfüllt · ★★ weniger als 2 % Fehler (Irrläufer und Bruch) · ★★★ mindestens 40 % der Tageszeit „heiß“ oder besser (ab 39,5 °C). An Tag 1–4 fehlt das Thermometer noch oder ist ganz neu: Dort gibt es den dritten Stern für einen Tag ganz ohne Fehler. Die Sterne stehen danach auf dem Türchen.
 - **Offline** füllt sich das Tagessoll weiter, die Türchen warten. Feste Ereignisse (Nikolaus, Krümel, Schneesturm) starten erst, wenn du wieder spielst, und Tag 24 schließt man nur selbst ab: Offline füllt sich sein Soll höchstens bis 90 %.
 
 | Tag | Soll | Türchen (am Morgen) | Neu im Spiel |
 |---|---|---|---|
-| 1 | 20 | „Deine Paketannahme öffnet“ | Ziehen und Werfen von Hand, 2 Ziele (● Marktplatz, ▲ Mühlenweg), Rollwagen und Lkw |
+| 1 | 20 | „Deine Paketannahme öffnet“ | Tragen und Werfen von Hand, 2 Ziele (● Marktplatz, ▲ Mühlenweg), Bollerwagen und Lieferwagen |
 | 2 | 30 | Aushilfe Jule | Erstes Personal |
 | 3 | 40 | Förderband (Holzrollen) | Ziel ■ Tannenhang |
 | 4 | 60 | Abweiser | Erstes Paket ohne dich, Weichen-Regeln, Klärtisch |
@@ -104,10 +107,10 @@ Ist das Aufkommen größer als die Kapazität, wächst draußen ein Paketberg un
 | 6 | 120 | Pusher + Fähigkeit Kaffeerunde (Y) | Nikolaus-Ereignis mit Stiefelpaketen |
 | 7 | 160 | Verteiler + Zusammenführung | Ziel ★ Sonnenhof |
 | 8 | 230 | Kunde „Möbel Kantig“ + Gabelstapler + Hallenerweiterung 1 | Sperrgut (XL), Sperrgut-Bosse |
-| 9 | 330 | Scanner-Tor + Gummiband (Stufe 2) | Lage des Etiketts wird wichtig |
+| 9 | 330 | Scanner-Tor + Handscanner + Gummiband (Stufe 2) | Lage des Etiketts wird wichtig |
 | 10 | 470 | Kunde „Weinhandlung Rebstock“ + Sanft-Aufsatz | Zerbrechliche Pakete, Zufallsereignisse |
 | 11 | 660 | Kunde „Modehaus Faden & Fein“ + Rollen-Ausschleuser + Eigenschafts-Filter | Tüten (bleiben im Rollen-Ausschleuser hängen) |
-| 12 | 940 | Leitstand + Fähigkeit Turbo (X) | Weichen stellen sich selbst ein |
+| 12 | 940 | Leitstand auf der neuen Galerie + Fähigkeit Turbo (X) | Weichen stellen sich selbst ein |
 | 13 | 1.300 | Kunde „Konditorei Zuckerguss“ + Hallenerweiterung 2 | Express, Ziele ♥ Kirchgasse und ◆ Hafenkante |
 | 14 | 1.900 | Vereinzeler + Expressband (Stufe 3) | Ereignis „Ein Paket miaut!“ → Hallenkatze Krümel |
 | 15 | 2.700 | Fundbüro + Röntgen + Briefmarkenalbum | Pakete ohne Adresse, Sammeln |
@@ -116,7 +119,7 @@ Ist das Aufkommen größer als die Kapazität, wächst draußen ein Paketberg un
 | 18 | 7.700 | Scantunnel + Waage + Fähigkeit Sternstunde (C) | Nachporto |
 | 19 | 11.000 | Hallenerweiterung 3 + Containerwechsler + Kunde „Versandhaus Alles & Mehr“ | Ziele ✚ Neubaugebiet und ☾ Schlossberg |
 | 20 | 15.500 | Kippschalen-Rundlauf | Das Herzstück der Saison |
-| 21 | 22.000 | Nachcodierplatz + Verbesserung Schrifterkennung | Verschmierte Etiketten |
+| 21 | 22.000 | Nachcodierplatz + Etikettendrucker + Verbesserung Schrifterkennung | Verschmierte Etiketten |
 | 22 | 31.000 | Teleskopband + Turboband (Stufe 4) + Puffer | Direkt in den Lkw laden |
 | 23 | 45.000 | Bau-Drohnen + Hallenerweiterung 4 | Ereignis Schneesturm |
 | 24 | 63.000 | „Der letzte Ansturm“ | Finale, danach Bescherung (Saisonende) |
@@ -125,24 +128,24 @@ Ist das Aufkommen größer als die Kapazität, wächst draußen ein Paketberg un
 
 | Handgriff | Am Anfang | Erste Hilfe | Maschine | Endstufe |
 |---|---|---|---|---|
-| Pakete aus dem Lkw holen | Lkw kippt auf den Tisch | Aushilfe entlädt | Förderband ab Tor | Teleskopband (fährt in den Lkw hinein) |
-| Paket zum richtigen Rollwagen bringen | Ziehen oder werfen | Aushilfe am Tisch | Abweiser, Pusher | Kippschalen-Rundlauf |
-| Etikett lesen | Hinschauen | – | Leser in der Weiche (nur Etikett oben) | Scantunnel (alle Seiten) |
+| Pakete aus dem Lkw holen | Lieferwagen kippt auf den Tisch | Aushilfe entlädt | Förderband ab Tor | Teleskopband (fährt in den Lkw hinein) |
+| Paket zum richtigen Rollwagen bringen | Tragen oder werfen | Aushilfe am Tisch | Abweiser, Pusher | Kippschalen-Rundlauf |
+| Etikett lesen | Hinschauen | Handscanner | Leser in der Weiche (nur Etikett oben) | Scantunnel (alle Seiten) |
 | Unlesbares entziffern | Selbst raten | Aushilfe am Nachcodierplatz | – | Schrifterkennung |
-| Weichen einstellen | Jede Weiche anklicken | – | Leitstand (Sortierplan) | – |
+| Weichen einstellen | Jede Weiche einzeln (E) | – | Leitstand (Sortierplan) | – |
 | Volle Rollwagen tauschen | Rollt langsam von selbst | Aushilfe | Containerwechsler | Teleskopband (kein Rollwagen mehr) |
-| Klemmer lösen | Klick | Aushilfe als Technik | richtige Filter (Tüten am Rollen-Ausschleuser vorbei) | geschlossenes Deck, Puffer, gute Planung |
+| Klemmer lösen | Hingehen, E halten | Aushilfe als Technik | richtige Filter (Tüten am Rollen-Ausschleuser vorbei) | geschlossenes Deck, Puffer, gute Planung |
 | Sperrgut-Bosse bewegen | Gabelstapler selbst fahren | Aushilfe mit Staplerschein | – | – |
 | Bauen und Aufrüsten | Jedes Teil einzeln | – | Baupläne | Bau-Drohnen (Aufrüst-Welle) |
 
 ### Hand-Sortieren und Werfen
 
-- Paket greifen: Es hebt sich, der Schatten wird größer. Ziehen und über einem Rollwagen loslassen = sicher.
-- Werfen: mit Schwung loslassen, das Paket fliegt im Bogen bis zu 4 Felder weit. Landet es in der Öffnung des richtigen Rollwagens: „Zielwurf!“, Serien mit steigender Tonhöhe. Ein leichter Sog hilft ab 0,5 Feldern Nähe (größer mit „Griffige Handschuhe“).
-- Zerbrechliches lieber nicht werfen: 30 % Bruch („Klirr … Hoppla.“). Sperrgut (XL) kann man gar nicht werfen, nur langsam ziehen.
-- Liegt das Etikett seitlich oder unten, sieht man es von oben nicht. Beim Greifen dreht man das Paket automatisch so, dass das Etikett lesbar ist.
+- **Nehmen:** Fadenkreuz aufs Paket, Linksklick – du hältst es vor dir. Beim Nehmen dreht sich das Paket so, dass du das Etikett lesen kannst, auch wenn es seitlich oder unten lag.
+- **Ablegen:** Am Bollerwagen oder Rollwagen noch einmal Linksklick – sicher, nie Bruch.
+- **Werfen:** Rechte Maustaste halten, ein gepunkteter Wurfbogen zeigt die Landestelle, loslassen wirft (bis 6 m). Landet es in der Öffnung des richtigen Wagens: „Zielwurf!“, Serien mit steigender Tonhöhe. Eine leichte Zielhilfe zieht Pakete, die knapp danebengehen, in den Wagen (größer mit „Griffige Handschuhe“).
+- Zerbrechliches lieber nicht werfen: 30 % Bruch („Klirr … Hoppla.“). Sperrgut (XL) kann man gar nicht werfen, nur tragen (man läuft dann langsamer).
+- Daneben: Das Paket fällt auf den Boden und muss neu aufgehoben werden.
 - Der Tisch fasst 12 Pakete. Ist er voll, wartet der nächste Lieferwagen.
-- Daneben: Das Paket landet auf dem Boden und muss neu aufgehoben werden.
 - Das Werfen bleibt das ganze Spiel nützlich: am Klärtisch, bei Sonderpaketen, bei Fieber-Ereignissen.
 
 ### Klärtisch und Ehrenrunde
@@ -156,7 +159,7 @@ Ist das Aufkommen größer als die Kapazität, wächst draußen ein Paketberg un
 - Oben rechts ein Thermometer von 36,5 bis 41,5 °C (ab Tag 4). Es steigt, solange die Halle **sauber** läuft: Pakete werden zugestellt, und in den letzten 10 s gab es keinen Irrläufer, keinen Bruch, keinen Klemmer und keinen Stau. Dann steigt es um etwa 1 °C in 25 s, nach oben hin langsamer: Von ganz unten bis FIEBER dauert es rund 3 Minuten. Das Thermometer läuft über den Tageswechsel weiter.
 - Stufen: unter 38 °C ×1 · ab 38 °C „warm“ ×1,5 · ab 39,5 °C „heiß“ ×2 · ab 41 °C „FIEBER!“ ×3.
 - Fehler kühlen ab: Irrläufer −0,8 °C, Bruch −1,2 °C. Solange irgendwo ein Klemmer oder Stau ist, verliert die Halle 0,1 °C pro Sekunde (einmal für die ganze Halle, nicht pro Stau). Ohne Zustellungen sinkt es langsam (−0,05 °C/s).
-- **Klemmer:** Ein Paket hat sich verklemmt (Tüte im Rollen-Ausschleuser, Tüte zwischen zwei Kippschalen). Rotes Ausrufezeichen, bleibt bis zum Klick (1 s) oder bis eine Aushilfe kommt.
+- **Klemmer:** Ein Paket hat sich verklemmt (Tüte im Rollen-Ausschleuser, Tüte zwischen zwei Kippschalen). Rotes Ausrufezeichen, bleibt, bis du ihn löst (hingehen, E 1 s halten) oder eine Aushilfe kommt.
 - **Stau:** Pakete stehen länger als 10 s komplett still, weil vorne etwas blockiert. Ein Rollwagen-Wechsel (6 s) oder Lkw-Wechsel (8 s) allein löst also nie einen Stau aus.
 - Unerkannte Pakete, Ehrenrunden und der Rückstau draußen kosten kein Fieber.
 - Bei FIEBER: Bänder glühen leicht orange, Münzen funkeln, in der Musik setzen Schellen ein, kurzer Stempel „FIEBER!“.
@@ -212,7 +215,7 @@ Die Anteile hängen von den Kunden ab (siehe „Kunden“). Ein zerbrochenes Pak
 
 ### Sonderpakete und Seltenheit
 
-Sonderpakete tauchen zufällig im normalen Strom auf. Über ihnen schwebt ein Schild (Seltenheit und Name), seltene bekommen dazu eine Lichtsäule und einen leisen Glockenton, damit man sie auch herausgezoomt bemerkt. Anklicken im Vorbeifahren („Geschnappt!“) zahlt die Belohnung sofort und gibt +50 % Geld obendrauf (ein Sonderpaket wird beim Klick geschnappt statt gegriffen). Verpasste Sonderpakete bringen ihre Belohnung trotzdem beim Zustellen – man verliert nichts, Schnappen ist nur schöner. **Pech-Schutz:** Spätestens nach doppelt so vielen Paketen, wie die Chance angibt (Glitzerpaket: nach 400), kommt garantiert eins, und das erste Glitzerpaket kommt immer an Tag 3.
+Sonderpakete tauchen zufällig im normalen Strom auf. Über ihnen schwebt ein Schild (Seltenheit und Name), seltene bekommen dazu eine Lichtsäule und einen leisen Glockenton, damit man sie auch von weitem und in der Planansicht bemerkt. Anklicken im Vorbeifahren („Geschnappt!“; in der Ego-Sicht mit den Händen bis 8 m weit) zahlt die Belohnung sofort und gibt +50 % Geld obendrauf (ein Sonderpaket wird beim Klick geschnappt statt gegriffen). Ist es gerade außer Sicht, zeigt ein Pfeil am Bildrand in seine Richtung. Verpasste Sonderpakete bringen ihre Belohnung trotzdem beim Zustellen – man verliert nichts, Schnappen ist nur schöner. **Pech-Schutz:** Spätestens nach doppelt so vielen Paketen, wie die Chance angibt (Glitzerpaket: nach 400), kommt garantiert eins, und das erste Glitzerpaket kommt immer an Tag 3.
 
 Seltenheitsstufen: Gewöhnlich (grau) · Ungewöhnlich (grün) · Selten (blau) · Episch (lila) · Legendär (gold) · Mythisch (Regenbogen).
 
@@ -231,10 +234,10 @@ Die Überschrift der Enthüllung wächst mit der Seltenheit: „Selten!“ klein
 
 Ab Tag 8 kommt etwa alle 15 Minuten ein Riesenpaket (2×2 oder 3×3 Felder, solange Möbel Kantig liefert), angekündigt mit Banner: „Achtung, Sperrgut: ein Klavier!“. Weitere: Weihnachtsbaum (4 m), Riesen-Teddy, Kanu, Standuhr, Schaukelpferd in Lebensgröße, eine tickende Kiste (Kuckucksuhr).
 
-- Kein Sorter nimmt es an. Du steigst per Klick in den Gabelstapler, fährst mit WASD (die Kamera folgt), hebst mit der Leertaste an, fährst zum richtigen Tor und setzt ab. Der Gabelstapler fährt über Bänder, aber nicht durch Maschinen und Wände.
+- Kein Sorter nimmt es an. Du steigst mit E in den Gabelstapler (Sicht aus der Kabine), fährst mit WASD, hebst mit der Leertaste an, fährst zum richtigen Tor und setzt ab. Über Bänder kommt der Gabelstapler nur an Überfahrten, durch Maschinen und Wände gar nicht – Wege für ihn muss man freihalten.
 - Bosse warten auf dem Sperrgut-Platz neben dem Eingang und blockieren nichts. Nach 10 Minuten holt der Kunde sie selbst wieder ab – ohne Strafe, nur ohne Belohnung.
 - Mit der Verbesserung „Staplerschein“ fährt eine Aushilfe die Bosse weg, dann gibt es die halbe Belohnung.
-- Aussteigen mit Rechtsklick oder Esc.
+- Aussteigen mit E.
 - Lohn: 200–2.000 € (steigt mit dem Tag), beim Absetzen ein kurzer Kamerawackler (abschaltbar).
 
 ## Kleinpackhausen
@@ -255,7 +258,7 @@ Winterdorf mit Fachwerkhäusern, Mühle am Bach, Kirche, kleinem Flusshafen, Neu
 - Jedes Ziel hat Farbe **und** Zeichen, damit man es auch ohne Farbsehen unterscheiden kann.
 - Jeder Ortsteil hat 5 Festlichkeitsstufen, die mit den zugestellten Paketen steigen: dunkel → Kerze im Fenster → Lichterkette → Sterne und Kränze → Schneemänner und Laternen.
 - Der Baum auf dem Marktplatz wächst mit allen Paketen zusammen und bekommt an Heiligabend den Stern.
-- In der Dorfansicht (ab Tag 5) sieht man die Lkw über die Straßen fahren. Kommt ein Lkw an, blinken die Häuser des Ortsteils kurz auf.
+- Durch Tore und Fenster sieht man das Dorf auch aus der Halle. **Dorfansicht** (ab Tag 5, Taste M): Die Kamera fliegt aus der Halle hoch über das Dorf, mit Miniatur-Unschärfe am Bildrand. Man sieht die Lkw über die Straßen fahren; kommt einer an, blinken die Häuser des Ortsteils kurz auf.
 
 ## Kunden
 
@@ -288,9 +291,10 @@ Kunden bringen zusätzliche Pakete mit eigener Mischung. Ein Türchen schaltet s
 | Verteiler | teilt auf zwei Bänder: abwechselnd 1:1 oder als Überlauf (nur wenn geradeaus voll ist) | wie das Band | 30 € | 7 |
 | Zusammenführung | führt zwei Bänder zusammen, Vorfahrt einstellbar (abwechselnd, links, rechts) | wie das Band | 30 € | 7 |
 | Brücke | führt ein Band über ein anderes (bis 4 Felder) | wie das Band | 150 € | 16 |
+| Überfahrt | Bandstück mit Riffelblech-Rampe: Gabelstapler und Aushilfen mit Wagen kommen drüber | wie das Band | 50 € | 8 |
 | Puffer (Stauförderer) | speichert bis 50 Pakete und gibt sie gleichmäßig ab | einstellbar | 4.000 € | 22 |
 
-Bänder zieht man mit gedrückter Maustaste, Kurven entstehen automatisch. Aufrüsten geht pro Feld, pro Strecke oder (mit Bau-Drohnen) für die ganze Halle.
+Bänder baut man in Ego-Sicht von Punkt zu Punkt (Klick am Anfang, Klick am Ende, Kurven entstehen automatisch) oder in der Planansicht mit gedrückter Maustaste. Sie liegen auf Kniehöhe (0,45 m): Man steigt automatisch drüber, Aushilfen auch. Aufrüsten geht pro Feld, pro Strecke oder (mit Bau-Drohnen) für die ganze Halle.
 
 ### Eingang
 
@@ -374,28 +378,29 @@ Bänder zieht man mit gedrückter Maustaste, Kurven entstehen automatisch. Aufr�
 | X | Turbo | alle Bänder +50 % für 20 s | 5 min | 12 |
 | C | Sternstunde | jedes Paket ×5 für 15 s | 8 min | 18 |
 
-Die drei Tasten liegen auf deutscher Tastatur unten links nebeneinander (Y X C). Im Code über `event.code` (KeyZ, KeyX, KeyC), damit sie auf jedem Tastaturlayout an derselben Stelle liegen; angezeigt wird die echte Beschriftung (`navigator.keyboard.getLayoutMap()`, sonst Y X C). Mit gedrückter Strg-Taste lösen sie nichts aus, damit Strg+Y und Strg+C frei bleiben.
+Die drei Tasten liegen auf deutscher Tastatur unten links nebeneinander (Y X C). In Godot als physische Tasten (`physical_keycode`), damit sie auf jedem Tastaturlayout an derselben Stelle liegen; angezeigt wird die echte Beschriftung (`DisplayServer.keyboard_get_keycode_from_physical()`). Mit gedrückter Strg-Taste lösen sie nichts aus, damit Strg+Y und Strg+C frei bleiben.
 
 ## Verbesserungen
 
-Im Menü „Werkstatt“, in Stufen. Jede Stufe kostet das 2,5-Fache der vorigen.
+Im Büro (B) unter „Werkstatt“ als Baum (siehe „Bildschirm und HUD“), in Stufen. Jede Stufe kostet das 2,5-Fache der vorigen.
 
-| Verbesserung | Wirkung | Stufen | Startpreis | ab Tag |
-|---|---|---|---|---|
-| Griffige Handschuhe | Hand-Sortieren +20 %, größerer Wurf-Sog | 3 | 30 € | 1 |
-| Kaffeemaschine | Aushilfen +25 % | 3 | 150 € | 2 |
-| Größere Rollwagen | +50 % Plätze | 2 | 500 € | 5 |
-| Porto-Tarif | alle Paketwerte +10 % | 5 | 1.000 € | 5 |
-| Längere Lkw | +25 % Lkw-Plätze | 3 | 2.000 € | 5 |
-| Bessere Etiketten | +5 % Etiketten oben | 2 | 3.000 € | 9 |
-| Langer Feierabend | Offline-Zeit +2 h | 3 | 2.000 € | 10 |
-| Glücksbringer | Sonderpakete +20 % | 3 | 300 € | 3 |
-| Schneeketten | Schneesturm-Verspätung −50 % | 1 | 20.000 € | 22 |
-| Schrifterkennung | Scantunnel liest verschmierte Etiketten (50 % / 90 %) | 2 | 25.000 € | 21 |
-| Wechselbrücken | Lkw-Wechsel ohne Wartezeit | 1 | 30.000 € | 13 |
-| Staplerschein | eine Aushilfe fährt Sperrgut-Bosse (halbe Belohnung) | 1 | 10.000 € | 12 |
+| Verbesserung | Wirkung | Stufen | Startpreis | ab Tag | Ast |
+|---|---|---|---|---|---|
+| Griffige Handschuhe | Hand-Sortieren +20 %, größere Zielhilfe, ab Stufe 2 zwei Pakete tragen | 3 | 30 € | 1 | Hand |
+| Glücksbringer | Sonderpakete +20 % | 3 | 300 € | 3 | Hand |
+| Tretroller | Shift fährt Roller: doppelt so schnell durch die Halle | 1 | 2.000 € | 13 | Hand |
+| Kaffeemaschine | Aushilfen +25 % | 3 | 150 € | 2 | Personal |
+| Langer Feierabend | Offline-Zeit +2 h | 3 | 2.000 € | 10 | Personal |
+| Staplerschein | eine Aushilfe fährt Sperrgut-Bosse (halbe Belohnung) | 1 | 10.000 € | 12 | Personal |
+| Größere Rollwagen | +50 % Plätze | 2 | 500 € | 5 | Versand |
+| Porto-Tarif | alle Paketwerte +10 % | 5 | 1.000 € | 5 | Versand |
+| Längere Lkw | +25 % Lkw-Plätze | 3 | 2.000 € | 5 | Versand |
+| Wechselbrücken | Lkw-Wechsel ohne Wartezeit | 1 | 30.000 € | 13 | Versand |
+| Schneeketten | Schneesturm-Verspätung −50 % | 1 | 20.000 € | 22 | Versand |
+| Bessere Etiketten | +5 % Etiketten oben | 2 | 3.000 € | 9 | Technik |
+| Schrifterkennung | Scantunnel liest verschmierte Etiketten (50 % / 90 %) | 2 | 25.000 € | 21 | Technik |
 
-Eine Verbesserung erscheint erst ab ihrem Tag in der Werkstatt.
+Vor ihrem Tag steht eine Verbesserung als gesperrter Knoten im Baum („???“, „ab Tag 9“). Die Äste ordnen nur: Kaufbar wird ein Knoten allein durch seinen Tag, nicht durch Vorgänger – so ändert der Baum nichts an der Balance.
 
 ## Ereignisse
 
@@ -447,7 +452,7 @@ Lichterketten, Weihnachtsbaum, Adventskranz am Leitstand, Kaffeeautomat, Wandkal
 - Geld gibt es, sobald ein Paket im Rollwagen oder Lkw liegt (kleines „+2 €“ über dem Tor).
 - **Lkw-Bonus** bei der Abfahrt: +15 % des Ladungswerts × Füllgrad. Ein voller Lkw bringt also +15 %, ein halb voller +7,5 % (Lieferwagen an Tag 1–4 fahren immer voll). Darum lohnt es sich, ein Ziel nicht auf zu viele Tore zu verteilen.
 - **Preise:** Jedes weitere Exemplar derselben Maschine kostet ×1,07, damit große Anlagen bezahlbar bleiben. Bänder und die Rundlauf-Schleife haben einen festen Preis pro Feld; Tore, Aushilfen und Hallenerweiterungen haben eigene Preisregeln.
-- **Hallenerweiterungen:** 400 € · 4.000 € · 40.000 € · 120.000 €. Hallengröße: Start 14×9 Felder → 20×12 → 28×16 → 36×20 → 44×24. Die Wände rutschen beim Erweitern mit Rumpeln und Staub nach außen. Die Halle wächst nach rechts und unten; Tore an diesen Wänden wandern mit, und ihre Bänder verlängern sich automatisch.
+- **Hallenerweiterungen:** 400 € · 4.000 € · 40.000 € · 120.000 €. Hallengröße: Start 14×9 Felder → 20×12 → 28×16 → 36×20 → 44×24. Die Wände rutschen beim Erweitern mit Rumpeln und Staub nach außen. Die Halle wächst nach hinten und zur Seite; Tore an diesen Wänden wandern mit, und ihre Bänder verlängern sich automatisch.
 - **Zielwerte** (mit dem Sim-Spieler prüfen):
 
 | Zeitpunkt | Durchsatz | Einnahmen | Ungefähre Dauer eines Tages |
@@ -522,104 +527,184 @@ Jede Saison spielt in einem neuen, größeren Standort. Die Zahlen wachsen pro S
 
 - Alte Standorte laufen weiter: Als **Zubringer** liefern sie Pakete an den neuen Standort (schon gescannt, also ohne Scanner sortierbar) und bringen nebenbei Geld. Gerechnet wird nur mit ihrer gemessenen Leistung, nicht mit einzelnen Paketen.
 - Beim Saisonstart fährt die Kamera vom alten Standort heraus, bis die neue, viel größere Halle zu sehen ist. Der alte Standort ist jetzt nur noch ein kleines Gebäude auf der Karte, von dem Lkw herüberfahren (der Zoom-Gedanke aus der Ideensammlung).
-- Zoomstufen: nah (Etiketten lesbar) → Halle → Ort → Region → Welt (ab Saison 4).
+- Ansichten: Ego-Sicht → Planansicht (Halle) → Ort → Region → Welt (ab Saison 4).
 
 ## Bedienung (PC)
 
+Zwei Ansichten: **Ego-Sicht** (zu Fuß, Werkzeug in der Hand) und **Planansicht** (Tab: Kamera schräg von oben, Maus frei – zum Bauen großer Anlagen und für den Überblick). „Anklicken“ heißt in diesem Plan: in der Ego-Sicht Fadenkreuz drauf und Linksklick, in der Planansicht mit der Maus anklicken.
+
+**Ego-Sicht**
+
 | Eingabe | Wirkung |
 |---|---|
-| Linksklick | auswählen, bauen, Paket greifen |
-| Linke Maustaste ziehen | Band zeichnen (Kurven automatisch), Paket ziehen oder werfen, mit Strg: Auswahlrahmen |
-| Rechtsklick | abbrechen. Gedrückt halten und ziehen: abreißen |
-| Entf | Auswahl abreißen |
-| R | drehen |
-| Q | Pipette: Teil unter der Maus zum Bauen nehmen |
-| 1–9 | Plätze der Bauleiste |
+| WASD, Maus | laufen und umschauen. Shift rennt, Leertaste springt |
+| Linksklick | Werkzeug benutzen: Paket nehmen und ablegen, bauen, scannen |
+| Rechte Maustaste | mit Paket: halten zielt, loslassen wirft · beim Bauen: fertig |
+| E | benutzen: Teil einstellen (Infofenster), Klemmer lösen (1 s halten), Türchen am Kalender, Gabelstapler ein- und aussteigen |
+| 1–4 oder Mausrad | Werkzeug wechseln |
+| Q | Baumenü (nimmt den Akkuschrauber in die Hand) |
+| R | Teil drehen |
+| F | Abriss-Modus: Teil unter dem Fadenkreuz leuchtet rot, Klick reißt ab (100 % zurück) |
+| Mittlere Maustaste | Pipette: Teil unter dem Fadenkreuz zum Bauen nehmen |
 | Y / X / C | Fähigkeiten (auf englischer Tastatur Z / X / C) |
-| WASD, Pfeiltasten, mittlere Maustaste ziehen | Kamera schieben. Im Gabelstapler steuert WASD den Stapler, Leertaste hebt und senkt, Rechtsklick oder Esc steigt aus |
-| Mausrad | Zoom |
-| Tab | Leitstand-Ansicht (Auslastung, Engpass, Fluss) |
+| T | wartendes Türchen öffnen (von überall; Tag 1 an der Wand) |
+| B | Büro: Werkstatt, Kunden, Album, Fundbüro, Statistik |
+| M | Dorfansicht (ab Tag 5) |
+| H | Abfahrtstafel: alle Tore statt der nächsten drei |
+| N | Mini-Modus (Phase 5) |
+| Tab | Planansicht |
 | Strg+Z / Strg+Y | rückgängig / wiederholen |
-| Strg+C / Strg+V | Bereich als Bauplan kopieren / einfügen |
-| P / Esc | Pause (Bauen erlaubt). Esc schließt vorher offene Fenster und bricht das Bauen ab |
-| M | Mini-Modus (Phase 5) |
+| Esc | Menü und Pause. Schließt vorher offene Fenster und bricht das Bauen ab |
+
+Im Gabelstapler: WASD fährt, Leertaste hebt und senkt, E steigt aus.
+
+**Planansicht (Tab)**
+
+| Eingabe | Wirkung |
+|---|---|
+| WASD oder Maus an den Bildrand | Kamera schieben |
+| Mausrad | zoomen, von einer Maschine bis zur ganzen Halle |
+| Rechte Maustaste ziehen | Kamera drehen. Kurz klicken: abbrechen |
+| Linksklick | auswählen, bauen, Infofenster öffnen |
+| Linke Maustaste ziehen | Band zeichnen (Kurven automatisch) · mit Strg: Auswahlrahmen · im Abriss-Modus: Bereich abreißen |
+| Q, R, F, mittlere Maustaste | wie in der Ego-Sicht |
+| Entf | Auswahl abreißen |
+| Leertaste | Halle anhalten und weiterlaufen lassen (in Ruhe bauen) |
+| L | Leitstand-Ebene: Auslastung, Engpass, Fluss |
+| Strg+C / Strg+V | Bereich als Bauplan kopieren / einfügen (ab Tag 16) |
+| Doppelklick auf den Boden | dort zurück in die Ego-Sicht (die Kamera fliegt hinunter) |
+| Tab | zurück in die Ego-Sicht am alten Platz |
+
+Alle Tasten lassen sich in den Einstellungen umbelegen.
+
+### Werkzeuge in der Hand
+
+| Platz | Werkzeug | Linksklick | ab Tag |
+|---|---|---|---|
+| 1 | Hände | Paket nehmen und ablegen; rechte Maustaste wirft | 1 |
+| 2 | Akkuschrauber | Teil aus dem Baumenü setzen, mit F abreißen | 3 |
+| 3 | Handscanner | liest das Etikett auch seitlich oder unten: Das Paket gilt als erkannt, sein Ziel-Zeichen schwebt kurz darüber | 9 |
+| 4 | Etikettendrucker | verschmiertes Etikett neu drucken (Minispiel wie am Nachcodierplatz) | 21 |
+
+- Das Werkzeug sitzt groß und klobig unten rechts im Bild: Akkuschrauber orange mit Leuchtring, Handscanner gelb-schwarz mit rotem Laserstrich, Drucker grau mit Papierzunge. Es wippt beim Laufen leicht (abschaltbar) und reagiert auf jede Benutzung: Der Scanner piept und leuchtet grün, der Schrauber surrt, die Hände greifen zu.
+- Mit dem Akkuschrauber hängt die **Bauvorschau** am Fadenkreuz: grün durchscheinend, wo das Teil passt, rot mit Grund in einer Zeile darüber, wo nicht. Bänder setzt man von Punkt zu Punkt, Kurven entstehen von selbst.
 
 ## Bildschirm und HUD
 
+Aufgebaut wie im Stil-Vorbild (siehe „Look“): wenig, aber klar, alles in dunklen, abgerundeten Pillen über dem 3D-Bild. Skizze für Tag 7 in der Ego-Sicht (* = Stern):
+
 ```
-┌────────────────────────────────────────────────────────────────────────────┐
-│ [Türchen 7]  Werkstatt · Kunden · Statistik · Einstellungen                │
-│              Tag 7   ████████░░░░  112 / 160 Pakete        12.480 €        │
-│                                              Thermometer 39,8 °C · heiß ×2 │
-│ ┌────────────────────┐                        ┌──────────────────────────┐ │
-│ │ Lkw-Schlange       │                        │ ABFAHRT                  │ │
-│ │ 3 Lkw · 41 Pakete  │   Halle (Spielfeld)    │ ● Marktplatz  87 %  1:12 │ │
-│ └────────────────────┘                        │ ▲ Mühlenweg   40 %  0:42 │ │
-│                                               └──────────────────────────┘ │
-│ Meldungen (unten links)                                                    │
-├────────────────────────────────────────────────────────────────────────────┤
-│ Bänder │ Sortieren │ Erkennung │ Tore │ Personal │ Deko    Kaffeerunde [Y] │
-└────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ( € 12.480 )  ( Marken 14 )                     ( Halle  +1.240 € / min )    │
+│     +24 €  ×2                                   ( 39,8 °C  heiß ×2  ███▒ )   │
+│                                                 ( 3 Lkw warten · 41 Pakete ) │
+│ ┌ TAG 7 ────────────── 112 / 160 ┐              ┌ ABFAHRT ─────────────────┐ │
+│ │ ███████████████░░░░░░░░░░░░░░  │              │ ● Marktplatz  87 %  1:12 │ │
+│ │ *    160 Pakete zustellen      │              │ ▲ Mühlenweg   40 %  0:42 │ │
+│ │ **   unter 2 % Fehler  (0,8 %) │              │ ■ Tannenhang  12 %  2:30 │ │
+│ │ ***  40 % heiß          (31 %) │              └──────────────────────────┘ │
+│ └────────────────────────────────┘                                           │
+│                                       +                                      │
+│                       ( E  Weiche einstellen )                               │
+│                                                                              │
+│ [1 Hände][2 Schrauber][3 Scanner]  Hände   (Y)(X)(C)   Q Bauen · F Abreißen  │
+└──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Oben in der Mitte steht immer genau eine Hauptaufgabe: das Tagessoll.
-- Am Anfang ist der Bildschirm fast leer: Tag 1 zeigt nur Tagessoll und Geld. Die Bauleiste erscheint mit dem ersten Bauteil, das Thermometer ab Tag 4, die Abfahrtstafel ab Tag 5. Die Knöpfe oben links (Werkstatt, Kunden, Album, Fundbüro, Statistik, Einstellungen) erscheinen erst, wenn sie freigeschaltet sind, der Briefmarken-Zähler ab Tag 15.
-- **Abfahrtstafel** als Fallblatt-Anzeige, die beim Umspringen klackert: eine Zeile pro Ausgangstor mit Ortsteil, Füllstand und Abfahrt in.
-- **Infofenster** beim Klick auf ein Teil: Name, Stufe, Status (läuft / wartet / Stau), Pakete pro Minute, Auslastung, Regeln, Knöpfe Aufrüsten, Drehen, Abreißen.
-- **Leitstand-Ansicht (Tab):** Bänder eingefärbt nach Auslastung (grün → rot). Der größte Engpass pulsiert rot mit Schild („Engpass: Pusher an Tor 3 – 98 %“). Flusslinien in den Zielfarben zeigen, welche Pakete wo entlangfahren.
-- **Paket-Tooltip** (Maus drüber): Ziel, Größe, Eigenschaften, Lage des Etiketts, Wert. Das Ziel steht erst da, wenn das Etikett von oben sichtbar ist oder ein Scanner es gelesen hat („Ziel: ? – Etikett unten“).
-- **Knöpfe und Fenster:** Hover hellt auf, Klick drückt ein (mit Ton), Fenster gleiten in 200 ms auf und zu.
-- **Lämpchen** an jeder Maschine: grün läuft, gelb wartet auf Pakete, rot Stau oder Ausgang voll.
-- **„Während du weg warst“:** Pakete, Geld, wartende Türchen („3 Türchen warten!“), dann alle nacheinander öffnen.
+- **Stil:** dunkle, leicht durchsichtige Pillen und Fenster mit runden Ecken, weiße Schrift, kräftige Ziffern mit fester Breite (zählende Zahlen zappeln nicht), kleine weiße Symbole (Münze, Thermometer, Lkw, Briefmarke). Warmes Orange als einzige Akzentfarbe: Preise, Faktoren, aktiver Platz, gekaufte Pfade. Farben siehe „Look“.
+- **Oben links:** Geld-Pille mit Münze. Einnahmen steigen darunter als „+24 €“ auf, der Fieber-Faktor „×2“ steht in Orange daneben; große Summen zählen kurz hoch. Ab Tag 15 daneben die Briefmarken.
+- **Oben rechts:** „Halle +1.240 € / min“ (Durchschnitt der letzten Minute), darunter das Thermometer als Pille mit Füllbalken (ab Tag 4) und die Lkw-Schlange, sobald mehr als ein Lkw wartet. Darunter die **Abfahrtstafel** (ab Tag 5) mit den drei nächsten Abfahrten (Ortsteil, Füllstand, Abfahrt in), H klappt alle Tore auf. Dieselbe Tafel hängt groß als echte Fallblatt-Anzeige an der Hallenwand und klackert beim Umspringen.
+- **Links: Tageskarte** – die eine Hauptaufgabe. Kopf „TAG 7 · 112 / 160“ mit Balken, darunter die drei Sterne als Aufgaben mit Haken (erreicht = Haken und kurzer Glanz). An Tag 1–3 stehen hier zuerst die ersten Schritte („ERSTE PAKETE 1/3“), danach die Sterne. Ist das Soll erfüllt, zeigt der Kopf „Türchen 8 wartet · T“.
+- **Mitte:** kleiner Punkt als Fadenkreuz, darunter die Hinweis-Pille für das, was man gerade anschaut: „Linksklick Paket nehmen“, „E Weiche einstellen“, beim Paket Ziel, Größe, Eigenschaften und Wert. Das Ziel steht erst da, wenn das Etikett zu sehen ist (oben oder auf der Seite, die zu dir zeigt) oder ein Scanner es gelesen hat („Ziel: ? – Etikett unten“). Tasten erscheinen als kleine helle Tastenkappen. Fehler beim Bauen stehen als rote Zeile darüber.
+- **Unten links:** Werkzeugleiste mit quadratischen Plätzen (Symbol, Nummer in der Ecke, aktiver Platz orange hinterlegt) und dem Namen des Werkzeugs, rechts daneben die Fähigkeiten Y X C als runde Knöpfe mit Abklingring (ab Tag 6).
+- **Unten Mitte:** Tastenzeile für das, was man gerade tut, z. B. beim Bauen „Linksklick Bauen · R Drehen · F Abreißen · Rechtsklick Fertig · Q Baumenü“. Nach 10 Benutzungen eines Modus blendet sie sich aus (in den Einstellungen wieder einschaltbar).
+- **Oben Mitte:** Banner für Ereignisse („Achtung, Sperrgut: ein Klavier!“), gleitet herein und nach 4 s wieder hinaus. Enthüllungen von Sonderpaketen und Türchen erscheinen groß in der Bildmitte.
+- **Am Anfang fast leer:** Tag 1 zeigt nur Geld, Tageskarte und Fadenkreuz. Werkzeugleiste ab dem zweiten Werkzeug (Tag 3), Thermometer ab Tag 4, Abfahrtstafel ab Tag 5, Fähigkeiten ab Tag 6, Briefmarken ab Tag 15.
+- **Baumenü (Q):** Leiste unten in der Mitte mit Reitern (Bänder · Weichen · Sorter · Erkennung · Tore · Personal · Deko) und quadratischen Kacheln mit Bild, Name und Preis (zu teuer: Preis rot). Zahlentasten oder Klick wählen, dann hängt die Bauvorschau am Fadenkreuz.
+- **Infofenster** (E an einem Teil, in der Planansicht Klick): dunkles Fenster rechts mit Name, Stufe, Lämpchen (läuft / wartet / Stau), Pakete pro Minute, Auslastung als Balken, Regeln als Ziel-Chips zum Anklicken und den Knöpfen Aufrüsten (mit Preis), Drehen, Abreißen. Solange es offen ist, ist die Maus frei.
+- **Büro (B):** ein großes Fenster mit Titel, Geld oben rechts und Schließen-Knopf, Reiter oben: Werkstatt · Kunden · Album · Fundbüro · Statistik (jeder erst, wenn freigeschaltet). Unten eine Tastenzeile (B oder Esc Schließen · Mausrad Zoomen · Maus ziehen Verschieben · Linksklick Kaufen).
+- **Werkstatt als Baum:** Die Verbesserungen wachsen von links nach rechts aus einem Stamm „Paketannahme“ in vier Äste (Hand · Personal · Versand · Technik). Knoten sind Quadrate mit Symbol, Name und Preis in Orange. Gekauft = orangener Rand und orangene Linie, kaufbar = hell mit grauer Linie, gesperrt = dunkel mit „???“ und „ab Tag 9“. Legende oben rechts. Maus drüber zeigt eine Infokarte: Beschreibung, „Stufe 1 / 3“, Preis und „Klick: kaufen“ (zu teuer: „noch 230 €“). Der **Ruf-Baum** (Prestige) nutzt dasselbe Aussehen.
+- **Planansicht:** Fadenkreuz und Werkzeug verschwinden, die Maus ist frei. Oben in der Mitte ein Schalter Normal · Leitstand (L) und ein großes Pausenzeichen, solange die Halle angehalten ist. **Leitstand-Ebene:** Bänder nach Auslastung eingefärbt (grün → rot), der größte Engpass pulsiert rot mit Schild („Engpass: Pusher an Tor 3 – 98 %“), Flusslinien in den Zielfarben zeigen, welche Pakete wo entlangfahren.
+- **Lämpchen** an jeder Maschine sind echte leuchtende Lampen im Raum: grün läuft, gelb wartet auf Pakete, rot Stau oder Ausgang voll. In der Planansicht zusätzlich als Symbol über der Maschine.
+- **Knöpfe und Fenster:** Hover hellt auf und hebt leicht an, Klick drückt ein (mit Ton), Fenster gleiten in 200 ms auf und zu.
+- **„Während du weg warst“:** Fenster in der Mitte, Pakete und Geld zählen hoch, dann „3 Türchen warten!“ – alle nacheinander öffnen.
+- **Titelbild und Pause** im selben Stil: Fensterkarte links, dahinter fährt die Kamera langsam über die verschneite Halle.
 
 ## Look
 
+**Stil-Vorbild:** das Spiel „Lost Bitcoin“ aus dem Video https://www.youtube.com/watch?v=l-Mv8z48X_w. Es zeigt: Ego-Sicht mit großem Werkzeug in der Hand, klobige, stilisierte 3D-Modelle mit glatter Schattierung, warmes goldenes Licht mit Dunst und leichtem Glühen, Industrie-Details (Warnstreifen, Geländer, Gitterroste, Röhrenmonitore, LED-Ziffern), einen riesigen Berg aus tausenden Einzelteilen, eine Lichtsäule über seltenen Funden und dunkle, abgerundete Bedienfelder mit orangem Akzent.
+
+Paketfieber übernimmt diese **Stil-Richtung**, aber keine Modelle, Bilder, Symbole oder Bildschirme daraus: eigene Welt (Paketzentrum im Winterdorf statt Müllkippe), eigene Formen, eigene Farben im Detail. Standbilder als Gedächtnisstütze liegen lokal in `Notizen/Design-Bibliothek/Bilder/Stil-Vorbild-Paketfieber/` (nicht im Repo).
+
+| Merkmal | So in Paketfieber |
+|---|---|
+| Formen | Klobig und vereinfacht wie Spielzeug in groß: wenige große Blöcke, alle Kanten leicht abgerundet (Fase), damit sie im Licht glänzen. Keine feinen Details, die in Bewegung flimmern |
+| Licht | Drinnen warm: Hallenlampen in Warmweiß und Natriumdampf-Orange, weiche Schatten, leichter Dunst mit Lichtkegeln unter den Lampen und Lichtstreifen durch die Fenster. Draußen kalt: Schnee-Blau, Dämmerung, warme Fenster im Dorf. Der Gegensatz warm drinnen / kalt draußen trägt die Stimmung |
+| Material | Matt und glatt schattiert: Karton, schwarzer Bandgummi, gelb lackierter Stahl, Holz für die ersten Teile, Riffelblech, Beton mit Fugen. Wenig Glanz, nur Metallkanten und Lämpchen leuchten |
+| Industrie | Gelb-schwarze Warnstreifen an Toren, Kanten und Treppen, Geländer und Gitterroste auf der Galerie, gelbe Laufwege am Boden, Hallenkran über dem Sperrgut-Platz, Rolltore mit Lamellen |
+| Geräte | Röhrenmonitore mit grüner Schrift im Leitstand, am Nachcodierplatz und im Fundbüro (Röntgenbild), Scanner mit roten Laserlinien und LED-Leisten, Lämpchen an jeder Maschine, Fallblatt-Abfahrtstafel an der Wand |
+| Masse | Viele gleiche Dinge machen das Bild: volle Rollwagen, Lkw-Ladungen und bei Rückstau ein Paketberg im Schnee aus tausenden einzelnen Paketen |
+| Effekte | Lichtsäule in Seltenheitsfarbe über Sonderpaketen, Funken beim Aufrüsten, Staub beim Erweitern der Halle, Schneeflocken im Torlicht, Glühen der Bänder bei FIEBER, „+2 €“ über dem Wagen |
+| Figuren | Aushilfen als rundliche Cartoon-Figuren mit großen Händen und Schuhen, Bommelmütze oder Helm, Warnweste mit Reflexstreifen und Namensschild |
+| Bedienfelder | dunkle, abgerundete Pillen und Fenster mit orangem Akzent und weißen Symbolen (siehe „Bildschirm und HUD“) |
+
+**Farben**
+
 | Wofür | Farbe |
 |---|---|
-| Hallenboden | `#5B6470`, Fugen `#4B535E` |
-| Sicherheitsstreifen an Toren | `#F2C230` und `#22252B` |
-| Karton | `#C8975A`, Schatten `#A8743F`, Klebeband `#E0BF86` |
-| Umriss | `#1F2430` |
-| Schnee | `#EEF3F8`, Schatten `#C9D6E3` |
-| Nachthimmel | `#1B2340` |
-| Fensterlicht | `#FFCF7A` |
+| Hallenboden | Beton `#7A7F86`, Fugen `#5E636B`, Laufwege `#E8B931` |
+| Warnstreifen | `#F2C230` und `#22252B` |
+| Stahl | Gelb lackiert `#E8A92B`, Grau `#5B6470`, Dunkel `#2A2E35` |
+| Karton | `#C8975A` (pro Paket bis 8 % heller oder dunkler), Klebeband `#E0BF86` |
+| Licht drinnen | Warmweiß `#FFD9A0`, Natriumdampf `#FFA94D` |
+| Schnee | `#EEF3F8`, Schatten `#B9C9DD` |
+| Himmel | Dämmerung `#2B3A66` → Nacht `#141B33` |
+| Fensterlicht im Dorf | `#FFCF7A` |
 | Ziele | Rot `#E5484D` ● · Blau `#3E7BFA` ▲ · Grün `#30A46C` ■ · Gelb `#F5C518` ★ · Lila `#8E4EC6` ♥ · Orange `#F76B15` ◆ · Türkis `#12A594` ✚ · Pink `#E93D82` ☾ |
 | Seltenheit | grau `#9BA1A6` · grün `#46A758` · blau `#3E7BFA` · lila `#8E4EC6` · gold `#FFB224` · Regenbogen als Verlauf |
 | Fieber | Thermometer `#E5484D`, Glühen `#FF8A3D` |
+| Bedienfelder | Fläche `#16191F` (88 % deckend), Rand `#2A2F38`, Text `#F2F4F7`, Nebentext `#9AA3AE`, Akzent `#FF9F43`, Fehler `#FF5A5F`, Bauvorschau `#46D37E` / `#FF5A5F` (je 40 % deckend) |
 
-- Grundraster 16×16 Pixel pro Feld, zwei- oder dreifach vergrößert und scharf (keine Weichzeichnung).
-- Dunkler 1-Pixel-Umriss, Licht von links oben, weiche Schatten als halbdurchsichtige Ellipsen.
-- Pakete wackeln auf Rollen leicht (±1 Pixel), stauchen sich beim Landen um 15 % und fliegen beim Werfen im Bogen (größer = höher).
-- Maschinen haben bewegte Teile: Rollen drehen sich, Pusher fahren aus, Schalen kippen, das Scannerlicht wandert.
-- Stufen erkennt man an Farbe und Größe: Holz → grau → blau → gold.
-- Draußen: verschneites Dorf, Straße mit Lkw, Schneefall, langsamer Tag-Nacht-Wechsel (nur Optik).
+- **Pakete:** dicke Quader mit runden Kanten und Klebeband-Kreuz. Das Etikett hat einen breiten Streifen in der Zielfarbe und ein großes Zeichen (auf 6 m lesbar) und klebt oben, seitlich oder unten. Aufkleber für Zerbrechlich (Glas) und Express (Blitz). Tüten aus weichem grauem Kunststoff schwabbeln beim Fahren. Sonderpakete fallen schon von weitem auf: Glitzerpapier, Schleife, Glaskuppel.
+- **Bewegung:** Pakete wackeln auf Rollen leicht, stauchen sich beim Landen um 15 % und fliegen beim Werfen im Bogen. Rollen drehen sich, Pusher fahren aus, Schalen kippen, das Scannerlicht wandert, Lkw federn beim Beladen.
+- **Stufen** erkennt man an Material und Farbe: Holz → grau → blau mit Pfeilen → gold mit leichtem Glühen.
+- **Tageslicht folgt dem Tagessoll:** Morgen (blaues Licht durch die Fenster) → Mittag → goldener Abend → Feierabend in der Dämmerung. Drinnen bleibt es immer warm beleuchtet. Bei FIEBER wird das ganze Bild eine Spur wärmer.
+- **Halle:** Ziegelwände mit Sprossenfenstern, Holz-Dachbinder, Glockenlampen. Mit dem Leitstand (Tag 12) kommt an der Rückwand eine Galerie mit Treppe und Geländer, darauf der Leitstand als Glaskasten – von hier schaut man auf die ganze Anlage hinunter. Beim Erweitern wandert die Galerie mit der Wand. Draußen ein verschneiter Hof mit Laternen und Tannen, die Straße ins Dorf und Lkw mit erfundenem Schriftzug.
+- **Planansicht:** Dach und Lampen werden ausgeblendet, Wände nahe der Kamera halb durchsichtig, das Licht bleibt gleich.
+- **Dorfansicht:** Miniatur-Look (unscharf oben und unten), Fachwerkhäuser mit ihren Festlichkeitsstufen, Lkw auf den Straßen.
 
 ## Klang und Musik
 
 | Ereignis | Klang |
 |---|---|
-| Paket landet im Rollwagen | Karton-„Plopp“, je größer, desto tiefer |
+| Paket landet im Wagen | Karton-„Plopp“, je größer, desto tiefer |
 | Richtig zugestellt | „Pling“, bei Serien die Tonleiter hinauf |
 | Irrläufer | dumpfes „Bonk“ und Stempel |
 | Bruch | Klirren |
-| Band | leises Rattern, pro Stufe heller, Lautstärke nach Anzahl sichtbarer Bänder |
+| Band | leises Rattern, pro Stufe heller. Ein 3D-Ton pro Strecke an der Stelle, die dir am nächsten ist (nicht pro Feld) |
 | Abweiser | hölzernes „Tock“ |
 | Pusher | Druckluft „Pssht“ |
 | Scanner | kurzer Piep (1,2 kHz, 60 ms) |
 | Kippschale | leises „Klack“ |
 | Lkw | Rückfahr-Piepen, Hupe bei Abfahrt, Motorbrummen |
+| Schritte | Beton, Gitterrost, Riffelblech oder Schnee, je nach Boden |
+| Werkzeug | Akkuschrauber surrt, Handscanner piept zweistimmig, Etikettendrucker rattert |
 | Türchen | Holzknarzen, Glöckchen, kurzer Chor |
 | Abfahrtstafel | Fallblatt-Klappern |
 | Krümel | Schnurren, Miau |
 | FIEBER | Schellen-Wirbel und Stempel |
 
 - **Musik:** gemütlicher Winter-Jazz aus Code: E-Piano-Akkorde, Besen-Schlagzeug, Kontrabass, 96 Schläge pro Minute. Schichten je nach Fieber: normal → warm (Bass-Lauf) → heiß (Glockenspiel) → FIEBER (Schellen). Schneesturm: Wind. Heiligabend: Chor. Bei Türchen und Enthüllungen wird die Musik leiser.
+- **Raum:** In der Halle hallt es (eigener Audio-Bus mit Hall), draußen klingt alles trockener und vom Schnee gedämpft. Maschinen klingen aus ihrer Richtung; was weit weg ist, wird leiser und dumpfer.
 - **Regeln:** Tonhöhe pro Klang um ±5–10 % verändern. Pro Klangart höchstens 6 gleichzeitig, Gesamtlautstärke wächst nur langsam mit der Anzahl. Maschinenklänge rasten auf das Sechzehntel-Raster des Takts ein (156 ms), wenn der nächste Rasterpunkt höchstens 60 ms entfernt ist – sonst klingen sie sofort, aber leiser. So groovt die Halle, ohne dass Bild und Ton auseinanderlaufen. Klänge, die der Spieler auslöst, kommen immer sofort.
 
 ## Technik
 
-- **Aufbau** in einer Datei mit klaren Abschnitten: `BAL` (alle Zahlen zentral), `STATE` (speicherbar), `SIM` (feste 30 Schritte pro Sekunde), `RENDER` (60 fps, zwischen zwei Schritten weich interpoliert), `INPUT`, `UI` (HTML-Leisten), `AUDIO`, `SAVE`.
-- **Raster** mit den gebauten Teilen. Nach jedem Umbau werden Bänder zu **Strecken** zusammengefasst und das Bandnetz neu berechnet.
+- **Projekt:** Godot 4.7, GDScript, Renderer Forward+. `In Arbeit/Paketfieber/` mit `project.godot`, Start über `start.bat` (`--path "%~dp0."`, mit CRLF speichern), Export als Windows-.exe über `export_presets.cfg` + `export.bat` (Export-Vorlagen 4.7.2 sind installiert). Aufbau in `README.md`, Arbeitsstand in `CLAUDE-NOTIZEN.md`.
+- **Ordner:** `skripte/` (Spiel), `skripte/sim/` (Simulation ohne Nodes), `szenen/`, `modelle/` (.glb), `shader/`, `ui/` (Thema, Schriften, Symbole), `ton/` (optionale Ersatz-Klänge), `tools/` (Tests).
+- **Autoloads:** `Bal` (alle Zahlen zentral in `bal.gd`), `Spiel` (Zustand, speicherbar), `Optionen` (Einstellungen und Tastenbelegung in `user://einstellungen.json`), `Ton`.
+- **Simulation getrennt von der Darstellung:** Die Simulation kennt keine Nodes, nur Daten in Packed-Arrays. Sie macht feste 30 Schritte pro Sekunde über einen eigenen Zeit-Akkumulator, unabhängig von Bildrate und Physik. So läuft sie auch headless (Tests, Balance, Offline) und im Schnelldurchlauf.
+- **Raster:** 1 Feld = 1 m, Halle in Saison 1 von 14×9 bis 44×24 Feldern. Belegung pro Feld und Ebene (Boden, Brücke, Galerie). Nach jedem Umbau werden Bänder zu **Strecken** zusammengefasst und das Bandnetz neu berechnet.
 - **Pakete auf einer Strecke:** geordnete Liste mit Position entlang der Strecke. Bewegt wird von vorne nach hinten, jedes Paket hält Abstand zum Vordermann oder bleibt stehen. Später zur Beschleunigung nur noch die Abstände speichern, dann rückt ein ganzer Block mit einer einzigen Rechnung vor (für 10.000+ Pakete).
 - **Weichen** entscheiden, sobald ein Paket im letzten Schritt die Feldmitte überquert hat (nicht „genau in der Mitte“, sonst rutschen schnelle Pakete durch). Die Schaltzeit begrenzt den Durchsatz.
 - **Rundlauf:** Ring aus Schalen mit festem Abstand, der Ring dreht sich weiter. Eingeschleust wird nur in leere Schalen, abgeworfen, wenn die Schale an der Rutsche ihres Ziels ist, sonst Ehrenrunde.
@@ -627,13 +712,26 @@ Jede Saison spielt in einem neuen, größeren Standort. Die Zahlen wachsen pro S
 - **Roboterfeld (ab Saison 2):** pro Ziel ein Entfernungsfeld (Breitensuche), Roboter fahren zum nächstnäheren Feld, reservieren es vorher (keine Zusammenstöße), Einbahnspuren gegen Verklemmen, Ladestationen.
 - **Engpass-Finder:** Auslastung pro Teil (wie viel der Zeit es arbeitet) plus eine wachsende Schlange davor ergibt den größten Engpass.
 - **Messung:** gleitende Fenster (10 s, 1 min, 5 min) für den Durchsatz pro Ziel und pro Teil.
-- **Offline:** beim Laden Zeit seit dem letzten Speichern (höchstens 8 h plus Verbesserungen) × Durchsatz der letzten 5 Minuten. Geld mit dem Durchschnittswert pro Paket aus diesen 5 Minuten, aber ohne Fieber-Faktor. Das Tagessoll füllt sich weiter (Tag 24 höchstens bis 90 %), die Türchen warten.
-- **Zufall** mit festem Startwert (mulberry32), damit Sim-Spieler und Tests wiederholbar sind.
-- **Speichern** als JSON mit Versionsnummer und Umbau-Funktion für alte Stände. Pakete auf den Bändern werden mitgespeichert (höchstens 5.000).
-- **Leistung:** Paketbilder einmal vorzeichnen (eigene kleine Canvas pro Größe, Farbe und Etikett-Lage), nur sichtbare Felder zeichnen, beim Rauszoomen Pakete als Punkte und Bänder als Linien. Ziel: 60 fps mit 5.000 Paketen auf einem normalen Laptop.
+- **Offline:** beim Laden Zeit seit dem letzten Speichern (`Time.get_unix_time_from_system()`, höchstens 8 h plus Verbesserungen) × Durchsatz der letzten 5 Minuten. Geld mit dem Durchschnittswert pro Paket aus diesen 5 Minuten, aber ohne Fieber-Faktor. Das Tagessoll füllt sich weiter (Tag 24 höchstens bis 90 %), die Türchen warten.
+- **Zufall:** eigener `RandomNumberGenerator` mit festem Startwert für die Simulation, damit Sim-Spieler und Tests wiederholbar sind. Zufall für die Optik (Wackeln, Partikel) läuft getrennt davon.
+- **Pakete zeichnen:** ein `MultiMeshInstance3D` pro Paketform (S, M, L, XL, Tüte, Sonderpakete). Kartonton, Etikett (Ziel und Lage) und Aufkleber stecken als Zahlen in den Instanzdaten, ein gemeinsamer Paket-Shader zeichnet sie aus einem Etiketten-Atlas. Den Puffer als Ganzes schreiben (`RenderingServer.multimesh_set_buffer`), nicht Instanz für Instanz. Zwischen zwei Sim-Schritten weich interpolieren – erst messen, ob das pro Bild in GDScript reicht, sonst rechnet es der Vertex-Shader (alte Position in `INSTANCE_CUSTOM`, Mischwert als globaler Shader-Wert).
+- **Bänder:** MultiMesh aus wenigen Stücken pro Stufe (gerade, Kurve, Rampe, Ende). Gurt, Rollen und Pfeile bewegt nur der Shader (`TIME` × Geschwindigkeit, bei Stau 0 über die Instanzdaten) – kein Code pro Bild.
+- **Maschinen:** eigene Szenen mit beweglichen Teilen (Tween oder AnimationPlayer), Lämpchen als leuchtender Material-Wert. Gleiche Maschinen teilen sich Meshes und Materialien.
+- **Paketberg und volle Wagen:** eigene MultiMeshes, die nur neu geschrieben werden, wenn sich etwas ändert (der Berg wächst und schrumpft von oben).
+- **Spieler:** CharacterBody3D. Statt Stufen-Physik kommt die Bodenhöhe aus dem Raster (Bandfeld 0,45 m), die Figur gleitet weich hoch und runter; Kollision nur mit Wänden, Maschinen und Wagen. Wer auf einem Band steht, fährt mit.
+- **Physik:** Nur geworfene und heruntergefallene Pakete sind echte Körper (`RigidBody3D`, höchstens 40 gleichzeitig; liegen sie still, wandern sie zurück ins MultiMesh). Alles auf Bändern rechnet die Simulation. Ob ein Wurf trifft, prüft eine `Area3D` in der Wagenöffnung; die Zielhilfe lenkt die Flugbahn auf den letzten 0,3 s leicht nach.
+- **Kamera und Werkzeug:** Camera3D mit einstellbarem Sichtfeld (Standard 75°). Das Werkzeug hängt an der Kamera; damit es nie in Wänden verschwindet, zeichnen seine Materialien ohne Tiefentest und zuletzt – oder es bekommt eine eigene Kamera in einem SubViewport, falls das Licht dann nicht passt (in Phase 0 ausprobieren). Die Planansicht ist eine zweite Kamera, Wechsel mit 0,4 s Kameraflug, Bauen per Strahl von der Maus auf den Boden.
+- **Gefangene Maus:** In der Ego-Sicht steht die gefangene Maus in der Bildmitte – alle HUD-Controls bekommen `mouse_filter = IGNORE`, sonst schluckt z. B. das Fadenkreuz jeden Klick (Falle aus Clean the Skyscraper). Fenster geben die Maus frei und sperren solange die Ego-Steuerung. Eingaben mit echten Events testen (`Input.parse_input_event`), nicht nur Funktionen direkt aufrufen.
+- **UI:** Control-Nodes mit einem gemeinsamen Thema (`ui/thema.tres`: `StyleBoxFlat` mit 10 px Ecken, 1 px Rand und weichem Schatten). Schriften als OFL-Dateien im Projekt, z. B. Inter für Text und Zahlen (feste Ziffernbreite) und Lilita One für große Überschriften. Symbole als eigene SVGs. Der Werkstatt-Baum ist ein eigenes Control, das Linien und Knoten mit `_draw()` aus den Daten in `bal.gd` zeichnet. Schilder in der Welt (Sonderpakete, Namen) als `Label3D` mit Billboard.
+- **Grafik:** WorldEnvironment mit Tonemapping (AgX oder Filmic), Glow nur für helle Stellen (Lämpchen, Lichtsäulen, Glühen), SSAO, SSIL, volumetrischem Nebel (Dunst und Lichtkegel) und leichter Farbkorrektur Richtung warm. Licht: eine DirectionalLight3D (Sonne bzw. Mond durch die Fenster) mit Schatten, Hallenlampen als SpotLight3D, Schatten nur für die 8 nächsten. Kein gebackenes Licht, weil die Halle ständig umgebaut wird. MSAA 4x als Standard. Drei Qualitätsstufen (Niedrig: ohne SSIL, Nebel und Lampenschatten).
+- **Gegen Flimmern:** Muster wie Warnstreifen, Gitterroste und Riffelblech im Shader gefiltert zeichnen (Kantenbreite per `fwidth`), keine harten Kanten – Erfahrung aus Clean the Skyscraper.
+- **Modelle:** Pakete, Bänder, Rollwagen, Halle und einfache Maschinen aus Code (Quader mit Fase); Figuren, Gabelstapler, Lkw und große Maschinen in Blender (über Blender-MCP) als .glb. Ein gemeinsamer Farb-Atlas statt vieler Materialien.
+- **Ton:** wie bei Clean the Skyscraper: `synth.gd` (Klang-Rezepte → AudioStreamWAV, beim Start in einem Hintergrund-Thread) und `ton.gd` (Kanäle, Drosselung, Schleifen) übernehmen und anpassen. Maschinen als `AudioStreamPlayer3D`, Hall über einen eigenen Audio-Bus „Halle“.
+- **Speichern:** JSON in `user://paketfieber_v1.json` mit Versionsnummer und Umbau-Funktion für alte Stände. Erst in eine Hilfsdatei schreiben, dann umbenennen – ein Absturz zerstört nie den Spielstand. Pakete auf den Bändern werden mitgespeichert (höchstens 5.000). Autosave alle 30 s und beim Schließen (`NOTIFICATION_WM_CLOSE_REQUEST`). Export und Import als Text über die Zwischenablage.
+- **Leistung:** Ziel 60 fps auf einem normalen Spiele-PC mit 5.000 Paketen in der Halle und 10.000 im Paketberg. Wird die Simulation in GDScript zu langsam, zuerst die Abstands-Listen, dann notfalls den Kern als GDExtension (C++) – vorher messen.
+- **Tests:** wie bei Clean the Skyscraper: Testbilder per `--write-movie <scratch>/b.png --fixed-fps 30 --quit-after N -- --ansicht=N`, Simulation und Balance headless (`--headless --script tools/sim_test.gd`, `extends SceneTree`) mit Kennzahlen (Durchsatz, Irrläufer, Stau) statt nur Bildern.
 - **Balance-Test:** Ein Sim-Spieler mit festen Bauplänen rechnet eine Saison im Schnelldurchlauf und schreibt Tageszeiten, Geld und Durchsatz in eine Tabelle.
-- **Testen** über einen lokalen http-Server, nicht über `file://`.
-- **Mini-Modus (Phase 5):** schwebendes Fenster über anderen Programmen per „Document Picture-in-Picture“ (Chrome und Edge am PC, Firefox ab Version 151; nur über https oder localhost). Darin Abfahrtstafel, Thermometer und ein Streifen der Hauptlinie, Sonderpakete per Klick schnappen. Startet nur per Klick.
+- **Mini-Modus (Phase 5):** Das Spielfenster wird klein, randlos und bleibt im Vordergrund (`DisplayServer.window_set_flag`). Es zeigt eine feste Kamera über der Hauptlinie mit Abfahrtstafel und Thermometer, Sonderpakete schnappt man per Klick. Doppelklick holt das große Fenster zurück.
 
 ## Erfolge
 
@@ -654,6 +752,7 @@ Jede Saison spielt in einem neuen, größeren Standort. Die Zahlen wachsen pro S
 | Klavierträger | das Klavier zugestellt |
 | Katzenfreund | Krümel gefunden |
 | Auf Samtpfoten | Krümel fährt auf dem Band mit |
+| Blinder Passagier | 20 Felder auf einem Band mitgefahren |
 | Geschnappt! | 100 Sonderpakete im Vorbeifahren geschnappt |
 | Sammler | erste volle Albumseite |
 | Die Blaue Packhausen | die seltenste Marke gefunden |
@@ -673,16 +772,18 @@ Jede Saison spielt in einem neuen, größeren Standort. Die Zahlen wachsen pro S
 
 ## Statistik
 
-Pakete gesamt, pro Ortsteil und pro Saison · aktueller Durchsatz und beste Stunde · Irrläufer, Brüche, Staus · Zeit in jeder Fieberstufe · Würfe (Treffer, Fehlwürfe, längste Serie) · gefundene Sonderpakete · verdientes Geld · abgefahrene Lkw · Spielzeit aktiv und offline · Aushilfe der Saison.
+Pakete gesamt, pro Ortsteil und pro Saison · aktueller Durchsatz und beste Stunde · Irrläufer, Brüche, Staus · Zeit in jeder Fieberstufe · Würfe (Treffer, Fehlwürfe, längste Serie) · gefundene Sonderpakete · verdientes Geld · abgefahrene Lkw · gelaufene Strecke · Spielzeit aktiv und offline · Aushilfe der Saison.
 
 ## Einstellungen und Barrierefreiheit
 
 - Lautstärke getrennt: Musik, Effekte, Umgebung (Bänder und Maschinen).
-- Kamerawackeln an/aus, „Bewegung reduzieren“ (weniger Partikel, kein Paketwackeln).
+- Grafik: Qualität (Niedrig, Mittel, Hoch), Vollbild, Bildrate begrenzen, Sichtfeld 60–100°.
+- Maus: Empfindlichkeit, Y-Achse umkehren. Alle Tasten frei belegbar.
+- Werkzeug-Wippen und Kamerawackeln an/aus, „Bewegung reduzieren“ (weniger Partikel, kein Paketwackeln, Tageslicht bleibt auf Abend stehen).
 - Farbenblind-Modus: große Zeichen auf allen Etiketten und Toren, dazu Muster.
 - Textgröße in 3 Stufen.
 - Zahlen kurz (1,2 Mio.) oder lang (1.234.567).
-- Hinweise zurücksetzen.
+- Tastenzeile und Hinweise wieder einschalten.
 - Spielstand exportieren und importieren. Fortschritt löschen nur mit Bestätigung, weil endgültig.
 
 ## Bewusst nicht drin
@@ -692,14 +793,16 @@ Pakete gesamt, pro Ortsteil und pro Saison · aktueller Durchsatz und beste Stun
 - Game Over
 - Stromnetz (lenkt vom Sortieren ab)
 - Mehrspieler (vorerst)
-- Den Look bekannter Fabrikspiele nachmachen: Paketfieber hat seinen eigenen Winterdorf-Look
+- Bewegungsunschärfe und starkes Kopfwackeln (macht in der Ego-Sicht schnell übel)
+- Modelle, Bilder, Symbole, Namen oder Bildschirme aus „Lost Bitcoin“ oder anderen Spielen: Das Video gibt nur die Stil-Richtung vor, gebaut wird alles selbst
 
 ## Phasen
 
-1. [ ] **Spielbarer Kern (Tag 1–9 komplett):** Canvas mit festen Schritten, Kamera (Zoom, Schieben), Halle mit Raster, Lieferwagen und Lkw in Ladungen, Eingangstor, Pakete S/M/L/XL mit Lage des Etiketts, Ziehen und Werfen, Bollerwagen und Rollwagen, Abfahrten mit Lkw-Bonus, Geld, Tagessoll, Türchen 1–9 mit Sternen, Aushilfen, Holzrollen- und Gummiband (ziehen mit Kurven), Abweiser, Pusher, Verteiler, Zusammenführung, Scanner-Tor, Klärtisch, Fieberthermometer, Kunden Holzwurm und Kantig, einfache Dorfansicht, Abfahrtstafel, Kaffeerunde (Y), Nikolaus, Gabelstapler mit dem Klavier als erstem Sperrgut-Boss, Glitzer- und Prachtpakete, Werkstatt bis Tag 9, Hallenerweiterung 1, Infofenster, Lämpchen, Rückgängig, Abreißen mit 100 %, Grundklänge, Speichern und Laden, Hinweise für die ersten Minuten.
-2. [ ] **Saison 1 komplett (Tag 10–24):** Eigenschaften (zerbrechlich, Tüte, Express, verschmiert), Klemmer, Eigenschafts-Filter, Leitstand mit Sortierplan, Rollen-Ausschleuser, Sanft-Aufsatz, Schiebeschuh-Sorter, Kippschalen-Rundlauf mit Überlauf und geschlossenem Deck, Scantunnel, Waage, Kippwender, Vereinzeler, Nachcodierplatz mit Minispiel, Teleskopband, Containerwechsler, Puffer, Brücke, Baupläne, Bau-Drohnen, restliche Kunden, Hallenerweiterungen 2–4, alle Sperrgut-Bosse, Fähigkeiten X und C, restliche Werkstatt, Zufallsereignisse, Krümel, Schneesturm, alle Sonderpakete, Fundbüro mit Röntgen, Briefmarkenalbum, Dorfansicht mit Festlichkeit, Offline-Fortschritt, Heiligabend und Bescherung.
-3. [ ] **Gefühl und Feinschliff:** Musik mit Fieber-Schichten, Takt-Raster für Maschinen, alle Klänge, Partikel, Tag und Nacht, Leitstand-Ansicht mit Engpass und Fluss, Statistik, Erfolge, Einstellungen, Balance mit dem Sim-Spieler (Zielwerte-Tabelle), Leistungstest mit 5.000 Paketen.
-4. [ ] **Saisons und Netz:** Ruf und Ruf-Baum, Saison 2 Packstadt (Postleitzahlen in zwei Stufen, Quergurt-Sorter, Klappen-Sorter, kleines Roboterfeld), Zubringer, Netzkarte, Zoom-Übergang zwischen den Standorten, Baupläne über Saisons hinweg.
+0. [ ] **Look-Probe (zuerst):** Godot-Projekt mit `start.bat`, eine Hallenecke mit warmem Licht und Dunst, ein Band mit 200 fahrenden Paketen (MultiMesh), ein Rollwagen, ein Werkzeug in der Hand und zwei HUD-Pillen. Testbilder neben die Stil-Vorbilder legen und vergleichen, bis der Look sitzt. Dabei messen: fps mit 5.000 Paketen, Werkzeug ohne Tiefentest oder mit eigener Kamera.
+1. [ ] **Spielbarer Kern (Tag 1–9 komplett):** Simulation in festen Schritten (headless testbar), Ego-Steuerung mit Händen, Akkuschrauber und Handscanner, Planansicht, Halle mit Raster, Lieferwagen und Lkw in Ladungen, Eingangstor, Pakete S/M/L/XL mit Lage des Etiketts, Tragen und Werfen, Bollerwagen und Rollwagen, Abfahrten mit Lkw-Bonus, Geld, Tagessoll mit Tageskarte, Türchen 1–9 mit Sternen, Aushilfen (erst als einfache Figuren), Holzrollen- und Gummiband (von Punkt zu Punkt mit Kurven), Abweiser, Pusher, Verteiler, Zusammenführung, Überfahrt, Scanner-Tor, Klärtisch, Fieberthermometer, Kunden Holzwurm und Kantig, einfache Dorfansicht, Abfahrtstafel, Kaffeerunde (Y), Nikolaus, Gabelstapler mit dem Klavier als erstem Sperrgut-Boss, Glitzer- und Prachtpakete mit Lichtsäule, Werkstatt-Baum bis Tag 9, Hallenerweiterung 1, HUD (Pillen, Tageskarte, Werkzeugleiste, Hinweis-Pille, Tastenzeile, Baumenü, Infofenster), Lämpchen, Rückgängig, Abreißen mit 100 %, Grundklänge, Speichern und Laden, Hinweise für die ersten Minuten.
+2. [ ] **Saison 1 komplett (Tag 10–24):** Eigenschaften (zerbrechlich, Tüte, Express, verschmiert), Klemmer, Eigenschafts-Filter, Galerie mit Leitstand und Sortierplan (Röhrenmonitore), Rollen-Ausschleuser, Sanft-Aufsatz, Schiebeschuh-Sorter, Kippschalen-Rundlauf mit Überlauf und geschlossenem Deck, Scantunnel, Waage, Kippwender, Vereinzeler, Nachcodierplatz mit Minispiel und Etikettendrucker, Teleskopband, Containerwechsler, Puffer, Brücke, Baupläne, Bau-Drohnen, restliche Kunden, Hallenerweiterungen 2–4, alle Sperrgut-Bosse, Fähigkeiten X und C, restliche Werkstatt (mit Tretroller), Zufallsereignisse, Krümel, Schneesturm, alle Sonderpakete, Fundbüro mit Röntgen, Briefmarkenalbum, Dorfansicht mit Festlichkeit, Offline-Fortschritt, Heiligabend und Bescherung.
+3. [ ] **Gefühl und Feinschliff:** Musik mit Fieber-Schichten, Takt-Raster für Maschinen, alle Klänge mit Hall, Partikel, Tageslicht nach Tagessoll, Leitstand-Ebene mit Engpass und Fluss, Aushilfen als fertige Blender-Figuren mit Animationen, Statistik, Erfolge, Einstellungen mit Grafik-Stufen und Tastenbelegung, Balance mit dem Sim-Spieler (Zielwerte-Tabelle), Leistungstest mit 5.000 Paketen, Export als .exe.
+4. [ ] **Saisons und Netz:** Ruf und Ruf-Baum, Saison 2 Packstadt (Postleitzahlen in zwei Stufen, Quergurt-Sorter, Klappen-Sorter, kleines Roboterfeld), Zubringer, Netzkarte, Kameraflug zwischen den Standorten, Baupläne über Saisons hinweg.
 5. [ ] **Großes Finale und Extras:** Saison 3 (Züge, Etagen, großes Roboterfeld), Saison 4 (Luftfracht-Packrätsel), geheime Saison Nordpol, „Zwischen den Jahren“ mit Retouren-Welle (Pakete fließen rückwärts zu den Kunden), Mini-Modus, Zeitraffer der Halle vom ersten Tag bis heute.
 
 ## Echte Vorbilder (für Zahlen und Ladebildschirm-Tipps)
@@ -730,11 +833,13 @@ Im Spiel ohne Firmennamen, zum Beispiel als Tipp beim Laden: „Wusstest du? Das
 
 ## Offene Fragen
 
-- Touch-Bedienung später nachrüsten?
+- Controller-Steuerung später nachrüsten?
 - Echte Dezember-Türchen: ein kleiner Bonus nur, wenn man zwischen 1. und 24. Dezember spielt?
 - Spätere Saisons auch mit anderen Anlässen (Ostern, Schnäppchenwoche)?
-- Mini-Modus: Reicht das schwebende Browser-Fenster, oder später ein eigenes Programm am Bildschirmrand?
+- Aushilfen-Figuren: selbst in Blender bauen (eigener Stil, mehr Arbeit) oder für den Anfang CC0-Figuren?
+- Mini-Modus: Passt ein kleines Fenster im Vordergrund überhaupt zu einem Ego-Spiel, oder lieber weglassen?
 
 ## Stand
 
 - 14.12.2026: Bauplan erstellt und geprüft (Tagessoll, Aufkommen, Preise und Einnahmen nachgerechnet), noch kein Code.
+- 14.12.2026: Umgestellt auf Godot 4.7 als 3D-Spiel in Ego-Sicht mit Grafikstil nach dem Video „Lost Bitcoin“: Look, Bedienung, HUD, Klang und Technik neu, Werkzeuge in der Hand, Phase 0 (Look-Probe) dazu. Noch kein Code.
