@@ -25,6 +25,10 @@ Ideen-Inbox für **neue** Sachen: ein neues Spiel, eine neue App, irgendwas, das
 	- Trends (Dezember 2026): Desktop-Begleiter am Bildschirmrand, Automatisierung per Programmieren, Glücks-Mischformen (Spielautomat, Rubbellose), auf Roblox Tycoons mit Seltenheiten und Mutationen
 	- Weitere Konzepte aus dem Brainstorm: Kreislauf (Recycling-Fabrik) kombiniert mit Ineinander (Fabriken in Fabriken), Tiefgang, Wichtelwerk, Ringwerk, Bergversetzer, Mosaikwerk, Kugelwerk, Randwerk, Taktwerk, Lootwerk, Schlüpfwerk, Glibberwerk; kurz: Ameisenstaat, Bonbonfabrik, Trankküche, Gewächshaus, Kurbelwerk, Wetterwerk, Sprudelwerk
 	- Claudes Favoriten außer Paketfieber: Bergversetzer, Kugelwerk
+- [x] **Incremental wie How They Built the Pyramids** (15.12.2026) ✅ Idee „Glaskathedrale“ ist jetzt eigenes Projekt: [[Glaskathedrale]]
+	- Idee: aus einer endlosen Quelle langsam etwas Großes bauen, erst von Hand, dann Schritt für Schritt automatisieren, dazu veredeln (Vorbild-Video: https://www.youtube.com/watch?v=wrWPxf1a8nQ)
+	- Weitere Ideen aus dem Brainstorm: Koloss, Eispalast, Große Arche, Vulkanfestung, Eisenriese, Himmelssternwarte; davor: Bergversetzer, Leuchtturmwärter, Honigreich, Kugelwerk, Tempel der Uhr, Deichgraf, Himmelsleiter, Tunnelgräber, Wüstengärtner, Pilzkolonie, Korallenriff, Glockengießerei, Bonbonfabrik, Sternenschmiede, Postkutsche zum Mond, Spukhaus-Renovierung, Wolkenfabrik
+	- Gewählt: Glaskathedrale, ohne Glasbruch, dafür mit Skill-Baum und einzeln levelbaren Maschinen
 
 ## Tools & Apps
 
