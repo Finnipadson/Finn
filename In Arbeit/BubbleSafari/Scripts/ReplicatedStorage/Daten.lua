@@ -219,7 +219,31 @@ end
 
 -- Belohnung fuer ein volles Biom im Index
 D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000, Wueste = 2.5e6, Schnee = 25e6, Kristall = 250e6 }
-D.Materialien = { { name = "", mult = 1 }, { name = "GOLD", mult = 4 }, { name = "DIAMANT", mult = 15 }, { name = "REGENBOGEN", mult = 50 } }
+-- Mutationen (Feld tier.material, 1 = keine): eigener Zufallswurf, zusaetzlich zu GROSS/RIESIG. chance = Grundwert pro Fang. id = Name in Mutation.lua / MutationsBilder.lua
+D.Materialien = {
+	{ id = "", name = "", mult = 1, farbe = Color3.fromRGB(255, 255, 255) },
+	{ id = "Gold", name = "Gold", mult = 2, chance = 1 / 8, farbe = Color3.fromRGB(255, 205, 60) },
+	{ id = "Frost", name = "Frost", mult = 3, chance = 1 / 25, farbe = Color3.fromRGB(150, 225, 255) },
+	{ id = "Blitz", name = "Blitz", mult = 4, chance = 1 / 60, farbe = Color3.fromRGB(255, 240, 70) },
+	{ id = "Lava", name = "Lava", mult = 5, chance = 1 / 150, farbe = Color3.fromRGB(255, 120, 40) },
+	{ id = "Galaxie", name = "Galaxie", mult = 7, chance = 1 / 400, farbe = Color3.fromRGB(190, 120, 255) },
+	{ id = "Regenbogen", name = "Regenbogen", mult = 10, chance = 1 / 1000, farbe = Color3.fromRGB(255, 140, 200) },
+}
+-- Glueck erhoeht die Chancen leicht, hoechstens auf das Doppelte (ab Glueck 16)
+function D.mutationsChancen(glueck)
+	local f = math.min(math.max(glueck, 1) ^ 0.25, 2)
+	local c, rest = {}, 1
+	for i = 2, #D.Materialien do
+		c[i] = D.Materialien[i].chance * f
+		rest -= c[i]
+	end
+	c[1] = rest
+	return c
+end
+function D.tierName(tier) -- z. B. "Lava-Kristallwolf"
+	local mat = D.Materialien[tier.material or 1]
+	return (if mat.name ~= "" then mat.name .. "-" else "") .. D.Tiere[tier.art].name
+end
 
 function D.pustkraft(stufe)
 	local s = stufe - 1

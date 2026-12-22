@@ -147,6 +147,8 @@ Glück erhöht GROSS/RIESIG leicht (× √Glück, max. 25 % / 5 %). Seltene Arte
 
 ### Material (Mischkessel)
 
+> **Überholt (22.12.2026):** Statt Gold/Diamant/Regenbogen gibt es 6 Mutationen von x2 bis x10 per Zufall beim Fang, ohne Mischen. Aktueller Stand: `CLAUDE-NOTIZEN.md`, Abschnitt „Mutationen“.
+
 | Material | Natürlich gefangen | Durch Mischen | Einkommen |
 |---|---|---|---|
 | Normal | Rest | – | ×1 |

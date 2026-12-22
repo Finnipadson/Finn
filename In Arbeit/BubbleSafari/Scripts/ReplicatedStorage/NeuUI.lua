@@ -246,4 +246,19 @@ function N.balken(props, farbe) -- Fortschritt: gibt Rahmen, Fuellung zurueck
 	return s, x
 end
 
+-- Zeichen einer Mutation (mat = Eintrag aus D.Materialien), z. B. "x5" in Lava-Orange; Regenbogen als Farbverlauf
+function N.mutFarbe(mat, ziel)
+	if mat.id ~= "Regenbogen" then return end
+	local f = {}
+	for i = 0, 6 do f[i + 1] = ColorSequenceKeypoint.new(i / 6, Color3.fromHSV(i / 6 % 1, 0.6, 1)) end
+	return neu("UIGradient", { Color = ColorSequence.new(f), Parent = ziel })
+end
+function N.mutPille(mat, props, aus) -- aus = noch nicht gefangen
+	props.BackgroundColor3 = if aus then rgb(44, 50, 78) elseif mat.id == "Regenbogen" then WEISS else mat.farbe
+	local p = neu("Frame", props, { N.ecke(7), N.rand(2) })
+	if not aus then N.mutFarbe(mat, p) end
+	N.text({ Size = UDim2.new(1, -4, 0.84, 0), Position = UDim2.new(0, 2, 0.08, 0), Text = "x" .. mat.mult, TextColor3 = if aus then rgb(110, 120, 156) else WEISS, RandDicke = if aus then 0 else 2, ZIndex = p.ZIndex + 1, Parent = p })
+	return p
+end
+
 return N

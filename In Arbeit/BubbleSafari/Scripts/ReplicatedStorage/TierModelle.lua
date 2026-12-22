@@ -1061,28 +1061,11 @@ function T.bauen(artId, groesse, material, tierId)
 	end
 	if s.schwebt then m:SetAttribute("Schwebt", true) end
 
-	-- Material-Variante (Phase 3, schon vorbereitet)
-	material = material or 1
-	if material > 1 then
-		local i = 0
-		for _, p in m:GetDescendants() do
-			if p:IsA("BasePart") and p.Name ~= "Wurzel" and p.Name ~= "Pupille" and p.Name ~= "Auge" and p.Name ~= "Braue" then
-				i += 1
-				if p:IsA("MeshPart") then p.TextureID = "" end -- Textur wuerde die Materialfarbe verdecken
-				if material == 2 then
-					p.Color = GOLD:Lerp(p.Color, 0.25); p.Material = Enum.Material.Metal
-				elseif material == 3 then
-					p.Color = DIAMANT:Lerp(p.Color, 0.15); p.Material = Enum.Material.Glass; p.Transparency = math.max(p.Transparency, 0.2)
-				else
-					p.Color = Color3.fromHSV((i * 0.09) % 1, 0.6, 1); p.Material = Enum.Material.Neon
-				end
-			end
-		end
-	end
-
 	local Dt = require(script.Parent.Daten)
 	local skala = (s.skala or 1) * (if groesse then Dt.Groessen[groesse].skala else 1) * Dt.groessenVariation(tierId)
 	if skala ~= 1 then m:ScaleTo(skala) end
+	local mat = Dt.Materialien[material or 1]
+	if mat and mat.id ~= "" then require(script.Parent.Mutation).anwenden(m, artId, mat.id) end
 	m:SetAttribute("Art", artId)
 	return m
 end

@@ -147,7 +147,7 @@ local function statusSenden(p)
 	handPruefen(p, d)
 	R.Status:FireClient(p, {
 		Tiere = d.Tiere, Seife = d.Seife, SeifenBesitz = d.SeifenBesitz, Plaetze = d.Plaetze,
-		Index = d.Index, Blasebalg = d.Blasebalg, IndexBelohnt = d.IndexBelohnt, Einstellungen = d.Einstellungen,
+		Index = d.Index, Blasebalg = d.Blasebalg, IndexBelohnt = d.IndexBelohnt, IndexMutationen = d.IndexMutationen, Einstellungen = d.Einstellungen,
 	})
 end
 
@@ -183,6 +183,20 @@ if RunService:IsStudio() then
 				d.Blasebalg = st
 				attributeSetzen(p)
 			end
+		end)
+		p:GetAttributeChangedSignal("TestStand"):Connect(function() -- "Rosenpfau": Speichern aus, Rucksack = diese Art in allen Mutationen (der echte Spielstand bleibt, wie er ist)
+			local d, art = Spieldaten.holen(p), p:GetAttribute("TestStand")
+			if not d or not D.Tiere[art] or not Spieldaten.nurTest(p) then return end
+			for i = #d.Tiere, 1, -1 do if not d.Tiere[i].gehege then table.remove(d.Tiere, i) end end
+			for m = 1, #D.Materialien do
+				table.insert(d.Tiere, { id = d.NaechsteId, art = art, groesse = 1 + m % 3, material = m, gehege = false })
+				d.NaechsteId += 1
+				if m > 1 then
+					d.IndexMutationen[art] = d.IndexMutationen[art] or {}
+					d.IndexMutationen[art][tostring(m)] = true
+				end
+			end
+			statusSenden(p)
 		end)
 	end
 	Players.PlayerAdded:Connect(devHilfe)
@@ -338,7 +352,10 @@ local function tierAufstellen(g, tier)
 	local art = D.Tiere[tier.art]
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "Schild"
-	bb.Size = UDim2.fromOffset(160, 44)
+	local mat = D.Materialien[tier.material or 1]
+	local mutiert = mat.id ~= ""
+	local f1 = if mutiert then 44 / 66 else 1
+	bb.Size = UDim2.fromOffset(160, 44 / f1)
 	bb.StudsOffset = Vector3.new(0, TM.hoehe(m) + 1.5, 0)
 	bb.MaxDistance = 90
 	bb.LightInfluence = 0
@@ -346,9 +363,13 @@ local function tierAufstellen(g, tier)
 	local l = Instance.new("UIListLayout")
 	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	l.Parent = bb
-	local n = zeile(bb, "Name", 0.55, D.Seltenheit[art.selten].farbe)
+	if mutiert then
+		local z = zeile(bb, "Mutation", 1 - f1, mat.farbe)
+		z.Text = string.upper(mat.name) .. " x" .. mat.mult
+	end
+	local n = zeile(bb, "Name", 0.55 * f1, D.Seltenheit[art.selten].farbe)
 	n.Text = art.name .. (if (tier.groesse or 1) > 1 then " · " .. D.Groessen[tier.groesse].name else "")
-	local e = zeile(bb, "Ek", 0.45, Color3.fromRGB(120, 255, 120))
+	local e = zeile(bb, "Ek", 0.45 * f1, Color3.fromRGB(120, 255, 120))
 	e.Text = "$" .. D.format(D.einkommen(tier)) .. "/s"
 	m.Parent = f
 end
@@ -627,14 +648,14 @@ R.TierAktion.OnServerEvent:Connect(function(p, id, aktion)
 		t.gesperrt = not t.gesperrt or nil -- nil statt false: spart Platz im Spielstand
 	elseif aktion == "verkaufen" then
 		if t.gesperrt then
-			meldung(p, D.Tiere[t.art].name .. " ist gesperrt – erst entsperren.", "schlecht")
+			meldung(p, D.tierName(t) .. " ist gesperrt – erst entsperren.", "schlecht")
 			return
 		end
 		local preis = D.verkaufspreis(t)
 		d.Geld += preis
 		if t.gehege then tierEntfernen(g, id) end
 		table.remove(d.Tiere, idx)
-		meldung(p, D.Tiere[t.art].name .. " verkauft: +$" .. D.format(preis), "gut")
+		meldung(p, D.tierName(t) .. " verkauft: +$" .. D.format(preis), "gut")
 	else
 		return
 	end
@@ -979,16 +1000,30 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 		local r = rng:NextNumber()
 		groesse = if r < gc[3] then 3 elseif r < gc[3] + gc[2] then 2 else 1
 	end
-	if RunService:IsStudio() then -- Test-Schalter, nur in Studio: Attribute TestArt / TestGroesse am Spieler
-		local ta, tg = p:GetAttribute("TestArt"), p:GetAttribute("TestGroesse")
+	local mc = D.mutationsChancen(glueck)
+	local mutation = 1
+	if d.NaechsteId > 1 then -- das allererste Tier bleibt normal
+		local r = rng:NextNumber()
+		for i = #mc, 2, -1 do -- seltenste zuerst
+			if r < mc[i] then mutation = i break end
+			r -= mc[i]
+		end
+	end
+	if RunService:IsStudio() then -- Test-Schalter, nur in Studio: Attribute TestArt / TestGroesse / TestMutation (1..7) am Spieler
+		local ta, tg, tm = p:GetAttribute("TestArt"), p:GetAttribute("TestGroesse"), p:GetAttribute("TestMutation")
+		if tm and D.Materialien[tm] then mutation = tm end
 		if ta and D.Tiere[ta] then wahl = { id = ta, p = 0.001 } end
 		if tg and D.Groessen[tg] then groesse = tg end
 	end
-	local tier = { id = d.NaechsteId, art = wahl.id, groesse = groesse, material = 1, gehege = false }
+	local tier = { id = d.NaechsteId, art = wahl.id, groesse = groesse, material = mutation, gehege = false }
 	d.NaechsteId += 1
 	table.insert(d.Tiere, tier)
 	local neu = not d.Index[wahl.id]
 	d.Index[wahl.id] = true
+	if mutation > 1 then
+		d.IndexMutationen[wahl.id] = d.IndexMutationen[wahl.id] or {}
+		d.IndexMutationen[wahl.id][tostring(mutation)] = true
+	end
 	local dauer = D.flugDauer(w)
 	naechstesPusten[p] = os.clock() + dauer + 4
 	tutorialWeiter(p, d, 1, 3)
@@ -1014,9 +1049,9 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	local art = D.Tiere[wahl.id]
 	return {
 		ok = true, weite = w, biom = biom.id, biomName = biom.name, glueck = glueck, art = wahl.id, name = art.name,
-		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse]) + 0.5)), quali = qText, zone = zone, multi = multi, serie = serie[p],
+		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse] * (if mutation > 1 then mc[mutation] else 1)) + 0.5)), quali = qText, zone = zone, multi = multi, serie = serie[p],
 		dauer = dauer, neu = neu, tierId = tier.id, drift = drift, einkommen = D.einkommen(tier),
-		groesse = groesse, material = 1, spezial = spezial,
+		groesse = groesse, material = mutation, spezial = spezial,
 	}
 end
 

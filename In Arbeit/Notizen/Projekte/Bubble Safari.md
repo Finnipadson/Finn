@@ -25,6 +25,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Phase 3 – Mischkessel + Biome 4–6
 - [ ] Phase 4 – Korallenriff, Wolkenreich, Event „Schaumparty“
 - [ ] Phase 5 – Veröffentlichen
+- [x] Mutationen Gold x2 bis Regenbogen x10 für alle 42 Tiere (22.12.2026, im Place gespeichert, noch nicht veröffentlicht)
 - [x] 24 Pets als Blender-Blockfiguren (06.12.2026, `Blender/BubbleSafari/Pets/`, siehe [[Blender-Modelle]])
 - [x] Alle 24 Pets nach den Detailblättern überarbeitet (06.12.2026)
 - [x] Alle 24 Pets in Roblox (07.12.2026: hochgeladen, in `TierMeshes`, alte Versionen in `ServerStorage.TierMeshes_Backup`; Einbau-Skript `Scripts/Bauen/PetMeshes.lua`)

@@ -1,5 +1,5 @@
 -- Bubble Safari: Mutationen (ModuleScript in ReplicatedStorage). Aussehen eines mutierten Tiers: umgefaerbte Palette + Teilchen + Licht.
--- Werte (Geld, Chance, Namen) stehen in Daten.lua (D.Mutationen); Paletten in MutationsBilder (erzeugt von Bauen/MutationFarben.lua).
+-- Werte (Geld, Chance, Namen) stehen in Daten.lua (D.Materialien); Paletten in MutationsBilder (erzeugt von Bauen/MutationFarben.lua).
 local M = {}
 local rgb = Color3.fromRGB
 local STERN, GLANZ, BLITZ, GOLDSTERN = "rbxassetid://94927191036734", "rbxassetid://90123153454515", "rbxassetid://99054134565777", "rbxassetid://115757032027887"
@@ -81,6 +81,33 @@ function M.effekte(m, name)
 	end
 end
 
+-- Fertig skaliertes Tier (TierModelle.bauen) mutieren: Palette tauschen, Effekte anhaengen
+function M.anwenden(m, artId, name)
+	local Bilder = script.Parent.MutationsBilder
+	local id = require(Bilder)[artId]
+	id = id and id[name]
+	local vorlage = name == "Regenbogen" and Bilder:FindFirstChild(artId) -- SurfaceAppearance: ihr Bild laesst sich nur in Studio setzen, darum fertige Vorlagen
+	for _, p in m:GetDescendants() do
+		if p:IsA("MeshPart") then
+			if vorlage then
+				p.TextureID = ""
+				vorlage:Clone().Parent = p
+			elseif id and name ~= "Regenbogen" then
+				p.TextureID = "rbxassetid://" .. id
+				if name == "Gold" and p.Material ~= Enum.Material.Neon then p.Reflectance = 0.12 end
+			end
+		end
+	end
+	if vorlage then
+		local teile = M.regenbogenTeile(m)
+		for _, t in teile do t.p:SetAttribute("MutLage", t.w) end
+		M.regenbogen(teile, 0)
+		game:GetService("CollectionService"):AddTag(m, "Regenbogen") -- MutationsFarben.client.lua laesst die Farben wandern
+	end
+	M.effekte(m, name)
+	m:SetAttribute("Mutation", name)
+end
+
 -- Regenbogen: Farbe jedes Teils nach seiner Lage im Tier; versatz 0..1 laesst die Farben wandern. teile = M.regenbogenTeile(m)
 function M.regenbogenTeile(m)
 	local pivot, g, teile = m:GetPivot(), m:GetExtentsSize(), {}
@@ -88,13 +115,14 @@ function M.regenbogenTeile(m)
 		local s = p:IsA("MeshPart") and p:FindFirstChildOfClass("SurfaceAppearance")
 		if s then
 			local q = pivot:PointToObjectSpace(p.Position)
-			table.insert(teile, { p = p, s = s, w = q.Y / g.Y * 0.9 + q.Z / g.Z * 0.5 + q.X / g.X * 0.15 })
+			table.insert(teile, { p = p, s = s, w = p:GetAttribute("MutLage") or q.Y / g.Y * 0.9 + q.Z / g.Z * 0.5 + q.X / g.X * 0.15 })
 		end
 	end
 	return teile
 end
 function M.regenbogen(teile, versatz)
 	for _, t in teile do
+		if not t.s.Parent then continue end -- Schattenriss der Enthuellung
 		local w = t.w + versatz
 		t.s.Color = Color3.fromHSV(w % 1, 0.82, 1)
 		t.p.Color = Color3.fromHSV((w + 0.4) % 1, 0.45, 1)

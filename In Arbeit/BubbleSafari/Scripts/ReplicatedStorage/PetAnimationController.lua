@@ -11,6 +11,9 @@ A.__index = A
 local V = Vector3.new
 local SCHWARZ = Color3.fromRGB(12, 10, 22)
 
+-- Augenlider mutierter Tiere
+local LID = { Gold = Color3.fromRGB(214, 150, 30), Frost = Color3.fromRGB(150, 215, 245), Blitz = Color3.fromRGB(40, 36, 110), Lava = Color3.fromRGB(52, 24, 24), Galaxie = Color3.fromRGB(58, 32, 120), Regenbogen = Color3.fromRGB(225, 170, 240) }
+
 local function leer() return { y = 0, seit = 0, vor = 0, gier = 0, nick = 0, roll = 0, sq = 0, knie = 0, kg = 0, kn = 0, kr = 0, ohr = 0, zl = 0, zr = 0, schw = 0, schwH = 0, flug = 0, schlag = 0, maul = 0, lid = 0, glut = 0, b = {}, h = {} } end
 A.leer = leer
 
@@ -77,7 +80,7 @@ function A.neu(modell, art)
 			local o = piv:ToObjectSpace(p.CFrame)
 			o = CFrame.new(o.Position / s0) * o.Rotation
 			local z = p.Size / s0
-			local e = { p = p, o = o, z = z, glied = p:GetAttribute("Glied") or "", tr = p.Transparency, farbe = p.Color, stoff = p.Material, bild = if p:IsA("MeshPart") then p.TextureID else nil }
+			local e = { p = p, o = o, z = z, glied = p:GetAttribute("Glied") or "", tr = p.Transparency, farbe = p.Color, stoff = p.Material, bild = if p:IsA("MeshPart") then p.TextureID else nil, haut = p:FindFirstChildOfClass("SurfaceAppearance") }
 			local x, y, w = o.RightVector, o.UpVector, o.LookVector
 			local halb = V(math.abs(x.X) * z.X + math.abs(y.X) * z.Y + math.abs(w.X) * z.Z, math.abs(x.Y) * z.X + math.abs(y.Y) * z.Y + math.abs(w.Y) * z.Z, math.abs(x.Z) * z.X + math.abs(y.Z) * z.Y + math.abs(w.Z) * z.Z) / 2
 			lo, hi = lo:Min(o.Position - halb), hi:Max(o.Position + halb)
@@ -135,7 +138,7 @@ function A.neu(modell, art)
 			if e.p.Name == "Kopf" then self.fell = e.farbe end
 		end
 	end
-	local fell = daten and daten.fell or self.fell
+	local fell = LID[modell:GetAttribute("Mutation")] or daten and daten.fell or self.fell
 	for i, a in liste do
 		if i > 2 then break end
 		local function platte(farbe, stoff)
@@ -159,6 +162,7 @@ function A:dunkel() -- Schattenriss: hinter der Seifenhaut sichtbar
 	self.schatten = true
 	for _, e in self.teile do
 		if e.bild then e.p.TextureID = "" end
+		if e.haut then e.haut.Parent = nil end -- Regenbogen-Mutation
 		e.p.Color, e.p.Material = SCHWARZ, Enum.Material.SmoothPlastic
 	end
 end
@@ -175,6 +179,7 @@ function A:faerben()
 	for _, e in self.teile do
 		e.p.Color, e.p.Material, e.p.Transparency = e.farbe, e.stoff, e.tr
 		if e.bild then e.p.TextureID = e.bild end
+		if e.haut then e.haut.Parent = e.p end
 	end
 	self.sicht = 1
 end

@@ -75,6 +75,13 @@ function M.neu(c, res)
 		N.flaeche({ Size = UDim2.fromScale(1, 1), Parent = z }, N.FARBE.Rot, 14)
 		text({ Size = UDim2.fromScale(0.8, 0.64), Position = UDim2.fromScale(0.1, 0.14), Text = "NEU!", RandDicke = 3, ZIndex = 3, Parent = z })
 	end
+	local mat = D.Materialien[res.material or 1]
+	if mat.id ~= "" then -- Mutation: "LAVA x5" ueber der Karte
+		s.mutation = 1.85
+		local z = element(s.mutation, UDim2.fromOffset(560, 66), UDim2.new(0.5, 0, 0, -36), -2)
+		local l = text({ Size = UDim2.fromScale(1, 1), Text = gross(mat.name) .. "  x" .. mat.mult, TextColor3 = if mat.id == "Regenbogen" then WEISS else mat.farbe, RandDicke = 5, Parent = z })
+		N.mutFarbe(mat, l)
+	end
 	-- kleine Lichter um die Karte
 	s.funken = {}
 	for i = 1, if r >= 3 then math.floor((4 + r) * c.viel) else 0 do

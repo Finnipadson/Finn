@@ -61,8 +61,10 @@ function R.start(o)
 	local faktor, variation = K.groesse(res)
 	local koerper = o.koerper or K.koerper(res.groesse or 1, variation)
 	local kp = K.KOERPER[koerper]
-	local kurz = o.schnell and not res.neu and rang <= 2
-	local bekannt = not res.neu and rang <= 2
+	local mut = D.Materialien[res.material or 1]
+	local mutiert = mut.id ~= ""
+	local kurz = o.schnell and not res.neu and rang <= 2 and not mutiert
+	local bekannt = not res.neu and rang <= 2 and not mutiert
 	local lauf = kp.schwer > 0.8 and not K.SCHWEBT[res.art] -- Riesen treten heraus, statt zu huepfen
 	local ordner = Instance.new("Folder")
 	ordner.Name, ordner.Parent = "Enthuellung", workspace
@@ -149,7 +151,7 @@ function R.start(o)
 	local spann = ({ nil, nil, { "spann3", 1.2 }, { "spann4", 1.8 }, { "spann5", 2.6 }, nil } :: any)[rang]
 	local schritte = if koerper == "gewaltig" then 3 else 2
 	local letzt, warTempo = FlugRegler.zeit(), 1
-	local karteDauer = if kurz then 2.3 elseif bekannt then 4.2 else 6 + max(0, rang - 3)
+	local karteDauer = if kurz then 2.3 elseif bekannt then 4.2 else 6 + max(0, rang - 3) + (if mutiert then 1 else 0)
 	local raeumt = false
 	local messung = { n = 0, lang = 0, sprung = 0 }
 	R.messung, R.c = messung, c
@@ -397,6 +399,21 @@ function R.start(o)
 			mal("karte", karteAb, function() ton:spiel("lohn" .. rang, 0.5 + 0.06 * rang, 1, true) ton:spiel("karte", 0.35, 1) end)
 			mal("name", karteAb + 0.36, function() ton:spiel("karte", 0.3, 1.2) end)
 			if ui.stempel then mal("stempel", karteAb + ui.stempel, function() ton:spiel("stempel", 0.5 + 0.2 * kp.schwer, 1.15 - 0.35 * kp.schwer, true) kam:stoss(0.35 * kp.wucht) end) end
+			if ui.mutation then
+				local ab = karteAb + ui.mutation
+				mal("mutation", ab, function() -- Mutation: Stempel, Funkenstoss, Ringe in ihrer Farbe; ab Lava mit eigenem Bild und Farbschein
+					local gross = res.material >= 5
+					ton:spiel("stempel", 0.6, 1.3, true)
+					ton:spiel("lohn" .. math.clamp(res.material - 1, 1, 6), 0.55, 1.12, true)
+					kam:stoss(if gross then 0.5 else 0.25)
+					for _, e in fig.extra do if e:IsA("ParticleEmitter") and e.Name:sub(1, 3) == "Mut" then e:Emit(math.ceil((if mut.id == "Lava" then 12 else 4) * c.viel)) end end
+					local wo, g = p1 + OBEN * (c.hub + c.hoehe * 0.5), max(c.hoehe, c.breit)
+					local bild = ({ Lava = "glutring", Galaxie = "arme", Regenbogen = "regenring" })[mut.id] or "welle"
+					for i = 1, if gross then 3 else 1 do task.delay(0.13 * (i - 1), function() if fx.n.Parent then fx:ring(bild, if mut.id == "Regenbogen" then Color3.new(1, 1, 1) else mut.farbe, g * 0.5, g * (1.5 + 0.45 * i), 0.8, 0.9, wo, "vorn") end end) end
+				end)
+				local schein = if res.material >= 5 and tau > ab then exp(-(tau - ab) * 3.5) * (if c.wenig then 0.12 else 0.4) else 0
+				farbe.TintColor = Color3.new(1, 1, 1):Lerp(mut.farbe, schein)
+			end
 			fx:bild(dt, tau)
 			masse:bild(dt, tau)
 			local vorher = cam.CFrame

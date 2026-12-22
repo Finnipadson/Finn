@@ -34,7 +34,7 @@ local Map = workspace:WaitForChild("Map")
 local Grund = Map:WaitForChild("Grundstuecke")
 local rng = Random.new()
 
-local status = { Tiere = {}, Seife = 1, SeifenBesitz = { ["1"] = true }, Plaetze = 6, Index = {}, Blasebalg = 1, IndexBelohnt = {}, Einstellungen = { Schnell = false } }
+local status = { Tiere = {}, Seife = 1, SeifenBesitz = { ["1"] = true }, Plaetze = 6, Index = {}, Blasebalg = 1, IndexBelohnt = {}, IndexMutationen = {}, Einstellungen = { Schnell = false } }
 local pustetGerade = false
 local versteckAb = math.huge -- Tier-IDs >= diesem Wert noch nicht zeigen (Enthuellung laeuft)
 local SB = 50 -- halbe Schluchtbreite (wie Map.lua)
@@ -153,7 +153,7 @@ local function tierAktionMenue(tier, ueber)
 	local art = D.Tiere[tier.art]
 	menue = neu("Frame", { Size = UDim2.fromOffset(230, 214), Position = UDim2.new(0, ueber.AbsolutePosition.X - 75, 0, ueber.AbsolutePosition.Y - 170), BackgroundTransparency = 1, ZIndex = 30, Parent = gui })
 	N.zeile({ Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = menue }, N.KOERPER, 16)
-	text({ Size = UDim2.new(1, -10, 0, 30), Position = UDim2.fromOffset(5, 4), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, ZIndex = 31, Parent = menue })
+	text({ Size = UDim2.new(1, -10, 0, 30), Position = UDim2.fromOffset(5, 4), Text = D.tierName(tier), TextColor3 = D.Seltenheit[art.selten].farbe, ZIndex = 31, Parent = menue })
 	local a = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 40), Text = if tier.gehege then "Raus aus dem Gehege" else "Ins Gehege", ZIndex = 31, Parent = menue }, rgb(90, 200, 110))
 	local v = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 94), Text = if tier.gesperrt then "Gesperrt" else "Verkaufen $" .. D.format(D.verkaufspreis(tier)), ZIndex = 31, Parent = menue }, if tier.gesperrt then rgb(150, 150, 160) else rgb(240, 150, 60))
 	local inHand = spieler:GetAttribute("Hand") == tier.id
@@ -191,6 +191,7 @@ local function tierKachel(tier, parent, groesse, ohneEk)
 	if (tier.groesse or 1) > 1 then
 		text({ Size = UDim2.new(0.9, 0, 0.24, 0), Position = UDim2.new(0.05, 0, 0, 2), Text = D.Groessen[tier.groesse].name, TextColor3 = rgb(255, 190, 40), ZIndex = k.ZIndex + 2, Parent = k })
 	end
+	if (tier.material or 1) > 1 then N.mutPille(D.Materialien[tier.material], { Size = UDim2.new(0.42, 0, 0.27, 0), Position = UDim2.new(0.58, 2, if ohneEk then 0.72 else 0.4, 0), ZIndex = k.ZIndex + 3, Parent = k }) end
 	return k
 end
 
@@ -286,7 +287,7 @@ local function tierFensterZeichnen()
 		local z = N.zeile({ Size = UDim2.new(1, 0, 0, 88), LayoutOrder = i, Parent = tierInhalt }, if t.gehege then rgb(62, 122, 98) else nil)
 		local k = tierKachel(t, z, UDim2.fromOffset(72, 72), true)
 		k.Position = UDim2.fromOffset(9, 8)
-		text({ Size = UDim2.new(1, -400, 0, 34), Position = UDim2.fromOffset(96, 10), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		text({ Size = UDim2.new(1, -400, 0, 34), Position = UDim2.fromOffset(96, 10), Text = D.tierName(t), TextColor3 = D.Seltenheit[art.selten].farbe, RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
 		text({ Size = UDim2.new(1, -400, 0, 24), Position = UDim2.fromOffset(96, 50), Text = (if t.gehege then "Im Gehege  ·  " else "Rucksack  ·  ") .. "$" .. D.format(D.einkommen(t)) .. "/s", TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
 		local a = knopf({ Size = UDim2.fromOffset(128, 56), Position = UDim2.new(1, -292, 0, 16), Text = if t.gehege then "Raus" else "Gehege", Parent = z }, if t.gehege then N.FARBE.Blau else N.FARBE.Gruen)
 		local v = knopf({ Size = UDim2.fromOffset(146, 56), Position = UDim2.new(1, -156, 0, 16), Text = if t.gesperrt then "Gesperrt" else "Verkaufen", Parent = z }, if t.gesperrt then N.FARBE.Grau else N.FARBE.Orange)
@@ -358,7 +359,7 @@ do
 				local z = N.zeile({ Size = UDim2.new(1, 0, 0, 96), LayoutOrder = i, Parent = liste }, if t.gesperrt then rgb(62, 72, 106) else nil)
 				local k = tierKachel(t, z, UDim2.fromOffset(80, 80), true)
 				k.Position = UDim2.fromOffset(9, 8)
-				text({ Size = UDim2.fromOffset(290, 36), Position = UDim2.fromOffset(104, 12), Text = art.name, RandDicke = 3, TextXAlignment = LINKS, Parent = z })
+				text({ Size = UDim2.fromOffset(290, 36), Position = UDim2.fromOffset(104, 12), Text = D.tierName(t), RandDicke = 3, TextXAlignment = LINKS, Parent = z })
 				text({ Size = UDim2.fromOffset(290, 26), Position = UDim2.fromOffset(104, 54), Text = D.Seltenheit[art.selten].name .. "  ·  " .. GROESSE_NAME[t.groesse or 1], TextColor3 = D.Seltenheit[art.selten].farbe, TextXAlignment = LINKS, Parent = z })
 				text({ Size = UDim2.fromOffset(170, 40), Position = UDim2.new(1, -470, 0, 28), Text = "$" .. D.format(D.verkaufspreis(t)), TextColor3 = GRUEN, RandDicke = 3, Parent = z })
 				local schloss = knopf({ Size = UDim2.fromOffset(74, 62), Position = UDim2.new(1, -284, 0, 17), Text = "", Parent = z }, if t.gesperrt then N.FARBE.Gold else GRAU)
@@ -1405,7 +1406,8 @@ do
 
 	indexZeichnen = function()
 		innen:ClearAllChildren()
-		local gesamt, hat = 0, 0
+		local gesamt, hat, mutHat = 0, 0, 0
+		for _, m in status.IndexMutationen or {} do for _ in m do mutHat += 1 end end
 		local proBiom = {}
 		for _, t in D.TierListe do
 			gesamt += 1
@@ -1440,6 +1442,10 @@ do
 			local k = N.flaeche({ Name = t.id, Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }, if bekannt then N.SELTEN[t.selten] else rgb(74, 86, 122), 16, 4)
 			k.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
 			tierBild(neu("ViewportFrame", { Size = UDim2.new(1, -12, 1, -74), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ZIndex = 2, Parent = k }), t.id, not bekannt)
+			local mutiert = (status.IndexMutationen or {})[t.id] or {}
+			for i = 2, #D.Materialien do -- Sammelzeichen x2 .. x10 am linken Rand
+				N.mutPille(D.Materialien[i], { Size = UDim2.fromOffset(32, 20), Position = UDim2.fromOffset(9, 9 + (i - 2) * 22), ZIndex = 4, Parent = k }, not mutiert[tostring(i)])
+			end
 			if bekannt then U.icon("Haken", { Size = UDim2.fromOffset(38, 38), Position = UDim2.new(1, -44, 0, 6), ZIndex = 4, Parent = k }) end
 			text({ Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -70), Text = if bekannt then t.name else "???", RandDicke = 3, ZIndex = 3, Parent = k })
 			text({ Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 1, -36), Text = D.Seltenheit[t.selten].name, TextColor3 = if bekannt then rgb(255, 255, 255) else D.Seltenheit[t.selten].farbe, ZIndex = 3, Parent = k })
@@ -1453,7 +1459,7 @@ do
 		-- Gesamt-Fortschritt
 		local spur, voll = N.balken({ Size = UDim2.fromOffset(1000, 36), Position = UDim2.fromOffset(0, 524), Parent = innen }, N.FARBE.Gruen)
 		voll.Size = UDim2.fromScale(math.clamp(hat / math.max(gesamt, 1), 0.03, 1), 1)
-		text({ Size = UDim2.new(1, -20, 0.72, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "Entdeckt  " .. hat .. " / " .. gesamt, ZIndex = 3, Parent = spur })
+		text({ Size = UDim2.new(1, -20, 0.72, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "Entdeckt  " .. hat .. " / " .. gesamt .. "   ·   Mutationen  " .. mutHat .. " / " .. gesamt * (#D.Materialien - 1), ZIndex = 3, Parent = spur })
 	end
 end
 

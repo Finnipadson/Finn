@@ -23,6 +23,7 @@ local STANDARD = {
 	Tutorial = 1, -- 1 Blasebalg, 2 Pusten, 3 Gehege, 4 fertig
 	Einstellungen = { Schnell = false, KameraRuhig = false, WenigBlitz = false },
 	IndexBelohnt = {},
+	IndexMutationen = {}, -- [art] = { ["5"] = true }: gefangene Mutationen (Nummer aus D.Materialien als Text), nur zum Sammeln
 	KraftWahl = -1, -- Pustkraft-Regler: -1 = MAX
 	Boosts = { Glueck = 0, Training = 0 }, -- Restzeit in Sekunden, laeuft nur beim Spielen
 	SuperPuster = 0,
@@ -116,6 +117,13 @@ function M.entfernen(player)
 	M.speichern(player, true)
 	cache[player] = nil
 	speicherbar[player] = nil
+end
+
+function M.nurTest(player) -- nur Studio-Test: Stand sichern und freigeben, ab jetzt nichts mehr speichern
+	if not game:GetService("RunService"):IsStudio() then return false end
+	if speicherbar[player] and not M.speichern(player, true) then return false end
+	speicherbar[player] = false
+	return true
 end
 
 function M.istSpeicherbar(player)
