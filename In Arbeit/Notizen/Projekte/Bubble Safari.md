@@ -48,7 +48,10 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Neue Version mit Shop + OVERCHARGE + COSMIC BUBBLE + BUBBLE TORNADO + DIVINE BREATH veröffentlichen
 - [x] Gemalte Böden für alle sechs Welten (umkehrbar, `BodenWechsel.lua`)
 - [x] Gemalte Seitenwände für alle sechs Welten + Drachentor am Ende (umkehrbar, `SeitenWechsel.lua`)
+- [x] Höchstens zwei Designs je Welt mit weichen Übergängen
 - [ ] Gemalte Böden und Seiten im Spiel beurteilen
+- [ ] Klären: leeres Bild beim schnellen Flug über z 3300 kurz nach dem Start
+- [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)

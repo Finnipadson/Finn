@@ -32,9 +32,9 @@ class Seite:
         s.zw = zz + s.g30 * 16 + s.g12 * 8 + s.g5 * 4
         s.k3 = [rausch(40, 9, S + 10 + k, 42) for k in range(3)]; s.k5 = [rausch(7, 5, S + 20 + k, 42) for k in range(3)]
         s.kk = [s.R.uniform(-1, 1, (42, L)) for _ in range(3)]
-    def sek(s, a, b):                                                       # Ausschnitt mit Maske, Grenzen ausgefranst
+    def sek(s, a, b):                                                       # Ausschnitt; die Grenzen blendet alles() weich
         i, j = max(0, (a - 45) * 2), min(L, (b + 45) * 2); q = (slice(None), slice(i, j))
-        s.q = q; s.m = ((s.zw[q] >= a) | (a <= 0)) & ((s.zw[q] < b) | (b >= LEN)); return q
+        s.q = q; s.m = np.ones(zz[q].shape, bool); return q
     def male(s, m, f, st=1.0):                                              # Maske im aktuellen Abschnitt
         m = m & s.m; t = s.bild[s.q]; f = c(f) if isinstance(f, str) else f
         f = f[m] if getattr(f, "ndim", 1) == 3 else f
@@ -172,40 +172,38 @@ def wiese(s, S):
     for k, z in s.orte(60, 590, 170, 60): s.ammonit(z, s.boden(k) + 11, 3.6, "5a3b22 d9bb8a f1dcb2")
     for z in ((372, 505) if s.n else (340, 452)): s.tuer(z, 0, 4.6, "4a2c18 c9462f e2603f" if s.n else "4a2c18 2f7fc0 4a9be0")
     s.sek(0, 612); FUSS(s, s.ton(pal("2f8a34 3fae3c 4fbf42")), 1.6)
-def pilzwald(s, S):
-    s.schichten(600, 1125, "6b4334 573329 7c5040 4a2c28 865c44", 7.4, 7, "331d1c", S + 1)
-    for k, z in s.orte(610, 1110, 17): s.wurzel(z, 27 * k + 27, s.R.uniform(10, 24), 1.15, "a07a56", "2f1b18", zweige=3)
-    q = s.sek(600, 1125); s.male(s.g30[q] * .8 + s.g5[q] * .5 + s.grob[q] * .2 > .52, s.ton(pal("2f7a58 3a9468 50ad78")))
+ROT, LILA, BRAUN = "5a1418 d2282d f0504a", "3a1d66 8646d8 a970f0", "5b3517 c98238 e6a657"
+def pilzwald(s, S):                                                          # vorn Wurzeln, nach hinten immer mehr Pilze, Moos und Tueren (Pilzdorf)
+    s.schichten(540, 1470, "6b4334 573329 7c5040 4a2c28 865c44", 7.4, 7, "331d1c", S + 1); q = s.q; v = np.clip((zz[q] - 850) / 250, 0, 1)
+    for k, z in s.orte(560, 1450, 19): s.wurzel(z, 27 * k + 27, s.R.uniform(10, 24), 1.15, "a07a56", "2f1b18", zweige=3)
+    s.sek(540, 1470); s.male(s.g30[q] * .8 + s.g5[q] * .5 + s.grob[q] * .2 > .56 - v * .28, s.ton(pal("2f7a58 3a9468 50ad78")))
     KOPF(s, s.ton(pal("2f7a58 3a9468 50ad78")), 2.2); FUSS(s, s.ton(pal("286a50 338460")), 1.4)
-    rot, lila, br = "5a1418 d2282d f0504a", "3a1d66 8646d8 a970f0", "5b3517 c98238 e6a657"
-    for k, z in s.orte(640, 1115, 21):
-        y = s.boden(k) + s.R.uniform(5, 12); p = [rot, lila, br][s.R.integers(3)]
-        for d in range(s.R.integers(2, 4)): s.konsole(z + (d % 2) * 4.5, y + d * 4, s.R.uniform(2.6, 4.6) - d * .5, p)
-    for k, z in s.orte(700, 1100, 120, 0): s.tuer(z, s.boden(k), 4.4, "2c1810 7a4a2a 96603a")
-    for k, z in s.orte(680, 1110, 130, 30): s.hoehle(z, s.boden(k), 4.5, 5.5, "1c1016 120a10", "9a7350", augen="ffe066")
-    e, w, l = s.zellen(1125, 1410, 15, S + 2, 4, 1.4); q = s.q
-    s.male(s.m, s.ton(pal("231a66 2b2280 372c9c 4236b4"), w * 1.4 - .75 + l * .04)); s.male(e < .9, "160f45"); s.male((e > .9) & (e < 1.6) & (l > 0), "5a4ed0")
-    for k, z in s.orte(1125, 1385, 13):
-        a = s.R.uniform(14, 25); st = s.R.bit_generator.state; s.wurzel(z, s.boden(k), a, 1.0, "2a62e0", None, .55, 2, 1, .8); s.R.bit_generator.state = st; s.wurzel(z, s.boden(k), a, .35, "4df0ff", None, 1, 2, 1, .8)
-    for k, z in s.orte(1130, 1390, 26): s.konsole(z, s.boden(k) + s.R.uniform(5, 18), s.R.uniform(2.4, 4.2), ["2a1a70 38c8f0 8af4ff", "3a1470 e060e0 ff9af0"][s.R.integers(2)])
+    for a, b, abst, g in ((600, 960, 30, 1), (940, 1440, 17, 1.35)):
+        for k, z in s.orte(a, b, abst):
+            y = s.boden(k) + s.R.uniform(5, 12); p = [ROT, LILA, BRAUN][s.R.integers(3)]
+            for d in range(s.R.integers(2, 4)): s.konsole(z + (d % 2) * 4.5 * g, y + d * 4, s.R.uniform(2.6, 4.4) * g - d * .5, p)
+    for k, z in s.orte(960, 1420, 75): s.tuer(z, s.boden(k), 4.4, ["2c1810 7a4a2a 96603a", "4a1418 b8323a d84a4a", "2e1a52 6f45b8 8a5cd8"][s.R.integers(3)])
+    for k, z in s.orte(640, 1420, 130, 30): s.hoehle(z, s.boden(k), 4.5, 5.5, "1c1016 120a10", "9a7350", augen="ffe066")
 def sumpf(s, S):
-    s.schichten(1400, 1550, "5c4a2e 4b3d28 6a5836 574c30", 7, 6, "33291b", S + 1); q = s.q
-    s.male(s.g30[q] * .8 + s.g5[q] * .5 + s.grob[q] * .2 > .3, s.ton(pal("55702f 678438 7c9a44")))
-    e, w, l = s.zellen(1545, 2072, 9.5, S + 2, 2.5, 1.5); q = s.q
+    e, w, l = s.zellen(1340, 2130, 9.5, S + 2, 2.5, 1.5); q = s.q
     s.male(s.m, s.ton(pal("46564a 52645a 5f7365 6e8371"), w * 1.5 - .8)); s.male(l > 2.2, np.clip(s.bild[q] * 1.13, 0, 255)); s.male(e < .9, "2b3830")
     s.male(s.g30[q] * .8 + s.g5[q] * .5 + s.grob[q] * .2 > .42, s.ton(pal("4d7a35 5f9440 78ad4c")))
-    unten = yy[q] < 5.5 + s.g12[q] * 1.5; s.male(unten, s.bild[q] * [.55, .75, .78]); s.male((np.abs(yy[q] - 5.5 - s.g12[q] * 1.5) < .5), "a8d8a0"); s.male((yy[q] < 1.6 + s.g12[q]), "3f9c94")
-    for k, z in s.orte(1410, 2070, 34): s.wurzel(z, 27 * k + 27, s.R.uniform(16, 26), 1.7, "75583a", "2a1f15", zweige=3)
-    for k, z in s.orte(1405, 2290, 7):
-        for d in range(s.R.integers(1, 4)): s.ranke(z + d * 1.5, 27 * k + 27, s.R.uniform(4, 18), "4f7232 66903c 86b04c")
+    h = 5.5 * np.clip((zz[q] - 1430) / 60, 0, 1) * np.clip((2075 - zz[q]) / 60, 0, 1) + s.g12[q] * 1.5 * (zz[q] > 1435) - .4                       # Wasserlinie laeuft sanft aus
+    s.male(yy[q] < h, s.bild[q] * [.55, .75, .78]); s.male((np.abs(yy[q] - h) < .5) & (h > .5), "a8d8a0"); s.male(yy[q] < h - 4, "3f9c94")
+    for k, z in s.orte(1360, 2110, 34): s.wurzel(z, 27 * k + 27, s.R.uniform(16, 26), 1.7, "75583a", "2a1f15", zweige=3)
+    ranken(s, 1350, 2125); 
     for k, z in s.orte(1440, 2050, 95): s.hoehle(z, s.boden(k) + (6 if k == 0 else 0), 5, 6, "1c2620 111914", "8a9a6a", augen="c8ff5a")
-    s.bloecke(2072, 2285, "8c9488 9ba396 7d867c a8b0a2", 6.75, 13, "4b5248", S + 3); q = s.q
+def ranken(s, a, b):
+    for k, z in s.orte(a, b, 7):
+        for d in range(s.R.integers(1, 4)): s.ranke(z + d * 1.5, 27 * k + 27, s.R.uniform(4, 18), "4f7232 66903c 86b04c")
+def tempel(s, S):
+    s.bloecke(2010, 2470, "8c9488 9ba396 7d867c a8b0a2", 6.75, 13, "4b5248", S + 3); q = s.q
     fy = hl[q]
     s.male((fy > 18.2) & (fy < 23.4), "3a7f86"); s.male(((fy > 17.6) & (fy < 18.6)) | ((fy > 23) & (fy < 24)), "e2b53e")
     s.male((fy > 18.6) & (fy < 23) & (np.floor(zz[q] / 2 + np.abs(fy - 20.8) * .5).astype(int) % 4 == 0), "57c4c4")
-    s.male(s.g30[q] * .8 + s.g5[q] * .5 + s.grob[q] * .2 > .45, s.ton(pal("4d7a35 5f9440 78ad4c")))
-    for j, z in enumerate(np.arange(2098, 2275, 44) + (0 if s.n else 21)): gesicht(s, z, s.boden(j % 2), j)
-    e, w, l = s.zellen(2285, 2420, 7.5, S + 4, 2); s.male(s.m, s.ton(pal("8c7448 a08652 b4985f"), w * 1.5 - .8)); s.male(e < .8, "5a482c")
+    v = np.clip((zz[q] - 2060) / 140, 0, 1); s.male(s.g30[q] * .8 + s.g5[q] * .5 + s.grob[q] * .2 > -.1 + v * .55, s.ton(pal("4d7a35 5f9440 78ad4c")))   # vorn fast zugewachsen
+    ranken(s, 2020, 2330)
+    for j, z in enumerate(np.arange(2130, 2400, 44) + (0 if s.n else 21)): gesicht(s, z, s.boden(j % 2), j)
 def gesicht(s, z, y, j):                                                     # Steinmaske im Tempel
     s.rechteck(z - 8, z + 8, y, y + 17.5, "4b5248"); s.rechteck(z - 7.5, z + 7.5, y, y + 17, "a8b0a2"); s.rechteck(z - 7.5, z + 7.5, y + 15.5, y + 17, "c6cdbf")
     s.rechteck(z - 6.5, z + 6.5, y + 11.5, y + 13, "6d766c")
@@ -214,15 +212,16 @@ def gesicht(s, z, y, j):                                                     # S
     for d in range(-4, 5, 2): s.rechteck(z + d - .7, z + d + .7, y + 3, y + 4.5, "d8dccb")
 KAKTUS = ["..KKK..", ".KGGHK.", ".KGGHK.", "KKGGHKK", "KGGGHGK", ".KGGHK.", ".KGGHK.", ".KKKKK."]
 def wueste(s, S):
-    e, w, l = s.zellen(2400, 2615, 8.5, S + 1, 2, 1.3); s.male(s.m, s.ton(pal("d08a4c dd9a58 e8ac68 c67c42"), w * 1.5 - .8)); s.male(l > 2, np.clip(s.bild[s.q] * 1.07, 0, 255)); s.male(e < .8, "8a4d28")
-    s.schichten(2605, 2995, "e0a35c edbd78 d58a48 f2cd90 c97a40 e8b068", 5.2, 9, "b0662f", S + 2, .07, .8, .018)
-    for k, z in s.orte(2620, 2980, 80): s.hoehle(z, s.boden(k) + s.R.uniform(0, 5), s.R.uniform(5, 9), s.R.uniform(5, 9), "a85c30 7e3f22 5c2c1a", "f6dba4")
-    for k, z in s.orte(2420, 2980, 120, 30): s.ammonit(z, s.boden(k) + s.R.uniform(8, 15), s.R.uniform(3, 4.6), "9a5a30 f3d9a4 fff0cc")
-    s.bloecke(2990, 3350, "dcae68 e7bd7a d2a05a ecc888", 5.4, 11, "a8743c", S + 3); q = s.q; fy = hl[q]
+    s.schichten(2330, 3110, "e0a35c edbd78 d58a48 f2cd90 c97a40 e8b068", 5.2, 9, "b0662f", S + 2, .07, .8, .018)
+    for k, z in s.orte(2430, 3060, 80): s.hoehle(z, s.boden(k) + s.R.uniform(0, 5), s.R.uniform(5, 9), s.R.uniform(5, 9), "a85c30 7e3f22 5c2c1a", "f6dba4")
+    for k, z in s.orte(2420, 3040, 120, 30): s.ammonit(z, s.boden(k) + s.R.uniform(8, 15), s.R.uniform(3, 4.6), "9a5a30 f3d9a4 fff0cc")
+    for z in (2437, 2590, 2700, 2860): s.bitmap(z + s.n * 50, 2, KAKTUS, {"K": "2a6b2e", "G": "3fae46", "H": "6cd664"}, 1)
+def strasse(s, S):
+    s.bloecke(2950, 3670, "dcae68 e7bd7a d2a05a ecc888", 5.4, 11, "a8743c", S + 3); q = s.q; fy = hl[q]
     s.male(fy > 23.5, "2aa8b0"); s.male((fy > 23.5) & (np.floor(zz[q] / 2.5).astype(int) % 2 == 0), "e8523a"); s.male((np.abs(fy - 23.4) < .5) | (fy > 26.2), "ffd24e")
     j = 0
     for k in (0, 1, 2):
-        for z in np.arange(3006 + (k * 17 + s.n * 9) % 23, 3338, 23):
+        for z in np.arange(2975 + (k * 17 + s.n * 9) % 23, 3650, 23):
             y = s.boden(k); o = 27 * k + 23
             s.rechteck(z - 2.8, z + 2.8, y, o, "a8743c"); s.rechteck(z - 2.3, z + 2.3, y, o, "f0d296"); s.rechteck(z + 1, z + 2.3, y, o, "d2a862")
             for h in (y + 1, o - 2): s.rechteck(z - 3.6, z + 3.6, h - 1, h + 1.2, "a8743c"); s.rechteck(z - 3.1, z + 3.1, h - .5, h + .8, "ffd24e")
@@ -233,85 +232,74 @@ def wueste(s, S):
             else:
                 for a in range(3):
                     for b in range(3): s.rune(m - 5 + a * 5, y + 2 + b * 5.6, .85, ["a65a2a", "2a8f98", "c4452f"][(a + b + t) % 3])
-    q = s.sek(2990, 3350); s.male(s.g30[q] * .9 + s.g5[q] * .4 < -.72, s.ton(pal("e0a35c edbd78 d58a48")))
-    s.schichten(3345, 3610, "c4502e d9693a a83c28 e88a50 b8452c f0a868", 4.8, 8, "7a2a1e", S + 4, .1, .9, -.03)
-    for k, z in s.orte(3360, 3575, 55): s.hoehle(z, s.boden(k), s.R.uniform(5, 10), s.R.uniform(8, 14), "8a3020 5e1e18 3c1212", "ffb878")
-    q = s.sek(3350, 3610); st = np.clip((zz[q] - 3480) / 120, 0, 1); s.male((27 - hl[q] < st * 9 + s.g12[q] * 3 * st + s.g5[q] * 2 - 1), "f4f8ff")
-    for z in (2437, 2700, 2860): s.bitmap(z + s.n * 50, 2, KAKTUS, {"K": "2a6b2e", "G": "3fae46", "H": "6cd664"}, 1)
+    q = s.sek(2950, 3670); v = np.clip((zz[q] - 2990) / 150, 0, 1); s.male(s.g30[q] * .9 + s.g5[q] * .4 < .2 - v * .92, s.ton(pal("e0a35c edbd78 d58a48")))   # vorn noch halb unter Sand
+    st = np.clip((zz[q] - 3480) / 130, 0, 1); s.male(27 - hl[q] < st * 9 + s.g12[q] * 3 * st + s.g5[q] * 2 - 1.2 * (st > 0) - 3 * (st <= 0), "f4f8ff")
 MAMMUT = ["......dddd..............", ".....dbbbbdddddd........", "....dbbbbbbbbbbbddd.....", "...dbbwbbbbbbbbbbbbd....", "...dbbbbbbbbbbbbbbbbd...", "..dbbbbbbbbbbbbbbbbbbd..", "..dbbbbbbbbbbbbbbbbbbd..", ".dbbdwbbbbbbbbbbbbbbbd..", ".dbd.wwbbbbbbbbbbbbbbd..", ".dbd..wwbbbbbbbbbbbbd...", "dbd...dwwbbbdddbbbbbd...", "dbd..wwwdbbd...dbbdbd...", "dbbdwww.dbbd...dbbdbbd..", ".ddd....dddd...dddddddd."]
 def schnee(s, S):
-    s.schichten(3600, 3905, "7d92b4 6c81a6 8fa3c2 5f7399", 7.5, 7, "465a80", S + 1); q = s.q
-    v = (yy[q] + s.g30[q] * 6 + s.g12[q] * 2) % 13.5; s.male(v < 2.6 + s.g12[q] * 2, "f4f8ff"); s.male(np.abs(v - 2.6 - s.g12[q] * 2) < .45, "b9cbe8")
-    s.schichten(3900, 4175, "dfe9f8 cbdaf0 eef4fd b7cae8 d5e2f5", 5, 9, "a3b8dc", S + 2, .03, .9, .03)
-    for k, z in s.orte(3620, 4160, 32): s.stein(z, s.boden(k) + s.R.uniform(3, 18), *(s.R.uniform(1.6, 4) * np.array([1.4, .8])), "44567a 6f83a8 8ea2c4 f8fbff")
-    for k, z in s.orte(3650, 4160, 120): s.hoehle(z, s.boden(k), 6, 7.5, "41557f 2c3c62 1e2a4a", "ffffff", augen="ffe066")
-    q = s.sek(4172, 4480); v = s.lang[q] * 6 + zz[q] * .33 + s.g12[q] * 1.1 + s.g5[q] * .5; f = v % 3
-    s.male(s.m, s.ton(pal("6fc4ee 8ad5f6 a6e2fb 5cb4e4"), s.g30[q] * .9 + s.g12[q] * .5)); s.male(f < .55, "3f9ad8"); s.male((f > .55) & (f < 1.1), "d8f5ff"); s.male((f > 2.3) & (s.grob[q] > .1), "b8eafc"); FUSS(s, "f4f8ff", 2.5)
-    for z in ((4215, 4345) if s.n else (4265, 4420)):
+    s.schichten(3530, 4370, "7d92b4 6c81a6 8fa3c2 5f7399", 7.5, 7, "465a80", S + 1); q = s.q; g = np.clip((zz[q] - 4000) / 250, 0, 1)
+    v = (yy[q] + s.g30[q] * 6 + s.g12[q] * 2) % 13.5 - 2.6 - s.g12[q] * 2 - g * 3; s.male(v < 0, "f4f8ff"); s.male(np.abs(v) < .45, "b9cbe8")
+    for k, z in s.orte(3620, 4330, 32): s.stein(z, s.boden(k) + s.R.uniform(3, 18), *(s.R.uniform(1.6, 4) * np.array([1.4, .8])), "44567a 6f83a8 8ea2c4 f8fbff")
+    for k, z in s.orte(3650, 4180, 95): s.hoehle(z, s.boden(k), 6, 7.5, "41557f 2c3c62 1e2a4a", "ffffff", augen="ffe066")
+    for k in range(3): s.zapfen(3620, 4000, k, "8fb0dc cfe2f8 ffffff", (3, 26), (2, 7)); s.zapfen(4000, 4340, k, "5f9fdc b8e4fa ffffff", (2, 12), (3, 10))
+    s.sek(3530, 4370); KOPF(s, "f7faff", 1.5)
+def eis(s, S):
+    q = s.sek(4150, 5080); v = s.lang[q] * 6 + zz[q] * .33 + s.g12[q] * 1.1 + s.g5[q] * .5; f = v % 3
+    s.male(s.m, s.ton(pal("6fc4ee 8ad5f6 a6e2fb 5cb4e4"), s.g30[q] * .9 + s.g12[q] * .5)); s.male(f < .55, "3f9ad8", .75); s.male((f > .55) & (f < 1.1), "d8f5ff", .8); s.male((f > 2.3) & (s.grob[q] > .1), "b8eafc"); FUSS(s, "f4f8ff", 2.5)
+    for k, z in s.orte(4300, 4960, 90): s.hoehle(z, s.boden(k), 7, 11, "3f8fd0 2f6cb4 23509a 183a7c", "e8fbff")
+    for k, z in s.orte(4290, 4990, 26): s.kristall(z, s.boden(k), s.R.uniform(5, 11), s.R.uniform(2, 3.4), s.R.uniform(-.3, .3), "2a6fb0 7fd2f6 b8ecfd ffffff")
+    for z in ((4345, 4590, 4850) if s.n else (4440, 4715, 4925)):
         for d, f in ((15, "2f86c8"), (14, "7fd2f6"), (12.5, "9fe0fa")): s.scheibe(z, 13, d * .86, ((1, f),))
         s.bitmap(z - 9.6, 5.5, MAMMUT if s.n else [r[::-1] for r in MAMMUT], {"d": "3a3450", "b": "6b5a6e", "w": "e8f0f4"}, .8)
         w, a, b, _ = s.fen(z, 13, 12, 12); w[(np.hypot(a, b) < 12) & (np.floor((a - b) / 1.0) % 9 == 0)] = c("d8f5ff")
-    s.schichten(4478, 4785, "56688e 647799 4a5a80 7487a8", 8, 7, "33426a", S + 3); q = s.q
-    v = (yy[q] + s.g30[q] * 7 + s.g12[q] * 2) % 16; s.male(v < 2 + s.g12[q] * 2, "f4f8ff"); s.male(np.abs(v - 2 - s.g12[q] * 2) < .45, "a9bfe2")
-    for k, z in s.orte(4500, 4770, 60): s.hoehle(z, s.boden(k), 7, 11, "3f8fd0 2f6cb4 23509a 183a7c", "e8fbff")
-    for k, z in s.orte(4490, 4775, 24): s.kristall(z, s.boden(k), s.R.uniform(5, 11), s.R.uniform(2, 3.4), s.R.uniform(-.3, .3), "2a6fb0 7fd2f6 b8ecfd ffffff")
-    e, w, l = s.zellen(4785, 5010, 17, S + 4, 4); s.male(s.m, s.ton(pal("8cc8f0 a8daf8 c2e8fc dcf4ff"), w * 1.4 - .75 + l * .05)); s.male(e < 1.1, "2f78d0"); s.male((e >= 1.1) & (e < 1.8), "f4fcff")
-    for k in range(3):
-        s.zapfen(3640, 4170, k, "8fb0dc cfe2f8 ffffff", (3, 26), (2, 7)); s.zapfen(4172, 4780, k, "3f8fd0 a6e2fb f0fcff", (2, 9), (3, 12)); s.zapfen(4785, 4985, k, "2f78d0 c2e8fc ffffff", (3, 16), (3, 9))
-    s.sek(3600, 5000); KOPF(s, "f7faff", 1.5)
-ERZ = ["ffd23c", "4df0ff", "ff6ad0"]
+    for k in range(3): s.zapfen(4180, 5060, k, "3f8fd0 a6e2fb f0fcff", (2, 11), (3, 12))
+    s.sek(4150, 5080); KOPF(s, "f7faff", 1.5)
 def kristall(s, S):
-    e, w, l = s.zellen(5000, 5300, 14, S + 1, 4, 1.2); q = s.q
+    e, w, l = s.zellen(4930, 6120, 14, S + 1, 4, 1.2); q = s.q
     s.male(s.m, s.ton(pal("2e2668 382f7c 453a92 5347a6"), w * 1.4 - .75 + l * .05)); s.male(e < 1.2, "1b1548"); g = (s.g30[q] > .05); s.male((e < 1.2) & g, "2a7ae8"); s.male((e < .6) & g, "4df0ff")
-    s.schichten(5295, 5635, "2b2464 362d78 231d54 41368a", 8, 8, "15103c", S + 2)
-    for k, z in s.orte(5310, 5620, 40): s.geode(z, s.boden(k) + s.R.uniform(7, 16), s.R.uniform(4, 7.5), s.R.uniform(3.5, 6), ["130e38 6b5a8c 8a3fe0 b06cff e0b0ff ffffff", "130e38 6b5a8c 1f7fe0 38c8ff a0f4ff ffffff", "130e38 6b5a8c c0308c ff5ac0 ffb0e6 ffffff"][s.R.integers(3)])
-    for z in ((5395, 5530) if s.n else (5345, 5470, 5590)):                 # leuchtende Wasserfaelle, unten ein Becken
+    for k, z in s.orte(5060, 6060, 48): s.geode(z, s.boden(k) + s.R.uniform(9, 17), s.R.uniform(4, 7), s.R.uniform(3.5, 6), ["130e38 6b5a8c 8a3fe0 b06cff e0b0ff ffffff", "130e38 6b5a8c 1f7fe0 38c8ff a0f4ff ffffff", "130e38 6b5a8c c0308c ff5ac0 ffb0e6 ffffff"][s.R.integers(3)])
+    for z in ((5180, 5395, 5640, 5860) if s.n else (5105, 5290, 5530, 5750)): # leuchtende Wasserfaelle, unten ein Becken
         for k in range(3):
             w, a, b, n = s.fen(z + (k - 1) * 3, 27 * k + 13.5, 12, 13.6); a = a + n * .6; br = 4.6 - k * .7
             w[np.abs(a) < br + 2.4] = w[np.abs(a) < br + 2.4] * .5 + c("3a5cff") * .5; w[np.abs(a) < br] = c("22d4ff"); w[np.abs(a) < br - 1.2] = c("00b4ff")
             w[(np.abs(a) < br - .6) & (np.floor(a * 1.6 + 50) % 3 == 0) & (np.sin(b * .8 + np.floor(a * 1.6) * 2.1) > .1)] = c("c8fbff"); u = b + 13.5 - (3 if k else 0); w[(np.abs(a) < br + 2.4 - u * .6) & (u < 3)] = c("eaffff")
-    s.schichten(5630, 5985, "5f5290 6d60a0 52467e 7a6cb0", 8.5, 6, "352c5c", S + 3)
-    for k, z in s.orte(5640, 5975, 9):
-        y = s.boden(k) + s.R.uniform(4, 19); f = ERZ[s.R.integers(3)]
-        for _ in range(s.R.integers(3, 7)): a, b = z + s.R.uniform(-3, 3), y + s.R.uniform(-2, 2); s.rechteck(a - 1.2, a + 1.2, b - 1, b + 1, "2a2250"); s.rechteck(a - .7, a + .7, b - .5, b + .5, f)
-    for k in range(3):
-        z = 5648 + s.R.uniform(0, 14)
-        while z < 5972:
-            y, o, nb = s.boden(k), 27 * k + 27, s.R.uniform(24, 38)
-            if s.R.random() < .4 and z + nb < 5975: s.hoehle(z + nb / 2, y, 7.5, 13, "2c2450 1c1638 100c24", "3a3064")
-            s.rechteck(z, z + nb, o - 5.5, o - 2, "3a1f10"); s.rechteck(z, z + nb, o - 5, o - 2.5, "9a5c2e"); s.rechteck(z, z + nb, o - 3.3, o - 2.5, "b87440")
-            for u in (z, z + nb): s.rechteck(u - 1.7, u + 1.7, y, o - 1.5, "3a1f10"); s.rechteck(u - 1.2, u + 1.2, y, o - 2, "9a5c2e"); s.rechteck(u - 1.2, u - .4, y, o - 2, "b87440")
-            m = z + nb / 2; w, a, b, _ = s.fen(m, o - 9, 9, 9); d = np.hypot(a, b); w[d < 7] = w[d < 7] * .72 + c("ffc040") * .28; w[d < 4.5] = w[d < 4.5] * .7 + c("ffd870") * .3
-            s.rechteck(m - .25, m + .25, o - 7.5, o - 5.5, "3a1f10"); s.rechteck(m - 1.6, m + 1.6, o - 11, o - 7.2, "3a1f10"); s.rechteck(m - 1.1, m + 1.1, o - 10.5, o - 7.8, "ffe88a"); z += nb + s.R.uniform(6, 26)
-    e, w, l = s.zellen(5980, 6295, 11, S + 4, 1); q = s.q
-    s.male(s.m, pal("4a3cc0 6a4ae0 8a50e8 b45af0 3a7cf0 38b8f4 e070e0")[np.clip((w * .6 + (s.g90[q] + 1) * .2) * 7, 0, 6).astype(int)]); s.male(l > 1.5, s.bild[q] * .8 + 51); s.male(l < -2, s.bild[q] * .82); s.male(e < .8, "1c1450"); s.male((e >= .8) & (e < 1.3) & (l > 0), "f0e4ff")
-    s.bloecke(6290, LEN, "352c70 3f3584 2c245e 493e96", 6.75, 12, "171240", S + 5); q = s.q; fy = hl[q]
+    kristalle(s, 5030, 6090)
+def schatz(s, S):
+    s.bloecke(5880, LEN, "352c70 3f3584 2c245e 493e96", 6.75, 12, "171240", S + 5); q = s.q; fy = hl[q]
     s.male((fy > 17.8) & (fy < 24), "1c1650"); s.male((np.abs(fy - 17.6) < .6) | (np.abs(fy - 24) < .6), "ffcf3c")
     for k in range(3):
-        for z in np.arange(6312, 6618, 8.5): s.rune(z, 27 * k + 18.9, .85, "4df0ff")
-        for z in np.arange(6325 + k * 14 + s.n * 10, 6610, 46):
+        for z in np.arange(5890, 6618, 8.5): s.rune(z, 27 * k + 18.9, .85, "4df0ff")
+        for z in np.arange(6000 + k * 14 + s.n * 10, 6610, 46):
             y = s.boden(k); s.rechteck(z - 6, z + 6, y, y + 15, "171240"); s.rechteck(z - 5, z + 5, y, y + 14, "100c30"); s.geode(z, y + 8, 3.6, 4.6, "ffcf3c c08a1c 7a3ce0 a870ff e0b8ff ffffff")
-    q = s.sek(6290, LEN); h = hl[q] - np.where(stufe[q] > 0, 3, 0) - 2.2 - s.g30[q] * 4 - s.g12[q] * 2.5
+    q = s.sek(5880, LEN); h = hl[q] - np.where(stufe[q] > 0, 3, 0) + 5 - 8 * np.clip((zz[q] - 5980) / 330, 0, 1) - s.g30[q] * 4 - s.g12[q] * 2.5
     s.male(h < 0, s.ton(pal("d09a1c f0bc28 ffd848"), s.grob[q] * .9)); s.male((h < 0) & (s.korn[q] > .75), "fff4b0"); s.male((h < 0) & (s.korn[q] < -.8), "96640e"); s.male(np.abs(h) < .4, "96640e")
-    for k, z in s.orte(5010, 6280, 38): 
+    kristalle(s, 5900, 6260)
+def kristalle(s, a, b):
+    for k, z in s.orte(a, b, 38):
         p = ["1b1548 b45af0 d89aff ffffff", "1b1548 2ab8f0 8aecff ffffff", "1b1548 e050b8 ff96dc ffffff"][s.R.integers(3)]
         for d in (-1, 0, 1): s.kristall(z + d * 2.6, s.boden(k), s.R.uniform(4, 10) - abs(d) * 2, 2.6, d * .22, p)
+# ---- Reihenfolge: Beginn, Malfunktion, Breite der Ueberblendung ----
+DESIGNS = [(0, wiese, 0), (600, pilzwald, 90), (1400, sumpf, 90), (2075, tempel, 110), (2400, wueste, 90), (3020, strasse, 120), (3600, schnee, 90), (4265, eis, 130), (5000, kristall, 90), (5990, schatz, 150)]
+def misch(d, von, breite): return np.round(np.clip((d - von) / breite + .5, 0, 1) * 7)[..., None] / 7      # 7 Stufen, Grenzen in Flecken
+def alles(s, basis):
+    fertig = None
+    for i, (von, fn, br) in enumerate(DESIGNS):
+        s.bild = np.zeros((H, L, 3)); fn(s, basis + 100 * i)
+        if fertig is None: fertig = s.bild; continue
+        a0 = (von - br - 30) * 2; q = np.s_[:, a0:]; a = misch(zz[q] + s.g30[q] * 14 + s.g12[q] * 9 + s.g5[q] * 5, von, br); fertig[q] = fertig[q] * (1 - a) + s.bild[q] * a
+    s.bild = fertig
 # ---- Decken (Oberseite der Stufen) + Kante; Farben an den Boden angelehnt ----
-DECKE = [(0, 120, "3fb03a 4cbf40 5fcf4a 72da58"), (120, 265, "4cbf40 5fcf4a 86d95e 52c25a"), (265, 440, "34a83c 48bb44 5fcf4a"), (440, 600, "2fa455 3fb45c 54c468"),
-    (600, 900, "2f8a5e 3a9c68 4cb07a"), (900, 1125, "3f9c68 57b482 6cc492"), (1125, 1400, "2b2280 372c9c 4a3cc0"), (1400, 1550, "647e36 7a9644 8eab50"), (1550, 2070, "567c38 6a9444 82ac50"),
-    (2070, 2285, "7a8c5c 8fa068 6a8a48"), (2285, 2410, "9c8650 b09a60 c4ae70"), (2410, 2610, "dca060 e6b070 d49454"), (2610, 2995, "e8bc74 f0cc88 e0ae64"), (2995, 3345, "e2b870 eccb8c d6a85c"),
-    (3345, 3520, "d06a3c dc8048 c0542f"), (3520, 3600, "e8c0a8 f4f0f4 d88a60"), (3600, 4170, "e8f0fb f4f8ff d8e4f6"), (4170, 4480, "bfe8fb dcf4ff a4dcf8"), (4480, 4785, "dfe9f8 f0f6ff c8d8ee"), (4785, 5000, "c2e4fa e0f4ff a8d6f6"),
-    (5000, 5300, "463b92 5548a8 3a307e"), (5300, 5635, "3c3488 4a409c 2f2870"), (5635, 5985, "6d60a0 7c6eb2 5f5290"), (5985, 6290, "6a4ae0 8a5cf0 5a7cf4"), (6290, 6660, "4a3e98 e0b030 5a4cb0 ffd040")]
+DECKE = [(0, "3fb03a 4cbf40 5fcf4a 72da58"), (330, "34a83c 48bb44 5fcf4a"), (600, "2f8a5e 3a9c68 4cb07a"), (1000, "3f9c68 57b482 6cc492"), (1400, "567c38 6a9444 82ac50"), (2075, "7a8c5c 8fa068 6a8a48"),
+    (2400, "e4b66c f0cc88 dca45a"), (3020, "e2b870 eccb8c d6a85c"), (3600, "e8f0fb f4f8ff d8e4f6"), (4265, "bfe8fb dcf4ff a4dcf8"), (5000, "463b92 5548a8 3a307e"), (6060, "4a3e98 e0b030 5a4cb0 ffd040")]
 def decken(s):
     f = np.zeros((3, L // 20, 3))
     for k in range(3):
-        for a, b, p in DECKE:
-            p = pal(p); i, j = max(0, a * 2 - 60), min(L, b * 2 + 60); z = Z[i:j] + s.k3[k][:, i:j] * 14 + s.k5[k][:, i:j] * 6
-            m = ((z >= a) | (a == 0)) & ((z < b) | (b == LEN)); h = s.k3[k][:, i:j] * .8 + s.k5[k][:, i:j] * .6 + s.kk[k][:, i:j] * .14
-            t = p[np.clip(np.floor((h + .9) / 1.8 * len(p)), 0, len(p) - 1).astype(int)]; s.oben[k][:, i:j][m] = t[m]
-            r = s.kk[k][:, i:j]; s.oben[k][:, i:j][m & (r > .975)] = np.clip(p[-1] * 1.12, 0, 255); s.oben[k][:, i:j][m & (r < -.975)] = p.min(0) * .78
-            f[k, a // 10:b // 10] = p.mean(0) if len(p) < 4 else p[0] if a > 6000 else p[:3].mean(0)
-        o = s.oben[k]; o[:4] *= .86; o[34:36] = np.clip(o[34:36] * 1.06 + 6, 0, 255); o[39:41] *= .9; o[41] *= .78
+        h = s.k3[k] * .8 + s.k5[k] * .6 + s.kk[k] * .14; r = s.kk[k]; o = s.oben[k]
+        for von, p in DECKE:
+            p = pal(p); t = p[np.clip(np.floor((h + .9) / 1.8 * len(p)), 0, len(p) - 1).astype(int)]
+            t[r > .975] = np.clip(p[-1] * 1.12, 0, 255); t[r < -.975] = p.min(0) * .78
+            a = misch(Z[None] + s.k3[k] * 18 + s.k5[k] * 8, von, 130) if von else 1.; o[:] = o * (1 - a) + t * a
+        f[k] = o[28:36, :L // 20 * 20].reshape(8, L // 20, 20, 3).mean((0, 2)); f[k, 610:] = pal("4a3e98")[0]
+        o[:4] *= .86; o[34:36] = np.clip(o[34:36] * 1.06 + 6, 0, 255); o[39:41] *= .9; o[41] *= .78
     return f
 def ende():                                                                  # Schlucht-Ende 100 x 84: Drachenhoehle mit Toren aus Gold und Runen
     e = Seite(5); e.zw = zz; e.bloecke(0, 200, "352c70 3f3584 2c245e 493e96", 6.75, 12, "171240", 9); e.m[:] = True
@@ -335,7 +323,7 @@ if __name__ == "__main__":
     os.makedirs(AUS, exist_ok=True); tropfen = []
     for n, name in enumerate("lr"):
         s = Seite(n)
-        for k, welt in enumerate((wiese, pilzwald, sumpf, wueste, schnee, kristall)): welt(s, 1000 * (n + 1) + 100 * k)
+        alles(s, 1000 * (n + 1))
         tropfen.append(decken(s))
         zeilen, start = [], {}; s.bild = np.clip(s.bild, 0, 255); s.oben = np.clip(s.oben, 0, 255)
         for k in (2, 1, 0):                                                  # Decke+Kante zusammen, dann Wand

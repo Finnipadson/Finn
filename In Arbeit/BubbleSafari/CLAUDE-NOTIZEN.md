@@ -371,6 +371,14 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Einbau: `Bauen/WeltenBoden.lua` (nach `Map.lua` und `WieseBoden.lua`), Umschalten: `Bauen/BodenWechsel.lua` mit `"gemalt"` oder `"alt"`. Alter Boden liegt in `ServerStorage.BodenLager`, nicht löschen. Wiese getrennt über `WieseWechsel.lua`.
 - Geprüft: alt ↔ gemalt (alt wieder genau 30.541 Teile, gemalt 30.419), Testflug bis z 6375 mit 60 fps, 0 Fehler. Das fehlende Brett im Sumpf-Steg (z ~1798) ist Absicht. Offen: Wasser steht still.
 
+## Höchstens zwei Designs je Welt (22.12.2026, ersetzt die 3-5 Abschnitte)
+- Wunsch des Users: höchstens 2 Designs je Welt mit weichem Übergang, weil die Welten später kürzer werden, wenn mehr dazukommen. Grenzen (z): Pilzwald Waldweg/Feenringe ~900-1000, Sumpf See/Tempel ~2075, Wüste Dünen/Tempelstraße ~3020, Schnee Felsen/Eissee ~4265, Kristallhöhle Fluss/Schatz ~5990.
+- `welten_boden.py`: Weltgrenzen in 6 Stufen über ~80 überblendet. `welten_seiten.py`: `DESIGNS` (Beginn, Malfunktion, Breite der Blende) malt jedes Design ganz und mischt; `DECKE` für die Oberseiten. Zum Kürzen der Welten: diese Listen und die z-Werte in beiden Skripten anpassen.
+- Bild-Ids der alten Fassung mit 3-5 Abschnitten: `Texturen/welten_boden/ids_5_abschnitte.json` (Bilder: Commit fe77c00).
+- `WeltenBoden.lua` läuft nur bei `Boeden = alt`: erst `SeitenWechsel("alt")`, `BodenWechsel("alt")`, dann neu bauen, dann beide auf `"gemalt"`.
+- Meldungen „No asset content representation found while do_not_fallback_to_baseline“ sind harmlos (alle 680 Bildflächen haben Status Success).
+- **Offen (gab es schon vorher, auch mit den alten Teilen):** Fliegt man in Studio ~12 s nach dem Start ganz schnell über z ~3300 hinaus, zeigt die Aufnahme nur Himmel, ohne Welt und Blase; nach 1-2 Minuten nicht mehr. Raycasts treffen die Teile. Mitgeführtes `Camera.Focus` hilft nicht. Im echten Spiel nicht geprüft.
+
 ## Gemalte Seiten der Schlucht (22.12.2026, Place-Version 188, eingesetzt)
 - `Texturen/welten_seiten.py` (~6 s) malt beide Seiten, z 0–6660, alle 3 Stufen, Abschnitte passend zum Boden. Je Seite und 200 Länge ein Bild (`l_NN`, `r_NN`, 204×168 Einheiten, abgewickelt: Decke, Kante, Wand je Stufe, mit 2 Einheiten Rand gegen Nähte), dazu `ende.png` (Drachentor am Schlucht-Ende), `ids.json`, `tropfen.txt`.
 - Einbau: `Bauen/WeltenSeiten.lua` (nach `Map.lua`): 409 Teile, jeweils `Texture` mit Offset in das gemeinsame Bild. Umschalten: `Bauen/SeitenWechsel.lua` mit `"gemalt"` oder `"alt"`. Alte Teile in `ServerStorage.SeitenLager`, nicht löschen. Die hängenden Tropfen bleiben und wechseln nur die Farbe (`FarbeAlt`/`FarbeGemalt`).

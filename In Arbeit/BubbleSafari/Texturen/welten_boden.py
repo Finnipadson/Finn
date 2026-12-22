@@ -1,5 +1,5 @@
 """Bubble Safari: durchgehender Boden von z 520 bis 6620 (Pilzwald, Sumpf, Wueste, Schnee, Kristall), 1 Pixel = 0.5 Einheiten.
-Jede Welt hat 3-5 eigene Abschnitte, Weltgrenzen loesen sich weich ineinander auf. Wasser weicht den vorhandenen Pflanzen aus (belegung.txt aus Studio).
+Jede Welt hat hoechstens 2 Abschnitte, die ineinander uebergehen; Weltgrenzen werden stufig ueberblendet. Wasser weicht den vorhandenen Pflanzen aus (belegung.txt aus Studio).
 Ausgabe welten_boden/b_<z/100>.png (je 100 lang) + wiese_boden/boden_6.png (Ende der Wiese, blendet in den Pilzwald). Vorher wiese_boden.py laufen lassen."""
 import numpy as np
 from PIL import Image
@@ -44,7 +44,7 @@ def zellen(gr, seed, verzerr=0):                          # unregelmaessige Zell
 def wegx(z):                                              # laeuft exakt aus der Wiese weiter
     x = 13 * np.sin(z / 41 + .4) + 5 * np.sin(z / 17)
     for m, amp, br in ((842, -26, 34), (2920, -8, 40)): x = x + amp * np.exp(-((z - m) / br) ** 2)
-    for a, b in ((1560, 2060), (3000, 3340), (5600, 5980)): t = glatt(a - 60, a, z) * (1 - glatt(b, b + 60, z)); x = x * (1 - t) + 9 * np.sin(z / 62) * t
+    for a, b in ((1560, 2060), (3000, 3340)): t = glatt(a - 60, a, z) * (1 - glatt(b, b + 60, z)); x = x * (1 - t) + 9 * np.sin(z / 62) * t
     return x
 def linie(f): fx = f(Z); return np.abs(xx - fx[:, None]) / np.sqrt(1 + np.gradient(fx, Z)[:, None] ** 2)
 dw = linie(wegx); wx = wegx(Z)[:, None]
@@ -111,58 +111,51 @@ def pilzwald():
     male(np.ones((L, W), bool), ton(pal("245a48 2c6a52 357a5c 42905f 58a56c")))
     male((n13 + n5 * .5 > .75), "6d5a3a", .45)             # Laub
     male((korn > .985) & (n34 > -.2), "d98a3c"); male(korn < -.988, "8fe0a8")
-    # 3: leuchtendes Pilzgeflecht
-    dunkel = ab(1130, 1500); male(dunkel, ton(pal("2a2458 342c6a 40367e 4e4292")))
-    ad = np.minimum(np.abs(rausch(15, 70) + n5 * .12), np.abs(rausch(11, 71) + n5 * .1))
-    male(dunkel & (ad < .085), "2f7fb0", .7); male(dunkel & (ad < .04), "4fe3f0")
-    punkte(dunkel, 260, 72, lambda i, j, r: scheibe(i, j, 3, lambda s, d, y, x: (bild[s].__setitem__(d <= 2.6, c("3a9cc8")), bild[s].__setitem__(d <= 1.5, c("b4fbff")))))
     # Weg: Erde bis 900, dann Pilzhuete als Trittsteine
-    erdweg(~dunkel & (zw < 900), "7a5434 8a603c 9a6e46 aa7c52", "3f5a34")
+    erdweg(zz < 985, "7a5434 8a603c 9a6e46 aa7c52", "3f5a34", 4.6 - 6.5 * glatt(880, 985, zz))
     # Bach laeuft aus der Wiese in den Teich
     bx = lambda z: (37 + 3.5 * np.sin(z / 13)) * (1 - glatt(735, 830, z)) + 16 * glatt(735, 830, z)
     f = np.where(zz < 830, 5.2 + 1.6 * np.sin(zz / 29) - linie(bx) - n5, -1e9)
-    f = np.maximum(f, feld([(14, 842, 23), (20, 862, 14), (4, 826, 12)] + [(x, z, w / 2 + 1.5) for k, x, z, w, _ in flach if k == "W" and z < 1130]))
+    f = np.maximum(f, feld([(14, 842, 23), (20, 862, 14), (4, 826, 12)] + [(x, z, w / 2 + 1.5) for k, x, z, w, _ in flach if k == "W" and z < 1400]))
     PILZWASSER.append(f)
     wasser(f, "7fe6e4 3cc3d2 1f9dbb 147a9e", pal("4f8f62 6aa870 86bd7c"), 2.6)
     punkte((f > 3) & (zz > 640), 26, 73, lambda i, j, r: scheibe(i, j, 4, lambda s, d, y, x: (bild[s].__setitem__((d <= 3.6) & ~((np.abs(y) < x)), c("3f9f58")), bild[s].__setitem__(d <= 1.2, c("ff9fd0")))))
     # 2: Hexenringe
     r0 = np.random.default_rng(74)
-    for z in range(905, 1130, 34):
-        x, r = r0.uniform(-20, 20), r0.uniform(8, 13)
+    for z in range(935, 1385, 37):
+        x, r = r0.uniform(-20, 20), r0.uniform(8, 13) * (.65 + .35 * min(1, (z - 935) / 110))
         d = np.hypot(xx - x, zz - z) + n5 * .8; male((d < r - 1.5) & (f < -2), "7cc47a", .55); male((np.abs(d - r) < 1.4) & (f < -2), "1d4a3c", .6)
         for q in range(int(r * 2.1)):
             w = q / int(r * 2.1) * 6.283; i, j = px(z + np.sin(w) * r, x + np.cos(w) * r)
             kappe(["e8443c", "e8443c", "f0a040", "a45be0"][r0.integers(0, 4)], r0.uniform(1.6, 2.6))(i, j, r0)
-    for z in np.arange(904, 1140, 8.2):
-        i, j = px(z, wegx(np.array([z]))[0]); kappe(["e8443c", "a45be0", "e8443c", "f08a3c"][int(z) % 4], r0.uniform(5.6, 7.4))(i, j, r0)
-    punkte(dunkel & (zw < 1420), 46, 75, lambda i, j, r: kappe(["45d8ea", "9a6cf0", "e86cc8"][r.integers(0, 3)], r.uniform(2, 4.4))(i, j, r))
+    for z in np.arange(872, 1420, 8.2):
+        i, j = px(z, wegx(np.array([z]))[0]); kappe(["e8443c", "a45be0", "e8443c", "f08a3c"][int(z) % 4], r0.uniform(5.6, 7.4) * (.5 + .5 * min(1, (z - 872) / 90)))(i, j, r0)
 
 # ================= SUMPF 1400-2400 =================
 def sumpf():
     male(np.ones((L, W), bool), ton(pal("4e5c2a 5c6c31 6c7d3a 7e9045 93a453")))
     male(n13 - n5 * .5 > .5, ton(pal("5c4a2b 6b5733 7b653d"), n4), .8)
     male(korn > .985, "b9c768"); male(korn < -.985, "3c4520")
-    trocken = zw > 2270
     # 3: versunkener Tempel
     gz, gx = np.floor(zz / 6.5), np.floor((xx + 3.25 * (np.floor(zz / 6.5) % 2)) / 6.5)
     fz, fx = zz / 6.5 - gz, (xx + 3.25 * (gz % 2)) / 6.5 - gx
     zf = np.modf(np.sin(gz * 12.98 + gx * 78.23) * 43758.5)[0] % 1
-    tempel = ab(2045, 2272) & (np.abs(xx) < 34 + n13 * 14) & (zf + n13 * .55 > .22)
+    tempel = (np.abs(xx) < 34 + n13 * 14) & (zf + n13 * .55 > .22 + (1 - glatt(1985, 2130, zz)) * 1.5 + glatt(2350, 2460, zz) * .5)
     fuge = (np.minimum(fz, 1 - fz) < .07) | (np.minimum(fx, 1 - fx) < .07)
     st = pal("8b9080 989c8a a5a894 7f8874")[(zf * 3.99).astype(int)]
     male(tempel, "47522c"); male(tempel & ~fuge, st)
     male(tempel & ~fuge & ((fz < .16) | (fx < .16)), "c0c2ab", .6); male(tempel & ~fuge & (n4 + n5 * .5 > .5), "6b8a45", .7)
-    d = np.hypot(xx, zz - 2160); w = np.arctan2(zz - 2160, xx)
-    heil = n4 * .7 + korn * .25 > -.72
-    for r1, r2, f1, f2, k in ((0, 5, "f0c548", "f0c548", 1), (5, 11, "2f8f86", "e9dcae", 16), (11, 13, "f0c548", "d9a732", 40), (13, 21, "7d4f86", "3aa79a", 12), (21, 23.5, "f0c548", "8c5a28", 60)):
-        m = (d >= r1) & (d < r2) & heil; male(m, "5a5f4a"); s = (np.floor((w / 6.2832 + .5) * k) % 2 == 0)
-        innen = (d >= r1 + .5) if r1 else (d >= 0); male(m & innen & s, f1); male(m & innen & ~s, f2)
+    for zm, gr_ in ((2160, 1), (2310, .72)):
+        d = np.hypot(xx, zz - zm) / gr_; w = np.arctan2(zz - zm, xx); heil = n4 * .7 + korn * .25 > -.72
+        for r1, r2, f1, f2, k in ((0, 5, "f0c548", "f0c548", 1), (5, 11, "2f8f86", "e9dcae", 16), (11, 13, "f0c548", "d9a732", 40), (13, 21, "7d4f86", "3aa79a", 12), (21, 23.5, "f0c548", "8c5a28", 60)):
+            m = (d >= r1) & (d < r2) & heil; male(m, "5a5f4a"); s = (np.floor((w / 6.2832 + .5) * k) % 2 == 0)
+            innen = (d >= r1 + .5) if r1 else (d >= 0); male(m & innen & s, f1); male(m & innen & ~s, f2)
     # Wasser: Tuempel, dann weiter See
-    see = glatt(1610, 1690, zw) * (1 - glatt(1985, 2060, zw))
+    see = glatt(1430, 1540, zw) * (1 - glatt(1960, 2090, zw))
     f = (rausch(20, 80) + n13 * .35) * 13 - 6.5 + see * 11
     f = np.maximum(f, feld([(x, z, w / 2) for k, x, z, w, _ in flach if k == "W" and 1400 < z < 2400]))
-    f = np.where((zw < 1400) | trocken, -9, f); f = np.where(np.hypot(xx, zz - 2160) < 26, -9, f)
-    f = np.where((zz > 2045) & (zz < 2272), np.minimum(f, np.abs(xx) - 22 + n5 * 2), f)
+    g = glatt(1960, 2100, zz); f = np.minimum(f, np.abs(xx) + 34 * (1 - g) - 24 * g + n5 * 2) - 16 * glatt(2300, 2390, zz)
+    for zm, q in ((2160, 26), (2310, 19)): f = np.where(np.hypot(xx, zz - zm) < q, -9, f)
     wasser(f, "a3b45e 6f9a62 4d8262 3a6c5c", pal("55482a 66552f 776438"), 2.0, "9fce9a")
     male((f > 1.5) & (rausch(6, 81) + korn * .55 > .55), "8fc84a"); male((f > 1.5) & (rausch(6, 81) + korn * .5 > .85), "b6e062")
     def blatt(i, j, r):
@@ -173,38 +166,30 @@ def sumpf():
         scheibe(i, j, 6, g)
     punkte((f > 3) & (dw > 7), 170, 82, blatt)
     # 2: Holzsteg
-    steg = (zz > 1545 + n5 * 2) & (zz < 2060) & (dw < 4.6)
-    schatten = (zz > 1545) & (zz < 2060) & (np.abs(xx - wx - 1.4) < 4.8); male(schatten & (f > 0), "24473f", .6)
+    steg = (zz > 1478 + n5 * 2) & (zz < 2060) & (dw < 4.6)
+    schatten = (zz > 1478) & (zz < 2060) & (np.abs(xx - wx - 1.4) < 4.8); male(schatten & (f > 0), "24473f", .6)
     k = np.floor(zz / 2.5); fb = pal("8a5e36 9a6a3e aa7848 7c5230 b48452")[((np.sin(k * 91.7) * 9999) % 5).astype(int)]
     fehlt = (np.sin(k * 37.1) * 777) % 1 < .045
     male(steg & ~fehlt, fb); male(steg & ~fehlt & (zz / 2.5 - k < .2), "4b321d"); male(steg & ~fehlt & (korn > .86), "6b472a"); male(steg & (np.abs(dw - 3.6) < .3) & ~fehlt, "5a3d24")
-    erdweg((zz <= 1547), "5e4a2b 6c5633 7a633c 88704a", "46522a", 4.2)
-    # 4: trockener, rissiger Schlamm
-    e, w2, _ = zellen(9, 83, 2)
-    male(trocken, ton(pal("8a6b40 9a7a4b a98957 b89862")) * (.93 + .14 * w2[..., None])); male(trocken & (e < .8), "5e4528"); male(trocken & (e >= .8) & (e < 1.5), "c8aa74", .5)
+    erdweg((zz <= 1480), "5e4a2b 6c5633 7a633c 88704a", "46522a", 4.2)
 
 # ================= WUESTE 2400-3600 =================
 def wueste():
     male(np.ones((L, W), bool), ton(pal("cf9f58 d8aa64 dfb571 e6c181 edcd92")))
     male(korn > .985, "f6e2b4"); male(korn < -.985, "a97b42")
-    e, w2, _ = zellen(9, 83, 2); m = zw < 2560                # gleiche Risse wie im Sumpfende
-    male(m & (e < .7), "a87c48"); male(m & (e >= .7) & (e < 1.4), "efd3a0", .5)
     # 2: Duenenwellen mit Fussspuren
-    wel = np.sin((zz * .9 + xx * .35 + n34 * 16 + n13 * 7) / 1.9); st = glatt(2600, 2660, zw) * (1 - glatt(2850, 2890, zw)) + glatt(3560, 3500, zw) * 0
-    male((st > .5) & (wel > .35), "c8964f", .75); male((st > .5) & (wel < -.55), "f6dca6", .8)
-    for k, z in enumerate(np.arange(2600, 2860, 5)):
+    wel = np.sin((zz * .9 + xx * .35 + n34 * 16 + n13 * 7) / 1.9); st = glatt(2400, 2470, zw) * (1 - glatt(2960, 3060, zw)) + n34 * .45
+    male((st > .5) & (wel > .45), "c8964f", .38); male((st > .5) & (wel < -.6), "f6dca6", .45)
+    for k, z in enumerate(np.arange(2440, 2870, 5)):
         i, j = px(z, wegx(np.array([z]))[0] + (1.6 if k % 2 else -1.6)); bild[i:i + 4, j:j + 3] = c("a87c42"); bild[i + 4:i + 6, j:j + 3] = c("b88a4e")
-    # 5: rote Felsschichten
-    rot = ab(3345, 3700); h = (n34 * .75 + n13 * .22 + zz / 42 + xx / 160) * 4
-    male(rot, pal("b4532f c4643a d17a4a dd935e c86e42")[np.floor(h).astype(int) % 5]); male(rot & (h % 1 < .13), "86361f"); male(rot & (h % 1 > .86), "eeb482", .7)
     # 4: alte Strasse mit Sonnenscheiben
-    str_ = (zz > 2985 + n5 * 5) & (zz < 3365 + n5 * 6); dv = 1.0 * (n13 + n5 * .4 < .62)
+    str_ = zz > 2965 + n5 * 5; dv = 1.0 * (n13 + n5 * .4 < .62 - 1.3 * (1 - glatt(2965, 3110, zz)))
     v = (xx - wx) / 5; gz = np.floor(zz / 5); gx = np.floor(v); fz, fx = zz / 5 - gz, v - gx
     zf = np.modf(np.sin(gz * 12.98 + gx * 78.23) * 43758.5)[0] % 1; m = str_ & (dw < 10) & (dv > 0)
     male(str_ & (dw < 12.5) & (dv > 0), "a5783f"); fu = (np.minimum(fz, 1 - fz) < .08) | (np.minimum(fx, 1 - fx) < .08)
     male(m & ~fu, pal("d9b679 cfa968 e2c48b c79f5e")[(zf * 3.99).astype(int)]); male(m & ~fu & ((fz < .18) | (fx < .18)), "f0d8a4", .7)
     b = str_ & (dv > 0) & (dw >= 10) & (dw < 12.2); z4 = (np.floor(zz / 2) % 4).astype(int); male(b, pal("2f9c98 e8b83c c8502e e8b83c")[z4])
-    for z in (3050, 3130, 3210, 3290):
+    for z in (3110, 3200, 3290, 3380, 3470, 3560):
         x = wegx(np.array([float(z)]))[0]; d = np.hypot(xx - x, zz - z); w = np.arctan2(zz - z, xx - x); ok = n4 + korn * .3 > -.85
         male((d < 13) & ok, "8f6434"); male((d < 12.3) & ok, "2f9c98"); male((d < 10.6 - 3.4 * np.abs(((w / 6.2832 * 12) % 1) - .5) * 2) & ok, "f2c23e"); male((d < 5.6) & ok, "c8502e"); male((d < 4.6) & ok, "f7d766")
     # 1+3: Oasen
@@ -219,84 +204,59 @@ def wueste():
 def schnee():
     male(np.ones((L, W), bool), ton(pal("bccfe6 cadaee d7e4f3 e2ecf7 ecf3fa")))
     male(korn > .985, "ffffff"); male(korn < -.985, "a3bcdc")
-    # 1: Fels und gefrorenes Gras schauen durch
-    m = (zw < 3830) & (n13 + n5 * .6 + grob * .2 > .12 + glatt(3640, 3830, zw) * .7)
-    male(m, ton(pal("6f7f78 7d8d80 8c9b88 9fae98"), n4 + grob * .3)); male(m & (n4 > .45), "8a6a55", .7); male(m & (korn > .9), "c9d8d4")
     # 2: Windwellen, Schlittenspur, Pfoten
-    wel = np.sin((zz * .55 + xx * .8 + n34 * 20 + n13 * 8) / 2.6); w = ab(3830, 4140)
-    male(w & (wel > .55), "a9c2e0", .7); male(w & (wel < -.7), "f8fbff")
-    s = (zz > 3780) & (zz < 4180); male(s & (np.abs(dw - 2.6) < .8), "8fadd2"); male(s & (np.abs(dw - 2.6) < .35), "7296c2")
+    wel = np.sin((zz * .55 + xx * .8 + n34 * 20 + n13 * 8) / 2.6); w = (zw > 3600) & (n34 * .5 + 1 - 1.4 * glatt(4120, 4260, zw) > .45)
+    male(w & (wel > .6), "a9c2e0", .38); male(w & (wel < -.7), "f8fbff", .6)
+    s = (zz > 3660) & (zz < 4190); male(s & (np.abs(dw - 2.6) < .8), "8fadd2"); male(s & (np.abs(dw - 2.6) < .35), "7296c2")
     def pfote(i, j):
         if 4 < i < L - 6 and 3 < j < W - 5: bild[i:i + 3, j:j + 3] = c("8aa9d0"); bild[i + 4, j:j + 3:2] = c("8aa9d0"); bild[i + 3, j - 1:j + 4:4] = c("8aa9d0")
-    for k, z in enumerate(np.arange(3800, 4170, 5.5)): pfote(*px(z, 17 * np.sin(z / 33) + (1.5 if k % 2 else -1.5) + 4))
-    # 4: Steinpfad + gefrorener Bach
-    e, w2, _ = zellen(4.6, 90, .6); p = ab(4490, 4770) & (dw + rand < 6.2); male(p, "93a6bf"); male(p & (e > .7), pal("7c8798 8a95a6 99a4b4 a9b3c1")[(w2 * 3.99).astype(int)]); male(p & (e > .7) & (n4 + n5 > .45), "e8f0f9")
-    fb = 5.5 - linie(lambda z: 34 * np.sin((z - 4500) / 48)) + n5 * 1.2; fb = np.where(ab(4500, 4760), fb, -9)
+    for k, z in enumerate(np.arange(3670, 4190, 5.5)): pfote(*px(z, 17 * np.sin(z / 33) + (1.5 if k % 2 else -1.5) + 4))
     # 3: grosser zugefrorener See
-    f = np.maximum(feld([(0, 4210, 40), (6, 4270, 46), (-8, 4335, 44), (4, 4400, 40)] + [(x, z, max(5, w / 2)) for k, x, z, w, _ in flach if k == "E" and w > 0], 5), fb)
+    f = np.maximum(feld([(-22, 4085, 7), (20, 4120, 10), (-14, 4155, 14), (12, 4190, 20), (-4, 4230, 30)] + [(9 * np.sin(z / 47), z, 44) for z in range(4275, 4880, 50)] + [(-8, 4915, 32), (12, 4950, 20), (-14, 4975, 11)] + [(x, z, max(5, w / 2)) for k, x, z, w, _ in flach if k == "E" and w > 0], 5), -99) - np.clip(n34 - .3, 0, 1) * 55
     f = np.minimum(f, docc - 1.2 + n5 * .6)
-    male((f > -2.6) & (f <= 0), "f7fbff"); male((f > -1) & (f <= 0), "9fbddd")
+    male((f > -7) & (f <= 0), "f3f8fe"); male((f > -1) & (f <= 0), "9fbddd")
     for t, h in ((0, "b5e4f5"), (1.2, "8ed0ec"), (4, "6dbce2"), (9, "57a9d6")): male(f > t + n5 * (t > 2) * 2, h)
     e1, _, _ = zellen(24, 91, 5); e2, _, _ = zellen(10, 92, 3)
     male((f > .5) & (e2 < .55) & (n13 > .05), "a9e0f5"); male((f > .5) & (e1 < .8), "e6f9ff"); male((f > .5) & (e1 >= .8) & (e1 < 1.5), "4a98c8", .6)
     male((f > 1) & (n13 + n5 * .5 + grob * .2 > .85), "e8f2fb"); punkte(f > 4, 260, 93, lambda i, j, r: scheibe(i, j, 2, lambda s, d, y, x: bild[s].__setitem__((d <= 1.9) & (d > .9), c("c4ecfa"))))
-    # 5: Gletscher mit Spalten
-    gl = ab(4775, 5100); e, w2, lage = zellen(15, 94, 3)
-    male(gl, pal("7fb6e4 93c4ec a8d2f2 bfe0f8 8cb2ea")[(w2 * 4.99).astype(int)]); male(gl & (lage > 2.2), "d8eefc", .5)
-    male(gl & (e < 3) , "e9f6ff"); male(gl & (e < 1.7), "3f7fc4"); male(gl & (e < .9), "244f9a")
 
 # ================= KRISTALLHOEHLE 5000-6620 =================
 def kristall():
     male(np.ones((L, W), bool), ton(pal("2b2654 352f66 403978 4c448a 5b529c")))
     male(korn > .988, "9fe8f4"); male(korn < -.985, "1d1940"); male((korn > .975) & (korn < .981), "d79cf2")
-    # 1: Felsplatten mit Leuchtfugen
-    e, w2, lage = zellen(13, 100, 3); m = zw < 5310
-    male(m, pal("3a336e 443c80 4f4690 5b52a0")[(w2 * 3.99).astype(int)]); male(m & (lage > 2.6), "7369b8", .4); male(m & (e < 1.7), "221d4a")
-    male(m & (e < .8) & (n13 > -.1), "3fd4e8"); male(m & (e >= .8) & (e < 1.7) & (n13 > -.1), "2a6fa0", .7)
     # 2: leuchtender Hoehlenfluss
-    f = np.where(ab(5290, 5630), 6.5 + 2 * np.sin(zz / 23) - linie(lambda z: 22 * np.sin((z - 5300) / 36)) - n5, -9)
-    f = np.maximum(f, feld([(0, 5470, 25), (-12, 5490, 16), (14, 5450, 14)])); f = np.where((zz > 5270) & (zz < 5650), np.minimum(f, docc - 1), -9)
+    f = np.where(ab(5000, 5990), 9 * glatt(5000, 5090, zz) * (1 - glatt(5890, 5985, zz)) - 2.5 + 2 * np.sin(zz / 23) - linie(lambda z: 15 * np.sin((z - 5300) / 36) + 9 * np.sin(z / 91)) - n5, -9)
+    f = np.maximum(f, feld([(0, 5470, 25), (-12, 5490, 16), (14, 5450, 14), (10, 5185, 17), (-6, 5200, 14), (-14, 5735, 19), (6, 5752, 15)])); f = np.where(zz > 4990, np.minimum(f, docc - 1), -9)
     male((f > -6) & (f <= 0), "2f5fa0", .45); wasser(f, "a8fff6 4cecec 1fc0dc 1690c4", pal("4a4a9c 5a5cb4"), 2.2)
-    punkte(ab(5300, 5620) & (f < -4), 120, 101, lambda i, j, r: scheibe(i, j, 2, lambda s, d, y, x: (bild[s].__setitem__(d <= 2, c("2f86b8")), bild[s].__setitem__(d <= 1, c("9af6ff")))))
-    # 3: Mine mit Gleisen
-    mine = ab(5625, 5970); male(mine, ton(pal("4a3f62 574a70 64567e 72628c")))
-    male(mine & (korn > .93), "8a7aa4"); male(mine & (korn < -.95), "33294a")
-    def gleis(fx, a, b):
-        d = linie(fx); g = (zz > a) & (zz < b); male(g & (d + rand * .5 < 7), ton(pal("5e5048 6c5c50 7a695a"), korn * .8)); q = zz % 3.6
-        male(g & (d < 5.2) & (q < 1.6), "7a4e2c"); male(g & (d < 5.2) & (q < .5), "a06a3c"); male(g & (np.abs(d - 3.2) < .85), "3a3a4a"); male(g & (np.abs(d - 3.2) < .5), "c4cede")
-    gleis(lambda z: wegx(z) + 24 * glatt(5700, 5800, z) * (1 - glatt(5860, 5950, z)), 5690, 5955); gleis(wegx, 5640, 5985)
+    punkte((zw > 4990) & (n34 + 1.2 > 2.2 * glatt(5800, 6100, zz)) & (f < -4), 420, 101, lambda i, j, r: scheibe(i, j, 2, lambda s, d, y, x: (bild[s].__setitem__(d <= 2, c("2f86b8")), bild[s].__setitem__(d <= 1, c("9af6ff")))))
     def erz(i, j, r):
         q = r.uniform(1.4, 2.8); h = ["f5c33b", "f5c33b", "5fe0f0", "e070e8"][r.integers(0, 4)]
         scheibe(i, j, 4, lambda s, d, y, x: (bild[s].__setitem__(np.abs(y) + np.abs(x) <= q + 1, c("2c2342")), bild[s].__setitem__(np.abs(y) + np.abs(x) <= q, c(h)), bild[s].__setitem__((np.abs(y) + np.abs(x) <= q) & (y + x < -.5), np.minimum(255, c(h) * 1.2 + 20))))
-    punkte(mine & (dw > 9), 170, 102, erz)
-    # 4: Kristallmosaik
-    e, w2, lage = zellen(8, 103, 1.5); m = ab(5970, 6290); p = pal("6a3fc0 8a4fd8 b45fe0 e070d0 4f6fe0 3fa0e8 48d0e8")
-    k = np.clip(w2 * .55 + (rausch(26, 104) + 1) * .28, 0, .999); fa = p[(k * 7).astype(int)]
-    male(m, fa); male(m & (lage < -1), fa * .74); male(m & (lage > 1.8), np.minimum(255, fa * 1.2 + 18)); male(m & (e < 1.1), "2a1f5c"); male(m & (e >= 1.1) & (e < 1.6) & (lage > 0), "f0e4ff", .8)
     # 5: Drachenhort: Muenzen, Edelsteine, Runenkreis
-    hort = zw > 6285; dicht = glatt(6285, 6420, zw) * .3 + n34 * .35 + n13 * .55 + n5 * .15
+    hort = zw > 5800; dicht = glatt(5850, 6330, zw) * 1.35 - 1.05 + n34 * .35 + n13 * .55 + n5 * .15
     male(hort & (dicht > .35), ton(pal("a87420 c08a28 d49e34"), n4 + grob * .4), .9)
     def muenze(i, j, r):
         scheibe(i, j, 3, lambda s, d, y, x: (bild[s].__setitem__(d <= 2.9, c("8f5c14")), bild[s].__setitem__(d <= 2.3, c("f2bd32")), bild[s].__setitem__((d <= 2.3) & (y + x < -1), c("ffe47c")), bild[s].__setitem__(d < .8, c("c98a1e"))))
-    punkte(hort & (dicht > .3), 3600, 105, muenze); punkte(hort, 420, 106, muenze); punkte(hort & (dicht > .1), 130, 107, erz)
-    d = np.hypot(xx, zz - 6500); w = (np.arctan2(zz - 6500, xx) / 6.2832 + .5)
-    male(d < 27, ton(pal("241d4c 2c2458 352c66"))); male((np.abs(d - 26) < 1.2) | (np.abs(d - 19) < .7), "3fe0f0"); male((np.abs(d - 26) < .4), "d8ffff")
-    q = (w * 16) % 1; k = np.floor(w * 16); y = (d - 19.8) / 5
-    ru = (np.abs(q - .5) < .07) | ((np.abs(y - .25 - (k % 3) * .22) < .09) & (np.abs(q - .5) < .24)) | ((k % 2 == 0) & (np.abs(q - .3 - y * .4) < .06))
-    male((d > 20.4) & (d < 24.4) & ru, "8ff6ff")
-    stern = 17 - 9.5 * np.abs(((w * 8) % 1) - .5) * 2; male(d < stern, "7a4fd8"); male((d < stern) & (((w * 8) % 1) < .5), "a878f0"); male(d < 5, "3fe0f0"); male(d < 3, "e8ffff")
+    punkte(hort & (dicht > .3), 5200, 105, muenze); punkte(hort & (f < -3) & (korn < glatt(5800, 6100, zz) * 2 - 1), 620, 106, muenze); punkte(hort & (dicht > .1), 130, 107, erz)
+    for zm, gr_ in ((6250, .72), (6500, 1)):
+        d = np.hypot(xx, zz - zm) / gr_; w = (np.arctan2(zz - zm, xx) / 6.2832 + .5)
+        male(d < 27, ton(pal("241d4c 2c2458 352c66"))); male((np.abs(d - 26) < 1.2) | (np.abs(d - 19) < .7), "3fe0f0"); male((np.abs(d - 26) < .4), "d8ffff")
+        q = (w * 16) % 1; k = np.floor(w * 16); y = (d - 19.8) / 5
+        ru = (np.abs(q - .5) < .07) | ((np.abs(y - .25 - (k % 3) * .22) < .09) & (np.abs(q - .5) < .24)) | ((k % 2 == 0) & (np.abs(q - .3 - y * .4) < .06))
+        male((d > 20.4) & (d < 24.4) & ru, "8ff6ff")
+        stern = 17 - 9.5 * np.abs(((w * 8) % 1) - .5) * 2; male(d < stern, "7a4fd8"); male((d < stern) & (((w * 8) % 1) < .5), "a878f0"); male(d < 5, "3fe0f0"); male(d < 3, "e8ffff")
 
 lagen = []
 for fn, von in ((pilzwald, 0), (sumpf, 1400), (wueste, 2400), (schnee, 3600), (kristall, 5000)):
     bild = np.zeros((L, W, 3)); fn(); lagen.append((von, bild)); print(fn.__name__, flush=True)
-# ---- Weltgrenzen weich aufloesen (grobe Flecken, +-30) ----
+# ---- Weltgrenzen: 6 Stufen Ueberblendung ueber ~80, Kanten in Flecken ----
 gr = rausch(9, 200) * 20 + n4 * 7 + grob * 2
 bild = lagen[0][1]
-for von, b in lagen[1:]: m = zz + gr > von; bild[m] = b[m]
+for von, b in lagen[1:]: a = np.round(np.clip((zz + gr - von) / 80 + .5, 0, 1) * 6)[..., None] / 6; bild = bild * (1 - a) + b * a
 bild = np.clip(bild, 0, 255).astype(np.uint8)
 # Ende der Wiese (z 520-600): Wiese -> Pilzwald; ganz am Rand ist alles Pilzwald
 w6 = np.asarray(Image.open("Texturen/wiese_boden/boden_6_wiese.png").convert("RGB").resize((200, 200), Image.NEAREST)).copy()
-m = (zz[:160] + np.clip(gr[:160], -22, 22) > 572) ; w6[40:][m] = bild[:160][m]
+a = np.round(np.clip((zz[:160] + gr[:160] * .5 * np.clip((600 - zz[:160]) / 15, 0, 1) - 560) / 62 + .5, 0, 1) * 6)[..., None] / 6; w6[40:] = (w6[40:] * (1 - a) + bild[:160] * a).astype(np.uint8)
 Image.fromarray(w6).resize((1000, 1000), Image.NEAREST).save("Texturen/wiese_boden/boden_6.png")
 for z in range(600, Z1, 100):
     s = bild[(z - Z0) * 2:(min(z + 100, Z1) - Z0) * 2]
