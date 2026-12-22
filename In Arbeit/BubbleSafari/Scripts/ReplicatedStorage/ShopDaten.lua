@@ -7,11 +7,11 @@ local S = {}
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
 S.PAESSE = {
-	{ key = "Geld", id = 0, preis = 199, name = "x2 Geld", text = "Alle Tiere im Gehege verdienen doppelt. Für immer!", icon = "Geld3", farbe = rgb(62, 190, 84) },
-	{ key = "Glueck", id = 0, preis = 249, name = "x2 Glück", text = "Seltene und große Tiere kommen öfter. Für immer!", icon = "Klee4", farbe = rgb(150, 84, 236), zufall = true, chancen = true },
-	{ key = "Staerke", id = 0, preis = 149, name = "x2 Stärke", text = "Doppelte Erfahrung bei jedem Training.", icon = "Staerke", farbe = rgb(48, 140, 240) },
-	{ key = "Rucksack", id = 0, preis = 99, name = "+10 Rucksack", text = "20 statt 10 Plätze für deine Tiere.", icon = "RucksackPlus", farbe = rgb(240, 132, 44) },
-	{ key = "AutoTraining", id = 0, preis = 149, name = "Auto-Training", text = "Trainiert überall weiter, mit halbem Tempo.", icon = "AutoTraining", farbe = rgb(30, 178, 190) },
+	{ key = "Geld", id = 2131687182, preis = 199, name = "x2 Geld", text = "Alle Tiere im Gehege verdienen doppelt. Für immer!", icon = "Geld3", farbe = rgb(62, 190, 84) },
+	{ key = "Glueck", id = 2132610801, preis = 249, name = "x2 Glück", text = "Seltene und große Tiere kommen öfter. Für immer!", icon = "Klee4", farbe = rgb(150, 84, 236), zufall = true, chancen = true },
+	{ key = "Staerke", id = 2129031041, preis = 149, name = "x2 Stärke", text = "Doppelte Erfahrung bei jedem Training.", icon = "Staerke", farbe = rgb(48, 140, 240) },
+	{ key = "Rucksack", id = 2130228746, preis = 99, name = "+10 Rucksack", text = "20 statt 10 Plätze für deine Tiere.", icon = "RucksackPlus", farbe = rgb(240, 132, 44) },
+	{ key = "AutoTraining", id = 2132754758, preis = 149, name = "Auto-Training", text = "Trainiert überall weiter, mit halbem Tempo.", icon = "AutoTraining", farbe = rgb(30, 178, 190) },
 }
 S.ARTIKEL = {
 	{ key = "Glueckstrank", id = 0, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Glueckstrank", farbe = rgb(62, 190, 84), boost = "Glueck", sek = 900, zufall = true, chancen = true },
