@@ -1,0 +1,158 @@
+{
+ "name": "Bluetenhirsch",
+ "height_studs": 4.0,
+ "colors": 43,
+ "tris_raw": 27338,
+ "parts": [
+  {
+   "mesh": "AntlerL",
+   "tris": 2668,
+   "neon": false
+  },
+  {
+   "mesh": "AntlerR",
+   "tris": 2697,
+   "neon": false
+  },
+  {
+   "mesh": "Body",
+   "tris": 10363,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 302,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 304,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2236,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 2540,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 2531,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1683,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1679,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 240,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.61,
+  2.71,
+  4.0
+ ],
+ "joints": {
+  "AntlerL": {
+   "parent": "Head",
+   "pivot": [
+    0.162,
+    -0.551,
+    0.658
+   ]
+  },
+  "AntlerR": {
+   "parent": "Head",
+   "pivot": [
+    -0.059,
+    -0.556,
+    0.655
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.051,
+    0.145,
+    -0.729
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.32,
+    -0.541,
+    0.516
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.216,
+    -0.556,
+    0.524
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.051,
+    -0.632,
+    0.178
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.348,
+    0.628,
+    -0.65
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.245,
+    0.637,
+    -0.652
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.347,
+    -0.356,
+    -0.651
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.245,
+    -0.353,
+    -0.647
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.051,
+    0.886,
+    -0.355
+   ]
+  }
+ }
+}

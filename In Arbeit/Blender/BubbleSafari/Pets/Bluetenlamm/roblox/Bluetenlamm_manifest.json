@@ -1,123 +1,131 @@
 {
  "name": "Bluetenlamm",
  "height_studs": 4.0,
- "colors": 25,
- "tris_raw": 45856,
+ "colors": 42,
+ "tris_raw": 30348,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 18000,
-   "neon": false
-  },
-  {
-   "mesh": "Body_2",
-   "tris": 8896,
+   "tris": 10158,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 124,
+   "tris": 480,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 124,
+   "tris": 480,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 17048,
+   "tris": 11505,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 416,
+   "tris": 1234,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 416,
+   "tris": 1298,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 416,
+   "tris": 1186,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 416,
+   "tris": 1232,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 2773,
    "neon": false
   }
  ],
  "size_studs": [
-  3.32,
-  4.02,
+  4.17,
+  3.89,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    0.0,
-    0.195,
-    -0.635
+    0.019,
+    0.146,
+    -0.758
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.97,
-    -0.775,
-    0.802
+    0.952,
+    -0.825,
+    0.762
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.97,
-    -0.775,
-    0.802
+    -0.937,
+    -0.85,
+    0.893
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.0,
-    -0.703,
-    -0.024
+    0.018,
+    -0.563,
+    -0.078
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.539,
-    1.022,
-    -1.066
+    0.52,
+    0.771,
+    -1.016
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -0.539,
-    1.022,
-    -1.066
+    -0.484,
+    0.84,
+    -1.027
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.539,
-    -0.595,
-    -1.066
+    0.52,
+    -0.417,
+    -1.038
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.539,
-    -0.595,
-    -1.066
+    -0.474,
+    -0.341,
+    -1.091
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.02,
+    0.939,
+    -0.476
    ]
   }
  }

@@ -1,0 +1,198 @@
+{
+ "name": "Eisrentier",
+ "height_studs": 4.0,
+ "colors": 39,
+ "tris_raw": 16441,
+ "parts": [
+  {
+   "mesh": "AntlerL_Glow",
+   "tris": 150,
+   "neon": true
+  },
+  {
+   "mesh": "AntlerL",
+   "tris": 688,
+   "neon": false
+  },
+  {
+   "mesh": "AntlerR_Glow",
+   "tris": 152,
+   "neon": true
+  },
+  {
+   "mesh": "AntlerR",
+   "tris": 686,
+   "neon": false
+  },
+  {
+   "mesh": "Body_Glow",
+   "tris": 128,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 5172,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 316,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 312,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 102,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1348,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 160,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1589,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 152,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1589,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 158,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1730,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 160,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1688,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 160,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.6,
+  3.38,
+  4.0
+ ],
+ "joints": {
+  "AntlerL": {
+   "parent": "Head",
+   "pivot": [
+    0.18,
+    -0.984,
+    0.818
+   ]
+  },
+  "AntlerR": {
+   "parent": "Head",
+   "pivot": [
+    -0.18,
+    -0.984,
+    0.818
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.068,
+    -0.373
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.34,
+    -0.748,
+    0.576
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.34,
+    -0.748,
+    0.576
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.856,
+    0.368
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.469,
+    0.871,
+    -0.506
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.467,
+    0.877,
+    -0.509
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.492,
+    -0.444,
+    -0.435
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.492,
+    -0.44,
+    -0.436
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.173,
+    -0.286
+   ]
+  }
+ }
+}

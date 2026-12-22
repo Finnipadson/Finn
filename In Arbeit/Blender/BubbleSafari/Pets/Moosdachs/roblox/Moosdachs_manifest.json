@@ -1,8 +1,8 @@
 {
  "name": "Moosdachs",
  "height_studs": 4.0,
- "colors": 27,
- "tris_raw": 69600,
+ "colors": 45,
+ "tris_raw": 44136,
  "parts": [
   {
    "mesh": "Body",
@@ -11,123 +11,113 @@
   },
   {
    "mesh": "Body_2",
-   "tris": 18000,
-   "neon": false
-  },
-  {
-   "mesh": "Body_3",
-   "tris": 18000,
-   "neon": false
-  },
-  {
-   "mesh": "Body_4",
-   "tris": 12124,
+   "tris": 9821,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 120,
+   "tris": 300,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 120,
+   "tris": 298,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 2436,
+   "tris": 5310,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 200,
+   "tris": 2174,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 200,
+   "tris": 2238,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 200,
+   "tris": 2961,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 200,
+   "tris": 3027,
    "neon": false
   }
  ],
  "size_studs": [
-  3.73,
-  5.31,
+  3.68,
+  5.25,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    -0.005,
-    0.586,
-    -0.353
+    -0.021,
+    0.143,
+    -0.286
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.91,
-    -0.951,
-    1.367
+    0.704,
+    -0.815,
+    0.816
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.92,
-    -0.951,
-    1.367
+    -0.746,
+    -1.046,
+    0.858
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.005,
-    -1.427,
-    0.013
+    -0.021,
+    -0.862,
+    0.079
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    1.129,
-    1.793,
-    -1.085
+    0.99,
+    1.241,
+    0.044
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -1.14,
-    1.793,
-    -1.085
+    -1.029,
+    1.256,
+    0.035
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    1.056,
-    -0.769,
-    -1.085
+    1.01,
+    -0.073,
+    -0.497
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -1.066,
-    -0.769,
-    -1.085
+    -1.061,
+    -0.106,
+    -0.464
    ]
   }
  }

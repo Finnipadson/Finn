@@ -44,7 +44,41 @@ for o in src:
         ci = colors.setdefault(c, len(colors))
         faces.append((glow, ci, [me.vertices[i].co.copy() for i in p.vertices], key_of(o) or "Body"))
     bpy.data.meshes.remove(me)
-assert len(colors) <= GRID * GRID, f"zu viele Farben: {len(colors)}"
+if len(colors) > GRID * GRID:                                          # sehr aehnliche Toene zusammenlegen (kleinster Abstand x kleinere Flaechenzahl zuerst)
+    cnt = {}; roh = len(colors); inv = {i: c for c, i in colors.items()}; ziel = {i: i for i in inv}
+    for _, ci, *_r in faces: cnt[ci] = cnt.get(ci, 0) + 1
+    lebt = set(inv); D = lambda a, b: sum(w * (inv[a][n] - inv[b][n]) ** 2 for n, w in enumerate((.3, .59, .11)))
+    while len(lebt) > GRID * GRID:
+        L_ = sorted(lebt); a, b = min(((a, b) for i, a in enumerate(L_) for b in L_[i + 1:]), key=lambda p: D(*p) * min(cnt.get(p[0], 1), cnt.get(p[1], 1)) ** .25)
+        if cnt.get(a, 0) < cnt.get(b, 0): a, b = b, a
+        ziel[b] = a; cnt[a] = cnt.get(a, 0) + cnt.get(b, 0); lebt.discard(b)
+    def wurzel(i):
+        while ziel[i] != i: i = ziel[i]
+        return i
+    neu = {i: n for n, i in enumerate(sorted(lebt))}; faces = [(g, neu[wurzel(c)], v, kk) for g, c, v, kk in faces]; colors = {inv[i]: n for i, n in neu.items()}; print("FARBEN", roh, "->", len(colors))
+
+# Innenflaechen weglassen: eine Flaeche bleibt nur, wenn von ihr aus ein Strahl ins Freie kommt (je Glied getrennt, damit beim Bewegen nichts fehlt)
+def nur_sichtbare(faces, m=40):
+    from mathutils.bvhtree import BVHTree
+    import math
+    R = [Vector((math.cos(i * 2.39996) * math.sqrt(1 - z * z), math.sin(i * 2.39996) * math.sqrt(1 - z * z), z)) for i in range(m) for z in [1 - (2 * i + 1) / m]]; aus = []
+    for kk in {f[3] for f in faces}:
+        fl = [f for f in faces if f[3] == kk]; vs, ps = [], []
+        for f in fl: ps.append(list(range(len(vs), len(vs) + len(f[2])))); vs += f[2]
+        bvh = BVHTree.FromPolygons(vs, ps, epsilon=0.0)
+        for f in fl:
+            P = f[2]; c = sum(P, Vector()) / len(P); n = (P[1] - P[0]).cross(P[2] - P[0])
+            if n.length < 1e-10: n = (P[2] - P[0]).cross(P[-1] - P[0])
+            if n.length < 1e-10: continue
+            n.normalize(); frei = False
+            for p in [c] + [c.lerp(v, .88) for v in P]:
+                for sg in (1, -1):
+                    o = p + n * sg * 2e-4
+                    if any(d.dot(n) * sg > .05 and bvh.ray_cast(o, d)[0] is None for d in R): frei = True; break
+                if frei: break
+            if frei: aus.append(f)
+    return aus
+if "--innen" not in argv: vorher = len(faces); faces = nur_sichtbare(faces); print("INNEN", vorher, "->", len(faces))
 
 # palette texture (written as PNG by hand - Blender's img.pixels + save() gave a black image)
 import zlib, struct

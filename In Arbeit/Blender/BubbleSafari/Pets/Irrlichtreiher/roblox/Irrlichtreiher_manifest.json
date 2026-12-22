@@ -1,0 +1,108 @@
+{
+ "name": "Irrlichtreiher",
+ "height_studs": 4.0,
+ "colors": 45,
+ "tris_raw": 12311,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3780,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 796,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 4828,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 412,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 424,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 54,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 978,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 54,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 976,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  1.81,
+  3.29,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.257,
+    -0.45
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.045,
+    1.037
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.15,
+    0.166,
+    -0.794
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.149,
+    0.16,
+    -0.793
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.337,
+    -0.268,
+    0.341
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.336,
+    -0.268,
+    0.341
+   ]
+  }
+ }
+}

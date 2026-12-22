@@ -1,131 +1,131 @@
 {
  "name": "Nebelotter",
  "height_studs": 4.0,
- "colors": 17,
- "tris_raw": 17690,
+ "colors": 41,
+ "tris_raw": 24417,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 11644,
+   "tris": 8348,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 60,
+   "tris": 94,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 60,
+   "tris": 104,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 2736,
+   "tris": 3939,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 388,
+   "tris": 2342,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 388,
+   "tris": 2305,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 328,
+   "tris": 2013,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 328,
+   "tris": 2117,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1740,
+   "tris": 3130,
    "neon": false
   }
  ],
  "size_studs": [
-  3.62,
-  6.52,
+  2.75,
+  5.75,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    0.011,
-    -0.517,
-    -0.955
+    -0.0,
+    0.053,
+    -0.552
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.598,
-    -1.415,
-    1.496
+    0.745,
+    -1.258,
+    1.324
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.922,
-    -1.415,
-    1.496
+    -0.781,
+    -1.046,
+    1.385
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.162,
-    -2.002,
-    0.944
+    -0.002,
+    -1.414,
+    0.668
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.874,
-    0.588,
-    -1.128
+    0.645,
+    0.664,
+    -0.244
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -0.852,
-    0.588,
-    -1.128
+    -0.642,
+    0.669,
+    -0.217
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.701,
-    -1.898,
-    -0.955
+    0.625,
+    -0.6,
+    -0.176
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.68,
-    -1.898,
-    -0.955
+    -0.61,
+    -0.896,
+    -0.257
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    0.011,
-    1.244,
-    -1.301
+    -0.007,
+    1.078,
+    -0.952
    ]
   }
  }

@@ -1,0 +1,204 @@
+{
+ "name": "Panzerskorpion",
+ "height_studs": 4.0,
+ "colors": 32,
+ "tris_raw": 12982,
+ "parts": [
+  {
+   "mesh": "ArmL_Glow",
+   "tris": 223,
+   "neon": true
+  },
+  {
+   "mesh": "ArmL",
+   "tris": 439,
+   "neon": false
+  },
+  {
+   "mesh": "ArmR_Glow",
+   "tris": 231,
+   "neon": true
+  },
+  {
+   "mesh": "ArmR",
+   "tris": 429,
+   "neon": false
+  },
+  {
+   "mesh": "Body",
+   "tris": 5145,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 199,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 3037,
+   "neon": false
+  },
+  {
+   "mesh": "Leg1L",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "Leg1R",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "Leg2L",
+   "tris": 216,
+   "neon": false
+  },
+  {
+   "mesh": "Leg2R",
+   "tris": 220,
+   "neon": false
+  },
+  {
+   "mesh": "Leg3L",
+   "tris": 220,
+   "neon": false
+  },
+  {
+   "mesh": "Leg3R",
+   "tris": 226,
+   "neon": false
+  },
+  {
+   "mesh": "Leg4L",
+   "tris": 234,
+   "neon": false
+  },
+  {
+   "mesh": "Leg4R",
+   "tris": 238,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 188,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1290,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.17,
+  4.85,
+  4.0
+ ],
+ "joints": {
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.331,
+    -0.783,
+    -1.076
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -0.335,
+    -0.718,
+    -1.09
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.015,
+    -0.991
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.001,
+    -0.519,
+    -0.86
+   ]
+  },
+  "Leg1L": {
+   "parent": "Body",
+   "pivot": [
+    0.295,
+    -0.38,
+    -1.069
+   ]
+  },
+  "Leg1R": {
+   "parent": "Body",
+   "pivot": [
+    -0.295,
+    -0.397,
+    -1.049
+   ]
+  },
+  "Leg2L": {
+   "parent": "Body",
+   "pivot": [
+    0.32,
+    0.099,
+    -1.101
+   ]
+  },
+  "Leg2R": {
+   "parent": "Body",
+   "pivot": [
+    -0.32,
+    0.117,
+    -1.091
+   ]
+  },
+  "Leg3L": {
+   "parent": "Body",
+   "pivot": [
+    0.304,
+    0.615,
+    -1.069
+   ]
+  },
+  "Leg3R": {
+   "parent": "Body",
+   "pivot": [
+    -0.305,
+    0.554,
+    -1.071
+   ]
+  },
+  "Leg4L": {
+   "parent": "Body",
+   "pivot": [
+    0.253,
+    1.061,
+    -0.959
+   ]
+  },
+  "Leg4R": {
+   "parent": "Body",
+   "pivot": [
+    -0.253,
+    1.067,
+    -0.971
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.257,
+    -0.615
+   ]
+  }
+ }
+}

@@ -1,156 +1,156 @@
 {
  "name": "Kristallmaus",
  "height_studs": 4.0,
- "colors": 24,
- "tris_raw": 5548,
+ "colors": 45,
+ "tris_raw": 16102,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 520,
+   "tris": 362,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 1280,
+   "tris": 3348,
    "neon": false
   },
   {
    "mesh": "EarL_Glow",
-   "tris": 280,
+   "tris": 142,
    "neon": true
   },
   {
    "mesh": "EarL",
-   "tris": 60,
+   "tris": 524,
    "neon": false
   },
   {
    "mesh": "EarR_Glow",
-   "tris": 280,
+   "tris": 144,
    "neon": true
   },
   {
    "mesh": "EarR",
-   "tris": 60,
+   "tris": 504,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 88,
+   "tris": 76,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2004,
+   "tris": 3248,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 184,
+   "tris": 1780,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 184,
+   "tris": 1822,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 124,
+   "tris": 1243,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 124,
+   "tris": 1222,
    "neon": false
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 276,
+   "tris": 520,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 84,
+   "tris": 1152,
    "neon": false
   }
  ],
  "size_studs": [
-  3.72,
-  4.95,
+  3.59,
+  5.2,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    -0.013,
-    0.046,
-    -0.955
+    -0.002,
+    -0.024,
+    -0.944
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.954,
-    -0.645,
-    0.841
+    0.675,
+    -0.762,
+    0.446
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.98,
-    -0.645,
-    0.841
+    -0.701,
+    -1.003,
+    0.387
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.013,
-    -1.336,
-    0.081
+    -0.002,
+    -0.815,
+    -0.363
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.781,
-    0.771,
-    -1.197
+    0.788,
+    0.638,
+    -0.656
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
     -0.807,
-    0.771,
-    -1.197
+    0.629,
+    -0.62
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.678,
-    -0.956,
-    -1.301
+    0.738,
+    -0.45,
+    -0.741
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.704,
-    -0.956,
-    -1.301
+    -0.742,
+    -0.463,
+    -0.745
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    0.125,
-    1.185,
-    -1.37
+    -0.022,
+    0.901,
+    -1.316
    ]
   }
  }

@@ -1,0 +1,158 @@
+{
+ "name": "Fruehlingseinhorn",
+ "height_studs": 4.0,
+ "colors": 51,
+ "tris_raw": 43580,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 12717,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 336,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 332,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 7070,
+   "neon": false
+  },
+  {
+   "mesh": "Horn",
+   "tris": 424,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 2559,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 2620,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 2622,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 2560,
+   "neon": false
+  },
+  {
+   "mesh": "Maehne",
+   "tris": 7644,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 4670,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.01,
+  3.86,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.001,
+    -0.272,
+    -0.54
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.412,
+    -0.954,
+    1.453
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.411,
+    -0.954,
+    1.453
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.833,
+    0.558
+   ]
+  },
+  "Horn": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    -1.389,
+    1.333
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.424,
+    0.382,
+    -0.626
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.425,
+    0.383,
+    -0.623
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.425,
+    -0.661,
+    -0.695
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.425,
+    -0.661,
+    -0.695
+   ]
+  },
+  "Maehne": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -0.535,
+    1.144
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.003,
+    0.476,
+    -0.047
+   ]
+  }
+ }
+}

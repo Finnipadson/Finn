@@ -1,0 +1,173 @@
+{
+ "name": "Pilzkoenigbaer",
+ "height_studs": 4.0,
+ "colors": 55,
+ "tris_raw": 25262,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3532,
+   "neon": false
+  },
+  {
+   "mesh": "Cape",
+   "tris": 10143,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 110,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 110,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2891,
+   "neon": false
+  },
+  {
+   "mesh": "Krone_Glow",
+   "tris": 248,
+   "neon": true
+  },
+  {
+   "mesh": "Krone",
+   "tris": 1600,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 998,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1001,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 178,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 2016,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 172,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 2015,
+   "neon": false
+  },
+  {
+   "mesh": "Medaillon",
+   "tris": 234,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.65,
+  4.21,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.016,
+    -0.02,
+    -0.804
+   ]
+  },
+  "Cape": {
+   "parent": "Body",
+   "pivot": [
+    0.016,
+    0.172,
+    0.647
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.755,
+    -0.893,
+    0.951
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.723,
+    -0.893,
+    0.951
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.015,
+    -0.815,
+    0.325
+   ]
+  },
+  "Krone": {
+   "parent": "Head",
+   "pivot": [
+    0.016,
+    -1.073,
+    1.342
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.832,
+    0.677,
+    -1.315
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.801,
+    0.677,
+    -1.315
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.674,
+    -0.718,
+    -0.568
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.642,
+    -0.718,
+    -0.568
+   ]
+  },
+  "Medaillon": {
+   "parent": "Cape",
+   "pivot": [
+    0.016,
+    -1.396,
+    -0.346
+   ]
+  }
+ }
+}

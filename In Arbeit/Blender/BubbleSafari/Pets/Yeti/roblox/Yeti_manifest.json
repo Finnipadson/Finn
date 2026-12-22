@@ -1,0 +1,172 @@
+{
+ "name": "Yeti",
+ "height_studs": 4.0,
+ "colors": 41,
+ "tris_raw": 31919,
+ "parts": [
+  {
+   "mesh": "ArmL_Glow",
+   "tris": 12,
+   "neon": true
+  },
+  {
+   "mesh": "ArmL",
+   "tris": 4538,
+   "neon": false
+  },
+  {
+   "mesh": "ArmR_Glow",
+   "tris": 12,
+   "neon": true
+  },
+  {
+   "mesh": "ArmR",
+   "tris": 4862,
+   "neon": false
+  },
+  {
+   "mesh": "Body_Glow",
+   "tris": 210,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 6222,
+   "neon": false
+  },
+  {
+   "mesh": "HandL_Glow",
+   "tris": 48,
+   "neon": true
+  },
+  {
+   "mesh": "HandL",
+   "tris": 1424,
+   "neon": false
+  },
+  {
+   "mesh": "HandR_Glow",
+   "tris": 46,
+   "neon": true
+  },
+  {
+   "mesh": "HandR",
+   "tris": 1522,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 88,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 4162,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 876,
+   "neon": false
+  },
+  {
+   "mesh": "LegL_Glow",
+   "tris": 386,
+   "neon": true
+  },
+  {
+   "mesh": "LegL",
+   "tris": 3457,
+   "neon": false
+  },
+  {
+   "mesh": "LegR_Glow",
+   "tris": 334,
+   "neon": true
+  },
+  {
+   "mesh": "LegR",
+   "tris": 3664,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.93,
+  4.04,
+  4.0
+ ],
+ "joints": {
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.944,
+    -0.197,
+    0.659
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -1.015,
+    -0.207,
+    0.657
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.036,
+    0.139,
+    -0.32
+   ]
+  },
+  "HandL": {
+   "parent": "ArmL",
+   "pivot": [
+    1.96,
+    -0.486,
+    -0.916
+   ]
+  },
+  "HandR": {
+   "parent": "ArmR",
+   "pivot": [
+    -2.032,
+    -1.288,
+    -0.888
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.036,
+    -0.876,
+    0.826
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.036,
+    -1.407,
+    0.413
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.538,
+    0.73,
+    -0.813
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.61,
+    0.722,
+    -0.794
+   ]
+  }
+ }
+}

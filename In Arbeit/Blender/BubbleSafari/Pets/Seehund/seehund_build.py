@@ -10,6 +10,8 @@ FUR = ("gr", "gr_l", "gr_d", "bl", "bl_d", "bl_l", "cream", "cream2"); fur = pk.
 BT = pk.dicht(((-106, 50, 82, 12), (-101, 38, 96, 25), (-92, 26, 110, 36), (-78, 12, 136, 48), (-50, 8, 152, 56), (-14, 8, 140, 58), (22, 10, 112, 54), (56, 12, 80, 42), (86, 14, 54, 28), (106, 16, 40, 18)))
 def _body():
     q, d = part("Body", (0, 0, 60)); pk.ybody(q, BT, lambda i, j: cr(i, j) if (BT[min(i, len(BT) - 1)][0] < -36 and math.sin(math.radians(pk.ang(j, 26))) < .55 and abs(math.cos(math.radians(pk.ang(j, 26)))) < .92) or math.sin(math.radians(pk.ang(j, 26))) < -.5 else (bl if math.sin(math.radians(pk.ang(j, 26))) > .75 else fur)(i, j), n=26, ex=.78, front="cream", back="bl")
+    for r, z in enumerate((36, 49, 62, 75, 88, 101)):                                                 # Brust: versetzte flache Bloecke statt Strahlenmuster
+        saum(q, "front", [((k - 2.5 + (r % 2) * .5) * 14, z) for k in range(6 - r % 2)], 15, ("cream", "cream2", "cream"), 17, (0, 0, -1), 6, .75)
     for s in (1, -1):
         v = "left" if s > 0 else "right"; saum(q, v, [(y, z) for y, zs in ((-54, (132, 116)), (-36, (134, 118, 102)), (-16, (126, 110, 94)), (4, (114, 98, 82)), (24, (100, 84, 68)), (44, (84, 70, 54)), (64, (68, 54, 40)), (84, (52, 38, 28))) for z in zs], 19, ("gr", "gr_d", "bl_l", "gr_l", "bl"), 21, (0, 1, -.45), 5, .45)
         for k, (y, z, w) in enumerate(((-10, 118, 9), (2, 108, 11), (14, 100, 9), (-14, 98, 11), (20, 88, 11), (32, 86, 8), (6, 88, 8), (36, 74, 10), (28, 64, 11), (48, 66, 8), (46, 54, 9), (60, 52, 9), (12, 70, 12), (-2, 76, 8), (72, 42, 8), (-24, 124, 8), (18, 52, 9))): pk.fleck(q, v, y, z, w * 1.15, w, "spot", 7)

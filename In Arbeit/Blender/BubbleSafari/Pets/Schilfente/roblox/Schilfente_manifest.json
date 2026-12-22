@@ -1,118 +1,105 @@
 {
  "name": "Schilfente",
  "height_studs": 4.0,
- "colors": 28,
- "tris_raw": 7230,
+ "colors": 56,
+ "tris_raw": 13149,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 1912,
+   "tris": 5703,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 1840,
+   "tris": 3227,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 124,
+   "tris": 536,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 124,
+   "tris": 538,
    "neon": false
   },
   {
-   "mesh": "Neck",
-   "tris": 144,
-   "neon": false
-  },
-  {
-   "mesh": "Reeds",
-   "tris": 694,
+   "mesh": "Tail",
+   "tris": 302,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 1196,
+   "tris": 1402,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1196,
+   "tris": 1440,
    "neon": false
   }
  ],
  "size_studs": [
-  2.49,
-  3.58,
+  2.21,
+  3.31,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    -0.004,
-    0.183,
-    -0.853
+    0.002,
+    0.211,
+    -0.762
    ]
   },
   "Head": {
-   "parent": "Neck",
+   "parent": "Body",
    "pivot": [
-    -0.135,
-    -0.276,
-    0.621
+    0.002,
+    -0.163,
+    -0.037
    ]
   },
   "LegL": {
    "parent": "Body",
    "pivot": [
-    0.487,
-    0.019,
-    -1.508
+    0.463,
+    0.128,
+    -1.422
    ]
   },
   "LegR": {
    "parent": "Body",
    "pivot": [
-    -0.496,
-    0.019,
-    -1.508
+    -0.471,
+    0.138,
+    -1.324
    ]
   },
-  "Neck": {
+  "Tail": {
    "parent": "Body",
    "pivot": [
-    -0.135,
-    -0.44,
-    0.032
-   ]
-  },
-  "Reeds": {
-   "parent": "Body",
-   "pivot": [
-    0.586,
-    0.74,
-    -0.198
+    0.002,
+    1.015,
+    -0.517
    ]
   },
   "WingL": {
    "parent": "Body",
    "pivot": [
-    1.061,
-    0.347,
-    -0.624
+    0.783,
+    -0.002,
+    -0.272
    ]
   },
   "WingR": {
    "parent": "Body",
    "pivot": [
-    -1.069,
-    0.347,
-    -0.624
+    -0.793,
+    -0.132,
+    -0.378
    ]
   }
  }

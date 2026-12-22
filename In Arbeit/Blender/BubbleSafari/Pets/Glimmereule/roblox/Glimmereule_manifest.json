@@ -1,0 +1,132 @@
+{
+ "name": "Glimmereule",
+ "height_studs": 4.0,
+ "colors": 60,
+ "tris_raw": 19643,
+ "parts": [
+  {
+   "mesh": "AntlerL",
+   "tris": 476,
+   "neon": false
+  },
+  {
+   "mesh": "AntlerR",
+   "tris": 540,
+   "neon": false
+  },
+  {
+   "mesh": "Body",
+   "tris": 3304,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 7466,
+   "neon": false
+  },
+  {
+   "mesh": "Laub",
+   "tris": 5708,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 318,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 328,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 714,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 722,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.1,
+  2.86,
+  4.0
+ ],
+ "joints": {
+  "AntlerL": {
+   "parent": "Head",
+   "pivot": [
+    0.462,
+    -0.393,
+    1.224
+   ]
+  },
+  "AntlerR": {
+   "parent": "Head",
+   "pivot": [
+    -0.46,
+    -0.393,
+    1.223
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.073,
+    -0.9
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.253,
+    -0.166
+   ]
+  },
+  "Laub": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    0.081,
+    -0.274
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.339,
+    -0.359,
+    -1.496
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.34,
+    -0.359,
+    -1.495
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.913,
+    -0.152,
+    -0.405
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.912,
+    -0.152,
+    -0.405
+   ]
+  }
+ }
+}

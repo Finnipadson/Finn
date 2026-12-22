@@ -1,107 +1,105 @@
 {
  "name": "Pinguin",
  "height_studs": 4.0,
- "colors": 17,
- "tris_raw": 4990,
+ "colors": 33,
+ "tris_raw": 13034,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2574,
+   "tris": 5419,
    "neon": false
-  },
-  {
-   "mesh": "FootL",
-   "tris": 240,
-   "neon": false
-  },
-  {
-   "mesh": "FootR",
-   "tris": 240,
-   "neon": false
-  },
-  {
-   "mesh": "Head_Glow",
-   "tris": 400,
-   "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 952,
+   "tris": 3840,
    "neon": false
   },
   {
-   "mesh": "WingL_Glow",
-   "tris": 60,
-   "neon": true
+   "mesh": "LegL",
+   "tris": 466,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 486,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 386,
+   "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 230,
+   "tris": 1224,
    "neon": false
   },
   {
-   "mesh": "WingR_Glow",
-   "tris": 60,
-   "neon": true
-  },
-  {
    "mesh": "WingR",
-   "tris": 230,
+   "tris": 1208,
    "neon": false
   }
  ],
  "size_studs": [
-  3.01,
-  2.96,
+  3.29,
+  3.44,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    -0.0,
-    0.082,
-    -0.456
-   ]
-  },
-  "FootL": {
-   "parent": "Body",
-   "pivot": [
-    0.402,
-    -0.134,
-    -1.846
-   ]
-  },
-  "FootR": {
-   "parent": "Body",
-   "pivot": [
-    -0.402,
-    -0.134,
-    -1.846
+    -0.001,
+    0.166,
+    -0.72
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.0,
-    -0.536,
-    0.533
+    -0.001,
+    -0.036,
+    -0.02
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.411,
+    0.067,
+    -1.563
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.411,
+    0.122,
+    -1.583
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.776,
+    -0.951
    ]
   },
   "WingL": {
    "parent": "Body",
    "pivot": [
-    0.927,
-    0.02,
-    -0.054
+    0.648,
+    0.077,
+    0.003
    ]
   },
   "WingR": {
    "parent": "Body",
    "pivot": [
-    -0.927,
-    0.02,
-    -0.054
+    -0.651,
+    0.167,
+    -0.065
    ]
   }
  }

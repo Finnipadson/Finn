@@ -1,84 +1,118 @@
 {
  "name": "Blumenigel",
  "height_studs": 4.0,
- "colors": 26,
- "tris_raw": 28152,
+ "colors": 39,
+ "tris_raw": 26806,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2000,
+   "tris": 17904,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 120,
+   "tris": 218,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 120,
+   "tris": 218,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 1782,
+   "tris": 5226,
    "neon": false
   },
   {
-   "mesh": "Quills",
-   "tris": 18000,
+   "mesh": "LegBL",
+   "tris": 831,
    "neon": false
   },
   {
-   "mesh": "Quills_2",
-   "tris": 6128,
+   "mesh": "LegBR",
+   "tris": 858,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 778,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 750,
    "neon": false
   }
  ],
  "size_studs": [
-  4.66,
-  5.49,
+  4.4,
+  5.69,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    0.009,
-    0.396,
-    -0.786
+    0.003,
+    0.064,
+    -0.508
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.892,
-    -1.29,
-    0.097
+    1.102,
+    -1.575,
+    0.066
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.874,
-    -1.29,
-    0.097
+    -1.102,
+    -1.637,
+    0.129
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.009,
-    -1.411,
-    -0.786
+    0.003,
+    -1.2,
+    -0.515
    ]
   },
-  "Quills": {
+  "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.009,
-    0.396,
-    0.017
+    0.9,
+    1.042,
+    -1.221
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.921,
+    1.114,
+    -0.99
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.927,
+    -0.666,
+    -0.979
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.924,
+    -0.723,
+    -0.95
    ]
   }
  }

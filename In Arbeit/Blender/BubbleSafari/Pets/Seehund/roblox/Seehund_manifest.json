@@ -1,99 +1,92 @@
 {
  "name": "Seehund",
  "height_studs": 4.0,
- "colors": 21,
- "tris_raw": 4984,
+ "colors": 43,
+ "tris_raw": 18112,
  "parts": [
   {
-   "mesh": "Body_Glow",
-   "tris": 160,
-   "neon": true
-  },
-  {
    "mesh": "Body",
-   "tris": 2052,
-   "neon": false
-  },
-  {
-   "mesh": "FlipperL_Glow",
-   "tris": 60,
-   "neon": true
-  },
-  {
-   "mesh": "FlipperL",
-   "tris": 94,
-   "neon": false
-  },
-  {
-   "mesh": "FlipperR_Glow",
-   "tris": 60,
-   "neon": true
-  },
-  {
-   "mesh": "FlipperR",
-   "tris": 94,
+   "tris": 10291,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 2332,
+   "tris": 3889,
    "neon": false
   },
   {
-   "mesh": "TailFin_Glow",
-   "tris": 40,
-   "neon": true
+   "mesh": "Jaw",
+   "tris": 424,
+   "neon": false
   },
   {
-   "mesh": "TailFin",
-   "tris": 92,
+   "mesh": "LegL",
+   "tris": 1264,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 1300,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 935,
    "neon": false
   }
  ],
  "size_studs": [
-  5.07,
-  6.1,
+  5.0,
+  7.0,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    0.0,
-    -0.168,
-    -0.521
-   ]
-  },
-  "FlipperL": {
-   "parent": "Body",
-   "pivot": [
-    1.062,
-    -1.306,
-    -1.393
-   ]
-  },
-  "FlipperR": {
-   "parent": "Body",
-   "pivot": [
-    -1.062,
-    -1.306,
-    -1.393
+    0.007,
+    -0.049,
+    -0.75
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.19,
-    -1.989,
-    0.807
+    0.008,
+    -1.329,
+    0.565
    ]
   },
-  "TailFin": {
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.007,
+    -2.185,
+    0.283
+   ]
+  },
+  "LegL": {
    "parent": "Body",
    "pivot": [
-    0.0,
-    1.88,
-    -1.469
+    1.223,
+    -0.622,
+    -0.698
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -1.175,
+    -0.534,
+    -0.687
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.008,
+    2.233,
+    -1.421
    ]
   }
  }

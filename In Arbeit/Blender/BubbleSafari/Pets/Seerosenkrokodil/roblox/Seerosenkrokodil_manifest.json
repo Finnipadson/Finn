@@ -1,0 +1,132 @@
+{
+ "name": "Seerosenkrokodil",
+ "height_studs": 4.0,
+ "colors": 59,
+ "tris_raw": 35919,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 8618,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 6099,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 4786,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 2761,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 2675,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 2149,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 2418,
+   "neon": false
+  },
+  {
+   "mesh": "Seerose",
+   "tris": 1220,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 5092,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  5.78,
+  9.28,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.045,
+    -0.276
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.756,
+    0.289
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.901,
+    -0.352
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.67,
+    1.899,
+    -0.393
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.672,
+    1.899,
+    -0.393
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.528,
+    -0.048,
+    -0.443
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.517,
+    -0.751,
+    -0.497
+   ]
+  },
+  "Seerose": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -0.119,
+    1.192
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.001,
+    1.904,
+    0.415
+   ]
+  }
+ }
+}

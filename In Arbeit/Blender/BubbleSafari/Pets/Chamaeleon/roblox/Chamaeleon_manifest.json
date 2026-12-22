@@ -1,105 +1,105 @@
 {
  "name": "Chamaeleon",
  "height_studs": 4.0,
- "colors": 14,
- "tris_raw": 8612,
+ "colors": 43,
+ "tris_raw": 20169,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 1952,
+   "tris": 6572,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3998,
+   "tris": 3511,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 356,
+   "tris": 1668,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 356,
+   "tris": 1703,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 356,
+   "tris": 1223,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 356,
+   "tris": 1211,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1204,
+   "tris": 4248,
    "neon": false
   }
  ],
  "size_studs": [
-  3.87,
-  6.35,
+  4.02,
+  6.31,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    0.0,
-    -0.003,
-    -0.165
+    -0.006,
+    -0.153,
+    -0.517
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.0,
-    -2.191,
-    0.199
+    -0.006,
+    -0.879,
+    -0.381
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.957,
-    1.0,
-    -0.53
+    0.568,
+    0.923,
+    -0.846
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -0.957,
-    1.0,
-    -0.53
+    -0.579,
+    0.771,
+    -0.797
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.912,
-    -1.051,
-    -0.53
+    0.722,
+    -0.476,
+    -1.067
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.912,
-    -1.051,
-    -0.53
+    -0.729,
+    -0.202,
+    -1.263
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    0.0,
-    1.365,
-    -0.621
+    -0.006,
+    1.394,
+    -0.311
    ]
   }
  }

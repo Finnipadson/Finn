@@ -1,78 +1,73 @@
 {
  "name": "Edelsteinschildkroete",
  "height_studs": 4.0,
- "colors": 21,
- "tris_raw": 7972,
+ "colors": 45,
+ "tris_raw": 16348,
  "parts": [
   {
+   "mesh": "Body_Glow",
+   "tris": 400,
+   "neon": true
+  },
+  {
    "mesh": "Body",
-   "tris": 1056,
+   "tris": 6665,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 88,
+   "tris": 150,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1628,
+   "tris": 2814,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 116,
+   "tris": 208,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 132,
+   "tris": 1366,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 116,
+   "tris": 208,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 132,
+   "tris": 1358,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 116,
+   "tris": 208,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 132,
+   "tris": 1356,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 116,
+   "tris": 212,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 132,
-   "neon": false
-  },
-  {
-   "mesh": "Shell_Glow",
-   "tris": 448,
-   "neon": true
-  },
-  {
-   "mesh": "Shell",
-   "tris": 3760,
+   "tris": 1362,
    "neon": false
   }
  ],
  "size_studs": [
-  4.71,
-  5.83,
+  4.17,
+  5.36,
   4.0
  ],
  "joints": {
@@ -80,56 +75,48 @@
    "parent": null,
    "pivot": [
     0.0,
-    0.426,
-    -1.045
+    0.071,
+    -0.927
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.0,
-    -1.87,
-    -0.556
+    0.0,
+    -1.122,
+    -0.491
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    1.468,
-    1.743,
-    -1.233
+    1.201,
+    2.017,
+    -0.614
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -1.468,
-    1.743,
-    -1.233
+    -1.19,
+    2.007,
+    -0.664
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    1.43,
-    -1.042,
-    -1.233
+    1.218,
+    -0.367,
+    -0.695
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -1.43,
-    -1.042,
-    -1.233
-   ]
-  },
-  "Shell": {
-   "parent": "Body",
-   "pivot": [
-    0.0,
-    0.426,
-    -0.104
+    -1.246,
+    -0.4,
+    -0.625
    ]
   }
  }

@@ -1,143 +1,179 @@
 {
  "name": "Kristallmotte",
  "height_studs": 4.0,
- "colors": 20,
- "tris_raw": 17762,
+ "colors": 40,
+ "tris_raw": 8937,
  "parts": [
   {
-   "mesh": "AntenneL",
-   "tris": 1020,
+   "mesh": "AntennaL",
+   "tris": 268,
    "neon": false
   },
   {
-   "mesh": "AntenneR",
-   "tris": 1020,
+   "mesh": "AntennaR",
+   "tris": 274,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 6932,
+   "tris": 2062,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 80,
+   "tris": 76,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 3194,
+   "tris": 1603,
    "neon": false
   },
   {
-   "mesh": "WingDL_Glow",
-   "tris": 372,
+   "mesh": "LegL_Glow",
+   "tris": 12,
    "neon": true
   },
   {
-   "mesh": "WingDL",
-   "tris": 618,
+   "mesh": "LegL",
+   "tris": 441,
    "neon": false
   },
   {
-   "mesh": "WingDR_Glow",
-   "tris": 372,
+   "mesh": "LegR_Glow",
+   "tris": 12,
    "neon": true
   },
   {
-   "mesh": "WingDR",
-   "tris": 618,
+   "mesh": "LegR",
+   "tris": 453,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 222,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1036,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 198,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 935,
    "neon": false
   },
   {
    "mesh": "WingUL_Glow",
-   "tris": 592,
+   "tris": 102,
    "neon": true
   },
   {
    "mesh": "WingUL",
-   "tris": 1174,
+   "tris": 556,
    "neon": false
   },
   {
    "mesh": "WingUR_Glow",
-   "tris": 592,
+   "tris": 104,
    "neon": true
   },
   {
    "mesh": "WingUR",
-   "tris": 1174,
+   "tris": 574,
    "neon": false
   }
  ],
  "size_studs": [
-  5.23,
-  2.01,
+  5.52,
+  2.75,
   4.0
  ],
  "joints": {
-  "AntenneL": {
+  "AntennaL": {
    "parent": "Head",
    "pivot": [
-    0.154,
-    -0.505,
-    1.318
+    0.136,
+    -0.878,
+    0.692
    ]
   },
-  "AntenneR": {
+  "AntennaR": {
    "parent": "Head",
    "pivot": [
-    -0.154,
-    -0.505,
-    1.318
+    -0.14,
+    -0.814,
+    0.684
    ]
   },
   "Body": {
    "parent": null,
    "pivot": [
-    0.0,
-    -0.042,
-    -0.185
+    -0.002,
+    -0.254,
+    -0.655
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.0,
-    -0.351,
-    0.933
+    -0.001,
+    -0.584,
+    0.05
    ]
   },
-  "WingDL": {
+  "LegL": {
    "parent": "Body",
    "pivot": [
-    0.424,
-    0.15,
-    -0.416
+    0.754,
+    -0.741,
+    -0.162
    ]
   },
-  "WingDR": {
+  "LegR": {
    "parent": "Body",
    "pivot": [
-    -0.424,
-    0.15,
-    -0.416
+    -0.76,
+    -0.581,
+    -0.149
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.491,
+    -0.103,
+    0.186
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.495,
+    -0.023,
+    0.202
    ]
   },
   "WingUL": {
    "parent": "Body",
    "pivot": [
-    0.462,
-    0.15,
-    0.355
+    0.474,
+    0.021,
+    -0.333
    ]
   },
   "WingUR": {
    "parent": "Body",
    "pivot": [
-    -0.462,
-    0.15,
-    0.355
+    -0.48,
+    0.118,
+    -0.285
    ]
   }
  }

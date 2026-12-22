@@ -1,120 +1,92 @@
 {
  "name": "Moosschildkroete",
  "height_studs": 4.0,
- "colors": 14,
- "tris_raw": 44284,
+ "colors": 43,
+ "tris_raw": 20687,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 1056,
+   "tris": 11448,
    "neon": false
   },
   {
-   "mesh": "Head_Glow",
-   "tris": 56,
-   "neon": true
-  },
-  {
    "mesh": "Head",
-   "tris": 2136,
+   "tris": 2952,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 248,
+   "tris": 1542,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 248,
+   "tris": 1591,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 248,
+   "tris": 1568,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 248,
-   "neon": false
-  },
-  {
-   "mesh": "Shell",
-   "tris": 18000,
-   "neon": false
-  },
-  {
-   "mesh": "Shell_2",
-   "tris": 18000,
-   "neon": false
-  },
-  {
-   "mesh": "Shell_3",
-   "tris": 4044,
+   "tris": 1542,
    "neon": false
   }
  ],
  "size_studs": [
-  4.96,
-  5.97,
+  4.77,
+  5.8,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    -0.04,
-    0.418,
-    -1.011
+    -0.012,
+    0.06,
+    -0.859
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.04,
-    -1.736,
-    -0.423
+    -0.012,
+    -1.028,
+    -0.542
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    1.684,
-    1.828,
-    -1.207
+    1.378,
+    2.031,
+    -0.717
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -1.763,
-    1.828,
-    -1.207
+    -1.408,
+    2.113,
+    -0.697
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    1.605,
-    -1.11,
-    -1.207
+    1.336,
+    -0.514,
+    -0.696
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -1.685,
-    -1.11,
-    -1.207
-   ]
-  },
-  "Shell": {
-   "parent": "Body",
-   "pivot": [
-    -0.04,
-    0.457,
-    -0.032
+    -1.355,
+    -0.355,
+    -0.718
    ]
   }
  }

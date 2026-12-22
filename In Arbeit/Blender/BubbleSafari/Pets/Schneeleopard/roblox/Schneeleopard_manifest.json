@@ -1,0 +1,155 @@
+{
+ "name": "Schneeleopard",
+ "height_studs": 4.0,
+ "colors": 49,
+ "tris_raw": 33896,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 106,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 10154,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 42,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 40,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 5393,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 715,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 3240,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 3318,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 3802,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 3650,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 48,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 3361,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.88,
+  7.43,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.001,
+    -0.23,
+    0.191
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.943,
+    -2.025,
+    1.171
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.941,
+    -2.025,
+    1.17
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -1.786,
+    0.504
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.001,
+    -2.709,
+    0.233
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.984,
+    0.964,
+    -0.128
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.983,
+    0.965,
+    -0.129
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.45,
+    -1.061,
+    0.3
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.448,
+    -1.064,
+    0.3
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    1.367,
+    -0.161
+   ]
+  }
+ }
+}

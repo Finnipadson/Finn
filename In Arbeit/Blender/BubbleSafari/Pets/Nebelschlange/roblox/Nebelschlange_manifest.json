@@ -1,0 +1,90 @@
+{
+ "name": "Nebelschlange",
+ "height_studs": 4.0,
+ "colors": 45,
+ "tris_raw": 19432,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 8406,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 112,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2667,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 662,
+   "neon": false
+  },
+  {
+   "mesh": "Neck",
+   "tris": 6060,
+   "neon": false
+  },
+  {
+   "mesh": "Seerose",
+   "tris": 1314,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.51,
+  5.13,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.047,
+    -0.054,
+    -1.42
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.042,
+    -1.039,
+    1.209
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.067,
+    -1.428,
+    0.747
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    -0.048,
+    -0.305,
+    -0.748
+   ]
+  },
+  "Seerose": {
+   "parent": "Body",
+   "pivot": [
+    1.339,
+    1.498,
+    -0.319
+   ]
+  }
+ }
+}

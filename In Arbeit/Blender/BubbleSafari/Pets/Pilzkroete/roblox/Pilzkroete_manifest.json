@@ -1,110 +1,110 @@
 {
  "name": "Pilzkroete",
  "height_studs": 4.0,
- "colors": 21,
- "tris_raw": 25692,
+ "colors": 47,
+ "tris_raw": 49901,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 1504,
-   "neon": false
-  },
-  {
-   "mesh": "Cap",
    "tris": 18000,
    "neon": false
   },
   {
-   "mesh": "Cap_2",
-   "tris": 4740,
+   "mesh": "Body_2",
+   "tris": 4873,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 840,
+   "tris": 8025,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 2182,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 168,
+   "tris": 5500,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 168,
+   "tris": 5761,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 136,
+   "tris": 2794,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 136,
+   "tris": 2712,
    "neon": false
   }
  ],
  "size_studs": [
-  3.66,
-  4.58,
+  4.1,
+  4.71,
   4.0
  ],
  "joints": {
   "Body": {
    "parent": null,
    "pivot": [
-    0.001,
-    -0.02,
-    -0.626
-   ]
-  },
-  "Cap": {
-   "parent": "Body",
-   "pivot": [
-    0.001,
-    -0.02,
-    0.543
+    -0.013,
+    0.135,
+    -0.926
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.001,
-    -1.774,
-    0.153
+    -0.013,
+    -0.578,
+    0.079
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.013,
+    -0.569,
+    -0.104
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    1.287,
-    0.954,
-    -1.211
+    1.011,
+    1.216,
+    -0.298
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -1.286,
-    0.954,
-    -1.211
+    -1.037,
+    1.372,
+    -0.305
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    1.131,
-    -1.19,
-    -1.211
+    1.13,
+    -0.21,
+    -0.681
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -1.13,
-    -1.19,
-    -1.211
+    -1.155,
+    -0.032,
+    -0.669
    ]
   }
  }

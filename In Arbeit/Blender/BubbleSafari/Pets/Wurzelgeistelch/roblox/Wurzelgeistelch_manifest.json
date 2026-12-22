@@ -1,0 +1,234 @@
+{
+ "name": "Wurzelgeistelch",
+ "height_studs": 4.0,
+ "colors": 37,
+ "tris_raw": 42254,
+ "parts": [
+  {
+   "mesh": "AntlerL_Glow",
+   "tris": 220,
+   "neon": true
+  },
+  {
+   "mesh": "AntlerL",
+   "tris": 1794,
+   "neon": false
+  },
+  {
+   "mesh": "AntlerR_Glow",
+   "tris": 220,
+   "neon": true
+  },
+  {
+   "mesh": "AntlerR",
+   "tris": 1786,
+   "neon": false
+  },
+  {
+   "mesh": "Body_Glow",
+   "tris": 1204,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 6262,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 74,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 76,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 134,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 5005,
+   "neon": false
+  },
+  {
+   "mesh": "LampeL_Glow",
+   "tris": 16,
+   "neon": true
+  },
+  {
+   "mesh": "LampeL",
+   "tris": 354,
+   "neon": false
+  },
+  {
+   "mesh": "LampeR_Glow",
+   "tris": 16,
+   "neon": true
+  },
+  {
+   "mesh": "LampeR",
+   "tris": 354,
+   "neon": false
+  },
+  {
+   "mesh": "Laub",
+   "tris": 15409,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 274,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 2376,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 132,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 2032,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 380,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1809,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 378,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1769,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.28,
+  3.46,
+  4.0
+ ],
+ "joints": {
+  "AntlerL": {
+   "parent": "Head",
+   "pivot": [
+    0.269,
+    -0.667,
+    1.038
+   ]
+  },
+  "AntlerR": {
+   "parent": "Head",
+   "pivot": [
+    -0.358,
+    -0.668,
+    1.037
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.044,
+    0.014,
+    -0.446
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.513,
+    -0.741,
+    1.229
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.605,
+    -0.74,
+    1.226
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.044,
+    -0.684,
+    0.576
+   ]
+  },
+  "LampeL": {
+   "parent": "AntlerL",
+   "pivot": [
+    1.354,
+    0.519,
+    0.961
+   ]
+  },
+  "LampeR": {
+   "parent": "AntlerR",
+   "pivot": [
+    -1.443,
+    0.519,
+    0.961
+   ]
+  },
+  "Laub": {
+   "parent": "Body",
+   "pivot": [
+    -0.044,
+    0.207,
+    0.158
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.547,
+    1.017,
+    -0.546
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.632,
+    0.746,
+    -0.624
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.567,
+    -0.53,
+    -0.596
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.658,
+    -0.531,
+    -0.595
+   ]
+  }
+ }
+}
