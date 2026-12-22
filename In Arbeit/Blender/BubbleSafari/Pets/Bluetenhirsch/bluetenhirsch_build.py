@@ -7,6 +7,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 from mathutils import Euler
 # PLAN (sheet px 0.66, faces -Y, x+ = its left, ground z 0):
 #   SIDE: nose y -112 z 170, head y -112..-56 z 158..212, ears z 200..226 sideways; neck y -86..-50 z 130..175 (cream front);
@@ -164,7 +165,7 @@ def _antlers():
 
 STEPS = [("body", _body), ("legs", _legs), ("garland", _garland), ("head", _head), ("antlers", _antlers)]
 pk.main("Bluetenhirsch", "bluetenhirsch", 0, COL, FUR, STEPS, HERE, light=1.5, side_az=90, gaps=False,
-        shots=[((0, -80, 190), 90, 4, 110),                 # A: HEAD SIDE
+        passform=True, shots=[((0, -80, 190), 90, 4, 110),                 # A: HEAD SIDE
                ((50, -66, 255), 0, 6, 110),                 # B: ANTLER
                ((0, -60, 130), 25, 10, 140),                # C: GARLAND
                ((20, -56, 20), 60, 6, 60),                  # D: HOOF / FRONT LEG

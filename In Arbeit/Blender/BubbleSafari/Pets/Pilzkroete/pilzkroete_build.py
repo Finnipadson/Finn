@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): chunky toad, faces -Y, +-96 wide, z 0..165 (+ toadstool to 195), y -114..+106.
 #   orange-brown body + legs with toes, cream belly/jaw at the front, big yellow eyes x +-40 z 128 under a red cap brow;
 #   red toadstool cap with big white dots over back + head top, moss rim all round, 7 small toadstools (top, shoulders, flanks, back).
@@ -72,5 +73,5 @@ def _head():
     pk.pillow(q, (0, -100, 90), (48, 10, 12), lambda j: M["cream" if j % 2 else "cream2"], ch=0.34)                     # jaw
 
 STEPS = [("body", _body), ("cap", _cap), ("head", _head)]
-pk.main("Pilzkroete", "pilzwald", 1, COL, FUR, STEPS, HERE,
+pk.main("Pilzkroete", "pilzwald", 1, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, 0, 150), 0, 89.9, 250), ((0, -70, 22), 0, 5, 200)])     # A: Hut von oben, B: Vorderfuesse + Kehle

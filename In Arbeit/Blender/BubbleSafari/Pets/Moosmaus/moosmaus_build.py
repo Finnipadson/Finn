@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): chibi mouse on 4 short legs, faces -Y. Big head z 70..200 (face y -112), stern brows, cream muzzle + belly,
 #   two huge round ears (x +-70, z 165, r 30) pink inside; moss + 2 toadstools on the head, moss + 3 toadstools on the back;
 #   striped tail on its LEFT side (+x) curling up behind, toadstool on the tip (x 72, z 115..150); peach paws with toes.
@@ -76,5 +77,5 @@ def _head():
     pk.toadstool(q, (24, -38, 192), (0.3, 0.1, 1), 8, 10, 5)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE, side_az=70,
+pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE, passform=True, side_az=70,
         shots=[((48, -50, 178), 20, 5, 150), ((80, 88, 105), 90, 5, 150)])     # A: Ohr + Kopfmoos, B: Ringelschwanz mit Fliegenpilz

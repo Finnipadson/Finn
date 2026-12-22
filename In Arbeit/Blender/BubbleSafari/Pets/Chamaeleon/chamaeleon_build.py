@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px, measured): lime chameleon with dark teal ring stripes, faces -Y. low body y -76..74 z 34..150 +-52, back highest at y -48..4;
 #   head y -134..-62 z 54..140 with cream-yellow jaw, big yellow eyes x +-40 z 110 with stern teal lids; helmet casque rising from the
 #   forehead back to z 162; SHORT bent legs: elbows out to +-70 at z 30..48, feet +-88 at z 0..12 with cream toes (2 front, 2 back);
@@ -71,5 +72,5 @@ def _head():
         pk.bp.bar(q, E(-s * 14, 9, -0.01), E(s * 14, 17, -0.01), V((s * 0.55, -0.83, 0.3)), 0.09, 0.09, M["teal"])        # stern lid
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Chamaeleon", "wueste", 2, COL, FUR, STEPS, HERE, light=1.15,
+pk.main("Chamaeleon", "wueste", 2, COL, FUR, STEPS, HERE, passform=True, light=1.15,
         shots=[((0, -96, 112), 90, 5, 150), ((0, 86, 112), 90, 5, 150)])     # A: Kopf mit Turm-Auge von der Seite, B: Rollschwanz von der Seite

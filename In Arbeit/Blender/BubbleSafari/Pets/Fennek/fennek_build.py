@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): sand fennec on 4 legs, faces -Y. legs z 0..50 with dark brown paws, body y -84..62 z 38..108 +-40, cream bib;
 #   head z 98..162 (nose y -126 z 102), cream cheeks, yellow eyes x +-22 z 128 + dark stern brows; two HUGE ears from z 150 to z 222
 #   spreading to x +-84 (pink inside, dark tips); fluffy tail y 43..123 z 50..134 with cream tip; red X scars on its LEFT cheek + LEFT haunch.
@@ -90,5 +91,5 @@ def _ears():
                rows=12, shape=((0.0, 0.75), (0.25, 1.0), (0.55, 0.85), (0.8, 0.5), (0.94, 0.22), (1.0, 0.08)), tip_key="dtip", tip_from=0.84, tufts="cream", seed=6 + s)        # huge stepped ear, cream tufts, dark tip
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears)]
-pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, side_az=70, moves={"LegBL": (0, -10, 0), "LegBR": (0, -10, 0), "Tail": (0, -10, 0)}, light=1.1,
+pk.main("Fennek", "wueste", 0, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"LegBL": (0, -10, 0), "LegBR": (0, -10, 0), "Tail": (0, -10, 0)}, light=1.1,
         shots=[((46, -50, 186), 0, 5, 130), ((40, 30, 50), 90, 5, 130)])     # A: linkes Ohr von vorne, B: Hinterbein mit Narbe

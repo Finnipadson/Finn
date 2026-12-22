@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): sand camel on 4 long legs (z 0..96, dark hooves), faces -Y. body y -70..128 z 76..150 +-52; one hump to z 204 under a
 #   red saddle blanket with cream/gold stripes, a seat cushion on top and 4 gold tassels per side (z ~100); neck rising forward to the
 #   head y -138..-56 z 160..224 with small ears to z 232, yellow eyes + stern brows; red harness: snout band + neck collar with gold buckles;
@@ -83,5 +84,5 @@ def _head():
         pk.bp.bar(h, p3(s * 25, -138, 172), p3(s * 28, -70, 150), V((s, 0, 0)), 0.05, 0.035, M["red"])                        # rein to the collar
 
 STEPS = [("body", _body), ("saddle", _saddle), ("head", _head)]
-pk.main("Kamel", "wueste", 1, COL, FUR, STEPS, HERE, light=1.1, gaps=True, side_az=70, moves={"LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "Neck": (0, 8, 4)},
+pk.main("Kamel", "wueste", 1, COL, FUR, STEPS, HERE, passform=True, light=1.1, gaps=True, side_az=70, moves={"LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "Neck": (0, 8, 4)},
         shots=[((0, 44, 150), 90, 5, 230), ((0, -105, 192), 90, 5, 140)])     # A: Sattel von der Seite, B: Kopf mit Zaumzeug von der Seite

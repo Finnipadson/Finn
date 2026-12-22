@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): chunky sitting frog, faces -Y. pear body z 0..150 (+-90 low, +-60 at the head), y -110..100; big haunches +-110;
 #   cream belly + jaw, wide mouth line z 96, square yellow eyes with black pupils x +-44 z 118 on bulges; front legs + splayed toes;
 #   lily pad disc r 78 at z 148..158 (centre y +8) with a notch + veins, pink lotus (2 petal rings, yellow centre) on top to z 190.
@@ -85,5 +86,5 @@ def _pad():
     pk.pillow(q, (0, 8, 170), (9, 8, 9), lambda j: M["yolk" if j % 2 else "yolk2"], (0, 0, 1), (0, 1, 0), 0.4)
 
 STEPS = [("body", _body), ("face", _face), ("pad", _pad)]
-pk.main("Seerosenfrosch", "sumpf", 0, COL, FUR, STEPS, HERE,
+pk.main("Seerosenfrosch", "sumpf", 0, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, 8, 165), 0, 89.9, 190), ((0, -80, 12), 0, 12, 200)])     # A: Seerosenblatt von oben, B: Vorderfuesse

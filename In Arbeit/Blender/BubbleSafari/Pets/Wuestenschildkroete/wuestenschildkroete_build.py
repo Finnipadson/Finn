@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): tan desert tortoise, faces -Y. domed shell y -100..132 z 40..170 +-106, scutes in purple-brown + orange,
 #   flared rim; 8 cream cone spikes (top, front, back, 2 per side, 1 low at the back); head y -150..-62 z 50..150 with cream face,
 #   yellow eyes x +-30 z 112 + stern brows, red X scar on its LEFT cheek; 4 thick tan legs with cream claws.
@@ -67,5 +68,5 @@ def _head():
     for k in (1, -1): pk.line(d, [tuple(p + sd * -8 + u * (-8 * k)), tuple(p + sd * 8 + u * (8 * k))], 3.4, 1.6, tuple(n), "scar")
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Wuestenschildkroete", "wueste", 3, COL, FUR, STEPS, HERE,
+pk.main("Wuestenschildkroete", "wueste", 3, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, 22, 130), 0, 89.9, 290), ((0, -128, 104), 90, 5, 140)])     # A: Panzer von oben, B: Kopf von der Seite

@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px, rebuilt from details-sumpf row 2): upright duck, faces -Y. egg body y -68..92 z 26..122 +-76, brown chest bib
 #   (neck to z 70), cream belly + sides; folded wings as SHINGLED feather blocks: brown coverts, olive band, teal speculum,
 #   cream primaries pointing back; cream tail feathers up at the back; white neck ring z 132; BOXY green head z 136..206 with a
@@ -80,5 +81,5 @@ def _reeds():
         pk.lf(q, a, b, n, 10, i, th=3.5, fold=2.0, wide=0.25, neck=0.6)
 
 STEPS = [("body", _body), ("neck", _neck), ("head", _head), ("reeds", _reeds)]
-pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE, side_az=70, moves={"Neck": (-8, 8, 0), "WingL": (-5, 0, 0), "WingR": (5, 0, 0)},
+pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Neck": (-8, 8, 0), "WingL": (-5, 0, 0), "WingR": (5, 0, 0)},
         shots=[((40, 50, 168), 90, 5, 170), ((60, 30, 82), 90, 5, 180)])     # A: Rohrkolben von der Seite, B: Fluegel + Schwanz von der Seite

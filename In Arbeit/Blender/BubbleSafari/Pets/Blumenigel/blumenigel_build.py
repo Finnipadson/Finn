@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): round hedgehog on 4 short feet, faces -Y. Width +-92, height 176, length nose y -111 .. back +115.
 #   cream belly + face (x +-55, z 16..110), pointed snout with dark nose (tip y -111, z 56), round ears with pink inside,
 #   big dome of thick brown quills pointing out + back, ~16 pink / lila flowers with leaves on the quills, brown feet with toes.
@@ -80,5 +81,5 @@ def _fringe():
         pk.bp.chunk(q, p3(*p), p3(*b), V((0, 1, 0)), w / 100, w * 0.8 / 100, w * 0.5 / 100, w * 0.4 / 100, M[("spine", "spine_l", "spine_d")[(x // 10) % 3]], 0.28)
 
 STEPS = [("body", _body), ("quills", _quills), ("head", _head), ("fringe", _fringe)]
-pk.main("Blumenigel", "wiese", 2, COL, FUR, STEPS, HERE,
+pk.main("Blumenigel", "wiese", 2, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, 30, 130), 0, 89.9, 270), ((0, -80, 60), 90, 5, 170)])     # A: Ruecken mit Blueten von oben, B: Kopf mit Schnauze von der Seite

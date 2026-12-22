@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): fluffy white arctic fox with pale blue shading on 4 legs, faces -Y. legs z 0..56 with dark blue paws, body y -96..62 z 40..132
 #   +-58 with fluff blocks and a ruff; head y -143..-34 z 92..196 (pointed snout, black nose z 104), blue eyes x +-26 z 146 + stern brows,
 #   ears to z 212 with blue tips; ice crystals along the back (5) and on the bushy tail (y 60..146, z 50..150); tail has a pale blue tip.
@@ -92,5 +93,5 @@ def _head():
     pk.bp.gem(q, p3(0, -76, 200), V((0, 0.2, 1)).normalized(), 0.09, 0.3, GEM(), sides=4, turn=0.5, waist=0.35)                  # small crystal on the head
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, side_az=70, light=1.15, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.5, "iris": 0.8},
+pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, passform=True, side_az=70, light=1.15, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.5, "iris": 0.8},
         shots=[((0, 10, 150), 180, 25, 210), ((0, 110, 95), 90, 5, 210)])     # A: Rueckenkristalle von hinten, B: Schwanz von der Seite

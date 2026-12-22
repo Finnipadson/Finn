@@ -6,6 +6,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px 0.66, faces -Y, x+ = its left, ground z 0):
 #   FRONT: fan = half wheel +-141 wide, top z 287, lowest side feathers at z ~50 (x +-100); body z 40..160, wings to +-55 at z 70..90;
 #     head z 160..235 (+-24), rose crown z 215..240, blue crest to z 265; rose collar across the chest z 115..140; legs x +-18, z 0..45.
@@ -159,7 +160,7 @@ def _head():
             pk.lf(R_, (s * 28, y, z), (s * (28 + L * 0.5), y - 4, z - L * 0.85), (s, -0.3, 0.1), 15, k + (s > 0))
 
 STEPS = [("body", _body), ("fan", _fan), ("collar", _collar), ("head", _head)]
-pk.main("Rosenpfau", "rosenpfau", 0, COL, FUR, STEPS, HERE, light=1.5, side_az=90, gaps=False,
+pk.main("Rosenpfau", "rosenpfau", 0, COL, FUR, STEPS, HERE, passform=True, light=1.5, side_az=90, gaps=False,
         glow={"gem": 0.35, "gem_l": 0.6},
         shots=[((0, -62, 200), 0, 4, 95),                    # A: FACE FRONT
                ((0, -62, 200), 90, 4, 95),                   # B: FACE SIDE

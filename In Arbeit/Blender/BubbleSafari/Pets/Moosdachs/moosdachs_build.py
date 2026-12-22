@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): bulky badger on 4 short strong legs, faces -Y. body y -70..140 z 16..190 +-96 (dark grey, lighter patches);
 #   wedge head y -138..-40 z 62..190, white stripe from the nose over the head, black mask bands with yellow eyes, white side bands;
 #   back fully covered with moss, 5 red toadstools (2 big on top, 2 on the shoulders, 1 behind); light grey toes.
@@ -66,5 +67,5 @@ def _head():
     pk.tuft(q, [((0, y, pk.lerp(HT, y)[1] + 1), (1, 0, 0.3), (0, 0.2, 1)) for y in (-64, -52)], 8, 14, 18)
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Moosdachs", "pilzwald", 3, COL, FUR, STEPS, HERE,
+pk.main("Moosdachs", "pilzwald", 3, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, 40, 140), 180, 15, 250), ((0, -64, 16), 0, 5, 190)])     # A: Ruecken von hinten, B: Vorderpfoten mit Krallen

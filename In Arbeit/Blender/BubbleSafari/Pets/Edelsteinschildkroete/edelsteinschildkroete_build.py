@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): grey-purple turtle, faces -Y. domed dark purple shell y -84..130 z 48..160 +-106 with a flared violet rim band;
 #   big cyan crystal on top (z 190), purple + cyan crystals around it, small ones low on the sides; head y -146..-66 z 40..108
 #   with a pale muzzle + mouth line, glowing cyan eyes x +-28 z 92 + stern brows; 4 thick legs, a cyan crystal on each outer
@@ -63,6 +64,6 @@ def _head():
         pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 9, 12, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["skin_d"])           # stern brow
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, light=1.3, side_az=70,
+pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, passform=True, light=1.3, side_az=70,
         glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.3, "pu": 0.9, "pu_l": 0.8, "pu_d": 0.6, "glow": 2.5},
         shots=[((0, 22, 120), 0, 89.9, 280), ((-80, -64, 32), -40, 10, 130)])     # A: Panzer von oben, B: Fuss mit Kristallkrallen

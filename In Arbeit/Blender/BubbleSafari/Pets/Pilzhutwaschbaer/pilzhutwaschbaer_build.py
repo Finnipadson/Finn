@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): grey raccoon on 4 legs, faces -Y. body y -80..56 z 16..90; head z 86..190 face y -110, black mask, white brows + muzzle,
 #   yellow eyes x +-30 z 122; huge red toadstool hat (brim r 94 at z ~150, top z 222) tilted a little forward, cream gills underneath;
 #   moss collar with orange gem amulet + 4 small toadstools; upright ringed tail y 48..125 z 30..150 (+-40); small toadstools on the back.
@@ -90,5 +91,5 @@ def _collar():
     pk.bp.gem(q, p3(0, -102, 88), V((0, -1, -0.15)).normalized(), 0.16, 0.13, [M["gem_l"], M["gem"], M["gem_d"]], sides=4, turn=0.5, waist=0.6)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("hat", _hat), ("collar", _collar)]
-pk.main("Pilzhutwaschbaer", "pilzwald", 2, COL, FUR, STEPS, HERE, side_az=70, glow={"gem": 0.6, "gem_l": 0.6},
+pk.main("Pilzhutwaschbaer", "pilzwald", 2, COL, FUR, STEPS, HERE, passform=True, side_az=70, glow={"gem": 0.6, "gem_l": 0.6},
         shots=[((0, -46, 180), 0, 8, 230), ((0, 70, 95), 90, 5, 190)])     # A: Hut von vorne, B: Ringelschwanz von der Seite

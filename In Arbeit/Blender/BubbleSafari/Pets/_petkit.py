@@ -195,6 +195,7 @@ def load_sheet(world, row):
     import numpy as np
     S = dict(np.load(os.path.join(PETS, "_scan", f"{world}.npz"))); sheet = {"path": world}
     for v in ("front", "side", "back", "top"):
+        if f"{row}_{v}_m" not in S: continue                         # sheets with only FRONT | SIDE
         m = S[f"{row}_{v}_m"]; sheet[v] = {"rgb": S[f"{row}_{v}_rgb"], "mask": m, "ground": m.shape[0] - 1, "box": tuple(S[f"{row}_{v}_box"])}
     return sheet
 
@@ -271,7 +272,7 @@ def detail_views(out_dir, shots):
         bk.render_still(os.path.join(out_dir, f"det{tag}.png"))
     cam.data.type, cam.data.ortho_scale, cam.location, cam.rotation_euler, sc.render.resolution_x, sc.render.resolution_y = old
 
-def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None, gaps=False):
+def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None, gaps=False, passform=None):
     """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]
     glow = {colour key: emission strength} for crystals / ice / glowing eyes.
     shots = 2 close-ups for DETAIL A / B of the detail sheet, see detail_views()."""
@@ -288,15 +289,17 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=
     bpy.context.scene.eevee.taa_render_samples = 128; bpy.context.scene.view_settings.exposure = EXPOSURE
     sheet = load_sheet(world, row)
     if gaps:                                                                      # daylight between the legs is not figure (only for pets without white fur)
-        import numpy as np; keep = {v: sheet[v]["mask"].copy() for v in ("front", "side", "back")}
+        import numpy as np; keep = {v: sheet[v]["mask"].copy() for v in ("front", "side", "back") if v in sheet}
         ct.open_gaps(sheet)
         if gaps is not True:                                                      # float: only the lowest <gaps> of the figure height (keeps white jaws/teeth)
             for v, m0 in keep.items():
                 h = m0.shape[0]; cut = int(h * (1 - gaps)); sheet[v]["mask"][:cut] = m0[:cut]
+    if passform is not None and passform is not False and os.environ.get("PASSFORM", "1") != "0":     # pull the proportions softly onto the measured outlines
+        import _passform as pf; importlib.reload(pf); pf.fit(NAME, sheet, side_az, **(passform if isinstance(passform, dict) else {}))
     if mode == "scan":                                         # which side angle does the sheet show? (90 = true side)
         for az in (90, 80, 70, 60, 50, 40, 30): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
         return
-    print(ct.score_views(NAME, sheet, os.path.join(out, "score.png"), views=("front", "back")))
+    print(ct.score_views(NAME, sheet, os.path.join(out, "score.png"), views=tuple(v for v in ("front", "back") if v in sheet)))
     print(score_side(sheet, out, side_az))
     if mode == "score": return
     print(bk.contact_sheet(NAME, os.path.join(out, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
@@ -456,7 +459,8 @@ def ohr(q, base, tip, n, w, th, rim, inner=None, rows=9, shape=EAR_SHAPE, step=3
     for i in range(rows):
         t = (i + 0.5) / rows; hw = round(w * wf(t) / 2 / step) * step / 100 + rnd.choice((0, 0, step / 200)); c = A + ua * (L * t) + sd * rnd.uniform(-0.004, 0.004)
         rk = tip_key if tip_key and t >= tip_from else rim[i % len(rim)]
-        box(q, c, sd, ua, nn, hw, hl * 1.02, T, M[rk])
+        ks = max(1, round(hw * 200 / 11)) if DICHTE else 1
+        for kk in range(ks): box(q, c + sd * (hw * (2 * (kk + 0.5) / ks - 1)) + nn * (rnd.uniform(0, 0.012) if ks > 1 else 0), sd, ua, nn, hw / ks * (0.97 if ks > 1 else 1), hl * (0.97 if ks > 1 else 1.02), T, nuance(M[rk], rnd.random()))
         if inner and t < 0.9 and not (tip_key and t >= tip_from):
             iw = hw * (1 - rimw * 2) * (0.9 if t > 0.75 else 1.0)
             if iw > 0.01:
@@ -539,3 +543,249 @@ def sprout(q, p, n, h, keys=("leafl", "leaf"), seed=0.0):
     a = seed * math.pi
     for k in (-1, 1):
         d = ((sd * math.cos(a) + u * math.sin(a)) * k + n * 0.45).normalized(); leaf(q, T - d * 0.01, T + d * (h * 0.85 / 100), V(n), h * 0.75, (keys[0], keys[1]), 3.5, 1.8, 0.5, 0.5)
+
+
+# ================================================================ Runde 5 (22.12.2026): feines Mauerwerk, Details per Strahl auf die Oberflaeche
+def fein(relief=3.0, outline=0.011, edge=0.22):
+    """Stil der neuen Blaetter: viele kleine Bloecke mit Relief, duenner Umriss, kaum helle Fugen. Am Anfang des Bauskripts aufrufen."""
+    global RELIEF, EDGE_MIX; RELIEF, EDGE_MIX = relief, edge; bk.OUTLINE = outline
+def dicht(T, d=12):
+    """Ring-Tabelle auf Reihen im Abstand ~d px verfeinern (kleinere Bloecke, gleiche Form)."""
+    out = []
+    for a, b in zip(T, T[1:]):
+        n = max(1, round(abs(b[0] - a[0]) / d)); m = max(len(a), len(b)); A, B = [tuple(t) + (0,) * (m - len(t)) for t in (a, b)]
+        out += [tuple(p + (q - p) * k / n for p, q in zip(A, B)) for k in range(n)]
+    return out + [tuple(T[-1])]
+def ton(*kw):
+    """Zufaelliger Ton je Block: ton(('fur', 6), ('fur_d', 2), ('fur_l', 2)) -> f(i, j)."""
+    K = [k for k, w in kw for _ in range(w)]
+    return lambda i, j=0, lit=False: M[K[random.Random(i * 7919 + j * 104729 + 31).randrange(len(K))]]
+_BVH = {}
+def hit(q, p, d):
+    """Strahl (px) auf den schon gebauten Teil q -> (Punkt px, Normale) oder None."""
+    from mathutils.bvhtree import BVHTree
+    k = (id(q), len(q.bm.faces))
+    if k not in _BVH: _BVH.clear(); q.bm.normal_update(); _BVH[k] = BVHTree.FromBMesh(q.bm)
+    d = V(d).normalized(); r = _BVH[k].ray_cast(p3(*p) - q.pivot, d)
+    if r[0] is None: return None
+    n = r[1] if r[1].dot(d) < 0 else -r[1]; return tuple((r[0] + q.pivot) * 100), tuple(n)
+VIEW = {"front": lambda u, z: ((u, -500, z), (0, 1, 0)), "back": lambda u, z: ((u, 500, z), (0, -1, 0)), "left": lambda u, z: ((500, u, z), (-1, 0, 0)),
+        "right": lambda u, z: ((-500, u, z), (1, 0, 0)), "top": lambda u, z: ((u, z, 600), (0, 0, -1))}
+def auf(q, view, u, z): return hit(q, *VIEW[view](u, z))
+def fleck(q, view, u, z, w, h, key, th=2.5, turn=0.0, tgt=None, ch=0.16):
+    """Block (w x h px) flach auf der Oberflaeche; view front/back/left/right/top, u = x bzw. y."""
+    r = auf(q, view, u, z)
+    if r is None: return None
+    p, n = r; dv = V(VIEW[view](0, 0)[1]) * -1; n = (V(n) * 0.6 + dv * 0.6).normalized(); up = V((0, 0, 1)) if view != "top" else V((0, 1, 0))
+    up = Matrix.Rotation(turn, 3, dv) @ up; pillow(tgt or q, p, (w / 2, th, h / 2), M[key], tuple(n), tuple(up), ch, 0.9); return p, tuple(n)
+def ader(q, view, pts, key="ader", w=3.4, th=2.2, step=7, tgt=None):
+    """Leuchtader: Linienzug [(u, z)] wird auf die Oberflaeche gelegt (kurze, ueberlappende Leisten)."""
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, round(math.dist(a, b) / step)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    H = [auf(q, view, *p) for p in out + [pts[-1]]]
+    for a, b in zip(H, H[1:]):
+        if a and b and math.dist(a[0], b[0]) < step * 3:
+            n = (V(a[1]) + V(b[1])).normalized(); bp.bar(tgt or q, p3(*a[0]) + n * 0.006, p3(*b[0]) + n * 0.006, n, w / 100, th / 100 * 2, M[key])
+def feder(q, a, b, n, w, cols, th=5.0, tip=0.42, bow=0.0):
+    """Block-Feder a -> b (px): gleich breit, kurze stumpfe Spitze; cols = Farben vom Kiel zur Spitze."""
+    A, B = p3(*a), p3(*b); u = B - A; n = V(n); n = (n - u * (n.dot(u) / u.dot(u))).normalized(); s = u.normalized().cross(n) * (w / 200); t = n * (th / 200); k = len(cols)
+    ts = [i / k for i in range(k)] + [1.0]; wf = lambda t_: 0.72 + 0.28 * min(1, t_ * 4) if t_ < 0.8 else 1.0 if t_ < 0.86 else tip
+    if k == 1: ts, cols = [0, 0.78, 1.0], (cols[0], cols[0])
+    else: ts = ts[:-1] + [1 - 0.22 / 1, 1.0] if ts[-2] < 0.7 else ts; cols = tuple(cols) + (cols[-1],) if len(ts) - 1 > len(cols) else cols
+    R = [[A + u * x + n * (bow / 100 * math.sin(math.pi * x)) + s * (e * wf(x)) + t * f for e, f in ((-1, -1), (1, -1), (0.86, 1), (-0.86, 1))] for x in ts]
+    for r0, r1, c in zip(R, R[1:], cols): bp.hexa(q, r0, r1, M[c])
+def schuppen(q, view, rows, keys, L=17, w=15, seed=1, th=4.5, flow=(0, 0, -1), tgt=None):
+    """Reihen ueberlappender Feder-/Fell-Schindeln auf einer Flaeche: rows = [(z, u_von, u_bis, anzahl)], unterste Reihe zuerst."""
+    rnd = random.Random(seed); P_ = []
+    for ri, (z, a, b, c) in enumerate(rows):
+        for k in range(c):
+            r = auf(q, view, a + (b - a) * ((k + 0.5) / c), z + rnd.uniform(-2, 2))
+            if r: P_.append((ri, r))
+    for ri, (p, n) in P_:
+        n = V(n); f = V(flow) - n * V(flow).dot(n); f.normalize(); Lb = L * rnd.uniform(0.85, 1.15); a = V(p) + n * 0.5; b = V(p) + f * Lb + n * (th * 0.9)
+        feder(tgt or q, a, b, n, w * rnd.uniform(0.9, 1.1), (keys[rnd.randrange(len(keys))],), th, 0.5)
+def laub(q, pts, L=(15, 21), w=(9, 12), seed=1, mats=None, th=4.5, up=0.35):
+    """Blaetter einzeln: pts = [(p, normale, richtung)]; dick, gefaltet, 3 Gruentoene, leicht abstehend."""
+    rnd = random.Random(seed); mm = mats or LF
+    for p, n, d in pts:
+        n, d = V(n).normalized(), V(d).normalized(); d = (d - n * d.dot(n)); d = d.normalized() if d.length > 1e-3 else V((0, 0, -1)); d = (d + n * rnd.uniform(up * 0.4, up * 1.3) + V([rnd.uniform(-.22, .22) for _ in range(3)])).normalized()
+        a = V(p) - d * 2; leaf(q, p3(*a), p3(*(a + d * rnd.uniform(*L))), n, rnd.uniform(*w), mm[rnd.randrange(len(mm))], th, 2.5, 0.45, 0.55)
+def laubfeld(q, view, us, zs, flow, seed=1, jit=4, tgt=None, skip=None, **k):
+    """Blaetterteppich auf der Oberflaeche: Raster us x zs (px), flow(p, n) = Wuchsrichtung."""
+    rnd = random.Random(seed); P_ = []
+    for i, z in enumerate(zs):
+        for u in us:
+            r = auf(q, view, u + rnd.uniform(-jit, jit) + (jit if i % 2 else 0), z + rnd.uniform(-jit, jit))
+            if r and not (skip and skip(*r)): P_.append((*r, flow(*r)))
+    laub(tgt or q, P_, seed=seed, **k)
+def ast(q, pts, keys=("wood", "wood_l", "wood_d"), seed=1, gap=0.5):
+    """Knorriger Ast aus einzelnen kantigen Bloecken entlang [(x, y, z, r)]; jedes Stueck eigener Holzton."""
+    rnd = random.Random(seed)
+    for a, b in zip(pts, pts[1:]):
+        A, B = V(a[:3]), V(b[:3]); n = max(1, round((B - A).length / 14)); d = (B - A).normalized()
+        for k in range(n):
+            p, e = A.lerp(B, k / n), A.lerp(B, (k + 1) / n); r0, r1 = [a[3] + (b[3] - a[3]) * t for t in (k / n, (k + 1) / n)]; f = rnd.uniform(0.94, 1.08)
+            bp.chunk(q, p3(*(p - d * (r0 * 0.35))), p3(*(e + d * (r1 * 0.35 - gap))), V((0, -1, 0.2)) if abs(d.y) < 0.9 else V((0, 0, 1)), r0 * 2 * f / 100, r0 * 2 * f / 100, r1 * 2 * f / 100, r1 * 2 * f / 100, M[keys[rnd.randrange(len(keys))]], 0.2)
+def zahn(q, a, b, r, key="tooth", n=(0, -1, 0)):
+    """Eckzahn/Kralle: dicker Vierkant-Kegel a -> b (px)."""
+    limb(q, [tuple(a) + (r,), tuple(V(a).lerp(V(b), 0.45)) + (r * 0.82,), tuple(b) + (r * 0.18,)], M[key], 0.25, n)
+def seerose(q, c, r, keys=("lot", "lot_l", "lot_d"), core="yolk", up=(0, 0, 1), squash=1.0):
+    """Seerose: 3 Kraenze spitzer, gewoelbter Bluetenblaetter + gelbe Mitte."""
+    C = V(c)
+    for k, (cnt, el, L, w, off) in enumerate(((8, 12, 1.0, 0.42, 0), (8, 38, 0.92, 0.42, 22.5), (6, 64, 0.8, 0.4, 10))):
+        for i in range(cnt):
+            a = math.radians(360 * i / cnt + off); e = math.radians(el); d = V((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * squash)); n = V((-math.cos(a) * math.sin(e), -math.sin(a) * math.sin(e), math.cos(e)))
+            leaf(q, p3(*(C + d * r * 0.12)), p3(*(C + d * r)), n, r * w, (keys[(k + i) % 2], keys[(k + i + 1) % 2]) if k < 2 else (keys[1], keys[0]), r * 0.09, r * 0.09, 0.5, 0.5)
+    pillow(q, tuple(C + V((0, 0, r * 0.3))), (r * 0.2, r * 0.18, r * 0.2), M[core], (0, 0, 1), (0, 1, 0), 0.3)
+def seeblatt(q, c, r, th, n=11, keys=("pad", "pad_l", "pad_d"), notch=None, tilt=0.0):
+    """Seerosenblatt aus n Segmenten mit Fugen (Blattadern), leicht gewoelbt; notch = Winkel der Kerbe (Grad)."""
+    C = p3(*c); R, T = r / 100, th / 100
+    for i in range(n):
+        a0, a1 = [2 * math.pi * (i + e) / n + 0.2 for e in (0.03, 0.97)]
+        if notch is not None and abs((math.degrees((a0 + a1) / 2) - notch + 180) % 360 - 180) < 180 / n: continue
+        P_ = lambda rr, a, z: C + V((math.cos(a) * rr, math.sin(a) * rr, z)); am = (a0 + a1) / 2; o = lambda z, f: [P_(R * 0.06, am, z), P_(R * f, a0, z), P_(R * 1.05 * f, am, z), P_(R * f, a1, z)]
+        bp.loft(q, [o(-T, 0.93), o(0, 1.0), [p + V((0, 0, T * 0.5 * (1 if k == 0 else 0))) for k, p in enumerate(o(0.004, 0.96))]], M[keys[(i * 7 % 5) % 2]])
+def auge_rund(q, c, n, r=15, s=1, cols=("lid", "yel_d", "yel", "eye", "dot"), pupil=0.5, squash=0.92, lid=0.35, roll=None, pup_up=0.12, hl=1):
+    """Rundes Auge der neuen Blaetter: dunkle Hoehle, dunkler Irisrand, Iris, grosse runde Pupille, kleiner Glanzpunkt; `lid` = wie weit
+    ein dunkles, nach innen abfallendes Lid die Iris oben verdeckt (0 = freundlich). s = +1 linkes Auge, -1 rechtes."""
+    nn, u, sd = frame(n); C = p3(*c); E = lambda a, b, e: C + sd * (a / 100) + u * (b / 100) + nn * (e / 100); g = 1 if sd.x * s > 0 else -1
+    ring = lambda ax, az, e, dx=0.0, dz=0.0, k=12: [E(dx + math.cos(t) * ax, dz + math.sin(t) * az, e) for t in [2 * math.pi * (i + 0.5) / k for i in range(k)]]
+    so, rim, iris, pup, sh = cols; rz = r * squash
+    bp.loft(q, [ring(r * 1.14, rz * 1.16, -7), ring(r * 1.14, rz * 1.16, 0.8)], M[so]); bp.loft(q, [ring(r, rz, 0), ring(r * 0.97, rz * 0.97, 1.8)], M[rim])
+    bp.loft(q, [ring(r * 0.86, rz * 0.86, 1, 0, rz * 0.04), ring(r * 0.82, rz * 0.82, 2.6, 0, rz * 0.04)], M[iris])
+    if pup: bp.loft(q, [ring(r * pupil, rz * pupil, 2, 0, rz * pup_up), ring(r * pupil * 0.95, rz * pupil * 0.95, 3.6, 0, rz * pup_up)], M[pup])
+    if sh: bp.loft(q, [ring(r * 0.17, r * 0.17, 3, -r * 0.18 * hl, rz * (pup_up + 0.2), 8), ring(r * 0.15, r * 0.15, 4.6, -r * 0.18 * hl, rz * (pup_up + 0.2), 8)], M[sh])
+    if lid:                                                                    # Keil: aussen duenn, innen (Nase) tief
+        o, i_ = r * 1.2 * g, -r * 1.2 * g; zo, zi = rz * (1.02 - lid * 0.35), rz * (1.0 - lid * 2.0); P_ = [(i_, zi), (o, zo), (o, rz * 1.35), (i_, rz * 1.3)]
+        lo, hi = [[E(a, b, e) for a, b in P_] for e in (-3, 5)]; bp.hexa(q, lo, hi, M[so])
+    return E
+def schale(q, f, ni, nj, th, mat, seed=1, jit=1.6, gap=0.5, ref=(0, 0, 90)):
+    """Tuch/Panzer aus einzelnen Bloecken: f(u, v) -> Punkt px (u = oben->unten, v = links->rechts), nach aussen th px dick, mit Relief.
+    Jede 2. Reihe um einen halben Block versetzt."""
+    rnd = random.Random(seed); r_ = V(ref)
+    for i in range(ni):
+        js = [0] + [j + (0.5 if i % 2 else 0) for j in range(1, nj)] + [nj]
+        if i % 2: js = [0] + [j + 0.5 for j in range(nj)] + [nj]
+        for a, b in zip(js, js[1:]):
+            Q = [V(f(x / ni, y / nj)) for x, y in ((i, a), (i, b), (i + 1, b), (i + 1, a))]; c = sum(Q, V()) / 4; n = (Q[2] - Q[0]).cross(Q[3] - Q[1])
+            if n.length < 1e-3: continue
+            n.normalize(); n = n if n.dot(c - r_) > 0 else -n; Q = [p + (c - p).normalized() * gap for p in Q]; h = th + rnd.uniform(0, jit)
+            bp.hexa(q, [p3(*(p - n * th * 0.5)) for p in Q], [p3(*(p + n * h * 0.5 + (p - c) * -0.04)) for p in Q], mat(i, int(a * 2)))
+def kette(q, pts, r, keys, seed=1, sq=1.0, L=11):
+    """Saum/Pelzrand aus leicht versetzten Bloecken entlang [(x, y, z)]."""
+    f = bp.polyline(pts); n = max(2, round(sum(math.dist(a, b) for a, b in zip(pts, pts[1:])) / L)); rnd = random.Random(seed)
+    for k in range(n):
+        a, b = f(k / n), f((k + 1) / n); d = (b - a) * 0.12; o = V([rnd.uniform(-1, 1) for _ in range(3)]) * r * 0.16; w = r * rnd.uniform(0.88, 1.14) * 2 / 100
+        bp.chunk(q, p3(*(a - d + o)), p3(*(b + d + o)), V((0, -0.3, 1)), w, w * sq, w, w * sq, M[keys[rnd.randrange(len(keys))]], 0.2)
+def zehen(q, x, y, z, n, w, L, h, keys, claw=None, cl=8, fan=0.12, back=0):
+    """n Zehen nebeneinander (Bloecke mit Fuge) ab y nach vorne (L px), Mitte x; claw = Krallenfarbe."""
+    for k in range(n):
+        t = k - (n - 1) / 2; X = x + t * w * 1.12; e = L * (1 - 0.12 * abs(t)); dx = t * L * fan; U_ = (0, 0, 1)
+        limb(q, [(X, y + 6, z, w * 0.46, h * 0.5), (X + dx * 0.6, y - e * 0.6, z, w * 0.47, h * 0.5), (X + dx, y - e, z - h * 0.08, w * 0.43, h * 0.4)], M[keys[k % len(keys)]], 0.22, U_)
+        if claw: limb(q, [(X + dx, y - e + 5, z - h * 0.1, w * 0.36, h * 0.38), (X + dx * 1.1, y - e - cl * 0.6, z - h * 0.14, w * 0.33, h * 0.33), (X + dx * 1.2, y - e - cl, z - h * 0.32, w * 0.2, h * 0.16)], M[claw], 0.22, U_)
+    pillow(q, (x, y - L * 0.36, z - h * 0.06), (w * 1.12 * n / 2 - w * 0.2, L * 0.36, h * 0.4), M["ink"], ch=0.1)                    # dunkle Fugen
+def quader(q, x0, x1, y0, y1, z0, z1, key, taper=0.94, n=(0, -1, 0)):
+    """Achsparalleler Block mit kleiner Fase (px)."""
+    pillow(q, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (abs(x1 - x0) / 2, abs(y1 - y0) / 2, abs(z1 - z0) / 2), M[key] if isinstance(key, str) else key, n, (0, 0, 1), 0.12, taper)
+def kurve(pts, k=5):
+    """Catmull-Rom durch [(x, y, z, r)] -> dichte Punktliste (Locken, Zopfe, Schnoerkel)."""
+    P_ = [V(p) if len(p) == 3 else Vector(p) for p in pts]; P_ = [P_[0]] + P_ + [P_[-1]]; out = []
+    for a, b, c, d in zip(P_, P_[1:], P_[2:], P_[3:]):
+        for i in range(k): t = i / k; out.append(tuple(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out + [tuple(P_[-1])]
+def locke(q, pts, keys, seed=1, flat=0.75, k=3, up=(1, 0, 0.2)):
+    """Haarstraehne aus vielen kurzen Bloecken entlang einer weichen Kurve [(x, y, z, r)]; Ende kann sich einrollen."""
+    C = kurve(pts, k); rnd = random.Random(seed)
+    for i, (a, b) in enumerate(zip(C, C[1:])):
+        A, B = V(a[:3]), V(b[:3]); d = B - A
+        if d.length < 0.3: continue
+        r0, r1 = a[3] * rnd.uniform(0.97, 1.05), b[3]; bp.chunk(q, p3(*(A - d * 0.2)), p3(*(B + d * 0.2)), V(up), r0 * 2 / 100, r0 * 2 * flat / 100, r1 * 2 / 100, r1 * 2 * flat / 100, M[keys[rnd.randrange(len(keys))]], 0.24)
+def kringel(end, d, side, r, turns=1.1, w0=5.0, w1=3.0, n=9):
+    """Punkte einer Einrollung ab `end` in Richtung d, dreht sich zu `side`."""
+    E_, d, s = V(end), V(d).normalized(), V(side); s = (s - d * s.dot(d)).normalized(); c = E_ + s * r; out = []
+    for i in range(1, n + 1): t = i / n; a = turns * 2 * math.pi * t; rr = r * (1 - 0.72 * t); p = c - s * (rr * math.cos(a)) + d * (rr * math.sin(a)); out.append((*p, w0 + (w1 - w0) * t))
+    return out
+def _als_haut(f):
+    """Markiert alles, was f baut, als zusammenhaengende Haut (Punkt-Attribut "haut"): _passform verformt sie weich, Einzelteile bleiben starr."""
+    import itertools, functools
+    @functools.wraps(f)
+    def g(q, *a, **k):
+        L = q.bm.verts.layers.int.get("haut") or q.bm.verts.layers.int.new("haut"); n = len(q.bm.verts); r = f(q, *a, **k); L = q.bm.verts.layers.int.get("haut")
+        for v in itertools.islice(q.bm.verts, n, None): v[L] = 1
+        return r
+    return g
+for _n in ("skin", "ybody", "zbody", "tube", "schale", "kette"): globals()[_n] = _als_haut(globals()[_n])
+
+# ---------------------------------------------------------------- Feinbau: alte Bauskripte automatisch in kleine Bloecke mit Farbnuancen aufloesen
+DICHTE = 0                 # px Blockhoehe; 0 = aus. Einschalten mit pk.fein(dichte=12)
+NUANCE = 0.09              # Helligkeits-Spielraum der Farbvarianten
+def fein(relief=3.0, outline=0.011, edge=0.22, dichte=0):
+    global RELIEF, EDGE_MIX, DICHTE; RELIEF, EDGE_MIX, DICHTE = relief, edge, dichte; bk.OUTLINE = outline
+_VAR = {}
+def nuance(mat, r):
+    """Zufaellige hellere/dunklere Variante einer Kit-Farbe (kein Leuchten, keine Tinte)."""
+    if not DICHTE or r < 0.55: return mat
+    k = next((k for k, v in M.items() if v is mat), None)
+    if k is None or k in GLOW or k in ("ink", "eye", "shine", "nose") or k[-3:] in ("_vh", "_vd"): return mat
+    h = "vh" if r > 0.8 else "vd"; kk = f"{k}_{h}"
+    if kk not in M:
+        c = HEX.get(k)
+        if c is None: return mat
+        f = 1 + NUANCE * (1 if h == "vh" else -1.15); v = [min(255, round(int(c[i:i + 2], 16) * f)) for i in (1, 3, 5)]; M[kk] = bk.stud_mat(f"{NAME}_{kk}", bk.hex2lin("#%02X%02X%02X" % tuple(v)), studs=False, rough=0.6)
+    return M[kk]
+HEX = {}
+_mat0 = materials
+def materials(col):
+    HEX.clear(); HEX.update(BASE_COL); HEX.update(col); return _mat0(col)
+def _umfang(R): return max(sum((a - b).length for a, b in zip(r, r[1:] + r[:1])) for r in R) * 100
+def _dicht_haut(fn, idx):
+    """ybody/zbody: Reihen und Ring verfeinern, Farben ueber die alten Indizes holen."""
+    def g(q, T, mat, n=18, *a, **k):
+        if not DICHTE: return fn(q, T, mat, n, *a, **k)
+        T = [tuple(t) for t in T]; T2, I = [], []
+        for i, (A, B) in enumerate(zip(T, T[1:])):
+            m = max(1, round(abs(B[0] - A[0]) / DICHTE)); w = max(len(A), len(B)); A, B = [t + (0,) * (w - len(t)) for t in (A, B)]
+            T2 += [tuple(p + (q_ - p) * s / m for p, q_ in zip(A, B)) for s in range(m)]; I += [i] * m
+        T2.append(T[-1]); I.append(len(T) - 1); u = max(2 * (abs(t[2] - t[1]) + 2 * t[3]) * 0.86 for t in T); n2 = max(n, min(44, round(u / (DICHTE * 0.8)))); rnd = random.Random(len(T2) * 7 + n2)
+        mm = mat if callable(mat) else (lambda i, j: mat); return fn(q, T2, lambda i, j: nuance(mm(I[i], int(j * n / n2) % n), rnd.random()), n2, *a, **k)
+    return g
+ybody, zbody = _dicht_haut(ybody, 0), _dicht_haut(zbody, 0)
+_tube0 = tube
+def tube(q, C, mat, n=16, ex=0.75, seed=1, wide=(1, 2, 2), cap0=None, cap1=None, sub=2):
+    if not DICHTE: return _tube0(q, C, mat, n, ex, seed, wide, cap0, cap1, sub)
+    L = sum(math.dist(a[:3], b[:3]) for a, b in zip(C, C[1:])) / (len(C) - 1); m = max(1, round(L / sub / DICHTE)); n2 = max(n, min(40, round(max(4 * (c[3] + c[4]) * 0.86 for c in C) / (DICHTE * 0.8)))); rnd = random.Random(n2 * 3 + len(C))
+    mm = mat if callable(mat) else (lambda i, j: mat); return _tube0(q, C, lambda i, j: nuance(mm(i // m, int(j * n / n2) % n), rnd.random()), n2, ex, seed, wide, cap0, cap1, sub * m)
+_limb0, _pillow0, _toes0 = limb, pillow, toes
+def _ist_glanz(mat): return any(M.get(k) is mat for k in ("ink", "eye", "nose", "shine", "gold", "gold2", "mouth", *GLOW))
+def limb(q, pts, mat, ch=0.3, up=(0, 1, 0)):
+    r = [(p[3], p[4] if len(p) > 4 else p[3]) for p in pts]; L = sum(math.dist(a[:3], b[:3]) for a, b in zip(pts, pts[1:]))
+    if not DICHTE or max(min(a) for a in r) < 9 or L < 16 or (not callable(mat) and _ist_glanz(mat)): return _limb0(q, pts, mat, ch, up)
+    C = [p3(*p[:3]) for p in pts]; F = []
+    for i, c in enumerate(C):
+        u = (C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]).normalized(); F.append(frame(u, V(up) if abs(u.dot(V(up))) < 0.9 else V((1, 0, 0))))
+    n = max(10, min(32, round(max(4 * (a + b) * 0.86 for a, b in r) / (DICHTE * 0.8)))); R = []
+    for i in range(len(C) - 1):
+        m = max(1, round((C[i + 1] - C[i]).length * 100 / DICHTE))
+        for s in range(m + (i == len(C) - 2)):
+            t = s / m; c = C[i].lerp(C[i + 1], t); uu = F[i][1].lerp(F[i + 1][1], t).normalized(); sd = F[i][2].lerp(F[i + 1][2], t).normalized(); rx = r[i][0] + (r[i + 1][0] - r[i][0]) * t; rz = r[i][1] + (r[i + 1][1] - r[i][1]) * t
+            R.append([c + sd * (sg(math.cos(a), 0.62) * rx / 100) + uu * (sg(math.sin(a), 0.62) * rz / 100) for a in [math.radians(ang(j, n)) for j in range(n)]])
+    rnd = random.Random(n + len(R)); mm = (lambda j: mat(int(j * 8 / n))) if callable(mat) else (lambda j: mat); skin(q, R, lambda i, j: nuance(mm(j), rnd.random()), seed=n + len(R), wide=(1, 2, 2))
+    _als_haut(cap)(q, R[0], tuple(-F[0][0] * 2), mm(0)); _als_haut(cap)(q, R[-1], tuple(F[-1][0] * 2), mm(0))
+def pillow(q, c, r, mat, n=(0, -1, 0), up=(0, 0, 1), ch=0.32, taper=0.78):
+    if not DICHTE or min(r[0], r[2]) < 13 or r[1] < 9 or (callable(mat) and mat(0) is not mat(3)) or _ist_glanz(mat(0) if callable(mat) else mat): return _pillow0(q, c, r, mat, n, up, ch, taper)
+    if callable(mat): mat = mat(0)
+    nn, u, s = frame(n, up); C = p3(*c); rx, ry, rz = r; ax = max(((rz, u, rx, s, ry, nn), (rx, s, rz, u, ry, nn), (ry, nn, rx, s, rz, u)), key=lambda t: (abs(t[1].z), t[0])); H, a_, A, b_, B, c_ = ax
+    m = max(3, round(2 * H / DICHTE)); k = max(12, min(36, round(4 * (A + B) * 0.86 / (DICHTE * 0.8)))); R = []
+    for i in range(m + 1):
+        h = -1 + 2 * i / m; f = (1 - abs(h * 0.93) ** 4) ** 0.25 * (0.8 if i in (0, m) else 1); R.append([C + a_ * (h * H / 100) + b_ * (sg(math.cos(a), 0.62) * A * f / 100) + c_ * (sg(math.sin(a), 0.62) * B * f / 100) for a in [math.radians(ang(j, k)) for j in range(k)]])
+    rnd = random.Random(m * 31 + k); skin(q, R, lambda i, j: nuance(mat, rnd.random()), seed=m + k, wide=(1, 2, 2)); g = _als_haut(cap); g(q, R[0], tuple(-a_ * 1.5), mat); g(q, R[-1], tuple(a_ * 1.5), mat)
+def toes(d, x, y, z0, z1, gaps=(-5, 5), n=(0, -1, 0)):
+    """Mit DICHTE: echte Zehenbloecke in der Farbe des zuletzt gebauten Fusses statt aufgemalter Striche."""
+    q = next((P[k] for k in P if D.get(k) is d), None)
+    if not DICHTE or q is None or not len(q.bm.faces): return _toes0(d, x, y, z0, z1, gaps, n)
+    f = None
+    for f in q.bm.faces: pass
+    m = q.mats[f.material_index] if hasattr(q, "mats") else M["ink"]; g = sorted(gaps); w = (g[1] - g[0]) if len(g) > 1 else 12; E = [g[0] - w] + list(g) + [g[-1] + w]; h = max(5.0, (z1 - z0) / 2 + 1.5); N = V(n).normalized()
+    for a, b in zip(E, E[1:]): _pillow0(q, (x + (a + b) / 2, y + 1.5 * -N.y * -1 + 1.0, max(h + 0.5, (z0 + z1) / 2)), ((b - a) * 0.45, 7.5, h), nuance(m, random.random() * 0.45 + 0.55), n, (0, 0, 1), 0.2, 0.86)
+    _pillow0(q, (x, y + 5, max(h, (z0 + z1) / 2) - 0.5), ((E[-1] - E[0]) / 2 * 0.86, 6, h * 0.82), M["ink"], n, (0, 0, 1), 0.1, 0.95)

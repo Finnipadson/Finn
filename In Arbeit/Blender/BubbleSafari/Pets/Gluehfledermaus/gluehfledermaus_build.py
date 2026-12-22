@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): dark purple bat hovering, faces -Y. small body z 40..110 (y -50..20), big head z 88..166 (snout y -124, fangs),
 #   glowing pink eyes x +-20 z 124 + stern brows; tall ears x +-36 z 136..186 pink inside with cyan tips; wings spread to x +-158:
 #   arm to the wrist (x +-96, z 158, cyan crystal), 3 finger bones to tips (150,150) (158,76) (104,44) each with a cyan crystal,
@@ -89,5 +90,5 @@ def _head():
         pk.bp.gem(q, p3(0, y, z), V((0, 0.4, 1)).normalized(), 0.07, 0.18, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, side_az=50, moves={"Head": (0, 0, -14)}, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
+pk.main("Gluehfledermaus", "kristall", 1, COL, FUR, STEPS, HERE, passform=True, side_az=50, moves={"Head": (0, 0, -14)}, glow={"pink": 0.45, "pink2": 0.35, "pink_l": 0.2, "mvi": 0.4, "cy": 1.2, "cy_l": 1.0, "cy_d": 0.8, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "mcy": 0.8, "mpk": 0.8},
         shots=[((120, -10, 115), 0, 5, 270), ((0, -80, 135), 0, 3, 170)])     # A: linker Fluegel von vorne, B: Gesicht von vorne

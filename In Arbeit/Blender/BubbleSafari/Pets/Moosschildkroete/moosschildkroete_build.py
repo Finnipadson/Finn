@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): grey-green turtle, faces -Y. domed shell y -90..136 z 40..168 +-112 with a flared rim, lime moss plates dripping down,
 #   7 small sprouts on top; cream belly plate; head y -134..-60 z 40..122 with cream jaw, yellow eyes x +-26 z 100 + stern brows;
 #   4 thick legs with moss patches and 3-4 cream claws each.
@@ -69,5 +70,5 @@ def _head():
         pk.braue(q, E, 11, 9, "grey_d", s, th=5, drop=8)                                  # stern grey-olive wedge brow
 
 STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Moosschildkroete", "sumpf", 2, COL, FUR, STEPS, HERE, light=1.15, glow={"yel": 0.8},
+pk.main("Moosschildkroete", "sumpf", 2, COL, FUR, STEPS, HERE, passform=True, light=1.15, glow={"yel": 0.8},
         shots=[((0, 22, 110), 0, 90, 270), ((84, -62, 32), 40, 8, 110)])     # A: Panzer von oben, B: linkes Vorderbein mit Krallen

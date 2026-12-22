@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): dark blue-purple lizard on 4 sprawled legs, faces -Y. body y -76..72 z 24..100, white throat + belly; big raised
 #   head y -156..-46 z 72..168 with a white jaw + wide grin, glowing purple eyes x +-30 z 138 + stern brows; crown of cyan/purple
 #   crystals to z 205; crystal ridge down the back; tail rises behind and curls forward (y 152, top z 195) with crystals on its
@@ -85,6 +86,6 @@ def _head():
     gem(q, (0, -128, 144), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, light=1.25, side_az=70, moves={"Head": (0, -6, 6), "Tail": (0, -12, 0), "LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "LegBL": (-6, 0, 0), "LegBR": (6, 0, 0)},
+pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, passform=True, light=1.25, side_az=70, moves={"Head": (0, -6, 6), "Tail": (0, -12, 0), "LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "LegBL": (-6, 0, 0), "LegBR": (6, 0, 0)},
         glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.7, "pu": 0.5, "pu_l": 0.5, "pu_d": 0.4, "bl": 0.7, "bl_l": 0.6, "bl_d": 0.5, "glow": 4.0, "claw": 0.6},
         shots=[((0, -110, 135), 90, 5, 180), ((0, 120, 130), 90, 5, 170)])     # A: Krone von der Seite, B: Rollschwanz von der Seite

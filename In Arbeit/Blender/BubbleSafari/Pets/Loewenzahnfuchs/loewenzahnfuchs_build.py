@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): stands on 4 legs, faces -Y. legs z 0..56 (dark socks), body y -84..62 z 50..110 x +-42, white bib;
 #   head z 112..206, face y -108, nose tip y -124 z 134, white cheeks to x +-64, yellow forehead, amber eyes x +-26 z 160;
 #   pointed ears with pink inside and dark tips up to z 236; ivy over the head; neck wreath with turquoise gem pendant;
@@ -91,5 +92,5 @@ def _neck():
     pk.bp.gem(q, p3(0, -94, 98), V((0, -1, -0.2)).normalized(), 0.065, 0.1, [M["gem_l"], M["gem"], M["gem2"]], sides=6, turn=0.5, waist=0.6)   # hex gem facing front
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears), ("neck", _neck)]
-pk.main("Loewenzahnfuchs", "wiese", 3, COL, FUR, STEPS, HERE,
+pk.main("Loewenzahnfuchs", "wiese", 3, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, 70, 150), 90, 5, 250), ((0, -88, 100), 0, 5, 120)])     # A: Schwanz mit Ranke von der Seite, B: Halskranz + Edelstein von vorne

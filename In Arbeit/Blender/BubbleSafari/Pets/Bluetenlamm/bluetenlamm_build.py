@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part, lf
+pk.fein(dichte=12)
 # PLAN (sheet px): stands on 4 legs, faces -Y. body y -66..96, z 46..108, x +-56; head z 104..208, face front y -92, x +-58;
 #   floppy ears sideways to x +-104 at z 128..176, pink inner facing front; flower crown on the wool cap (big pink flower front-left
 #   of the image = its right? no: big pink at image right = its LEFT), neck wreath with gold bell in front, garland along both sides,
@@ -86,5 +87,5 @@ def _ears():
         pk.bp.loft(q, [sec(k, W * f, T / 2 - 0.03, T / 2 + 0.012) for k, f in ((0.25, 0.5), (0.45, 0.68), (0.7, 0.68), (0.86, 0.5), (0.95, 0.3))], lambda j: M["pink" if j in (3, 4) else "pink2"])
 
 STEPS = [("body", _body), ("head", _head), ("neck", _neck), ("ears", _ears)]
-pk.main("Bluetenlamm", "wiese", 1, COL, FUR, STEPS, HERE, light=1.1,
+pk.main("Bluetenlamm", "wiese", 1, COL, FUR, STEPS, HERE, passform=True, light=1.1,
         shots=[((0, -30, 180), 180, 18, 210), ((0, -82, 84), 0, 5, 140)])     # A: Kopf mit Kranz + Ohren von hinten, B: Glocke + Halskranz von vorne

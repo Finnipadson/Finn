@@ -5,6 +5,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px = mask px, ground z 0, faces -Y, x+ = its left; side px X -> y = X - 160), measured on the concept grid:
 #   FRONT 313 x 266: wings RAISED, wrist knob x +-105 z 248, outer corner x +-150 z 178, finger tips (cyan crystal claws)
 #     x +-153 z 115 / +-110 z 102 / +-72 z 106; membrane purple at the bones -> magenta -> pink at the scalloped edge.
@@ -260,6 +261,6 @@ def _head():
             pk.bp.chunk(J, p3(*(a - JU * 1)), p3(*(a + JU * L)), V((s, 0, 0)), 0.04, 0.036, 0.006, 0.006, M["teeth"], 0.3)
 
 STEPS = [("body", _body), ("tail", _tail), ("wings", _wings), ("neck", _neck), ("head", _head)]
-pk.main("Kristalldrache", "kristall-selten", 2, COL, FUR, STEPS, HERE, light=1.2, side_az=70, gaps=0.4,
+pk.main("Kristalldrache", "kristall-selten", 2, COL, FUR, STEPS, HERE, passform=True, light=1.2, side_az=70, gaps=0.4,
         glow={"glow": 3.0, "glow_l": 2.0, "cy": 1.1, "cy_l": 1.0, "cy_d": 0.6, "pink": 0.25, "pink_l": 0.2, "mag": 0.15},
         shots=[((0, -110, 210), 70, 6, 160), ((110, -20, 170), 15, 4, 220)])     # A: Kopf von der Seite (DETAIL A), B: linker Fluegel (DETAIL B)

@@ -8,6 +8,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 from mathutils import Euler
 # PLAN (sheet px, faces -Y, x+ = its left):
 #   body y -118..132, belly z ~55, back z ~140; front legs x +-55 y -95, paws x +-60 (y -122..-74) 4 toes + 4 purple claws;
@@ -326,7 +327,7 @@ def build_thin(*a, **k):
     return P
 
 STEPS = [("body", _body), ("mane", _mane), ("tail", _tail), ("tail_back", _tail_back), ("head", _head)]
-pk.main("Kristallwolf", "kristallwolf-v2", 0, COL, FUR, STEPS, HERE, light=1.3, side_az=90, gaps=False,
+pk.main("Kristallwolf", "kristallwolf-v2", 0, COL, FUR, STEPS, HERE, passform=True, light=1.3, side_az=90, gaps=False,
         glow={"cy": 0.15, "cy_l": 0.15, "cy_d": 0.06, "pu": 0.08, "pu_l": 0.12, "pu_d": 0.03, "glow": 0.8, "glow_l": 1.2},
         shots=[((0, -150, 150), 90, 4, 150),                 # A: HEAD SIDE
                ((60, -98, 20), 0, 8, 90),                    # B: FRONT PAW

@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px, 100 px = 1 BU, faces -Y): sitting rabbit. body x +-41 y -40..80 z 0..86, haunches to x +-53, cream bib x +-22;
 #   front paws x +-(11..41) y -42..-12 (3 toes), long hind feet y -6..70; head x +-50 (cheek fur +-60 at z 86..104) y -58..38 z 70..154,
 #   cream lower face + muzzle (nose tip y -68, dark brown nose, "w" smile); eyes 21 x 30 at x +-27 z 110 (2 highlights, soft brows = CUTE);
@@ -82,5 +83,5 @@ def _ears():
         pk.ohr(q, (s * 21, -10, 140), (s * 44, 6, 230), (s * 0.6, -0.8, 0.1), 58, 10, ("brown", "brown_l"), ("pink2", "pink", "pink_l"), rows=10, seed=3 + s)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head), ("ears", _ears)]
-pk.main("Wiesenhase", "wiese", 0, COL, FUR, STEPS, HERE,
+pk.main("Wiesenhase", "wiese", 0, COL, FUR, STEPS, HERE, passform=True,
         shots=[((0, -10, 178), 0, 15, 190), ((0, 45, 36), 180, 8, 175)])     # A: Kopf + Ohren von vorne, B: Schwanz + Hinterfuesse von hinten

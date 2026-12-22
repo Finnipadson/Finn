@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): grey spotted seal lying on its belly, front raised, faces -Y. body y -112..112 sloping from z 160 (neck) to z 30 (tail),
 #   +-66, white chest; head z 96..180 (y -146..-56) with OPEN mouth (pink tongue, small white teeth), black nose, whiskers, yellow eyes +
 #   stern brows; 2 wide blue front flippers to x +-108 and a blue tail fin fanning out to +-118 at y 110..150; ice crystals along the back.
@@ -73,5 +74,5 @@ def _head():
         pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 15, -0.01), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Seehund", "schnee", 3, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (-10, 0, 0)},  light=1.2, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
+pk.main("Seehund", "schnee", 3, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Head": (-10, 0, 0)},  light=1.2, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
         shots=[((0, -130, 132), 0, 3, 130), ((0, 10, 80), 0, 89.9, 320)])     # A: offenes Maul von vorne, B: ganz von oben

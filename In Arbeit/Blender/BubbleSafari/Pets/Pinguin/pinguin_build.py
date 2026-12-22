@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): upright penguin, faces -Y. egg body z 14..212 (+-78 at z 70, +-48 at the head), y -50..58; navy back + head,
 #   white belly z 20..140; orange hooked beak to y -99 z 128..144; yellow eyes x +-24 z 160 + stern brows; feathered flippers hanging
 #   out to +-92 (z 40..124) with ice-blue tips; tail feathers back to y 100; crest of 9 ice crystals on the head + 4 down the back.
@@ -58,5 +59,5 @@ def _head():
         pk.bp.gem(q, b + n * (0.36 * f), n, 0.12 * f, 0.36 * f, GEM(), sides=4, turn=0.5, waist=0.35)                        # ice tip
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (0, -10, 4), "WingL": (0, -8, 6), "WingR": (0, -8, 6)}, light=1.1, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
+pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Head": (0, -10, 4), "WingL": (0, -8, 6), "WingR": (0, -8, 6)}, light=1.1, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
         shots=[((0, 0, 195), 90, 5, 190), ((76, 40, 90), 90, 5, 160)])     # A: Kamm von der Seite, B: Flosse von der Seite

@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): upright snowy owl, faces -Y. body z 20..204 (+-80 at z 80, head +-60), white with grey speckles, ice-blue lower chest;
 #   yellow eyes x +-26 z 160 with dark stern brows, dark hooked beak y -112 z 128..150; ear tufts to z 216 at x +-(40..66), ice tips;
 #   big folded wings on both sides from the shoulders down-back to the tips (y 100, z 24) with ice-blue tips; dark talons.
@@ -71,5 +72,5 @@ def _head():
             pk.lf(q, a, b, (s * 0.3, -1, 0.2), w, k, mats=mats, th=7, fold=2, wide=0.45, neck=0.6)          # big spiky ear tufts
 
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Schneeeule", "schnee", 1, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (0, -8, 6), "WingL": (8, 0, 0), "WingR": (-8, 0, 0)}, light=1.2, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.6},
+pk.main("Schneeeule", "schnee", 1, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Head": (0, -8, 6), "WingL": (8, 0, 0), "WingR": (-8, 0, 0)}, light=1.2, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.6},
         shots=[((62, 20, 100), 90, 5, 210), ((0, -100, 168), 0, 3, 150)])     # A: Fluegel von der Seite, B: Gesicht mit Brauen

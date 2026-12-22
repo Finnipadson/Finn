@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): hovering moth, faces -Y. fuzzy violet body upright: abdomen tip z 12 -> thorax z 110..152 -> head z 150..194
 #   (y -88..-46); big glowing cyan square eyes x +-13 z 172 + small pale beak between them; pale lavender fur collar + chevron
 #   down the chest; abdomen of downward fur scales. 2 segmented antennae up to z 216 with outward curls at x +-40 (y -84).
@@ -171,6 +172,6 @@ def build_thin(*a, **k):
 pk.build = build_thin
 
 STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Kristallmotte", "kristall-selten", 1, COL, FUR, STEPS, HERE, light=1.2, side_az=60, moves={"Head": (0, 0, -12)},
+pk.main("Kristallmotte", "kristall-selten", 1, COL, FUR, STEPS, HERE, passform=True, light=1.2, side_az=60, moves={"Head": (0, 0, -12)},
         glow={"win": 1.6, "win_l": 1.2, "glow": 1.6, "wc": 0.35, "wc_l": 0.3},
         shots=[((-88, -10, 120), 0, 5, 200), ((0, -70, 180), 0, 4, 120)])     # A: Fluegel (Bild links) von vorne, B: Gesicht

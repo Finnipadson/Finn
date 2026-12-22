@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): purple-grey mouse on 4 short legs, faces -Y. body y -64..72 z 14..110 +-64, white chest/belly; pointed head
 #   y -140..-38 z 80..168 (pink nose y -142 z 98), white muzzle + whiskers to x +-60, glowing pink eyes x +-24 z 128 + stern brows;
 #   two huge round ears (x +-64, z 160, r 34) pink inside with cyan crystal tips; cyan + purple crystal cluster on the back
@@ -83,5 +84,5 @@ def _head():
             pk.bp.gem(e, p3(s * (66 + dx), -36, 170 + dz * 1.12), V((s * ax, 0.1, 1)).normalized(), r, h, CY(), sides=4, turn=0.5, waist=0.35)
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallmaus", "kristall", 0, COL, FUR, STEPS, HERE, side_az=70, glow={"cy": 0.8, "cy_l": 0.6, "cy_d": 0.6, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "pink": 0.6, "pink2": 0.5, "pink_l": 0.7},
+pk.main("Kristallmaus", "kristall", 0, COL, FUR, STEPS, HERE, passform=True, side_az=70, glow={"cy": 0.8, "cy_l": 0.6, "cy_d": 0.6, "pu": 1.0, "pu_l": 0.9, "pu_d": 0.7, "glow": 2.5, "pink": 0.6, "pink2": 0.5, "pink_l": 0.7},
         shots=[((0, 40, 115), 180, 18, 210), ((64, -46, 166), 0, 3, 100)])     # A: Kristalle von hinten, B: Ohr von vorne

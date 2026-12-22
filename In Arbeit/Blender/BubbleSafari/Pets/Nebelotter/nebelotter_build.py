@@ -4,6 +4,7 @@ import sys, os, math, random, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
 from _petkit import p3, V, M, part
+pk.fein(dichte=12)
 # PLAN (sheet px): brown otter, front half raised, faces -Y. body y -104..100 sloping from z 140 (chest) to z 54 (rump), +-64;
 #   cream chest + face, head z 140..216 (y -144..-24) with black nose, 2 teeth, white whiskers to +-70, yellow eyes + stern brows;
 #   moss patches + 3 sprouts on shoulders/back; thick tail lying on the ground y 96..162 bending to its LEFT (+x); cream claws.
@@ -77,5 +78,5 @@ def _head():
     pk.moss(q, [((x, y, 219), (0, 0, 1)) for x, y in ((-14, -100), (0, -104), (14, -98), (-6, -88), (8, -86))], 4, (6, 8), ("lime", "lime_l", "lime_d"), 0.2)   # small moss tuft
 
 STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Nebelotter", "sumpf", 3, COL, FUR, STEPS, HERE, side_az=70, moves={"Head": (-10, 0, 0)},
+pk.main("Nebelotter", "sumpf", 3, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Head": (-10, 0, 0)},
         shots=[((0, -140, 172), 0, 3, 150), ((0, 10, 95), 90, 5, 300)])     # A: Gesicht von vorne, B: Moos + Schwanz von der Seite
