@@ -88,6 +88,8 @@ S.__index = S
 function W.haut(blase)
 	local ordner = neu("Folder", { Name = "Schillerhaut" })
 	local self = setmetatable({ blase = blase, ordner = ordner, form = Vector3.one, auf = 1, sicht = 1, uhr = rng:NextNumber(0, 20), hell = 0 }, S)
+	self.dehn = H.dehnVon(blase)
+	H.hautMerken(blase, self)
 	self.nabe = teil(ordner, { Name = "Nabe" })
 	local n = self.nabe
 	self.hinten = strahl(n, "haut2", { LightEmission = 0.1, Brightness = 1, ZOffset = -0.5 }) -- Rueckwand: gibt der Kugel Tiefe
@@ -124,12 +126,13 @@ function S:schritt(dt)
 	local vor = math.min(r + 0.05, weit - 0.3)
 	local d = 2 * (weit - vor) * math.tan(math.asin(math.min(0.95, r / weit))) -- trifft genau den Kugelrand
 	local ort = zurKamera.Unit * vor
-	local f = self.form
+	local f = self.form * gr / (2 * r + 0.001) -- auch das Quetschen beim Landen
+	local dehn = self.dehn
 	-- Bild um w gedreht zeigen; Hoehe und Breite folgen der Verformung der Kugel
 	local function lage(o, wo, w, g, sicht)
 		local oben = cam.UpVector * math.cos(w) + cam.RightVector * math.sin(w)
 		local quer = cam.RightVector * math.cos(w) - cam.UpVector * math.sin(w)
-		local h, b = (oben * f).Magnitude, (quer * f).Magnitude
+		local h, b = (oben * f).Magnitude * H.dehnen(dehn, oben), (quer * f).Magnitude * H.dehnen(dehn, quer)
 		zeig(o, wo, g * h, sicht, oben, b / h)
 	end
 	local tint = Color3.fromHSV(u * 0.11 % 1, 0.22, 1)
@@ -677,6 +680,7 @@ function W.eigen(o)
 	})
 end
 
+W.BILD, W.da = BILD, da -- fuer FlugTeile
 -- Bilder und Ton vorab laden (siehe Overcharge.lua)
 function W.laden() H.vorladen(BILD, da, TON) end
 

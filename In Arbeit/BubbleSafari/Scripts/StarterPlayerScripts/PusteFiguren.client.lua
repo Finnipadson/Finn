@@ -1,11 +1,12 @@
--- Bubble Safari: Mitspieler beim Pusten zeigen (LocalScript). Bewegung, Stab und eine einfache Blase; Kamera, Texte und grosse Effekte gibt es nur beim Spieler selbst.
--- Server setzt das Attribut "PustKreis" an der Figur und meldet jedes Pusten ueber Remotes.PusteZeigen(spieler, zone, seife, schnell, spezial); spezial = nil, "overcharge", "cosmic", "tornado" oder "divine".
+-- Bubble Safari: Mitspieler beim Pusten zeigen (LocalScript). Bewegung, Stab, Blase und der echte Flug mit allen Effekten (je nach Entfernung vereinfacht); Kamera und Texte gibt es nur beim Spieler selbst.
+-- Server setzt das Attribut "PustKreis" an der Figur und meldet jedes Pusten ueber Remotes.PusteZeigen(spieler, zone, seife, schnell, spezial, weite, drift, dauer); spezial = nil, "overcharge", "cosmic", "tornado" oder "divine".
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local D = require(RS:WaitForChild("Daten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
 local SPEZIAL = { overcharge = require(RS:WaitForChild("Overcharge")), cosmic = require(RS:WaitForChild("Cosmic")), tornado = require(RS:WaitForChild("Tornado")), divine = require(RS:WaitForChild("Divine")) }
+local FlugRegler, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugDaten"))
 local zeigen = RS:WaitForChild("Remotes"):WaitForChild("PusteZeigen")
 local ich = Players.LocalPlayer
 local WEITE = 220 -- weiter weg nichts animieren (Handy)
@@ -39,64 +40,80 @@ task.spawn(function()
 	end
 end)
 
-zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, spezial)
+-- Blase fliegt die gleiche Bahn wie beim Spieler selbst, landet und zerplatzt
+local function fliegen(p, b, innen, regler, groesse, weite, drift, dauer)
+	FlugRegler.flug({ regler = regler, blase = b, innen = innen, start = FlugDaten.START, weite = weite, drift = drift, dauer = dauer, groesse = groesse, jeBild = function()
+		if not p.Parent then b:Destroy() end -- Spieler ist gegangen
+	end })
+	if not b.Parent then return end
+	regler:landen()
+	task.wait(0.8)
+	regler:platzen()
+end
+
+zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, spezial, weite, drift, dauer)
 	abgleichen()
 	local f = figuren[p]
 	if not f then return end
-	local lauf = f:spielen(if SPEZIAL[spezial] then spezial else zone, schnell)
+	local modul = SPEZIAL[spezial]
+	local lauf = f:spielen(if modul then spezial else zone, schnell)
 	local s = D.Seifen[seife] or D.Seifen[1]
 	local b = Instance.new("Part")
-	b.Name, b.Shape, b.Size, b.Material = "BlaseMitspieler", Enum.PartType.Ball, Vector3.one * 0.1, Enum.Material.ForceField
+	b.Name, b.Shape, b.Size, b.Material = "BlaseMitspieler", Enum.PartType.Ball, Vector3.one * 0.05, Enum.Material.ForceField
 	b.Color = if zone == "max" then Color3.fromRGB(255, 235, 150) else s.farbe
 	b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
 	b.Transparency = 1
+	local innen = b:Clone()
+	innen.Name, innen.Material, innen.Parent = "Innen", Enum.Material.Glass, b
+	b.CFrame = CFrame.new(f.ringMitte.Position)
 	b.Parent = workspace
-	local gross = if zone == "max" then 6 elseif zone == "schwach" then 3 else 4.5
-	local vorne = f.hrp.CFrame.LookVector
-	local start
-	if SPEZIAL[spezial] then -- seltene Spezialanimation: gleiche Effekte, weniger Teilchen, keine Kamera
-		local innen = b:Clone()
-		innen.Name, innen.Material, innen.Parent = "Innen", Enum.Material.Glass, b
-		local ov = SPEZIAL[spezial].neu({ figur = f, blase = b, innen = innen })
-		local ok, err = pcall(function()
-			while not f.tot and f.hrp.Parent do
+	weite, drift, dauer = weite or 400, drift or 0, dauer or 4
+	local groesse = if modul then modul.GROESSE else 7
+	local vorne, ziel = f.hrp.CFrame.LookVector, FlugDaten.START
+	local ok, err = pcall(function()
+		local ov = modul and modul.neu({ figur = f, blase = b, innen = innen }) -- gleiche Effekte, weniger Teilchen, keine Kamera
+		-- Loesen und Beginn des Flugs wie beim Spieler selbst
+		local ab, los = if modul then lauf.flug else lauf.loesen, lauf.ende
+		local regler = FlugRegler.neu({ art = spezial or "normal", blase = b, innen = innen, figur = f, lauf = lauf, ab = ab, los = los, groesse = groesse, gold = zone == "max" })
+		local gross, start = if zone == "max" then 6.5 elseif zone == "schwach" then 3.5 else 5, nil
+		local bewegt, fehler = pcall(function()
+			while true do
 				local t = os.clock() - lauf.start
-				if t >= lauf.ende then break end
-				if not ov.galaxie then b.Transparency = if t < lauf.pust then 1 else 0 end
-				ov:schritt(t)
+				if t >= los then break end
+				if f.tot or not f.hrp.Parent or not p.Parent then error("weg", 0) end
+				local x = math.clamp((t - lauf.flug) / (los - lauf.flug), 0, 1)
+				if ov then
+					if not ov.galaxie and t < los - 0.45 then b.Transparency = if t < lauf.pust then 1 else b.Transparency end
+					if t >= lauf.flug then
+						start = start or ov.mitte or b.Position
+						ov.fest = start:Lerp(ziel, x * x) + Vector3.yAxis * math.sin(x * math.pi) * 1.5 + regler:versatz()
+					end
+					ov:schritt(t)
+				elseif t > lauf.pust then
+					local d, ort
+					if t < lauf.loesen then
+						d = 0.4 + (gross - 0.4) * ((t - lauf.pust) / (lauf.loesen - lauf.pust)) ^ 1.3
+						ort = f.ringMitte.Position + vorne * (d / 2)
+						start = ort
+					else -- loesen, kurz schweben, dann zum Startpunkt des Flugs
+						start = start or f.ringMitte.Position
+						local a = math.min(t, lauf.flug) - lauf.loesen
+						d = gross * (1 + 0.1 * math.exp(-a * 7) * math.sin(a * 32)) + (groesse - gross) * x
+						ort = (start + vorne * 3.2 * a + Vector3.yAxis * 1.8 * a):Lerp(ziel, x * x) + Vector3.yAxis * math.sin(x * math.pi) * 2 + regler:versatz()
+					end
+					b.Size, b.CFrame = Vector3.one * d, CFrame.new(ort)
+				end
 				RunService.RenderStepped:Wait()
 			end
 		end)
-		ov:weg()
-		innen:Destroy()
-		if not ok then warn("Spezialanimation Mitspieler:", err) end
-		local t0, von = os.clock(), b.Position
-		while ok and not f.tot and os.clock() - t0 < 1.4 do -- davonfliegen
-			local a = os.clock() - t0
-			b.Position = von + vorne * 22 * a * a + Vector3.yAxis * 3 * a
-			if ov.galaxie then b:SetAttribute("Sicht", if a > 0.5 then 0 else 1) else b.Transparency = math.clamp((a - 0.6) / 0.8, 0, 1) end
-			RunService.RenderStepped:Wait()
+		if ov then ov:weg() end
+		if not bewegt then
+			regler:platzen()
+			if fehler ~= "weg" then error(fehler, 0) end
+			return
 		end
-		b:Destroy()
-		return
-	end
-	while not f.tot do
-		local t = os.clock() - lauf.start
-		if t > lauf.ende + 1.6 then break end
-		if t > lauf.pust then
-			b.Transparency = 0
-			if t < lauf.loesen then
-				local d = 0.4 + (gross - 0.4) * ((t - lauf.pust) / (lauf.loesen - lauf.pust)) ^ 1.3
-				b.Size = Vector3.one * d
-				b.Position = f.ringMitte.Position + vorne * (d / 2)
-			else -- loesen, kurz schweben, dann davonfliegen
-				start = start or b.Position
-				local a, w = t - lauf.loesen, math.max(0, t - lauf.flug)
-				b.Position = start + vorne * (2.5 * a + 22 * w * w) + Vector3.yAxis * (1.6 * a + 3 * w)
-				b.Transparency = math.clamp((t - lauf.ende - 0.6) / 1, 0, 1)
-			end
-		end
-		RunService.RenderStepped:Wait()
-	end
-	b:Destroy()
+		fliegen(p, b, innen, regler, groesse, weite, drift, dauer)
+	end)
+	if not ok then warn("Mitspieler-Blase:", err) end
+	if b.Parent then b:Destroy() end
 end)

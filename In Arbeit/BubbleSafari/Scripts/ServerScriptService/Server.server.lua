@@ -1012,14 +1012,15 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 		if spezial and tests[spezial] == false then spezial = nil end
 		for name, an in tests do if an then spezial = name end end
 	end
-	for _, q in Players:GetPlayers() do -- Mitspieler sehen Bewegung, Stab und Blase
-		if q ~= p then R.PusteZeigen:FireClient(q, p, zone, d.Seife, d.Einstellungen.Schnell == true, spezial) end
+	local drift = rng:NextNumber(-25, 25)
+	for _, q in Players:GetPlayers() do -- Mitspieler sehen Bewegung, Stab, Blase und den echten Flug (Weite, Drift, Dauer)
+		if q ~= p then R.PusteZeigen:FireClient(q, p, zone, d.Seife, d.Einstellungen.Schnell == true, spezial, w, drift, dauer) end
 	end
 	local art = D.Tiere[wahl.id]
 	return {
 		ok = true, weite = w, biom = biom.id, biomName = biom.name, glueck = glueck, art = wahl.id, name = art.name,
 		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse]) + 0.5)), quali = qText, zone = zone, multi = multi, serie = serie[p],
-		dauer = dauer, neu = neu, tierId = tier.id, drift = rng:NextNumber(-25, 25), einkommen = D.einkommen(tier),
+		dauer = dauer, neu = neu, tierId = tier.id, drift = drift, einkommen = D.einkommen(tier),
 		groesse = groesse, material = 1, spezial = spezial,
 	}
 end

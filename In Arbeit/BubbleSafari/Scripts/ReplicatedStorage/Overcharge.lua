@@ -244,7 +244,28 @@ function O:einmal(name, t, ab, fn)
 end
 
 O.H = { stufe = stufe, weich = weich, raus = raus, zahlen = zahlen, neu = neu, teil = teil, funken = funken } -- auch fuer Cosmic.lua
-O.BILD = BILD
+O.BILD, O.da = BILD, da
+
+-- ---------- Verformung im Flug (FlugRegler rechnet, jede Haut liest) ----------
+local dehnungen = setmetatable({}, { __mode = "k" })
+function O.H.dehnVon(blase) -- f = Laengsachse, k = laengs, q = quer, g/w = Achse und Staerke der Wellen
+	local d = dehnungen[blase]
+	if not d then
+		d = { f = Vector3.zAxis, k = 1, q = 1, g = Vector3.xAxis, w = 0 }
+		dehnungen[blase] = d
+	end
+	return d
+end
+function O.H.dehnen(d, richtung) -- Faktor fuer die Ausdehnung der Blase in dieser Richtung
+	local a, b = richtung:Dot(d.f), richtung:Dot(d.g)
+	return math.sqrt(d.q * d.q + (d.k * d.k - d.q * d.q) * a * a) * (1 + d.w * (2 * b * b - 1))
+end
+function O.H.randWinkel(d, cam) -- Drehung, bei der ein runder Rand genau auf der gestreckten Blase liegt
+	return math.atan2(d.f:Dot(cam.RightVector), d.f:Dot(cam.UpVector))
+end
+local haeute = setmetatable({}, { __mode = "k" })
+function O.H.hautMerken(blase, haut) haeute[blase] = haut end
+function O.H.hautVon(blase) return haeute[blase] end
 
 -- ---------- Ein Bild zum Zeitpunkt t ----------
 local LADUNG = { { 0.13, 0 }, { 0.36, 0.22 }, { 0.46, 0.16 }, { 0.58, 0.32 }, { 1.15, 0.68 }, { 1.7, 1 } }
@@ -546,7 +567,6 @@ local KAMERA = {
 	{ 2.15, 80, 12.8, 0.7, 4, -0.9, -2, 14 }, { 2.5, 79, 12.7, 1, 3.5, -1.1, 0, 5 }, { 2.95, 73, 11, 0.7, 2.6, -1.2, 0, 1 }, { 3.2, 76, 11.8, 1.2, 3.4, -1, 0, 0 },
 }
 function O.eigen(o)
-	local seife = o.blase.Color
 	return Buehne.eigen(o, {
 		art = "overcharge", modul = O, knall = T.bumm, ende = T.ende, flug = T.flug, textAb = T.bumm + 0.12, kamera = KAMERA, ruhe = { 0, 78, 12.4, 1, 3, -1.2, 0, 0 },
 		impact = { rgb(225, 248, 255), rgb(8, 26, 88) }, torWeg = { 0.2, 0.5 }, hudAb = T.schlag, flugKamera = { 22, 8, 10 },
@@ -556,7 +576,7 @@ function O.eigen(o)
 			if t >= T.sog then return 0.03 * (1 - stufe(t, T.sog, T.stopp)) end
 			return 0.1 * O.puls(t) + 0.055 * stufe(t, T.verlust - 0.1, 1.6)
 		end,
-		start = function() o.blase.Color = CYAN end, -- wird bei der Uebergabe wieder zur Farbe der Seife
+		start = function() o.blase.Color = CYAN end, -- bleibt im Flug blau (Haut: FlugHaut.lua)
 		stimmung = function(t, _, farbe, licht) -- Umgebung wird dunkler, jeder Puls taucht sie kurz in Blau
 			local a = t - T.bumm
 			local dunkel = if a < 0 then 0.75 * weich(stufe(t, 0.4, 1.2)) + 1.2 * weich(stufe(t, T.sog, T.stopp)) else 1.3 - weich(stufe(a, 0.25, 0.95))
@@ -565,11 +585,10 @@ function O.eigen(o)
 			farbe.Contrast, farbe.Saturation = 0.08 * dunkel, -0.22 * dunkel
 			farbe.TintColor = rgb(255, 255, 255):Lerp(rgb(205, 232, 255), math.min(1, dunkel)):Lerp(rgb(110, 185, 255), math.min(0.75, puls * 0.8 * licht))
 		end,
-		flugBild = function(e, a, pos)
-			e.blase.Color = CYAN:Lerp(seife, a)
+		flugBild = function(e, _, pos)
 			e.blase.Size = Vector3.one * O.GROESSE
 			e.blase.CFrame = CFrame.new(pos)
-			e.innen.Size, e.innen.CFrame, e.innen.Transparency = e.blase.Size * 0.97, e.blase.CFrame, 1 - 0.15 * a
+			e.innen.Size, e.innen.CFrame, e.innen.Transparency = e.blase.Size * 0.97, e.blase.CFrame, 1
 		end,
 	})
 end

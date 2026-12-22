@@ -278,3 +278,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Test in Studio:** Server-Attribut `TestKauf` am Spieler = Artikel-Schlüssel (z. B. `SuperPuster`), Pässe per Attribut `Pass_Geld` usw.
 - **Fallen:** Knöpfe beim Drücken nie kleiner als 1 skalieren (Klick am Rand geht verloren). Assistant darf Spielstände nur lesen (`universe-datastores.objects:update` aus): VOR Tests daran denken, dass Teständerungen gespeichert bleiben. Sicherung vom 22.12. liegt in `ServerStorage.TestSicherung` (JSON), nach Klärung löschen.
 - **Skripte einspielen (neuer Weg):** `python UI/skriptpaket.py <Skripte>` packt sie als StringValues in `skriptpaket.rbxm` → per `open_cloud_invoke` PATCH auf Asset 120205719541993 hochladen → in Studio (Edit) `InsertService:LoadAsset`, Prüfsumme + `loadstring` prüfen, `Source` setzen, Modell zerstören.
+
+## Fluganimationen (Flug*.lua) – Stand 2026-12-22, NOCH NICHT FERTIG GETESTET
+- Bahn/Weite/Dauer unverändert (`FlugDaten.bahn`); alles andere ist nur Darstellung. Ablauf + Zustände: Kopf von `FlugRegler.lua`. Stellschrauben (Kamera, Schweiflänge, Wabern, Lautstärke): `FlugDaten.lua`.
+- Module: FlugRegler (Zustände, Ablösen, Verformung, LOD, Aufräumen, eine gemeinsame Schleife), FlugTeile (Bilder/Bänder/Blitze), FlugHaut (Normal + Overcharge), FlugNormal/Overcharge/Tornado/Cosmic/Divine, FlugKamera, FlugTon. Töne: `UI/flugton.py` → 120859936446745 (Schleifen), 116650852451329 (Einzeltöne).
+- Eingebaut in Client (`pusteAnimation`, `sequenz`), `Buehne.eigen`, `Divine.eigen`, `PusteFiguren`; Server schickt bei `PusteZeigen` zusätzlich Weite, Drift, Dauer.
+- Testmenü nur in Studio: `FlugTest.client.lua` (Knopf „Flug-Test“ oben rechts). `_G` der Spielskripte ist für execute_luau nicht sichtbar: Knöpfe per `user_mouse_input` instance_path drücken. Videoaufnahme endet nach 30 s.
+- Gesehen (nur Flug): Normal, Overcharge, Tornado laufen ohne Fehler. OFFEN: Cosmic und Divine ansehen, volle Sequenz je Blase (Übergang!), Mitspieler-Ansicht, ruhige Kamera, Bildrate, Moderation der Töne.
+- Nachbessern: Blase sitzt zu tief im Bild, Rucksack verdeckt den Schweif (Blickziel in FlugKamera etwa voraus 8, 2 tiefer); im Testmenü HUD ausblenden und Feld weiter nach links; Normal-Schweif kaum sichtbar.

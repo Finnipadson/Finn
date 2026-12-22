@@ -13,6 +13,8 @@ local U = require(RS:WaitForChild("UIStil"))
 local N = require(RS:WaitForChild("NeuUI")) -- Look der Oberflaeche: Fenster, Knoepfe, Karten
 local S = require(RS:WaitForChild("ShopDaten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
+local FlugRegler, FlugKamera = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugKamera")) -- Verformung, Schweife, Ton und Kamera im Flug (Einstellungen: FlugDaten)
+task.spawn(require(RS:WaitForChild("FlugTon")).laden)
 local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, res.spezial): Modul, Text, Farbe
 	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
 	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", farbe = Color3.fromRGB(205, 160, 255) },
@@ -940,7 +942,7 @@ local function warteKlickOder(sek)
 end
 
 -- ===== Die ganze Sequenz: Flug -> Tier-Sicht -> Bodenkamera -> Ergebnis =====
-local function sequenz(res, startPos, blase, innen)
+local function sequenz(res, startPos, blase, innen, regler)
 	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
 	local D_BLASE = if res.spezial then require(RS[SPEZIAL[res.spezial].modul]).GROESSE else 7
 	if not blase then -- 1) Blase waechst am Stab (ohne Puste-Animation)
@@ -954,7 +956,6 @@ local function sequenz(res, startPos, blase, innen)
 	cam.CameraType = Enum.CameraType.Scriptable
 	flugHUD.Visible = true
 	local ziel = Vector3.new(math.clamp(startPos.X + res.drift, -(SB - 18), SB - 18), D_BLASE / 2, res.weite)
-	local start = os.clock()
 	local letzterBiom
 	local gEnde = select(2, D.biomBei(res.weite))
 	local bonus = res.glueck / gEnde
@@ -964,7 +965,7 @@ local function sequenz(res, startPos, blase, innen)
 	local xText = text({ Size = UDim2.fromScale(1, 1), Text = "x" .. string.gsub(tostring(res.multi or 1), "%.", ","), TextColor3 = if episch then rgb(255, 215, 80) else rgb(255, 255, 255), RandDicke = 3, Parent = xSchild })
 	local xScale = neu("UIScale", { Scale = 0.2, Parent = xText })
 	TweenService:Create(xScale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	if episch and not blase:FindFirstChild("Komet") then -- goldener Kometenschweif
+	if episch and not regler and not blase:FindFirstChild("Komet") then -- goldener Kometenschweif
 		local a0 = neu("Attachment", { Position = Vector3.new(0, D_BLASE * 0.35, 0), Parent = blase })
 		local a1 = neu("Attachment", { Position = Vector3.new(0, -D_BLASE * 0.35, 0), Parent = blase })
 		neu("Trail", { Name = "Komet", Attachment0 = a0, Attachment1 = a1, Lifetime = 0.7, LightEmission = 1, FaceCamera = true,
@@ -972,13 +973,13 @@ local function sequenz(res, startPos, blase, innen)
 			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
 			WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) }), Parent = blase })
 	end
-	while true do
-		local t = math.min((os.clock() - start) / res.dauer, 1)
-		local u = 1 - (1 - t) ^ 2.2
-		local pos = startPos:Lerp(ziel, u) + Vector3.new(math.sin(t * 9) * 1.5, math.sin(math.pi * u) * 22, 0)
-		blaseSetzen(blase, innen, pos, D_BLASE)
-		local fwd = (ziel - startPos).Unit
-		cam.CFrame = CFrame.lookAt(pos - Vector3.new(fwd.X, 0, fwd.Z).Unit * 26 + Vector3.new(0, 10, 0), pos + Vector3.new(0, 0, 18))
+	local fwd = (ziel - startPos).Unit
+	fwd = Vector3.new(fwd.X, 0, fwd.Z).Unit
+	local kamera, uhr = FlugKamera.neu(cam, res.spezial or "normal", blase.Position, regler), os.clock()
+	FlugRegler.flug({ regler = regler, blase = blase, innen = innen, start = startPos, weite = res.weite, drift = res.drift, dauer = res.dauer, groesse = D_BLASE, jeBild = function(t, pos, bild) -- Bahn wie immer (FlugDaten.bahn)
+		local jetzt = os.clock()
+		kamera:bild(bild, fwd, jetzt - uhr, t)
+		uhr = jetzt
 		speedLinienSetzen(math.clamp((1 - t) * 1.4, 0, 1) * (if episch then 1 else 0.75))
 		local biom, g = D.biomBei(pos.Z)
 		flugGlueck.Text = string.gsub(string.format("%.2fX Glück", g * bonus), "%.", ",")
@@ -989,9 +990,8 @@ local function sequenz(res, startPos, blase, innen)
 			TweenService:Create(farbKorrektur, TweenInfo.new(0.6), { TintColor = BIOM_TINT[biom.id] or rgb(255, 255, 255) }):Play()
 			if pos.Z > 50 then grosserText(gross(biom.name), "", rgb(255, 255, 255)) end
 		end
-		if t >= 1 then break end
-		RunService.RenderStepped:Wait()
-	end
+	end })
+	if regler then regler:landen() end -- Schweife, Fluegel und Ton blenden weich aus, die Haut bleibt
 	speedLinienSetzen(0)
 	xSchild:Destroy()
 	-- Landung: Quetschen + Wasserspritzer (Storyboard Panel 7)
@@ -1414,13 +1414,19 @@ local function pusteAnimation(res)
 	innen.Size = Vector3.zero
 	local spezial = SPEZIAL[res.spezial]
 	if spezial then -- seltene Spezialanimation: Bewegung, Effekte, Ton und Kamera in ReplicatedStorage/Overcharge, Cosmic bzw. Tornado
-		return require(RS[spezial.modul]).eigen({ tor = workspace.Map.Wurfplatz:FindFirstChild("Deck_Ring"), figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = Vector3.new(0, 9, 0),
+		local modul, flieger = require(RS[spezial.modul]), nil
+		local b, i, z = modul.eigen({ flug = function(lauf, ab, los) -- der Flug-Regler ist schon beim Pusten dabei
+			flieger = FlugRegler.neu({ art = res.spezial, blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = ab, los = los, eigen = true, groesse = modul.GROESSE, gold = episch })
+			return flieger
+		end, tor = workspace.Map.Wurfplatz:FindFirstChild("Deck_Ring"), figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = Vector3.new(0, 9, 0),
 			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
 			local schrift = grosserText(spezial.text, res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", spezial.farbe)
 			schrift.Parent.Position = UDim2.new(0.5, -350, 0.03, 0) -- ganz oben, damit die Blase frei bleibt
 			if episch then konfetti() end
 		end })
+		return b, i, z, flieger
 	end
+	local regler
 	local vorne = hrp.CFrame.LookVector
 	local funkenRein -- MAX: goldene Funken fliegen in die Blase (Storyboard MAX Panel 3)
 	local wirbel = {}
@@ -1500,6 +1506,7 @@ local function pusteAnimation(res)
 	end
 	local D_END = if episch then 6.5 elseif res.zone == "schwach" then 3.5 else 5 -- beim Losfliegen waechst sie auf 7 (Flug-Groesse)
 	local lauf = pustFigur:spielen(res.zone, status.Einstellungen and status.Einstellungen.Schnell)
+	regler = FlugRegler.neu({ art = "normal", blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = lauf.loesen, los = lauf.ende, eigen = true, groesse = 7, gold = episch })
 	-- Zeitpunkte fuer spaetere Toene: lauf.luft (Luftholen), lauf.pust (Pusten), lauf.loesen (Plopp), lauf.flug (Kamera folgt)
 	local hauch = partikel(head, {
 		Rate = 0, Lifetime = NumberRange.new(0.3, 0.5), Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(12, 12),
@@ -1561,26 +1568,29 @@ local function pusteAnimation(res)
 		local a = os.clock() - lauf.start - lauf.loesen
 		if a >= lauf.flug - lauf.loesen then break end
 		local d = D_END * (1 + 0.1 * math.exp(-a * 7) * math.sin(a * 32)) -- wabert nach dem Loesen
-		blaseSetzen(blase, innen, start + vorne * (3.2 * a) + Vector3.new(0, 1.8 * a, 0), d)
+		blaseSetzen(blase, innen, start + vorne * (3.2 * a) + Vector3.new(0, 1.8 * a, 0) + regler:versatz(), d)
 		local ruck = if episch then Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.8 * math.max(0, 1 - a * 2.5) else Vector3.zero
 		cam.CFrame = bleib * CFrame.new(0, 0, 1.6 * math.min(1, a * 2)) + ruck
 		RunService.RenderStepped:Wait()
 	end
-	start = blase.Position
+	start = blase.Position - regler:versatz()
 	local t1 = os.clock()
 	local dauer = lauf.ende - lauf.flug
 	local basis = cam.CFrame
 	while os.clock() - t1 < dauer do
 		local a = (os.clock() - t1) / dauer
 		local pos = start:Lerp(ziel, a * a) + Vector3.new(0, math.sin(a * math.pi) * 2, 0)
-		blaseSetzen(blase, innen, pos, D_END + (7 - D_END) * a)
+		blaseSetzen(blase, innen, pos + regler:versatz(), D_END + (7 - D_END) * a)
 		cam.CFrame = basis:Lerp(CFrame.lookAt(pos - vorne * 22 + Vector3.new(0, 8, 0), pos + vorne * 10), a)
 		RunService.RenderStepped:Wait()
 	end
 	film.Transparency = 0.45
 	hauch:Destroy()
 	for _, e in effekte do e:Destroy() end
-	return blase, innen, ziel
+	return blase, innen, ziel, regler
+end
+if RunService:IsStudio() then -- nur fuer das Testmenue FlugTest.client.lua, gibt es im echten Spiel nicht
+	_G.BubbleTest = { puste = pusteAnimation, ordner = seqOrdner, zurueck = kameraZurueck, frei = function() return not pustetGerade end, belegen = function(an) pustetGerade = an end, haut = blaseBauen }
 end
 
 local function pusten()
@@ -1622,9 +1632,9 @@ local function pusten()
 	serieText.Text = if res.serie > 0 then "Serie x" .. res.serie else ""
 	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
 	local startPos = Vector3.new(0, 9, 0) -- ueber dem Wurfdeck, hier uebernimmt der Flug
-	local okA, b, inn, pos = pcall(pusteAnimation, res)
-	if not okA then warn("Puste-Animation:", b) b = nil end
-	local ok2, err = pcall(sequenz, res, pos or startPos, b, inn)
+	local okA, b, inn, pos, regler = pcall(pusteAnimation, res)
+	if not okA then warn("Puste-Animation:", b) b, regler = nil, nil end
+	local ok2, err = pcall(sequenz, res, pos or startPos, b, inn, regler)
 	if not ok2 then
 		warn("Sequenz-Fehler:", err)
 		seqOrdner:ClearAllChildren()

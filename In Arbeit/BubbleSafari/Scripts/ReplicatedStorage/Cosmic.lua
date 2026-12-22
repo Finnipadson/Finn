@@ -86,6 +86,8 @@ G.__index = G
 function C.galaxie(blase, viel, blick)
 	local ordner = neu("Folder", { Name = "Galaxie" })
 	local self = setmetatable({ blase = blase, ordner = ordner, auf = 0, ring = 0, haut = 1, puls = 0, tempo = 1, sicht = 1, w = 0, uhr = 0, frei = false, naechste = 1.2 }, G)
+	self.dehn = H.dehnVon(blase)
+	H.hautMerken(blase, self)
 	self.normal = (Vector3.yAxis * 0.8 + blick * 0.62).Unit -- leicht zum Betrachter geneigt
 	self.nabe = teil(ordner, { Name = "Nabe" })
 	self.tiefe = punkt(self.nabe, "tiefe", rgb(14, 8, 44), { LightEmission = 0, ZOffset = -0.3 }) -- dunkler Weltraum hinter allem, Rand bleibt durchsichtig
@@ -219,8 +221,13 @@ function G:schritt(dt)
 	local laengs = math.abs(cam.CFrame.RightVector:Dot(self.blase.CFrame.LookVector)) -- solange die Blase laenglich ist
 	local breit = (gr.X + (gr.Z - gr.X) * laengs) / gr.Y
 	local ort, an2 = zurKamera.Unit * vor, if gr.X > 0.2 then self.haut else 0
-	self.film(ort, br, 0.95 * an2, cam.CFrame.UpVector, breit)
-	self.rand(ort, br * 1.136, (0.6 + 0.08 * math.sin(u * 2)) * an2, cam.CFrame.UpVector, breit) -- Ring liegt im Bild bei 88 %
+	local cf, dehn = cam.CFrame, self.dehn
+	local h, b = H.dehnen(dehn, cf.UpVector), H.dehnen(dehn, cf.RightVector)
+	self.film(ort, br * h, 0.95 * an2, cf.UpVector, breit * b / h)
+	local w = if math.abs(breit - 1) > 0.02 then 0 else H.randWinkel(dehn, cf)
+	local oben, quer = cf.UpVector * math.cos(w) + cf.RightVector * math.sin(w), cf.RightVector * math.cos(w) - cf.UpVector * math.sin(w)
+	h, b = H.dehnen(dehn, oben), H.dehnen(dehn, quer)
+	self.rand(ort, br * 1.136 * h, (0.6 + 0.08 * math.sin(u * 2)) * an2, oben, breit * b / h) -- Ring liegt im Bild bei 88 %
 	self.blase.Transparency = if da.film then 1 else 0 -- die Haut ersetzt die einfache Kugel
 end
 
@@ -633,6 +640,7 @@ function C.eigen(o)
 	})
 end
 
+C.BILD, C.da = BILD, da -- fuer FlugTeile
 -- Bilder und Ton vorab laden (siehe Overcharge.lua)
 function C.laden() H.vorladen(BILD, da, TON) end
 

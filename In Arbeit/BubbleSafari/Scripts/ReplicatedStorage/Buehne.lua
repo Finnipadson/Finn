@@ -94,6 +94,7 @@ function B.eigen(o, p)
 	o.eigen = true
 	local lauf = figur:spielen(p.art)
 	local e = p.modul.neu(o)
+	local flieger = o.flug and o.flug(lauf, p.ende, p.flug) -- FlugRegler: Abloesen, Verformung, Schweif
 	local leiser = daempfer(e.ton)
 	local vorne, rechts = figur.hrp.CFrame.LookVector, figur.hrp.CFrame.RightVector
 	local kopf = figur.char:FindFirstChild("Head") or figur.hrp
@@ -154,7 +155,7 @@ function B.eigen(o, p)
 		while true do
 			local t = os.clock() - lauf.start
 			local a = stufe(t, p.ende, p.flug)
-			local pos = von:Lerp(o.ziel, a * a) + Vector3.yAxis * math.sin(a * math.pi) * 1.5
+			local pos = von:Lerp(o.ziel, a * a) + Vector3.yAxis * math.sin(a * math.pi) * 1.5 + (if flieger then flieger:versatz() else Vector3.zero)
 			cam.CFrame = camVon:Lerp(CFrame.lookAt(pos - vorne * p.flugKamera[1] + Vector3.new(0, p.flugKamera[2], 0), pos + vorne * p.flugKamera[3]), weich(a))
 			cam.FieldOfView = fovVon + (fov - fovVon) * weich(a)
 			e.fest = pos

@@ -108,6 +108,8 @@ S.__index = S
 function W.haut(blase)
 	local ordner = neu("Folder", { Name = "Goldhaut" })
 	local self = setmetatable({ blase = blase, ordner = ordner, form = Vector3.one, auf = 1, sicht = 1, uhr = rng:NextNumber(0, 20), hell = 0, reif = 1 }, S)
+	self.dehn = H.dehnVon(blase)
+	H.hautMerken(blase, self)
 	self.nabe = teil(ordner, { Name = "Nabe" })
 	local n = self.nabe
 	self.hinten = strahl(n, "haut2", { LightEmission = 0.1, Brightness = 1, ZOffset = -0.5, Color = ColorSequence.new(rgb(255, 224, 150)) })
@@ -154,11 +156,12 @@ function S:schritt(dt)
 	local vor = math.min(r + 0.05, weit - 0.3)
 	local d = 2 * (weit - vor) * math.tan(math.asin(math.min(0.95, r / weit))) -- trifft genau den Kugelrand
 	local ort = zurKamera.Unit * vor
-	local f = self.form
+	local f = self.form * gr / (2 * r + 0.001) -- auch das Quetschen beim Landen
+	local dehn = self.dehn
 	local function lage(o, wo, w, g, sicht)
 		local o1 = oben * math.cos(w) + cam.RightVector * math.sin(w)
 		local quer = cam.RightVector * math.cos(w) - oben * math.sin(w)
-		local h, b = (o1 * f).Magnitude, (quer * f).Magnitude
+		local h, b = (o1 * f).Magnitude * H.dehnen(dehn, o1), (quer * f).Magnitude * H.dehnen(dehn, quer)
 		zeig(o, wo, g * h, sicht, o1, b / h)
 	end
 	local t1, t2 = Color3.fromHSV((u * 0.1) % 1, 0.2, 1):Lerp(rgb(255, 200, 70), 0.66), Color3.fromHSV((u * 0.1 + 0.4) % 1, 0.24, 1):Lerp(rgb(255, 200, 70), 0.5)
@@ -170,7 +173,7 @@ function S:schritt(dt)
 	local reif = self.reif * s
 	lage(self.zier1, ort, 0.35 + 0.5 * math.sin(u * 0.45), d, 0.85 * weich(math.clamp(0.5 + 0.75 * math.sin(u * 1.25), 0, 1)) * reif)
 	lage(self.zier2, ort, -0.6 + 0.5 * math.sin(u * 0.38 + 1), d, 0.85 * weich(math.clamp(0.5 - 0.75 * math.sin(u * 1.25), 0, 1)) * reif)
-	lage(self.rand, ort, math.pi + u * 0.2, d, 0.6 * s)
+	lage(self.rand, ort, math.pi + u * 0.2, d * 0.995, 0.6 * s)
 	lage(self.licht, ort, 0.05 * math.sin(u * 1.1), d, 0.95 * s)
 	zeig(self.schein, Vector3.zero, r * (3.3 + self.hell), math.min(0.6, 0.16 + 0.42 * self.hell) * s, oben)
 	-- Lichtkern mit kreisenden Goldblaeschen; beim Tier (Sicht klein) fast weg
@@ -870,6 +873,7 @@ function W.eigen(o)
 	o.eigen = true
 	local lauf = figur:spielen("divine")
 	local e = W.neu(o)
+	local flieger = o.flug and o.flug(lauf, T.ende, T.flug) -- FlugRegler: Fluegel und Schein gehen auf die Blase ueber
 	local basis, vorne, rechts = e.basis, e.vorne, e.rechts
 	local start = cam.CFrame
 	if o.weg then o.weg.Enabled = false end
@@ -927,7 +931,7 @@ function W.eigen(o)
 		while true do
 			local t = os.clock() - lauf.start
 			local a = stufe(t, T.ende, T.flug)
-			local pos = von:Lerp(o.ziel, a * a) + HOCH * math.sin(a * math.pi) * 1.5
+			local pos = von:Lerp(o.ziel, a * a) + HOCH * math.sin(a * math.pi) * 1.5 + (if flieger then flieger:versatz() else Vector3.zero)
 			cam.CFrame = camVon:Lerp(CFrame.lookAt(pos - vorne * 23 + Vector3.new(0, 8.5, 0), pos + vorne * 12), weich(a))
 			e.fest = pos
 			e:schritt(t)
@@ -953,6 +957,7 @@ function W.eigen(o)
 	return o.blase, o.innen, o.ziel
 end
 
+W.BILD, W.da = BILD, da -- fuer FlugTeile
 -- Bilder und Ton vorab laden (siehe Overcharge.lua)
 function W.laden() H.vorladen(BILD, da, TON) end
 
