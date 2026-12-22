@@ -479,7 +479,7 @@ rucksackZeichnen()
 
 -- ===== Training =====
 local trainFrame = neu("Frame", { Size = UDim2.fromOffset(420, 110), Position = UDim2.new(0.5, -210, 1, -250), BackgroundTransparency = 1, Visible = false, Parent = gui })
-local trainTitel = text({ Size = UDim2.new(1, 0, 0, 30), Text = "Tritt auf den Blasebalg!", Parent = trainFrame })
+local trainTitel = text({ Size = UDim2.new(1, 0, 0, 30), Text = "Puste ins Horn!", Parent = trainFrame })
 local balkenHG = neu("Frame", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 34), BackgroundColor3 = rgb(34, 40, 64), Parent = trainFrame }, { ecke(15), rand(4) })
 local balken = neu("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = rgb(110, 220, 60), Parent = balkenHG }, { ecke(15), neu("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 255, 255), rgb(170, 170, 170)) }) })
 local balkenText = text({ Size = UDim2.fromScale(1, 1), Text = "", ZIndex = 3, Parent = balkenHG })
@@ -496,6 +496,17 @@ spieler:GetAttributeChangedSignal("Trainiert"):Connect(function()
 	trainFrame.Visible = spieler:GetAttribute("Trainiert") == true
 	trainAnzeige()
 end)
+do -- immer ueber dem Rucksack (1 oder 2 Reihen), auf kleinen Bildschirmen kleiner
+	local skala = neu("UIScale", { Parent = trainFrame })
+	trainFrame.AnchorPoint = Vector2.new(0.5, 1)
+	local function setzen()
+		skala.Scale = math.clamp(gui.AbsoluteSize.Y / 800, 0.55, 1)
+		trainFrame.Position = UDim2.new(0.5, 0, 1, -math.floor(16 + rucksackBox.AbsoluteSize.Y + 46 * rucksackBox.Skala.Scale))
+	end
+	rucksackBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(setzen)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(setzen)
+	setzen()
+end
 
 local function meinGrundstueck()
 	local nr = spieler:GetAttribute("Grundstueck")
@@ -511,7 +522,7 @@ local function weltZahl(pos, t, farbe)
 	task.delay(0.9, function() a:Destroy() end)
 end
 
--- ===== Trainingsplatz (4 gemeinsame Maschinen; Animation in LadenAnimation.client.lua) =====
+-- ===== Trainingsplatz (4 gemeinsame Geraete; Aussehen und Animation in TrainingsPlatz.client.lua) =====
 local TrainOrdner = Map:WaitForChild("Hub"):WaitForChild("Training", 20)
 local function meineMaschine()
 	if not TrainOrdner then return nil end
@@ -550,7 +561,7 @@ do
 			local st = spieler:GetAttribute("Blasebalg") or 1
 			local n = D.Blasebaelge[st + 1]
 			if n then
-				zeile1.Text = n.name
+				zeile1.Text = "Stufe " .. st + 1 .. ": " .. n.name
 				zeile2.Text = "$" .. D.format(n.preis) .. " · +" .. n.xp .. " XP"
 			else
 				zeile1.Text = D.Blasebaelge[st].name
@@ -1519,7 +1530,7 @@ R.X2Aktiv.OnClientEvent:Connect(function(sek)
 	trainTitel.Text = "x2 TRAINING!"
 	trainTitel.TextColor3 = rgb(255, 160, 50)
 	task.delay(sek, function()
-		trainTitel.Text = "Tritt auf den Blasebalg!"
+		trainTitel.Text = "Puste ins Horn!"
 		trainTitel.TextColor3 = rgb(255, 255, 255)
 	end)
 end)
@@ -1528,7 +1539,7 @@ end)
 local tutText = text({ Size = UDim2.fromOffset(760, 40), Position = UDim2.new(0.5, -380, 0, 160), Text = "", TextColor3 = rgb(255, 230, 80), Visible = false, RandDicke = 3, Parent = gui })
 local tutPfeil = U.icon("PfeilHoch", { Size = UDim2.fromOffset(60, 50), Position = UDim2.new(0.5, -30, 1, -175), Rotation = 180, Visible = false, Parent = gui })
 local TUT_TEXT = {
-	"Geh zum Trainingsplatz beim Tier-Index und stell dich aufs Pedal!",
+	"Geh zum Trainingsplatz beim Tier-Index und stell dich auf eine Platte!",
 	"Geh zum Wurfplatz und puste deine erste Blase!",
 	"Klick dein Tier im Rucksack an und stell es ins Gehege!",
 }

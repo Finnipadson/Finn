@@ -488,7 +488,7 @@ local aufwertenSchild = Training and Training:FindFirstChild("AufwertenSchild")
 if aufwertenSchild then
 	local pr = Instance.new("ProximityPrompt")
 	pr.ActionText = "Aufwerten"
-	pr.ObjectText = "Blasebalg"
+	pr.ObjectText = "Trainingsgerät"
 	pr.HoldDuration = 0
 	pr.MaxActivationDistance = 12
 	pr.RequiresLineOfSight = false
@@ -498,7 +498,7 @@ if aufwertenSchild then
 		if not d then return end
 		local naechste = D.Blasebaelge[d.Blasebalg + 1]
 		if not naechste then
-			meldung(p, "Dein Blasebalg hat schon die höchste Stufe!", "info")
+			meldung(p, "Dein Trainingsgerät hat schon die höchste Stufe!", "info")
 			return
 		end
 		if d.Geld < naechste.preis then

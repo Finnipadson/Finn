@@ -1799,41 +1799,11 @@ for z = -96, -36, 15 do
 		l.Parent = lampe
 	end
 end
--- ===== Trainingsplatz: 4 Riesen-Blaseblaege (Vorlage BS_Deko.Trainingsmaschine, Konzepte/training-blasebalg.webp) =====
--- Server: Spieler auf dem Pedal (TrainKreis) trainiert, Attribute Nutzer/Stufe an der Maschine.
--- Client (LadenAnimation): Pedal/Hebel/Balg pumpen, Zeiger = XP-Fortschritt, Farbe je Stufe, Blasen aus dem Ring.
+-- ===== Trainingsplatz: 4 Trainingsgeraete =====
+-- DANACH Bauen/TrainingBauen.lua ausfuehren (Plaetze + Modelle). Server: Spieler im TrainKreis trainiert, Attribute Nutzer/Stufe.
 do
 	local T = ordner("Training", Hub)
-	local vorlage = DEKO and DEKO:FindFirstChild("Trainingsmaschine")
-	if vorlage then
-		local WURFKREIS = "rbxassetid://75076206160843"
-		for i, x in { 62, 78.5, 95, 111.5 } do -- 15.6 breit, je ~1 Stud Luecke
-			local m = vorlage:Clone()
-			m.Name = "Maschine" .. i
-			local pos = V(x, -0.9, -53.2) -- Sockel (1.2 hoch) im Boden, Grasoberkante 0.1 unter dem Pflaster (0.4): Maschine steht eben, kein Flimmern
-			local piv = CFrame.lookAt(pos, pos + V(0, 0, -1)) -- Duese (lokal -Z) zeigt nach hinten, Pedal (lokal +Z) zum Weg
-			m:PivotTo(piv)
-			m:SetAttribute("Nutzer", 0)
-			m:SetAttribute("Stufe", 1)
-			m.Pedal.CanCollide = true
-			-- unsichtbare Kollision: Sockel, Gestell + Balg, Rohr + Ring
-			for _, k in { { V(11.5, 1, 16), CF(0, 0.5, 0.5) }, { V(10, 10, 7.5), CF(-0.5, 6, 0.25) }, { V(2.2, 2.2, 4.5), CF(-0.5, 5.5, -5.25) }, { V(8, 8, 1.5), CF(-0.5, 5.5, -7.75) } } do
-				P(m, "Kollision", k[1], piv * k[2], rgb(255, 255, 255), nil, { Transparency = 1, CanQuery = false })
-			end
-			-- Seifenfilm im Ring (schimmert im Client)
-			local film = deko(m, "Seifenfilm", V(0.15, 5.4, 5.4), piv * CF(-0.5, 5.5, -7.75) * CFrame.Angles(0, math.rad(90), 0), rgb(200, 235, 255), Enum.Material.Glass,
-				{ Shape = Enum.PartType.Cylinder, Transparency = 0.4 })
-			film.Name = "Seifenfilm"
-			-- Trainingskreis ums Pedal (goldener Kreis als Decal)
-			local kreis = deko(m, "TrainKreis", V(6.5, 0.05, 6.5), piv * CF(-0.5, 1.55, 6), rgb(255, 255, 255), nil, { Transparency = 1 })
-			local dc = Instance.new("Decal")
-			dc.Name = "Kreis"
-			dc.Texture = WURFKREIS
-			dc.Face = Enum.NormalId.Top
-			dc.Parent = kreis
-			m:ScaleTo(1.2) -- skaliert um den Pivot (Boden unter der Maschine), Kollision/Kreis/Film wachsen mit
-			m.Parent = T
-		end
+	if DEKO then
 		-- Aufwerten-Schild am Eingang (Prompt: Server, Anzeige mit eigenem Preis: Client)
 		local sv = DEKO:FindFirstChild("AusbauSchild")
 		if sv then

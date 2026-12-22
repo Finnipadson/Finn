@@ -160,3 +160,7 @@ Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es ze
 - Federn/Schuppen/Platten: ALLE `pk.auf`-Treffer sammeln, bevor die erste Reihe gebaut wird - sonst sitzt jede Reihe auf der vorigen und der Belag waechst aus dem Koerper heraus (Drachen-Bart). Treffer mit Normale quer zur Blickrichtung weglassen (abstehende Stifte).
 - Geweihe im Blatt sind links/rechts oft NICHT spiegelgleich: beide Haelften einzeln ausmessen (Hirsch-Tabelle `GEW`).
 - Nur Modus `all` speichert die .blend; vor dem Export im Log auf `BLEND saved` pruefen, sonst wird das alte Modell exportiert.
+
+**Trainingsgerät in 10 Stufen (22.12.2026):** `BubbleSafari/Trainingsgeraet/` mit `geraet_kit.py` (Baukasten) und `trainingsgeraet_build.py` (`-- [1,5|alle] [bilder] [export]`).
+- Eine 16×16-Palettentextur für alles, Leuchtteile als eigene Meshes `SNN_Glow_<farbe>`, Masse in `roblox/geraet_daten.json`.
+- Ersetzt `voxel_training.py` (alter Riesen-Blasebalg).

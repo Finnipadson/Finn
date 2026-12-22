@@ -47,6 +47,8 @@ Eine Runde (pusten bis Tier im Rucksack) dauert **9–18 Sekunden** (mit „Schn
 
 ## 3. Training: der Blasebalg
 
+> **Seit 22.12.2026 ersetzt** durch das Trainingsgerät in 10 Stufen (Horn, Gewichte, Glocke). Aktuelle Preise und XP: `CLAUDE-NOTIZEN.md`, Abschnitt „Trainingsgerät“, und `Daten.lua`.
+
 Riesiger Block-Blasebalg auf einem Kreis am Boden. Spieler stellt sich drauf → Figur tritt in Schleife drauf, Luft pufft als Schaumwölkchen raus, fliegende „+2 XP“. HUD unten: Balken „Stufe 6 – 15/56“, rot **HALT**, gelb **AUTO** (Gamepass). Alle 20–40 s eine **x2-Blase** an zufälliger Bildschirmstelle: antippen → 10 s doppelte XP (sie platzt mit Plopp).
 
 Aufstufen an Ort und Stelle: Preis schwebt über dem Kreis; hineinlaufen mit genug Geld → „Auf Kupfer-Blasebalg verbessert!“, sonst „Nicht genug Geld!“. Gleiche Form, nur **Material/Farbe** wechselt.

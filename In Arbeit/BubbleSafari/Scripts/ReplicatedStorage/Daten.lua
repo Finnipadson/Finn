@@ -5,7 +5,7 @@ local D = {}
 D.TAL_ENDE = 6600 -- Tal endet nach der Kristallhoehle (Biom 6)
 D.RUCKSACK = 10
 D.START_PLAETZE = 6
-D.WDH_ZEIT = 0.8 -- Sekunden pro Blasebalg-Tritt
+D.WDH_ZEIT = 0.8 -- Sekunden pro Pusten ins Trainingsgeraet
 
 D.Biome = {
 	{ id = "Wiese", name = "Blumenwiese", von = 0, bis = 600, gVon = 1, gBis = 2, basis = 1 },
@@ -94,10 +94,18 @@ D.Seifen = {
 	{ name = "Galaxieseife", preis = 300e9, weite = 4.0, glueck = 1.60, icon = 7, farbe = Color3.fromRGB(90, 70, 200) },
 }
 
+-- Trainingsgeraete (heissen im Spielstand und Code weiter Blasebalg/Blasebaelge). Reihenfolge nie aendern.
 D.Blasebaelge = {
-	{ name = "Holz-Blasebalg", preis = 0, xp = 2, farbe = Color3.fromRGB(160, 110, 60), material = Enum.Material.WoodPlanks },
-	{ name = "Kupfer-Blasebalg", preis = 2500, xp = 8, farbe = Color3.fromRGB(200, 120, 70), material = Enum.Material.Metal },
-	{ name = "Lila-Samt-Blasebalg", preis = 60000, xp = 20, farbe = Color3.fromRGB(150, 80, 210), material = Enum.Material.Fabric },
+	{ name = "Holz-Gerät", preis = 0, xp = 2, farbe = Color3.fromRGB(160, 110, 60) },
+	{ name = "Kupfer-Gerät", preis = 2500, xp = 8, farbe = Color3.fromRGB(200, 120, 70) },
+	{ name = "Pilz-Gerät", preis = 60000, xp = 20, farbe = Color3.fromRGB(219, 42, 47) },
+	{ name = "Eis-Gerät", preis = 500e3, xp = 35, farbe = Color3.fromRGB(77, 178, 242) },
+	{ name = "Königs-Gerät", preis = 5e6, xp = 55, farbe = Color3.fromRGB(31, 79, 224) },
+	{ name = "Lava-Gerät", preis = 40e6, xp = 80, farbe = Color3.fromRGB(255, 122, 30) },
+	{ name = "Kristall-Gerät", preis = 250e6, xp = 110, farbe = Color3.fromRGB(150, 80, 210) },
+	{ name = "Overcharge-Gerät", preis = 1.5e9, xp = 150, farbe = Color3.fromRGB(53, 211, 240) },
+	{ name = "Cosmic-Gerät", preis = 10e9, xp = 200, farbe = Color3.fromRGB(90, 60, 190) },
+	{ name = "Divine-Gerät", preis = 75e9, xp = 260, farbe = Color3.fromRGB(255, 214, 74) },
 }
 
 D.Groessen = { { name = "", skala = 1, mult = 1 }, { name = "GROSS", skala = 1.8, mult = 4 }, { name = "RIESIG", skala = 2.8, mult = 9 } }
