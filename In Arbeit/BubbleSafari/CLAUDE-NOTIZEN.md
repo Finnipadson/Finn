@@ -350,3 +350,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Regenbogen läuft über `SurfaceAppearance` (AlphaMode Overlay): `SurfaceAppearance.Color` = Hauptfarbe, `MeshPart.Color` = Zweitfarbe an den hellen Stellen. `MeshPart.Color` allein wirkt bei Texturen mit Durchsicht NICHT. Klappt auch im ViewportFrame.
 - Hochladen aus Luau geht: `AssetService:CreatePlatformContentAsync(editableImage, Enum.AssetType.Image, {Name=...})`. EditableImage im laufenden Spiel ist gesperrt → Paletten vorher hochladen.
 - Testbilder im Edit-Modus: Teilchen laufen nur, wenn die Kamera sie sieht → vor jeder Aufnahme ~3 s warten, nur ein Bild pro Pause.
+
+## Blumenwiese neu (Probe, 22.12.2026, Place-Version 183, umkehrbar)
+- Drei Orte statt gleichförmiger Schlucht: Bauernhof (z 64–235), Sonnenblumenfeld (235–400), Kirschsee (400–600, ab 550 erste Pilze). Hängebrücke z 236, Felsbogen z 400. Nur z 64–600 neu; Eingang z 0–64 und andere Welten wie vorher. Andere Welten erst umbauen, wenn der Stil gefällt.
+- `Bauen/WieseNeu.lua` baut neu (nach Map.lua; legt alles erst ins Lager, darf mehrfach laufen), `Bauen/WieseWechsel.lua` schaltet um: Quelltext per `loadstring` mit `"alt"` oder `"neu"` im Edit-Modus aufrufen. Unbenutzte Fassung liegt unverändert in `ServerStorage.WieseLager` (Attribute `WieseFassung`, `WieseHeim`). Hin und zurück geprüft (alt 30.371 Teile, neu 31.602). **`WieseLager` nicht löschen**, solange nicht entschieden ist.
+- Landschaft = Höhen auf 8er-Raster (`PROFIL` je Ort und Seite, `ENGE` = Engstellen), zu Rechtecken zusammengefasst; für weitere Welten wiederverwendbar. Regel: |x| < 36 zwischen y 6 und 50 frei halten (Flug + Kamera).
+- `WeltBewegung.client.lua` dreht Modelle mit Tag `WeltDreh` (Windmühlenflügel). Neue Wasserfälle müssen direkt in `Map.Gelaende` liegen (LadenAnimation).
+- Falle: Roblox-Teile sind höchstens 2048 lang – die Hochebene „z 48–2400“ lag deshalb real bei z 200–2248. Sonnenblumen schauen nach −Z; positive Drehung = nach −X.
+- Test: Testflug 590 weit, 60 fps, 0 Fehler. Danach nur winzige Höhenversätze gegen Flimmern, kein neuer Playtest.
