@@ -383,5 +383,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `Texturen/welten_seiten.py` (~6 s) malt beide Seiten, z 0–6660, alle 3 Stufen, Abschnitte passend zum Boden. Je Seite und 200 Länge ein Bild (`l_NN`, `r_NN`, 204×168 Einheiten, abgewickelt: Decke, Kante, Wand je Stufe, mit 2 Einheiten Rand gegen Nähte), dazu `ende.png` (Drachentor am Schlucht-Ende), `ids.json`, `tropfen.txt`.
 - Einbau: `Bauen/WeltenSeiten.lua` (nach `Map.lua`): 409 Teile, jeweils `Texture` mit Offset in das gemeinsame Bild. Umschalten: `Bauen/SeitenWechsel.lua` mit `"gemalt"` oder `"alt"`. Alte Teile in `ServerStorage.SeitenLager`, nicht löschen. Die hängenden Tropfen bleiben und wechseln nur die Farbe (`FarbeAlt`/`FarbeGemalt`).
 - Bauernhof-Wiese (`WieseWechsel("neu")`) hat eigene Seiten: vorher `SeitenWechsel("alt")`, beide Skripte brechen sonst ab.
-- Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 30.419 Teile, gemalt 27.378), Testflug bis z 6375 mit 60 fps, 0 Fehler. Die Wände am Startplatz sind unverändert.
+- Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 30.419 Teile, gemalt 27.378), Testflug bis z 6375 mit 60 fps, 0 Fehler. Wände am Startplatz: siehe nächster Abschnitt.
 
+## Gemalte Wände am Startplatz (23.12.2026, Place-Version 191, eingesetzt)
+- `Texturen/start_seiten.py` nutzt die Malwerkzeuge aus `welten_seiten.py`: Stil der Blumenwiese + Türen + Steine mit Pfotenabdruck. Je Stufe ein durchgehender Streifen rund um den Platz (u, von innen links → rechts), 6 Bilder `s_0..5` (Aufbau wie bei der Schlucht), `ids.json`.
+- Einbau `Bauen/StartSeiten.lua` (braucht `SeitenWechsel("gemalt")`), umschalten `Bauen/StartWechsel.lua` mit `"gemalt"`/`"alt"`. Unabhängig von `SeitenWechsel`. Alte Teile in `ServerStorage.StartLager`, nicht löschen. Wird `WeltenSeiten.lua` neu gebaut, danach auch `StartSeiten.lua` neu laufen lassen (die Stirnseiten der Schlucht-Stufen tragen ein `StartBild`).
+- Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 27.378 Teile, gemalt 27.054), Playtest 60 fps, 0 Fehler. Vorher/nachher: `Texturen/start_seiten/bilder/`.

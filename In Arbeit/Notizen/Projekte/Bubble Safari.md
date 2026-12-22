@@ -48,6 +48,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Neue Version mit Shop + OVERCHARGE + COSMIC BUBBLE + BUBBLE TORNADO + DIVINE BREATH veröffentlichen
 - [x] Gemalte Böden für alle sechs Welten (umkehrbar, `BodenWechsel.lua`)
 - [x] Gemalte Seitenwände für alle sechs Welten + Drachentor am Ende (umkehrbar, `SeitenWechsel.lua`)
+- [x] Wände am Startplatz im gleichen Stil gemalt (umkehrbar, `StartWechsel.lua`)
 - [x] Höchstens zwei Designs je Welt mit weichen Übergängen
 - [ ] Gemalte Böden und Seiten im Spiel beurteilen
 - [x] Leeres Bild beim schnellen Flug geklärt: kam nur vom Screenshot-Werkzeug
