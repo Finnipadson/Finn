@@ -14,7 +14,7 @@ local daten = {} -- [model] = { glieder = {[key] = {dp, eltern, teile = {{part, 
 
 local function vorbereiten(m)
 	local piv = m:GetPivot()
-	local d = { glieder = {}, phase = ((m:GetAttribute("TierId") or 0) * 1.37 + math.random() * 6) % 6.28, h = m:GetExtentsSize().Y / m:GetScale() }
+	local d = { glieder = {}, phase = ((m:GetAttribute("TierId") or 0) * 1.37 + math.random() * 6) % 6.28, h = m:GetExtentsSize().Y / m:GetScale(), rad = m:GetAttribute("Art") == "Rosenpfau" }
 	for name, wert in m:GetAttributes() do
 		if name:sub(1, 2) == "J_" then
 			local key = name:sub(3)
@@ -39,7 +39,7 @@ local function vorbereiten(m)
 end
 
 -- Drehung eines Glieds (Modellraum: vorne = -Z, oben = +Y). seite = +1/-1 je nach X des Drehpunkts.
-local function bewegung(key, t, ph, seite, h)
+local function bewegung(key, t, ph, seite, h, breit)
 	if key == "Body" then
 		return CFrame.new(0, h * 0.012 * sin(t * 1.6 + ph), 0)
 	elseif key:sub(1, 3) == "Leg" or key:sub(1, 4) == "Foot" then
@@ -53,6 +53,8 @@ local function bewegung(key, t, ph, seite, h)
 		return CFrame.Angles(rad(-5 * (0.5 + 0.5 * sin(t * 1.3 + ph))), 0, 0)
 	elseif key == "TailFin" then
 		return CFrame.Angles(0, rad(14 * sin(t * 1.4 + ph)), 0)
+	elseif key == "Tail" and breit then -- Pfauenrad: nur leicht neigen
+		return CFrame.Angles(rad(2.5 * sin(t * 0.9 + ph)), 0, rad(1.5 * sin(t * 0.7 + ph)))
 	elseif key:sub(1, 4) == "Tail" then
 		return CFrame.Angles(rad(3 * sin(t * 1.1 + ph)), rad(12 * sin(t * 0.85 + ph)), 0)
 	elseif key:sub(1, 3) == "Ear" then
@@ -60,10 +62,16 @@ local function bewegung(key, t, ph, seite, h)
 		return CFrame.Angles(rad(-4 * zuck), 0, rad(seite * (3 * sin(t * 1.2 + ph) + 10 * zuck)))
 	elseif key:sub(1, 4) == "Wing" then
 		return CFrame.Angles(0, rad(-seite * 3 * sin(t * 0.9 + ph)), rad(seite * 7 * sin(t * 1.0 + ph)))
-	elseif key:sub(1, 7) == "Antenne" then
+	elseif key:sub(1, 6) == "Antenn" then
 		return CFrame.Angles(rad(6 * sin(t * 1.7 + ph)), 0, rad(seite * 5 * sin(t * 1.3 + ph)))
 	elseif key:sub(1, 7) == "Flipper" then
 		return CFrame.Angles(0, 0, rad(seite * 9 * sin(t * 1.2 + ph)))
+	elseif key:sub(1, 3) == "Arm" then -- Arme (Yeti, Skorpion-Scheren)
+		return CFrame.Angles(rad(2.5 * sin(t * 1.1 + ph + seite)), rad(seite * 3 * sin(t * 0.8 + ph)), 0)
+	elseif key:sub(1, 5) == "Lampe" then
+		return CFrame.Angles(rad(7 * sin(t * 1.5 + ph)), 0, rad(6 * sin(t * 1.2 + ph + seite)))
+	elseif key == "Cape" then
+		return CFrame.Angles(rad(1.6 * sin(t * 1.0 + ph) - 1), 0, 0)
 	end
 	return nil
 end
@@ -90,7 +98,7 @@ RunService.RenderStepped:Connect(function()
 			if not g then return CFrame.identity end
 			local basis = if g.eltern and d.glieder[g.eltern] then gelenk(g.eltern) else CFrame.identity
 			local dp = g.dp * skala
-			local r = bewegung(key, t, d.phase, if dp.X >= 0 then 1 else -1, h)
+			local r = bewegung(key, t, d.phase, if dp.X >= 0 then 1 else -1, h, d.rad)
 			w = if r then basis * CFrame.new(dp) * r * CFrame.new(-dp) else basis
 			welt[key] = w
 			return w

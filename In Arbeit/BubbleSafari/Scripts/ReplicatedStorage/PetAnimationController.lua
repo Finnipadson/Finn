@@ -221,6 +221,8 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(rad(-32 * P.maul - 2 - 2 * sin(t * 1.9)), 0, 0)
 	elseif key == "TailFin" then
 		return CFrame.Angles(rad(-8 + 13 * sin(self.schwanz * 0.8) * (0.4 + P.schw) + d.schwN), rad(8 * sin(self.schwanz * 0.5)), 0)
+	elseif key == "Tail" and self.art == "Rosenpfau" then -- Pfauenrad: nur leicht neigen
+		return CFrame.Angles(rad(-6 * P.schwH + 0.4 * d.schwN), 0, rad(3 * sin(self.schwanz * 0.5) * (0.4 + P.schw)))
 	elseif key:sub(1, 4) == "Tail" then
 		local nr = tonumber(key:sub(5)) or 1
 		local kette = self.g.Tail2 ~= nil
@@ -236,11 +238,15 @@ local function drehung(self, key, j, P, d)
 		local falt = (1 - P.flug)
 		local weit = if self.art == "Kristallmotte" then 34 elseif self.beinlang > 0 and self.W < self.H * 1.1 then 16 else 46
 		return CFrame.Angles(rad(8 * cos(f) * P.schlag), rad(-s * weit * falt), rad(s * ((2 + 30 * P.schlag) * sin(f) + 10 * P.flug * P.schlag + d.flug - 6 * falt)))
-	elseif key:sub(1, 7) == "Antenne" then
+	elseif key:sub(1, 6) == "Antenn" then
 		return CFrame.Angles(rad(5 * sin(t * 2.3 + s) + d.ohr * 0.8), 0, rad(s * (4 * sin(t * 1.7) + 6 * P.ohr)))
+	elseif key:sub(1, 3) == "Arm" then
+		return CFrame.Angles(rad(3 * sin(t * 1.4 + s) - 12 * P.schlag), rad(s * 3 * sin(t * 1.1)), 0)
+	elseif key:sub(1, 5) == "Lampe" then
+		return CFrame.Angles(rad(6 * sin(t * 1.9) + d.lose * 0.5), 0, rad(6 * sin(t * 1.5 + s) + d.schwG * 0.4))
 	elseif key:sub(1, 7) == "Flipper" then
 		return CFrame.Angles(rad((P.b[key] or 0) * 0.5), 0, rad(s * (5 * sin(t * 1.6) + 26 * P.schlag * sin(self.fluegel) + 0.7 * d.flug)))
-	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Saddle" then -- lose Teile wackeln nach
+	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" then -- lose Teile wackeln nach
 		return CFrame.new(0, -d.lose * self.H * 0.0011, 0) * CFrame.Angles(rad(d.lose * 0.22), 0, rad(d.schwG * 0.12))
 	end
 	return nil
