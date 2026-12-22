@@ -333,3 +333,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Geprüft im Playtest: Laden vorne/hinten, Kauf Stufe 3→4, Server lehnt Überspringen/Unsinn ab, Reiter, Schloss, „Sicher?“, „!“ bei vollem Rucksack, Wegweiser. Nicht geprüft: Handy, echter Verkauf, zweiter Spieler.
 - Test-Hilfe nur in Studio: Spieler-Attribut `DevGeraet` (Server) setzt die Gerätestufe.
 - Falle: Die erste Palette (134926063524239, mit leeren schwarzen Feldern) blieb am Modell grau/schwarz, obwohl sie als UI-Bild lud. Zweiter Upload ohne schwarze Felder ging sofort. Studio merkt sich Fehlschläge bis zum Neustart des Playtests.
+
+## Mutationen (Stand 22.12.2026: nur Aussehen als Entwurf, noch NICHT im Spiel)
+- Aussehen: `Bauen/MutationFarben.lua` färbt die 8×8-Palette eines Tiers um (nach Helligkeits-Rang), `ReplicatedStorage/Mutation.lua` = Teilchen/Licht + Regenbogen-Farben, `Bauen/MutationProbe.lua` = Testreihe im Edit-Modus. Vergleichsbild: `UI/mutationen_vergleich.png`.
+- Regenbogen läuft über `SurfaceAppearance` (AlphaMode Overlay): `SurfaceAppearance.Color` = Hauptfarbe, `MeshPart.Color` = Zweitfarbe an den hellen Stellen. `MeshPart.Color` allein wirkt bei Texturen mit Durchsicht NICHT. Klappt auch im ViewportFrame.
+- Hochladen aus Luau geht: `AssetService:CreatePlatformContentAsync(editableImage, Enum.AssetType.Image, {Name=...})`. EditableImage im laufenden Spiel ist gesperrt → Paletten vorher hochladen.
+- Testbilder im Edit-Modus: Teilchen laufen nur, wenn die Kamera sie sieht → vor jeder Aufnahme ~3 s warten, nur ein Bild pro Pause.
