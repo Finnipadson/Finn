@@ -17,6 +17,7 @@ local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, r
 	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
 	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", farbe = Color3.fromRGB(205, 160, 255) },
 	tornado = { modul = "Tornado", text = "BUBBLE TORNADO!", farbe = Color3.fromRGB(140, 240, 235) },
+	divine = { modul = "Divine", text = "DIVINE BREATH!", farbe = Color3.fromRGB(255, 222, 120) },
 }
 for _, s in SPEZIAL do task.spawn(function() require(RS:WaitForChild(s.modul)).laden() end) end
 local Remotes = RS:WaitForChild("Remotes")

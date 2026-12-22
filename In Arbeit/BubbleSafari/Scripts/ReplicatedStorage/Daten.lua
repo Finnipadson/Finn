@@ -225,6 +225,7 @@ end
 -- Zeiger 0..1 (unten..oben) -> Faktor, Text
 -- Puste-Leiste (waagerecht, Zeiger 0..1): Mitte = MAX. Rueckgabe: Glueck-Multi, Text, Zonen-Id
 -- Der Multi erhoeht das Glueck (seltenere Tiere, GROSS/RIESIG), NICHT die Weite.
+D.DIVINE_CHANCE = 0.001 -- legendaer: DIVINE BREATH (Fluegel, Himmelsportal, goldene Blase), genau 0,1 %, rein optisch
 D.COSMIC_CHANCE = 0.01 -- noch seltener: COSMIC BUBBLE (Galaxie in der Blase), ebenfalls rein optisch
 D.TORNADO_CHANCE = 0.02 -- BUBBLE TORNADO (viele kleine Blasen werden zu einer grossen), ebenfalls rein optisch
 D.OVERCHARGE_CHANCE = 0.03 -- seltene Spezialanimation beim Pusten (rein optisch, aendert Glueck und Tier nicht)

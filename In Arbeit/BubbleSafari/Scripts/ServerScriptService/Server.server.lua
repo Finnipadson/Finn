@@ -1002,12 +1002,12 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	-- Seltene Spezialanimation, nur Optik; erst hier, damit nur gueltige Pustvorgaenge zaehlen. Ein Wurf fuer alle: nie gleichzeitig, jede Chance bleibt genau
 	local wurf = rng:NextNumber()
 	local spezial
-	for _, s in { { "cosmic", D.COSMIC_CHANCE }, { "tornado", D.TORNADO_CHANCE }, { "overcharge", D.OVERCHARGE_CHANCE } } do
+	for _, s in { { "divine", D.DIVINE_CHANCE }, { "cosmic", D.COSMIC_CHANCE }, { "tornado", D.TORNADO_CHANCE }, { "overcharge", D.OVERCHARGE_CHANCE } } do
 		if wurf < s[2] then spezial = s[1] break end
 		wurf -= s[2]
 	end
 	if RunService:IsStudio() then -- Test-Schalter, nur in Studio: true = immer, false = nie
-		local tests = { cosmic = p:GetAttribute("TestCosmic"), tornado = p:GetAttribute("TestTornado"), overcharge = p:GetAttribute("TestOvercharge") }
+		local tests = { divine = p:GetAttribute("TestDivine"), cosmic = p:GetAttribute("TestCosmic"), tornado = p:GetAttribute("TestTornado"), overcharge = p:GetAttribute("TestOvercharge") }
 		if spezial and tests[spezial] == false then spezial = nil end
 		for name, an in tests do if an then spezial = name end end
 	end

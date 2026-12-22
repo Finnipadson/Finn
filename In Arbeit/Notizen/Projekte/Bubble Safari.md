@@ -36,7 +36,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] OVERCHARGE: seltene Spezialanimation beim Pusten, 3 % (22.12.2026)
 - [x] COSMIC BUBBLE: sehr seltene Spezialanimation mit Galaxie in der Blase, 1 % (22.12.2026)
 - [x] BUBBLE TORNADO: seltene Spezialanimation, viele kleine Blasen verschmelzen zu einer großen, 2 % (22.12.2026)
-- [ ] Neue Version mit Shop + OVERCHARGE + COSMIC BUBBLE + BUBBLE TORNADO veröffentlichen
+- [x] DIVINE BREATH: seltenste Spezialanimation, Himmelsportal, Seifenblasen-Flügel und goldene Blase, 0,1 % (22.12.2026)
+- [ ] Neue Version mit Shop + OVERCHARGE + COSMIC BUBBLE + BUBBLE TORNADO + DIVINE BREATH veröffentlichen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)

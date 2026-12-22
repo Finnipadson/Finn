@@ -249,6 +249,18 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Studio-Videoaufnahme filtert Rauschen (Wind) aus dem Ton, echte Lautstärke über `Sound.PlaybackLoudness` messen.
 - Gemessen am PC: 60 Bilder/s, längstes Bild 23 ms, keine Reste, keine Fehler. Nicht getestet: zwei echte Spieler, R6, Handy, Wurf über den echten Server-Weg (Rucksack war voll).
 
+## DIVINE BREATH: seltenste Spezialanimation (22.12.2026)
+- **0,1 %** (`D.DIVINE_CHANCE = 0.001`), erster Eintrag im gemeinsamen Wurf (danach COSMIC, TORNADO, OVERCHARGE), nie zwei zugleich. `spezial = "divine"`. Rein optisch.
+- `ReplicatedStorage/Divine.lua`: `W.eigen(o)` (Kamera, Farben, HUD aus, andere Töne leise, Anzeige), `W.neu(o)` (Mitspieler), `W.haut(blase)` = Goldhaut (Ordner `Goldhaut`, bleibt bis zum Ende der Blase, Attribut `Sicht` dimmt), `W.anzeige(warten)` = Schriftzug „DIVINE BREATH / 1 IN 1,000“. `viel` = Menge: eigen 1 / Handy 0,65 / Mitspieler 0,7 / Mitspieler am Handy 0,45.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,5 goldene Blase platzt · 0,6 Portal · 1,4 Schweben · 2,2 Flügel (2,86 offen) · 3,1 Atem · 4,0 / 4,27 / 4,55 drei Impulse · 4,92 Flügel zerfallen · 5,78 Landung · 6,0 Übergabe · 6,45 Flug. Blase 10,5 Studs.
+- Flügel: `GLIED` (3 Knochen), `OFFEN`/`HEBEN`/`ZURUECK` (Stellung über die Zeit), 39 Federn je Seite in 3 Reihen, äußere Federn reagieren verzögert (`LAG`).
+- Körper: Posen `D_*` in `PusteFigur.lua`, neuer Wert `flug` (Schweben samt Füßen), `figur.hub` = aktuelle Höhe (nur R15).
+- Kamera `KAMERA` ist auf den Wurfplatz abgestimmt (Geländer, Laternen). Nach Umbau des Wurfplatzes neu prüfen.
+- Kein `CanvasGroup` für Ein-/Ausblenden (GroupTransparency griff in Studio nicht): Deckkraft einzeln setzen, Auflösen über einen schmaler werdenden Rahmen mit `ClipsDescendants`.
+- Texturen + Ton: `UI/divine_bauen.py` → `UI/divine/` (Ton-Asset 81037237960225). Vorschau `UI/divine/vorschau.mp4`.
+- Testen (nur Studio): Attribut `TestDivine` am Spieler auf dem **Server** (true = immer, false = nie). Voller Rucksack: siehe BUBBLE TORNADO.
+- Gemessen am PC: 60 Bilder/s, längstes Bild 40 ms, keine Reste, keine Fehler; 4 Mio. simulierte Würfe: 0,102 %. Nicht getestet: zwei echte Spieler, R6, Handy, Wurf über den echten Server-Weg (Rucksack war voll).
+
 ## Neue Oberfläche + Robux-Shop (22.12.2026, Stil nach TikTok-Video des Users)
 - **Bausteine:** `ReplicatedStorage/NeuUI.lua` (`N.fenster{}`, `N.knopf`, `N.hudKnopf`, `N.zeile`, `N.flaeche`, `N.liste`, `N.tabs`, `N.balken`; Farben `N.FARBE`, `N.SELTEN`). Neue Fenster IMMER damit bauen; es ist immer nur ein Fenster offen. Symbole weiter mit `U.icon("Name")`, neuer Atlas `UI/neu_icons.py`.
 - **HUD:** unten links Pustkraft/Stufe/Geld (`HudLinks`), links Täglich + Shop + Tiere/Seifen/Index (`SeitenLeiste`, im Flug durch die Biom-Liste ersetzt), oben rechts Optionen + Boost-Uhren. Alles über `N.hudSkala()`.

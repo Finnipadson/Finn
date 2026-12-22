@@ -58,6 +58,7 @@ local WARTE = {
 	kipp = 0, -- Kopf zur Seite neigen (Grad)
 	folg = 0, -- 1 = Arme drehen mit dem Oberkoerper mit
 	sch = 0, schv = 0, -- Schultern hoch / nach vorn (in Armlaengen)
+	flug = 0, -- ganze Figur samt Fuessen ueber dem Boden (in Beinlaengen)
 }
 local function pose(t, basis)
 	local p = table.clone(basis or WARTE)
@@ -155,6 +156,25 @@ local function fussDrehung(liste, t) -- Winkel und Hoehe (0..1) des Fusses
 	return w, 0
 end
 
+-- DIVINE BREATH (legendaer, Effekte + Kamera in Divine.lua): innehalten, zum Himmel sehen, schweben, Fluegel oeffnen, tiefer Atem, drei Impulse, betrachten, sinken, landen
+local D_PUST0 = pose({ taille = -6, neig = -2, vor = 0.04, kopf = 7 }, HOCH)
+local D_GUCK = pose({ hoch = -0.04, taille = -4, kopf = 3, kipp = 14, rX = 26, rE = 50, rM = 0.2, rA = 12, lX = 8, lE = 30, lA = 10, stab = -40 }, HOCH)
+local D_HIMMEL = pose({ hoch = 0.01, neig = 3, taille = 11, kopf = 34, kipp = 0, rX = 8, rE = 22, rM = 0, rA = 16, lX = 6, lE = 20, lA = 18, stab = -95, sp = 5 }, D_GUCK)
+local D_HEB = pose({ hoch = 0, neig = 4, taille = 14, kopf = 24, sch = 0.05, schv = -0.08, rX = 4, rE = 16, rA = 40, lX = 2, lE = 16, lA = 42, fR = 0.05, fL = -0.1, fRh = 0.02, fLh = 0.1, zeh = 42, sp = 4, stab = -105, flug = 0.9 }, D_HIMMEL)
+local D_SCHWEB = pose({ taille = 13, kopf = 20, rA = 58, lA = 60, flug = 1.85 }, D_HEB)
+local D_EIN = pose({ neig = -4, taille = -8, kopf = 4, sch = 0.08, schv = 0.1, rA = 26, rX = 22, rE = 46, lA = 28, lX = 22, lE = 48, fRh = 0.12, fLh = 0.2, flug = 1.78 }, D_SCHWEB)
+local D_BREIT = pose({ neig = 7, taille = 20, kopf = 22, sch = 0.05, schv = -0.14, rA = 88, rX = 2, rE = 6, lA = 90, lX = 2, lE = 6, fRh = 0.01, fLh = 0.07, flug = 1.98 }, D_SCHWEB)
+local D_WEIT = pose({ taille = 14, kopf = 18, rA = 74, lA = 76, rE = 12, lE = 12, flug = 1.9 }, D_BREIT)
+local D_MUND = pose({ neig = 4, taille = 11, kopf = 8, sch = 0.05, schv = 0, rX = 50, rE = 60, rM = 0.8, rA = 4, lX = 44, lE = 64, lM = 0.8, lA = 2, stab = 2 }, D_WEIT)
+local D_LUFT = pose({ neig = 9, taille = 21, kopf = 14, sch = 0.14, schv = -0.06, rX = 46, rE = 78, lX = 40, lE = 82, fRh = 0.1, fLh = 0.18, flug = 1.98 }, D_MUND)
+local D_IMP1 = pose({ vor = 0.08, neig = -5, taille = -6, kopf = 8, sch = 0.04, schv = 0.06, rX = 50, rE = 44, lX = 46, lE = 48, stab = -8, fRh = 0.04, fLh = 0.1 }, D_LUFT)
+local D_IMP2 = pose({ vor = 0.14, neig = -10, taille = -11, rE = 30, lE = 34, stab = -14 }, D_IMP1)
+local D_IMP3 = pose({ vor = 0.2, neig = -16, taille = -17, kopf = 14, schv = 0.14, rX = 64, rE = 6, rM = 0.35, rA = 16, lX = 70, lE = 6, lM = 0.2, lA = 24, stab = -28, fR = -0.1, fL = -0.34, fRh = 0.08, fLh = 0.14, zeh = 48 }, D_IMP2)
+local D_STAUN = pose({ vor = 0, neig = 3, taille = 9, kopf = 14, kipp = 4, sch = 0, schv = 0, rX = 16, rE = 18, rM = 0, rA = 44, lX = 14, lE = 20, lM = 0, lA = 50, stab = -80, flug = 1.85 }, D_SCHWEB)
+local D_SINK = pose({ taille = 5, rA = 36, lA = 42, fR = 0.1, fL = -0.12, fRh = 0.05, fLh = 0.12, zeh = 30, kipp = 0, flug = 0.45 }, D_STAUN)
+local D_LAND = pose({ hoch = -0.21, neig = -5, taille = -8, kopf = 12, rX = 24, rE = 34, rA = 26, lX = 18, lE = 30, lA = 32, fRh = 0, fLh = 0, zeh = 0, sp = 8, stab = -68, flug = 0 }, D_SINK)
+local D_STEH = pose({ hoch = -0.03, taille = 4, kopf = 6, dreh = 0, kipp = -9, rX = 24, rE = 52, rM = 0.2, rA = 6, lX = 6, lE = 18, lA = 10, stab = -28 }, WARTE)
+
 -- Dauer der Abschnitte in Sekunden: heben, luft (Ausholen), pusten, reaktion, los (Kamera folgt der Blase)
 local ZEIT = {
 	schwach = { 0.25, 0.25, 0.6, 0.5, 0.4 },
@@ -178,6 +198,12 @@ local function ablauf(zone, schnell)
 		return { art = "tornado", luft = 0.1, pust = 0.12, loesen = 2.98, flug = 3.5, ende = 3.95, bilder = {
 			{ 0, WARTE }, { 0.09, T_HOCH }, { 0.16, T_PUST, "raus" }, { 0.22, T_PUST }, { 0.34, T_GUCK }, { 0.42, T_GUCK }, { 0.56, T_STAUN }, { 0.88, T_SCHWUNG }, { 1, T_SCHWUNG }, { 1.2, T_DREH }, { 1.62, T_DREH2 },
 			{ 1.86, T_AUGE }, { 2.24, T_AUGE }, { 2.42, T_MUND }, { 2.88, T_HALT }, { 2.96, T_DRUCK }, { 2.98, T_DRUCK }, { 3.06, T_STOSS, "raus" }, { 3.18, T_STOSS }, { 3.42, T_STOLZ }, { 3.95, T_STOLZ }, { 4.3, WARTE } } }
+	end
+	if zone == "divine" then -- feste Zeiten, passend zu Divine.lua und zur Tonspur
+		return { art = "divine", luft = 0.1, pust = 3.7, loesen = 4.55, flug = 6, ende = 6.45, bilder = {
+			{ 0, WARTE }, { 0.12, HOCH }, { 0.2, D_PUST0 }, { 0.36, D_GUCK }, { 0.6, D_GUCK }, { 1.0, D_HIMMEL }, { 1.35, D_HIMMEL }, { 1.8, D_HEB }, { 2.2, D_SCHWEB }, { 2.45, D_SCHWEB }, { 2.78, D_EIN }, { 2.92, D_BREIT, "raus" }, { 3.18, D_WEIT },
+			{ 3.45, D_MUND }, { 3.85, D_LUFT }, { 4.0, D_LUFT }, { 4.09, D_IMP1, "raus" }, { 4.26, D_IMP1 }, { 4.34, D_IMP2, "raus" }, { 4.53, D_IMP2 }, { 4.62, D_IMP3, "raus" }, { 4.8, D_IMP3 }, { 5.08, D_STAUN }, { 5.38, D_STAUN },
+			{ 5.7, D_SINK, "rein" }, { 5.8, D_LAND }, { 5.98, D_STEH }, { 6.45, D_STEH }, { 6.8, WARTE } } }
 	end
 	local art = if zone == "max" then "max" elseif schnell then "schnell" elseif zone == "schwach" then "schwach" else "normal"
 	local z = ZEIT[art]
@@ -297,13 +323,13 @@ function P:setzen(name, cf)
 	if j then j.Transform = if self.w >= 1 then cf else j.Transform:Lerp(cf, self.w) end
 end
 
-function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh, fuss) -- fuss = Drehung des Fusses gegen die Huefte (nur bei der ganzen Drehung)
+function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh, fuss, flug) -- fuss = Drehung des Fusses gegen die Huefte (nur bei der ganzen Drehung)
 	local b = self.bein[s]
 	if not b then return end
 	local l1, l2 = b.l1, b.l2
 	local huefte = wurzelPos + rumpf:VectorToWorldSpace(b.h)
 	-- Knoechel-Ziel: unter der ruhenden Huefte, um vorn/hoch verschoben (vorn = -Z)
-	local ziel = Vector3.new(huefte.X, b.h.Y - (l1 + l2) * (1 - hoch), b.h.Z - vorn * (l1 + l2))
+	local ziel = Vector3.new(huefte.X, b.h.Y - (l1 + l2) * (1 - hoch - (flug or 0)), b.h.Z - vorn * (l1 + l2))
 	local ab, vor = huefte.Y - ziel.Y, -(ziel.Z - huefte.Z)
 	local dreh = CFrame.identity
 	if fuss then -- Fuss steht auf einem Kreis um die Koerpermitte, das Bein spreizt sich dorthin
@@ -358,6 +384,19 @@ function P:schritt(dt)
 			end
 			if t > 3 and t < 4 then p.hoch += math.sin((t - 3) * math.pi * 2) * 0.02 end -- sanftes Schweben
 		end
+		if self.lauf.art == "divine" then
+			local s = math.clamp((t - 1.8) / 0.4, 0, 1) * (1 - math.clamp((t - 5.2) / 0.3, 0, 1)) -- schwerelos: Koerper wiegt sich, Beine schwingen nach
+			p.flug += math.sin(t * 2.6) * 0.035 * s
+			p.fR += math.sin(t * 2.6 - 0.9) * 0.05 * s
+			p.fL += math.sin(t * 2.2 - 1.6) * 0.06 * s
+			p.zeh += math.sin(t * 2.6 - 1.3) * 5 * s
+			if t > 3.3 and t < 3.85 then -- der Atem spannt den ganzen Koerper
+				local z = (t - 3.3) / 0.55
+				p.taille += math.noise(jetzt * 27, 1) * 2 * z
+				p.rX += math.noise(jetzt * 31, 4) * 3 * z
+				p.lX += math.noise(jetzt * 30, 5) * 3 * z
+			end
+		end
 		if self.lauf.art == "tornado" then
 			if t > 2.3 and t < 2.93 then -- die Blase zieht: leichtes Zittern
 				local z = (t - 2.3) / 0.63
@@ -378,7 +417,7 @@ function P:schritt(dt)
 		p = table.clone(WARTE)
 	end
 	-- Atmen + Wippen (beim Ablauf fast aus)
-	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" or self.lauf.art == "cosmic" or self.lauf.art == "tornado" then 0 else 0.25) else 1
+	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" or self.lauf.art == "cosmic" or self.lauf.art == "tornado" or self.lauf.art == "divine" then 0 else 0.25) else 1
 	local s1, s2 = math.sin(jetzt * 2.6 + self.phase), math.sin(jetzt * 1.3 + self.phase)
 	p.hoch += (s1 - 1) * 0.012 * ruhe
 	p.taille += s1 * 1.2 * ruhe
@@ -391,13 +430,14 @@ function P:schritt(dt)
 	if self.r15 then
 		local b = self.bein.Right
 		local lang = if b then b.l1 + b.l2 else 2
+		self.hub = p.flug * lang * self.w -- so hoch schwebt die Figur gerade (Studs), lesen die Effekte
 		local rumpf = CFrame.Angles(rad(p.neig), 0, 0)
-		local pos = Vector3.new(0, (p.hoch - (1 - math.cos(rad(p.sp)))) * lang, -p.vor * lang)
+		local pos = Vector3.new(0, (p.hoch + p.flug - (1 - math.cos(rad(p.sp)))) * lang, -p.vor * lang)
 		if ganz then pos += Vector3.new((ganz.hL - ganz.hR) * 0.07 * lang, 0, 0) end -- Gewicht auf das Standbein
 		local gier = if ganz then CFrame.Angles(0, rad(ganz.h), 0) else CFrame.identity
 		self:setzen("Root", gier * CFrame.new(pos) * rumpf)
-		self:beinSetzen("Right", 1, rumpf, pos, p.fR, p.fRh, rad(p.sp), p.zeh, ganz and rad(ganz.fR - ganz.h))
-		self:beinSetzen("Left", -1, rumpf, pos, p.fL, p.fLh, rad(p.sp), p.zeh, ganz and rad(ganz.fL - ganz.h))
+		self:beinSetzen("Right", 1, rumpf, pos, p.fR, p.fRh, rad(p.sp), p.zeh, ganz and rad(ganz.fR - ganz.h), p.flug)
+		self:beinSetzen("Left", -1, rumpf, pos, p.fL, p.fLh, rad(p.sp), p.zeh, ganz and rad(ganz.fL - ganz.h), p.flug)
 		local brust, arme, blick = 0, 0, 0
 		if ganz then brust, arme, blick = ganz.b - ganz.h, ganz.a - ganz.b, ganz.k - ganz.b end -- Nachziehen
 		self:setzen("Waist", CFrame.Angles(rad(p.taille), rad(p.dreh + brust), 0))
