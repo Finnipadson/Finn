@@ -28,10 +28,10 @@ marke(rest, "neu", "Gelaende")
 local alte = {}
 local quellen = Gel:GetChildren()
 local lager = SS:FindFirstChild("WieseLager")
-if lager then for _, c in lager:GetChildren() do if c:GetAttribute("WieseFassung") == "alt" then table.insert(alte, c) end end end
+if lager then for _, c in lager:GetChildren() do if string.find(c:GetAttribute("WieseFassung") or "", "alt") then table.insert(alte, c) end end end
 do
 	for _, p in quellen do
-		if p:GetAttribute("WieseFassung") == "alt" then table.insert(alte, p)
+		if string.find(p:GetAttribute("WieseFassung") or "", "alt") then table.insert(alte, p)
 		elseif p:IsA("BasePart") then
 			local a, b = p.Position.Z - p.Size.Z / 2, p.Position.Z + p.Size.Z / 2
 			local ax = abs(p.Position.X)

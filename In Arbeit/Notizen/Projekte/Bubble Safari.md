@@ -46,7 +46,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Geräteladen statt Verkaufsstand, Verkaufen im Tiere-Fenster (22.12.2026, noch nicht veröffentlicht)
 - [ ] Abschuss auf einem echten Handy testen (Bildrate)
 - [ ] Neue Version mit Shop + OVERCHARGE + COSMIC BUBBLE + BUBBLE TORNADO + DIVINE BREATH veröffentlichen
-- [ ] Neue Blumenwiese (Bauernhof, Sonnenblumenfeld, Kirschsee) beurteilen: behalten oder zurückschalten, dann andere Welten
+- [ ] Neuen gemalten Boden der Blumenwiese beurteilen, dann Böden der anderen Welten
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)
