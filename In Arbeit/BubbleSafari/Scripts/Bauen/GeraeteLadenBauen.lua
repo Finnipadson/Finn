@@ -1,7 +1,7 @@
 -- Bubble Safari: Geraeteladen bauen (ersetzt den alten Verkaufsstand). Im Edit-Modus NACH Map.lua ausfuehren (execute_luau).
 -- 1) Vorlage ServerStorage.BS_Deko.GeraeteLaden aus dem Blender-Modell (voxelladen_geraete.py); 2) Hub.GeraeteStand aufstellen.
 -- Bewegung + Ausstellungsstueck: LadenAnimation.client.lua, Kauffenster: GeraeteLaden.client.lua
-local MODELL, PALETTE = 131926832443996, "rbxassetid://134926063524239"
+local MODELL, PALETTE = 131926832443996, "rbxassetid://128098073799435"
 local V, CF = Vector3.new, CFrame.new
 local Hub, deko = workspace.Map.Hub, game:GetService("ServerStorage").BS_Deko
 local alt = deko:FindFirstChild("GeraeteLaden")
@@ -49,9 +49,9 @@ local str = Instance.new("UIStroke")
 str.Thickness, str.Color = 3, Color3.fromRGB(20, 20, 38)
 str.Parent = t
 t.Parent = sg
-for _, p in { V(4.25, 6.2, -5.75), V(-3.25, 6.2, -5.75), V(-6.25, 7.4, 0) } do
+for _, p in { V(4.25, 6.2, -5.75), V(-3.25, 6.2, -5.75) } do -- kein Licht am Podest: ueberstrahlt helle Geraete
 	local pl = Instance.new("PointLight")
-	pl.Color, pl.Range, pl.Brightness = Color3.fromRGB(255, 210, 120), 12, 1.2
+	pl.Color, pl.Range, pl.Brightness = Color3.fromRGB(255, 210, 120), 8, 0.5
 	pl.Parent = teil("Laternenlicht", V(0.5, 0.5, 0.5), p, 1)
 end
 teil("HornAchse", V(0.4, 0.4, 0.4), V(2.75, 17.25, 1.5), 1)

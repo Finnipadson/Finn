@@ -177,6 +177,13 @@ if RunService:IsStudio() then
 				Spieldaten.speichern(p, false)
 			end
 		end)
+		p:GetAttributeChangedSignal("DevGeraet"):Connect(function() -- Trainingsgeraet-Stufe setzen (Kauf testen)
+			local d, st = Spieldaten.holen(p), p:GetAttribute("DevGeraet")
+			if d and D.Blasebaelge[st] then
+				d.Blasebalg = st
+				attributeSetzen(p)
+			end
+		end)
 	end
 	Players.PlayerAdded:Connect(devHilfe)
 	for _, p in Players:GetPlayers() do devHilfe(p) end

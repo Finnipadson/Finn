@@ -61,7 +61,7 @@ local zeichnen
 
 local function waehlen(i)
 	if wahl ~= i or not drehen then
-		wahl, winkel = i, -0.35
+		wahl, winkel = i, 0
 		drehen = bild(gross, i, 1.02)
 	end
 	zeichnen()
@@ -154,8 +154,8 @@ ich:GetAttributeChangedSignal("Blasebalg"):Connect(function()
 end)
 RunService.RenderStepped:Connect(function(dt)
 	if f.Visible and drehen then
-		winkel += dt * 0.6
-		drehen(winkel)
+		winkel += dt
+		drehen(-0.35 + 0.75 * math.sin(winkel * 0.8)) -- schwenkt hin und her, nie ganz von der schmalen Seite
 	end
 end)
 

@@ -325,9 +325,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Geprüft im Playtest: alle 10 Stufen, keine Überlappung der Nachbarn (8/3/9/10), Training + XP, Glocke, Aufwert-Effekt (nur lokal ausgelöst), Konsole ohne Skriptfehler. NICHT geprüft: echter Kauf am Schild (Server-Ablauf unverändert), zweiter Spieler, echtes Handy. Place-Version 168 gespeichert, NICHT veröffentlicht.
 
 ## Geräteladen + Verkaufen im Tiere-Fenster (22.12.2026)
-- **Geräteladen** ersetzt den Verkaufsstand am Platz (−34, 0, −78): `Hub/GeraeteStand`. Konzept `Konzepte/shop-geraeteladen.webp`, Bau `Blender/_Skripte/voxelladen_geraete.py` → Modell 131926832443996, Palette 134926063524239. Aufstellen im Edit-Modus: `Bauen/GeraeteLadenBauen.lua` NACH `Map.lua`.
+- **Geräteladen** ersetzt den Verkaufsstand am Platz (−34, 0, −78): `Hub/GeraeteStand`. Konzept `Konzepte/shop-geraeteladen.webp`, Bau `Blender/_Skripte/voxelladen_geraete.py` → Modell 131926832443996, Palette 128098073799435. Aufstellen im Edit-Modus: `Bauen/GeraeteLadenBauen.lua` NACH `Map.lua`.
 - **Kaufen nur noch dort:** `GeraeteLaden.client.lua` (eigene ScreenGui `GeraeteUI`, 3D-Bühne + 10 Karten), Remote `GeraetKaufen(i)`; der Server nimmt nur die nächste Stufe an. Der Prompt am `AufwertenSchild` ist weg, das Schild ist jetzt Wegweiser („Neues Gerät!“, sobald das Geld reicht), über dem Laden erscheint derselbe Hinweis.
 - `TrainingsGeraet.schaustueck(stufe)` = stilles Modell für Laden-Podest und Kauffenster (Pivot unten Mitte, Attribute `Hoehe`/`Breite`).
 - `LadenAnimation.client.lua` → `geraeteLaden`: Horn pustet alle 4 s eine Blase, Glocke, Zahnräder, Podest mit dem nächsten kaufbaren Gerät.
 - **Verkaufen:** Fenster `MeineTiere` hat zwei Reiter (`Inhalt.Seite1`/`Seite2`). Rucksack voll → „!“ am Tiere-Knopf, und der Knopf öffnet gleich „Verkaufen“.
-- Stand: eingesetzt in Studio (Edit), aber NOCH NICHT im Playtest geprüft und Place noch nicht gespeichert.
+- Geprüft im Playtest: Laden vorne/hinten, Kauf Stufe 3→4, Server lehnt Überspringen/Unsinn ab, Reiter, Schloss, „Sicher?“, „!“ bei vollem Rucksack, Wegweiser. Nicht geprüft: Handy, echter Verkauf, zweiter Spieler.
+- Test-Hilfe nur in Studio: Spieler-Attribut `DevGeraet` (Server) setzt die Gerätestufe.
+- Falle: Die erste Palette (134926063524239, mit leeren schwarzen Feldern) blieb am Modell grau/schwarz, obwohl sie als UI-Bild lud. Zweiter Upload ohne schwarze Felder ging sofort. Studio merkt sich Fehlschläge bis zum Neustart des Playtests.
