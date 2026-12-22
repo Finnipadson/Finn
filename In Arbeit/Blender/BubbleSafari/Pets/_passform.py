@@ -36,6 +36,10 @@ def _inseln(objs):
         m = np.minimum(L[E[:, 0]], L[E[:, 1]]); N = L.copy(); np.minimum.at(N, E[:, 0], m); np.minimum.at(N, E[:, 1], m); N = N[N]
         if (N == L).all(): break
         L = N
+    G = []                                                                      # Gruppen (Blume, Ohr, Auge ...) bleiben als Ganzes zusammen
+    for o in objs:
+        a = np.zeros(len(o.data.vertices), np.int32); t = o.data.attributes.get("gruppe"); t and t.data.foreach_get("value", a); G.append(a)
+    G = np.concatenate(G); L = np.where(G > 0, k + G, L)
     return np.unique(L, return_inverse=True)[1]
 def _bloecke(A, B, L, lam=50.0, smax=1.2, dreh=0.3, scher=0.07):
     """Jeder Block behaelt seine Form: Verschiebung + Drehung + begrenzte Streckung statt freier Verformung (A Ausgang, B Ziel)."""
@@ -45,14 +49,14 @@ def _bloecke(A, B, L, lam=50.0, smax=1.2, dreh=0.3, scher=0.07):
     X = np.clip(sy, -scher, scher) * (1 - np.eye(3)) + np.einsum("ki,ij->kij", D, np.eye(3)) + np.clip(an, -dreh, dreh)
     return np.einsum("ki,kij->kj", a, X[L]) + cb[L]
 def iou(a, b): return (a & b).sum() / max((a | b).sum(), 1)
-def fit(name, sheet, side_az=90, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34.0, sym=True, step=0.8, maxmove=None, views=("front", "side"), keep=None, starr=0.35, frei=("Body", "Cape", "Laub"), smax=1.16, grob=(), weich=False, fein=11.0, fein_s=(16, 14, 12, 11, 10)):
+def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34.0, sym=True, step=0.8, maxmove=None, views=("front", "side"), keep=None, starr=0.35, frei=("Body", "Cape", "Laub"), smax=1.16, grob=(), weich=False, fein=11.0, fein_s=(16, 14, 12, 11, 10), runden=4):
     """grob = Teile (Geweih, Krallen), die nur grossraeumig mitgehen; keep = Liste von (Teil, Faktor): diese Teile nur anteilig verformen (z. B. Gesicht)."""
     bpy.context.view_layer.update(); objs = _objs(name); P = []
     for o in objs:
         a = np.empty(len(o.data.vertices) * 3, np.float64); o.data.vertices.foreach_get("co", a); M = np.array(o.matrix_world); P.append(a.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
     ct = np.cumsum([0] + [len(p) for p in P]); P = np.concatenate(P) * 100; T = _tris(objs, None); T = T[np.ptp(P[T], axis=1).max(1) > 0.05]
     piv = np.array([o.matrix_world.translation for o in objs]) * 100; P0, piv0 = P.copy(), piv.copy(); Hm = P[:, 2].max() - P[:, 2].min(); P[:, 2] -= P0[:, 2].min(); piv[:, 2] -= P0[:, 2].min()
-    th = math.radians(side_az); U = {"front": np.array([1.0, 0]), "side": np.array([math.cos(th), math.sin(th)])}          # Bild-x aus (x, y)
+    th = math.radians(side_az); fa = math.radians(front_az); U = {"front": np.array([math.cos(fa), math.sin(fa)]), "side": np.array([math.cos(th), math.sin(th)])}          # Bild-x aus (x, y)
     K = {}
     for v in views:
         if v not in sheet: continue
@@ -63,7 +67,7 @@ def fit(name, sheet, side_az=90, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34
     def proj(Q, v): return np.stack([Q[:, :2] @ U[v], Q[:, 2]], 1)
     # Startlage: Modell je Ansicht waagrecht auf die Vorlage schieben (nur Messung, front bleibt mittig)
     for v, k in K.items():
-        b = _sil(proj(P, v), T, k["lo"], k["m"].shape); best = max(range(-30, 31), key=lambda d: iou(k["m"], np.roll(b, d, 1))) if v == "side" or not sym else 0
+        b = _sil(proj(P, v), T, k["lo"], k["m"].shape); best = max(range(-30, 31), key=lambda d: iou(k["m"], np.roll(b, d, 1))) if v == "side" or not sym or front_az else 0
         k["lo"][0] -= best * C; k["iou0"] = iou(k["m"], np.roll(b, best, 1))
     def smooth(q, a, d, sg):                                                   # Gauss-Mittel der Verschiebungen auf Raster, dann bilinear
         G = 6.0; lo = np.minimum(q.min(0), a.min(0)) - G; n = np.ceil((np.maximum(q.max(0), a.max(0)) - lo) / G).astype(int) + 2
@@ -84,7 +88,7 @@ def fit(name, sheet, side_az=90, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34
         if any(o.name.startswith(f"{name}_{k}") for k in grob): GR[ct[i]:ct[i + 1]] = True; GR[n0 + i] = True
     if weich: starr = 0
     def fest(B): return B if weich else np.where(HAUT[:, None], B, _bloecke(P_ur, B, INS))
-    for sigmas, far, steif in ((sigmas, far, True), ((26, 20, 16, 13, 12), far * 0.6, True), ((20, 16, 13, 12, 11), far * 0.45, True), (tuple(fein_s), fein, False)):
+    for sigmas, far, steif in ((sigmas, far, True), ((26, 20, 16, 13, 12), far * 0.6, True), ((20, 16, 13, 12, 11), far * 0.45, True), (tuple(fein_s), fein, False))[:runden]:
         P_start = Q.copy(); bestQ, bestS = Q.copy(), -1
         for it in range(len(sigmas) + 1):
             dx, dy, dz, r = np.zeros(len(Q)), np.zeros(len(Q)), [], {}
@@ -93,10 +97,11 @@ def fit(name, sheet, side_az=90, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34
                 if it == len(sigmas): continue
                 sg = sigmas[it]; (ce, cn), (me, mn) = k["e"], _edge(b); i, ok = _match(me, mn, ce, cn, far / C); j, ok2 = _match(ce, cn, me, mn, far / C)
                 a = np.concatenate([me[ok], me[j[ok2]]]); d = np.concatenate([ce[i[ok]] - me[ok], ce[ok2] - me[j[ok2]]]) * C; a = a * C + k["lo"]
-                if v == "front" and sym: a = np.concatenate([a, a * [-1, 1]]); d = np.concatenate([d, d * [-1, 1]])
+                if v == "front" and sym and not front_az: a = np.concatenate([a, a * [-1, 1]]); d = np.concatenate([d, d * [-1, 1]])
                 if len(a) > 5000: s_ = np.linspace(0, len(a) - 1, 5000).astype(int); a, d = a[s_], d[s_]
                 F = smooth(q, a, d, sg) * step
-                if v == "front": dx += F[:, 0]
+                if v == "front" and sym and front_az: F2 = smooth(proj(Q * [-1, 1, 1], v), a, d, sg) * step; F = np.stack([(F[:, 0] - F2[:, 0]) / 2, (F[:, 1] + F2[:, 1]) / 2], 1)
+                if v == "front": dx += F[:, 0] / U["front"][0]
                 else: dy += F[:, 0] / U["side"][1]
                 dz.append(F[:, 1])
             hist.append(r); sc = sum(r.values()) + min(r.values())

@@ -1,177 +1,54 @@
-"""Kristallmotte - Bubble-Safari-Pet (Kristall, selten), Blockfiguren-Bauweise, nach ansichten-kristall-selten.webp Zeile 2. KEINE Plattform.
-Headless: blender -b --factory-startup --python kristallmotte_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Kristallmotte - Bubble-Safari-Pet nach Konzepte/ansichten-kristall-selten.webp Zeile 2 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): hovering moth, faces -Y. fuzzy violet body upright: abdomen tip z 12 -> thorax z 110..152 -> head z 150..194
-#   (y -88..-46); big glowing cyan square eyes x +-13 z 172 + small pale beak between them; pale lavender fur collar + chevron
-#   down the chest; abdomen of downward fur scales. 2 segmented antennae up to z 216 with outward curls at x +-40 (y -84).
-#   4 wings, fan-shaped from the roots: upper to (142, 206) / down to (100, 108); lower to (110, 58) / (100, 28).
-#   wings: dark vein grid, violet cells -> blue -> cyan rim band, glowing cyan diamond windows in a ring; swept back a little (side view).
-COL = dict(fur="#4D35C3", fur_l="#7446DC", fur_d="#3827A1", fur2="#916BF0", lav="#AC9DF5", pale="#C7E1F7", dark="#261471",
-           vein="#22125E", wv="#5A3ED0", wv_l="#7E5AE6", wb="#366CE4", wb_l="#4CB2F5", wc="#78DFFB", wc_l="#B8F0FF",
-           win="#5CF0FF", win_l="#D8FCFF", glow="#40E8FF", rim="#141040", shine="#FFFFFF", beak="#B8AEF0",
-           pu="#7446DC", pu_l="#916BF0", pu_d="#4D35C3")
-FUR = ("fur", "fur_l", "fur_d", "lav", "pale")
-fur = pk.mix("fur", "fur_l", "fur_d", "fur2")
-KR = 0.12              # wings cupped backwards: y grows with the distance from the wing root (sheet SIDE)
-TILT = 0.36             # wings lean back with height (TOP view shows the wing surface)
-SWEEP = 0.3            # wings swept back: y grows by SWEEP per px of x (side view shows the wing area)
-
-BT = ((12, -26, -12, 5), (22, -34, -10, 10), (36, -42, -10, 16), (52, -52, -14, 23), (70, -60, -18, 27), (88, -66, -22, 28),
-      (104, -72, -26, 27), (116, -78, -30, 26))
-TT = ((110, -80, -28, 26), (124, -90, -30, 32), (136, -90, -34, 31), (146, -84, -40, 24))
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(li="#5C3CA8", li_l="#7652C4", li_d="#422A86", li_dd="#2E1C64", ha="#A8A0E8", ha_l="#CCC8FA", ha_d="#8478D0", ma="#B03CD8", ma_l="#D468F0", fu="#A85CE8", fu_l="#C084F4", fu_d="#8A40D0", sn="#C8C4DC", sn_l="#EAE8F6", sn_d="#8C6CA8", glow="#2CD8F4", hell="#D8FFFF", rimm="#1A1038", brow="#3A2478",
+           w1="#3C1E88", w2="#5A34B4", w3="#7A48DC", w4="#4A5CF0", w5="#3C9CF4", w6="#54CCFA", w7="#8CEBFF", fen="#48E4F8", fen_l="#A0F8FF", cy="#3CC8F0", cy_l="#9CF2FF", cy_d="#1E8CD8", bl="#4C7CF0", bl_l="#8CB4FF", bl_d="#3450C8", pi="#E040E0", pi_l="#F890FF", pi_d="#A82CC0")
+FUR = ("li", "li_l", "li_d", "li_dd", "ha", "ha_l", "ha_d", "ma"); fur = pk.ton(("li", 3), ("li_l", 2), ("li_d", 3)); BL = ("bl_l", "bl", "bl_d", "bl")
 def _body():
-    q, d = part("Body", (0, -50, 100))
-    pk.zbody(q, BT, lambda i, j: fur(i, j, i % 2 == 0), ex=0.7, seed=4, bottom="fur_d")
-    pk.zbody(q, TT, lambda i, j: fur(i + 1, j, True), ex=0.7, seed=6, top="fur")
-    # abdomen scales: rows of fur blades pointing down (concept: lavender spiky segments)
-    for r, z in enumerate((100, 84, 68, 52, 36, 24)):
-        pts = []
-        for a in range(-80, 260, 34 if z > 40 else 48):
-            (x, y, _), nn = pk.zsurf(BT, z, a + r * 11, 1.0, 0.7)
-            pts.append(((x, y, z), nn, (0, 0.2, -1)))
-        pk.fur(q, pts, ("lav", "fur2", "fur_l") if r % 2 else ("fur2", "fur_l", "lav"), L=(13, 18), w=(9, 12), seed=10 + r, th=4.0)
-    # pale chevron collar on the chest (concept FACE / DETAIL B)
-    pts = []
-    for k in range(9):
-        a = 200 + k * 17.5; z = 146 - abs(k - 4) * 5
-        (x, y, _), nn = pk.zsurf(TT, z, a, 1.5, 0.7)
-        pts.append(((x, y, z), nn, (0, -0.1, -1)))
-    pk.fur(q, pts, ("pale", "lav"), L=(18, 24), w=(11, 14), seed=3, th=5.0)
-    pts = []
-    for k in range(7):
-        a = 214 + k * 18.5; z = 128 - abs(k - 3) * 6
-        (x, y, _), nn = pk.zsurf(TT, z, a, 1.5, 0.7)
-        pts.append(((x, y, z), nn, (0, -0.1, -1)))
-    pk.fur(q, pts, ("lav", "pale", "fur2"), L=(16, 22), w=(10, 13), seed=4, th=5.0)
-    # pale fur chevron down the back (sheet BACK view)
-    for r, (T, z0) in enumerate(((TT, 146), (TT, 132), (TT, 118), (BT, 104))):
-        pts = []
-        for k in range(-2, 3):
-            z = z0 - abs(k) * 5; (x_, y, _), nn = pk.zsurf(T, z, 90 + k * 20, 1.5, 0.7)
-            pts.append(((x_, y, z), nn, (0, 0.1, -1)))
-        pk.fur(q, pts, ("lav", "pale") if r % 2 == 0 else ("fur2", "lav"), L=(15, 20), w=(10, 13), seed=20 + r, th=4.5)
-
-def wing_pt(s, x, z, Y0, X0):
-    return (s * x, Y0 + (x - X0) * SWEEP, z)
-def wing(s, key, R, outline, TB, NC, windows, t0=0.12):
-    """Fan-shaped wing from root R (front-view px). outline = points (x, z) around the free edge, ordered by angle.
-    TB = radial band borders 0..1 (few big cells like the concept). Dark vein plate behind, inset coloured cells front + back;
-    windows = {(band, column)} big glowing cyan diamonds with a dark rim."""
-    W, wd = part(f"Wing{key}{'L' if s > 0 else 'R'}", (s * R[0], -40, R[1]), "Body")
-    pol = [(math.atan2(z - R[1], x - R[0]), math.hypot(x - R[0], z - R[1])) for x, z in outline]
-    def rad(a):
-        for (a0, r0), (a1, r1) in zip(pol, pol[1:]):
-            if a0 <= a <= a1: return r0 + (r1 - r0) * (a - a0) / (a1 - a0)
-        return pol[0][1] if a < pol[0][0] else pol[-1][1]
-    A0, A1 = pol[0][0], pol[-1][0]
-    nrm = V((0, -1, 0))
-    def P(t, u):
-        a = A0 + (A1 - A0) * u; r = rad(a) * (t0 + (1 - t0) * t)
-        dz = r * math.sin(a); return V((s * (R[0] + r * math.cos(a)), -40 + r * KR + abs(dz) * TILT, R[1] + dz)) / 100
-    NR = len(TB) - 1
-    def cellcol(i, j):
-        h = (i * 3 + j * 5) % 4
-        if i == NR - 1: return ("wc", "wc_l", "wc", "wc_l")[h]                       # broad pale cyan rim (concept)
-        if i == NR - 2: return ("wb_l", "wc", "wb_l", "wb")[h]
-        if i == NR - 3: return ("wb", "wv_l", "wb", "wv")[h]
-        return ("wv", "fur_d", "wv", "wv_l")[h]                                    # deep violet towards the root
-    TH, TV = 0.05, 0.03
-    for i in range(NR):
-        for j in range(NC):
-            u0, u1, ti0, ti1 = j / NC, (j + 1) / NC, TB[i], TB[i + 1]
-            sub = 2 if i == NR - 1 else 1                                                             # rim band: 2 cells per column
-            c4 = [P(ti0, u0), P(ti0, u1), P(ti1, u1), P(ti1, u0)]
-            nrm = (c4[2] - c4[0]).cross(c4[3] - c4[1]).normalized()
-            if nrm.y > 0: nrm = -nrm
-            for k in range(sub):
-                ua, ub = u0 + (u1 - u0) * k / sub, u0 + (u1 - u0) * (k + 1) / sub
-                c4 = [P(ti0, ua), P(ti0, ub), P(ti1, ub), P(ti1, ua)]
-                pk.bp.hexa(W, [p - nrm * TV / 2 for p in c4], [p + nrm * TV / 2 for p in c4], M["dark"])      # thin seam plate (tile mosaic, no lead lines)
-                cen = sum(c4, V()) / 4; ins = [cen + (p - cen) * 0.93 for p in c4]
-                off = nrm * ((i + j + k) % 2) * 0.006
-                pk.bp.hexa(W, [p - nrm * TH / 2 + off for p in ins], [p + nrm * TH / 2 + off for p in ins], M[cellcol(i, j + k)])
-    for tm, um, h in windows:                                                                          # big glowing hex windows in an arc
-        c = P(tm, um); a = (P(tm + 0.02, um) - P(tm - 0.02, um)).normalized(); b = (P(tm, um + 0.02) - P(tm, um - 0.02)).normalized()
-        b = (b - a * a.dot(b)).normalized(); nn = a.cross(b).normalized()
-        if nn.y > 0: nn = -nn
-        hexa = lambda k: [c + (a * math.cos(t) * 1.55 + b * math.sin(t) * 0.95) * (h * k / 100) for t in [math.pi / 3 * q for q in range(6)]]   # pointy along the wing ray
-        for k, key2, h0, h1 in ((1.32, "fur_d", 0.0, 0.02), (1.0, "win", 0.016, 0.016), (0.32, "win_l", 0.028, 0.014)):
-            for sg in (1, -1):
-                lo = [p_ + nn * sg * (TH / 2 + h0 - 0.006) for p_ in hexa(k)]
-                pk.bp.loft(W, [lo, [p_ + nn * sg * h1 for p_ in lo]], M[key2])
-    # thick dark root bar where the wing meets the body
-    pk.pillow(W, (s * (R[0] + 4), -38, R[1]), (8, 9, 12), M["fur_d"], ch=0.4)
-
-UPPER = ((62, 100), (100, 106), (108, 120), (118, 136), (126, 152), (132, 174), (140, 198), (112, 206), (82, 198), (52, 178))
-LOWER = ((30, 56), (48, 42), (70, 32), (90, 22), (100, 28), (108, 44), (110, 58), (104, 72), (94, 88), (80, 102), (56, 108))
-def _wings():
+    q, d = part("Body", (0, -50, 80)); C = [(0, -68, 116, 24, 22), (0, -60, 96, 28, 27), (0, -48, 72, 25, 25), (0, -34, 50, 18, 19), (0, -22, 34, 10, 11)]; pk.tube(q, C, fur, 18, seed=3, cap0="li", cap1="li_d", ex=.85)
+    pk._pillow0(q, (0, -52, 120), (20, 16, 12), M["li"], (0, 0, 1), (0, 1, 0), ch=.3)
+    for r in range(8):                                                                               # Federringe, vorne helle Mitte
+        t = r / 7; m = 16 - (r > 4) * 4 - (r > 6) * 3; i = t * 3.6; k0 = min(3, int(i)); f = i - k0; a, b = C[k0], C[k0 + 1]; c = [a[j] + (b[j] - a[j]) * f for j in range(5)]
+        for k in range(m):
+            an = 6.283 * (k + .5 * (r % 2)) / m; co, si = math.cos(an), math.sin(an); vorn = -si; p = V((co * (c[3] + 2), c[1] + si * (c[4] + 2), c[2] + 6)); key = ("ha_l", "ha") if vorn > .86 and r < 6 else ("ha", "ha_d") if vorn > .6 and r < 4 else ("li_l", "ma", "li", "fu_d") if r % 3 == 1 else ("li", "li_d", "li_l")
+            pk.feder(q, p, p + V((co * .16, .3 + si * .14, -1)).normalized() * (25 - r * .6), (co, si, .25), 12.5, (key[(k + r) % len(key)],), 6, .15)
+    kt(q, (0, -26, 40), (0, -12, 15), 9, BL)
     for s in (1, -1):
-        wing(s, "U", (24, 128), UPPER, (0, 0.2, 0.38, 0.56, 0.72, 0.87, 1.0), 7, [(0.46, 0.16, 11), (0.56, 0.42, 12.5), (0.6, 0.67, 12.5), (0.5, 0.9, 10), (0.82, 0.52, 8)])   # mosaic of small tiles,
-        wing(s, "D", (22, 88), LOWER, (0, 0.28, 0.52, 0.76, 1.0), 5, [(0.5, 0.28, 10.5), (0.56, 0.68, 10.5), (0.82, 0.48, 7)])                             # windows in an arc
-
-EYE = tuple((a * 1.15, b * 1.25) for a, b in ((-9, -6), (-8, 2), (4, 8), (11, 6), (11, -1), (2, -7)))   # almond eye, outer corner up
-def eye(q, s, c, n):
-    """Glowing almond eye (concept FACE): thin dark rim, cyan glow, light centre, white highlight - not a square goggle."""
-    n, u, sd = pk.frame(n); C = p3(*c); sd = sd * s
-    poly = lambda k, e, da=0, db=0: [C + sd * ((a * k + da) / 100) + u * ((b * k + db) / 100) + n * (e / 100) for a, b in EYE]
-    pk.bp.loft(q, [poly(1.2, -2), poly(1.2, 0.8)], M["rim"])
-    pk.bp.loft(q, [poly(1.0, 0.4), poly(1.0, 1.5)], M["glow"])
-    pk.bp.loft(q, [poly(0.45, 1.0, 0, 0.5), poly(0.45, 2.0, 0, 0.5)], M["win_l"])
-    pk.bp.loft(q, [poly(0.18, 1.4, -3, 2.5), poly(0.18, 2.4, -3, 2.5)], M["shine"])
-EYE_X, EYE_Z = 13, 173
-HT = ((150, -86, -48, 22), (160, -92, -46, 26), (172, -93, -45, 27), (182, -89, -47, 24), (190, -80, -52, 16))
+        l, _ = part(f"Leg{LR(s)}", (s * 28, -66, 108), "Body"); pk.limb(l, [(s * 22, -66, 108, 10, 12), (s * 26, -62, 92, 8, 10), (s * 27, -56, 80, 6, 7)], lambda j: M["li"])
+        for k, (x, y, z, L, c) in enumerate(((20, -82, 112, 19, "ha"), (26, -76, 110, 19, "ha_l"), (29, -64, 106, 19, "ha_d"), (24, -78, 98, 17, "ha_d"), (29, -70, 97, 17, "ha"), (31, -58, 94, 17, "li_l"), (28, -72, 88, 14, "li"))): a = V((s * x, y, z)); pk.feder(l, a, a + V((s * .15, .2, -1)).normalized() * L, (s * .7, -1, .1), 12, (c,), 6, .15)
+        kt(l, (s * 28, -58, 88), (s * 28, -52, 62), 7.5, PI)
+HT = pk.dicht(((-100, 120, 142, 18), (-92, 114, 150, 26), (-76, 112, 154, 29), (-58, 114, 152, 27), (-46, 122, 144, 19)))
 def _head():
-    q, d = part("Head", (0, -66, 170), "Body")
-    pk.zbody(q, HT, lambda i, j: fur(i, j, i >= 3), ex=0.66, seed=7, top="fur")
+    q, d = part("Head", (0, -68, 118), "Body"); pk.ybody(q, HT, fur, n=20, ex=.7, front="li", back="li_d")
+    for r, y in enumerate((-86, -72, -58)):
+        for x in (-22, -8, 8, 22): z = pk.auf(q, "top", x, y)[0][2]; pk.feder(q, (x, y - 6, z - 2), (x * 1.15, y + 12, z + 12 - abs(x) * .2), (0, -.6, 1), 14, (("li_l", "li", "li_d")[(r + int(x)) % 3],), 6, .15)
+    for x, z in ((0, 170), (-14, 164), (14, 164), (-24, 158), (24, 158)): pk.feder(q, (x * .8, -84, 142), (x, -74, z), (0, -1, .3), 11, (("li", "li_l")[x % 2],), 6, .1)
     for s in (1, -1):
-        y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.66) for dx in (-8, 8) for dz in (-7, 7))
-        eye(q, s, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.3, -1, 0.05))
-    pk.bp.chunk(q, p3(0, -96, 160), p3(0, -99, 151), V((0, -1, 0)), 0.07, 0.05, 0.025, 0.02, M["beak"], 0.3)   # pale beak-like proboscis
-    # fur tufts on the crown + cheeks
-    pts = [((s * 16, -70, 192), (s * 0.4, -0.2, 1), (s * 0.4, 0.3, 0.6)) for s in (1, -1)] + [((0, -60, 194), (0, 0.2, 1), (0, 1, 0.3))]
-    pts += [((s * 22, -80, 156), (s, -0.4, -0.2), (s * 0.4, 0.2, -1)) for s in (1, -1)]
-    pk.fur(q, pts, ("fur_l", "fur2"), L=(12, 16), w=(9, 11), seed=8, th=4.0)
-    pts = []                                                                                    # fur ruff around the face (DETAIL B)
+        backen(q, s, [(24, -84, 122), (27, -74, 118), (26, -66, 130), (27, -58, 120), (24, -70, 146), (22, -56, 140), (18, -88, 116)], ("li_l", "li", "ma", "li_d", "li"), 19, 12, d=(.7, .6, -.25), tip=.08)
+        blick(q, s, 16, 134, 9.5, 9.5, 4, .5, ("rimm", "glow", "hell", "hell"), "brow", 5, 6, (-.45, -.1), glanz=False, hoch=1, rand=2.6)
+        with grp(q): pk._pillow0(q, (s * 5, -101, 118), (6, 5, 5), M["li_l"], ch=.3)
+        a, _ = part(f"Antenna{LR(s)}", (s * 8, -78, 152), "Head"); T_ = [(8, -78, 150), (11, -76, 164), (14, -74, 178), (18, -72, 192), (24, -70, 205), (34, -69, 214), (45, -69, 213), (52, -69, 204), (51, -70, 194), (44, -71, 189), (37, -71, 193)]
+        for k, (p, e) in enumerate(zip(T_, T_[1:])): r = 5.6 - k * .15 + (k < 2); pk._limb0(a, [(s * p[0], p[1], p[2], r), (*V((s * p[0], p[1], p[2])).lerp(V((s * e[0], e[1], e[2])), .96), r * .95)], M[("ma", "ma_l")[k % 2] if k < 3 else ("fu", "fu_l", "fu_d")[k % 3]], .22, (0, 1, 0))
+    with grp(q): pk._pillow0(q, (0, -102, 126), (8, 5, 5), M["sn_d"], ch=.3); pk.bp.loft(q, [[p3(-6, -99, 123), p3(6, -99, 123), p3(5, -100, 113), p3(-5, -100, 113)], [p3(-5, -107, 122), p3(5, -107, 122), p3(3, -108, 113), p3(-3, -108, 113)]], M["sn_l"]); pk.zahn(q, (0, -104, 115), (0, -106, 105), 5, "sn")
+def _wing():
+    Yo = lambda x, z: -6 + .783 * abs(x) - .36 * z; Yu = lambda x, z: -25 + .341 * abs(x) - .084 * z
     for s in (1, -1):
-        for k in range(5):
-            z = 152 + k * 9; (x, y, _), nn = pk.zsurf(HT, z, 90 - s * 90 + s * 10, 1.0, 0.66)
-            pts.append(((x, y, z), (nn[0], nn[1] - 0.3, 0), (s * 0.6, 0.5, -0.4)))
-    pk.fur(q, pts, ("lav", "fur2", "fur_l"), L=(14, 19), w=(10, 12), seed=9, th=4.5)
-    pts = []                                                                                    # fluffy head (concept FACE): fur blades all around
-    for r, z in enumerate((160, 172, 184)):
-        for a in range(-40, 221, 26):
-            aa = a + (13 if r % 2 else 0)
-            if 215 < aa % 360 < 325: continue                                                   # face stays free
-            (x, y, _), nn = pk.zsurf(HT, z, aa, 0.5, 0.66)
-            pts.append(((x, y, z), nn, (nn[0] * 0.6, 0.6, 0.5 - r * 0.4)))
-    pk.fur(q, pts, ("fur_l", "fur2", "lav"), L=(13, 17), w=(10, 12), seed=12, th=4.0)
-    # antennae: chains of blocks rising from the crown into an outward curl (front plane, slightly in front of the head)
-    for s in (1, -1):
-        A, _ = part(f"Antenne{'L' if s > 0 else 'R'}", (s * 8, -74, 190), "Head")
-        path = [(s * 7, -72, 188), (s * 9, -75, 196), (s * 12, -78, 204), (s * 16, -81, 212), (s * 23, -83, 219)]
-        C = (40, -86, 209)
-        for k in range(12):
-            phi = math.radians(135 - k * 29); r = 13 * (1 - 0.045 * k)
-            path.append((s * (C[0] + r * math.cos(phi)), C[1], C[2] + r * math.sin(phi)))
-        for k, p in enumerate(path):
-            sz = 5.2 - k * 0.12
-            pk.pillow(A, p, (sz, sz, sz), M["pu_l" if k % 2 else "pu"], ch=0.3, taper=0.9)
-
-_build = pk.build
-def build_thin(*a, **k):
-    P = _build(*a, **k)
-    import bpy
-    for o in bpy.data.collections[f"BK_{pk.NAME}"].all_objects:
-        m = o.modifiers.get("BK_Outline")
-        if m and "_Wing" in o.name: m.thickness *= 0.45
-    return P
-pk.build = build_thin
-
-STEPS = [("body", _body), ("wings", _wings), ("head", _head)]
-pk.main("Kristallmotte", "kristall-selten", 1, COL, FUR, STEPS, HERE, passform=True, light=1.2, side_az=60, moves={"Head": (0, 0, -12)},
-        glow={"win": 1.6, "win_l": 1.2, "glow": 1.6, "wc": 0.35, "wc_l": 0.3},
-        shots=[((-88, -10, 120), 0, 5, 200), ((0, -70, 180), 0, 4, 120)])     # A: Fluegel (Bild links) von vorne, B: Gesicht
+        m = lambda P_: [(s * a, b) for a, b in P_]
+        q, d = part(f"Wing{LR(s)}", (s * 24, -30, 126), "Body")
+        platte(q, m([(24, 118), (26, 136), (46, 160), (78, 183), (102, 180), (108, 164), (100, 140), (88, 121), (60, 114)]), Yo, 2, "w1", .99)
+        for k, P_ in (("w4", [(78, 187), (94, 198), (101, 184), (88, 177)]), ("w5", [(94, 198), (112, 206), (117, 190), (101, 184)]), ("w6", [(112, 206), (129, 213), (128, 196), (117, 190)]), ("w7", [(129, 213), (143, 199), (136, 180), (120, 189), (128, 196)][:3] + [(120, 189)]), ("w6", [(120, 189), (136, 180), (131, 164), (109, 166), (104, 181)]), ("w5", [(131, 164), (123, 148), (104, 153), (109, 166)]), ("w6", [(123, 148), (112, 133), (99, 141), (104, 153)]), ("w5", [(112, 133), (101, 112), (89, 121), (99, 141)]), ("w4", [(101, 112), (86, 108), (68, 109), (73, 120), (89, 121)]), ("w3", [(68, 109), (50, 109), (34, 113), (42, 121), (73, 120)])): platte(q, m(P_), Yo, 4, k, .82)
+        for k, P_ in (("fen", [(56, 151), (66, 164), (80, 160), (83, 148), (73, 141), (60, 143)]), ("fen_l", [(88, 160), (94, 172), (104, 167), (105, 154), (96, 150)]), ("w6", [(76, 174), (86, 182), (98, 177), (88, 170)]), ("fen", [(80, 136), (94, 146), (99, 141), (90, 126), (82, 128)]), ("ma_l", [(38, 128), (58, 143), (66, 137), (48, 125)]), ("w3", [(66, 124), (78, 134), (82, 124)]), ("w3", [(44, 150), (60, 168), (64, 164), (54, 151)])): platte(q, m(P_), Yo, 3.6, k, .7)
+        R = lambda P_, r, keys, Y: strahl(q, [(s * a, Y(a, b), b) for a, b in P_], r, r * .85, keys, 14)
+        R([(24, 126), (38, 151), (56, 170), (78, 187)], 7.5, ("li_d", "li", "li_l"), Yo); R([(78, 188), (96, 200), (114, 208)], 5.5, ("w4", "w5"), Yo)
+        for P_ in ([(26, 124), (50, 146), (70, 168), (88, 176)], [(26, 120), (56, 132), (74, 138), (86, 150), (102, 151)], [(82, 164), (90, 176), (104, 181)], [(74, 138), (80, 124)], [(84, 150), (82, 164)], [(104, 181), (108, 166), (103, 152), (98, 140), (88, 122)]): R(P_, 3.6, ("w1", "w2"), Yo)
+        q, d = part(f"WingU{LR(s)}", (s * 22, -30, 100), "Body")
+        platte(q, m([(22, 104), (46, 104), (62, 101), (82, 90), (88, 66), (66, 48), (44, 52), (32, 72)]), Yu, 2, "w1", .99)
+        for k, P_ in (("w6", [(85, 63), (102, 67), (112, 54), (104, 40), (88, 47)]), ("w7", [(104, 40), (95, 25), (80, 31), (88, 47)]), ("w5", [(68, 51), (85, 63), (88, 47), (80, 31), (62, 38)]), ("w3", [(44, 45), (62, 38), (68, 51), (56, 62), (40, 60)]), ("fu_d", [(86, 96), (94, 82), (102, 67), (88, 64), (78, 84)]), ("w3", [(62, 103), (86, 96), (78, 84), (60, 93)]), ("w2", [(36, 105), (62, 103), (60, 93), (40, 94)])): platte(q, m(P_), Yu, 4, k, .82)
+        for k, P_ in (("fen", [(49, 74), (59, 87), (71, 83), (71, 71), (59, 63)]), ("fen_l", [(66, 91), (76, 94), (80, 86), (74, 80)]), ("ma", [(36, 86), (46, 92), (50, 86), (40, 76)]), ("w3", [(74, 70), (76, 80), (84, 68)]), ("w3", [(42, 66), (48, 72), (54, 64)])): platte(q, m(P_), Yu, 3.6, k, .7)
+        for P_ in ([(24, 98), (46, 76), (58, 62), (68, 50)], [(24, 100), (56, 90), (74, 78), (86, 64)], [(28, 86), (36, 66), (42, 50)]): R(P_, 3.6, ("w1", "w2"), Yu)
+STEPS = [("body", _body), ("head", _head), ("wing", _wing)]
+pk.main("Kristallmotte", "kristall-selten", 1, COL, FUR, STEPS, HERE, side_az=60, light=1.15, glow={"glow": .9, "hell": .8, "fen": .5, "fen_l": .5, "w6": .2, "w7": .25, "pi": .3}, passform=dict(runden=2, far=20, keep=[("Head", .6), ("Antenna", .5), ("Leg", .3)], grob=("Wing",)), shots=[((0, -90, 135), 10, 6, 220), ((70, 0, 130), 20, 8, 330)])

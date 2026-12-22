@@ -1,81 +1,42 @@
-"""Moosmaus - Bubble-Safari-Pet (Pilzwald), Blockfiguren-Bauweise, nach ansichten-pilzwald.webp Zeile 1. KEINE Plattform.
-Headless: blender -b --factory-startup --python moosmaus_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Moosmaus - Bubble-Safari-Pet nach Konzepte/ansichten-pilzwald.webp Zeile 1 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): chibi mouse on 4 short legs, faces -Y. Big head z 70..200 (face y -112), stern brows, cream muzzle + belly,
-#   two huge round ears (x +-70, z 165, r 30) pink inside; moss + 2 toadstools on the head, moss + 3 toadstools on the back;
-#   striped tail on its LEFT side (+x) curling up behind, toadstool on the tip (x 72, z 115..150); peach paws with toes.
-COL = dict(fur="#A87050", fur_l="#C08A64", fur_d="#7E5238", moss="#8CA428", moss_l="#B0C040", moss_d="#62801A", edge="#E8D4C0", cream="#F6E0CC", cream2="#ECD0B6", pink="#F48C7C", pink2="#E07068", pink_l="#FFB4A0",
-           paw="#F2C2A0", paw_l="#FFD8BC", nose="#4A2A22", dark="#3A2418", ring="#E98A40", ring_m="#8A5A36", ring_d="#4A3020",
-           red="#E8452A", red_d="#B8241E", dot="#FFF6EE", stem="#F4E6D2", stem_l="#E2CDB0", iris="#5A3A22")
-FUR = ("fur", "fur_l", "fur_d", "cream", "cream2")
-fur = pk.mix("fur", "fur_l", "fur_d")
-BT = ((-74, 22, 78, 36), (-56, 14, 96, 52), (-20, 12, 106, 60), (20, 14, 104, 58), (50, 20, 94, 50), (66, 34, 76, 30))
-
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(br="#A07E68", br_l="#B6947C", br_d="#866652", br_dd="#6B5042", cream="#F5E0CE", cream2="#E5CBB8", ohr_="#FF9C96", ohr_d="#E87E7C", ohr_h="#FFB4AA", nose="#4A3028", pfo="#F8C49E", pfo_l="#FFD8B8", ri="#5C443C", ri2="#F2A27C", red="#EE4A34", red_d="#D23424", dot="#FFF6EC", stem="#F0E0D2", stem_l="#FFF4E8",
+           rimm="#4A342C", weissa="#FFF4E8", eye="#1C100C", shine="#FFFFFF", brow="#6B4C3E", rot="#F07838", weiss="#FFFFFF", weiss2="#F1ECE8", leaf="#67992A", leaf2="#4A761A", leafl="#82B038")
+FUR = ("br", "br_l", "br_d", "br_dd", "cream", "cream2", "ri", "ri2"); fur = pk.ton(("br", 5), ("br_l", 3), ("br_d", 3)); cr = pk.ton(("cream", 3), ("cream2", 1))
+BT = pk.dicht(((-58, 34, 84, 24), (-46, 26, 88, 40), (-20, 22, 86, 46), (20, 22, 82, 50), (44, 26, 74, 46), (58, 38, 62, 28)))
 def _body():
-    q, d = part("Body", (0, -4, 60))
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a)); c = math.cos(math.radians(a))
-        if i < 3 and sn < -0.1 and abs(c) < 0.75: return M["cream" if (i + j) % 3 else "cream2"]
-        return fur(i, j, 4 < j < 13)
-    pk.ybody(q, BT, mat, n=18, front="cream", back="fur")
+    q, d = part("Body", (0, 0, 55)); pk.ybody(q, BT, lambda i, j: cr(i, j) if i < 5 and abs(math.cos(math.radians(pk.ang(j, 22)))) < .75 and math.sin(math.radians(pk.ang(j, 22))) < .3 else fur(i, j), n=22, ex=.78, front="cream", back="br")
     for s in (1, -1):
-        for y, x, zl in ((-56, 40, 40), (40, 46, 46)):
-            L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * x, y, zl), "Body")
-            if y > 0: pk.pillow(L, (s * 50, 34, 46), (14, 24, 24), lambda j: fur(1, j), (0, 1, 0))        # haunch
-            pk.limb(L, [(s * x, y, zl, 13, 14), (s * x, y - 2, 14, 12, 13)], lambda j: fur(2, j))
-            pk.pillow(L, (s * x, y - 6, 7), (15, 15, 7.5), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * x, y - 21.6, 1, 10, (-5, 0, 5))
-    rnd = random.Random(2); pts = []                                            # blocky moss cushions on the back
-    for y in range(-50, 66, 8):
-        for a in range(6, 180, 11):
-            aa = a + rnd.uniform(-6, 6) + (7 if (y // 10) % 2 else 0); pts.append(pk.ysurf(BT, y + rnd.uniform(-3, 3), aa, -2))
-    pk.moss(q, pts, 3, (5.5, 8.5))
-    for i, (y, a, h, r) in enumerate(((-6, 70, 16, 19), (30, 118, 13, 17), (-34, 135, 11, 15), (44, 52, 11, 14))):
-        p, n = pk.ysurf(BT, y, a, 4); pk.toadstool(q, p, (n[0] * 0.5, 0, 1), h, r, i)
-
-def _tail():
-    q, d = part("Tail", (12, 60, 40), "Body")
-    C = [(12, 60, 40), (36, 74, 42), (60, 86, 54), (76, 92, 74), (82, 94, 96), (82, 92, 116), (80, 88, 136)]
-    for i in range(len(C) - 1):
-        w0, w1 = 12 - i * 0.8, 12 - (i + 1) * 0.8
-        pk.limb(q, [C[i] + (w0, w0), C[i + 1] + (w1, w1)], lambda j, i=i: M[("ring", "ring_m", "ring_d")[i % 3]], up=(0, 0, 1))
-    pk.toadstool(q, C[-1], (0.05, -0.2, 1), 14, 19, 7)
-
-EYE_X, EYE_Z = 28, 124
-HT = ((70, -96, -34, 30), (84, -106, -26, 46), (100, -110, -20, 56), (118, -110, -18, 62), (138, -108, -16, 64), (158, -100, -18, 60), (176, -88, -24, 50), (190, -74, -32, 36), (198, -60, -42, 20))
+        bein(s, True, pk.dicht(((10, -42, 27, 13, 14), (26, -40, 28, 14, 15), (46, -34, 30, 17, 17), (62, -28, 32, 16, 14))), fur, (3, 9.5, 15, 17, ("pfo", "pfo_l")), top="br_l", kissen="pfo"); bein(s, False, pk.dicht(((10, 38, 32, 13, 14), (24, 34, 33, 20, 17), (44, 28, 33, 24, 19), (62, 26, 30, 17, 13))), fur, (3, 9.5, 15, 17, ("pfo", "pfo_l")), top="br_l", kissen="pfo")
+    efeufeld(q, "top", range(-42, 43, 10), range(-36, 50, 10), 3, 10, (0, .3, 0)); 
+    for v in ("left", "right"): efeufeld(q, v, range(-46, 50, 11), (82, 72, 62, 53), 4, 10, (0, .2, -1), lambda u, z: z < 56 + 8 * math.sin(u * .2))
+    efeufeld(q, "front", [x for x in range(-52, 53, 10) if abs(x) > 20], (82, 72, 62, 52), 5, 10); efeufeld(q, "back", range(-40, 41, 11), (74, 64), 5, 10)
+    for p, n, h, r in (((8, 14, 82), (.15, 0, 1), 15, 15), ((24, 44, 70), (.3, .2, 1), 12, 11), ((-46, -26, 72), (-.6, -.1, 1), 13, 13), ((44, -30, 74), (.6, -.1, 1), 11, 10), ((-30, 30, 74), (-.4, .1, 1), 11, 11)): pilz(q, p, n, h, r, int(r))
+    for x, y, z in ((48, -24, 66), (-50, -22, 66), (46, 40, 62)): n = V((x, -8, 6)).normalized(); pk._pillow0(q, tuple(haft(q, (x, y, z), n) + n * 5), (5, 2.5, 3.5), M["rot"], tuple(n))
+HT = pk.dicht(((78, -66, -14, 28), (88, -80, -8, 46), (104, -86, 0, 52), (122, -84, 2, 51), (136, -76, 0, 46), (148, -60, -10, 34)))
 def _head():
-    q, d = part("Head", (0, -60, 90), "Body")
-    def mat(i, j):
-        a = pk.ang(j, 20); z = HT[i][0]; c, sn = math.cos(math.radians(a)), math.sin(math.radians(a))
-        if z < 112 and sn < -0.3: return M["cream" if (i + j) % 3 else "cream2"]
-        if z < 132 and sn < -0.55 and abs(c) > 0.35: return M["cream"]
-        return fur(i, j, z > 160)
-    pk.zbody(q, HT, mat, ex=0.62, seed=6, top="fur")
-    pk.pillow(q, (0, -116, 92), (17, 14, 12), lambda j: M["cream" if j % 2 else "cream2"], ch=0.38)     # muzzle
-    pk.pillow(q, (0, -130, 98), (6.5, 3.5, 4.5), M["nose"], ch=0.45)
+    q, d = part("Head", (0, -34, 80), "Body")
+    def mat(i, j): a = math.radians(pk.ang(j, 24)); z = HT[min(i, len(HT) - 1)][0]; return cr(i, j) if z < 100 and math.sin(a) < .1 else fur(i, j)
+    pk.zbody(q, HT, mat, n=24, ex=.64, seed=8, top="br_l", bottom="cream2")
+    for x, z, w, h, k in ((0, 128, 15, 12, "br_l"), (0, 116, 12, 13, "br_l"), (0, 104, 12, 12, "br")): pk.fleck(q, "front", x, z, w, h, k, 4)
+    with grp(q):
+        pk._limb0(q, [(0, -80, 90, 24, 13), (0, -96, 90, 17, 11), (0, -106, 89, 12, 8)], M["cream"], .3, (0, 0, 1)); pk._limb0(q, [(0, -82, 101, 11, 5), (0, -104, 96, 7, 4)], M["br_l"], .3, (0, 0, 1)); pk._pillow0(q, (0, -110, 95), (8.5, 5.5, 5.5), M["nose"], ch=.4)
+        for s in (1, -1): pk._limb0(q, [(0, -111, 88, 1.2), (s * 5, -110, 84, 1.2), (s * 12, -104, 83.5, 1.2), (s * 18, -95, 87, 1)], M["nose"], .2)
     for s in (1, -1):
-        pk.line(d, [(0, -130.6, 93), (0, -130, 88), (s * 5, -129, 85), (s * 10, -126, 87), (s * 13, -123, 90)], 1.8, 1.4)
-        y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.62) for dx in (-11, 11) for dz in (-13, 13))
-        E = pk.eye(q, (s * EYE_X, y0 - 0.5, EYE_Z), (s * 0.3, -1, 0.05), 12, 14, ("rim", "eye", "iris", "shine"))
-        pk.bp.bar(q, E(-s * 14, 15, -0.03), E(s * 14, 23, -0.03), V((s * 0.3, -1, 0.1)), 0.07, 0.06, M["dark"])   # stern brow: low at the nose
-        e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 62, -42, 184), "Head")
-        pk.ohr(e, (s * 56, -44, 158), (s * 80, -40, 224), (s * 0.45, -0.88, 0.1), 66, 12, ("fur", "fur_l"), ("pink2", "pink", "pink_l"), rows=11,
-               shape=((0.0, 0.55), (0.18, 0.88), (0.45, 1.0), (0.75, 0.9), (0.92, 0.65), (1.0, 0.4)), seed=7 + s)     # big round stepped ear
-    pts = []                                                                     # moss cushion on the head
-    for z in (168, 180, 192):
-        for a in range(0, 360, 20):
-            p, n = pk.zsurf(HT, z, a + (10 if z == 180 else 0), -2, 0.62)
-            if n[1] < -0.6 and z < 186: continue
-            pts.append((p, (n[0] * 0.6, n[1] * 0.6, 1)))
-    pts += [((x, y, 198), (0, 0, 1)) for x, y in ((-12, -60), (12, -58), (-20, -44), (20, -42), (0, -46), (-8, -30), (10, -30))]
-    pk.moss(q, pts, 9, (6, 9))
-    pk.toadstool(q, (0, -62, 196), (0, -0.25, 1), 18, 17, 2)
-    pk.toadstool(q, (24, -38, 192), (0.3, 0.1, 1), 8, 10, 5)
-
-STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE, passform=True, side_az=70,
-        shots=[((48, -50, 178), 20, 5, 150), ((80, 88, 105), 90, 5, 150)])     # A: Ohr + Kopfmoos, B: Ringelschwanz mit Fliegenpilz
+        blick(q, s, 28, 109, 10.5, 12, 3, .4, ("rimm", "weissa", "eye", "shine"), "brow", 7, 6, (-.8, .62), hoch=1, rand=2)
+        backen(q, s, [(44, -62, 96), (48, -46, 90), (48, -30, 98), (40, -66, 84), (46, -48, 80), (46, -30, 84)], ("cream", "cream2", "br_l"), 20, 13)
+        rundohr(s, (s * 62, -22, 162), (s * .55, -1, .05), 31, 41, 15, ("br", "br_l", "br_d"), ("ohr_d", "ohr_", "ohr_h"), (s * .18, .05, 1), .22, piv=(s * 46, -26, 132), m=18)
+    efeufeld(q, "top", range(-38, 39, 10), range(-70, 2, 10), 6, 11, (0, -.4, 0)); efeufeld(q, "front", range(-40, 41, 9), (146, 137), 7, 10, skip=lambda u, z: z < 142 - .16 * abs(u) and abs(u) < 34)
+    for v in ("left", "right"): efeufeld(q, v, range(-24, 8, 9), (140, 128, 116), 8, 10)
+    pilz(q, (-6, -76, 140), (-.05, -.35, 1), 17, 17, 1, 8); pilz(q, (6, -40, 150), (.1, 0, 1), 27, 12, 2); blume(q, (24, -48, 160), (.4, -.8, .7), 10, "weiss", 1, 2)
+    for k, (x, z) in enumerate(((-18, 160), (-10, 172), (-20, 176), (-14, 186), (14, 160), (30, 152))): efeu(q, [((x, -46, z), (0, -1, .3), (math.sin(k * 2), -.1, 1))], 11, k)
+def _tail():
+    q, d = part("Tail", (0, 54, 44), "Body"); C = [(0, 48, 44, 11, 11), (18, 68, 42, 11, 11), (40, 88, 50, 11, 11), (60, 98, 68, 11, 11), (70, 98, 90, 11, 11), (70, 90, 108, 9, 9)]
+    pk.tube(q, C, lambda i, j: M["ri" if (i // 2) % 2 else "ri2"], 12, seed=3, cap1="ri", sub=3); efeu(q, [((74, 84, 104), (.4, -1, .2), (.3, 0, -1)), ((64, 86, 102), (-.6, -.8, .2), (-.6, 0, -1))], 9, 4); pilz(q, (70, 88, 106), (0, -.12, 1), 18, 22, 5, 9)
+STEPS = [("body", _body), ("head", _head), ("tail", _tail)]
+pk.main("Moosmaus", "pilzwald", 0, COL, FUR, STEPS, HERE, side_az=70, gaps=.2, passform=dict(keep=[("Head", .6)]), shots=[((0, -50, 120), 10, 8, 230), ((0, 20, 70), 80, 10, 240)])

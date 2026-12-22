@@ -1,97 +1,45 @@
-"""Polarfuchs - Bubble-Safari-Pet (Schnee), Blockfiguren-Bauweise, nach ansichten-schnee.webp Zeile 3. KEINE Plattform.
-Headless: blender -b --factory-startup --python polarfuchs_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Polarfuchs - Bubble-Safari-Pet nach Konzepte/ansichten-schnee.webp Zeile 3 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): fluffy white arctic fox with pale blue shading on 4 legs, faces -Y. legs z 0..56 with dark blue paws, body y -96..62 z 40..132
-#   +-58 with fluff blocks and a ruff; head y -143..-34 z 92..196 (pointed snout, black nose z 104), blue eyes x +-26 z 146 + stern brows,
-#   ears to z 212 with blue tips; ice crystals along the back (5) and on the bushy tail (y 60..146, z 50..150); tail has a pale blue tip.
-COL = dict(white="#FFFFFF", white2="#F2F6FC", frost="#C5CCEA", frost_d="#8C9DD4", edge="#FFFFFF", paw="#3E67C5", paw_l="#5A80D8", ice="#61B6F0",
-           ice_l="#8FE5FA", ice_d="#3E67C5", eye="#0E1A2E", iris="#2EC4E8", nose="#141A2A", dark="#2E4A8A", inner="#3E67C5")
-FUR = ("white", "white2", "frost")
-fur = lambda i, j, lit=False: M[("white", "white2", "white", "frost")[(i * 3 + j) % 4]] if not lit else M["white"]
-GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
-BT = ((-96, 46, 124, 32), (-80, 34, 134, 50), (-50, 30, 138, 60), (-12, 32, 134, 60), (24, 34, 130, 58), (50, 40, 124, 50), (64, 52, 112, 32))
-EX = 0.74
-
-def blades(q, T, kind, rows, angs, flow, keyf, L=20, w=15, e=-1, ex=EX, seed=1, skip=None):
-    """Pointed fur blades (Hirsch style, NOT cube puffs); keyf(p, n) -> colour keys."""
-    rnd = random.Random(seed); k = 0
-    for i, r in enumerate(rows):
-        for a in angs:
-            aa = a + rnd.uniform(-6, 6) + (8 if i % 2 else 0)
-            p, n = (pk.ysurf if kind == "y" else pk.zsurf)(T, r, aa, e, ex)
-            if skip and skip(p, n): continue
-            k += 1; pk.fur(q, [(p, n, flow(p, n))], keyf(p, n), L=(L, L * 1.2), w=(w, w * 1.1), seed=seed * 100 + k, th=4.5)
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(we="#F2F4FF", we_l="#FFFFFF", we_d="#D6DCF4", la="#B4C4EC", la_d="#8CA4DE", bl="#6A8CD8", bl_d="#4A68B4", nav="#33456F", fu="#4E6CA8", fu_l="#6484C0", ice="#74C8F8", ice_l="#BEECFF", ice_d="#4498EE", nose="#262838", rimm="#141828", yel="#48D4F4", yel_h="#1C9CD8", eye="#0E1420", shine="#FFFFFF", brow="#6484C8", mund="#3C4460")
+FUR = ("we", "we_l", "we_d", "la", "la_d", "bl", "bl_d", "nav"); we = pk.ton(("we", 3), ("we_l", 3), ("we_d", 2)); la = pk.ton(("la", 2), ("la_d", 1), ("we_d", 2)); W = ("we_l", "we", "we_d", "we"); B = ("la", "la_d", "we_d")
+BT = pk.dicht(((-76, 62, 108, 34), (-62, 50, 124, 46), (-34, 46, 144, 50), (4, 60, 150, 50), (36, 62, 144, 48), (62, 66, 128, 36)))
 def _body():
-    q, d = part("Body", (0, -14, 84))
-    pk.ybody(q, BT, lambda i, j: fur(i, j, 4 < j < 13), n=18, ex=EX, front="white", back="white")
-    low = lambda p, n: ("frost", "frost_d") if n[2] < -0.45 else ("white", "frost") if n[2] < 0.0 else ("white", "white2")
-    blades(q, BT, "y", range(-88, 64, 12), range(-30, 215, 20), lambda p, n: (0, 0.85, -0.5), low, 22, 16, seed=3)
-    for k in range(11):                                                           # big chest ruff, pointing down
-        x = -30 + k * 6
-        pk.fur(q, [((x, -104 + abs(x) * 0.3, 112 - (k % 3) * 12), (x * 0.012, -1, -0.2), (x * 0.01, -0.2, -1))], ("white", "white2"), L=(24, 28), w=(14, 16), seed=50 + k, th=5)
+    q, d = part("Body", (0, 0, 95)); pk.ybody(q, BT, lambda i, j: la(i, j) if math.sin(math.radians(pk.ang(j, 24))) < -.7 or math.sin(math.radians(pk.ang(j, 24))) > .9 else we(i, j), n=24, ex=.78, front="we", back="we_d")
+    for r, (z, w, y) in enumerate(((104, 34, -84), (92, 36, -88), (79, 32, -84), (67, 24, -76), (56, 13, -66))):
+        m = (6, 6, 5, 4, 2)[r]
+        for k in range(m): x = (k / (m - 1) - .5) * 2 * w; pk.feder(q, (x, y + abs(x) * .3, z + 10), (x * .9, y - 2 + abs(x) * .3, z - 14), (x * .02, -1, .1), 16, (W[(k + r) % 4],), 7, .3)
+    for v in ("left", "right"): saum(q, v, [(y, z) for z in (138, 122, 106) for y in (-50, -34, -16, 2, 20, 38)], 17, W + ("la",), 20, (0, 1, -.35), 5, .4); saum(q, v, [(y, z) for z in (84, 70) for y in (-14, 0, 14)], 16, B + ("bl",), 20, (0, .7, -.7), 5, .3)
+    saum(q, "top", [(x, y) for y in (-44, -26, -8, 10, 28, 46) for x in (-30, -15, 0, 15, 30)], 16, ("la", "we", "la_d", "we_d"), 21, (0, 1, 0), 5, .35)
+    for x, y, h, r, dy, dx in ((0, -34, 30, 12, .5, 0), (-10, -18, 26, 10, .5, -.2), (10, -20, 24, 10, .4, .25), (0, 4, 52, 17, .55, 0), (-12, 14, 30, 11, .6, -.3), (13, 12, 32, 11, .6, .3), (0, 34, 36, 14, .7, .05), (-11, 44, 22, 9, .8, -.3), (11, 46, 22, 9, .8, .3), (0, 58, 24, 10, 1, 0)): z = pk.auf(q, "top", x, y)[0][2]; kri(q, (x, y, z - 6), (dx, dy, 1), h, r, EIS)
     for s in (1, -1):
-        for y, x, back in ((-74, 30, False), (52, 34, True)):
-            L, ld = part(f"Leg{'B' if back else 'F'}{'L' if s > 0 else 'R'}", (s * x, y, 64), "Body")
-            if back: pk.pillow(L, (s * 38, 46, 76), (18, 28, 28), lambda j: M["white2" if j % 2 else "frost"], (0, 1, 0))
-            pk.limb(L, [(s * x, y, 66, 14, 15), (s * x, y - 2, 30, 13, 14)], lambda j: M["white" if j % 3 else "frost"])
-            pk.limb(L, [(s * x, y - 2, 32, 13.5, 14.5), (s * x, y - 3, 12, 13, 14)], lambda j: M["frost_d" if j % 2 else "frost"])
-            pk.pillow(L, (s * x, y - 8, 7), (15, 17, 7), lambda j: M["paw_l" if j in (4, 5) else "paw"], ch=0.3); pk.toes(ld, s * x, y - 25.6, 1, 10, (-5, 0, 5))
-            for k in range(3):                                                    # fur on the upper leg
-                pk.fur(L, [((s * (x + 12), y - 6 + k * 6, 60 - k * 6), (s, -0.2, 0), (0, 0.3, -1))], ("white", "frost"), L=(16, 18), w=(11, 12), seed=70 + k + (s > 0) * 5, th=4)
-    for k, (y, h, r) in enumerate(((-64, 0.6, 0.16), (-40, 0.7, 0.18), (-16, 0.58, 0.15), (8, 0.4, 0.12), (30, 0.28, 0.1))):   # back crystal clusters
-        z = pk.lerp(BT, y)[1]
-        for dx, f in ((0, 1.0), (-15, 0.62), (15, 0.62)):
-            pk.bp.gem(q, p3(dx, y, z - 4), V((dx * 0.03, 0.25, 1)).normalized(), r * f * 1.15, h * f * 1.35, GEM(), sides=4, turn=0.5, waist=0.35)
-
-def _tail():
-    """Bushy plume rising backwards: white on top, blue underneath + pale blue tip, crystals on top (details-schnee row 3 DETAIL B)."""
-    q, d = part("Tail", (0, 64, 90), "Body")
-    C = [(0, 56, 96, 16, 16), (0, 80, 100, 30, 30), (0, 104, 104, 40, 40), (0, 124, 108, 38, 38), (0, 138, 114, 28, 28), (0, 146, 118, 12, 12)]
-    pk.tube(q, C, lambda i, j: M["frost" if i >= 7 or j in range(9, 15) else ("white", "white2")[(i + j) % 2]], n=16, ex=0.7, seed=5, cap1="frost")
-    rnd = random.Random(6); k = 0
-    for t in [x * 0.33 for x in range(1, 15)]:
-        for a in range(0, 360, 40):
-            aa = a + rnd.uniform(-8, 8) + (20 if int(t * 3) % 2 else 0)
-            p, n = pk.tube_surf(C, t, aa, -1, 0.7); k += 1
-            keys = ("paw_l", "frost_d") if t > 3.9 else ("frost", "frost_d") if t > 3.2 else ("frost_d", "frost") if math.sin(math.radians(aa)) < -0.3 else ("white", "white2")
-            c0, c1 = V(C[min(int(t), 4)][:3]), V(C[min(int(t), 4) + 1][:3])
-            pk.fur(q, [(p, n, tuple((c1 - c0).normalized()))], keys, L=(20, 24), w=(14, 16), seed=200 + k, th=4.5)
-    for t, a, h, r in ((1.2, 90, 0.4, 0.12), (2.0, 80, 0.36, 0.11), (2.8, 95, 0.32, 0.1)):
-        p, n = pk.tube_surf(C, t, a, 2, 0.7); pk.bp.gem(q, p3(*p), V(n).normalized(), r, h, GEM(), sides=4, turn=0.5, waist=0.35)
-
-EYE_X, EYE_Z = 24, 160
-HT = ((-148, 106, 122, 8), (-138, 100, 136, 16), (-120, 100, 156, 30), (-100, 104, 178, 44), (-80, 108, 194, 52), (-58, 114, 196, 50), (-40, 122, 188, 38))
+        v = "left" if s > 0 else "right"
+        l, _ = bein(s, True, pk.dicht(((12, -52, 36, 15, 16), (30, -48, 36, 14, 16), (52, -42, 38, 17, 18), (78, -38, 42, 22, 19), (104, -36, 40, 22, 15))), we, (4, 9.5, 14, 19, ("fu", "fu_l")), top="we", kissen="fu"); saum(l, v, [(y - 38, z) for z in (100, 84, 68) for y in (-14, 0, 13)], 15, W + ("la",), 20, (0, .2, -1), 5, .35); saum(l, "front", [(s * x, z) for z in (92, 76, 60) for x in (30, 44)], 14, W, 19, (0, 0, -1), 5, .35); pk.fleck(l, "front", s * 38, 26, 14, 8, "la_d", 3); pk.fleck(l, v, -48, 28, 14, 9, "bl", 3)
+        l, _ = bein(s, False, pk.dicht(((12, 48, 38, 15, 16), (30, 50, 38, 14, 16), (50, 44, 39, 19, 18), (76, 34, 40, 27, 19), (106, 32, 36, 24, 14))), we, (4, 9.5, 14, 19, ("fu", "fu_l")), top="we", kissen="fu"); saum(l, v, [(y + 34, z) for z in (108, 92, 76) for y in (-18, -4, 10, 22)], 16, W + ("we_l",), 21, (0, .35, -1), 5, .35); pk.fleck(l, v, 52, 28, 14, 9, "la_d", 3)
+HT = pk.dicht(((-104, 96, 124, 22), (-94, 92, 142, 38), (-78, 90, 160, 50), (-58, 92, 172, 54), (-38, 98, 170, 48)))
 def _head():
-    q, d = part("Head", (0, -70, 140), "Body")
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a)); c = math.cos(math.radians(a))
-        if i >= 3 and sn > 0.5 and abs(c) < 0.4: return M["frost"]                 # pale blue stripe over the forehead
-        return M["white" if (i + j) % 3 else "white2"]
-    pk.ybody(q, HT, mat, n=18, ex=0.66, front="white", back="white")
-    blades(q, HT, "y", range(-110, -40, 12), range(40, 145, 20), lambda p, n: (0, 1, -0.2), lambda p, n: ("white", "white2"), 18, 13, ex=0.66, seed=8)   # head fur
-    pk.pillow(q, (0, -149, 118), (6, 3.5, 4.5), M["nose"], ch=0.45)
+    q, d = part("Head", (0, -50, 115), "Body"); pk.ybody(q, HT, we, n=24, ex=.7, front="we_l", back="la")
+    with grp(q):
+        pk._limb0(q, [(0, -94, 116, 21, 17), (0, -112, 111, 15, 12), (0, -128, 108, 11, 9)], M["we_l"], .3, (0, 0, 1)); pk._limb0(q, [(0, -94, 131, 11, 5), (0, -114, 122, 8, 4), (0, -126, 116, 7, 3)], M["we_d"], .3, (0, 0, 1)); pk._pillow0(q, (0, -134, 109), (10, 8, 6.5), M["nose"], ch=.35); pk._pillow0(q, (0, -134, 102), (4, 5, 4), M["nose"], ch=.35)
+        for s in (1, -1): pk._limb0(q, [(0, -132, 98, 1.4), (s * 8, -130, 97, 1.4), (s * 13, -114, 98, 1.4), (s * 19, -100, 103, 1.2)], M["mund"], .2)
     for s in (1, -1):
-        pk.line(d, [(0, -148, 111), (s * 6, -143, 108), (s * 14, -134, 107), (s * 24, -120, 111)], 1.6, 1.2)
-        for k in range(7):                                                        # big cheek ruff: fur blades pointing out + down
-            pk.fur(q, [((s * (40 + (k % 3) * 6), -100 + k * 7, 150 - k * 7), (s, -0.5, -0.1), (s, 0.1, -0.6))], ("white", "white2"), L=(24, 28), w=(15, 17), seed=90 + k + (s > 0) * 10, th=5)
-        y0 = min(pk.yfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.66) for dx in (-9, 9) for dz in (-7, 7))
-        E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.35, -1, 0.05), 11, 8.5, ("rim", "iris", "eye", "shine"), iris=False, e0=-0.05)
-        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 14, -0.01), V((s * 0.35, -1, 0.3)), 0.08, 0.075, M["frost_d"])            # stern brow, light ice-blue like the concept
-        e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 34, -74, 194), "Head")
-        A, B = p3(s * 30, -86, 186), p3(s * 50, -84, 230); n = V((s * 0.35, -1, 0.1)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
-        W, T = 0.25, 0.1
-        sec = lambda k, w, t0, t1: [A + u * k + sd * (x * w) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
-        pk.bp.loft(e, [sec(k, W * f, -T / 2, T / 2) for k, f in ((0.0, 1.0), (0.3, 0.9), (0.6, 0.62))], lambda j: M["white" if j in (3, 4) else "white2"])
-        pk.bp.loft(e, [sec(k, W * f, -T / 2, T / 2) for k, f in ((0.6, 0.62), (0.82, 0.36), (1.0, 0.06))], lambda j: M["frost_d" if j % 2 else "paw_l"])
-        pk.bp.loft(e, [sec(k, W * f, T / 2 - 0.02, T / 2 + 0.02) for k, f in ((0.1, 0.62), (0.35, 0.56), (0.62, 0.34), (0.78, 0.14))], lambda j: M["inner" if j in (3, 4) else "paw"])
-    pk.bp.gem(q, p3(0, -76, 200), V((0, 0.2, 1)).normalized(), 0.09, 0.3, GEM(), sides=4, turn=0.5, waist=0.35)                  # small crystal on the head
-
-STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, passform=True, side_az=70, light=1.15, glow={"ice": 0.8, "ice_l": 0.6, "ice_d": 0.5, "iris": 0.8},
-        shots=[((0, 10, 150), 180, 25, 210), ((0, 110, 95), 90, 5, 210)])     # A: Rueckenkristalle von hinten, B: Schwanz von der Seite
+        blick(q, s, 24, 128, 10, 9.5, 4, .5, ("rimm", "yel", "eye", "shine"), "brow", 8, 8, (-.7, .2), hoch=1, rand=2.2, yel2="yel_h"); pk.fleck(q, "front", s * 14, 116, 7, 10, "ice", 3)
+        backen(q, s, [(44, -82, 112), (50, -66, 106), (52, -50, 112), (38, -84, 102), (44, -66, 96), (46, -48, 100), (50, -64, 122), (54, -48, 126), (36, -70, 90)], ("we_l", "we", "we_d", "we_l"), 30, 16, d=(.72, .62, -.15), tip=.08); backen(q, s, [(52, -58, 138), (52, -44, 146), (50, -56, 152), (46, -44, 162), (52, -36, 118), (50, -34, 134)], ("la", "la_d", "we_d", "la"), 27, 15, d=(.75, .65, .12), tip=.08)
+        e, _ = part(f"Ear{LR(s)}", (s * 36, -54, 164), "Head"); ohr(e, (s * 35, -60, 154), (s * 57, -46, 216), (s * .35, -1, .1), 54, 13, ("la_d", "bl", "la"), ("nav", "nav", "nav"), rows=9, shape=((0, 1), (.25, .95), (.5, .7), (.75, .38), (1, .1)), seed=3 + s, rimw=.2)
+        for x, z, dx, L in ((30, 162, .15, 17), (39, 160, .2, 19), (47, 163, .1, 15), (36, 170, .2, 15)):
+            h = pk.auf(e, "front", s * x, z)
+            if h: a = V(h[0]) + V((0, -3, 0)); pk.feder(e, a, a + V((s * dx, -.05, 1)).normalized() * L, (s * .3, -1, .1), 9, ("we_l", "we"), 5, .1)
+    saum(q, "front", [(x, z) for z, xs in ((144, (-8, 8)), (154, (-16, 0, 16)), (164, (-24, -8, 8, 24))) for x in xs], 14, ("we_l", "we", "we_d"), 19, (0, .5, 1), 5, .3); kri(q, (0, -76, 168), (0, .25, 1), 22, 8, EIS); saum(q, "back", [(x, z) for z in (162, 148, 134, 120, 108) for x in (-36, -18, 0, 18, 36)], 17, B + W, 22, (0, .4, -1), 6, .3); saum(q, "top", [(x, y) for y in (-74, -60, -46) for x in (-24, -8, 8, 24)], 15, ("we", "la", "we_d"), 21, (0, 1, 0), 5, .3)
+def _tail():
+    q, d = part("Tail", (0, 58, 104), "Body"); C = [(0, 50, 106, 15, 15), (0, 68, 92, 23, 23), (0, 92, 82, 32, 32), (0, 114, 96, 34, 34), (0, 122, 122, 25, 26), (0, 118, 142, 13, 14)]
+    pk.tube(q, C, lambda i, j: we(i, j) if i > 3 or (i + j) % 3 else la(i, j), 18, seed=3, cap1="we_d", ex=.9)
+    for v in ("left", "right"):
+        for z0, ys, ks in ((54, (78, 94, 110), ("bl", "bl_d", "la_d")), (66, (66, 82, 98, 114, 128), ("bl", "la_d", "la")), (80, (60, 76, 92, 108, 124), ("we", "la", "we_d")), (96, (66, 80, 96, 112, 128), ("we_l", "we", "we_d")), (112, (92, 106, 120, 132), ("we_l", "we_d", "la")), (126, (102, 114, 126), ("we", "la", "we_l"))): saum(q, v, [(y, z0) for y in ys], 17, ks, 24, (0, .75, .55), 6, .15)
+    saum(q, "back", [(x, z) for z in (72, 88, 104, 120) for x in (-24, -8, 8, 24)], 17, ("we_l", "la", "we", "we_d"), 24, (0, .3, 1), 6, .15)
+    for x, y, z, L in ((14, 74, 122, 30), (-12, 80, 124, 32), (0, 70, 118, 28), (18, 92, 112, 24), (-20, 96, 110, 24)): a = V((x, y, z)); kri(q, a, (x * .01, -.1, 1), L, 8, EIS)
+STEPS = [("body", _body), ("head", _head), ("tail", _tail)]
+pk.main("Polarfuchs", "schnee", 2, COL, FUR, STEPS, HERE, side_az=72, light=1.0, passform=dict(runden=2, far=24, keep=[("Head", .6), ("Ear", .35)]), shots=[((0, -80, 135), 10, 6, 240), ((0, 40, 110), 80, 10, 280)])

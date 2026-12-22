@@ -1,91 +1,35 @@
-"""Kristallechse - Bubble-Safari-Pet (Kristall), Blockfiguren-Bauweise, nach ansichten-kristall.webp Zeile 4. KEINE Plattform.
-Headless: blender -b --factory-startup --python kristallechse_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Kristallechse - Bubble-Safari-Pet nach Konzepte/ansichten-kristall.webp Zeile 4 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): dark blue-purple lizard on 4 sprawled legs, faces -Y. body y -76..72 z 24..100, white throat + belly; big raised
-#   head y -156..-46 z 72..168 with a white jaw + wide grin, glowing purple eyes x +-30 z 138 + stern brows; crown of cyan/purple
-#   crystals to z 205; crystal ridge down the back; tail rises behind and curls forward (y 152, top z 195) with crystals on its
-#   outer edge; sprawled legs to x +-100 with pink claws and cyan shoulder crystals.
-COL = dict(fur="#574CB1", fur_l="#A08AD8", fur_d="#40348A", edge="#C8C0F0", white="#F2F0FA", white2="#DCD8EE", teeth="#FFFFFF", claw="#E070D8", claw_l="#F49AEA",
-           glow="#D84AF8", dark="#1E1640", nose="#2A2050", bl="#219AEB", bl_l="#6EC4F4", bl_d="#1670B8",
-           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#22A8D0", pu="#9A40E0", pu_l="#C88AF4", pu_d="#7230B8")
-FUR = ("fur", "fur_l", "fur_d", "white", "white2")
-fur = pk.mix("fur", "fur_l", "fur_d")
-CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]; BL = lambda: [M["bl_l"], M["bl"], M["bl_d"]]
-BT = ((-76, 34, 100, 36), (-56, 20, 102, 52), (-20, 14, 96, 58), (20, 14, 90, 56), (50, 22, 82, 46), (72, 36, 74, 30))
-EX = 0.72
-def gem(q, p, d, r, h, col, sides=5): pk.bp.gem(q, p3(*p), V(d).normalized(), r, h, col(), sides=sides, turn=0.5, waist=0.42)
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(li="#5E5092", li_l="#7668AC", li_d="#4A3E78", li_dd="#362C5C", we="#E8E2F2", we_l="#F6F2FF", we_d="#CCC4DE", kl="#F07CE8", kl_l="#FFB4F8", glow="#FF3CD8", hell="#FFC8FF", rimm="#120A24", brow="#42346C", nas="#1E1636", cy="#3CC8F0", cy_l="#9CF2FF", cy_d="#1E8CD8", pu="#9A54EE", pu_l="#C896FF", pu_d="#6E34C8", pi="#E46AF2", pi_l="#F8B4FF", pi_d="#B040D8", bl="#4C7CF0", bl_l="#8CB4FF", bl_d="#3450C8")
+FUR = ("li", "li_l", "li_d", "li_dd", "we", "we_l", "we_d"); fur = pk.ton(("li", 3), ("li_l", 2), ("li_d", 3)); dd = pk.ton(("li_d", 2), ("li", 1), ("li_dd", 2)); we = pk.ton(("we", 3), ("we_l", 1), ("we_d", 2)); BL = ("bl_l", "bl", "bl_d", "bl")
+BT = pk.dicht(((-66, 52, 104, 28), (-50, 36, 108, 42), (-20, 38, 108, 48), (20, 40, 102, 48), (56, 42, 92, 44), (82, 44, 80, 30)))
 def _body():
-    q, d = part("Body", (0, 0, 60))
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a)); c = math.cos(math.radians(a))
-        if sn < -0.3 and abs(c) < 0.7 and i < 3: return M["white" if (i + j) % 3 else "white2"]
-        return fur(i, j, 4 < j < 13)
-    pk.ybody(q, BT, mat, n=18, ex=EX, front="white", back="fur")
+    q, d = part("Body", (0, 0, 65)); pk.ybody(q, BT, lambda i, j: we(i, j) if BT[min(i, len(BT) - 1)][0] < -14 and math.sin(math.radians(pk.ang(j, 24))) < .3 and abs(math.cos(math.radians(pk.ang(j, 24)))) < .75 else fur(i, j), n=24, ex=.78, front="we", back="li_d")
+    pk.tube(q, [(0, -78, 98, 32, 24), (0, -60, 78, 33, 28), (0, -46, 58, 32, 26)], lambda i, j: we(i, j) if 200 < pk.ang(j, 20) < 340 or pk.ang(j, 20) < 0 else fur(i, j), 20, seed=5, ex=.7)
     for s in (1, -1):
-        for y in (-50, 50):
-            L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * 50, y, 60), "Body")
-            e = 1 if y > 0 else -1; ye, yf = y + e * 18, y + e * 30
-            pk.limb(L, [(s * 46, y, 62, 22, 24), (s * 72, ye, 50, 19, 21)], lambda j: fur(1, j, j in (2, 3, 4)))
-            pk.limb(L, [(s * 74, ye, 52, 18, 20), (s * 96, yf - 4, 12, 18, 20)], lambda j: fur(2, j))
-            pk.pillow(L, (s * 94, yf - 10, 7), (19, 19, 7.5), lambda j: M["fur_l" if j in (4, 5) else "fur_d"], ch=0.3)
-            for k in (-12, -4, 4, 12):                                             # pink claws
-                pk.bp.chunk(ld, p3(s * 94 + k * 1.1, yf - 24, 7), p3(s * 94 + k * 1.6, yf - 38, 4), V((0, 0, 1)), 0.07, 0.07, 0.045, 0.04, M["claw" if k % 8 else "claw_l"], 0.3)
-            gem(L, (s * 58, y, 82), (s * 0.3, 0, 1), 0.16, 0.38, CY if y < 0 else BL)       # shoulder crystal
-            gem(L, (s * 78, ye, 62), (s * 0.4, -0.2, 1), 0.1, 0.22, PU)
-    for k, y in enumerate((-60, -36, -12, 12, 36, 58)):                            # crystal ridge
-        z = pk.lerp(BT, y)[1]; f = 1.0 - k * 0.09
-        gem(q, (0, y, z - 6), (0, 0.25, 1), 0.26 * f, 0.78 * f, CY)
-        for s in (1, -1):
-            p, n = pk.ysurf(BT, y + 6, 90 - s * 34, -4, EX)
-            gem(q, p, (n[0] * 1.3, 0.2, n[2]), 0.14 * f, 0.4 * f, PU if k % 2 else BL)
-
-def _tail():
-    q, d = part("Tail", (0, 62, 64), "Body")
-    C = [(0, 60, 64), (0, 96, 66), (0, 128, 76), (0, 154, 98), (0, 166, 126), (0, 162, 156), (0, 146, 178), (-4, 124, 184), (-6, 108, 182)]
-    for i in range(len(C) - 1):
-        w0, w1 = 24 - i * 1.6, 24 - (i + 1) * 1.6
-        pk.limb(q, [C[i] + (w0, w0), C[i + 1] + (w1, w1)], lambda j, i=i: fur(i, j, j in (2, 3, 4)), up=(1, 0, 0))
-    cen = V((0, 124, 126))
-    for i in range(1, len(C) - 1):                                                # crystals on the outer edge of the curl
-        p = V(C[i]); out = (p - cen); out.x = 0; out = out.normalized(); w = 24 - i * 1.6
-        gem(q, tuple(p + out * (w * 0.6)), tuple(out + V((0, 0, 0.2))), 0.15 * (1 - i * 0.05), 0.38 * (1 - i * 0.05), (CY, PU, BL)[i % 3])
-    gem(q, C[-1], (-0.1, -1, 0.2), 0.17, 0.46, CY)
-    for s in (1, -1): gem(q, C[-1], (s * 0.6, -1, 0.3), 0.12, 0.34, PU)
-
-EYE_X, EYE_Z = 30, 137
-HT = ((-162, 92, 124, 30), (-150, 86, 132, 40), (-128, 80, 146, 46), (-104, 78, 162, 52), (-80, 80, 168, 52), (-58, 84, 164, 46), (-44, 90, 152, 36))
+        for vv, y, x, P_ in ((True, -16, 54, ((12, -24, 60, 17, 17), (30, -20, 58, 16, 16), (52, -12, 54, 19, 18), (76, -6, 48, 22, 18), (92, -4, 42, 14, 11))), (False, 76, 58, ((12, 84, 62, 17, 17), (30, 80, 60, 17, 16), (54, 70, 58, 26, 21), (76, 64, 52, 26, 19), (92, 62, 44, 15, 11)))):
+            l, _ = bein(s, vv, pk.dicht(P_), fur, (4, 10.5, 17, 16, ("li", "li_l"), "kl", 9), top="li_l", kissen="li_d"); ht = lambda p, dr, h, r, k: kri(l, haft(l, p, dr, 40) - V(dr).normalized() * 4, dr, h, r, k, .42)
+            ht((s * (x + 12), y, 80), (s * 1, -.3, .6), 30, 13, CY); ht((s * (x + 14), y + 6, 52), (s * 1, .1, .3), 26, 12, CY if not vv else BL); ht((s * x, y - 16, 40), (s * .3, -1, .5), 20, 9, BL if vv else CY); ht((s * (x + 10), y + 20, 62), (s * .8, .7, .3), 18, 8, PU)
+    for k, (y, h, r, c) in enumerate(((-36, 44, 14, PI), (-18, 34, 12, CY), (2, 34, 12, CY), (22, 36, 13, BL), (42, 26, 10, CY), (60, 26, 10, PI), (76, 24, 9, CY))): z = pk.auf(q, "top", 0, y)[0][2]; kri(q, (0, y, z - 6), (0, .5, 1), h, r, c); [kri(q, (s * 16, y + 6, z - 9), (s * .6, .5, 1), h * .6, r * .7, (CY, PU, BL)[(k + (s > 0)) % 3]) for s in (1, -1)]
+HT = pk.dicht(((-150, 90, 124, 26), (-142, 84, 134, 38), (-122, 84, 144, 47), (-96, 86, 150, 50), (-70, 90, 146, 45), (-56, 98, 134, 34)))
 def _head():
-    q, d = part("Head", (0, -96, 120), "Body")
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a))
-        if sn < -0.12 and i < 4 or sn < -0.45: return M["white" if (i + j) % 3 else "white2"]   # white lower jaw
-        return fur(i, j, sn > 0.5)
-    pk.ybody(q, HT, mat, n=18, ex=0.44, front="fur", back="fur")
-    yf = lambda x, z: pk.yfront(HT, x, z, 0.44)
-    pk.line(d, [(x, yf(x, 106) - 0.8, 106 + abs(x) * 0.08) for x in (-46, -34, -20, -8, 8, 20, 34, 46)], 2.4, 1.6, key="dark")   # wide grin
-    for x in (-27, -18, -9, 0, 9, 18, 27):                                        # white teeth row under the grin
-        pk.pillow(q, (x, yf(x, 101) - 1.2, 101.5), (4.3, 2.2, 4), M["teeth"], ch=0.2)
+    q, d = part("Head", (0, -66, 108), "Body"); pk.ybody(q, HT, lambda i, j: we(i, j) if math.sin(math.radians(pk.ang(j, 24))) < -.6 else fur(i, j), n=24, ex=.6, front="li_l", back="li_d")
+    with grp(q):
+        pk.quader(q, -28, 28, -158, -128, 106, 126, "li"); pk.quader(q, -15, 15, -160, -124, 112, 132, "li_l"); pk.quader(q, -34, 34, -154, -120, 90, 103, "we_l"); pk.quader(q, -30, 30, -151, -118, 82, 91, "we_d"); pk.quader(q, -33, 33, -153, -120, 102, 107, "rimm")
+        for s in (1, -1):
+            pk.bp.hexa(q, [p3(s * 8, -154, 116), p3(s * 14, -154, 119), p3(s * 14, -154, 124), p3(s * 8, -154, 120)], [p3(s * 8, -161, 116), p3(s * 14, -161, 119), p3(s * 14, -161, 124), p3(s * 8, -161, 120)], M["nas"]); pk.quader(q, s * 32, s * 50, -136, -86, 90, 102, "we"); pk.quader(q, s * 30, s * 51, -138, -84, 103, 113, "li_l")
     for s in (1, -1):
-        pk.pillow(q, (s * 9, -163, 120), (3, 1.5, 2.5), M["nose"], ch=0.45)
-        y0 = min(pk.yfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.44) for dx in (-9, 9) for dz in (-7, 7))
-        E = pk.eye(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.4, -1, 0.05), 11, 8, ("rim", "glow", "eye", "shine"), iris=False, e0=-0.05)
-        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.4, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 9, 7, -0.045), E(s * 11, 13, -0.045), V((s * 0.4, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
-        for x, z, col, r, h, tilt in ((20, 164, PU, 0.19, 0.56, 0.35), (38, 156, CY, 0.17, 0.48, 0.7), (50, 140, BL, 0.14, 0.38, 1.1), (54, 118, PU, 0.1, 0.26, 1.6)):    # crown sides
-            gem(q, (s * x, -72, z), (s * tilt, 0.7, 1), r, h, col)
-        gem(q, (s * 50, -70, 110), (s, 0.1, 0.2), 0.08, 0.2, CY)                     # cheek crystals
-    gem(q, (0, -76, 164), (0, 0.2, 1), 0.24, 0.78, CY)                             # crown centre
-    for y, z, f in ((-66, 162, 0.9), (-50, 150, 0.78)):                             # crown sweeping back over the neck
-        gem(q, (0, y, z), (0, 0.7, 1), 0.2 * f, 0.58 * f, CY)
-        for s in (1, -1): gem(q, (s * 24, y + 4, z - 6), (s * 0.5, 0.7, 1), 0.11 * f, 0.34 * f, PU)
-    gem(q, (0, -128, 144), (0, -0.6, 1), 0.07, 0.16, CY)                            # forehead crystal
-
-STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
-pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, passform=True, light=1.25, side_az=70, moves={"Head": (0, -6, 6), "Tail": (0, -12, 0), "LegFL": (0, 16, 0), "LegFR": (0, 16, 0), "LegBL": (-6, 0, 0), "LegBR": (6, 0, 0)},
-        glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.7, "pu": 0.5, "pu_l": 0.5, "pu_d": 0.4, "bl": 0.7, "bl_l": 0.6, "bl_d": 0.5, "glow": 4.0, "claw": 0.6},
-        shots=[((0, -110, 135), 90, 5, 180), ((0, 120, 130), 90, 5, 170)])     # A: Krone von der Seite, B: Rollschwanz von der Seite
+        blick(q, s, 33, 126, 11, 8.5, 5, .62, ("rimm", "glow", "hell", "hell"), "brow", 8, 9, (-.45, 0), glanz=False, hoch=.5, rand=3)
+        for x, y, z, dx, dy, dz, h, r, c in ((26, -86, 146, .3, .5, 1, 42, 14, PI), (40, -78, 138, .7, .6, .8, 36, 13, BL), (46, -72, 126, .9, .6, .45, 34, 12, CY), (46, -68, 112, .95, .7, .1, 30, 11, CY), (42, -64, 100, .9, .7, -.15, 24, 9, PU), (30, -108, 146, .3, .6, .8, 24, 9, BL), (38, -58, 132, .6, 1, .5, 34, 12, PU), (18, -68, 146, .2, .9, .8, 38, 12, PI)): kri(q, (s * x, y, z - 4), (s * dx, dy, dz), h, r, c)
+    for y, z, h, r, c, dy in ((-128, 142, 18, 9, CY, .5), (-110, 146, 26, 10, BL, .6), (-90, 148, 58, 19, CY, .5), (-68, 144, 46, 15, CY, .8)): kri(q, (0, y, z - 5), (0, dy, 1), h, r, c)
+def _tail():
+    q, d = part("Tail", (0, 78, 66), "Body"); C = [(0, 72, 66, 24, 22), (0, 98, 68, 19, 18), (0, 122, 86, 16, 15), (0, 134, 112, 14, 13), (0, 132, 138, 12, 11), (0, 118, 158, 10, 10), (0, 98, 166, 8, 8)]
+    pk.tube(q, C, dd, 14, seed=3, cap1="li", ex=.75)
+    for y, z, dy, dz, h, r, c in ((92, 84, -.2, 1, 24, 9, PI), (108, 90, -.5, 1, 22, 8, CY), (118, 104, -.9, .7, 22, 8, PI), (136, 90, 1, -.2, 24, 9, PU), (147, 112, 1, 0, 24, 9, PU), (144, 134, 1, .4, 24, 9, PI), (134, 152, .7, 1, 30, 10, BL), (116, 164, .1, 1, 32, 11, CY), (100, 168, -.5, .9, 34, 11, CY), (92, 166, -1, .2, 40, 11, CY), (96, 158, -1, -.5, 28, 9, PI), (120, 80, .8, -.6, 20, 8, PU)): kri(q, (0, y, z), (0, dy, dz), h, r, c)
+STEPS = [("body", _body), ("head", _head), ("tail", _tail)]
+pk.main("Kristallechse", "kristall", 3, COL, FUR, STEPS, HERE, side_az=72, front_az=6, light=1.2, glow={"cy": .5, "cy_l": .4, "cy_d": .4, "pu": .4, "pu_l": .4, "pu_d": .3, "pi": .35, "pi_l": .35, "glow": .9, "hell": .8}, passform=dict(runden=2, far=24, keep=[("Head", .6), ("Tail", .4)]), shots=[((0, -110, 125), 15, 8, 250), ((0, 30, 90), 80, 10, 330)])

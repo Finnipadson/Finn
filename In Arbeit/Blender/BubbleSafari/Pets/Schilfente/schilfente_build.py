@@ -1,85 +1,44 @@
-"""Schilfente - Bubble-Safari-Pet (Sumpf), Blockfiguren-Bauweise, nach ansichten-sumpf.webp Zeile 2. KEINE Plattform.
-Headless: blender -b --factory-startup --python schilfente_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Schilfente - Bubble-Safari-Pet nach Konzepte/ansichten-sumpf.webp Zeile 2 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px, rebuilt from details-sumpf row 2): upright duck, faces -Y. egg body y -68..92 z 26..122 +-76, brown chest bib
-#   (neck to z 70), cream belly + sides; folded wings as SHINGLED feather blocks: brown coverts, olive band, teal speculum,
-#   cream primaries pointing back; cream tail feathers up at the back; white neck ring z 132; BOXY green head z 136..206 with a
-#   darker top cap, wide flat orange bill to y -104 at z 150, yellow eyes with black pupils + stern dark lids at the head corners;
-#   orange legs + webbed feet; 4 cattails + reed blades out of the back on its LEFT (+x) up to z 238.
-COL = dict(body="#EDE2D2", body_l="#F7EEE2", body_d="#D8CAB6", edge="#FFFFFF", brown="#7A4A2E", brown_l="#94603C", green="#3E8E3A", green_l="#5FB04A",
-           green_d="#2A6A2A", cap="#2E6E30", olive="#7A9A4A", olive_d="#5E7E3A", teal="#2FB0A6", collar="#FAF6F0", bill="#FFB21E", bill_d="#E8901A",
-           foot="#FF9A1E", foot_l="#FFB54A", cat="#9A6A2A", cat_d="#7A5220", stalk="#5FA83A", stalk_d="#468A2A", yel="#FFD21E")
-FUR = ("body", "body_l", "body_d", "brown", "brown_l", "green", "green_l", "green_d", "cap", "olive", "olive_d")
-body = pk.mix("body", "body_l", "body_d"); green = pk.mix("green", "green_l", "green_d")
-BT = ((-59, 50, 102, 28), (-52, 36, 114, 48), (-36, 28, 122, 60), (-5, 26, 124, 64), (27, 28, 120, 62), (49, 36, 114, 52), (65, 50, 110, 36), (76, 66, 112, 16))
-EX = 0.72
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(gr="#3E8E4E", gr_l="#5CAE48", gr_d="#2E6E48", gr_dd="#24563C", hals="#FFF0E2", br="#7E4630", br_l="#96583C", br_d="#653626", ta="#D8BEA8", ta_l="#EBD6C4", ta_d="#BCA08C", ol="#7C8A60", ol_d="#5C6A48", grau="#4A5A58", tq="#2EA8B4", sn="#FFA41E", sn_l="#FFBC46", sn_d="#E8820E", nas="#8A4A10", fu="#FF961E", fu_d="#E87A0E",
+           ro="#A86E30", ro_l="#C08440", ro_d="#8A5624", st="#5C9A3A", st_l="#78B44A", rimm="#143020", yel="#FFD21E", yel_h="#FFB000", eye="#120C08", shine="#FFFFFF")
+FUR = ("gr", "gr_l", "gr_d", "gr_dd", "hals", "br", "br_l", "br_d", "ta", "ta_l", "ta_d", "ol", "ol_d", "grau", "tq"); ta = pk.ton(("ta", 3), ("ta_l", 3), ("ta_d", 2)); br = pk.ton(("br", 3), ("br_l", 2), ("br_d", 1)); gr = pk.ton(("gr", 3), ("gr_l", 2), ("gr_d", 2)); gd = pk.ton(("gr_d", 2), ("gr_dd", 1), ("gr", 1)); ol = pk.ton(("ol", 2), ("ol_d", 1), ("grau", 1), ("ta", 1))
+BT = pk.dicht(((-60, 58, 88, 30), (-50, 42, 106, 46), (-24, 32, 114, 56), (12, 30, 116, 58), (44, 36, 110, 52), (68, 48, 100, 38), (82, 62, 88, 20)))
 def _body():
-    q, d = part("Body", (0, 10, 70))
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a))
-        if (i <= 2 and sn > 0.0) or (i == 3 and sn > 0.55): return M["brown" if (i + j) % 3 else "brown_l"]                     # brown chest bib
-        return body(i, j, 4 < j < 13)
-    pk.ybody(q, BT, mat, n=18, ex=EX, front="brown", back="body")
-    tp = [((x, 76, 108 + abs(x) * 0.2), (x / 30, 1, 0.4), (x / 40, 1, 0.9)) for x in (-14, -5, 5, 14)]   # cream tail feathers, up at the back
-    pk.fur(q, tp, ("body_l", "body", "body_d"), L=(20, 26), w=(12, 15), seed=2, th=6.0)
+    q, d = part("Body", (0, 6, 70))
+    def mat(i, j): a = math.radians(pk.ang(j, 26)); z = math.sin(a); return br(i, j) if i < 4 and z > -.45 else ta(i, j) if z < .35 else pk.ton(("br", 2), ("ta", 2), ("ta_l", 1), ("br_l", 1))(i, j)
+    pk.ybody(q, BT, mat, n=26, ex=.72, front="br", back="ta_d")
+    for x, z, w, h, k in ((0, 88, 30, 38, "br"), (-24, 80, 18, 34, "br_l"), (24, 80, 18, 34, "br_l"), (0, 60, 26, 14, "br_d"), (-22, 52, 26, 14, "ta_l"), (6, 48, 26, 12, "ta"), (26, 53, 20, 14, "ta_l")): pk.fleck(q, "front", x, z, w, h, k, 4)
     for s in (1, -1):
-        W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 70, 20, 84), "Body")
-        rows = ((44, ("body_l", "body")), (26, ("olive", "olive_d")), (8, ("olive_d", "teal")), (-10, ("brown", "brown_l")))
-        for r, (a, keys) in enumerate(rows):                                      # folded wing: rows of pointed feather blades flowing back
-            for c, y in enumerate(range(-24 + r * 6, 70, 16)):
-                aa = 90 - s * (90 - a) if s > 0 else 90 + (90 - a)
-                p, n = pk.ysurf(BT, y, aa, 2 + r * 1.5, EX); k = "teal" if (keys[1] == "teal" and 2 <= c <= 3) else keys[0] if keys[1] == "teal" else keys[(c + r) % 2]
-                pk.fur(W, [(p, n, (0, 1, -0.3))], (k, k), L=(24, 29), w=(17, 20), seed=r * 20 + c, th=6.0)
-        prim = [(pk.ysurf(BT, y, 90 - s * 90 if s > 0 else 180, 6, EX)[0], (s, 0.2, 0.1), (0, 1, 0.35)) for y in (66, 74, 82)]
-        pk.fur(W, prim, ("body_l", "body_d"), L=(24, 30), w=(12, 14), seed=3 + s, th=6.0)                     # cream primaries pointing back
-        L, ld = part(f"Leg{'L' if s > 0 else 'R'}", (s * 30, 0, 30), "Body")
-        pk.limb(L, [(s * 30, -6, 38, 8, 8), (s * 31, -16, 10, 7, 7)], lambda j: M["foot"])
-        pk.pillow(L, (s * 33, -36, 6.5), (22, 32, 6.5), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
-        for dx in (-9, 0, 9):
-            pk.line(ld, [(s * 33 + dx * 1.15, -56, 11), (s * 33 + dx * 0.4, -28, 11)], 2.0, 1.0, (0, 0, 1), "bill_d")
-
-def _neck():
-    q, d = part("Neck", (0, -36, 124), "Body")
-    pk.limb(q, [(0, -44, 104, 28, 26), (0, -42, 124, 26, 24)], lambda j: M["brown" if j % 3 else "brown_l"])
-    pk.limb(q, [(0, -42, 123, 27, 25), (0, -41, 134, 27, 25)], lambda j: M["collar"])                                # narrow white ring
-    pk.limb(q, [(0, -41, 133, 25, 23), (0, -40, 146, 25, 23)], lambda j: M["green"])
-    pk.pillow(q, (0, 0, 128), (30, 26, 20), lambda j: M["brown" if j % 3 else "brown_l"], (0, 1, 0.4), ch=0.4)   # nape: head flows into the back
-
-EYE_X, EYE_Z = 28, 172
-HT = ((136, -66, -2, 32), (150, -74, 2, 40), (168, -76, 4, 42), (186, -74, 2, 41), (198, -70, -2, 38), (207, -62, -8, 32))
+        w_, _ = part(f"Wing{LR(s)}", (s * 48, -18, 96), "Body")                                             # Fluegel aus gestuften Bloecken
+        for r, (z, y0, y1, ks) in enumerate(((100, -22, 58, ("ta_l", "ta", "ol", "ta_d", "br_l")), (88, -30, 74, ("ta_l", "ol", "ol_d", "br", "ta")), (76, -32, 82, ("ta", "ta_l", "ol", "br_d", "br")), (64, -28, 74, ("ta_l", "ta", "grau", "grau", "ol")), (52, -18, 66, ("ta", "ta_l", "ol", "ta_d", "ta")), (41, -2, 46, ("ta_d", "ol_d", "ta")))):
+            m = len(ks)
+            for k in range(m): a, b = y0 + (y1 - y0) * k / m, y0 + (y1 - y0) * (k + 1) / m; x = 64 - abs(r - 2) * 1.8 - (k / m) ** 2 * 8 + (k * 7 + r * 3) % 3; pk.quader(w_, s * (x - 12), s * x, a, b + 1.5, z - 6.5, z + 6.5, ks[k], n=(s, 0, 0) if 0 else (0, -1, 0))
+        pk.quader(w_, s * 50, s * 65.5, 34, 45, 58, 70, "tq")
+        l, _ = part(f"Leg{'L' if s > 0 else 'R'}", (s * 27, 6, 34), "Body"); pk.limb(l, [(s * 27, 8, 38, 9, 10), (s * 27, 8, 14, 9, 10)], M["fu"], .15); pk.quader(l, s * 16, s * 38, -4, 22, 0, 14, "fu_d")
+        with grp(l): pk.zehen(l, s * 28, 2, 7, 3, 13, 34, 13, ("fu", "sn_l"), None, 8, .28)
+    t, _ = part("Tail", (0, 62, 84), "Body")
+    for x, z, y1, k in ((-16, 92, 92, "ta_l"), (0, 98, 100, "ta"), (16, 92, 92, "ta_l"), (-10, 80, 88, "br"), (10, 80, 88, "br_l"), (0, 68, 86, "ta_d")): pk.quader(t, x - 9, x + 9, 58, y1, z - 6, z + 6, k)
+    for (x, y, z), (x1, y1, z1), r in (((19, 34, 112), (29, 38, 232), 9), ((31, 46, 108), (52, 66, 207), 8), ((24, 38, 108), (30, 44, 162), 5.5)):                 # Rohrkolben
+        a, b = V((x, y, z)), V((x1, y1, z1)); L = lambda t: a.lerp(b, t); pk._limb0(q, [(*L(0), 2.8), (*L(.66), 2.4)], M["st"], .1)
+        with grp(q): pk._limb0(q, [(*L(.62), r), (*L(.92), r)], lambda j: M[("ro", "ro_l", "ro_d")[j % 3]], .16); pk._limb0(q, [(*L(.92), 3.4), (*L(1), 3.4)], M["ro_d"], .1)
+    for P_ in (((36, 48, 106), (48, 58, 122), (58, 70, 136), (70, 84, 140)), ((16, 22, 108), (18, 24, 134), (14, 18, 150), (8, 10, 158)), ((28, 58, 104), (34, 66, 122), (44, 78, 134), (50, 88, 136))): pk._limb0(q, [(*p, 6 - k * 1.2, 3) for k, p in enumerate(P_)], lambda j: M[("st", "st_l")[j % 2]], .12, (0, 0, 1))
+HT = pk.dicht(((122, -46, 0, 26), (134, -52, 6, 32), (150, -58, 12, 35), (170, -60, 14, 36), (186, -58, 12, 34), (198, -46, 4, 26)))
 def _head():
-    q, d = part("Head", (0, -26, 160), "Neck")
-    def hm(i, j):
-        c = math.cos(math.radians(pk.ang(j, 20)))
-        if i >= 3 and abs(c) < 0.42: return M["cap" if (i + j) % 3 else "green_d"]          # darker crest stripe over the top
-        return green(i, j, 3 < j < 8)
-    pk.zbody(q, HT, hm, ex=0.3, seed=4, top="cap")                                               # BOXY head (flat sides, flat top)
-    pk.pillow(q, (0, -96, 148), (19, 22, 5.5), lambda j: M["bill"], (0, -1, -0.1), ch=0.32, taper=0.98)                      # wide flat bill
-    pk.pillow(q, (0, -92, 139), (16, 18, 4), M["bill_d"], (0, -1, -0.15), ch=0.35, taper=0.95)
+    q, d = part("Head", (0, -20, 112), "Body"); pk.zbody(q, ((106, -48, 2, 26), (112, -48, 2, 25), (124, -46, 0, 24)), lambda i, j: M["hals"], n=16, ex=.6, seed=2, top="hals"); 
+    def mat(i, j): z = HT[min(i, len(HT) - 1)][0]; return gd(i, j) if z < 156 else gr(i, j)
+    pk.zbody(q, HT, mat, n=20, ex=.55, seed=5, top="gr_l", bottom="gr_d")
+    for x, z, w, h, k in ((0, 184, 22, 14, "gr_d"), (0, 172, 18, 12, "gr"), (-20, 186, 18, 12, "gr_l"), (20, 186, 18, 12, "gr_l")): pk.fleck(q, "front", x, z, w, h, k, 4)
+    with grp(q):
+        pk.quader(q, -16, 16, -84, -52, 148, 166, "sn"); pk.quader(q, -17, 17, -98, -58, 142, 154, "sn_l"); pk.quader(q, -18, 18, -108, -66, 138, 146, "sn"); pk.quader(q, -15, 15, -102, -60, 133, 139.5, "sn_d"); [pk.quader(q, s * 6, s * 11, -86, -70, 158, 166.5, "nas") for s in (1, -1)]
     for s in (1, -1):
-        pk.pillow(q, (s * 7, -108, 154), (2.5, 3, 1), M["bill_d"], (0, 0, 1), (0, 1, 0), 0.4)                     # nostrils
-        y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.42) for dx in (-8, 8) for dz in (-8, 8))
-        y0 = min(pk.zfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.3) for dx in (-8, 8) for dz in (-8, 8))
-        E = pk.auge_gelb(q, (s * EYE_X, y0 - 0.6, EYE_Z), (s * 0.35, -1, 0.05), 9.5, 9, ("cap", "yel", "eye", "shine"))
-        pk.braue(q, E, 9.5, 9, "cap", s, th=5, lift=3, drop=8)                             # stern dark-green wedge brow
-
-def _reeds():
-    """4 cattails + reed blades out of the back on its LEFT side (details-sumpf DETAIL A)."""
-    q, d = part("Reeds", (36, 44, 110), "Body")
-    for i, (base, top, h) in enumerate((((26, 30, 112), (30, 40, 238), 34), ((40, 46, 108), (52, 60, 216), 30), ((30, 58, 108), (36, 80, 202), 28), ((46, 34, 106), (56, 28, 194), 26))):
-        A, B = V(base), V(top); u = (B - A).normalized(); c0 = B - u * (h + 6)
-        pk.limb(q, [tuple(A) + (3.8, 3.8), tuple(c0) + (3.4, 3.4)], lambda j: M["stalk" if j % 2 else "stalk_d"], up=(1, 0, 0))
-        pk.limb(q, [tuple(c0) + (7.5, 7.5), tuple(c0 + u * 4) + (9, 9), tuple(B - u * 8) + (9, 9), tuple(B - u * 6) + (6.5, 6.5)], lambda j: M["cat" if j % 2 else "cat_d"], up=(1, 0, 0))
-        pk.limb(q, [tuple(B - u * 6) + (2, 2), tuple(B + u * 6) + (1.6, 1.6)], lambda j: M["cat_d"], up=(1, 0, 0))
-    for i, (a, b, n) in enumerate((((34, 40, 108), (60, 44, 160), (0, -1, 0.3)), ((30, 56, 108), (50, 66, 166), (0.3, -1, 0.3)), ((22, 40, 108), (6, 24, 168), (-1, -0.4, 0.3)),
-                                   ((40, 60, 106), (44, 72, 184), (1, 0, 0.2)), ((26, 46, 108), (38, 32, 190), (1, -0.2, 0)))):
-        pk.lf(q, a, b, n, 10, i, th=3.5, fold=2.0, wide=0.25, neck=0.6)
-
-STEPS = [("body", _body), ("neck", _neck), ("head", _head), ("reeds", _reeds)]
-pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Neck": (-8, 8, 0), "WingL": (-5, 0, 0), "WingR": (5, 0, 0)},
-        shots=[((40, 50, 168), 90, 5, 170), ((60, 30, 82), 90, 5, 180)])     # A: Rohrkolben von der Seite, B: Fluegel + Schwanz von der Seite
+        with grp(q): pk.quader(q, s * 17, s * 37, -64, -26, 152, 174, "rimm"); pk.quader(q, s * 19, s * 38.5, -65.5, -28, 153.5, 173, "yel"); pk.quader(q, s * 19, s * 26, -66.5, -50, 155, 173, "eye"); pk.quader(q, s * 36, s * 39.6, -52, -44, 155, 173, "eye"); pk.quader(q, s * 22, s * 25, -68, -62, 166, 170, "shine"); pk.quader(q, s * 27, s * 38.8, -66, -30, 153.6, 159, "yel_h")
+        n = (s * .4, -1, 0); pk.bp.hexa(q, [p3(s * 12, -52, 165), p3(s * 42, -40, 176), p3(s * 42, -40, 184), p3(s * 12, -52, 175)], [p3(s * 12, -70, 165), p3(s * 42, -62, 176), p3(s * 42, -62, 184), p3(s * 12, -70, 175)], M["gr_d"]); pk.bp.hexa(q, [p3(s * 34, -62, 176), p3(s * 34, -14, 178), p3(s * 34, -14, 186), p3(s * 34, -62, 184)], [p3(s * 42, -62, 176), p3(s * 41, -14, 178), p3(s * 41, -14, 186), p3(s * 42, -62, 184)], M["gr_d"])
+    pk.quader(q, -14, 14, -56, 6, 196, 205, "gr_dd"); pk.quader(q, -22, 22, -42, 0, 192, 200, "gr_d")
+STEPS = [("body", _body), ("head", _head)]
+pk.main("Schilfente", "sumpf", 1, COL, FUR, STEPS, HERE, side_az=75, front_az=18, passform=dict(runden=2, far=24, keep=[("Head", .6)]), shots=[((0, -50, 160), 20, 4, 200), ((50, 20, 80), 80, 10, 240)])

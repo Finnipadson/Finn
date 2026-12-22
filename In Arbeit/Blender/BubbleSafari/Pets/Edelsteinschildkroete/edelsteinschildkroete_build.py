@@ -1,69 +1,37 @@
-"""Edelsteinschildkroete - Bubble-Safari-Pet (Kristall), Blockfiguren-Bauweise, nach ansichten-kristall.webp Zeile 3. KEINE Plattform.
-Headless: blender -b --factory-startup --python edelsteinschildkroete_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Edelsteinschildkroete - Bubble-Safari-Pet nach Konzepte/ansichten-kristall.webp Zeile 3 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): grey-purple turtle, faces -Y. domed dark purple shell y -84..130 z 48..160 +-106 with a flared violet rim band;
-#   big cyan crystal on top (z 190), purple + cyan crystals around it, small ones low on the sides; head y -146..-66 z 40..108
-#   with a pale muzzle + mouth line, glowing cyan eyes x +-28 z 92 + stern brows; 4 thick legs, a cyan crystal on each outer
-#   leg and 4 cyan crystal claws per foot.
-COL = dict(skin="#9580D4", skin_l="#AE9CE4", skin_d="#7464B4", edge="#D4D0F0", muzzle="#C4B8E6", muzzle2="#B2A6DA", teeth="#F4F2FA",
-           shell="#4A3D9E", shell_l="#5C4EB4", shell_d="#2A2660", rim="#8A38DC", rim_l="#9E52EC", glow="#4EF0FF", dark="#2E2458",
-           cy="#5EE6F2", cy_l="#B0F8FF", cy_d="#1FABE4", pu="#B05AE8", pu_l="#DA96FA", pu_d="#7A34B8")
-FUR = ("skin", "skin_l", "skin_d", "muzzle", "muzzle2", "shell", "shell_l", "shell_d", "rim", "rim_l")
-skin = pk.mix("skin", "skin_l", "skin_d"); shell = pk.mix("shell", "shell_l", "shell_d")
-CY = lambda: [M["cy_l"], M["cy"], M["cy_d"]]; PU = lambda: [M["pu_l"], M["pu"], M["pu_d"]]
-ST = ((66, -80, 124, 88), (76, -88, 130, 94), (92, -84, 126, 92), (110, -76, 118, 84), (126, -62, 104, 72), (140, -44, 86, 56), (152, -22, 64, 36), (162, 2, 40, 16))
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(li="#6E60A0", li_l="#8678B8", li_d="#584A86", li_dd="#403468", pz="#54427E", pz_l="#66548F", pz_d="#413264", ra="#8A48D0", ra_l="#B27AEC", ra_d="#6A34AC", we="#E4DEF0", we_d="#C8C0DC", bau="#7A6A98", glow="#2CE8F4", hell="#D4FFFF", rimm="#0E0A20", brow="#4A3C74", nas="#241A40", cy="#3CC8F0", cy_l="#9CF2FF", cy_d="#1E8CD8", pu="#9A54EE", pu_l="#C896FF", pu_d="#6E34C8", pi="#E46AF2", pi_l="#F8B4FF", pi_d="#B040D8", bl="#4C7CF0", bl_l="#8CB4FF", bl_d="#3450C8")
+FUR = ("li", "li_l", "li_d", "li_dd", "pz", "pz_l", "pz_d", "ra", "ra_l", "ra_d", "we", "we_d", "bau"); fur = pk.ton(("li", 4), ("li_l", 3), ("li_d", 2)); pz = pk.ton(("pz", 3), ("pz_l", 2), ("pz_d", 2))
 def _body():
-    q, d = part("Body", (0, 22, 50))
-    pk.ybody(q, ((-84, 16, 58, 50), (-60, 6, 60, 74), (60, 6, 60, 78), (116, 14, 54, 60), (128, 28, 50, 24)), lambda i, j: skin(i, j), n=18, front="skin", back="skin")
+    q, d = part("Body", (0, 0, 60)); pk.ybody(q, pk.dicht(((-68, 46, 78, 38), (-50, 40, 84, 50), (10, 40, 86, 58), (70, 40, 86, 56), (104, 38, 92, 46))), lambda i, j: M["bau" if (i + j) % 2 else "li"] if math.sin(math.radians(pk.ang(j, 24))) < -.4 else fur(i, j), n=24, ex=.7, front="li_d", back="li_d")
+    pk._pillow0(q, (0, 96, 60), (54, 16, 22), M["li_d"], (0, 1, 0), ch=.3)
+    n0 = len(q.bm.verts); SH = pk.dicht(((64, -60, 116, 86), (80, -62, 118, 88), (100, -54, 106, 78), (122, -40, 88, 62), (142, -22, 68, 44), (156, -6, 50, 26)), 13)
+    pk.zbody(q, SH, pz, n=22, ex=.8, seed=4, top="pz_l", bottom="pz_d", wide=(1, 1, 2))
+    for v_ in itertools.islice(q.bm.verts, n0, None): v_.co.z += max(0, 34 - v_.co.y * 100) * .006
+    for k in range(20):                                                                             # Panzerrand: grosse violette Balken, vorne hoch
+        a0, a1 = [2 * math.pi * (k + e) / 20 for e in (.03, .97)]; O = lambda a, r, z: (math.cos(a) * (88 + r), 28 + math.sin(a) * (90 + r), z + 70 + 52 * max(0, -math.sin(a)) ** 1.3 - 6 * abs(math.cos(a)) + 6 * max(0, math.sin(a)))
+        key = ("ra", "ra_l", "ra_d", "ra")[(k * 3) % 4]; pk.bp.loft(q, [[p3(*O(a0, r0, z)), p3(*O(a1, r0, z)), p3(*O(a1, r1, z1)), p3(*O(a0, r1, z1))] for r0, z, r1, z1 in ((-12, -12, -16, 14),)] + [[p3(*O(a0, 6, -11)), p3(*O(a1, 6, -11)), p3(*O(a1, 0, 13)), p3(*O(a0, 0, 13))], [p3(*O(a0, 13, -7)), p3(*O(a1, 13, -7)), p3(*O(a1, 8, 7)), p3(*O(a0, 8, 7))]], M[key])
+    kr = lambda x, y, z, dr, h, r, k: kri(q, haft(q, (x, y, z), dr, 40) - V(dr).normalized() * 5, dr, h, r, k, .4)
+    kr(0, 34, 156, (0, .15, 1), 56, 25, CY); kr(0, -14, 142, (0, -.35, 1), 38, 18, PU); kr(0, 72, 138, (0, .6, 1), 48, 22, PI)
     for s in (1, -1):
-        for y, x in ((-56, 76), (92, 78)):
-            L, ld = part(f"Leg{'F' if y < 0 else 'B'}{'L' if s > 0 else 'R'}", (s * x, y, 40), "Body")
-            pk.limb(L, [(s * (x - 12), y, 60, 25, 27), (s * x, y - 4, 34, 27, 29), (s * x, y - 8, 14, 25, 27)], lambda j: skin(1, j, j in (2, 3, 4)))
-            pk.pillow(L, (s * x, y - 10, 7), (26, 27, 7.5), lambda j: M["skin_l" if j in (4, 5) else "skin_d"], ch=0.3)
-            pk.limb(L, [(s * x, y - 6, 30, 27.5, 29.5), (s * x, y - 6, 24, 27.5, 29.5)], lambda j: M["skin_d"])        # scale band
-            pk.bp.gem(L, p3(s * (x + 24), y - 4, 34), V((s, -0.2, 0.5)).normalized(), 0.12, 0.26, CY(), sides=4, turn=0.5, waist=0.35)
-            for k in (-15, 0, 15):                                                 # 3 big crystal claws
-                pk.bp.gem(ld, p3(s * x + k, y - 32, 6), V((k * 0.012, -0.8, 0.6)).normalized(), 0.12, 0.22, CY(), sides=6, turn=0.5, waist=0.35)
-
-def _shell():
-    q, d = part("Shell", (0, 22, 100), "Body")
-    pk.zbody(q, ST, lambda i, j: shell(i, j, (i + j) % 4 == 0), n=24, ex=0.82, seed=5, top="shell", bottom="shell_d")
-    rnd = random.Random(7)
-    for a in range(0, 360, 15):                                                  # flared violet rim
-        p, n = pk.zsurf(ST, 72, a + rnd.uniform(-3, 3), 1, 0.82)
-        pk.pillow(q, (p[0] + n[0] * 9, p[1] + n[1] * 9, p[2] - 3), (18, 14, 12), lambda j: M["rim" if j % 2 else "rim_l"], (n[0], n[1], -0.35), (0, 0, 1), 0.3)
-    G = ((128, 50, PU, 0.2, 0.42), (128, 130, PU, 0.2, 0.42), (128, 270, CY, 0.16, 0.32), (104, 0, CY, 0.16, 0.32), (104, 180, CY, 0.16, 0.32),
-         (104, 225, PU, 0.13, 0.26), (104, 315, PU, 0.13, 0.26), (110, 90, CY, 0.18, 0.36), (82, 25, PU, 0.12, 0.22), (82, 155, PU, 0.12, 0.22),
-         (82, 335, CY, 0.11, 0.2), (82, 205, CY, 0.11, 0.2), (82, 90, PU, 0.13, 0.24))
-    for z0, a, col, r, h in G:
-        z = z0 + 14; r *= 1.4; h *= 1.2
-        p, n = pk.zsurf(ST, z, a, -3, 0.82)
-        pk.bp.gem(q, p3(*p), V((n[0], n[1], 1.0)).normalized(), r, h, col(), sides=6, turn=0.5, waist=0.5)
-    pk.bp.gem(q, p3(0, 20, 156), V((0, 0.1, 1)).normalized(), 0.34, 0.56, CY(), sides=6, turn=0.5, waist=0.5)    # big top crystal
-
-HT = ((-150, 50, 84, 22), (-140, 42, 98, 34), (-120, 38, 108, 42), (-96, 40, 108, 42), (-70, 46, 100, 34))
+        kr(s * 34, -16, 134, (s * .4, -.25, 1), 40, 18, PI if s > 0 else PU); kr(s * 66, 16, 112, (s * 1, -.1, .55), 44, 25, CY); kr(s * 40, 66, 136, (s * .5, .5, 1), 50, 23, PI); kr(s * 74, 60, 94, (s * 1, .3, .3), 32, 17, CY); kr(s * 52, 100, 104, (s * .6, .8, .6), 38, 19, CY); kr(s * 28, 20, 146, (s * .5, -.1, 1), 24, 11, ("bl_l", "bl", "bl_d", "bl")); kr(s * 26, 96, 118, (s * .3, 1, .7), 24, 12, CY)
+        for vv, y, x in ((True, -30, 72), (False, 90, 70)):
+            l, _ = bein(s, vv, pk.dicht(((12, y - 3, x + 4, 24, 23), (30, y, x, 24, 22), (52, y + 4, x - 4, 23, 21), (70, y + 7, x - 10, 18, 16))), fur, (4, 11.5, 12, 19, ("li", "li_l"), "cy", 11), top="li_l", kissen="li_d"); v = "left" if s > 0 else "right"; ht = lambda p, dr, h, r, k: kri(l, haft(l, p, dr, 40) - V(dr).normalized() * 4, dr, h, r, k, .42)
+            ht((s * (x + 6), y - 20, 42), (s * .45, -.6, .75), 32, 13, CY); ht((s * (x + 18), y + 6, 38), (s * 1, .1, .5), 22, 10, CY); ht((s * (x + 16), y + 18, 28), (s * 1, .2, .6), 16, 7, ("bl_l", "bl", "bl_d", "bl"))
+HT = pk.dicht(((-138, 62, 92, 24), (-130, 56, 104, 32), (-112, 50, 112, 36), (-86, 50, 113, 37), (-62, 54, 106, 33)))
 def _head():
-    q, d = part("Head", (0, -100, 76), "Body")
-    def mat(i, j):
-        a = pk.ang(j, 18); sn = math.sin(math.radians(a))
-        if sn < -0.25 and i < 3: return M["muzzle" if (i + j) % 3 else "muzzle2"]
-        return skin(i, j, sn > 0.5)
-    pk.ybody(q, HT, mat, n=18, ex=0.62, front="muzzle", back="skin")
-    pk.line(d, [(-34, -140, 66), (-16, -148, 64), (0, -151, 64), (16, -148, 64), (34, -140, 66)], 2.4, 1.6, key="dark")       # mouth
-    pk.pillow(q, (0, -152, 59), (20, 3.5, 5.5), M["teeth"], ch=0.25)              # white teeth band (one grin block)
+    q, d = part("Head", (0, -62, 78), "Body"); pk.ybody(q, HT, fur, n=22, ex=.55, front="li_l", back="li_d"); pk.limb(q, [(0, -70, 76, 29, 27), (0, -44, 74, 32, 28)], lambda j: M["li_d"], .3, (0, 0, 1))
+    for x, y, w, h, k in ((0, -112, 22, 22, "li_l"), (0, -90, 22, 22, "li"), (-19, -100, 16, 24, "li_d"), (19, -100, 16, 24, "li")): pk.fleck(q, "top", x, y, w, h, k, 5)
+    with grp(q):
+        pk.quader(q, -18, 18, -144, -118, 70, 94, "li_l"); pk.quader(q, -14, 14, -146, -120, 60, 72, "li"); pk.quader(q, -22, 22, -142, -106, 48, 60, "we"); pk.quader(q, -15, 15, -145, -118, 49, 58, "we"); [pk.bp.hexa(q, [p3(s * 6, -140, 82), p3(s * 12, -140, 86), p3(s * 12, -140, 90), p3(s * 6, -140, 85)], [p3(s * 6, -145.5, 82), p3(s * 12, -145.5, 86), p3(s * 12, -145.5, 90), p3(s * 6, -145.5, 85)], M["nas"]) for s in (1, -1)]
+        for s in (1, -1): pk.quader(q, s * 20, s * 36, -128, -90, 52, 66, "li_l"); pk.quader(q, s * 20, s * 35, -124, -84, 46, 53, "we_d")
     for s in (1, -1):
-        pk.pillow(q, (s * 8, -153, 86), (2.5, 1.5, 2), M["dark"], ch=0.45)
-        y0 = min(pk.yfront(HT, s * 28 + dx, 92 + dz, 0.62) for dx in (-8, 8) for dz in (-6, 6))
-        E = pk.eye(q, (s * 28, y0 - 0.6, 92), (s * 0.4, -1, 0.1), 11, 9, ("rim", "glow", "eye", "shine"), iris=False, e0=-0.05)
-        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (3.5, 0.8, 5), M["dark"], (s * 0.4, -1, 0.1), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 8, 7, -0.045), E(s * 9, 12, -0.045), V((s * 0.4, -1, 0.3)), 0.07, 0.07, M["skin_d"])           # stern brow
-
-STEPS = [("body", _body), ("shell", _shell), ("head", _head)]
-pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, passform=True, light=1.3, side_az=70,
-        glow={"cy": 1.2, "cy_l": 1.0, "cy_d": 0.3, "pu": 0.9, "pu_l": 0.8, "pu_d": 0.6, "glow": 2.5},
-        shots=[((0, 22, 120), 0, 89.9, 280), ((-80, -64, 32), -40, 10, 130)])     # A: Panzer von oben, B: Fuss mit Kristallkrallen
+        with grp(q):
+            pk.quader(q, s * 24, s * 38, -127, -84, 71, 99, "rimm"); pk.quader(q, s * 24, s * 39.5, -128.5, -88, 73, 95, "glow"); pk.quader(q, s * 26, s * 33, -129.5, -122, 82, 91, "hell"); pk.quader(q, s * 37, s * 40.4, -116, -106, 82, 91, "hell"); pk.bp.hexa(q, [p3(s * 18, -128, 92), p3(s * 41, -128, 98), p3(s * 41, -80, 98), p3(s * 18, -80, 94)], [p3(s * 18, -130, 101), p3(s * 41, -130, 107), p3(s * 41, -80, 107), p3(s * 18, -80, 103)], M["brow"])
+STEPS = [("body", _body), ("head", _head)]
+pk.main("Edelsteinschildkroete", "kristall", 2, COL, FUR, STEPS, HERE, side_az=72, light=1.2, glow={"cy": .5, "cy_l": .4, "cy_d": .4, "pu": .4, "pu_l": .4, "pu_d": .3, "pi": .35, "pi_l": .35, "glow": 1.8, "hell": 1.5}, passform=dict(runden=2, far=24, keep=[("Head", .6)]), shots=[((0, -110, 85), 15, 8, 230), ((0, 30, 110), 60, 25, 340)])

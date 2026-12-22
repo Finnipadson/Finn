@@ -1,91 +1,45 @@
-"""Bluetenlamm - Bubble-Safari-Pet (Wiese), Blockfiguren-Bauweise wie der Wiesenhase, nach ansichten-wiese.webp Zeile 2. KEINE Plattform.
-Headless: blender -b --factory-startup --python bluetenlamm_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Bluetenlamm - Bubble-Safari-Pet nach Konzepte/ansichten-wiese.webp Zeile 2 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part, lf
-pk.fein(dichte=12)
-# PLAN (sheet px): stands on 4 legs, faces -Y. body y -66..96, z 46..108, x +-56; head z 104..208, face front y -92, x +-58;
-#   floppy ears sideways to x +-104 at z 128..176, pink inner facing front; flower crown on the wool cap (big pink flower front-left
-#   of the image = its right? no: big pink at image right = its LEFT), neck wreath with gold bell in front, garland along both sides,
-#   pink flowers on the rump, small wool tail, legs wool + brown hooves.
-COL = dict(wool="#FFF8F2", wool_l="#FFFFFF", wool_d="#F4E6E0", edge="#FFFFFF", face="#F4C8B8", face2="#EAB8A8", ear="#F9CDBE", ear2="#F0B8A8", pink="#F6A3B5", pink2="#E98AA0",
-           blush="#F7B3BE", hoof="#7A4A2A", hoof_l="#9A6038", nose="#E58FA0", gold="#F3C433", gold2="#D99A1C", dark="#8A5A40")
-FUR = ("wool", "wool_l", "wool_d", "face", "face2", "ear", "ear2")
-wool = pk.mix("wool", "wool_l", "wool_d")
-
-BT = ((-68, 58, 92, 26), (-58, 48, 100, 37), (-38, 44, 104, 44), (-6, 42, 106, 46), (30, 42, 106, 46), (62, 44, 104, 43), (84, 50, 100, 34), (96, 58, 94, 21))
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(wool="#F6E4DC", wool_l="#FFF4EE", wool_d="#E4CCC6", face="#FBE2D4", face_l="#FFEFE4", face_d="#EFCFC0", ohr_="#F08A92", ohr_d="#DB6F7C", ohr_h="#FBA8AC", nose="#F0808E", mund="#8A4438", huf="#8A5232", huf_l="#A86A42", huf_d="#6C3C22", gold="#FFC52E", gold_d="#D8901A", gold_l="#FFE27A",
+           wim="#2A120A", eyew="#FFFFFF", eye="#24100A", iris="#6A3418", pink="#F58BB5", pink2="#FFB6D0", weiss="#FFFFFF", weiss2="#F1ECE8", backe="#FBC4BC")
+FUR = ("wool", "wool_l", "wool_d", "face", "face_l", "face_d"); wo = pk.ton(("wool", 3), ("wool_l", 3), ("wool_d", 1)); fa = pk.ton(("face", 3), ("face_l", 2), ("face_d", 1)); K = ("wool", "wool_l", "wool_l", "wool_d")
+BT = pk.dicht(((-52, 42, 88, 38), (-40, 32, 98, 50), (-10, 28, 102, 54), (30, 28, 102, 54), (56, 34, 98, 48), (70, 44, 88, 36)))
 def _body():
-    q, d = part("Body", (0, 10, 76))
-    pk.ybody(q, BT,
-             lambda i, j: wool(i, j, 4 < j < 13), n=18, front="wool", back="wool")
-    rj = random.Random(5); pts = [pk.ysurf(BT, y + rj.uniform(-5, 5), a + rj.uniform(-9, 9), rj.uniform(-1, 3)) for y in range(-58, 98, 9) for a in range(-34, 216, 16)]
-    pk.puffs(q, pts, (5, 8.5), ("wool", "wool_l", "wool_l", "wool_d"), 2, 0.8)
-    pk.limb(q, [(0, -52, 84, 22, 18), (0, -60, 104, 20, 18), (0, -62, 118, 18, 16)], lambda j: M["wool"])          # neck into the head
-    # legs: wool upper + brown hoof
+    q, d = part("Body", (0, 10, 64)); pk.ybody(q, BT, wo, n=22, ex=.8, front="wool", back="wool")
+    for v in ("left", "right"): wolle(q, v, range(-48, 72, 13), range(34, 100, 13), (7, 9.5), K, 3)
+    wolle(q, "front", range(-42, 43, 13), range(34, 90, 13), (7, 9.5), K, 5); wolle(q, "back", range(-42, 43, 13), range(36, 96, 13), (7, 9.5), K, 6); wolle(q, "top", range(-40, 41, 13), range(-40, 70, 13), (7, 9.5), K, 7)
     for s in (1, -1):
-        for k, y in (("F", -34), ("B", 56)):
-            L, _ = part(f"Leg{k}{'L' if s > 0 else 'R'}", (s * 30, y, 52), "Body")
-            pk.limb(L, [(s * 28, y, 62, 20, 20), (s * 28, y, 40, 19, 19), (s * 28, y, 18, 17.5, 17.5)], lambda j: M["wool" if j % 3 else "wool_d"])
-            pk.pillow(L, (s * 28, y - 1, 8), (18, 19, 8), lambda j: M["hoof_l" if j in (4, 5) else "hoof"], ch=0.25)
-            pk.line(D_(L), [(s * 28, y - 20.4, 1), (s * 28, y - 20, 11)], 1.8, 1.2)
-            pk.puffs(L, [((s * 28 + s * 15 * math.cos(t), y + 17 * math.sin(t), 24), (math.cos(t) * s, math.sin(t), 0)) for t in [k2 * 1.26 for k2 in range(5)]], (6, 8), ("wool_l", "wool"), 3)
-    # garland along both sides + flowers on the rump
-    for s in (1, -1):
-        pts = []
-        for i in range(5):
-            y = -46 + i * 30; z = 104 - i * 2.2; x = s * (pk.lerp(((-48, 46), (0, 58), (60, 56), (90, 44)), y)[0] + 4)
-            pts.append(((x, y, z + 6), (0, 1, -0.12), (s, 0, 1.4)))
-        pk.tuft(q, pts, 4 + s, 13, 18)
-        pk.flower(q, (s * 50, -30, 106), (s, -0.2, 0.6), 10, "pink", 1.7)
-        pk.flower(q, (s * 54, 70, 86), (s, 0.4, 0.1), 16, "pink", 0.3); pk.flower(q, (s * 56, 0, 98), (s, -0.1, 0.4), 11, "pink", 0.9)
-        pk.flower(q, (s * 52, 36, 101), (s, 0, 0.5), 7, "petal", 0.2)
-    pk.pillow(q, (0, 100, 88), (12, 9, 11), M["wool_l"], (0, 1, 0.3)); pk.pillow(q, (0, 104, 80), (8, 6, 8), M["wool"], (0, 1, 0))     # tail
-
-def D_(q): return pk.D[[k for k, v in pk.P.items() if v is q][0]]
-
-def _neck():
-    q = pk.P["Body"]
-    pk.wreath(q, (0, -48), 44, 34, 90, tilt=10, step=15, w=15, L=21, flowers=((222, "pink", 17), (318, "pink", 17), (140, "pink", 11), (40, "pink", 11), (180, "petal", 8), (0, "petal", 8)), seed=6)
-    # gold bell in front
-    R = lambda z, r: [p3(r * math.cos(t), -84 + r * math.sin(t), z - 6) for t in [2 * math.pi * (i + 0.5) / 12 for i in range(12)]]
-    pk.bp.loft(q, [R(100, 4), R(97, 9), R(90, 12), R(80, 14), R(72, 18), R(68, 19), R(66, 16)], lambda j: M["gold" if j % 3 else "gold2"])   # gold bell
-    pk.pillow(q, (0, -84, 56), (6, 6, 4), M["gold2"]); pk.pillow(q, (0, -84, 97), (6, 3, 4), M["gold2"], ch=0.4)
-
-EYE_X, EYE_Z = 27, 150
-HT = ((100, -66, -6, 32), (116, -84, 12, 46), (130, -92, 20, 54), (148, -94, 22, 57), (164, -92, 22, 57), (178, -86, 18, 54), (192, -72, 10, 46), (202, -56, 0, 34))
+        for vv, y, L in ((True, -30, 0), (False, 46, 1)): 
+            l, _ = bein(s, vv, pk.dicht(((10, y, 30, 15, 16), (22, y, 30, 15, 17), (38, y, 31, 17, 18), (54, y, 32, 18, 18))), wo, (3, 11, 13, 20, ("huf", "huf_l")), top="wool", kissen="huf_d"); wolle(l, "left" if s > 0 else "right", range(y - 12, y + 14, 11), range(26, 58, 11), (6, 8), K, 9); wolle(l, "front", range(s * 30 - 12, s * 30 + 14, 11), range(26, 50, 11), (6, 8), K, 8)
+    R = ring(0, -30, 90, 46, 28, 0, 360, 18, lambda a: 14 * math.sin(math.radians(a)) + 2, .3); ranke(q, R, ((.60, "pink", 13), (.90, "pink", 13), (.99, "pink", 14), (.51, "pink", 14), (.68, "pink", 6), (.83, "pink", 6)), 5, (11, 15), (9, 12), 7, 9)
+    ranke(q, [((x, y, 106 - abs(y - 20) * .06), (0, 0, 1)) for x, y in ((0, 0), (10, 22), (6, 44), (24, 60))], ((.4, "pink", 8), (.9, "pink", 8)), 8, (10, 14), (8, 10), 8, 7); ranke(q, [((-18, 4, 104), (-.3, 0, 1)), ((-26, 34, 102), (-.3, 0, 1))], ((.6, "pink", 8),), 6, (10, 13), (8, 10), 8, 6)
+    with grp(q):
+     g = lambda z, r, y0=-64: (0, y0, z, r, r); pk._limb0(q, [g(60, 15), g(65, 15.5), g(67, 13), g(78, 10.5), g(87, 7), g(91, 3)], M["gold"], .3); pk._limb0(q, [g(59, 13.5), g(63, 16.5), g(65, 16.5)], M["gold_l"], .3); pk._pillow0(q, (0, -64, 57), (4, 4, 4), M["gold_d"]); pk._limb0(q, [(-6, -64, 90, 2), (-4, -64, 97, 2), (4, -64, 97, 2), (6, -64, 90, 2)], M["gold_d"], .2)
+def _tail():
+    q, d = part("Tail", (0, 68, 84), "Body"); pk.zbody(q, pk.dicht(((54, 72, 90, 10), (68, 66, 98, 16), (88, 62, 100, 18), (106, 66, 94, 14), (114, 72, 86, 7))), wo, n=14, ex=.85, top="wool_l", bottom="wool_d")
+    for v in ("left", "right", "back"): wolle(q, v, range(66, 100, 10) if v != "back" else (-10, 0, 10), range(60, 112, 10), (6, 8), K, 4)
+    blume(q, (17, 82, 76), (1, .1, .1), 13, "pink", 2, 4); pk.laub(q, [((14, 76, 60), (1, 0, 0), (0, .4, -1)), ((0, 74, 113), (0, 0, 1), (.5, -1, .4)), ((0, 80, 113), (0, 0, 1), (-.8, .4, .4))], (13, 16), (9, 11), 4)
+HT = pk.dicht(((98, -62, 10, 32), (106, -70, 24, 44), (122, -74, 32, 50), (142, -74, 34, 50), (158, -70, 34, 48), (168, -62, 30, 42)))
 def _head():
-    q, d = part("Head", (0, -40, 110), "Body")
-    def mat(i, j):
-        a = pk.ang(j, 20); z = 104 + i * 14; front = math.sin(math.radians(a)) < -0.5
-        if z > 176: return wool(i, j, True)
-        return M["face" if (i + j) % 4 else "face2"] if front or z < 160 else wool(i, j)
-    R = pk.zbody(q, HT, mat, ex=0.62, seed=8, top="wool_l")
-    pk.puffs(q, [pk.zsurf(HT, z, a, -1) for z in (178, 187, 196) for a in range(0, 360, 20)] + [pk.zsurf(HT, z, a, 2) for z in range(126, 176, 9) for a in range(15, 170, 15)] + [((x, y, 205), (0, 0, 1)) for x, y in ((0, -40), (-20, -30), (20, -30), (0, -20), (-14, -56), (14, -56))], (6, 9), ("wool", "wool_l", "wool_d"), 7)
-    for x, y, z, r in ((0, -44, 206, 16), (-24, -54, 200, 12), (24, -54, 200, 12), (-30, -24, 204, 12), (30, -24, 204, 12), (0, -16, 208, 13), (-40, -72, 190, 10), (40, -72, 190, 10)):      # wool cap
-        pk.pillow(q, (x, y, z), (r, r, r * 0.7), M["wool_l" if (x + z) % 3 else "wool"], (x / 60, (y + 40) / 60, 1), (0, 1, 0))
-    pk.pillow(q, (0, -94, 128), (22, 10, 14), lambda j: M["face" if j % 3 else "face2"])                                                 # muzzle
-    pk.pillow(q, (0, -104, 136), (7, 3, 4.5), M["nose"], ch=0.45)
+    q, d = part("Head", (0, -22, 104), "Body"); pk.zbody(q, HT, lambda i, j: fa(i, j) if math.sin(math.radians(pk.ang(j, 24))) < .1 else wo(i, j), n=24, ex=.62, top="wool", bottom="face_d")
+    for v in ("left", "right"): wolle(q, v, range(-22, 34, 12), range(104, 166, 12), (7, 9), K, 3)
+    wolle(q, "back", range(-42, 43, 12), range(104, 166, 12), (7, 9), K, 4)
+    pk.zbody(q, pk.dicht(((160, -70, 34, 50), (174, -74, 38, 54), (190, -66, 32, 48), (202, -50, 18, 34), (208, -36, 4, 18))), wo, n=22, ex=.8, seed=5, top="wool_l")
+    for v, U in (("left", range(-66, 36, 12)), ("right", range(-66, 36, 12)), ("front", range(-48, 49, 12)), ("back", range(-48, 49, 12))): wolle(q, v, U, range(170, 206, 11), (7, 9.5), K, 6)
+    wolle(q, "top", range(-36, 37, 12), range(-60, 26, 12), (7, 9), K, 8)
+    for x, z, w, h, k in ((0, 150, 14, 12, "face_l"), (0, 138, 11, 13, "face_l"), (0, 127, 14, 9, "face_l")): pk.fleck(q, "front", x, z, w, h, k, 4)
+    with grp(q):
+        pk._pillow0(q, (0, -78, 114), (24, 13, 11), M["face_l"], ch=.35); pk._pillow0(q, (0, -74, 102), (12, 9, 5), M["face"], ch=.35); pk._pillow0(q, (0, -92, 121), (9, 4.5, 5), M["nose"], ch=.45); pk._pillow0(q, (0, -90, 116), (4, 4, 4), M["nose"], ch=.4)
+        for s in (1, -1): pk._limb0(q, [(0, -92, 113, 1.2), (s * 3, -92, 108, 1.2), (s * 11, -91, 106, 1.2), (s * 19, -87, 109, 1.2), (s * 21, -86, 113, 1)], M["mund"], .2)
     for s in (1, -1):
-        pk.line(d, [(0, -104.6, 131), (0, -104.4, 127), (s * 5, -104, 123.5), (s * 10, -103, 125), (s * 14, -101, 128)], 1.8, 1.4, key="dark")
-        pk.pillow(q, (s * 40, -88, 132), (7, 2.5, 4), M["blush"], (s * 0.3, -1, 0))
-        E = pk.eye(q, (s * EYE_X, -94.5, EYE_Z), (s * 0.3, -1, 0), 12, 15, ("rim", "eye", "rim", "shine"))
-    # flower crown on the wool cap (big pink flower on its LEFT = image right in FRONT)
-    pk.wreath(q, (0, -42), 54, 56, 190, tilt=-8, step=12, w=18, L=26, a0=0, a1=360, seed=9,
-              flowers=((302, "pink", 26), (238, "pink", 26), (270, "petal", 13), (192, "pink", 18), (348, "pink", 18), (20, "petal", 11), (160, "petal", 11), (90, "pink", 22), (55, "petal", 11), (125, "petal", 11)))
-    pk.flower(q, (-28, 10, 202), (-0.3, 0.6, 0.8), 14, "pink", 0.4); pk.flower(q, (30, 14, 200), (0.3, 0.6, 0.8), 13, "pink", 1.1)
-
-def _ears():
-    """Thick floppy block ears, drooping slightly, peach rim + deep pink inner facing the front (details-wiese DETAIL A)."""
-    for s in (1, -1):
-        q, d = part(f"Ear{'L' if s > 0 else 'R'}", (s * 54, -44, 156), "Head")
-        A, B = p3(s * 48, -46, 160), p3(s * 84, -52, 124); n = V((0, -1, 0.2)); u = B - A; n = (n - u * (n.dot(u) / u.dot(u))).normalized(); sd = u.normalized().cross(n)
-        W, T = 0.2, 0.3
-        prof = ((0.0, 0.6), (0.18, 0.86), (0.45, 1.0), (0.7, 1.0), (0.88, 0.86), (1.0, 0.55))
-        sec = lambda k, w, t0, t1: [A + u * k + sd * (x * w) + n * z for x, z in ((-1, t0), (1, t0), (1.04, (t0 + t1) / 2), (0.8, t1), (-0.8, t1), (-1.04, (t0 + t1) / 2))]
-        pk.bp.loft(q, [sec(k, W * f, -T / 2, T / 2) for k, f in prof], lambda j: M["ear" if j in (3, 4) else "ear2" if j == 0 else "face"])
-        pk.bp.loft(q, [sec(k, W * f, T / 2 - 0.03, T / 2 + 0.012) for k, f in ((0.25, 0.5), (0.45, 0.68), (0.7, 0.68), (0.86, 0.5), (0.95, 0.3))], lambda j: M["pink" if j in (3, 4) else "pink2"])
-
-STEPS = [("body", _body), ("head", _head), ("neck", _neck), ("ears", _ears)]
-pk.main("Bluetenlamm", "wiese", 1, COL, FUR, STEPS, HERE, passform=True, light=1.1,
-        shots=[((0, -30, 180), 180, 18, 210), ((0, -82, 84), 0, 5, 140)])     # A: Kopf mit Kranz + Ohren von hinten, B: Glocke + Halskranz von vorne
+        kulleraugen(q, s, 28, 136, 10.5, 15, .3); pk.fleck(q, "front", s * 40, 120, 12, 8, "backe", 2.5)
+        e, _ = part(f"Ear{LR(s)}", (s * 46, -26, 148), "Head"); ohr(e, (s * 42, -30, 150), (s * 112, -18, 122), (s * .15, -1, -.25), 36, 13, ("wool", "wool_l"), ("ohr_d", "ohr_", "ohr_h"), rows=9, seed=4 + s)
+    ranke(q, ring(0, -20, 168, 54, 56, 185, 355, 16, lambda a: 6 * abs(math.sin(math.radians(a))) - 4, .5), (), 9, (13, 18), (10, 13), 9, 8); ranke(q, ring(0, -20, 174, 56, 54, 0, 180, 12, None, .5), ((.3, "weiss", 11), (.7, "pink", 12)), 9, (12, 16), (10, 12), 10, 8)
+    blume(q, (38, -72, 178), (.35, -1, .15), 20, "pink", 3, 5); blume(q, (-38, -72, 172), (-.3, -1, .2), 12, "weiss", 3, 3); blume(q, (-60, -48, 173), (-.8, -1, .2), 13, "pink", 2, 3); blume(q, (56, -28, 176), (1, -.1, .25), 13, "pink", 1, 3); pk.laub(q, [((48, -50, 192), (.4, -.8, .5), (.6, -.1, 1)), ((62, -38, 184), (.8, -.6, .4), (1, .2, .7)), ((58, -44, 164), (.7, -.7, 0), (.8, 0, -1))], (17, 20), (12, 14), 5)
+STEPS = [("body", _body), ("tail", _tail), ("head", _head)]
+pk.main("Bluetenlamm", "wiese", 1, COL, FUR, STEPS, HERE, side_az=70, gaps=.3, passform=dict(runden=2, far=24, keep=[("Head", .6)]), shots=[((0, -60, 150), 10, 6, 190), ((0, -30, 70), 20, 6, 190)])

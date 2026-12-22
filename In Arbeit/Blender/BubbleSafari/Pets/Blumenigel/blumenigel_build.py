@@ -1,85 +1,40 @@
-"""Blumenigel - Bubble-Safari-Pet (Wiese), Blockfiguren-Bauweise, nach ansichten-wiese.webp Zeile 3. KEINE Plattform.
-Headless: blender -b --factory-startup --python blumenigel_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Blumenigel - Bubble-Safari-Pet nach Konzepte/ansichten-wiese.webp Zeile 3 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): round hedgehog on 4 short feet, faces -Y. Width +-92, height 176, length nose y -111 .. back +115.
-#   cream belly + face (x +-55, z 16..110), pointed snout with dark nose (tip y -111, z 56), round ears with pink inside,
-#   big dome of thick brown quills pointing out + back, ~16 pink / lila flowers with leaves on the quills, brown feet with toes.
-COL = dict(cream="#FFE6C8", cream_l="#FFF2DE", cream_d="#F8DCB8", leaf="#8EAA22", leaf2="#6E9A1E", leafl="#B0C030", spine="#A9552F", spine_l="#BE6A3C", spine_d="#7E3E22", tip="#E4A472", tip2="#D48C5A", edge="#FFF6E6",
-           nose="#4A2A1A", pink="#F6A3B5", pink2="#E98AA0", blush="#F6B1B5", foot="#8B5A2B", foot_l="#A8703A", dark="#6A4220")
-FUR = ("cream", "cream_l", "cream_d")
-cream = pk.mix("cream", "cream_l", "cream_d"); spine = pk.mix("spine", "spine_l", "spine_d")
-ST = ((-50, 26, 140, 60), (-36, 16, 162, 76), (-10, 12, 174, 82), (30, 12, 174, 84), (66, 16, 160, 78), (94, 28, 134, 62), (112, 48, 106, 36))
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(cream="#F6D9B4", cream_l="#FFEAD0", cream_d="#E6C096", st="#8A5030", st_l="#A86A44", st_d="#653520", st_h="#C08458", ohr_="#F29A94", ohr_d="#DE7E7E", ohr_h="#FBB8B0", nose="#4E2618", kr="#7A4630", kr_l="#92583C", wim="#2A120A", eyew="#FFF8EE", eye="#24100A", iris="#5E3016", backe="#F8BFA2",
+           pink="#F58BB5", pink2="#FFB6D0", lila="#B27BE0", lila2="#D3A6F2")
+FUR = ("cream", "cream_l", "cream_d", "st", "st_l", "st_d", "st_h"); cr = pk.ton(("cream", 4), ("cream_l", 3), ("cream_d", 2)); br = pk.ton(("st", 3), ("st_d", 3), ("st_l", 1))
+C0, RR = V((0, 18, 66)), (62, 66, 72)
 def _body():
-    q, d = part("Body", (0, 20, 60))
-    pk.ybody(q, ((-72, 18, 70, 32), (-56, 10, 92, 48), (-24, 8, 104, 58), (20, 8, 104, 60), (60, 12, 96, 54), (84, 20, 80, 40), (96, 34, 66, 22)),
-             lambda i, j: cream(i, j, 4 < j < 13), n=18, front="cream", back="cream")
+    q, d = part("Body", (0, 10, 60)); pk.ybody(q, pk.dicht(((-54, 24, 92, 44), (-30, 16, 116, 58), (10, 16, 130, 64), (50, 18, 118, 60), (78, 32, 90, 42))), lambda i, j: cr(i, j) if math.sin(math.radians(pk.ang(j, 22))) < -.35 else br(i, j), n=22, ex=.85, front="cream", back="st_d")
     for s in (1, -1):
-        for y, x in ((-50, 34), (66, 40)):
-            pk.limb(q, [(s * x, y + 2, 34, 13, 14), (s * x, y, 16, 12, 13)], lambda j: cream(2, j, j in (3, 4)))      # short cream leg
-            pk.pillow(q, (s * x, y - 3, 7), (14, 16, 7.5), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
-            pk.toes(d, s * x, y - 19.6, 1, 10, (-5, 0, 5))
-
-def _quills():
-    q, d = part("Quills", (0, 20, 100), "Body")
-    pk.ybody(q, ST, lambda i, j: spine(i, j, 4 < j < 13), n=18, back="spine_d")
-    rnd = random.Random(4); sp = []
-    for y in range(-52, 116, 10):
-        for a in range(-25, 210, 12):
-            y1, a1 = y + rnd.uniform(-4, 4), a + rnd.uniform(-6, 6) + (7 if (y // 12) % 2 else 0)
-            row = pk.lerp(ST, y1)
-            if row[2] < 50: continue
-            p, n = pk.ysurf(ST, y1, a1, -10); n = V((n[0], 0.45 + 0.3 * rnd.random(), n[2])).normalized(); b = V(p) + n * rnd.uniform(24, 32)
-            k = ("spine", "spine_l", "spine_d", "spine")[rnd.randrange(4)]; w = rnd.uniform(15, 19)
-            up = V((0, 0, 1)) if abs(n.z) < 0.8 else V((0, 1, 0)); L = rnd.uniform(0.75, 1.15); b = V(p) + (b - V(p)) * L      # different lengths
-            m = V(p) + (b - V(p)) * 0.72
-            pk.bp.chunk(q, p3(*p), p3(*m), up, w / 100, w * 0.8 / 100, w * 0.66 / 100, w * 0.55 / 100, M[k], 0.28)
-            pk.bp.chunk(q, p3(*m), p3(*b), up, w * 0.66 / 100, w * 0.55 / 100, w * 0.45 / 100, w * 0.36 / 100, M["tip" if rnd.random() < 0.6 else "tip2"], 0.28)   # lighter tip
-            sp.append((p, n))
-    for r in (0.25, 0.6, 0.9):                                                  # quills on the back end (no smooth cap)
-        for a in range(0, 360, int(60 / (r + 0.2))):
-            row = pk.lerp(ST, 112); zc = (row[0] + row[1]) / 2; p = (math.cos(math.radians(a)) * row[2] * r, 108, zc + math.sin(math.radians(a)) * (row[1] - row[0]) / 2 * r)
-            n = V((p[0] / 60, 1.0, (p[2] - zc) / 60)).normalized(); b = V(p) + n * rnd.uniform(22, 30); w = rnd.uniform(14, 18)
-            pk.bp.chunk(q, p3(*p), p3(*b), V((0, 0, 1)), w / 100, w * 0.8 / 100, w * 0.55 / 100, w * 0.45 / 100, M[("spine", "spine_l", "spine_d")[a % 3]], 0.28)
-    for a in range(-20, 205, 16):                                               # front rim of quills round the face
-        p, n = pk.ysurf(ST, -48, a, -6); n = V((n[0], 0.25, n[2])).normalized(); b = V(p) + n * 22
-        pk.bp.chunk(q, p3(*p), p3(*b), V((0, 1, 0)), 0.16, 0.13, 0.08, 0.07, M["spine_l" if a % 32 else "spine"], 0.28)
-    # flowers + leaves on the quills
-    F = ((-30, 70, 12, "fpink"), (0, 90, 13, "lila"), (20, 120, 13, "fpink"), (40, 60, 14, "fpink"), (-20, 140, 12, "lila"), (60, 110, 13, "fpink"), (80, 80, 12, "lila"),
-         (-22, 28, 12, "fpink"), (-22, 152, 12, "lila"), (10, 25, 13, "lila"), (10, 160, 13, "fpink"), (50, 15, 12, "fpink"), (50, 170, 12, "fpink"), (90, 30, 11, "fpink"), (90, 150, 11, "lila"), (-10, 50, 11, "lila"))
-    F = F[:14]; _unused = ((-30, 100, 12, "fpink"), (30, 95, 12, "lila"), (70, 40, 12, "lila"), (70, 140, 12, "fpink"), (-25, 105, 11, "petal"), (100, 95, 11, "fpink"), (30, 40, 11, "fpink"), (30, 145, 11, "lila"))
-    for i, (y, a, r, kind) in enumerate(F):
-        p, n = pk.ysurf(ST, y, a, 16); n = V((n[0] * 0.6, -0.35 if y < 40 else 0.15, n[2] + 0.6)).normalized(); pk.flower(q, p, n, r + 12, kind, i * 0.7, th=6)
-        for k in (-1, 1):                                                       # 2 leaves under each flower
-            p2, _ = pk.ysurf(ST, y + 4, a + k * 11, 12); pk.lf(q, p2, tuple(V(p2) + V(n) * 5 + V((k * 12, 14, 0))), n, 16, i + k)
-
-EYE_X, EYE_Z = 28, 80
-HT = ((-106, 46, 70, 10), (-96, 34, 86, 26), (-84, 20, 102, 44), (-68, 14, 110, 54), (-50, 14, 114, 56))
+        bein(s, True, pk.dicht(((8, -24, 42, 15, 14), (22, -24, 42, 15, 14), (40, -20, 42, 16, 15))), cr, (3, 9.5, 12, 16, ("cream", "cream_l"), "kr", 5), top="cream", kissen="cream"); bein(s, False, pk.dicht(((8, 58, 40, 15, 14), (22, 56, 40, 17, 15), (40, 52, 42, 20, 16))), cr, (3, 9.5, 12, 15, ("cream", "cream_l"), "kr", 5), top="cream", kissen="cream")
+    rnd = random.Random(4)                                                                  # Stacheln: dichte Reihen, nach hinten/aussen geneigt
+    for i, th in enumerate(range(-22, 91, 9)):
+        ph = math.radians(th); m = max(1, round(2 * math.pi * 76 * math.cos(ph) / 11.5))
+        for k in range(m):
+            a = 2 * math.pi * (k + (i % 2) * .5) / m; n = V((math.cos(a) * math.cos(ph), math.sin(a) * math.cos(ph), math.sin(ph)))
+            if n.y < -.68 and n.z < .52 or n.z < -.1 and n.y < -.1: continue
+            p = C0 + V((n.x * RR[0], n.y * RR[1], n.z * RR[2])); f = (n + V((0, .55, .12 if n.z > -.1 else 0)) + V([rnd.uniform(-.13, .13) for _ in range(3)])).normalized(); L = rnd.uniform(25, 33); r = rnd.uniform(4.6, 6); key = ("st", "st_l", "st_d", "st", "st_l")[rnd.randrange(5)]
+            pk._limb0(q, [(*(p - f * 6), r), (*(p + f * L * .6), r * .95), (*(p + f * L), r * .55)], lambda j, kk=key: M[kk], .15, (0, 0, 1) if abs(f.z) < .8 else (0, 1, 0))
+    aus = lambda n, e=22: tuple(C0 + V((n[0] * (RR[0] + e), n[1] * (RR[1] + e), n[2] * (RR[2] + e))))
+    for k, (n, r, art) in enumerate((((.86, -.42, .5), 20, "pink"), ((.86, .32, .52), 21, "pink"), ((.98, .05, .08), 16, "lila"), ((.92, .62, .04), 17, "pink"), ((.85, .72, .42), 14, "lila"), ((.4, .05, .98), 20, "lila"), ((.45, .62, .82), 13, "pink"), ((.35, -.72, .82), 17, "pink"), ((-.4, -.55, .95), 20, "lila"), ((-.8, -.55, .5), 16, "pink"), ((-.98, -.2, .22), 16, "lila"), ((-.9, .4, .55), 18, "pink"), ((-.95, .35, 0), 15, "lila"), ((-.5, .3, .95), 17, "pink"), ((0, .9, .5), 18, "pink"), ((-.4, .95, .1), 15, "lila"), ((.45, .95, .2), 15, "pink"), ((-.7, -.25, .8), 13, "pink"), ((.62, -.6, .72), 13, "lila"))):
+        N = V(n).normalized(); blume(q, aus(tuple(N), 20), tuple(N), r, art, k, 4)
+    for k in range(26):
+        a = k * 2.4; z = -.1 + (k % 9) * .12; N = V((math.cos(a), math.sin(a), z)).normalized()
+        if N.y > -.6: pk.laub(q, [(aus(tuple(N), 17), tuple(N), (math.cos(k), .6, math.sin(k * 2)))], (15, 20), (10, 13), k)
+HT = pk.dicht(((-92, 42, 64, 20), (-82, 34, 80, 34), (-68, 28, 92, 50), (-50, 26, 98, 56), (-34, 28, 98, 54)), 11)
 def _head():
-    q, d = part("Head", (0, -70, 60), "Body")
-    pk.ybody(q, HT, lambda i, j: cream(i, j, 4 < j < 13), n=18, ex=0.65, front="cream_l")
-    pk.pillow(q, (0, -104, 60), (15, 10, 12), lambda j: M["cream_l"], ch=0.38)                               # snout, tapering forward
-    pk.pillow(q, (0, -116, 60), (10, 8, 8.5), lambda j: M["cream" if j % 2 else "cream_l"], ch=0.38)
-    pk.pillow(q, (0, -126, 61), (6.5, 6, 6), M["cream_l"], ch=0.4)
-    pk.pillow(q, (0, -133, 63), (6, 3.5, 5), M["nose"], ch=0.45)
+    q, d = part("Head", (0, -40, 60), "Body"); pk.ybody(q, HT, cr, n=24, ex=.68, front="cream_l", back="cream_d")
+    pk.limb(q, [(0, -86, 50, 17, 13), (0, -100, 51, 11, 9), (0, -108, 53, 8, 7)], lambda j: M["cream_l" if j % 3 else "cream"], .3, (0, 0, 1)); pk._pillow0(q, (0, -112, 57), (8.5, 6, 6), M["nose"], ch=.4)
     for s in (1, -1):
-        pk.line(d, [(0, -132.4, 58), (0, -130, 53), (s * 4, -126, 51.5), (s * 8, -120, 53)], 1.8, 1.4, key="nose")
-        E = pk.eye(q, (s * EYE_X, min(pk.yfront(HT, s * EYE_X + dx, EYE_Z + dz, 0.65) for dx in (-9, 9) for dz in (-12, 12)) - 0.5, EYE_Z), (s * 0.35, -1, 0.05), 8, 9.5, ("rim", "eye", "rim", "shine"))
-        pk.pillow(q, (s * 40, pk.yfront(HT, s * 40, 60, 0.65) - 1, 60), (7, 2.5, 4), M["blush"], (s * 0.5, -1, 0))
-        e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 44, -64, 104), "Head")
-        pk.pillow(e, (s * 44, -62, 110), (14, 7, 14), lambda j: M["spine_l" if j % 2 else "spine"], (s * 0.3, -1, 0.2), ch=0.45)
-        pk.pillow(e, (s * 45, -69, 110), (8.5, 2.5, 8.5), M["pink"], (s * 0.3, -1, 0.2), ch=0.45)
-
-def _fringe():
-    q = pk.P["Quills"]; rnd = random.Random(9)
-    for x in range(-40, 44, 10):                                                # quill fringe down onto the forehead
-        p = (x, -62 + abs(x) * 0.15, 112 - abs(x) * 0.25); n = V((x / 90, -0.5, 1)).normalized(); b = V(p) + n * rnd.uniform(16, 22); w = rnd.uniform(13, 16)
-        pk.bp.chunk(q, p3(*p), p3(*b), V((0, 1, 0)), w / 100, w * 0.8 / 100, w * 0.5 / 100, w * 0.4 / 100, M[("spine", "spine_l", "spine_d")[(x // 10) % 3]], 0.28)
-
-STEPS = [("body", _body), ("quills", _quills), ("head", _head), ("fringe", _fringe)]
-pk.main("Blumenigel", "wiese", 2, COL, FUR, STEPS, HERE, passform=True,
-        shots=[((0, 30, 130), 0, 89.9, 270), ((0, -80, 60), 90, 5, 170)])     # A: Ruecken mit Blueten von oben, B: Kopf mit Schnauze von der Seite
+        pk._limb0(q, [(0, -111, 49, 1.2), (s * 5, -108, 45, 1.2), (s * 14, -98, 44, 1.2), (s * 19, -91, 47, 1)], M["nose"], .2); kulleraugen(q, s, 31, 66, 9.5, 12, .42); pk.fleck(q, "front", s * 44, 52, 11, 7, "backe", 2.5)
+        e, _ = part(f"Ear{LR(s)}", (s * 46, -44, 86), "Head"); rundohr(s, (s * 47, -48, 92), (s * .35, -1, .1), 15, 16, 12, ("st", "st_l"), ("ohr_d", "ohr_", "ohr_h"), rb=.3, m=10, piv=(s * 46, -44, 82)) if False else ohr(e, (s * 45, -54, 76), (s * 56, -52, 110), (s * .4, -1, .1), 25, 10, ("st", "st_l"), ("ohr_d", "ohr_", "ohr_h"), rows=5, seed=2 + s)
+    for i, (z, w, y) in enumerate(((99, 30, -54), (108, 36, -48), (118, 34, -40), (128, 28, -30))):                       # Pony aus Stacheln
+        for k in range(8 - i): x = (k / (7 - i) - .5) * 2 * w; pk._limb0(q, [(x, y + 8, z - 6, 5), (x * 1.1, y - 4, z + 9, 5), (x * 1.18, y + 1, z + 22, 3)], M[("st", "st_l", "st_d")[(k + i) % 3]], .15)
+STEPS = [("body", _body), ("head", _head)]
+pk.main("Blumenigel", "wiese", 2, COL, FUR, STEPS, HERE, side_az=70, gaps=.3, passform=dict(keep=[("Head", .6)]), shots=[((0, -70, 70), 10, 6, 200), ((60, 20, 90), 80, 12, 240)])

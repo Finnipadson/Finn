@@ -18,8 +18,8 @@ V = Vector
 PETS = os.path.dirname(os.path.abspath(__file__))
 NAME = "Pet"; M, P, D = {}, {}, {}
 
-BASE_COL = dict(ink="#24100A", rim="#3A1A0E", eye="#1C0A05", iris="#7A4020", shine="#FFFFFF", leaf="#6DB33F", leaf2="#4E9A2E",
-                leafl="#8BCB4F", yolk="#FFD23A", yolk2="#F2B51E", petal="#FFFFFF", petal2="#F1ECE8", fpink="#F58BB5", fpink2="#FFB6D0",
+BASE_COL = dict(ink="#24100A", rim="#3A1A0E", eye="#1C0A05", iris="#7A4020", shine="#FFFFFF", leaf="#62A534", leaf2="#43861F",
+                leafl="#7DBD45", yolk="#FFD23A", yolk2="#F2B51E", petal="#FFFFFF", petal2="#F1ECE8", fpink="#F58BB5", fpink2="#FFB6D0",
                 lila="#B27BE0", lila2="#D3A6F2", edge="#FFFFFF")
 
 # ---------------------------------------------------------------- basics
@@ -200,25 +200,25 @@ def load_sheet(world, row):
     return sheet
 
 TOP_SUN = 6.0
-def score_side(sheet, out, az=90):
+def score_side(sheet, out, az=90, views=("side",), basis=90):
     """Side score at the angle the concept sheet shows: az 90 = true side (its LEFT), smaller = turned towards the viewer
     (most SIDE boxes in ansichten-*.webp are drawn a little 3/4). The model roots are rotated about z for the mask only."""
     import bpy
     roots = [o for o in bpy.data.collections[f"BK_{NAME}"].all_objects if o.parent is None]
-    import mathutils; ang = math.radians(90 - az); R = mathutils.Matrix.Rotation(ang, 4, "Z"); Ri = R.inverted()
+    import mathutils; ang = math.radians(basis - az); R = mathutils.Matrix.Rotation(ang, 4, "Z"); Ri = R.inverted()
     for o in roots: o.matrix_world = R @ o.matrix_world
-    try: r = ct.score_views(NAME, sheet, os.path.join(out, "score_side.png"), views=("side",))
+    try: r = ct.score_views(NAME, sheet, os.path.join(out, "score_side.png" if views == ("side",) else "score.png"), views=views)
     finally:
         for o in roots: o.matrix_world = Ri @ o.matrix_world
-    if az != 90: print(f"SIDE measured at azimuth {az} (sheet SIDE box drawn turned towards the viewer)")
+    if az != 90 and basis == 90: print(f"SIDE measured at azimuth {az} (sheet SIDE box drawn turned towards the viewer)")
     return r
 
-def ortho_views(out_dir):
+def ortho_views(out_dir, faz=0, saz=90):
     import bpy
     sc = bpy.context.scene; cam = sc.camera; old = (cam.data.type, cam.location.copy(), cam.rotation_euler.copy(), sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y)
     lo, hi = bk.model_bounds(NAME); c = (lo + hi) / 2; s = max(hi - lo) * 1.08
     cam.data.type = "ORTHO"; cam.data.ortho_scale = s; sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = 720
-    for v, d in (("front", V((0, -1, 0))), ("side", V((1, 0, 0))), ("back", V((0, 1, 0))), ("top", V((0, 0, 1)))):
+    for v, d in (("front", _az(faz)), ("side", _az(saz)), ("back", _az(180 + faz)), ("top", V((0, 0, 1)))):
         cam.location = c + d * 10; cam.rotation_euler = (0, 0, 0) if v == "top" else (-d).to_track_quat("-Z", "Y").to_euler()
         sun = None
         if v == "top":                                         # light from above, else heads look like hollow bowls
@@ -228,6 +228,7 @@ def ortho_views(out_dir):
         if sun: bpy.data.objects.remove(sun); bpy.data.lights.remove(ld)
     cam.data.type, cam.location, cam.rotation_euler, sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y = old
 
+def _az(a): return V((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0))
 def build(steps, col, fur):
     bk.begin(NAME); [x.clear() for x in (M, P, D)]; materials(col)
     cc = dict(BASE_COL); cc.update(col); a, b = cc[fur[0]], cc["edge"]
@@ -272,7 +273,7 @@ def detail_views(out_dir, shots):
         bk.render_still(os.path.join(out_dir, f"det{tag}.png"))
     cam.data.type, cam.data.ortho_scale, cam.location, cam.rotation_euler, sc.render.resolution_x, sc.render.resolution_y = old
 
-def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None, gaps=False, passform=None):
+def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=90, shots=None, moves=None, gaps=False, passform=None, front_az=0):
     """Headless: blender -b --factory-startup --python <pet>_build.py -- <ABS Renders> [sheet|still|all]
     glow = {colour key: emission strength} for crystals / ice / glowing eyes.
     shots = 2 close-ups for DETAIL A / B of the detail sheet, see detail_views()."""
@@ -295,15 +296,16 @@ def main(name, world, row, col, fur, steps, here, light=1.0, glow=None, side_az=
             for v, m0 in keep.items():
                 h = m0.shape[0]; cut = int(h * (1 - gaps)); sheet[v]["mask"][:cut] = m0[:cut]
     if passform is not None and passform is not False and os.environ.get("PASSFORM", "1") != "0":     # pull the proportions softly onto the measured outlines
-        import _passform as pf; importlib.reload(pf); pf.fit(NAME, sheet, side_az, **(passform if isinstance(passform, dict) else {}))
+        import _passform as pf; importlib.reload(pf); pf.fit(NAME, sheet, side_az, front_az=front_az, **(passform if isinstance(passform, dict) else {}))
     if mode == "scan":                                         # which side angle does the sheet show? (90 = true side)
+        for az in (-20, -10, 0, 10, 20, 30, 40): print("FSCAN", az, score_side(sheet, out, az, ("front",), 0)["front"]["iou"])
         for az in (90, 80, 70, 60, 50, 40, 30): print("SCAN", az, score_side(sheet, out, az)["side"]["iou"])
         return
-    print(ct.score_views(NAME, sheet, os.path.join(out, "score.png"), views=tuple(v for v in ("front", "back") if v in sheet)))
+    print(score_side(sheet, out, front_az, tuple(v for v in ("front", "back") if v in sheet), 0))
     print(score_side(sheet, out, side_az))
     if mode == "score": return
     print(bk.contact_sheet(NAME, os.path.join(out, "sheet.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=480, margin=0.86))
-    ortho_views(out)
+    ortho_views(out, front_az, side_az)
     open(os.path.join(out, "info.txt"), "w").write(f"{NAME} {world} {row}")
     if mode in ("still", "all"): print(bk.render_still(os.path.join(out, "hero.png"))); face_view(out); detail_views(out, shots)
     if mode == "all":
@@ -678,13 +680,19 @@ def kette(q, pts, r, keys, seed=1, sq=1.0, L=11):
     for k in range(n):
         a, b = f(k / n), f((k + 1) / n); d = (b - a) * 0.12; o = V([rnd.uniform(-1, 1) for _ in range(3)]) * r * 0.16; w = r * rnd.uniform(0.88, 1.14) * 2 / 100
         bp.chunk(q, p3(*(a - d + o)), p3(*(b + d + o)), V((0, -0.3, 1)), w, w * sq, w, w * sq, M[keys[rnd.randrange(len(keys))]], 0.2)
+def dunkel(key, f=0.42):
+    """Dunkle Fugenfarbe passend zur Kit-Farbe (statt Schwarz)."""
+    k = key + "_fuge"
+    if k not in M:
+        a = HEX.get(key, "#40302A"); M[k] = bk.stud_mat(f"{NAME}_{k}", bk.hex2lin("#" + "".join(f"{int(int(a[x:x + 2], 16) * f):02X}" for x in (1, 3, 5))), studs=False, rough=.8)
+    return M[k]
 def zehen(q, x, y, z, n, w, L, h, keys, claw=None, cl=8, fan=0.12, back=0):
     """n Zehen nebeneinander (Bloecke mit Fuge) ab y nach vorne (L px), Mitte x; claw = Krallenfarbe."""
     for k in range(n):
         t = k - (n - 1) / 2; X = x + t * w * 1.12; e = L * (1 - 0.12 * abs(t)); dx = t * L * fan; U_ = (0, 0, 1)
         limb(q, [(X, y + 6, z, w * 0.46, h * 0.5), (X + dx * 0.6, y - e * 0.6, z, w * 0.47, h * 0.5), (X + dx, y - e, z - h * 0.08, w * 0.43, h * 0.4)], M[keys[k % len(keys)]], 0.22, U_)
         if claw: limb(q, [(X + dx, y - e + 5, z - h * 0.1, w * 0.36, h * 0.38), (X + dx * 1.1, y - e - cl * 0.6, z - h * 0.14, w * 0.33, h * 0.33), (X + dx * 1.2, y - e - cl, z - h * 0.32, w * 0.2, h * 0.16)], M[claw], 0.22, U_)
-    pillow(q, (x, y - L * 0.36, z - h * 0.06), (w * 1.12 * n / 2 - w * 0.2, L * 0.36, h * 0.4), M["ink"], ch=0.1)                    # dunkle Fugen
+    pillow(q, (x, y - L * 0.36, z - h * 0.06), (w * 1.12 * n / 2 - w * 0.2, L * 0.36, h * 0.4), dunkel(keys[0]), ch=0.1)                    # dunkle Fugen
 def quader(q, x0, x1, y0, y1, z0, z1, key, taper=0.94, n=(0, -1, 0)):
     """Achsparalleler Block mit kleiner Fase (px)."""
     pillow(q, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (abs(x1 - x0) / 2, abs(y1 - y0) / 2, abs(z1 - z0) / 2), M[key] if isinstance(key, str) else key, n, (0, 0, 1), 0.12, taper)
@@ -739,6 +747,14 @@ _mat0 = materials
 def materials(col):
     HEX.clear(); HEX.update(BASE_COL); HEX.update(col); return _mat0(col)
 def _umfang(R): return max(sum((a - b).length for a, b in zip(r, r[1:] + r[:1])) for r in R) * 100
+def _mauer(q, t, sgn, idx, mat, rnd):
+    g = DICHTE * 1.12; c = (t[1] + t[2]) / 2; H, W = (t[2] - t[1]) / 2, t[3]; cx = t[4] if len(t) > 4 else 0; nz = max(2, round(2 * H / g)); nx = max(2, round(2 * W / g)); A, B = W / nx, H / nz
+    for i in range(nz):
+        for k in range(-1, nx + 1):
+            x, z = (2 * (k + .5 + (i % 2) * .5) / nx - 1) * W, (2 * (i + .5) / nz - 1) * H
+            if (abs(x) / W) ** 2.6 + (abs(z) / H) ** 2.6 > .92: continue
+            o = rnd.uniform(1.2, 3.2); C = p3(cx + x, t[0] + sgn * o, c + z) if idx == 0 else p3(cx + x, c + z, t[0] + sgn * o); n = V((0, sgn, 0)) if idx == 0 else V((0, 0, sgn)); u = V((0, 0, 1)) if idx == 0 else V((0, 1, 0))
+            box(q, C, V((1, 0, 0)), u, n, A * .97 / 100, B * .97 / 100, 3 / 100, nuance(mat, rnd.random()), .95)
 def _dicht_haut(fn, idx):
     """ybody/zbody: Reihen und Ring verfeinern, Farben ueber die alten Indizes holen."""
     def g(q, T, mat, n=18, *a, **k):
@@ -747,8 +763,13 @@ def _dicht_haut(fn, idx):
         for i, (A, B) in enumerate(zip(T, T[1:])):
             m = max(1, round(abs(B[0] - A[0]) / DICHTE)); w = max(len(A), len(B)); A, B = [t + (0,) * (w - len(t)) for t in (A, B)]
             T2 += [tuple(p + (q_ - p) * s / m for p, q_ in zip(A, B)) for s in range(m)]; I += [i] * m
-        T2.append(T[-1]); I.append(len(T) - 1); u = max(2 * (abs(t[2] - t[1]) + 2 * t[3]) * 0.86 for t in T); n2 = max(n, min(44, round(u / (DICHTE * 0.8)))); rnd = random.Random(len(T2) * 7 + n2)
-        mm = mat if callable(mat) else (lambda i, j: mat); return fn(q, T2, lambda i, j: nuance(mm(I[i], int(j * n / n2) % n), rnd.random()), n2, *a, **k)
+        T2.append(T[-1]); I.append(len(T) - 1)
+        u = max(2 * (abs(t[2] - t[1]) + 2 * t[3]) * 0.86 for t in T); n2 = max(n, min(44, round(u / (DICHTE * 0.8)))); rnd = random.Random(len(T2) * 7 + n2)
+        mm = mat if callable(mat) else (lambda i, j: mat); r_ = fn(q, T2, lambda i, j: nuance(mm(I[i], int((j + .5) * n / n2) % n), rnd.random()), n2, *a, **k)
+        for nm, t, sgn in (("front", T[0], -1), ("back", T[-1], 1)) if idx == 0 else (("top", T[-1], 1), ("bottom", T[0], -1)):                     # Stirnflaechen als Blockmauer statt glatter Scheibe
+            key = k.get(nm)
+            if key and min(t[2] - t[1], 2 * t[3]) > 26: _als_haut(_mauer)(q, t, sgn, idx, M[key] if isinstance(key, str) else key, rnd)
+        return r_
     return g
 ybody, zbody = _dicht_haut(ybody, 0), _dicht_haut(zbody, 0)
 _tube0 = tube

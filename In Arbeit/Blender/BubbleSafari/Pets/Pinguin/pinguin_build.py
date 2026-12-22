@@ -1,63 +1,43 @@
-"""Pinguin - Bubble-Safari-Pet (Schnee), Blockfiguren-Bauweise, nach ansichten-schnee.webp Zeile 1. KEINE Plattform.
-Headless: blender -b --factory-startup --python pinguin_build.py -- <ABS Renders> [sheet|still|all]"""
-import sys, os, math, random, importlib
+"""Pinguin - Bubble-Safari-Pet nach Konzepte/ansichten-schnee.webp Zeile 1 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-# PLAN (sheet px): upright penguin, faces -Y. egg body z 14..212 (+-78 at z 70, +-48 at the head), y -50..58; navy back + head,
-#   white belly z 20..140; orange hooked beak to y -99 z 128..144; yellow eyes x +-24 z 160 + stern brows; feathered flippers hanging
-#   out to +-92 (z 40..124) with ice-blue tips; tail feathers back to y 100; crest of 9 ice crystals on the head + 4 down the back.
-COL = dict(navy="#3A4A8A", navy_l="#5262A8", navy_d="#28346C", edge="#8A9AD8", white="#FFFFFF", white2="#F0F4FA", ice="#5A90E8", ice_l="#9CC8F4",
-           ice_d="#3867D9", beak="#FFC21E", beak_d="#F0A010", foot="#FF9A1E", foot_l="#FFB54A", yel="#FFD21E", dark="#141A3A")
-FUR = ("navy", "navy_l", "navy_d", "white", "white2")
-navy = pk.mix("navy", "navy_l", "navy_d")
-BT = ((14, -30, 36, 40), (28, -42, 50, 54), (54, -50, 58, 62), (82, -52, 56, 64), (108, -50, 50, 60), (132, -48, 44, 54), (152, -60, 42, 48),
-      (174, -68, 36, 50), (194, -62, 30, 48), (208, -46, 18, 32))
-GEM = lambda: [M["ice_l"], M["ice"], M["ice_d"]]
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(bl="#3C4A78", bl_l="#4E5E8E", bl_d="#2C3860", bl_h="#6272A0", cream="#FBFBFF", cream2="#E4E6F2", ice="#6CC0F8", ice_l="#B4E6FF", ice_d="#3E92E8", sn="#FFA41E", sn_l="#FFBC46", sn_d="#E8820E", fu="#FF961E", fu_l="#FFAE3C", nas="#8A4A10", rimm="#141828", yel="#FFCC1E", yel_h="#FFA000", eye="#120C10", shine="#FFFFFF", brow="#2A3458")
+FUR = ("bl", "bl_l", "bl_d", "bl_h", "cream", "cream2"); fur = pk.ton(("bl", 4), ("bl_l", 2), ("bl_d", 3)); cr = pk.ton(("cream", 3), ("cream2", 1)); K = ("bl", "bl_d", "bl_l", "bl")
+BT = pk.dicht(((18, -34, 34, 38), (36, -46, 46, 46), (64, -48, 46, 48), (94, -44, 42, 46), (120, -40, 38, 42)))
 def _body():
-    q, d = part("Body", (0, 0, 100))
-    def mat(i, j):
-        a = pk.ang(j, 20); z = BT[i][0]; c, sn = math.cos(math.radians(a)), math.sin(math.radians(a))
-        if (z < 144 and sn < -0.3 and abs(c) < 0.72) or (z < 170 and sn < -0.55 and abs(c) < 0.6): return M["white" if (i + j) % 3 else "white2"]
-        return navy(i, j, 3 < j < 8)
-    pk.zbody(q, BT, mat, n=20, ex=0.74, seed=3, top="navy", bottom="white")
+    q, d = part("Body", (0, 0, 70)); pk.zbody(q, BT, lambda i, j: cr(i, j) if math.sin(math.radians(pk.ang(j, 24))) < -.35 and abs(math.cos(math.radians(pk.ang(j, 24)))) < .8 else fur(i, j), n=24, ex=.65, seed=3, top="bl", bottom="cream2")
+    for x, z, w, h in ((0, 96, 34, 30), (0, 66, 36, 30), (0, 38, 34, 26), (-24, 82, 14, 34), (24, 82, 14, 34), (-26, 48, 13, 32), (26, 48, 13, 32), (-22, 108, 12, 18), (22, 108, 12, 18)): pk.fleck(q, "front", x, z, w, h, "cream" if (x + z) % 3 else "cream2", 4)
     for s in (1, -1):
-        L, ld = part(f"Foot{'L' if s > 0 else 'R'}", (s * 26, -14, 10), "Body")
-        pk.pillow(L, (s * 26, -22, 6), (17, 22, 6), lambda j: M["foot_l" if j in (4, 5) else "foot"], ch=0.3)
-        for dx in (-10, 0, 10):
-            pk.pillow(ld, (s * 26 + dx, -46, 5), (4.5, 6, 4.5), M["foot"], ch=0.4)
-        W, wd = part(f"Wing{'L' if s > 0 else 'R'}", (s * 60, 4, 120), "Body")              # big feathered flipper hanging down-back
-        for k, (a, b, w) in enumerate((((s * 52, -2, 140), (s * 84, 40, 56), 34), ((s * 58, 6, 128), (s * 90, 58, 42), 30), ((s * 60, 16, 116), (s * 88, 80, 30), 26),
-                                       ((s * 54, 22, 132), (s * 84, 66, 52), 26), ((s * 54, -10, 120), (s * 78, 20, 64), 22))):
-            pk.lf(W, a, b, (s, -0.4, 0.15), w, k, mats=("navy", "navy_l") if k % 2 else ("navy_l", "navy_d"), th=8, fold=3, wide=0.5, neck=0.7)
-        for k, (p, dn) in enumerate((((s * 90, 56, 36), (s * 0.2, 0.8, -0.6)), ((s * 88, 78, 24), (s * 0.2, 0.9, -0.5)), ((s * 86, 38, 50), (s * 0.2, 0.7, -0.7)))):
-            pk.bp.gem(W, p3(*p), V(dn).normalized(), 0.07, 0.24, GEM(), sides=4, turn=0.5, waist=0.35)             # ice tips
-    for k, x in enumerate((-14, 0, 14)):                                          # short tail feathers
-        pk.lf(q, (x, 40, 40), (x * 1.4, 88, 14), (0, 0.6, 1), 16, k, mats=("navy_d", "navy") if k % 2 else ("navy", "navy_l"), th=6, fold=2, wide=0.5, neck=0.7)
-
+        v = "left" if s > 0 else "right"; saum(q, v, [(y, z) for z in (112, 98, 84, 70, 56, 42) for y in (-14, 2, 18, 32)], 16, K, 20, (0, .45, -1), 6, .4)
+        for y, z, h in ((-22, 62, 14), (-26, 40, 13)): r = pk.auf(q, v, y, z); a = V(r[0]) + V((s * 2, 0, 0)); pk._pillow0(q, tuple(a), (6, 4, h * .6), M["ice"], (s, -.4, 0), ch=.3)
+        l, _ = part(f"Leg{LR(s)}", (s * 27, 2, 22), "Body"); pk.limb(l, [(s * 27, 4, 26, 15, 16), (s * 27, 4, 10, 16, 18)], lambda j: M["fu"], .2)
+        with grp(l): pk.zehen(l, s * 29, -4, 9, 3, 14, 34, 17, ("fu", "fu_l"), None, 8, .1); pk._pillow0(l, (s * 28, 14, 8), (19, 20, 8), M["fu"], ch=.2)
+        w_, _ = part(f"Wing{LR(s)}", (s * 44, 0, 112), "Body"); A, B = V((s * 48, -4, 116)), V((s * 84, 34, 42)); n = V((s * .85, -.35, .35)).normalized()
+        pk.tube(w_, [(s * 46, 0, 112, 12, 22), (s * 58, 6, 92, 11, 26), (s * 70, 16, 68, 9, 22), (s * 80, 28, 50, 6, 13)], fur, 14, seed=4, cap1="bl_d", ex=.7)
+        for r in range(6):
+            for k in range(4): t = r / 6; c = A.lerp(B, t) + V((s * 9, (k - 1.2) * 13 * (1 - .3 * t), -(k - 1.5) * 3)); f = V((s * .32, .32, -1)).normalized(); pk.feder(w_, tuple(c), tuple(c + f * 25), tuple(n), 14.5, (K[(r + k) % 4],), 6, .35)
+        for y, z, L in ((10, 52, 26), (26, 46, 28), (40, 54, 26), (34, 72, 22)): a = V((s * (80 - (z - 46) * .3), y, z)); pk.feder(w_, tuple(a), tuple(a + V((s * .28, .4, -1)).normalized() * L), tuple(n), 12, ("ice_d", "ice"), 6, .2)
+    t, _ = part("Tail", (0, 40, 50), "Body")
+    for r, (z, y, L, m) in enumerate(((70, 40, 34, 5), (58, 46, 40, 5), (46, 48, 48, 5), (36, 46, 54, 3))):
+        for k in range(m): x = (k - (m - 1) / 2) * 15; pk.feder(t, (x, y - 4, z), (x * 1.1, y + L * .82, z - L * .5), (0, .5, 1), 15, (("ice_d", "ice") if (k + r) % 3 == 0 else K[(k + r) % 4:(k + r) % 4 + 1]), 7, .3)
+HT = pk.dicht(((116, -44, 28, 38), (128, -54, 32, 45), (146, -58, 34, 46), (162, -58, 34, 45), (174, -52, 32, 40), (184, -36, 26, 28)))
 def _head():
-    q, d = part("Head", (0, -30, 160), "Body")
-    pk.pillow(q, (0, -72, 144), (17, 12, 12), lambda j: M["beak" if j % 2 else "beak_d"], (0, -1, -0.1), ch=0.34, taper=0.75)      # short thick beak
-    pk.pillow(q, (0, -82, 138), (10, 8, 8), lambda j: M["beak" if j % 2 else "beak_d"], (0, -0.8, -0.6), ch=0.34, taper=0.6)     # hooked tip, bent down
+    q, d = part("Head", (0, -6, 118), "Body")
+    def mat(i, j): a = math.radians(pk.ang(j, 24)); z = HT[min(i, len(HT) - 1)][0]; return cr(i, j) if z < 164 and math.sin(a) < -.1 and .16 < abs(math.cos(a)) < .97 or (z < 140 and math.sin(a) < -.5) else fur(i, j)
+    pk.zbody(q, HT, mat, n=24, ex=.6, seed=8, top="bl", bottom="cream2")
+    with grp(q):
+        pk.bp.hexa(q, [p3(-13, -58, 130), p3(13, -58, 130), p3(13, -58, 153), p3(-13, -58, 153)], [p3(-10, -84, 134), p3(10, -84, 134), p3(8, -84, 152), p3(-8, -84, 152)], M["sn"]); pk.bp.hexa(q, [p3(-10, -83, 134), p3(10, -83, 134), p3(8, -83, 151.5), p3(-8, -83, 151.5)], [p3(-6, -98, 124), p3(6, -98, 124), p3(5, -97, 140), p3(-5, -97, 140)], M["sn_l"]); pk.quader(q, -9, 9, -80, -54, 126, 133, "sn_d"); [pk.quader(q, s * 6, s * 10, -76, -68, 145, 149, "nas") for s in (1, -1)]
     for s in (1, -1):
-        y0 = min(pk.zfront(BT, s * 24 + dx, 160 + dz, 0.74) for dx in (-9, 9) for dz in (-7, 7))
-        E = pk.eye(q, (s * 24, y0 - 0.6, 160), (s * 0.35, -1, 0.05), 10, 8, ("rim", "yel", "eye", "shine"), iris=False, e0=-0.05)
-        pk.pillow(q, tuple(E(1, -1, 0.025) * 100), (4, 0.8, 6), M["eye"], (s * 0.35, -1, 0.05), ch=0.4, taper=0.9)
-        pk.bp.bar(q, E(-s * 11, 6, -0.01), E(s * 11, 15, -0.01), V((s * 0.35, -1, 0.3)), 0.08, 0.08, M["dark"])              # stern brow
-    # crest: navy feather spikes with ice-crystal tips, sweeping from the forehead back over the head and down the neck (details-schnee row 1)
-    C = [(0, -46, 196, (0, -0.12, 1), 1.0), (0, -26, 206, (0, 0.15, 1), 1.15), (0, -4, 206, (0, 0.38, 1), 1.15), (0, 16, 196, (0, 0.50, 0.8), 1.05),
-         (0, 32, 178, (0, 0.50, 0.45), 0.95), (0, 42, 156, (0, 0.50, 0.2), 0.8)]
-    for s in (1, -1):
-        C += [(s * 18, -36, 194, (s * 0.35, -0.05, 1), 0.9), (s * 18, -14, 202, (s * 0.35, 0.25, 1), 1.0), (s * 18, 8, 194, (s * 0.35, 0.45, 0.8), 0.95),
-              (s * 18, 26, 176, (s * 0.3, 0.50, 0.45), 0.85), (s * 34, -22, 184, (s * 0.8, 0.10, 0.8), 0.8), (s * 34, 0, 184, (s * 0.7, 0.35, 0.6), 0.85),
-              (s * 32, 20, 166, (s * 0.6, 0.50, 0.35), 0.75)]
-    for k, (x, y, z, dn, f) in enumerate(C):
-        f *= 0.72; n = V((dn[0] * 1.7, dn[1], dn[2])).normalized(); b = p3(x, y, z - 10)
-        pk.bp.gem(q, b, n, 0.21 * f, 0.46 * f, [M["navy_l"], M["navy"], M["navy_d"]], sides=4, turn=0.5, waist=0.4)           # navy feather spike
-        pk.bp.gem(q, b + n * (0.36 * f), n, 0.12 * f, 0.36 * f, GEM(), sides=4, turn=0.5, waist=0.35)                        # ice tip
-
+        blick(q, s, 21, 150, 10, 8.5, 4, .4, ("rimm", "yel", "eye", "shine"), "brow", 9, 9, (-.55, .35), hoch=1, rand=2, yel2="yel_h", y=-59)
+        for k, (x, y, z) in enumerate(((44, -34, 168), (46, -14, 160), (46, 6, 154), (46, -20, 142), (45, 4, 136), (44, 22, 146), (43, -8, 126), (40, 18, 126))): a = V((s * x, y, z)); pk.feder(q, a, a + V((s * .25, .85, -.25)).normalized() * 22, (s, -.2, .1), 15, (K[k % 4],), 6, .35)
+    # Federkamm: dunkle Reihen vorn, Eisfedern dahinter
+    for r, (y, z, L, m, w) in enumerate(((-50, 172, 34, 5, 13), (-38, 180, 40, 5, 13), (-22, 184, 44, 5, 13))):
+        for k in range(m): x = (k - (m - 1) / 2) * 14; f = V((x * .012, .8, .8 - abs(x) * .008)).normalized(); a = V((x, y + abs(x) * .3, z - abs(x) * .22)); pk.feder(q, a, a + f * L, (x * .02, -.8, .8), w, (K[(k + r) % 4],), 7, .25)
+    for x, y, z, L, dy, dz in ((0, -34, 184, 58, .7, 1), (-14, -30, 182, 50, .75, .9), (14, -30, 182, 50, .75, .9), (-28, -28, 176, 46, .8, .75), (28, -28, 176, 46, .8, .75), (-38, -30, 164, 38, .8, .55), (38, -30, 164, 38, .8, .55), (0, -10, 186, 62, .9, .8), (-18, -6, 182, 52, .95, .6), (18, -6, 182, 52, .95, .6), (-34, 0, 168, 42, 1, .35), (34, 0, 168, 42, 1, .35)): a = V((x, y, z)); pk.feder(q, a, a + V((x * .016, dy, dz)).normalized() * L, (x * .03, -dz, dy), 14, ("ice_d", "ice", "ice_l"), 8, .12)
+    for z, x, L in ((168, 0, 40), (160, 22, 32), (160, -22, 32), (148, 10, 36), (148, -12, 34), (134, 0, 36), (132, 24, 28), (132, -24, 28), (118, 10, 30), (118, -12, 30)): a = V((x, 28, z)); pk.feder(q, a, a + V((x * .01, 1, .12)).normalized() * L, (0, -.1, 1), 14, ("ice_d", "ice", "ice_l"), 8, .12)
 STEPS = [("body", _body), ("head", _head)]
-pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, passform=True, side_az=70, moves={"Head": (0, -10, 4), "WingL": (0, -8, 6), "WingR": (0, -8, 6)}, light=1.1, glow={"ice": 0.7, "ice_l": 0.6, "ice_d": 0.5},
-        shots=[((0, 0, 195), 90, 5, 190), ((76, 40, 90), 90, 5, 160)])     # A: Kamm von der Seite, B: Flosse von der Seite
+pk.main("Pinguin", "schnee", 0, COL, FUR, STEPS, HERE, side_az=80, light=1.05, passform=dict(runden=3, far=26, keep=[("Head", .6)]), shots=[((0, -40, 160), 10, 4, 220), ((50, 20, 80), 80, 10, 260)])

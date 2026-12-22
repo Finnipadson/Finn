@@ -1,173 +1,46 @@
-"""Bluetenhirsch - Bubble-Safari-Pet (Wiese, Episch), nach Konzepte/ansichten-bluetenhirsch.webp + details-bluetenhirsch.webp. KEINE Plattform.
-Koerper/Beine/Kopf aus vielen kleinen, leicht gekippten Bloecken (wie Kristallwolf v2), Geweih aus Ast-Bloecken mit Blueten + Blaettern.
-Scan: python ../../_Skripte/pet_scan_einzel.py <blatt> bluetenhirsch 0.66 front=20,5,400,455 side=405,5,800,455 back=820,5,1210,455
-      q34=1225,5,1640,455 top=1212,545,1432,858
-Headless: blender -b --factory-startup --python bluetenhirsch_build.py -- <ABS Renders> [sheet|still|all|score]"""
-import sys, os, math, random, importlib
+"""Bluetenhirsch - Bubble-Safari-Pet nach Konzepte/ansichten-bluetenhirsch.webp Zeile 1 (Neubau mit _tier). KEINE Plattform."""
+import sys, os, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import _petkit as pk; importlib.reload(pk)
-from _petkit import p3, V, M, part
-pk.fein(dichte=12)
-from mathutils import Euler
-# PLAN (sheet px 0.66, faces -Y, x+ = its left, ground z 0):
-#   SIDE: nose y -112 z 170, head y -112..-56 z 158..212, ears z 200..226 sideways; neck y -86..-50 z 130..175 (cream front);
-#     body y -84..88, belly z 66, back z 146; tail y 64..86 z 136..164 upright; front legs y -76..-28, hind legs y 8..80 (staggered).
-#   FRONT: torso +-34, garland flowers on the shoulders to +-48 (z 110..145), legs x +-20 (hw 12), head +-30 at the eyes (z 188),
-#     ears out to +-52 at z 206..222, antlers from (+-14, z 212) up and out to +-96, top z 294.
-#   TOP: antlers spread wide right behind the head, body +-35, cream rump/tail at the back, white spots in 2 rows on the back.
-#   PARTS: 2 antlers (beam + 4 tines = 5 ends) with ~8 pink + 2 white blossoms and leaves each; neck garland (pink + white flowers,
-#     leaves) continuing along both back sides to the hip; leaf rings at the knees + above the hooves; cream socks + knee patches;
-#     2-toe dark hooves; white back spots (2 x 5); cream chest + belly + inner legs + muzzle + rump patch; big blue eyes, nose, smile.
-COL = dict(fur="#D8812A", fur_l="#E89338", fur_d="#BE6C1C", fur_h="#F0A448",          # measured vs concept (round 8) edge="#E8B870",
-           cream="#FFF2DC", cream2="#F6E0BA", spot="#FBF3E4",
-           ant="#6E3A16", ant_l="#874C22", ant_d="#4E260C", hoof="#6A4028", hoof_l="#86532F",
-           pink="#FF96BC", pink2="#EC6E9E", petal="#FFFFFF", petal2="#EFE6EA", yolk="#FFD23A", yolk2="#F2B51E",
-           leaf="#64B046", leaf2="#4C9434", leafl="#86C85A",
-           rim="#2A1A12", eye="#2E9CE6", iris="#9FE2FF", shine="#FFFFFF", pup="#123A70", nose="#4A2C1E", dark="#3A2416",
-           ear="#F4B6BE", ear2="#E59AA6", ear3="#FBD6D6")
-FUR = ("fur", "fur_l", "fur_d", "fur_h", "cream", "cream2")
-fur = pk.mix("fur", "fur_l", "fur_d", "fur_h")
-cream = lambda i, j=0: M["cream2" if (i * 3 + j) % 5 == 0 else "cream"]
-
-# ---------------------------------------------------------------- body
-BT = ((-84, 100, 130, 24), (-76, 88, 142, 32), (-62, 76, 148, 37), (-44, 68, 147, 35), (-30, 66, 146, 33), (10, 66, 144, 32), (44, 68, 146, 33),
-      (58, 72, 148, 33), (68, 82, 146, 30), (76, 98, 140, 22))
-def body_mat(i, j):
-    a = pk.ang(j, 18); s = math.sin(math.radians(a))
-    if s < -0.55: return cream(i, j)                                           # belly
-    if i <= 1 and s < 0.3: return cream(i, j)                                  # chest
-    return fur(i, j, s > 0.55)
-
+import _tier; importlib.reload(_tier)
+from _tier import *
+pk.fein(outline=.006, dichte=9)
+COL = dict(fe="#EE9A2A", fe_l="#FFB844", fe_d="#D8801C", fe_dd="#B8641A", cr="#FFE6C4", cr_l="#FFF4E0", cr_d="#F0CCA2", hu="#4E2E26", hu_l="#6A4236", hu_d="#36201C", wood="#8A4C26", wood_l="#A8622E", wood_d="#6C3A1E", spi="#F4AC2C", spi_d="#DC8A1C", ohr_="#FFB8AE", ohr_d="#F29A94", ohr_h="#FFD0C6", nase="#5A3226", mund="#8A4A30", eyew="#FFFFFF", iris="#28A8EC", iris_d="#1068B8", eye="#141020", wim="#3A1E16", fleck="#FFF4E0",
+           pink="#FF9CCB", pink2="#F06CA8", weiss="#FFFFFF", weiss2="#FFE0E8", yolk="#FFC81E", yolk2="#F2A018", leaf="#6CA82A", leaf2="#4C8620", leafl="#8CC83C")
+FUR = ("fe", "fe_l", "fe_d", "cr", "cr_l", "cr_d"); fur = pk.ton(("fe", 5), ("fe_l", 3), ("fe_d", 2)); cr = pk.ton(("cr", 3), ("cr_l", 2), ("cr_d", 1))
+BT = pk.dicht(((-64, 90, 122, 24), (-52, 78, 134, 33), (-24, 74, 138, 37), (6, 78, 136, 35), (34, 82, 136, 36), (54, 88, 132, 32), (68, 98, 122, 22)))
 def _body():
-    q, d = part("Body", (0, 0, 100))
-    pk.ybody(q, BT, body_mat, n=18, ex=0.7, front="cream", back="fur")
-    pk.pillow(q, (0, -80, 116), (13, 5, 22), cream, (0, -1, 0.1), ch=0.35)       # cream chest plate (FRONT)
-    pk.pillow(q, (0, 77, 118), (16, 4, 20), cream, (0, 1, 0), ch=0.35)            # cream rump patch (BACK)
-    rnd = random.Random(4)                                                     # white back spots (BACK FLOWERS box: 2 rows)
-    for y in (-30, -8, 14, 36, 58):
-        for s in (1, -1):
-            x = s * (8 + rnd.uniform(-1.5, 1.5)); z = pk.lerp(BT, y)[1] - 0.5
-            pk.pillow(q, (x, y + rnd.uniform(-3, 3), z), (4.2, 1.6, 4.2), M["spot"], (s * 0.15, 0, 1), (0, 1, 0), ch=0.2)
-    for y, z in ((40, 118), (62, 106), (24, 100)):                             # spots on the flank / haunch (SIDE)
-        for s in (1, -1): pk.pillow(q, (s * 33.5, y, z), (4, 1.4, 4), M["spot"], (s, 0, 0.1), ch=0.2)
-    # neck: front-up into the head, cream throat
-    pk.limb(q, [(0, -54, 126, 24, 30), (0, -60, 150, 22, 27), (0, -64, 172, 17, 22)], lambda j: fur(3, j, j in (3, 4, 5)), up=(0, -1, 0))
-    pk.pillow(q, (0, -86, 146), (15, 6, 26), cream, (0, -1, 0.35), ch=0.35)       # throat (cream down the neck front)
-    # tail: short upright, brown outside, cream inside / back
-    T, _ = part("Tail", (0, 68, 140), "Body")
-    pk.pillow(T, (0, 68, 150), (11, 8, 15), lambda j: fur(4, j, True), (0, 0.55, 0.85), (0, -1, 0), ch=0.35)
-    pk.pillow(T, (0, 74, 146), (8, 4, 12), cream, (0, 1, 0.35), ch=0.35)
-
-def hoof(L, x, y):
-    """Dark split hoof (2 toe blocks) + lighter top rim (HOOF box)."""
-    for s2 in (-1, 1):
-        pk.pillow(L, (x + s2 * 6, y - 1, 6), (5.8, 9.5, 6.5), lambda j: M["hoof_l" if j in (3, 4) else "hoof"], ch=0.3)
-    pk.pillow(L, (x, y + 1, 14), (12, 10, 3), M["hoof"], ch=0.3)
-
-def leaf_ring(q, c, r, z, n=6, seed=1):
-    pk.wreath(q, c, r, r, z, step=360 // n, w=7, L=9, seed=seed)
-
-def _legs():
-    """Slender legs; measured SIDE stance: near front leg reaches forward, far hind leg back (hooves y -78..-22 / 5..83)."""
+    q, d = part("Body", (0, 0, 105)); pk.ybody(q, BT, lambda i, j: cr(i, j) if math.sin(math.radians(pk.ang(j, 22))) < -.55 else fur(i, j), n=22, ex=.68, front="cr", back="fe")
+    pk.tube(q, [(0, -50, 118, 27, 27), (0, -58, 138, 20, 22), (0, -60, 158, 17, 19), (0, -60, 172, 17, 19)], lambda i, j: cr(i, j) if 225 < pk.ang(j, 16) < 315 else fur(i, j), 16, seed=4)
+    for r, (z, w, m) in enumerate(((152, 10, 3), (138, 14, 3), (124, 18, 4), (110, 18, 4), (96, 14, 3), (84, 8, 2))):                # Brustfell: gestufte Creme-Platten
+        for k in range(m):
+            x = (k / (m - 1) - .5) * 2 * w; h = pk.auf(q, "front", x, z)
+            if h: pk.box(q, p3(*(V(h[0]) + V((0, -1.2, -(k % 2) * 4)))), V((1, 0, 0)), V((0, 0, 1)), V((0, -1, 0)), .066, .1, .035, M[("cr_l", "cr", "cr_d")[(k + r) % 3]], .95)
     for s in (1, -1):
-        for front in (True, False):
-            nm = f"Leg{'F' if front else 'B'}{'L' if s > 0 else 'R'}"
-            if front:
-                y = -54 + (0 if s > 0 else 20); x = s * 20; db = -12 if s > 0 else 4
-                Y = lambda z, y=y, db=db: y + db * (1 - z / 104) ** 1.2
-                L, _ = part(nm, (x, y, 100), "Body")
-                pk.limb(L, [(x, y, 104, 16, 17), (x, Y(66) + 2, 66, 13, 13), (x, Y(50), 50, 12, 12), (x, Y(16), 16, 11.5, 11.5)], lambda j: fur(2, j, j in (3, 4)))
-            else:
-                y = 54 + (0 if s > 0 else -32); x = s * 22; db = 4 if s > 0 else -10
-                Y = lambda z, y=y, db=db: y + 6 + db * (1 - z / 80) ** 1.2
-                L, _ = part(nm, (x, y, 104), "Body")
-                pk.pillow(L, (x, y + 2, 98), (15, 18, 30), lambda j: fur(1, j, j in (3, 4)), (0, 1, 0))     # haunch
-                pk.limb(L, [(x, y + 6, 80, 15, 16), (x, Y(50) + 10, 50, 12, 12.5), (x, Y(34) + 4, 34, 11.5, 11.5), (x, Y(16), 16, 11.5, 11.5)], lambda j: fur(2, j, j in (3, 4)))
-            pk.limb(L, [(x, Y(44), 44, 12.8, 12.8), (x, Y(36), 36, 12.8, 12.8)], cream, up=(1, 0, 0))      # cream knee band
-            pk.limb(L, [(x, Y(26), 26, 12.6, 12.6), (x, Y(16), 16, 12.6, 12.6)], cream, up=(1, 0, 0))      # cream sock above the hoof
-            hoof(L, x, Y(0))
-            leaf_ring(L, (x, Y(30)), 13, 30, 5, seed=20 + (s > 0) + 2 * front)                    # leaf rings (FRONT LEG box)
-            leaf_ring(L, (x, Y(58)), 14, 60 if front else 56, 4, seed=30 + (s > 0) + 2 * front)
-
-# ---------------------------------------------------------------- garland (neck + along the back)
-def _garland():
-    q = pk.P["Body"]
-    # neck ring: leaves + big pink flowers on the shoulders, white ones between
-    pk.wreath(q, (0, -58), 30, 28, 138, tilt=6, step=20, w=12, L=17, seed=6,
-              flowers=((330, "pink", 15), (210, "pink", 15), (0, "pink", 15), (180, "pink", 15), (30, "petal", 8), (150, "petal", 8),
-                       (290, "pink", 10), (250, "pink", 10), (60, "pink", 10), (120, "pink", 10)))
-    for s in (1, -1):                                                          # big flowers low on the shoulders (FRONT)
-        pk.flower(q, (s * 38, -66, 116), (s, -0.6, 0.2), 13, "pink", 0.7 + s)
-        pk.lf(q, (s * 36, -64, 106), (s * 46, -60, 96), (s, -0.6, 0), 10, 1 + (s > 0))
-    for s in (1, -1):                                                          # along both back sides to the hip
-        pts = []
-        for k, y in enumerate(range(-40, 84, 14)):
-            zt = pk.lerp(BT, y)[1]; hw = pk.lerp(BT, y)[2]
-            pts.append(((s * (hw - 4), y, zt - 6 - 4 * math.sin(k)), (0, 1, -0.1), (s, 0, 0.8)))
-        pk.tuft(q, pts, 7 + (s > 0), 8, 11)
-        for y, kind, r in ((-34, "pink", 12), (-20, "pink", 9), (34, "pink", 9), (56, "petal", 8)):      # concept: cluster on the shoulder, few on the back
-            zt = pk.lerp(BT, y)[1]; hw = pk.lerp(BT, y)[2]
-            pk.flower(q, (s * (hw - 1), y, zt - 9), (s, 0, 0.75), r, kind, y * 0.07 + (s > 0))
-
-# ---------------------------------------------------------------- head
-HT = ((-109, 163, 179, 10), (-102, 160, 185, 14), (-94, 159, 190, 18), (-89, 160, 196, 25), (-86, 162, 204, 30), (-74, 166, 211, 31),
-      (-62, 169, 213, 30), (-54, 172, 208, 26), (-48, 176, 200, 20))
-EX_, EZ = 16, 189
+        v = "left" if s > 0 else "right"; hu = lambda l, x, y: [pk._limb0(l, [(s * x + e, y + 12, 9, 7.2, 9), (s * x + e * 1.05, y - 6, 8, 7.4, 8), (s * x + e, y - 20, 5.5, 6, 5.5)], M[("hu", "hu_l")[e > 0]], .25, (0, 0, 1)) for e in (-7, 7)]
+        ringe = lambda i, j: cr(i, j) if i in (0, 1, 4) else fur(i, j)
+        for vv, P_ in ((True, ((14, -46, 19, 14, 14), (26, -45, 19, 13, 13), (34, -45, 19, 11, 11), (44, -45, 19, 11, 11), (56, -45, 20, 12, 12), (72, -44, 21, 14, 14), (92, -42, 22, 19, 15), (112, -40, 22, 17, 12))), (False, ((14, 46, 20, 14, 14), (26, 48, 20, 13, 13), (34, 51, 20, 11, 11), (46, 53, 20, 11, 11), (60, 50, 21, 15, 13), (76, 42, 23, 24, 16), (96, 38, 24, 28, 16), (114, 40, 23, 22, 12)))):
+            l, _ = part(f"Leg{'F' if vv else 'B'}{LR(s)}", (s * 22, P_[-1][1], 106), "Body"); pk.zbody(l, tuple((z, y - ry, y + ry, rx, s * x) for z, y, x, ry, rx in P_), ringe if vv else lambda i, j: cr(i, j) if i in (0, 1) else fur(i, j), n=12, ex=.62, seed=5 + s, top="fe"); hu(l, P_[0][2], P_[0][1])
+            y0 = P_[2][1]; ranke(l, [((s * 34, y0 - 10, 31), (s, -.6, 0)), ((s * 34, y0 + 8, 34), (s, .5, 0))], (((.8, "weiss", 8),) if not vv else ()), 3, (8, 10), (6, 7), 8, 3); ranke(l, [((s * 34, y0 + 8, 52), (s, .5, 0)), ((s * 32, y0 + 12, 60), (s, .8, 0))], (), 5, (8, 10), (6, 7), 8, 3)
+        for y, z, w in ((22, 122, 10), (34, 126, 9), (44, 121, 9), (30, 112, 8), (54, 112, 7)): pk.fleck(q, v, y, z, w, w * .7, "fleck", 3)
+        ranke(q, [((s * 8, -22, 158), (s * .5, .6, .4)), ((s * 24, -36, 148), (s, 0, .5)), ((s * 34, -26, 132), (s, 0, .3)), ((s * 36, -8, 116), (s, 0, .1)), ((s * 37, -14, 94), (s, 0, 0))], (), 2, (13, 17), (10, 12), 7, 8); ranke(q, [((s * 20, -10, 138), (s * .4, 0, 1)), ((s * 14, 14, 138), (s * .3, 0, 1)), ((s * 14, 40, 138), (s * .3, 0, 1)), ((s * 22, 60, 128), (s * .6, .6, .6)), ((s * 25, 68, 108), (s * .7, .8, 0))], ((.42, "pink", 7),), 4, (11, 14), (8, 10), 8, 6)
+        for p, n, r, k in (((s * 30, -34, 140), (s * 1, -.45, .2), 18, "pink"), ((s * 38, -10, 124), (s, -.1, .1), 13, "pink"), ((s * 26, -12, 146), (s, .1, .6), 9, "pink"), ((s * 38, 46, 108), (s, .1, .1), 11, "weiss"), ((s * 26, 64, 122), (s * .9, .7, .2), 10, "pink")): blume(q, p, n, r, k, r, 2)
+    t, _ = part("Tail", (0, 60, 122), "Body")
+    for x, z, y1, z1, w, c in ((0, 128, 72, 160, 22, ("fe", "fe_l")), (-9, 124, 76, 152, 18, ("fe_d", "fe")), (9, 124, 76, 152, 18, ("fe_d", "fe")), (0, 120, 86, 150, 20, ("cr", "cr_l")), (-8, 116, 90, 138, 17, ("cr_d", "cr_l")), (8, 116, 90, 138, 17, ("cr_d", "cr_l")), (0, 110, 90, 126, 17, ("cr", "cr_l")), (-7, 108, 84, 112, 14, ("cr_d", "cr")), (7, 108, 84, 112, 14, ("cr_d", "cr"))): pk.feder(t, (x, 60, z), (x * 1.5, y1, z1), (0, 1, .5), w, c, 9, .35)
+HT = pk.dicht(((-88, 160, 192, 24), (-80, 157, 200, 27), (-62, 156, 204, 28), (-46, 158, 204, 27), (-36, 164, 198, 21)))
 def _head():
-    q, d = part("Head", (0, -80, 170), "Body")
-    def mat(i, j):
-        a = pk.ang(j, 18); s = math.sin(math.radians(a)); c = math.cos(math.radians(a))
-        if i <= 2 and s < 0.0: return cream(i, j)                              # cream muzzle + lower jaw
-        if i <= 1 and abs(c) > 0.6: return cream(i, j)
-        return fur(i + 4, j, s > 0.5)
-    pk.ybody(q, HT, mat, n=18, ex=0.6, front="cream", back="fur")
-    pk.pillow(q, (0, -110, 179), (7, 3.5, 5), M["nose"], ch=0.45)               # nose
-    pk.pillow(q, (0, -109, 182), (3.5, 3, 1.6), M["ant_l"], (0, -0.3, 1), (0, -1, 0), ch=0.4)
-    for s in (1, -1):                                                          # gentle smile
-        pk.line(d, [(0, -110, 175), (0, -109.8, 171), (s * 5, -108.6, 168), (s * 9, -105, 170)], 1.6, 1.3, key="dark")
-        y0 = pk.yfront(HT, s * EX_, EZ, 0.6)
-        n = (s * 0.18, -1, 0.04)
-        E = pk.eye(q, (s * EX_, y0 - 0.3, EZ), n, 9.5, 11.5, ("rim", "eye", "iris", "shine"))
-        nn, u, sd = pk.frame(n); C = p3(s * EX_, y0 - 0.3, EZ)                         # dark pupil
-        pk.bp.loft(q, [pk.oct_pts(C + nn * 0.02 + u * 0.005, sd, u, 0.04, 0.05, 0.35), pk.oct_pts(C + nn * 0.03 + u * 0.005, sd, u, 0.036, 0.046, 0.35)], M["pup"])
-        pk.bp.loft(q, [pk.oct_pts(C + nn * 0.032 + u * 0.035 - sd * 0.02, sd, u, 0.02, 0.022, 0.3), pk.oct_pts(C + nn * 0.04 + u * 0.035 - sd * 0.02, sd, u, 0.017, 0.019, 0.3)], M["shine"])
+    q, d = part("Head", (0, -58, 164), "Body"); pk.ybody(q, HT, fur, n=20, ex=.5, front="fe", back="fe_d"); pk.quader(q, -7, 7, -92, -50, 194, 208, "fe_l"); pk.quader(q, -6, 6, -96, -84, 178, 196, "fe_l", n=(0, -1, .3))
+    with grp(q):
+        pk._limb0(q, [(0, -84, 166, 22, 11), (0, -100, 165, 17, 10), (0, -112, 165, 13, 8)], M["cr"], .3, (0, 0, 1)); pk._limb0(q, [(0, -86, 176, 13, 5), (0, -108, 173, 9, 4)], M["fe_l"], .3, (0, 0, 1)); pk._pillow0(q, (0, -118, 172), (9, 6, 5.5), M["nase"], ch=.35); pk._pillow0(q, (0, -119, 165.5), (3, 3, 4), M["nase"], ch=.3)
+        for s in (1, -1): pk._limb0(q, [(0, -121.5, 161, 1.2), (s * 6, -119, 158.5, 1.2), (s * 12, -114, 160, 1.2), (s * 17.5, -103, 164.5, 1.1), (s * 21, -94, 167, 1)], M["mund"], .2)
     for s in (1, -1):
-        e, _ = part(f"Ear{'L' if s > 0 else 'R'}", (s * 34, -58, 210), "Head")
-        pk.ohr(e, (s * 30, -60, 208), (s * 70, -48, 226), (s * 0.45, -1, 0.35), 32, 8, ("fur", "fur_l"), ("ear2", "ear", "ear3"), rows=7, seed=3 + s)
-
-# ---------------------------------------------------------------- antlers
-def _antlers():
-    for s in (1, -1):
-        q, _ = part(f"Antler{'L' if s > 0 else 'R'}", (s * 14, -60, 212), "Head")
-        X = lambda p: (s * p[0] * 0.93, p[1], 206 + (p[2] - 206) * 0.92)            # measured: antlers 7 % too wide, 8 % too tall
-        beam = [(12, -60, 208, 7.5), (30, -56, 222, 7), (50, -40, 234, 6.5), (68, -14, 244, 6), (80, 14, 252, 5.5), (86, 34, 264, 5)]
-        tines = [((30, -56, 222), (28, -66, 246), (30, -72, 270), 5.5), ((30, -56, 222), (36, -30, 220), (40, -6, 228), 5), ((50, -40, 234), (48, -50, 262), (52, -56, 290), 5.2),
-                 ((54, -36, 236), (78, -36, 232), (96, -40, 240), 5), ((68, -14, 244), (70, -14, 270), (74, -12, 294), 4.8),
-                 ((80, 14, 252), (82, 10, 276), (84, 6, 286), 4.6)]
-        mat = lambda j: M[("ant", "ant_l", "ant", "ant_d")[j % 4]]
-        pk.limb(q, [X(p[:3]) + (p[3],) for p in beam], mat, ch=0.18)
-        ends = [beam[-1][:3]]
-        for a, m, b, r in tines:
-            pk.limb(q, [X(a) + (r,), X(m) + (r * 0.9,), X(b) + (r * 0.8,)], mat, ch=0.18)
-            ends.append(b)
-        rnd = random.Random(40 + s)
-        for k, e in enumerate(ends):                                           # blossom cluster at every tip: 1-2 pink + leaves
-            kind = "petal" if k in (1, 3) and s > 0 or k == 2 and s < 0 else "pink"
-            n = V((s * 0.4, -0.7, 0.6)).normalized()
-            pk.flower(q, X((e[0], e[1] - 3, e[2] + 1)), tuple(n), 12.5 if kind == "pink" else 9.5, kind, k * 1.3 + s)
-            for t in range(2):
-                dv = V((s * rnd.uniform(-1, 1), rnd.uniform(-0.6, 0.6), rnd.uniform(-0.8, 0.2))).normalized()
-                pk.lf(q, X(e), tuple(V(X(e)) + dv * 17), (s * 0.3, -1, 0.3), 10, t + k)
-        for a, b in ((beam[2], beam[3]), (beam[3], beam[4]), (beam[1], beam[2]), (beam[4], beam[5])):     # blossoms along the beam
-            m = tuple((a[i] + b[i]) / 2 for i in range(3))
-            pk.flower(q, X((m[0], m[1] - 7, m[2] + 5)), (s * 0.3, -0.8, 0.5), 10.5, "pink", m[2] * 0.1)
-            pk.lf(q, X(m), X((m[0] + 6, m[1] + 4, m[2] - 9)), (s * 0.4, -1, 0.2), 8, int(m[2]))
-
-STEPS = [("body", _body), ("legs", _legs), ("garland", _garland), ("head", _head), ("antlers", _antlers)]
-pk.main("Bluetenhirsch", "bluetenhirsch", 0, COL, FUR, STEPS, HERE, light=1.5, side_az=90, gaps=False,
-        passform=True, shots=[((0, -80, 190), 90, 4, 110),                 # A: HEAD SIDE
-               ((50, -66, 255), 0, 6, 110),                 # B: ANTLER
-               ((0, -60, 130), 25, 10, 140),                # C: GARLAND
-               ((20, -56, 20), 60, 6, 60),                  # D: HOOF / FRONT LEG
-               ((0, 10, 150), 0, 70, 170),                  # E: BACK FLOWERS from above
-               ((0, 90, 130), 180, 6, 90)])                 # F: TAIL from behind
+        klarauge(q, s, 19, 181, 8.5, 11, .45); pk.fleck(q, "front", s * 22, 165, 9, 6, "cr", 3)
+        e, _ = part(f"Ear{LR(s)}", (s * 24, -48, 190), "Head"); ohr(e, (s * 22, -50, 188), (s * 64, -40, 207), (s * .25, -1, -.1), 34, 9, ("fe", "fe_l", "fe_d"), ("ohr_d", "ohr_", "ohr_h"), rows=6, shape=((0, .55), (.3, 1), (.65, .95), (1, .4)), seed=3 + s, rimw=.17)
+        g, _ = part(f"Antler{LR(s)}", (s * 10, -50, 202), "Head"); K = ("wood", "wood_l", "wood_d"); P = lambda *t: [(s * x, y, z, r) for x, y, z, r in t]
+        pk.ast(g, P((10, -50, 200, 8.5), (24, -46, 214, 8), (46, -30, 226, 7.5), (62, -14, 238, 7), (68, 0, 258, 6.5), (68, 8, 276, 6)), K, 3); pk.ast(g, P((26, -46, 214, 7), (18, -58, 224, 6), (22, -68, 238, 6), (19, -72, 248, 6)), K, 4); pk.ast(g, P((48, -30, 226, 7), (50, -36, 242, 6.5), (40, -44, 252, 6), (42, -47, 262, 5.5), (34, -50, 270, 5.5)), K, 5)
+        for x, y, z in ((19, -73, 253), (34, -51, 276), (68, 9, 281)): pk._pillow0(g, (s * x, y, z), (6.5, 6.5, 6), M["spi"], (0, 0, 1), (0, 1, 0), ch=.25)
+        for x, y, z, r, k, nx in ((62, 8, 280, 15, "pink", .5), (82, 2, 249, 15, "pink", .8), (76, -12, 218, 12, "weiss", .7), (30, -56, 262, 9, "pink", .5)):
+            n = V((s * nx, -1, .1)); _tier._blu(g, (s * x, y - 7, z), tuple(n), r * 1.15, k, x); [pk.laub(g, [((s * x + math.cos(a) * r * .8, y - 3, z + math.sin(a) * r * .8), tuple(n), (math.cos(a), 0, math.sin(a)))], (r * 1.05, r * 1.25), (r * .8, r * .9), int(a * 3)) for a in [.4 + x + k_ * 2.09 for k_ in range(3)]]
+            blu = V((s * nx, 1, .1)); _tier._blu(g, (s * x, y + 7, z), tuple(blu), r * .9, k, x + 1)
+STEPS = [("body", _body), ("head", _head)]
+pk.main("Bluetenhirsch", "bluetenhirsch", 0, COL, FUR, STEPS, HERE, side_az=78, light=1.15, passform=dict(runden=2, far=22, keep=[("Head", .6), ("Leg", .3), ("Ear", .4)], grob=("Antler",)), shots=[((0, -80, 185), 10, 6, 230), ((30, 0, 120), 75, 10, 320)])
