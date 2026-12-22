@@ -95,40 +95,7 @@ def innen(d):
     q=[pol(395,i*3/8*P2) for i in range(9)]; d.line(q,fill=200,width=4)
     for i in range(5): a=i/5*P2; p=pol(310,a+.2); d.ellipse([p[0]-14,p[1]-14,p[0]+14,p[1]+14],outline=255,width=4)
 for n,f in (("karte_a",aussen),("karte_b",bilder),("karte_c",innen)): save(n,W,karte(f))
-# ---------- Ton: eine Spur. 0.22 Lichtpunkt, 0.55 Einatmen, 1.25 Sog, 2.10 alles hinein, 2.34-2.50 STILLE, 2.50 Urknall, 4.36 letzter Stern ----------
-S=44100; N=int(6.2*S); t=np.arange(N)/S
-def filt(sig,lo,hi):
-    F=np.fft.rfft(sig); f=np.fft.rfftfreq(len(sig),1/S); return np.fft.irfft(F*(1/(1+(lo/np.maximum(f,1))**4))*(1/(1+(f/hi)**4)),len(sig))
-def st(a,b): return np.clip((t-a)/(b-a),0,1)
-def glas(t0,f,v,ab=2.2):  # glasklarer Ton
-    a=np.maximum(t-t0,0); return (t>=t0)*v*(1-np.exp(-a*900))*sum(g*np.sin(P2*f*m*a)*np.exp(-a*ab*d) for m,g,d in ((1,1,1),(2.0,.35,1.7),(2.76,.3,2.6),(5.4,.16,5)))
-def flaeche(fs,seed,lfo=.3):
-    s=np.zeros(N)
-    for i,f in enumerate(fs):
-        for v in (-.4,.35): s+=np.sin(P2*f*(1+v*.004)*t+i*1.7+seed+.6*np.sin(P2*lfo*t+i))*(1/(1+i*.35))
-    return s/len(fs)
-rs=R.normal(0,1,N); aus=[]
-bis=(1-st(2.27,2.34))
-for c in range(2):
-    v=glas(.22,1318.5,.5,1.5)+glas(.40,1975.5,.13,3)+glas(.47,2637,.1,3)
-    pad=flaeche([55,82.4,110,164.8,220,246.9],c*2.1)*st(.5,2.2)**1.3*.55
-    fr=36+44*st(1.0,2.27)**2; tief=np.tanh(2.2*np.sin(P2*np.cumsum(fr)/S))*st(.8,2.25)**1.8*.62*(1+.25*np.sin(P2*np.cumsum(3+13*st(1.2,2.27))/S))
-    wind=filt(np.roll(rs,c*911),250,1100)*st(.6,1.6)*(1-st(1.5,2.2))+filt(np.roll(rs,c*911),900,5200)*st(1.3,2.27)**2; wind=wind/np.abs(wind).max()*.5
-    gl=sum(glas(q,R.choice([1760,2093,2637,3136,3520]),.05+.05*(q-1.2),7) for q in np.sort(R.uniform(1.25,2.25,26)))
-    vor=(v+pad+tief+wind+gl)*bis
-    a=np.maximum(t-2.5,0); an=t>=2.5
-    bass=np.tanh(3*np.sin(P2*(31*a+88*(1-np.exp(-a*10))/10))*np.exp(-a*1.9))*an
-    knall=(filt(np.roll(rs,c*1300),100,1300)*np.exp(-a*6)*2+filt(np.roll(rs,c*1300),1500,9000)*np.exp(-a*18)*.5)*an
-    chor=flaeche([220,277.2,329.6,440,554.4,659.3,880],c*3+1,.5)*(1-np.exp(-a*7))*np.exp(-a*.95)*an*.75
-    fun=sum(glas(q,R.choice([1108.7,1318.5,1760,2217,2637,3520]),.13*np.exp(-(q-2.5)*.9),4) for q in np.sort(2.55+R.exponential(.55,34)) if q<4.3)
-    ende=glas(4.36,1760,.34,1.7)+glas(4.42,2637,.13,2.2)
-    h=R.normal(0,1,int(1.9*S))*np.exp(-np.arange(int(1.9*S))/(.42*S)); h=filt(h,300,6500); L=2**19
-    def hall(s): q=np.fft.irfft(np.fft.rfft(s,L)*np.fft.rfft(h,L),L)[:N]; return q/np.sqrt((h**2).sum())
-    s=(vor+.4*hall(v+gl)*bis)+(1.0*bass+knall+chor+fun+ende)+.45*hall(chor*.5+fun+ende+knall*.35)
-    aus.append(s)
-s=np.array(aus); s=np.tanh(s*.95); s/=np.abs(s).max(); s*=.92*np.clip((6.2-t)/1.1,0,1)
-with wave.open(O+"cosmic.wav","wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(S); f.writeframes((s.T*32767).astype("<i2").tobytes())
-print("Pegel je 0.2 s:",[round(float(np.sqrt((s[0][int(k*.2*S):int((k*.2+.2)*S)]**2).mean())),2) for k in range(30)],"Stille",float(np.sqrt((s[0][int(2.36*S):int(2.49*S)]**2).mean())))
+# Ton: siehe spezialton.py
 # Vorschau
 L_=["gal_arme","gal_nebel","gal_sterne","glutring","stern","nebel","saturn","tiefe","staub_a","staub_b","karte_a","karte_b","karte_c"]
 V=Image.new("RGBA",(7*300,2*300),(20,18,44,255))

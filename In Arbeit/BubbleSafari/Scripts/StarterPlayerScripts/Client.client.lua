@@ -1743,22 +1743,30 @@ do
 end
 
 -- ===== Fenster: Einstellungen =====
-local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 230)
+local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 462)
 local optZeichnen
 do
-	local z = N.zeile({ Size = UDim2.new(1, 0, 0, 104), Parent = optInhalt })
-	U.icon("Weite", { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(14, 20), Parent = z })
-	text({ Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(90, 12), Text = "Schnelle Enthüllung", RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
-	text({ Size = UDim2.new(1, -250, 0, 42), Position = UDim2.fromOffset(90, 50), Text = "Überspringt die Tier-Sicht bei gewöhnlichen und ungewöhnlichen Tieren.", TextScaled = false, TextSize = 18, TextWrapped = true, TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = z })
-	local schalter = knopf({ Size = UDim2.fromOffset(126, 58), Position = UDim2.new(1, -140, 0, 23), Text = "", Parent = z }, N.FARBE.Rot)
-	optZeichnen = function()
-		local an = status.Einstellungen and status.Einstellungen.Schnell
-		schalter.Text = if an then "AN" else "AUS"
-		schalter.BackgroundColor3 = if an then N.FARBE.Gruen else N.FARBE.Rot
+	local schalter = {}
+	for i, o in {
+		{ "Schnell", "Weite", "Schnelle Enthüllung", "Überspringt die Tier-Sicht bei gewöhnlichen und ungewöhnlichen Tieren." },
+		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei besonderen Seifenblasen." },
+		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und schnelles Flackern bei besonderen Seifenblasen." },
+	} do
+		local z = N.zeile({ Name = o[1], Size = UDim2.new(1, 0, 0, 104), Position = UDim2.fromOffset(0, (i - 1) * 116), Parent = optInhalt })
+		U.icon(o[2], { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(14, 20), Parent = z })
+		text({ Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(90, 12), Text = o[3], RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		text({ Size = UDim2.new(1, -250, 0, 42), Position = UDim2.fromOffset(90, 50), Text = o[4], TextScaled = false, TextSize = 18, TextWrapped = true, TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = z })
+		schalter[o[1]] = knopf({ Name = "Schalter", Size = UDim2.fromOffset(126, 58), Position = UDim2.new(1, -140, 0, 23), Text = "", Parent = z }, N.FARBE.Rot)
+		schalter[o[1]].Activated:Connect(function() R.Einstellung:FireServer(o[1], not (status.Einstellungen and status.Einstellungen[o[1]])) end)
 	end
-	schalter.Activated:Connect(function()
-		R.Einstellung:FireServer("Schnell", not (status.Einstellungen and status.Einstellungen.Schnell))
-	end)
+	optZeichnen = function()
+		for name, k in schalter do
+			local an = status.Einstellungen ~= nil and status.Einstellungen[name] == true
+			k.Text = if an then "AN" else "AUS"
+			k.BackgroundColor3 = if an then N.FARBE.Gruen else N.FARBE.Rot
+			if name ~= "Schnell" then Players.LocalPlayer:SetAttribute(name, an) end -- liest Buehne.lua
+		end
+	end
 end
 optZeichnen()
 

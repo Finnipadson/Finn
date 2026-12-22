@@ -1,20 +1,22 @@
 -- Bubble Safari: OVERCHARGE (ModuleScript). Seltene Spezialanimation beim Pusten (3 %, D.OVERCHARGE_CHANCE, wird am Server gezogen). Rein optisch.
 -- Koerperbewegung: PusteFigur (Art "overcharge"). Hier: Seifenblase, Blitze, Luft, Ringe, Funken, Gesicht, Ton und beim eigenen Spieler die Kamera.
 -- Laeuft nur lokal. Eigener Spieler: Overcharge.eigen(o) (wartet, gibt blase, innen, position zurueck). Mitspieler: Overcharge.neu(o) + :schritt(t) + :weg().
--- Texturen + Tonspur: UI/overcharge_bauen.py. Alle Zeiten in Sekunden ab lauf.start und passend zur Tonspur (nicht einzeln verschieben!).
+-- Texturen: UI/overcharge_bauen.py + risse_bauen.py, Tonspur: UI/spezialton.py, Kamera und Regie: Buehne. Alle Zeiten in Sekunden ab lauf.start und passend zur Tonspur (nicht einzeln verschieben!).
 local RunService = game:GetService("RunService")
 local ContentProvider = game:GetService("ContentProvider")
+local Buehne = require(script.Parent:WaitForChild("Buehne"))
 local O = {}
 O.__index = O
 O.GROESSE = 8.5 -- Durchmesser der Spezialblase (normal 5, im Flug 7)
-local T = { spannen = 0.4, luft = 0.4, blase = 1.1, stopp = 1.37, bumm = 1.45, rueck = 1.9, aus = 2.4, funke = 2.62, ende = 2.8, flug = 3.25 }
+local T = { blase = 0.08, funke = 0.14, schlag = 0.36, verlust = 1.15, sog = 1.75, stopp = 1.85, bumm = 2, rueck = 2.45, aus = 2.95, letzter = 3.02, ende = 3.2, flug = 3.65 }
+local PULSE = { 0.58, 0.8, 1.02 }
 O.T = T
 local BILD = {
 	glanz = "rbxassetid://90123153454515", strich = "rbxassetid://84509820278144", linie = "rbxassetid://138416165203488", luft = "rbxassetid://133337872308882",
-	film = "rbxassetid://75870335843222", rand = "rbxassetid://131323966463649", welle = "rbxassetid://96181549985989", ering = "rbxassetid://129422449527203", blitz = "rbxassetid://99054134565777",
+	film = "rbxassetid://75870335843222", rand = "rbxassetid://131323966463649", welle = "rbxassetid://96181549985989", ering = "rbxassetid://129422449527203", blitz = "rbxassetid://99054134565777", risse = "rbxassetid://88225216460290",
 }
 local da = {} -- [name] = true: Bild ist geladen
-local TON = "rbxassetid://102140898051015"
+local TON = "rbxassetid://106760869230955"
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 local CYAN, HELL, TIEF = rgb(70, 225, 255), rgb(215, 250, 255), rgb(40, 130, 255)
 local rng = Random.new()
@@ -37,21 +39,25 @@ local function neu(art, props)
 	return i
 end
 
--- Durchmesser und Quetschung der Blase
-local IMPULS = { { 1.1, 1.1 }, { 1.19, 1.9 }, { 1.28, 2.8 } }
+-- Durchmesser und Quetschung der Blase: harmlos, schrumpft erschrocken, drei Pulse, voellig unruhig, winzige Kugel, Entladung
+local WACHSEN = { { 0.08, 0 }, { 0.135, 0.95 }, { 0.16, 1.15 }, { 0.215, 0.36 }, { 0.3, 0.52 }, { 0.36, 0.6 }, { 0.4, 0.3 }, { 0.47, 0.4 }, { 0.58, 0.95 }, { 0.8, 1.35 }, { 1.02, 1.75 }, { 1.15, 2 }, { 1.75, 2.6 }, { 1.86, 0.42 }, { 2, 0.38 } }
+function O.puls(t) -- 0..1, schlaegt dreimal aus
+	local w = 0
+	for i, z in PULSE do if t >= z then w = math.max(w, (0.6 + 0.2 * i) * math.min(1, (t - z) / 0.025) * math.exp(-(t - z) * 9)) end end
+	return w
+end
 function O.blasenform(t)
 	if t < T.blase then return 0, 0 end
 	if t < T.bumm then
-		local d = 0
-		for _, i in IMPULS do
-			if t >= i[1] then d += (i[2] - d) * federn(stufe(t, i[1], i[1] + 0.075)) end
-		end
-		return d * (1 - 0.1 * weich(stufe(t, T.stopp, T.bumm))), 0 -- zieht sich vor dem Knall zusammen
+		local d = math.max(0.05, Buehne.kurve(WACHSEN, t)) * (1 + 0.62 * O.puls(t))
+		local wild = weich(stufe(t, 1.05, 1.35)) * (1 - weich(stufe(t, T.sog, 1.83)))
+		d *= 1 + wild * (0.3 * math.sin(t * 27) + 0.35 * math.noise(t * 9, 4))
+		return d, 0.12 * math.sin(t * 60) * O.puls(t) + wild * (0.3 * math.sin(t * 19.5 + 1) + 0.25 * math.noise(t * 13, 9))
 	end
 	local a = t - T.bumm
-	if a < 0.2 then return 2.52 + (O.GROESSE * 1.15 - 2.52) * raus(a / 0.2), -0.12 * math.sin(a / 0.2 * math.pi) end
-	a -= 0.2
-	return O.GROESSE * (1 + 0.15 * math.exp(-5 * a) * math.cos(pi2 * 2.4 * a)), 0.1 * math.exp(-2.4 * a) * math.sin(pi2 * 2.9 * a)
+	if a < 0.15 then return 0.38 + (O.GROESSE * 1.2 - 0.38) * raus(a / 0.15), -0.16 * math.sin(a / 0.15 * math.pi) end
+	a -= 0.15
+	return O.GROESSE * (1 + 0.2 * math.exp(-4.2 * a) * math.cos(pi2 * 2.3 * a)), 0.13 * math.exp(-2.4 * a) * math.sin(pi2 * 2.8 * a)
 end
 
 -- ---------- Bausteine ----------
@@ -68,12 +74,12 @@ local function funken(eltern, props)
 	return e
 end
 -- Leuchtende flache Scheibe mit Bild (Beam, damit sie leuchtet statt nur bemalt zu sein); liegt in der XZ-Ebene ihres Teils
-function O:scheibe(bild)
+function O:scheibe(bild, hell)
 	local p = teil(self.ordner)
 	local a0 = neu("Attachment", { Parent = p })
 	local a1 = neu("Attachment", { Parent = p })
 	local b = neu("Beam", { Attachment0 = a0, Attachment1 = a1, Texture = BILD[bild], TextureMode = Enum.TextureMode.Stretch, TextureLength = 1, TextureSpeed = 0, FaceCamera = false, Segments = 1,
-		LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(CYAN), Enabled = false, Parent = p })
+		LightEmission = 1, LightInfluence = 0, Brightness = hell or 1, Color = ColorSequence.new(CYAN), Enabled = false, Parent = p })
 	return function(cf, d, sicht) -- Lage, Durchmesser, Deckkraft
 		b.Enabled = sicht > 0.01 and da[bild] == true
 		if not b.Enabled then return end
@@ -130,6 +136,7 @@ function O.neu(o)
 		return hrp
 	end
 	self.teile = { rh = k("RightHand", "Right Arm"), lh = k("LeftHand", "Left Arm"), rs = k("RightUpperArm", "Right Arm"), ls = k("LeftUpperArm", "Left Arm"), brust = k("UpperTorso", "Torso"), kopf = k("Head"), re = k("RightLowerArm", "Right Arm"), le = k("LeftLowerArm", "Left Arm") }
+	self.kugel = teil(self.ordner, { Name = "Kugel", Shape = Enum.PartType.Ball, Material = Enum.Material.Neon, Color = rgb(225, 245, 255) }) -- alle Energie in einem Punkt
 	local viel = if self.eigen then 1 else 0.5
 	self.viel = viel
 
@@ -155,6 +162,17 @@ function O.neu(o)
 
 	-- Ringe
 	self.fussring, self.fussring2, self.bodenwelle, self.ring1, self.ring2 = self:scheibe("ering"), self:scheibe("ering"), self:scheibe("welle"), self:scheibe("ering"), self:scheibe("welle")
+	self.kugelglanz, self.kugelring = self:scheibe("glanz", 2), self:scheibe("ering", 2)
+	self.bodenwelle2, self.risse, self.risse2 = self:scheibe("welle"), self:scheibe("risse", 4), self:scheibe("risse", 4) -- leuchtende Risse, nur aufgemalt
+	self.wenig = Buehne.wenigBlitz() -- weniger Lichtblitze: Blitze flackern langsamer, Leuchten gedaempft
+	-- Kleine Steine, die der Strom vom Boden hebt (nur Deko, nichts an der Map wird veraendert)
+	self.steine = {}
+	for i = 1, math.ceil(11 * viel) do
+		local w = i * 2.4
+		local gr = rng:NextNumber(0.2, 0.46)
+		self.steine[i] = { teil = neu(if i % 2 == 0 then "WedgePart" else "Part", { Name = "Stein", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Color = rgb(112, 118, 132):Lerp(rgb(70, 78, 100), rng:NextNumber()), Material = Enum.Material.Slate, Transparency = 1,
+			Size = Vector3.new(gr, gr * rng:NextNumber(0.6, 1), gr * rng:NextNumber(0.7, 1.1)), Parent = self.ordner }), ort = Vector3.new(math.cos(w), 0, math.sin(w)) * rng:NextNumber(2.1, 5), hoch = rng:NextNumber(0.6, 3), ab = 1.18 + i * 0.03, dreh = rng:NextUnitVector(), v = rng:NextNumber(2, 6) }
+	end
 
 	-- Funken an Haenden und Schultern
 	self.handfunken, self.schulterfunken = {}, {}
@@ -178,7 +196,7 @@ function O.neu(o)
 	end
 	for i = 1, math.ceil(9 * viel) do
 		local a0, a1 = neu("Attachment", { Parent = self.halter }), neu("Attachment", { Parent = self.halter })
-		self.stroeme[i] = { a0 = a0, a1 = a1, start = T.luft - 0.05 + (i - 1) * 0.045, dauer = 0.42, w = i * 2.4, r = rng:NextNumber(8, 12), h = rng:NextNumber(-2.4, 5), trail = neu("Trail", { Attachment0 = a0, Attachment1 = a1, Texture = BILD.linie, TextureMode = Enum.TextureMode.Stretch,
+		self.stroeme[i] = { a0 = a0, a1 = a1, start = 0.52 + (i - 1) * 0.07, dauer = 0.42, w = i * 2.4, r = rng:NextNumber(8, 12), h = rng:NextNumber(-2.4, 5), trail = neu("Trail", { Attachment0 = a0, Attachment1 = a1, Texture = BILD.linie, TextureMode = Enum.TextureMode.Stretch,
 			Lifetime = 0.2, MinLength = 0.02, FaceCamera = true, LightEmission = 0.8, LightInfluence = 0, Color = ColorSequence.new(HELL, CYAN), Transparency = zahlen({ 0, 0.25 }, { 1, 1 }), WidthScale = zahlen({ 0, 1 }, { 1, 0.2 }), Enabled = false, Parent = self.halter }) }
 	end
 
@@ -229,14 +247,18 @@ O.H = { stufe = stufe, weich = weich, raus = raus, zahlen = zahlen, neu = neu, t
 O.BILD = BILD
 
 -- ---------- Ein Bild zum Zeitpunkt t ----------
+local LADUNG = { { 0.13, 0 }, { 0.36, 0.22 }, { 0.46, 0.16 }, { 0.58, 0.32 }, { 1.15, 0.68 }, { 1.7, 1 } }
 function O:schritt(t)
 	local tl = self.teile
 	local kopfCF = tl.kopf.CFrame
 	local mund = kopfCF * Vector3.new(0, -tl.kopf.Size.Y * 0.15, -tl.kopf.Size.Z * 0.6)
-	local still = t >= T.stopp and t < T.bumm -- kurzer Stillstand vor dem Knall
-	-- Ladung 0..1: steigt bis zum Knall, faellt danach ab
-	local ladung = if t < T.bumm then stufe(t, 0.15, T.stopp) ^ 1.3 else math.exp(-(t - T.bumm) * 2.2) * (1 - stufe(t, T.aus, T.ende))
-	if not self.getan.ton and self.ton.IsLoaded and t < T.blase then -- Ton an die Bewegung angleichen (falls er spaeter geladen hat)
+	local still = t >= T.stopp and t < T.bumm -- Stille vor dem Knall
+	local weg = t >= T.sog and t < T.bumm -- alle Blitze auf einen Schlag verschwunden
+	local puls = O.puls(t)
+	-- Ladung 0..1: steigt bis zum Einsaugen, nach der Entladung faellt sie ab
+	local ladung = if t < T.bumm then Buehne.kurve(LADUNG, t) * (1 - stufe(t, T.sog, T.stopp)) else math.exp(-(t - T.bumm) * 1.9) * (1 - stufe(t, 2.6, T.ende))
+	local traege = if self.wenig then 4 else 1
+	if not self.getan.ton and self.ton.IsLoaded and t < T.sog then -- Ton an die Bewegung angleichen (falls er spaeter geladen hat)
 		self.getan.ton = true
 		if math.abs(self.ton.TimePosition - t) > 0.04 then self.ton.TimePosition = t end
 	end
@@ -248,9 +270,9 @@ function O:schritt(t)
 		local ab = self.ab or self.figur.ringMitte.Position
 		self.ab = ab
 		local a = math.max(0, t - T.bumm)
-		local mitte = ab + self.vorne * (d / 2 + 1.4 * raus(stufe(a, 0, 1.3)))
+		local mitte = ab + self.vorne * (d / 2 + 0.05 + (if t < T.bumm then 0.7 * weich(stufe(t, T.sog, T.stopp)) else 0) + 1.4 * raus(stufe(a, 0, 1.3)))
 		mitte = Vector3.new(mitte.X, math.max(mitte.Y, self.boden + d / 2 + 0.4) + math.sin(math.max(0, t - T.rueck) * 3) * 0.18, mitte.Z)
-		if t >= T.stopp - 0.25 and t < T.bumm and not still then mitte += rng:NextUnitVector() * 0.05 end
+		if t > PULSE[1] and t < T.stopp then mitte += rng:NextUnitVector() * 0.07 * ladung end
 		if self.fest then mitte = self.fest end -- Uebergabe: der Flug bestimmt den Ort
 		self.mitte = mitte
 		self.blase.Size = Vector3.new(d * (1 + q), d * (1 - q), d * (1 + q))
@@ -260,83 +282,125 @@ function O:schritt(t)
 		self:haut(t, still)
 	end
 	self.figur.film.Transparency = if t < T.blase then 0.45 else 1
+	local kern = self.mitte or mund
 
-	-- Funken: erst Haende, dann Schultern
-	local tempo = if still then 0.04 else 1
-	for i, e in self.handfunken do e.Rate = if t > 0.16 and t < T.stopp then 14 + 60 * ladung elseif t > T.bumm and t < 2.3 then 40 * ladung else 0 e.TimeScale = tempo end
-	for i, e in self.schulterfunken do e.Rate = if t > 0.28 and t < T.stopp then 8 + 45 * ladung elseif t > T.bumm and t < 2.2 then 25 * ladung else 0 e.TimeScale = tempo end
-	self:einmal("hf", t, 0.16, function() for _, e in self.handfunken do e:Emit(8) end end)
-	self:einmal("sf", t, 0.28, function() for _, e in self.schulterfunken do e:Emit(6) end end)
+	-- Funken an Haenden und Schultern
+	for _, e in self.handfunken do e.Rate = if weg then 0 elseif t > T.schlag and t < T.sog then 10 + 60 * ladung elseif t > T.bumm and t < 2.9 then 40 * ladung else 0 end
+	for _, e in self.schulterfunken do e.Rate = if weg then 0 elseif t > T.schlag and t < T.sog then 45 * ladung elseif t > T.bumm and t < 2.8 then 25 * ladung else 0 end
+	-- 1. kleiner Funke direkt vor dem Mund
+	self:einmal("funke", t, T.funke, function()
+		blitzAn(self.koerperblitz[1], kern + Vector3.yAxis * 0.75, kern - Vector3.yAxis * 0.6, 0.42, t + 0.07)
+		self.handfunken[1]:Emit(7)
+	end)
+	-- 2. starker Ueberschlag ueber den ganzen Koerper
+	self:einmal("schlag", t, T.schlag, function()
+		for _, e in self.handfunken do e:Emit(12) end
+		for _, e in self.schulterfunken do e:Emit(12) end
+		for _, b in self.koerperblitz do b.bis = 0 end
+	end)
+	for i, z in PULSE do
+		self:einmal("puls" .. i, t, z, function()
+			for _, e in self.handfunken do e:Emit(5 + 4 * i) end
+			for _, e in self.schulterfunken do e:Emit(4 + 4 * i) end
+			for _, b in self.koerperblitz do if b.an then blitzAus(b) end b.bis = 0 end
+		end)
+	end
 
 	-- Blitze am Koerper
 	local wege = { { tl.rh, tl.rs }, { tl.lh, tl.ls }, { tl.rs, tl.brust }, { tl.ls, tl.brust }, { tl.rs, tl.ls }, { tl.lh, tl.brust }, { tl.re, tl.kopf }, { tl.le, tl.brust } }
+	local schlag = if t >= T.schlag and t < T.schlag + 0.1 then 1 else 0
+	local drang = math.max(ladung, schlag, puls)
 	for _, b in self.koerperblitz do
-		if still then continue end
+		if weg then if b.an then blitzAus(b) end continue end
 		if t > b.bis then
 			if b.an then
 				blitzAus(b)
-				b.bis = t + rng:NextNumber(0.01, 0.12) * (1.4 - ladung)
-			elseif t > 0.32 and t < 2.35 and rng:NextNumber() < 0.25 + 0.6 * ladung then
+				b.bis = t + rng:NextNumber(0.01, 0.12) * (1.4 - drang) * (1 - schlag)
+			elseif ((t > T.schlag and t < 2.85) or schlag > 0) and rng:NextNumber() < 0.2 + 0.7 * drang then
 				local w = wege[rng:NextInteger(1, #wege)]
 				local function aussen(p) return p.Position + rng:NextUnitVector() * p.Size.Y * 0.6 end
-				blitzAn(b, aussen(w[1]), aussen(w[2]), 0.45 + 0.45 * ladung, t + rng:NextNumber(0.03, 0.075))
+				blitzAn(b, aussen(w[1]), aussen(w[2]), 0.36 + 0.6 * drang, t + rng:NextNumber(0.03, 0.075) * traege)
 			end
 		end
 	end
-	self:einmal("letzter", t, T.funke, function() -- letzter kleiner Funke zwischen den Haenden
-		blitzAn(self.koerperblitz[1], tl.rh.Position, tl.lh.Position, 0.2, t + 0.07)
-		for _, e in self.handfunken do e:Emit(6) end
-	end)
 
-	-- Einatmen
-	local zug = math.sin(math.pi * stufe(t, T.luft - 0.05, 1.22)) ^ 0.7
-	self.sog.CFrame = CFrame.new(mund)
-	self.sogfunken.Rate = if t > T.luft - 0.05 and t < 0.95 then 170 * self.viel else 0
-	self.bodenfunken.Rate = if t > 0.3 and t < 1.25 then 60 * self.viel * (0.4 + ladung) else 0
-	self.sogfunken.TimeScale, self.bodenfunken.TimeScale = tempo, tempo
-	local eil = stufe(t, T.luft, T.blase) -- wird immer schneller
+	-- Kontrollverlust: Blitze aus der Blase in den Boden
+	local fuss = CFrame.new(self.hrp.Position.X, self.boden, self.hrp.Position.Z)
+	if t < T.bumm then
+		for i, b in self.knallblitz do
+			if weg then if b.an then blitzAus(b) end continue end
+			if t > b.bis then
+				if b.an then blitzAus(b) b.bis = t + rng:NextNumber(0.02, 0.16)
+				elseif t > T.verlust and rng:NextNumber() < 0.15 + 0.35 * ladung and i <= 6 then
+					local w, r = rng:NextNumber(0, pi2), rng:NextNumber(1.5, 5)
+					blitzAn(b, kern - Vector3.yAxis * d * 0.4, Vector3.new(kern.X + math.cos(w) * r, self.boden + 0.05, kern.Z + math.sin(w) * r * 0.7), 0.75, t + rng:NextNumber(0.04, 0.09) * traege)
+				end
+			end
+		end
+	end
+
+	-- Luft und Punkte stroemen zur Blase; zum Schluss wird alles auf einmal hineingesaugt
+	local zug = 0.75 * weich(stufe(t, 0.5, 1.1)) * (1 - stufe(t, 1.72, 1.84))
+	self.sog.CFrame = CFrame.new(kern)
+	self.sogfunken.Rate = if t > 0.5 and t < 1.2 then 60 * self.viel elseif t >= 1.2 and t < 1.42 then 330 * self.viel else 0
+	self.bodenfunken.Rate = if t > 0.6 and t < 1.6 then 60 * self.viel * (0.3 + ladung) else 0
+	self:einmal("leer", t, T.stopp, function() for _, e in { self.sogfunken, self.bodenfunken, self.handfunken[1], self.handfunken[2], self.schulterfunken[1], self.schulterfunken[2] } do e:Clear() end end)
+	local eil = stufe(t, 0.55, 1.8) -- wird immer schneller
 	for _, b in self.baender do
-		b.beam.Enabled = da.luft == true and zug > 0.02 and t < 1.22
+		b.beam.Enabled = da.luft == true and zug > 0.02 and t < T.stopp
 		if b.beam.Enabled then
 			local w = b.w - 0.8 * eil - 3.4 * eil * eil
-			local r = b.r * (1 - 0.35 * eil)
-			local aussen = mund + Vector3.new(math.cos(w) * r, b.h * (1 - 0.5 * eil), math.sin(w) * r)
+			local r = b.r * (1 - 0.35 * eil) * (1 - 0.85 * weich(stufe(t, 1.7, 1.84)))
+			local aussen = kern + Vector3.new(math.cos(w) * r, b.h * (1 - 0.5 * eil), math.sin(w) * r)
 			local quer = Vector3.new(-math.sin(w), 0, math.cos(w))
-			local rein = (mund - aussen).Unit
+			local rein = (kern - aussen).Unit
 			b.a0.CFrame = CFrame.lookAt(aussen, aussen + quer) * CFrame.Angles(0, math.rad(90), 0) -- Achse X zeigt entlang der Kurve
-			b.a1.CFrame = CFrame.lookAt(mund, mund + (rein + quer * -0.7).Unit) * CFrame.Angles(0, math.rad(90), 0)
+			b.a1.CFrame = CFrame.lookAt(kern, kern + (rein + quer * -0.7).Unit) * CFrame.Angles(0, math.rad(90), 0)
 			b.beam.CurveSize0, b.beam.CurveSize1 = r * 0.75, r * 0.35
 			b.beam.TextureSpeed = 1.2 + 3 * eil
 			b.beam.Transparency = zahlen({ 0, 1 }, { 0.35, 1 - 0.4 * zug }, { 0.85, 1 - 0.65 * zug }, { 1, 1 })
 		end
 	end
-	for _, s in self.stroeme do
+	for i, s in self.stroeme do
+		if t > 1.64 and not s.schluss then s.schluss, s.start, s.dauer, s.r, s.lief, s.w = true, 1.65 + i * 0.004, 0.16, s.r * 0.6, false, s.w + 1 s.trail.Enabled = false s.trail:Clear() end
 		local x = (t - s.start) / s.dauer
-		local an = x > 0 and x < 1
-		if an then
+		if x > 0 and x < 1 then
 			local r = s.r * (1 - x ^ 2.1)
 			local w = s.w - 3.6 * x ^ 1.7
-			local p = mund + Vector3.new(math.cos(w) * r, s.h * (1 - x ^ 1.4), math.sin(w) * r)
+			local p = kern + Vector3.new(math.cos(w) * r, s.h * (1 - x ^ 1.4), math.sin(w) * r)
 			local br = 0.12 + 0.4 * (1 - x)
 			s.a0.WorldPosition, s.a1.WorldPosition = p + Vector3.yAxis * br, p - Vector3.yAxis * br
 			if s.lief then s.trail.Enabled = da.linie == true end
 			s.lief = true
 		else
 			s.trail.Enabled = false
-			if x >= 1 and s.start + s.dauer + 0.06 < 0.72 then s.start, s.w, s.lief, s.dauer = t + 0.03, s.w + 2, false, 0.34 s.trail:Clear() end
+			if x >= 1 and t < 1.3 then s.start, s.w, s.lief, s.dauer = t + 0.03, s.w + 2, false, 0.36 s.trail:Clear() end
 		end
 	end
 
-	-- Ringe am Boden
-	local fuss = CFrame.new(self.hrp.Position.X, self.boden, self.hrp.Position.Z)
-	local f = weich(stufe(t, 0.36, 0.7)) * (if t < T.bumm then 1 else 1 - stufe(t, T.bumm, T.bumm + 0.25))
-	local flacker = if still then 1 else 0.75 + 0.25 * math.noise(t * 23, 3)
-	local dreh = 2 * t + 5 * t * t
-	self.fussring(fuss * CFrame.Angles(0, dreh, 0), 5.2 - 0.9 * eil + 7 * stufe(t, T.bumm, T.bumm + 0.25), f * flacker)
+	-- Steine: steigen auf, stehen in der Stille, werden weggeschleudert
+	local a = t - T.bumm
+	for _, st in self.steine do
+		local h = weich(stufe(t, st.ab, st.ab + 0.5))
+		local sicht = h > 0 and a < 0.7
+		st.teil.Transparency = if sicht then (if a > 0.4 then stufe(a, 0.4, 0.7) else 0) else 1
+		if sicht then
+			local ort = fuss.Position + st.ort + Vector3.yAxis * (st.hoch * h + (if still then 0 else 0.12 * math.sin(t * 17 + st.v)) * h)
+			if a > 0 then ort += (st.ort.Unit * 16 + Vector3.yAxis * 7) * raus(math.min(1, a / 0.7)) - Vector3.yAxis * 9 * a * a end
+			st.teil.CFrame = CFrame.new(ort) * CFrame.fromAxisAngle(st.dreh, math.min(t, T.sog) * st.v + math.max(0, a) * 9)
+		end
+	end
+
+	-- Ringe und Risse am Boden
+	local f = weich(stufe(t, 0.4, 0.75)) * (if weg then 1 - 0.8 * stufe(t, T.sog, T.stopp) elseif a < 0 then 1 else 1 - stufe(a, 0, 0.25))
+	local flacker = if weg or self.wenig then 1 else 0.75 + 0.25 * math.noise(t * 23, 3)
+	local dreh = 2 * t + 5 * math.min(t, T.sog) ^ 2
+	self.fussring(fuss * CFrame.Angles(0, dreh, 0), 5.2 - 0.9 * eil + 1.8 * puls + 7 * stufe(a, 0, 0.25), f * flacker)
 	self.fussring2(fuss * CFrame.new(0, 0.25, 0) * CFrame.Angles(0, -dreh * 1.4, 0), 3.9 - 0.5 * eil, f * 0.6 * flacker)
+	local rs = weich(stufe(t, 1.12, 1.3)) * (if a < 0 then 1 - 0.85 * stufe(t, T.sog, T.stopp) else 0)
+	self.risse(fuss * CFrame.new(0, 0.05, 0), 2.5 + 8 * raus(stufe(t, 1.12, 1.7)), rs * (0.75 + 0.25 * flacker * math.sin(t * 40)))
 
 	-- Entladung
-	local a = t - T.bumm
 	if a >= 0 and self.mitte then
 		self.knall.CFrame = CFrame.new(self.mitte)
 		self:einmal("bumm", t, T.bumm, function()
@@ -344,44 +408,69 @@ function O:schritt(t)
 			self.blaeschen:Emit(math.floor(34 * self.viel))
 			self.lichtpunkte:Emit(math.floor(80 * self.viel))
 			self.druck:Emit(math.floor(26 * self.viel))
+			for _, b in self.knallblitz do b.bis = 0 end
 		end)
 		self:einmal("bumm2", t, T.bumm + 0.1, function()
 			self.lichtpunkte:Emit(math.floor(40 * self.viel))
 			self.druck:Emit(math.floor(14 * self.viel))
 		end)
 		local bodenmitte = CFrame.new(self.mitte.X, self.boden + 0.05, self.mitte.Z)
-		local w1, w2, w3 = stufe(a, 0, 0.6), stufe(a, 0.05, 0.62), stufe(a, 0.13, 0.95)
-		self.bodenwelle(bodenmitte, 4 + 40 * raus(w1), 1.1 * (1 - w1) ^ 1.2)
+		local w1, w2, w3, w4 = stufe(a, 0, 0.6), stufe(a, 0.05, 0.62), stufe(a, 0.13, 0.95), stufe(a, 0.12, 0.85)
+		self.bodenwelle(bodenmitte, 4 + 48 * raus(w1), 1.1 * (1 - w1) ^ 1.2)
+		self.bodenwelle2(bodenmitte * CFrame.new(0, 0.05, 0), 3 + 34 * raus(w4), if w4 > 0 then 0.7 * (1 - w4) ^ 1.3 else 0)
+		self.risse2(CFrame.new(fuss.Position:Lerp(bodenmitte.Position, 0.45)) * CFrame.Angles(0, 1.1, 0), 9 + 17 * raus(stufe(a, 0, 0.16)), (1 - weich(stufe(a, 0.12, 0.95))) * (if self.wenig then 0.5 else 0.85 + 0.15 * math.sin(a * 70)))
 		local zurSeite = CFrame.lookAt(self.mitte, self.mitte + self.vorne) * CFrame.Angles(math.rad(90), 0, 0) -- steht senkrecht zur Pusterichtung
 		self.ring1(zurSeite * CFrame.Angles(math.rad(8), a * 5, 0), 6 + 17 * raus(w2), if w2 > 0 then (1 - w2) ^ 1.1 else 0)
 		self.ring2(CFrame.new(self.mitte) * CFrame.Angles(math.rad(-16), 0, math.rad(12)), 8 + 24 * raus(w3), if w3 > 0 then 0.8 * (1 - w3) ^ 1.3 else 0)
 		for i, b in self.knallblitz do
 			if t > b.bis then
 				if b.an then blitzAus(b) b.bis = t + rng:NextNumber(0.01, 0.05) end
-				if a < 0.42 and rng:NextNumber() < 1.1 - a * 2 then
+				if a < 0.5 and rng:NextNumber() < 1.2 - a * 2 then
 					local r = rng:NextUnitVector()
 					if i % 3 == 0 then r = Vector3.new(r.X, -math.abs(r.Y) - 0.4, r.Z).Unit end -- einige schlagen in den Boden
 					local von = self.mitte + r * d * 0.48
-					local bis = self.mitte + r * (d * 0.5 + rng:NextNumber(3, 8))
-					blitzAn(b, von, Vector3.new(bis.X, math.max(bis.Y, self.boden), bis.Z), 1.5 - 1.6 * a, t + rng:NextNumber(0.035, 0.08))
+					local bis = self.mitte + r * (d * 0.5 + rng:NextNumber(4, 12) * (1 - a))
+					blitzAn(b, von, Vector3.new(bis.X, math.max(bis.Y, self.boden), bis.Z), 1.9 - 2 * a, t + rng:NextNumber(0.035, 0.08) * traege)
 				end
 			end
 		end
-		local s = 1 - stufe(a, 0, 0.32)
-		self.schein.Enabled = s > 0
-		self.schein.Size = UDim2.fromScale(12 + 26 * raus(1 - s), 12 + 26 * raus(1 - s))
-		self.scheinbild.ImageTransparency = 1 - 0.5 * s * s
 	end
-	self.lichtort.WorldPosition = if a >= 0 and self.mitte then self.mitte else self.hrp.Position + self.vorne * 1.5
-	self.licht.Brightness = if a >= 0 then 5 * math.exp(-a * 8) + 0.5 * ladung else 0.7 * ladung * flacker
-	self.licht.Range = if a >= 0 then 34 else 16
+	-- Leuchten: Pulse, Kugel in der Stille, Knall
+	local s = if a >= 0 then 1 - stufe(a, 0, 0.32) else 0
+	local ball = if a < 0 then stufe(t, 1.78, 1.86) else 0
+	local gluehen = math.max(0.5 * s * s, 0.4 * puls, 0) * (if self.wenig then 0.3 else 1)
+	self.knall.CFrame = CFrame.new(kern)
+	self.kugel.Transparency, self.kugel.Size, self.kugel.CFrame = if ball > 0.3 then 0 else 1, Vector3.one * 0.4, CFrame.new(kern)
+	local blick = CFrame.lookAt(kern, workspace.CurrentCamera.CFrame.Position) * CFrame.Angles(math.rad(90), 0, 0) -- Strahlen statt Schild: sitzt genau auf der Kugel
+	self.kugelglanz(blick, 4.4 - 1.2 * stufe(t, 1.86, T.bumm), ball)
+	self.kugelring(blick * CFrame.Angles(0, t * 12, 0), 1.25, ball)
+	self.schein.Enabled = gluehen > 0.01
+	local g = if a >= 0 then 12 + 26 * raus(1 - s) else d * (2 + 2.4 * puls)
+	self.schein.Size = UDim2.fromScale(g, g)
+	self.scheinbild.ImageTransparency = 1 - gluehen
+	-- Letzter kleiner Funke springt vom Kopf zur Blase
+	if t >= T.letzter and self.mitte then
+		self:einmal("letzter", t, T.letzter, function()
+			local kopf = kopfCF.Position + Vector3.yAxis * tl.kopf.Size.Y * 0.55
+			local ziel = self.mitte + (kopf - self.mitte).Unit * d * 0.49
+			blitzAn(self.knallblitz[1], kopf, ziel, 0.5, t + 0.1)
+			blitzAn(self.knallblitz[2], kopf, ziel, 0.3, t + 0.06)
+			self.schulterfunken[1]:Emit(6)
+		end)
+		for i = 1, 2 do if self.knallblitz[i].an and t > self.knallblitz[i].bis then blitzAus(self.knallblitz[i]) end end
+	end
+	self.lichtort.WorldPosition = if a >= 0 and self.mitte then self.mitte else kern + Vector3.yAxis * 0.6 - self.vorne * 0.3
+	self.licht.Brightness = (if a >= 0 then 5.5 * math.exp(-a * 7) + 0.5 * ladung else 0.6 * ladung * flacker + 3.6 * puls + 2.2 * math.exp(-math.max(0, t - T.schlag) * 14) * (if t >= T.schlag then 1 else 0) + 1.6 * ball) * (if self.wenig then 0.35 else 1)
+	self.licht.Range = if a >= 0 then 34 else 16 + 12 * puls
 
 	-- Gesicht + Haare
-	local luftAn = weich(stufe(t, 0.45, 1)) * (1 - stufe(t, T.bumm, T.bumm + 0.12))
-	local pust = stufe(t, T.bumm, T.bumm + 0.06) * (1 - stufe(t, T.rueck, 2.05))
-	self:gesichtSetzen(luftAn, math.max(luftAn * 0.9, pust * 0.7), 0.5 * math.sin(math.pi * stufe(t, 0.4, 0.9)), math.max(pust, 0.4 * luftAn))
+	local schreck = math.sin(math.pi * stufe(t, 0.16, 0.46)) + 0.8 * stufe(t, 2.86, 2.96)
+	local backen = 0.7 * Buehne.fenster(t, 0.46, 0.56, 1.15, 1.25) * (1 - puls) + weich(stufe(t, 1.72, 1.85)) * (1 - stufe(t, T.bumm, T.bumm + 0.06))
+	local muehe = Buehne.fenster(t, 0.5, 0.9, 1.95, 2.02)
+	local pust = stufe(t, T.bumm, T.bumm + 0.05) * (1 - stufe(t, 2.35, 2.5))
+	self:gesichtSetzen(math.min(1, backen), math.max(muehe * 0.75, pust * 0.7), math.min(1, 0.75 * schreck + 0.35 * Buehne.fenster(t, 1.2, 1.3, 1.7, 1.78)), math.max(pust, 0.4 * backen))
 	for i, h in self.haare do
-		local z = if still then 0 else ladung
+		local z = if weg then 0.1 else ladung + puls
 		h.w.C0 = h.c * CFrame.new(0, -0.05 * ladung, 0) * CFrame.Angles(math.noise(t * 14, i) * 0.07 * z, 0, math.noise(t * 17, i, 5) * 0.07 * z)
 	end
 end
@@ -397,18 +486,21 @@ function O:haut(t, still)
 	self.bb.Enabled = true
 	self.bb.Size = UDim2.fromScale(br, br * gr.Y / gr.X)
 	self.bb.StudsOffsetWorldSpace = (cam.CFrame.Position - self.mitte).Unit * vor -- genau auf der Linie Kugel - Kamera, sonst sitzt die Haut am Bildrand schief
-	local fort = 1 - stufe(t, T.ende, T.flug) -- Uebergabe an die normale Blase
-	local kraft = (if t < T.bumm then 1 else math.exp(-(t - T.bumm) * 1.5)) * fort
+	local ball = stufe(t, 1.8, 1.86) * (if t < T.bumm then 1 else 0) -- winzige weissblaue Kugel: ohne Haut
+	local fort = (1 - stufe(t, T.ende, T.flug)) * (1 - ball) -- Uebergabe an die normale Blase
+	local kraft = (if t < T.bumm then weich(stufe(t, 0.34, 0.75)) else math.exp(-(t - T.bumm) * 1.5)) * fort
+	self.rand.ImageColor3 = rgb(235, 245, 255):Lerp(CYAN, weich(stufe(t, T.funke, 0.6))) -- faengt an wie eine ganz normale Blase
 	self.film.Rotation = math.sin(t * 1.3) * 14
 	self.film.ImageTransparency = 1 - fort
 	self.rand.ImageTransparency = 1 - math.clamp((0.35 + 0.65 * kraft) * fort * (0.9 + 0.1 * math.sin(t * 40)), 0, 1)
 	if fort <= 0 then self.bb.Enabled = false end
-	self.blase.Transparency = if da.film then fort else 0 -- die einfache Kugel wuerde bei schnellem Wachsen als zweiter Ring neben der Haut stehen
+	self.blase.Transparency = if ball > 0 then 1 elseif da.film then fort else 0 -- die einfache Kugel wuerde bei schnellem Wachsen als zweiter Ring neben der Haut stehen
 	for i, k in self.kerne do
 		local w = t * (9 + i) + i * 2.1
 		local x, tiefe = math.cos(w) * 0.2, math.sin(w)
 		local pos = UDim2.fromScale(0.5 + x, 0.5 + math.sin(w + i) * 0.13 * (if i == 2 then -1 else 1))
-		local g = (0.3 + 0.07 * tiefe) * (if t < T.bumm then 1.35 else 1)
+		local g = (0.3 + 0.07 * tiefe) * (if t < T.bumm then 1.35 + 4 * ball else 1)
+		pos = pos:Lerp(UDim2.fromScale(0.5, 0.5), ball)
 		local sicht = kraft * (0.75 + 0.25 * tiefe)
 		k[1].Position, k[2].Position = pos, pos
 		k[1].Size, k[2].Size = UDim2.fromScale(g * 0.55, g * 0.55), UDim2.fromScale(g * 1.5, g * 1.5)
@@ -419,7 +511,7 @@ function O:haut(t, still)
 		if t > ad.bis then
 			local an = not ad.bild.Visible and rng:NextNumber() < 0.15 + 0.85 * kraft and kraft > 0.06
 			ad.bild.Visible = an
-			ad.bis = t + (if an then rng:NextNumber(0.03, 0.07) else rng:NextNumber(0.01, 0.1) + 0.12 * (1 - kraft))
+			ad.bis = t + (if an then rng:NextNumber(0.03, 0.07) * (if self.wenig then 4 else 1) else rng:NextNumber(0.01, 0.1) + 0.12 * (1 - kraft))
 			if an then
 				ad.bild.ImageRectOffset = Vector2.new(rng:NextInteger(0, 3), rng:NextInteger(0, 3)) * 256
 				ad.bild.Rotation = rng:NextInteger(0, 359)
@@ -446,96 +538,40 @@ function O:weg()
 	task.delay(1.5, function() ton:Destroy() end) -- Nachhall
 end
 
--- ---------- Eigener Spieler: mit Kamera ----------
--- Einstellungen: { Zeit, seitlich, vor, hoch, Blick nach vorn, Blick nach oben }
-local KAMERA = { -- tief gezielt, damit die Fuesse ueber dem Rucksack zu sehen sind; seitlich hoechstens 13, dahinter steht eine Laterne
-	{ 0, 10.8, 3, 1, 2, -2 }, { 0.4, 10, 2.6, 0.8, 1.6, -2.1 }, { 1.1, 8.8, 3, 0.2, 1, -2.4 }, { 1.45, 8.4, 3.2, 0, 1.2, -2.3 },
-	{ 1.65, 12.6, 4.6, 0.9, 4, -0.9 }, { 1.95, 13, 4.4, 1.1, 3.6, -1 }, { 2.8, 12.8, 4, 1.4, 4, -1 },
+-- ---------- Eigener Spieler: mit Kamera (Ablauf in Buehne.eigen) ----------
+-- { Zeit, Winkel (0 = von vorn, 90 = von rechts), Abstand, hoch, Blick nach vorn, Blick nach oben, Neigung, Blickfeld }. Seitlich hoechstens 13, dahinter steht eine Laterne
+local KAMERA = {
+	{ 0, 74, 11.2, 1, 2, -2, 0, 0 }, { 0.3, 66, 8, 0.4, 1.2, -0.8, 0, -4 }, { 0.5, 64, 8.4, 0, 1.1, -1, 0, -4 }, { 0.62, 63, 7.6, -0.3, 1.1, -0.9, 1, -5 }, { 0.84, 61, 7, -0.6, 1.1, -0.8, -1.5, -6 }, { 1.07, 58, 6.6, -0.9, 1.1, -0.8, 2, -6 },
+	{ 1.4, 50, 9, -0.6, 0.8, -1.7, 8, -2 }, { 1.7, 55, 8, -0.4, 0.8, -1.1, 9, -4 }, { 1.88, 66, 5.4, 0.3, 1.6, 0.05, 3, -11 }, { 2, 68, 5, 0.3, 1.7, 0.1, 1, -13 },
+	{ 2.15, 80, 12.8, 0.7, 4, -0.9, -2, 14 }, { 2.5, 79, 12.7, 1, 3.5, -1.1, 0, 5 }, { 2.95, 73, 11, 0.7, 2.6, -1.2, 0, 1 }, { 3.2, 76, 11.8, 1.2, 3.4, -1, 0, 0 },
 }
-local function kamera(t)
-	for i = 2, #KAMERA do
-		local b = KAMERA[i]
-		if t < b[1] or i == #KAMERA then
-			local a = KAMERA[i - 1]
-			local x = stufe(t, a[1], b[1])
-			x = if a[1] == T.bumm then raus(x) else weich(x)
-			local k = {}
-			for n = 2, 6 do k[n] = a[n] + (b[n] - a[n]) * x end
-			return k
-		end
-	end
-end
-local function sichtfeld(t) -- Abweichung vom Ausgangswert in Grad
-	if t < T.bumm then return -8 * weich(stufe(t, 0.3, T.blase)) - 1.5 * weich(stufe(t, T.blase, T.bumm)) end
-	if t < T.bumm + 0.13 then return -9.5 + 23.5 * raus(stufe(t, T.bumm, T.bumm + 0.13)) end
-	return 14 * (1 - weich(stufe(t, T.bumm + 0.16, T.aus)))
-end
-
--- o = { figur, blase, innen, ordner, cam, ziel = Vector3 (hier uebernimmt der Flug), beiKnall = function, weg = BillboardGui (solange ausgeblendet) }
 function O.eigen(o)
-	local cam, figur = o.cam, o.figur
-	local fov = cam.FieldOfView
-	local farbe = neu("ColorCorrectionEffect", { Name = "OverchargeFarbe", Parent = game:GetService("Lighting") })
-	o.eigen = true
-	local lauf = figur:spielen("overcharge")
-	local e = O.neu(o)
-	local kopf = e.teile.kopf
-	local basis = figur.hrp.Position + Vector3.yAxis * (kopf.Position.Y - figur.hrp.Position.Y) -- ruhiger Punkt, wackelt nicht mit dem Kopf mit
-	local vorne, rechts = e.vorne, e.rechts
-	local start = cam.CFrame
 	local seife = o.blase.Color
-	o.blase.Color = CYAN -- wird bei der Uebergabe wieder zur Farbe der Seife
-	if o.weg then o.weg.Enabled = false end -- Hinweis-Schild ueber dem Platz wuerde den Text stoeren
-	local ok, fehler = pcall(function()
-		cam.CameraType = Enum.CameraType.Scriptable
-		while true do
-			local t = os.clock() - lauf.start
-			if t >= T.ende then break end
-			if not figur.hrp.Parent then error("Figur weg") end
-			e:schritt(t)
-			e:einmal("text", t, T.bumm, function() if o.beiKnall then task.spawn(o.beiKnall) end end)
-			local k = kamera(t)
-			local cf = CFrame.lookAt(basis + rechts * k[2] + vorne * k[3] + Vector3.yAxis * k[4], basis + vorne * k[5] + Vector3.yAxis * k[6])
-			cf = start:Lerp(cf, weich(stufe(t, 0, 0.4)))
-			-- Wackeln: waechst bis zum Stillstand, dann ein kurzer kraeftiger Schlag
-			local w = if t < T.stopp then 0.09 * stufe(t, T.blase - 0.2, T.stopp) ^ 1.5 elseif t < T.bumm then 0 else 0.6 * math.exp(-(t - T.bumm) * 7)
-			local n = t * (if t < T.bumm then 26 else 17)
-			cf *= CFrame.new(math.noise(n, 1) * w * 2, math.noise(n, 7) * w * 2, 0) * CFrame.Angles(0, 0, math.noise(n, 13) * w * 0.05)
-			cam.CFrame = cf
-			cam.FieldOfView = fov + sichtfeld(t)
-			local dunkel = if t < T.bumm then weich(stufe(t, 0.3, T.blase)) else 1 - weich(stufe(t, T.bumm + 0.25, T.aus)) -- Umgebung wird dunkler, damit die Energie leuchtet
-			farbe.Brightness = -0.13 * dunkel + (if t < T.bumm then 0 else 0.2 * math.exp(-(t - T.bumm) * 14))
-			farbe.Contrast, farbe.Saturation = 0.06 * dunkel, -0.22 * dunkel
-			farbe.TintColor = rgb(255, 255, 255):Lerp(rgb(215, 240, 255), if t < T.bumm then stufe(t, 0.4, T.stopp) else 1 - stufe(t, T.bumm, T.rueck))
-			RunService.RenderStepped:Wait()
-		end
-		-- Uebergabe an den normalen Flug
-		cam.FieldOfView = fov
-		local von, camVon = e.mitte, cam.CFrame
-		while true do
-			local t = os.clock() - lauf.start
-			local a = stufe(t, T.ende, T.flug)
-			local pos = von:Lerp(o.ziel, a * a) + Vector3.yAxis * math.sin(a * math.pi) * 1.5
-			e.fest = pos
-			e:schritt(t)
+	return Buehne.eigen(o, {
+		art = "overcharge", modul = O, knall = T.bumm, ende = T.ende, flug = T.flug, textAb = T.bumm + 0.12, kamera = KAMERA, ruhe = { 0, 78, 12.4, 1, 3, -1.2, 0, 0 },
+		impact = { rgb(225, 248, 255), rgb(8, 26, 88) }, torWeg = { 0.2, 0.5 }, hudAb = T.schlag, flugKamera = { 22, 8, 10 },
+		leise = function(t) return 1 - 0.75 * Buehne.fenster(t, 0.3, 0.9, 2.6, 3.2) end,
+		wackeln = function(t)
+			if t >= T.bumm then return 0.62 * math.exp(-(t - T.bumm) * 6.5) end
+			if t >= T.sog then return 0.03 * (1 - stufe(t, T.sog, T.stopp)) end
+			return 0.1 * O.puls(t) + 0.055 * stufe(t, T.verlust - 0.1, 1.6)
+		end,
+		start = function() o.blase.Color = CYAN end, -- wird bei der Uebergabe wieder zur Farbe der Seife
+		stimmung = function(t, _, farbe, licht) -- Umgebung wird dunkler, jeder Puls taucht sie kurz in Blau
+			local a = t - T.bumm
+			local dunkel = if a < 0 then 0.75 * weich(stufe(t, 0.4, 1.2)) + 1.2 * weich(stufe(t, T.sog, T.stopp)) else 1.3 - weich(stufe(a, 0.25, 0.95))
+			local puls = O.puls(t) + (if t >= T.schlag and a < 0 then 0.7 * math.exp(-(t - T.schlag) * 14) else 0)
+			farbe.Brightness = -0.14 * dunkel + 0.07 * puls * licht + (if a < 0 then 0 else 0.2 * math.exp(-a * 12) * licht)
+			farbe.Contrast, farbe.Saturation = 0.08 * dunkel, -0.22 * dunkel
+			farbe.TintColor = rgb(255, 255, 255):Lerp(rgb(205, 232, 255), math.min(1, dunkel)):Lerp(rgb(110, 185, 255), math.min(0.75, puls * 0.8 * licht))
+		end,
+		flugBild = function(e, a, pos)
 			e.blase.Color = CYAN:Lerp(seife, a)
 			e.blase.Size = Vector3.one * O.GROESSE
 			e.blase.CFrame = CFrame.new(pos)
 			e.innen.Size, e.innen.CFrame, e.innen.Transparency = e.blase.Size * 0.97, e.blase.CFrame, 1 - 0.15 * a
-			cam.CFrame = camVon:Lerp(CFrame.lookAt(pos - vorne * 22 + Vector3.new(0, 8, 0), pos + vorne * 10), weich(a))
-			if a >= 1 then break end
-			RunService.RenderStepped:Wait()
-		end
-	end)
-	cam.FieldOfView = fov
-	farbe:Destroy()
-	e:weg()
-	if o.weg then o.weg.Enabled = true end
-	if not ok then
-		o.blase:Destroy()
-		error(fehler, 0)
-	end
-	return o.blase, o.innen, o.ziel
+		end,
+	})
 end
 
 -- Bilder und Ton vorab laden. Strahlen und Spuren zeigen sich erst, wenn ihr Bild da ist (sonst waeren es weisse Flaechen).

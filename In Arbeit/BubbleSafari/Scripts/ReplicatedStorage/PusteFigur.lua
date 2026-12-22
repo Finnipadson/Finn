@@ -56,6 +56,7 @@ local WARTE = {
 	fR = 0.1, fL = -0.06, fRh = 0, fLh = 0, sp = 4, stab = -28,
 	zeh = 0, -- Fussspitzen haengen lassen (Grad)
 	kipp = 0, -- Kopf zur Seite neigen (Grad)
+	blick = 0, -- Kopf zur Seite drehen (Grad, + = nach links)
 	folg = 0, -- 1 = Arme drehen mit dem Oberkoerper mit
 	sch = 0, schv = 0, -- Schultern hoch / nach vorn (in Armlaengen)
 	flug = 0, -- ganze Figur samt Fuessen ueber dem Boden (in Beinlaengen)
@@ -86,47 +87,76 @@ local M_PUST = pose({ hoch = -0.13, vor = 0.16, neig = -9, taille = -17, kopf = 
 local M_STOSS = pose({ hoch = -0.2, vor = -0.42, neig = 17, taille = 20, kopf = 2, rX = 112, rE = 8, rM = 0.3, lX = 95, lE = 15, lM = -0.6, lA = 20, stab = -30, sp = 12, fR = -0.1, fRh = 0.22, fL = -0.42 }, M_HOCH)
 local M_JUBEL = pose({ hoch = -0.02, vor = -0.25, neig = 2, taille = 9, kopf = 16, rX = 166, rE = 8, rM = 0, rA = 12, lX = 168, lE = 8, lM = 0, lA = 14, stab = 8, sp = 12, fR = -0.2, fL = -0.4 }, M_HOCH)
 
--- OVERCHARGE (selten, Effekte + Kamera in Overcharge.lua): zucken, anspannen, tief einatmen, Stillstand, Entladung, Rueckstoss mit zwei Schritten
-local O_BEREIT = pose({ taille = 5, rE = 55, hoch = -0.05, rM = 0.8 }, HOCH)
-local O_ZUCK = pose({ hoch = -0.1, taille = -9, neig = -2, kopf = 3, sch = 0.13, schv = 0.05, rX = 56, rE = 78, lX = 26, lE = 72, lA = 14, sp = 8, stab = 4 }, HOCH)
-local O_SPANN = pose({ hoch = -0.13, taille = 4, neig = 1, kopf = 11, sch = 0.15, rX = 50, rE = 66, rM = 0.7, rA = 10, lX = -12, lE = 52, lA = 30, sp = 14, fR = 0.12, fL = -0.12, stab = 2 }, HOCH)
-local O_LUFT = pose({ hoch = -0.25, vor = -0.17, neig = 9, taille = 20, kopf = 20, sch = 0.12, schv = -0.13, rX = 26, rE = 84, rA = 12, lX = -58, lE = 58, lA = 36, fR = 0.2, fL = -0.18, stab = -14 }, O_SPANN)
-local O_KRIT = pose({ hoch = -0.28, vor = -0.2, neig = 11, taille = 23, sch = 0.17, lX = -66, lE = 72, lA = 40, rE = 90 }, O_LUFT)
-local O_BUMM = pose({ hoch = -0.17, vor = 0.24, neig = -15, taille = -27, kopf = 6, sch = 0.02, schv = 0.16, rX = 46, rE = 22, rM = 0.8, rA = 4, lX = -78, lE = 12, lA = 32, fR = 0.34, fL = -0.4, stab = -10 }, O_SPANN)
-local O_HALT = pose({ hoch = -0.14, vor = 0.2, neig = -12, taille = -21, kopf = 10, lX = -66 }, O_BUMM)
-local O_R1 = pose({ hoch = -0.1, vor = -0.28, neig = 20, taille = 18, kopf = -8, sch = 0.08, schv = 0, rX = 138, rE = 16, rM = 0, rA = 30, lX = 88, lE = 14, lA = 48, fR = -0.14, fRh = 0.3, fL = -0.34, stab = -30 }, O_SPANN)
-local O_R2 = pose({ hoch = -0.19, vor = -0.44, neig = 23, taille = 14, dreh = 12, fR = -0.6, fRh = 0, fL = -0.36, rX = 82, rA = 62, lA = 52, lX = 150 }, O_R1)
-local O_R3 = pose({ hoch = -0.13, vor = -0.58, neig = 13, taille = 5, dreh = -12, fR = -0.6, fL = -0.62, fLh = 0.27, rX = 125, rA = 34, lA = 66, lX = 46 }, O_R2)
-local O_R4 = pose({ hoch = -0.18, vor = -0.56, neig = -8, taille = -15, dreh = -5, kopf = 8, fR = -0.5, fL = -0.86, fLh = 0, rX = 62, rE = 24, rA = 48, lA = 58, lX = -34 }, O_R3)
-local O_AUF = pose({ hoch = -0.07, vor = -0.52, neig = 1, taille = 3, dreh = 0, kopf = 5, sch = 0, rX = 34, rE = 58, rM = 0.6, rA = 4, lX = 34, lE = 62, lM = 0.6, lA = 0, sp = 8, fR = -0.42, fL = -0.66, stab = -20 }, O_R4)
+-- ---------- Spezialanimationen: beginnen alle wie ein normales Pusten, damit man noch nichts ahnt ----------
+local N_PUST = pose({ taille = -8, neig = -3, vor = 0.05, kopf = 8, lX = -6 }, HOCH)
+local function versetzt(p, d) -- ganze Figur samt Fuessen nach hinten gerutscht (in Beinlaengen)
+	return pose({ vor = p.vor - d, fR = p.fR - d, fL = p.fL - d }, p)
+end
 
--- COSMIC BUBBLE (sehr selten, Effekte + Kamera in Cosmic.lua): stutzen, staunen, tief einatmen, schweben, anspannen, pusten, betrachten, landen
-local C_STAUN = pose({ hoch = -0.05, vor = 0.03, taille = -7, neig = -2, kopf = -9, rX = 34, rE = 58, rM = 0.45, rA = 8, lX = 12, lE = 34, lA = 9, stab = -14 }, HOCH)
-local C_LUFT = pose({ hoch = 0.02, vor = -0.02, neig = 3, taille = 13, kopf = 17, sch = 0.08, schv = -0.06, rX = 12, rE = 24, rM = 0, rA = 26, lX = 14, lE = 26, lA = 48, sp = 6, stab = -105, fR = 0.05, fL = -0.05 }, HOCH)
-local C_SCHWEB = pose({ hoch = 0.36, neig = 5, taille = 15, kopf = 20, sch = 0.1, rX = 8, rE = 16, rA = 34, lX = 10, lE = 18, lA = 66, fR = 0.05, fL = -0.16, fRh = 0.42, fLh = 0.36, zeh = 38 }, C_LUFT)
-local C_SPANN = pose({ hoch = 0.4, neig = 8, taille = 20, kopf = 12, sch = 0.17, schv = -0.08, rX = 16, rE = 40, rA = 32, lX = 24, lE = 66, lA = 56, fR = 0.14, fL = -0.1, fRh = 0.52, fLh = 0.44, zeh = 30 }, C_SCHWEB)
-local C_PUST = pose({ hoch = 0.32, vor = 0.14, neig = -15, taille = -20, kopf = 12, sch = 0.03, schv = 0.12, rX = -28, rE = 16, rA = 30, lX = -46, lE = 14, lA = 42, stab = -125, fR = 0.02, fL = -0.42, fRh = 0.4, fLh = 0.4, zeh = 42 }, C_SCHWEB)
-local C_BLICK = pose({ hoch = 0.33, vor = 0, neig = 1, taille = 5, kopf = 20, sch = 0, schv = 0, rX = 20, rE = 20, rA = 24, lX = 32, lE = 24, lA = 38, fR = 0.04, fL = -0.14, fRh = 0.38, fLh = 0.33, zeh = 40 }, C_SCHWEB)
-local C_LAND = pose({ hoch = -0.2, neig = -5, taille = -7, kopf = 14, rX = 26, rE = 34, rA = 26, lX = 20, lE = 30, lA = 34, stab = -70, fR = 0.1, fL = -0.1, fRh = 0, fLh = 0, zeh = 0, sp = 8 }, C_BLICK)
+-- OVERCHARGE (Effekte + Kamera in Overcharge.lua): Funke erschreckt, Blick auf die Haende, Stromschlag, dagegen anpusten, drei Pulse, Kontrollverlust, Hoechstspannung, Entladung, Taumeln, Hocke, Staunen
+local O_SCHRECK = pose({ hoch = 0.02, vor = -0.1, neig = 6, taille = 17, kopf = 20, sch = 0.12, rX = 58, rE = 74, rM = 0.5, rA = 14, lX = 48, lE = 92, lA = 22, fR = 0.06, fL = -0.2, stab = 14 }, HOCH)
+local O_HAND = pose({ hoch = -0.05, vor = -0.04, neig = 0, taille = -3, kopf = -22, kipp = 8, blick = -9, sch = 0.05, rX = 40, rE = 78, rM = 0.45, rA = 4, lX = 44, lE = 84, lM = 0.55, lA = 0, fR = 0.06, fL = -0.18, stab = -22 }, HOCH)
+local O_SCHLAG = pose({ hoch = 0.05, vor = -0.08, neig = 3, taille = 10, dreh = 14, kopf = 26, kipp = -10, blick = 0, sch = 0.2, rX = 70, rE = 52, rM = 0, rA = 38, lX = 62, lE = 58, lM = 0, lA = 46, sp = 9, fRh = 0.05, zeh = 14, stab = 10 }, O_HAND)
+local O_MUEH1 = pose({ hoch = -0.16, vor = -0.02, neig = -7, taille = -14, dreh = 3, kopf = 11, sch = 0.08, schv = 0.08, rX = 48, rE = 46, rM = 0.9, lX = -26, lE = 44, lA = 34, sp = 13, fR = 0.26, fL = -0.28, stab = -4 }, HOCH) -- pustet dagegen an
+local O_P1 = pose({ hoch = -0.12, vor = -0.13, neig = 8, taille = 14, dreh = -9, kopf = 3, sch = 0.17, rX = 60, rE = 66, lX = 24, lE = 66, lA = 42 }, O_MUEH1)
+local O_MUEH2 = versetzt(pose({ hoch = -0.2, neig = -5, taille = -13, dreh = -4, kopf = 12, sch = 0.11, lX = -34, lA = 40, sp = 15, fR = 0.34, fL = -0.3 }, O_MUEH1), 0.05)
+local O_P2 = pose({ hoch = -0.16, vor = -0.24, neig = 12, taille = 18, dreh = 11, kopf = 6, sch = 0.2, rX = 68, rE = 58, rA = 12, lX = 46, lE = 46, lA = 58 }, O_MUEH2)
+local O_MUEH3 = versetzt(pose({ hoch = -0.25, neig = -3, taille = -9, dreh = 5, kopf = 12, sch = 0.14, lX = 30, lE = 60, lM = 0.8, lA = 4, rX = 52, sp = 17, fR = 0.4, fL = -0.32 }, O_MUEH1), 0.1) -- jetzt beide Haende am Stab
+local O_P3 = pose({ hoch = -0.2, vor = -0.36, neig = 17, taille = 22, dreh = -13, kopf = 8, sch = 0.22, rX = 80, rE = 40, rA = 20, lX = 72, lE = 38, lM = 0.2, lA = 32 }, O_MUEH3)
+local O_WANK1 = versetzt(pose({ hoch = -0.24, vor = -0.18, neig = 13, taille = 12, dreh = 16, kopf = 4, kipp = 9, sch = 0.18, rX = 66, rE = 34, rA = 26, lX = 62, lE = 40, lM = 0.3, lA = 18 }, O_MUEH3), 0.1)
+local O_KNIE1 = versetzt(pose({ hoch = -0.43, vor = -0.1, neig = 2, taille = -9, dreh = 8, kopf = 14, kipp = -6, sch = 0.2, rX = 78, rE = 30, rA = 14, lX = 74, lE = 34, lA = 10, sp = 20, fR = 0.34, fL = -0.34 }, O_WANK1), 0.08) -- Knie geben nach
+local O_WANK2 = versetzt(pose({ hoch = -0.23, vor = -0.2, neig = 15, taille = 17, dreh = -17, kopf = 7, kipp = -9, rX = 72, rA = 34, lX = 78, lA = 30, fR = 0.42, fL = -0.3 }, O_WANK1), 0.18)
+local O_KNIE2 = versetzt(pose({ hoch = -0.37, dreh = -10, kipp = 7, taille = -4 }, O_KNIE1), 0.18)
+local O_WANK3 = versetzt(pose({ dreh = 9, neig = 10, taille = 10, kipp = 5 }, O_WANK1), 0.27)
+local O_KRIT = versetzt(pose({ hoch = -0.33, vor = -0.05, neig = 5, taille = 12, dreh = 0, kopf = 7, kipp = 0, sch = 0.24, schv = 0.05, rX = 46, rE = 82, rM = 0.95, rA = 2, lX = 42, lE = 88, lM = 0.95, lA = 0, sp = 17, fR = 0.26, fL = -0.28, stab = 4 }, O_MUEH3), 0.36)
+local O_BUMM = versetzt(pose({ hoch = -0.15, vor = 0.3, neig = -20, taille = -33, dreh = 4, kopf = 8, sch = 0.02, schv = 0.18, rX = 48, rE = 16, rM = 0.8, rA = 4, lX = -92, lE = 8, lM = 0, lA = 34, fR = 0.42, fL = -0.44, stab = -12 }, O_KRIT), 0.33)
+local O_HALT = pose({ hoch = -0.13, vor = -0.09, neig = -15, taille = -25, kopf = 12, lX = -74 }, O_BUMM)
+local O_R1 = pose({ hoch = -0.08, vor = -0.6, neig = 23, taille = 21, dreh = -8, kopf = -10, sch = 0.1, schv = 0, rX = 142, rE = 14, rM = 0, rA = 32, lX = 96, lE = 12, lA = 54, fR = -0.4, fRh = 0.32, fL = -0.62, sp = 9, stab = -30 }, O_HALT)
+local O_R2 = pose({ hoch = -0.2, vor = -0.78, neig = 22, taille = 13, dreh = 15, fR = -0.94, fRh = 0, fL = -0.64, rX = 78, rA = 66, lA = 58, lX = 158 }, O_R1)
+local O_R3 = pose({ hoch = -0.12, vor = -0.94, neig = 14, taille = 5, dreh = -15, kipp = 8, fL = -1.0, fLh = 0.3, rX = 128, rA = 36, lA = 74, lX = 40 }, O_R2)
+local O_R4 = pose({ hoch = -0.22, vor = -0.95, neig = -9, taille = -17, dreh = -5, kopf = 12, kipp = 0, fR = -0.84, fL = -1.2, fLh = 0, rX = 66, rE = 22, rA = 50, lA = 66, lX = 118, lE = 20 }, O_R3) -- ein Arm rudert noch
+local O_HOCKE = pose({ hoch = -0.3, vor = -0.96, neig = -8, taille = -10, dreh = 0, kopf = 26, kipp = 7, sch = 0.03, rX = 26, rE = 44, rA = 18, lX = 30, lE = 40, lA = 40, sp = 14, stab = -60 }, O_R4) -- faengt sich, staunt die Blase an
+local O_ZUCK = pose({ hoch = -0.2, taille = 7, kopf = 34, kipp = -9, sch = 0.22, rX = 52, rE = 62, lX = 58, lE = 66, lA = 44 }, O_HOCKE)
+local O_ENDE = pose({ hoch = -0.13, neig = -2, taille = -2, kopf = 18, kipp = 5, sch = 0, lX = 10, lE = 24, lA = 14, rX = 24, rE = 50 }, O_HOCKE)
+
+-- COSMIC BUBBLE (Effekte + Kamera in Cosmic.lua): stutzen, neugierig neigen, zurueckweichen, Haende ansehen, gegen den Sog stemmen, abheben, schwerelos, letzter Atem, Urknall, Arme sinken, sanft landen
+local C_NEIG = pose({ hoch = -0.03, vor = 0.09, taille = -10, neig = -4, kopf = -2, kipp = 17, rX = 32, rE = 62, rM = 0.5, rA = 8, lX = 12, lE = 36, lA = 9, stab = -24 }, HOCH)
+local C_WEICH = pose({ hoch = -0.05, vor = -0.09, taille = 11, neig = 4, kopf = 13, kipp = -4, sch = 0.08, rX = 26, rE = 58, rM = 0.2, rA = 16, lX = 34, lE = 66, lA = 26, fR = 0.08, fL = -0.2, stab = -50 }, HOCH)
+local C_HAND = pose({ hoch = -0.04, vor = -0.08, taille = 2, neig = 2, kopf = -24, kipp = 7, blick = 5, sch = 0.03, rX = 42, rE = 72, rM = 0.3, rA = 12, lX = 46, lE = 78, lM = 0.35, lA = 8, fR = 0.08, fL = -0.2, stab = -78 }, HOCH)
+local C_STEMM = pose({ hoch = -0.21, vor = -0.18, neig = 14, taille = 19, dreh = 0, kopf = 1, sch = 0.12, schv = 0.12, rX = 82, rE = 14, rM = 0.1, rA = 14, lX = 86, lE = 14, lM = 0, lA = 22, sp = 15, fR = 0.42, fL = -0.22, stab = -95 }, HOCH) -- stemmt sich gegen den Sog
+local C_ZUG = pose({ hoch = -0.13, vor = 0.1, neig = 8, taille = 8, kopf = 6, sch = 0.08, schv = 0.2, rX = 94, rE = 8, lX = 98, lE = 6, fR = 0.36, fL = -0.32, fLh = 0.08, zeh = 18 }, C_STEMM)
+local C_HEB = pose({ hoch = 0, vor = 0.12, neig = -9, taille = 4, kopf = 16, sch = 0.05, schv = 0.12, rX = 76, rE = 14, rA = 28, lX = 78, lE = 16, lA = 34, fR = -0.05, fL = -0.34, fRh = 0.05, fLh = 0.1, zeh = 44, sp = 6, stab = -100, flug = 0.42 }, C_ZUG)
+local C_SCHWEB = pose({ hoch = 0, vor = 0.02, neig = 3, taille = 10, kopf = 10, sch = 0.03, schv = -0.06, rX = 14, rE = 18, rM = 0, rA = 48, lX = 12, lE = 20, lM = 0, lA = 54, fR = 0.05, fL = -0.12, fRh = 0.02, fLh = 0.12, zeh = 40, sp = 5, stab = -105, flug = 0.6 }, C_HEB)
+local C_WEIT = pose({ taille = 14, kopf = 7, rA = 76, rX = 6, rE = 10, lA = 82, lX = 4, lE = 12, flug = 0.66 }, C_SCHWEB)
+local C_ATEM = pose({ neig = 9, taille = 20, kopf = 19, sch = 0.16, schv = -0.04, rX = 48, rE = 74, rM = 0.85, rA = 2, lX = 44, lE = 80, lM = 0.85, lA = 0, stab = 6, fR = 0.1, fRh = 0.1, fLh = 0.18, flug = 0.7 }, C_SCHWEB)
+local C_KNALL = pose({ vor = 0.16, neig = -20, taille = -25, kopf = 15, sch = 0.02, schv = 0.16, rX = 62, rE = 10, rM = 0.4, rA = 14, lX = -40, lE = 10, lM = 0, lA = 60, stab = -20, fR = 0, fL = -0.44, fRh = 0.06, fLh = 0.14, zeh = 48, flug = 0.66 }, C_ATEM)
+local C_WUNDER = pose({ vor = -0.04, neig = 5, taille = 11, kopf = 16, sch = 0.03, schv = 0, rX = 26, rE = 16, rM = 0, rA = 58, lX = 28, lE = 18, lA = 66, stab = -95, fR = 0.06, fL = -0.14, fRh = 0.03, fLh = 0.1, zeh = 40, flug = 0.62 }, C_SCHWEB)
+local C_BLICK = pose({ taille = 7, kopf = 18, kipp = 5, rX = 10, rA = 24, rE = 20, lX = 12, lA = 30, lE = 22, flug = 0.55 }, C_WUNDER) -- Arme sinken langsam
+local C_LAND = pose({ hoch = -0.2, neig = -5, taille = -7, kopf = 16, kipp = 0, rX = 26, rE = 34, rA = 26, lX = 20, lE = 30, lA = 34, stab = -70, fR = 0.1, fL = -0.1, fRh = 0, fLh = 0, zeh = 0, sp = 8, flug = 0 }, C_BLICK)
 local C_STEH = pose({ hoch = -0.04, taille = 2, kopf = 12, rX = 26, rE = 54, rM = 0.2, rA = 6, lX = 6, lE = 18, lA = 10, stab = -26 }, WARTE)
 
--- BUBBLE TORNADO (selten, Effekte + Kamera in Tornado.lua): leicht pusten, neugierig gucken, Schwung holen, ganze Drehung, im Auge stehen, einsammeln, Schlussimpuls, stolze Pose
-local T_HOCH = pose({ rX = 48, rE = 52, taille = 4, kopf = 4 }, HOCH)
-local T_PUST = pose({ taille = -9, neig = -3, vor = 0.05, kopf = 8, lX = -10 }, T_HOCH)
-local T_GUCK = pose({ hoch = -0.05, taille = -5, kopf = 4, kipp = 15, rX = 30, rE = 46, rM = 0.2, rA = 14, lX = 10, lE = 40, lA = 14, stab = -45 }, HOCH)
-local T_STAUN = pose({ kipp = -9, kopf = 14, taille = 3, rA = 24, lA = 30, folg = 0.5 }, T_GUCK)
-local T_SCHWUNG = pose({ hoch = -0.23, vor = -0.02, neig = -5, taille = -9, dreh = -36, kopf = 4, kipp = 0, folg = 1, rX = 14, rE = 34, rM = 0, rA = 52, lX = 34, lE = 42, lM = 0.2, lA = 46, fR = 0.17, fL = -0.13, sp = 11, stab = -62, sch = 0.03 }, HOCH)
-local T_DREH = pose({ hoch = -0.13, neig = 4, taille = 5, dreh = 12, kopf = 3, rX = 10, rE = 12, rA = 80, lX = 4, lE = 14, lA = 82, fR = 0.06, fL = -0.04, sp = 9, stab = -78, sch = 0.05 }, T_SCHWUNG)
-local T_DREH2 = pose({ hoch = -0.17, dreh = 6, rA = 86, lA = 88 }, T_DREH)
-local T_AUGE = pose({ hoch = -0.12, vor = -0.06, neig = 6, taille = 14, dreh = 0, kopf = 13, rX = 16, rE = 12, rA = 74, lX = 12, lE = 14, lA = 78, fR = 0.24, fL = -0.2, sp = 12, stab = -50, sch = 0.03 }, T_DREH)
-local T_MUND = pose({ hoch = -0.1, vor = -0.05, neig = 4, taille = 12, dreh = 0, kopf = 6, folg = 0, rX = 50, rE = 60, rM = 0.8, rA = 4, lX = 44, lE = 66, lM = 0.8, lA = 2, fR = 0.2, fL = -0.2, sp = 10, stab = 2, sch = 0.05, kipp = 0 }, HOCH)
-local T_HALT = pose({ hoch = -0.18, vor = -0.1, neig = 8, taille = 16, rX = 46, lX = 40, sch = 0.1 }, T_MUND)
-local T_DRUCK = pose({ hoch = -0.25, vor = -0.12, neig = 9, taille = 19, rE = 84, lE = 90, sch = 0.14 }, T_HALT)
-local T_STOSS = pose({ hoch = -0.12, vor = 0.18, neig = -12, taille = -15, kopf = 8, rX = 66, rE = 8, rM = 0.35, rA = 12, lX = 74, lE = 8, lM = 0.25, lA = 16, fR = 0.3, fL = -0.32, stab = -25, sch = 0, schv = 0.12 }, T_MUND)
-local T_STOLZ = pose({ hoch = -0.03, vor = 0, neig = 2, taille = 8, dreh = 8, kopf = 12, kipp = 5, folg = 1, rX = 150, rE = 14, rM = 0, rA = 16, lX = -14, lE = 82, lA = 46, fR = 0.1, fL = -0.1, sp = 10, stab = 4, sch = 0, schv = 0 }, T_STOSS)
--- Drehung der Huefte in Grad (+ = nach links); Oberkoerper, Arme und Kopf lesen dieselbe Kurve etwas spaeter. Die Fuesse setzen einzeln um.
-local DREHUNG = { { 0.45, 0 }, { 0.86, -36 }, { 1, -40 }, { 1.2, 62 }, { 1.4, 188 }, { 1.6, 296 }, { 1.78, 352 }, { 1.92, 367 }, { 2.12, 360 } }
-local SCHRITTE = { L = { { 1.03, 1.2, 0, 130 }, { 1.4, 1.56, 130, 300 }, { 1.72, 1.86, 300, 360 } }, R = { { 1.2, 1.38, 0, 215 }, { 1.56, 1.74, 215, 360 } } }
+-- BUBBLE TORNADO (Effekte + Kamera in Tornado.lua): kleine Blasen, Kopf folgt links/rechts, erschrickt, dreht sich mit, wird erfasst, abheben, Auge des Sturms, Stillstand, Stoss, fallen, landen, aufstehen
+local T_LINKS = pose({ hoch = -0.05, taille = -5, kopf = 5, kipp = -10, blick = 36, dreh = 7, rX = 34, rE = 54, rM = 0.4, rA = 10, lX = 8, lE = 34, lA = 12, stab = -30 }, HOCH)
+local T_RECHTS = pose({ kipp = 10, blick = -38, dreh = -8, taille = -6 }, T_LINKS)
+local T_HUCH = pose({ hoch = 0.03, vor = -0.06, taille = 13, kopf = 18, kipp = 0, blick = 18, dreh = 14, sch = 0.14, rX = 46, rE = 66, rA = 22, lX = 48, lE = 74, lA = 30, folg = 0.5, stab = -20 }, T_LINKS)
+local T_SUCH = pose({ hoch = -0.1, vor = 0, taille = 2, neig = 0, kopf = 8, kipp = 8, blick = 26, dreh = 20, sch = 0.03, folg = 1, rX = 20, rE = 34, rM = 0, rA = 34, lX = 24, lE = 36, lA = 40, fR = 0.1, fL = -0.1, sp = 9, stab = -62 }, T_HUCH)
+local T_KIPP = pose({ hoch = -0.14, neig = 8, taille = 9, kopf = 12, kipp = -14, blick = 10, dreh = -14, sch = 0.1, rX = 28, rE = 12, rA = 84, lX = 36, lE = 10, lA = 92, fR = 0.3, fRh = 0.34, fL = -0.05, sp = 12, zeh = 16, stab = -78 }, T_SUCH) -- ein Fuss verliert den Halt, Arme reissen nach aussen
+local T_SOG1 = pose({ hoch = 0, vor = -0.04, neig = 11, taille = 14, dreh = -20, kopf = -4, kipp = 8, blick = 0, sch = 0.08, rX = 8, rE = 8, rA = 92, lX = 16, lE = 12, lA = 100, fR = 0.22, fL = -0.28, fRh = 0.1, fLh = 0.22, sp = 20, zeh = 36, flug = 0.32 }, T_KIPP)
+local T_SOG2 = pose({ neig = -11, taille = -9, dreh = 14, kopf = 14, kipp = -10, rX = -22, rA = 80, lX = 34, lE = 26, lA = 88, fR = -0.3, fL = 0.16, fRh = 0.2, fLh = 0.08, sp = 24, flug = 0.72 }, T_SOG1)
+local T_SOG3 = pose({ neig = 9, taille = 13, dreh = -10, kopf = 2, kipp = 6, rX = 24, rA = 96, lX = -14, lA = 84, fR = 0.2, fL = -0.3, fRh = 0.12, fLh = 0.24, sp = 18, flug = 0.95 }, T_SOG2)
+local T_AUGE = pose({ neig = 3, taille = 8, dreh = 0, kopf = 6, kipp = 0, sch = 0, rX = 18, rE = 26, rA = 40, lX = 20, lE = 30, lA = 46, fR = 0.05, fL = -0.12, fRh = 0.02, fLh = 0.16, sp = 5, zeh = 42, folg = 0.5, stab = -85, flug = 0.86 }, T_SOG3)
+local T_OFFEN = pose({ neig = 5, taille = 16, kopf = 11, sch = -0.02, schv = -0.08, rX = 10, rE = 12, rA = 74, lX = 8, lE = 14, lA = 80, fLh = 0.24, flug = 0.94 }, T_AUGE) -- hat die Kraft im Griff
+local T_ANSATZ = pose({ neig = 2, taille = 8, kopf = 5, sch = 0.06, schv = 0.02, folg = 0, rX = 50, rE = 60, rM = 0.8, rA = 4, lX = 44, lE = 66, lM = 0.8, lA = 2, stab = 2, fLh = 0.2, flug = 0.92 }, T_AUGE)
+local T_VOLL = pose({ neig = 8, taille = 20, kopf = 12, sch = 0.15, rX = 46, rE = 80, lX = 40, lE = 86, fRh = 0.1, fLh = 0.26, flug = 0.98 }, T_ANSATZ)
+local T_STOSS = pose({ vor = 0.16, neig = -19, taille = -22, kopf = 14, sch = 0, schv = 0.16, rX = 66, rE = 6, rM = 0.35, rA = 14, lX = 72, lE = 6, lM = 0.2, lA = 22, fR = -0.05, fL = -0.42, fRh = 0.1, fLh = 0.2, stab = -25, flug = 0.94 }, T_VOLL)
+local T_FALL = pose({ vor = -0.1, neig = 9, taille = 10, kopf = 6, schv = 0, rX = 60, rE = 16, rM = 0, rA = 58, lX = 66, lE = 16, lM = 0, lA = 66, fR = 0.12, fL = -0.16, fRh = 0.06, fLh = 0.1, zeh = 20, stab = -60, flug = 0.55 }, T_STOSS)
+local T_LAND = pose({ hoch = -0.52, vor = -0.02, neig = -24, taille = -30, dreh = 10, kopf = 10, folg = 1, rX = -30, rE = 22, rA = 34, lX = 64, lE = 4, lM = 0.2, lA = 10, fR = 0.36, fL = -0.4, fRh = 0, fLh = 0, zeh = 0, sp = 10, stab = -95, flug = 0 }, T_FALL)
+local T_KNIEN = pose({ hoch = -0.44, neig = -19, taille = -22, kopf = 24 }, T_LAND) -- blickt aus der Hocke zur Blase hoch
+local T_AUF = pose({ hoch = -0.08, vor = 0, neig = 0, taille = 3, dreh = 0, kopf = 17, kipp = 6, folg = 0.5, rX = 24, rE = 48, rA = 12, lX = 10, lE = 22, lA = 16, fR = 0.14, fL = -0.16, sp = 8, stab = -40 }, T_KNIEN)
+local T_BLINZ = pose({ taille = 9, kopf = 24, kipp = -6, sch = 0.08, lX = 30, lE = 60 }, T_AUF)
+-- Drehung der Huefte in Grad (+ = nach links); Oberkoerper, Arme und Kopf lesen dieselbe Kurve etwas spaeter. Die Fuesse setzen einzeln um, in der Luft drehen sie mit.
+local DREHUNG = { { 0.5, 0 }, { 0.68, 118 }, { 0.8, 138 }, { 1.02, 232 }, { 1.2, 316 }, { 1.36, 440 }, { 1.62, 720 }, { 1.9, 985 }, { 2.12, 1066 }, { 2.32, 1080 } }
+local SCHRITTE = { L = { { 0.52, 0.64, 0, 125 }, { 0.86, 1, 125, 245 }, { 1.12, 1.24, 245, 370 } }, R = { { 0.6, 0.72, 0, 140 }, { 0.98, 1.12, 140, 330 } } }
 local function drehung(t) -- weiche Kurve durch die Stuetzpunkte
 	local k = DREHUNG
 	if t <= k[1][1] then return 0 end
@@ -141,7 +171,7 @@ local function drehung(t) -- weiche Kurve durch die Stuetzpunkte
 			return (2 * x3 - 3 * x2 + 1) * a[2] + (x3 - 2 * x2 + x) * l * m0 + (3 * x2 - 2 * x3) * b[2] + (x3 - x2) * l * m1
 		end
 	end
-	return 360
+	return k[#k][2]
 end
 local function fussDrehung(liste, t) -- Winkel und Hoehe (0..1) des Fusses
 	local w = 0
@@ -185,19 +215,21 @@ local ZEIT = {
 -- Gibt Zeiten und Schluesselbilder { Zeit, Pose, Art } zurueck; Art: "weich" (Standard), "raus" (schnell los, sanft an), "rein"
 local function ablauf(zone, schnell)
 	if zone == "overcharge" then -- feste Zeiten, passend zu Overcharge.lua und zur Tonspur
-		return { art = "overcharge", luft = 0.4, pust = 1.1, loesen = 1.45, flug = 2.8, ende = 3.25, bilder = {
-			{ 0, WARTE }, { 0.16, O_BEREIT }, { 0.23, O_ZUCK, "raus" }, { 0.4, O_SPANN }, { 0.48, O_SPANN }, { 1.1, O_LUFT }, { 1.37, O_KRIT }, { 1.45, O_KRIT },
-			{ 1.54, O_BUMM, "raus" }, { 1.9, O_HALT }, { 2.0, O_R1, "raus" }, { 2.12, O_R2 }, { 2.22, O_R3 }, { 2.36, O_R4 }, { 2.62, O_AUF }, { 2.95, O_AUF }, { 3.3, WARTE } } }
+		return { art = "overcharge", luft = 0.08, pust = 0.08, loesen = 2, flug = 3.2, ende = 3.65, bilder = {
+			{ 0, WARTE }, { 0.07, HOCH }, { 0.13, N_PUST }, { 0.15, N_PUST }, { 0.21, O_SCHRECK, "raus" }, { 0.29, O_HAND }, { 0.35, O_HAND }, { 0.39, O_SCHLAG, "raus" }, { 0.44, O_SCHLAG },
+			{ 0.54, O_MUEH1 }, { 0.58, O_MUEH1 }, { 0.62, O_P1, "raus" }, { 0.75, O_MUEH2 }, { 0.8, O_MUEH2 }, { 0.84, O_P2, "raus" }, { 0.97, O_MUEH3 }, { 1.02, O_MUEH3 }, { 1.07, O_P3, "raus" },
+			{ 1.2, O_WANK1 }, { 1.31, O_KNIE1, "rein" }, { 1.44, O_WANK2 }, { 1.55, O_KNIE2, "rein" }, { 1.68, O_WANK3 }, { 1.75, O_WANK3 }, { 1.86, O_KRIT }, { 2, O_KRIT },
+			{ 2.07, O_BUMM, "raus" }, { 2.38, O_HALT }, { 2.49, O_R1, "raus" }, { 2.6, O_R2 }, { 2.68, O_R2 }, { 2.77, O_R3 }, { 2.86, O_R4 }, { 2.97, O_HOCKE }, { 3.03, O_HOCKE }, { 3.08, O_ZUCK, "raus" }, { 3.2, O_ENDE }, { 3.65, O_ENDE }, { 4, WARTE } } }
 	end
 	if zone == "cosmic" then -- feste Zeiten, passend zu Cosmic.lua und zur Tonspur
-		return { art = "cosmic", luft = 0.55, pust = 2.5, loesen = 2.5, flug = 4.5, ende = 4.95, bilder = {
-			{ 0, WARTE }, { 0.2, HOCH }, { 0.4, C_STAUN }, { 0.58, C_STAUN }, { 1.2, C_LUFT }, { 1.65, C_SCHWEB }, { 2.12, C_SPANN }, { 2.5, C_SPANN },
-			{ 2.6, C_PUST, "raus" }, { 3.0, C_PUST }, { 3.45, C_BLICK }, { 3.95, C_BLICK }, { 4.17, C_LAND, "rein" }, { 4.45, C_STEH }, { 4.7, C_STEH }, { 5.05, WARTE } } }
+		return { art = "cosmic", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 5, ende = 5.45, bilder = {
+			{ 0, WARTE }, { 0.07, HOCH }, { 0.14, N_PUST }, { 0.22, N_PUST }, { 0.36, C_NEIG }, { 0.58, C_NEIG }, { 0.82, C_WEICH }, { 0.92, C_WEICH }, { 1.1, C_HAND }, { 1.32, C_HAND }, { 1.52, C_STEMM }, { 1.86, C_STEMM }, { 2.12, C_ZUG }, { 2.38, C_HEB },
+			{ 2.62, C_SCHWEB }, { 2.98, C_WEIT }, { 3.1, C_WEIT }, { 3.28, C_ATEM }, { 3.4, C_ATEM }, { 3.47, C_KNALL, "raus" }, { 3.8, C_KNALL }, { 4.12, C_WUNDER }, { 4.3, C_WUNDER }, { 4.66, C_BLICK }, { 4.86, C_LAND, "rein" }, { 5.05, C_STEH }, { 5.45, C_STEH }, { 5.8, WARTE } } }
 	end
 	if zone == "tornado" then -- feste Zeiten, passend zu Tornado.lua und zur Tonspur
-		return { art = "tornado", luft = 0.1, pust = 0.12, loesen = 2.98, flug = 3.5, ende = 3.95, bilder = {
-			{ 0, WARTE }, { 0.09, T_HOCH }, { 0.16, T_PUST, "raus" }, { 0.22, T_PUST }, { 0.34, T_GUCK }, { 0.42, T_GUCK }, { 0.56, T_STAUN }, { 0.88, T_SCHWUNG }, { 1, T_SCHWUNG }, { 1.2, T_DREH }, { 1.62, T_DREH2 },
-			{ 1.86, T_AUGE }, { 2.24, T_AUGE }, { 2.42, T_MUND }, { 2.88, T_HALT }, { 2.96, T_DRUCK }, { 2.98, T_DRUCK }, { 3.06, T_STOSS, "raus" }, { 3.18, T_STOSS }, { 3.42, T_STOLZ }, { 3.95, T_STOLZ }, { 4.3, WARTE } } }
+		return { art = "tornado", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 4, ende = 4.45, bilder = {
+			{ 0, WARTE }, { 0.07, HOCH }, { 0.13, N_PUST }, { 0.2, N_PUST }, { 0.31, T_LINKS }, { 0.45, T_RECHTS }, { 0.52, T_HUCH, "raus" }, { 0.72, T_SUCH }, { 1.1, T_SUCH }, { 1.26, T_KIPP }, { 1.46, T_SOG1 }, { 1.72, T_SOG2 }, { 1.98, T_SOG3 },
+			{ 2.26, T_AUGE }, { 2.48, T_OFFEN }, { 2.6, T_OFFEN }, { 2.76, T_ANSATZ }, { 3.05, T_VOLL }, { 3.1, T_VOLL }, { 3.18, T_STOSS, "raus" }, { 3.46, T_STOSS }, { 3.6, T_FALL }, { 3.72, T_LAND, "rein" }, { 3.82, T_KNIEN }, { 3.98, T_AUF }, { 4.04, T_BLINZ, "raus" }, { 4.2, T_AUF }, { 4.45, T_AUF }, { 4.8, WARTE } } }
 	end
 	if zone == "divine" then -- feste Zeiten, passend zu Divine.lua und zur Tonspur
 		return { art = "divine", luft = 0.1, pust = 3.7, loesen = 4.55, flug = 6, ende = 6.45, bilder = {
@@ -366,23 +398,30 @@ function P:schritt(dt)
 			p.rX += z * 1.3
 			p.lX += z * 1.3
 		end
-		if self.lauf.art == "overcharge" and t > 0.45 and t < 1.37 then -- Zittern unter der Ladung, steht vor dem Knall still
-			local z = math.clamp((t - 0.45) / 0.92, 0, 1) ^ 1.6
+		if self.lauf.art == "overcharge" then
+			local z = math.clamp((t - 0.45) / 1.3, 0, 1) ^ 1.3 -- Zittern unter der Ladung, steht vor dem Knall fast still
+			if t > 1.8 then z = if t < 2 then 0.12 elseif t < 2.45 then 0.5 * math.exp(-(t - 2) * 7) else 0 end
 			p.taille += math.noise(jetzt * 31, 1) * 3.4 * z
 			p.dreh += math.noise(jetzt * 34, 2) * 4 * z
 			p.kopf += math.noise(jetzt * 29, 3) * 5 * z
 			p.lX += math.noise(jetzt * 37, 4) * 9 * z
 			p.rX += math.noise(jetzt * 36, 5) * 5 * z
 			p.sch += math.noise(jetzt * 40, 6) * 0.03 * z
+			local hand = if t > 0.45 and t < 1.15 then 1 elseif t > 1.76 and t < 2 then 0.8 else 0 -- Haende zittern staerker als der Rest
+			p.lE += math.sin(jetzt * 88) * 7 * hand
+			p.rE += math.sin(jetzt * 97) * 3 * hand
 		end
 		if self.lauf.art == "cosmic" then
-			if t > 1.5 and t < 2.12 then -- anspannen: feines Zittern, vor dem Urknall ganz still
-				local z = (t - 1.5) / 0.62
-				p.taille += math.noise(jetzt * 30, 1) * 2.4 * z
-				p.lX += math.noise(jetzt * 34, 4) * 5 * z
-				p.rX += math.noise(jetzt * 33, 5) * 4 * z
+			if t > 1.45 and t < 2.35 then -- gegen den Sog: Arme zittern
+				local z = (t - 1.45) / 0.9
+				p.taille += math.noise(jetzt * 30, 1) * 3 * z
+				p.lX += math.noise(jetzt * 34, 4) * 8 * z
+				p.rX += math.noise(jetzt * 33, 5) * 7 * z
 			end
-			if t > 3 and t < 4 then p.hoch += math.sin((t - 3) * math.pi * 2) * 0.02 end -- sanftes Schweben
+			local s = math.clamp((t - 2.3) / 0.4, 0, 1) * (1 - math.clamp((t - 4.6) / 0.2, 0, 1)) -- schwerelos: langsames Wiegen, Beine schwingen nach
+			p.flug += math.sin(t * 2.4) * 0.02 * s
+			p.fR += math.sin(t * 2.4 - 0.9) * 0.05 * s
+			p.fL += math.sin(t * 2.1 - 1.6) * 0.05 * s
 		end
 		if self.lauf.art == "divine" then
 			local s = math.clamp((t - 1.8) / 0.4, 0, 1) * (1 - math.clamp((t - 5.2) / 0.3, 0, 1)) -- schwerelos: Koerper wiegt sich, Beine schwingen nach
@@ -398,18 +437,23 @@ function P:schritt(dt)
 			end
 		end
 		if self.lauf.art == "tornado" then
-			if t > 2.3 and t < 2.93 then -- die Blase zieht: leichtes Zittern
-				local z = (t - 2.3) / 0.63
-				p.taille += math.noise(jetzt * 28, 1) * 2.6 * z
-				p.rX += math.noise(jetzt * 32, 4) * 4 * z
-				p.lX += math.noise(jetzt * 33, 5) * 4 * z
-			end
-			if t < 2.4 then
-				ganz = { h = drehung(t), b = drehung(t - 0.055), a = drehung(t - 0.085), k = drehung(t - 0.12) }
+			local wind = math.clamp((t - 0.95) / 0.7, 0, 1) * (1 - math.clamp((t - 2.05) / 0.2, 0, 1)) -- der Wind reisst an Armen und Beinen
+			p.rX += math.sin(t * 19) * 10 * wind
+			p.lX += math.sin(t * 17 + 2) * 11 * wind
+			p.rE += (math.sin(t * 23 + 1) + 1) * 9 * wind
+			p.lE += (math.sin(t * 21 + 3) + 1) * 9 * wind
+			p.fR += math.sin(t * 16 + 1) * 0.09 * wind * math.min(1, p.flug * 3)
+			p.fL += math.sin(t * 14 + 4) * 0.1 * wind * math.min(1, p.flug * 3)
+			if t > 2.2 and t < 3.05 then p.fL += math.sin(t * 3) * 0.04 end
+			if t < 2.32 then
+				ganz = { h = drehung(t), b = drehung(t - 0.045), a = drehung(t - 0.075), k = drehung(t - 0.095) }
 				ganz.fR, ganz.hR = fussDrehung(SCHRITTE.R, t)
 				ganz.fL, ganz.hL = fussDrehung(SCHRITTE.L, t)
 				p.fRh += ganz.hR * 0.15
 				p.fLh += ganz.hL * 0.15
+				local luft = math.clamp((t - 1.2) / 0.16, 0, 1) -- Fuesse haben keinen Halt mehr
+				ganz.fR += (ganz.h - ganz.fR) * luft
+				ganz.fL += (ganz.h - ganz.fL) * luft
 			end
 		end
 		if t > self.lauf.ende + 0.35 then self.lauf = nil end
@@ -442,7 +486,7 @@ function P:schritt(dt)
 		if ganz then brust, arme, blick = ganz.b - ganz.h, ganz.a - ganz.b, ganz.k - ganz.b end -- Nachziehen
 		self:setzen("Waist", CFrame.Angles(rad(p.taille), rad(p.dreh + brust), 0))
 		-- Kopf schaut geradeaus: Drehung des Oberkoerpers und Neigung zum Teil ausgleichen
-		self:setzen("Neck", CFrame.Angles(rad(p.kopf - (p.taille + p.neig) * 0.45), rad(-p.dreh * 0.8 + blick), rad(p.kipp)))
+		self:setzen("Neck", CFrame.Angles(rad(p.kopf - (p.taille + p.neig) * 0.45), rad(-p.dreh * 0.8 + p.blick + blick), rad(p.kipp)))
 		-- Arme: Neigung des Rumpfs herausrechnen, damit die Hand vor dem Gesicht bleibt
 		local k = -(p.taille + p.neig) * 0.6
 		local heb = CFrame.new(0, p.sch * self.arm, -p.schv * self.arm)

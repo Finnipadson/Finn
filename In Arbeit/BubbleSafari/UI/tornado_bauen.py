@@ -54,40 +54,7 @@ for i in range(46):
 save("wirbel",(.9,.97,1),np.clip(st,0,1)*np.clip((1-r)/.08,0,1)*np.clip((r-.12)/.1,0,1))
 p=np.stack([R.uniform(-1.05,1.05,(70)),R.uniform(-1.05,1.05,(70))],1); d=np.sort(np.stack([np.hypot(x-a+.05*(wl-.5),y-b+.05*(wl-.5)) for a,b in p]),0)
 save("lichtnetz",schiller(wl*1.4+r)*.45+.55,glocke(d[1]-d[0],.028)*np.clip((1-r)/.4,0,1)*.9)
-# ---------- Ton: 0-0.45 erste Blasen, 0.45 Wind, 1.0-1.8 Drehung, 2.25 Sog, 2.93 zusammengedrueckt, 2.98 POP, 3.2-3.7 letzte Blaeschen ----------
-S=44100; N=int(5.4*S); t=np.arange(N)/S
-def filt(sig,lo,hi):
-    f=np.fft.rfftfreq(len(sig),1/S); return np.fft.irfft(np.fft.rfft(sig)*(1/(1+(lo/np.maximum(f,1))**4))*(1/(1+(f/hi)**4)),len(sig))
-def st_(a,b): return np.clip((t-a)/(b-a),0,1)
-def blub(z,t0,f,v,la=.07,pan=0):          # Seifenblasen-Plopp: Ton rutscht schnell nach oben
-    n=int(la*5*S); i=int(t0*S); a=np.arange(n)/S; n=min(n,N-i)
-    s=np.sin(P2*np.cumsum(f*(1+1.6*(1-np.exp(-a/la*1.6))))/S)*np.exp(-a/la*1.5)*(1-np.exp(-a*1500))*v; z[0,i:i+n]+=s[:n]*(1-.6*max(pan,0)); z[1,i:i+n]+=s[:n]*(1+.6*min(pan,0))
-def glas(t0,f,v,ab=3): a=np.maximum(t-t0,0); return (t>=t0)*v*(1-np.exp(-a*900))*sum(g*np.sin(P2*f*m*a)*np.exp(-a*ab*d) for m,g,d in ((1,1,1),(2,.35,1.7),(2.76,.28,2.6),(5.4,.12,5)))
-Z=np.zeros((2,N)); PENT=np.array([523.3,587.3,659.3,784,880])
-for q in (.06,.11,.15,.2,.24,.29,.33,.38,.43): blub(Z,q,R.uniform(520,1000),.36,.045,R.uniform(-1,1))
-for q in np.sort(R.uniform(.5,2.25,34)): blub(Z,q,R.uniform(420,900),.12+.06*q/2.2,.04,R.uniform(-1,1))
-q,k=2.27,0                                  # Verschmelzung: immer schneller, immer hoeher
-while q<2.925:
-    x=(q-2.27)/.655; blub(Z,q,PENT[k%5]*2**(x*1.9-.35),.17+.2*x,.05-.022*x,(-1)**k*.6); q+=.062*(1-x)+.011; k+=1
-for q in (3.16,3.25,3.31,3.42,3.5,3.63,3.78): blub(Z,q,R.uniform(600,1150),.15,.04,R.uniform(-1,1))
-rs=[R.normal(0,1,N) for _ in range(2)]; zu=1-st_(2.925,2.965); auf_=t>=2.98; a=np.maximum(t-2.98,0); aus=[]
-hw=int(1.5*S); 
-for c in range(2):
-    stark=st_(.42,2.1)**1.7*(1-.35*st_(2.25,2.6)); tempo=np.cumsum(1+7.5*st_(.6,2.1)**1.5-2*st_(2.3,2.9))/S   # Umdrehungen: Wind schwillt je Umlauf an und wandert
-    um=.62+.38*np.sin(P2*tempo*.55+c*np.pi*.8)
-    wi=filt(rs[c],180,750)*(1-.5*st_(.8,2.1)); wi/=np.abs(wi).max(); wh=filt(rs[c],700,3200)*st_(.7,2.1); wh/=np.abs(wh).max(); hh=filt(rs[c],3200,9000)*st_(1.2,2.25)**2; hh/=np.abs(hh).max()
-    wind=(.75*wi+.7*wh+.22*hh)*stark*um*zu
-    schw=filt(rs[1-c],350,2600); schw/=np.abs(schw).max(); schw=schw*(glocke(t-1.28,.13)+.8*glocke(t-1.6,.1))*.75                       # Koerperdrehung: zwei Schwuenge
-    bass=np.tanh(1.8*np.sin(P2*np.cumsum(38+26*st_(1,2.9))/S))*st_(1,2.2)**1.5*.3*zu
-    auftrieb=sum(np.sin(P2*np.cumsum(f*2**(st_(2.3,2.93)*.9))/S+c+i) for i,f in enumerate((330,494,659)))/3*st_(2.3,2.92)**2*.2*zu
-    fun=sum(glas(q,float(R.choice([1568,1760,2093,2349,2637,3136])),.035,8) for q in np.sort(np.r_[R.uniform(.05,.5,6),R.uniform(.9,2.8,24)]))*zu
-    pop=(np.tanh(2.4*np.sin(P2*np.cumsum(70+230*np.exp(-a*26)+110*np.exp(-((a-.05)/.03)**2))/S))*np.exp(-a*7.5)*.95+np.sin(P2*np.cumsum(420*(1+1.8*(1-np.exp(-a*32))))/S)*np.exp(-a*17)*.7+filt(rs[c],900,7000)/3*np.exp(-a*24)*.5+wi*np.exp(-a*3.2)*.5)*auf_
-    klang=sum(glas(2.98+i*.028,f,.2,2.1) for i,f in enumerate((523.3,784,1046.5,1318.5,1568,2093)))+glas(3.2,3136,.07,2.6)
-    h=R.normal(0,1,hw)*np.exp(-np.arange(hw)/(.33*S)); h=filt(h,400,7000); L=2**19; hall=lambda s: np.fft.irfft(np.fft.rfft(s,L)*np.fft.rfft(h,L),L)[:N]/np.sqrt((h**2).sum())
-    aus.append(Z[c]+wind*.9+schw+bass+auftrieb+fun+pop+klang+.3*hall(Z[c]*.8+fun)*np.where(auf_,1,zu)+.4*hall(klang+pop*.3))
-s=np.array(aus); s=np.tanh(s*.95); s/=np.abs(s).max(); s*=.92*np.clip((5.4-t)/.9,0,1)
-with wave.open(O+"tornado.wav","wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(S); f.writeframes((s.T*32767).astype("<i2").tobytes())
-print("Pegel je 0.2 s:",[round(float(np.sqrt((s[0][int(k*.2*S):int((k*.2+.2)*S)]**2).mean())),2) for k in range(27)])
+# Ton: siehe spezialton.py
 L_=["haut1","haut2","glanzlicht","mini1","mini2","mini3","band","bodenring","regenring","wirbel","lichtnetz"]
 V=Image.new("RGBA",(6*300,2*300),(70,120,110,255))
 for i,n in enumerate(L_): V.alpha_composite(Image.open(O+n+".png").resize((290,290)),(i%6*300,i//6*300))

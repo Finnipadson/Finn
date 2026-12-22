@@ -1,5 +1,5 @@
 # Baut Texturen + Tonspur der OVERCHARGE-Animation (UI/overcharge/). Aufruf im Ordner UI: python overcharge_bauen.py
-import numpy as np, wave
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 O="overcharge/"; R=np.random.default_rng(7)
 def save(n,rgb,a):
@@ -57,38 +57,7 @@ save("ering",W,leuchten(z.resize((512,512),Image.LANCZOS),4)*np.clip((1-netz(512
 
 # Beam und Trail legen die Bild-HOEHE entlang des Strahls: beide Bilder drehen
 for n in ("linie","luft"): Image.open(O+n+".png").transpose(Image.ROTATE_90).save(O+n+".png",optimize=True)
-# ---------- Ton: eine Spur, Zeiten = Phasen in PusteFigur (1.10/1.19/1.28 Impulse, 1.37 Stille, 1.45 Entladung, 2.62 letzter Funke) ----------
-S=44100; N=int(3.6*S); t=np.arange(N)/S
-def filt(sig,lo,hi):
-    F=np.fft.rfft(sig); f=np.fft.rfftfreq(len(sig),1/S); return np.fft.irfft(F*(1/(1+(lo/np.maximum(f,1))**4))*(1/(1+(f/hi)**4)),len(sig))
-def stufe(a,b): return np.clip((t-a)/(b-a),0,1)
-def ab(a): return np.maximum(t-a,0)
-rausch=R.normal(0,1,N)
-dichte=np.where(t<.2,0,np.where(t<1.37,15+130*stufe(.2,1.37)**2,np.where(t<1.45,0,190*np.exp(-ab(1.45)*2.6))))*(t<2.55)
-kn=filt((R.random(N)<dichte/S)*R.normal(0,1,N)*R.uniform(.4,1.6,N),1200,11000); env=np.exp(-np.arange(int(.012*S))/(.0022*S)); kn=np.convolve(kn,env*R.normal(0,1,len(env)),"full")[:N]; kn/=np.abs(kn).max()
-kn*=.25+.75*np.maximum(stufe(.4,1.37),t>1.45)
-fr=70+480*stufe(.25,1.37)**2.1; ph=2*np.pi*np.cumsum(fr)/S
-gen=(np.sin(ph)+.55*np.sin(2*ph+.3)+.4*np.sin(3.01*ph)+.25*np.sign(np.sin(ph*.5)))*(1+.35*np.sin(2*np.pi*np.cumsum(18+30*stufe(.4,1.37))/S)); gen=np.tanh(filt(gen,60,3200)*1.2)*.42*stufe(.2,1.37)**1.3*(t<1.37)
-ein=(filt(rausch,300,900)*(1-stufe(.4,1.1))+filt(rausch,1200,4200)*1.3*stufe(.4,1.1)); ein=ein/np.abs(ein).max()*np.sin(np.pi*np.clip((t-.36)/.8,0,1))**1.2*.75
-imp=np.zeros(N)
-for i,z0 in enumerate((1.10,1.19,1.28)):
-    a=ab(z0); an=t>=z0; imp+=an*np.exp(-a*32)*(.5+.18*i)*(np.sin(2*np.pi*(320+140*i)*a*(1+3*a))+.6*filt(rausch,2500,9000))
-vor=kn*.5+gen+ein+imp
-dumpf=filt(gen*0+np.sin(2*np.pi*46*t)*.5+filt(rausch,40,160)*.8,20,200)*((t>=1.36)&(t<1.45))*.35
-a=ab(1.45); an=(t>=1.45)
-bass=np.tanh(2.6*np.sin(2*np.pi*(38*a+95*(1-np.exp(-a*13))/13))*np.exp(-a*3.4))*an
-knall=(filt(rausch,900,9000)*np.exp(-a*26)*.7+filt(rausch,120,900)*np.exp(-a*9)*2.2)*an
-luft=filt(rausch,350,2600)*np.exp(-a*3.2)*(1-np.exp(-a*40))*an*1.1
-summ=np.sign(np.sin(2*np.pi*100*t))*filt(rausch,1500,7000)*np.exp(-a*4.2)*an*.55
-blubb=np.sin(2*np.pi*(150*a+9*np.sin(2*np.pi*5.5*a)))*np.exp(-a*3)*an*.22*(a>.12)
-b2=ab(2.62); funke=(t>=2.62)*np.exp(-b2*38)*(filt(rausch,3000,12000)*.55+.3*np.sin(2*np.pi*2100*b2))
-mono=vor+dumpf+.95*bass+knall+luft+summ+blubb+funke
-hall=R.normal(0,1,(2,int(.7*S)))*np.exp(-np.arange(int(.7*S))/(.17*S)); aus=[]
-for c in range(2):
-    m=(vor*.3+(knall+luft+summ+funke)*.8); L=2**18; h=np.fft.irfft(np.fft.rfft(m,L)*np.fft.rfft(filt(hall[c],250,6000),L),L)[:N]; aus.append(mono+.35*h/np.abs(h).max())
-s=np.array(aus); s=np.tanh(s*1.15); s/=np.abs(s).max(); s*=.92*np.clip((3.6-t)/.6,0,1)
-with wave.open(O+"overcharge.wav","wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(S); f.writeframes((s.T*32767).astype("<i2").tobytes())
-print("Pegel je 0.2 s:",[round(float(np.sqrt((s[0][int(k*.2*S):int((k*.2+.2)*S)]**2).mean())),2) for k in range(18)], "Stille", round(float(np.sqrt((s[0][int(1.38*S):int(1.445*S)]**2).mean())),3))
+# Ton: siehe spezialton.py
 # Vorschau
 V=Image.new("RGBA",(4*260,2*260),(28,34,58,255))
 for i,n in enumerate(["glanz","strich","linie","luft","film","rand","welle","ering"]): q=Image.open(O+n+".png").resize((256,256)); V.alpha_composite(q,(i%4*260,i//4*260))

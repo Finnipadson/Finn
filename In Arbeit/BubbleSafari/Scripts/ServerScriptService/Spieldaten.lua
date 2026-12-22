@@ -21,7 +21,7 @@ local STANDARD = {
 	NaechsteId = 1,
 	ErsterFang = false,
 	Tutorial = 1, -- 1 Blasebalg, 2 Pusten, 3 Gehege, 4 fertig
-	Einstellungen = { Schnell = false },
+	Einstellungen = { Schnell = false, KameraRuhig = false, WenigBlitz = false },
 	IndexBelohnt = {},
 	KraftWahl = -1, -- Pustkraft-Regler: -1 = MAX
 	Boosts = { Glueck = 0, Training = 0 }, -- Restzeit in Sekunden, laeuft nur beim Spielen

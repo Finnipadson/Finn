@@ -218,11 +218,18 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - MAX: Aura, Licht und Funken schwächer, Kamera näher, sonst war die Figur nicht zu sehen.
 - Testen: Figur mehrfach klonen, `PusteFigur.neu(klon)`, `lauf.start` festhalten → alle Phasen als Standbild-Reihe. Dafür eine eigene `Camera` als `CurrentCamera` setzen (Spiel hält sein altes Kamera-Objekt fest), danach Play neu starten. Noch nicht mit zwei echten Spielern getestet, nur mit einer Kopie des Mitspieler-Skripts an der eigenen Figur; R6 ungetestet.
 
+## Regie der Spezialanimationen: `Buehne.lua` (22.12.2026, Überarbeitung von OVERCHARGE, TORNADO, COSMIC)
+- `ReplicatedStorage/Buehne.lua` steuert für den eigenen Spieler Kamera (Liste `KAMERA`: Zeit, Winkel, Abstand, hoch, Blick vor/hoch, Neigung, Blickfeld; ein Eintrag muss genau bei `knall` liegen), Schattenriss-Bild beim Knall, leise Umgebung, HUD aus, Tor weg, Aufräumen, Übergabe an den Flug. Jede Animation gibt in `eigen(o)` nur einen Plan mit. DIVINE BREATH nutzt die Bühne NICHT und blieb unverändert.
+- **Einstellungen:** „Ruhige Kamera“ (`KameraRuhig`) und „Weniger Lichtblitze“ (`WenigBlitz`), gespeichert in `Einstellungen`, am Client als Attribute am Spieler. Ruhig = eine feste Kamera (`ruhe`), wenig Blitz = kein Schattenriss, Licht stark gedämpft. Gilt nicht für DIVINE BREATH.
+- Stillstand: Effekte laufen auf einer eigenen Uhr (`uhr(t)`, `self.z`), die fast stehen bleibt. Spiel, Physik und andere Spieler laufen normal weiter.
+- Alle drei Tonspuren: `python UI/spezialton.py [overcharge|tornado|cosmic]`. Zeiten in Modul, Posen (`PusteFigur.lua`) und Ton immer gemeinsam ändern.
+- Gemessen am PC: 60 Bilder/s, längstes Bild 36 ms, keine Reste, keine Fehler. Getestet: jede einzeln, jede im ruhigen Modus, Mitspieler-Ansicht mit Skript-Kopie. Nicht getestet: zwei echte Spieler, Handy, R6.
+
 ## OVERCHARGE: seltene Spezialanimation (22.12.2026)
 - **3 %** aller gültigen Würfe (`D.OVERCHARGE_CHANCE` in `Daten.lua`), Server zieht sie erst nach allen Prüfungen und schickt `overcharge` in der Antwort + als 5. Wert in `PusteZeigen`. Rein optisch, ändert Glück/Tier nicht. „Schnelle Enthüllung“ kürzt sie nicht.
 - `ReplicatedStorage/Overcharge.lua`: Effekte, Blase, Kamera, Ton. `O.eigen(o)` = eigener Spieler, `O.neu` + `:schritt(t)` + `:weg()` = Mitspieler (halbe Teilchen, keine Kamera). Körper: Posen `O_*` + Art `overcharge` in `PusteFigur.lua` (neue Werte `sch`/`schv` = Schultern hoch/vor). Rückstoß ist nur Animation, die Figur bewegt sich nicht wirklich.
-- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,4 einatmen · 1,1/1,19/1,28 Impulse · 1,37 Stillstand · 1,45 Knall · 1,9 Rückstoß · 2,8 Übergabe · 3,25 Flug. Blase 8,5 Studs, bleibt im Flug so groß.
-- Texturen + Ton: `UI/overcharge_bauen.py` → `UI/overcharge/` (Ton-Asset 102140898051015, Bild-IDs oben im Modul). Vorschau `UI/overcharge/vorschau.mp4`.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,14 Funke/Fehler · 0,45 drei Impulse · 1,15 Kontrollverlust · 1,75 Sog · 1,85 Stille · 2,0 Knall · 2,45 Rückstoß · 3,02 letzter Funke · 3,2 Übergabe · 3,65 Flug. Blase 8,5 Studs, bleibt im Flug so groß.
+- Texturen + Ton: `UI/overcharge_bauen.py` → `UI/overcharge/` (Ton jetzt `UI/spezialton.py`, Asset 106760869230955, Risse `UI/risse_bauen.py`, Bild-IDs oben im Modul). Vorschau `UI/overcharge/vorschau.mp4`.
 - Testen (nur Studio): Attribut `TestOvercharge` am Spieler auf dem **Server** (true = immer, false = nie), dazu `TestZeiger` am Client.
 - **Fallen:** Beam/Trail legen die Bild-HÖHE entlang des Strahls. Beams mit nicht geladener Textur sind weiße Flächen → erst zeigen, wenn `PreloadAsync` Success meldet (`da[...]`); frisch hochgeladene Bilder brauchen ~5–10 min. Billboards hinken schnell wachsenden Teilen nach → einfache Kugel solange ausblenden. Kamera seitlich höchstens 13 Studs (Laterne). Studio-Fenster minimiert = Bilder/Videos ohne 3D. `LoadAsset` liefert nach PATCH manchmal noch das alte Paket → Prüfsumme vergleichen.
 - Nicht getestet: zwei echte Spieler, R6, Handy-Leistung.
@@ -230,9 +237,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## COSMIC BUBBLE: sehr seltene Spezialanimation (22.12.2026)
 - **1 %** (`D.COSMIC_CHANCE`), gleicher Wurf wie OVERCHARGE (nie beides). Server-Antwort heißt jetzt `spezial` = nil / "overcharge" / "cosmic" (auch 5. Wert in `PusteZeigen`). Rein optisch. Text/Farbe je Animation: Tabelle `SPEZIAL` in `Client.client.lua` und `PusteFiguren.client.lua`.
 - `ReplicatedStorage/Cosmic.lua`: `C.eigen(o)` (Kamera, Farben, Ton), `C.neu(o)` (Mitspieler, weniger Teilchen, keine Kamera), `C.galaxie(blase, viel, blick)` = Galaxie aus mehreren Ebenen, Planeten, Sternschalen, Staubring. Hängt als Ordner `Galaxie` an der Blase und verschwindet mit ihr; Attribut `Sicht` (0..1) an der Blase dimmt sie (0,35, wenn das Tier kommt). Hilfen `O.H` + Bilder `O.BILD` kommen aus `Overcharge.lua`. Körper: Posen `C_*` in `PusteFigur.lua`, neuer Wert `zeh`.
-- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,22 Lichtpunkt · 0,55 Luft holen · 1,25 Sog · 2,1 hinein · 2,34 Stille · 2,5 Knall · 3,1 stabil · 3,9 letzter Stern · 4,5 Übergabe · 4,95 Flug. Blase 9,5 Studs.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,2 Lichtpunkt · 0,38 blinzelt · 0,6 Welt kippt · 1,4 Loch · 2,42 Stillstand · 2,85 hinein · 3,15 Atem · 3,4 Knall · 4,16 Komet · 4,65 Heimkehr · 5,0 Übergabe · 5,45 Flug. Blase 9,5 Studs. Geburt der Galaxie in Stufen über `gal.st` (nil = fertig).
 - Das Tor `Deck_Ring` und das Schild „Hier pusten“ sind während der Szene nur beim eigenen Spieler ausgeblendet.
-- Texturen + Ton: `UI/cosmic_bauen.py` → `UI/cosmic/` (Ton-Asset 99081102371528, Bild-IDs oben im Modul). Vorschau `UI/cosmic/vorschau.mp4`.
+- Texturen + Ton: `UI/cosmic_bauen.py` → `UI/cosmic/` (Ton jetzt `UI/spezialton.py`, Asset 124880951843543, Bild-IDs oben im Modul). Vorschau `UI/cosmic/vorschau.mp4`.
 - Testen (nur Studio): Attribut `TestCosmic` am Spieler auf dem **Server** (true = immer, false = nie). Mitspieler-Ansicht allein: `PusteFiguren` in Edit klonen mit `local ich = nil`, `PusteZeigen:FireClient(p,p,"perfekt",1,false,"cosmic")`, Klon danach löschen.
 - Einspielen: `_G.einspielen({Name = Prüfsumme, ...})` in Edit setzt nur, wenn alle Prüfsummen des Pakets stimmen (nil = noch altes Paket). Liegt nur in `_G`, nach Studio-Neustart neu anlegen.
 - **Fallen:** Bilder für Strahlen lädt Roblox zuverlässig erst, wenn sie einmal gezeichnet werden → `O.H.vorladen` hält winzige Strahlen vor der Kamera (alle Bilder nach wenigen Sekunden da). Ein ImageLabel meldet „Success“ zu früh, nur die blosse Nummer in `PreloadAsync` stimmt. Die Meldungen „No asset content representation found“ beim Start sind harmlos. Billboards hinken an schnellen Teilen nach → Strahlen am Teil.
@@ -241,10 +248,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## BUBBLE TORNADO: seltene Spezialanimation (22.12.2026)
 - **2 %** (`D.TORNADO_CHANCE`), ein gemeinsamer Wurf mit COSMIC (1 %) und OVERCHARGE (3 %), nie zwei zugleich. `spezial = "tornado"`. Rein optisch.
 - `ReplicatedStorage/Tornado.lua`: `W.eigen(o)` (Kamera, Farben, Ton), `W.neu(o)` (Mitspieler), `W.haut(blase)` = Schillerhaut (Ordner `Schillerhaut` an der Blase, bleibt bis zu deren Ende, Attribut `Sicht` dimmt). 172 berechnete Blasen + Teilchen + Luftbänder. `viel` = Menge: eigen 1 / Handy 0,65 / Mitspieler 0,8 / Mitspieler am Handy 0,5; `fern` macht Blasen für Mitspieler größer und kräftiger.
-- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,45 Schwung · 1,0 Drehung · 1,8 Stand · 2,25 Einsaugen · 2,98 Knall · 3,5 Übergabe · 3,95 Flug. Blase 9 Studs.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,08 neugierige Blase · 0,6 Wirbel · 1,3 Naturgewalt · 2,2 Auge · 2,66 Stillstand · 3,05 Einsaugen · 3,4 Knall · 3,72 Landung · 3,96 letzte Blase platzt vor der Nase · 4,0 Übergabe · 4,45 Flug. Blase 9 Studs.
 - Körper: Posen `T_*`, `DREHUNG`/`SCHRITTE` in `PusteFigur.lua` (Hüfte zuerst, dann Brust, Arme, Kopf verzögert), neue Werte `kipp` und `folg`.
 - Kamera `KAMERA` ist auf den Wurfplatz abgestimmt (über Geländer 6 vor der Figur und an der Laterne vorbei). Nach Umbau des Wurfplatzes neu prüfen.
-- Texturen + Ton: `UI/tornado_bauen.py` → `UI/tornado/` (Ton-Asset 113841583827502). Vorschau `UI/tornado/vorschau.mp4`.
+- Texturen + Ton: `UI/tornado_bauen.py` → `UI/tornado/` (Ton jetzt `UI/spezialton.py`, Asset 102341710212129). Vorschau `UI/tornado/vorschau.mp4`.
 - Testen (nur Studio): Attribut `TestTornado` am Spieler auf dem **Server** (true = immer, false = nie). Rucksack voll? Vorübergehendes Server-Skript, das `R.Pusten.OnServerInvoke` durch eine feste Antwort ersetzt: Wurf läuft komplett, nichts wird gespeichert (danach löschen).
 - Studio-Videoaufnahme filtert Rauschen (Wind) aus dem Ton, echte Lautstärke über `Sound.PlaybackLoudness` messen.
 - Gemessen am PC: 60 Bilder/s, längstes Bild 23 ms, keine Reste, keine Fehler. Nicht getestet: zwei echte Spieler, R6, Handy, Wurf über den echten Server-Weg (Rucksack war voll).
