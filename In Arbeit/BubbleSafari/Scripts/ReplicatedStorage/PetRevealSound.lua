@@ -4,7 +4,7 @@ local SoundService = game:GetService("SoundService")
 local K = require(script.Parent:WaitForChild("PetRevealConfig"))
 local T = {}
 T.__index = T
-T.ID = "rbxassetid://137614642295161"
+T.ID = "rbxassetid://77090328491336"
 local PLATZ, NR = 5, {}
 for i, n in string.split("beule dehnen herz pop popgross lande_klein lande_gross schritt wusch portal glas spann3 spann4 spann5 puls lohn1 lohn2 lohn3 lohn4 lohn5 lohn6 fiep ruf vogel bruell zauber tick stempel karte augen", " ") do NR[n] = i - 1 end
 local SCHLEIFE = 30 * PLATZ + 0.5
@@ -47,7 +47,7 @@ function T:spiel(name, laut, hoch, wichtig)
 	return frei
 end
 function T:laut(art, hoehe, st) -- der Ruf des Tiers
-	self:spiel(K.LAUT[art] or "ruf", 0.6 + 0.05 * st, math.clamp(1.3 - 0.27 * math.log(math.max(1.5, hoehe) / 4), 0.55, 1.5), true)
+	self:spiel(K.LAUT[art] or "ruf", 0.6 + 0.05 * st, math.clamp(1.3 - 0.27 * math.log(math.max(1.5, hoehe) / 4), 0.85, 1.4), true)
 end
 function T:ausblenden(name) for _, v in self.stimmen do if v.name == name then v.weg = 1 end end end
 -- atmo 0..1 = Lautstaerke der Umgebung, tempo = Zeitlupe (Toene werden mit langsamer)
