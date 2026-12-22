@@ -61,6 +61,8 @@ Alle Tiere 7–12 (eine Reihe pro Welt, je 6 – das 7. Tier fehlt noch):
 Die Bosse (je das seltenste Tier):
 ![Bosse 7–12](Konzepte/tiere-bosse-7-12.webp)
 
+> Stand 23.12.2026: Landschaft von 7–12 ist gebaut (noch gesperrt), Tiere fehlen.
+
 ### 7 · Vulkan
 ![Welt Vulkan](Konzepte/biom-07-vulkan.webp)
 Lava-Salamander · Magma-Käfer · Feuerwolf · Obsidian-Nashorn · Flammenschlange · Phönix

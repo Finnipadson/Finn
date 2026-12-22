@@ -17,7 +17,7 @@ local neu, text = N.neu, N.text
 
 local gui = neu("ScreenGui", { Name = "FlugTest", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50, Parent = spieler:WaitForChild("PlayerGui") })
 local auf = N.knopf({ Name = "Auf", Size = UDim2.fromOffset(110, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -118, 0, 72), Text = "Flug-Test", Parent = gui }, N.FARBE.Blau)
-local feld = neu("Frame", { Name = "Feld", Size = UDim2.fromOffset(250, 426), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -118, 0, 110), BackgroundColor3 = Color3.fromRGB(20, 26, 44), BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { neu("UICorner", { CornerRadius = UDim.new(0, 12) }) })
+local feld = neu("Frame", { Name = "Feld", Size = UDim2.fromOffset(250, 461), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -118, 0, 110), BackgroundColor3 = Color3.fromRGB(20, 26, 44), BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { neu("UICorner", { CornerRadius = UDim.new(0, 12) }) })
 auf.Activated:Connect(function() feld.Visible = not feld.Visible end)
 local stand = text({ Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 6), Text = "Phase: -", Parent = feld })
 local y = 36
@@ -29,10 +29,10 @@ local function knopf(name, breit, x, farbe, fn, zeile)
 end
 
 local laeuft, abbruch = false, false
-local testWeite
+local testWeite, testStart, testDauer
 local function resBauen()
 	local weite = testWeite or 900
-	return { zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = weite, drift = 12, dauer = D.flugDauer(weite) / TEMPO[wahl.tempo], spezial = if wahl.art ~= "normal" then wahl.art else nil }
+	return { zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = weite, drift = 12, dauer = testDauer or D.flugDauer(weite) / TEMPO[wahl.tempo], spezial = if wahl.art ~= "normal" then wahl.art else nil }
 end
 local function einmal(ganz)
 	local T = _G.BubbleTest
@@ -51,7 +51,7 @@ local function einmal(ganz)
 		blase, innen, start, regler = T.puste(res)
 	else -- Blase steht fertig am Startpunkt, loest sich und fliegt los
 		blase, innen = T.haut(D.Seifen[spieler:GetAttribute("Seife") or 1].farbe)
-		start = FlugDaten.START
+		start = testStart or FlugDaten.START
 		groesse *= GROESSE[wahl.groesse]
 		blase.Size, blase.CFrame = Vector3.one * groesse, CFrame.new(start)
 		if MODUL[wahl.art] and wahl.art ~= "overcharge" then
@@ -129,6 +129,12 @@ for _, a in ARTEN do
 		starten(false)
 	end)
 end
+knopf("NEUE WELTEN ANSEHEN", 234, 8, N.FARBE.Gruen, function() -- Rundflug durch die Welten 7-12 (dort gibt es noch keine Tiere)
+	if laeuft then abbruch = true return end
+	wahl.art, testWeite, testStart, testDauer = "normal", 12560, Vector3.new(0, 9, 6500), 70
+	starten(false)
+	testWeite, testStart, testDauer = nil, nil, nil
+end)
 knopf("TEST FULL SEQUENCE", 234, 8, N.FARBE.Gruen, function() starten(true) end)
 local function schalter(name, feldname, werte, zeigen)
 	local k
