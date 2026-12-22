@@ -14,14 +14,14 @@ S.PAESSE = {
 	{ key = "AutoTraining", id = 2132754758, preis = 149, name = "Auto-Training", text = "Trainiert überall weiter, mit halbem Tempo.", icon = "AutoTraining", farbe = rgb(30, 178, 190) },
 }
 S.ARTIKEL = {
-	{ key = "Glueckstrank", id = 0, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Glueckstrank", farbe = rgb(62, 190, 84), boost = "Glueck", sek = 900, zufall = true, chancen = true },
-	{ key = "Glueckstrank3", id = 0, preis = 69, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Glueckstrank3", farbe = rgb(28, 160, 130), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
-	{ key = "Trainingstrank", id = 0, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "Trainingstrank", farbe = rgb(48, 140, 240), boost = "Training", sek = 900 },
-	{ key = "SuperPuster", id = 0, preis = 99, seite = "Boosts", name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBlase", farbe = rgb(246, 160, 30), super = 1, zufall = true, chancen = true },
+	{ key = "Glueckstrank", id = 3749906543, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Glueckstrank", farbe = rgb(62, 190, 84), boost = "Glueck", sek = 900, zufall = true, chancen = true },
+	{ key = "Glueckstrank3", id = 3749906609, preis = 69, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Glueckstrank3", farbe = rgb(28, 160, 130), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
+	{ key = "Trainingstrank", id = 3749906616, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "Trainingstrank", farbe = rgb(48, 140, 240), boost = "Training", sek = 900 },
+	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Boosts", name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBlase", farbe = rgb(246, 160, 30), super = 1, zufall = true, chancen = true },
 	-- Geldpakete: Menge = Einkommen * sek, mindestens min. Geld kauft Seifen mit Glueck -> gilt mit als bezahlter Zufall.
-	{ key = "GeldKlein", id = 0, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1", farbe = rgb(88, 186, 74), sek = 600, min = 2500, zufall = true },
-	{ key = "GeldMittel", id = 0, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2", farbe = rgb(38, 170, 110), sek = 2700, min = 15000, zufall = true },
-	{ key = "GeldGross", id = 0, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, zufall = true },
+	{ key = "GeldKlein", id = 3749906626, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1", farbe = rgb(88, 186, 74), sek = 600, min = 2500, zufall = true },
+	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2", farbe = rgb(38, 170, 110), sek = 2700, min = 15000, zufall = true },
+	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, zufall = true },
 }
 S.nachKey = {}
 for _, l in { S.PAESSE, S.ARTIKEL } do

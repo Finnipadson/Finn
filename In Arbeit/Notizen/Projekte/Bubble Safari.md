@@ -31,7 +31,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Puste-Animation mit ganzem Körper, Wartepose, drei Varianten, für Mitspieler sichtbar (22.12.2026)
 - [x] Neue Oberfläche im Video-Stil, Robux-Shop, Chancen-Anzeige, tägliche Belohnung (22.12.2026)
 - [x] 5 Pässe bei Roblox angelegt und eingetragen (22.12.2026)
-- [ ] 7 Artikel bei Roblox anlegen, IDs eintragen, Testkauf
+- [x] 7 Artikel bei Roblox angelegt und eingetragen (22.12.2026)
+- [ ] Testkauf in Studio, dann neue Version veröffentlichen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)
