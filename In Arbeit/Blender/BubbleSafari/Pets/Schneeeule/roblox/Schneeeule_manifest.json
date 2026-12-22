@@ -1,58 +1,58 @@
 {
  "name": "Schneeeule",
  "height_studs": 4.0,
- "colors": 33,
- "tris_raw": 17715,
+ "colors": 29,
+ "tris_raw": 12962,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 4982,
+   "tris": 3666,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 178,
+   "tris": 210,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 184,
+   "tris": 210,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 4356,
+   "tris": 3494,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 877,
+   "tris": 649,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 910,
+   "tris": 661,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 540,
+   "tris": 262,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 2820,
+   "tris": 1859,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 2852,
+   "tris": 1877,
    "neon": false
   }
  ],
  "size_studs": [
-  3.33,
-  3.88,
+  3.49,
+  4.11,
   4.0
  ],
  "joints": {
@@ -60,72 +60,72 @@
    "parent": null,
    "pivot": [
     -0.005,
-    -0.145,
-    -0.535
+    -0.165,
+    -0.459
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.647,
-    -0.73,
-    1.303
+    0.595,
+    -0.894,
+    1.217
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.665,
-    -0.764,
-    1.356
+    -0.619,
+    -0.947,
+    1.263
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
     -0.005,
-    -0.564,
-    0.152
+    -0.526,
+    0.266
    ]
   },
   "LegL": {
    "parent": "Body",
    "pivot": [
-    0.431,
-    -0.173,
-    -1.365
+    0.419,
+    -0.265,
+    -1.382
    ]
   },
   "LegR": {
    "parent": "Body",
    "pivot": [
-    -0.449,
-    -0.203,
-    -1.296
+    -0.432,
+    -0.272,
+    -1.287
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    -0.006,
-    0.486,
-    -1.022
+    -0.005,
+    0.686,
+    -0.745
    ]
   },
   "WingL": {
    "parent": "Body",
    "pivot": [
-    0.733,
-    -0.538,
-    0.193
+    0.668,
+    -0.459,
+    0.331
    ]
   },
   "WingR": {
    "parent": "Body",
    "pivot": [
-    -0.744,
-    -0.504,
-    0.187
+    -0.683,
+    -0.492,
+    0.309
    ]
   }
  }

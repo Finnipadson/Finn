@@ -1,197 +1,197 @@
 {
  "name": "Eisrentier",
  "height_studs": 4.0,
- "colors": 39,
- "tris_raw": 18555,
+ "colors": 38,
+ "tris_raw": 17715,
  "parts": [
   {
    "mesh": "AntlerL_Glow",
-   "tris": 150,
+   "tris": 206,
    "neon": true
   },
   {
    "mesh": "AntlerL",
-   "tris": 798,
+   "tris": 728,
    "neon": false
   },
   {
    "mesh": "AntlerR_Glow",
-   "tris": 152,
+   "tris": 204,
    "neon": true
   },
   {
    "mesh": "AntlerR",
-   "tris": 792,
+   "tris": 752,
    "neon": false
   },
   {
    "mesh": "Body_Glow",
-   "tris": 128,
+   "tris": 106,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 5852,
+   "tris": 4637,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 322,
+   "tris": 168,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 312,
+   "tris": 168,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 100,
+   "tris": 98,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1600,
+   "tris": 1332,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 160,
+   "tris": 332,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 1819,
+   "tris": 2036,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 156,
+   "tris": 326,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 1821,
+   "tris": 2014,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 158,
+   "tris": 340,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1960,
+   "tris": 1882,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 160,
+   "tris": 336,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1942,
+   "tris": 1882,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 170,
+   "tris": 168,
    "neon": false
   }
  ],
  "size_studs": [
-  3.6,
-  3.38,
+  3.64,
+  3.44,
   4.0
  ],
  "joints": {
   "AntlerL": {
    "parent": "Head",
    "pivot": [
-    0.18,
-    -0.984,
-    0.818
+    0.193,
+    -0.989,
+    0.792
    ]
   },
   "AntlerR": {
    "parent": "Head",
    "pivot": [
-    -0.18,
-    -0.984,
-    0.818
+    -0.193,
+    -0.989,
+    0.792
    ]
   },
   "Body": {
    "parent": null,
    "pivot": [
-    -0.0,
-    0.068,
-    -0.373
+    0.0,
+    0.072,
+    -0.454
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.34,
-    -0.748,
-    0.576
+    0.306,
+    -0.89,
+    0.66
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.34,
-    -0.748,
-    0.576
+    -0.307,
+    -0.89,
+    0.66
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.0,
-    -0.856,
-    0.368
+    0.0,
+    -0.866,
+    0.379
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.469,
-    0.871,
-    -0.506
+    0.422,
+    0.867,
+    -0.533
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -0.467,
-    0.877,
-    -0.509
+    -0.422,
+    0.87,
+    -0.535
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.492,
-    -0.444,
-    -0.435
+    0.42,
+    -0.418,
+    -0.523
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.492,
-    -0.44,
-    -0.436
+    -0.421,
+    -0.417,
+    -0.524
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    -0.0,
-    1.173,
-    -0.286
+    0.0,
+    1.17,
+    -0.319
    ]
   }
  }

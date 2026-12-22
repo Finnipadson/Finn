@@ -146,11 +146,17 @@ Befehle: `/blockfigur konzept|bau`, `/blockclip`. Installiert in `~/.claude/skil
 
 Umriss-Deckung in % (vorne/Seite/hinten; ohne dritten Wert gibt es keine Rückansicht).
 
-- Wiese: Wiesenhase 93/92/90, Bluetenlamm 93/91/90, Blumenigel 92/95/93, Loewenzahnfuchs 90/88/90, Bluetenhirsch 82/85/80, Rosenpfau 95/88/93, Fruehlingseinhorn 90/94
+- Wiese: Wiesenhase 93/92/90, Bluetenlamm 93/91/90, Blumenigel 92/95/93, Loewenzahnfuchs 90/88/90, Bluetenhirsch 85/85/85, Rosenpfau 95/88/93, Fruehlingseinhorn 90/94
 - Pilzwald: Moosmaus 89/91/86, Pilzkroete 94/94/93, Pilzhutwaschbaer 93/94/91, Moosdachs 93/95/92, Glimmereule 94/95, Pilzkoenigbaer 95/95, Wurzelgeistelch 89/86
 - Sumpf: Seerosenfrosch 93/92/90, Schilfente 87/87/79, Moosschildkroete 91/93/90, Nebelotter 93/92/77, Seerosenkrokodil 95/94, Irrlichtreiher 89/90, Nebelschlange 94/95
 - Wüste: Fennek 91/93/88, Chamaeleon 87/88/86, Wuestenschildkroete 93/95/92, Kamel 88/94/81, Karakal 90/82/82, Panzerskorpion 90/81/74, Sphinxkatze 87/84/76
-- Schnee: Pinguin 90/88/89, Schneeeule 84/91/88, Polarfuchs 88/91/91, Seehund 89/92/78, Schneeleopard 96/94, Eisrentier 82/86, Yeti 94/94
-- Kristall: Kristallmaus 88/90/76, Gluehfledermaus 86/88/84, Edelsteinschildkroete 89/95/88, Kristallechse 88/87/83, Kristallwolf 92/85/85, Kristallmotte 88/85/86, Kristalldrache 83/83/76
+- Schnee: Pinguin 90/88/89, Schneeeule 91/89/88, Polarfuchs 88/91/91, Seehund 89/92/78, Schneeleopard 96/94, Eisrentier 88/84, Yeti 94/94
+- Kristall: Kristallmaus 88/90/76, Gluehfledermaus 86/88/84, Edelsteinschildkroete 89/95/88, Kristallechse 88/87/83, Kristallwolf 92/85/85, Kristallmotte 88/85/86, Kristalldrache 87/84/77
 
 Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es zeichnet.
+
+**Zweite Runde (22.12.2026): Bluetenhirsch, Eisrentier, Kristalldrache, Schneeeule neu gebaut.** Vorher mit geputzten Masken gemessen: 82/83/80, 87/85, 85/81/74, 90/90/88 - der Gewinn liegt vor allem in Details und Form, weniger in der Zahl.
+- `_Skripte/pet_masken_putzen.py`: entfernt Bodenschatten, helle Raender und falsche Flaechen zwischen den Beinen aus den Konzept-Masken (`_scan/*.npz`). Erst Maske ansehen, dann Modell beurteilen.
+- Federn/Schuppen/Platten: ALLE `pk.auf`-Treffer sammeln, bevor die erste Reihe gebaut wird - sonst sitzt jede Reihe auf der vorigen und der Belag waechst aus dem Koerper heraus (Drachen-Bart). Treffer mit Normale quer zur Blickrichtung weglassen (abstehende Stifte).
+- Geweihe im Blatt sind links/rechts oft NICHT spiegelgleich: beide Haelften einzeln ausmessen (Hirsch-Tabelle `GEW`).
+- Nur Modus `all` speichert die .blend; vor dem Export im Log auf `BLEND saved` pruefen, sonst wird das alte Modell exportiert.
