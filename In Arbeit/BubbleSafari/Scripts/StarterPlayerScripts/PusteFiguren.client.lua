@@ -7,6 +7,7 @@ local D = require(RS:WaitForChild("Daten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
 local SPEZIAL = { overcharge = require(RS:WaitForChild("Overcharge")), cosmic = require(RS:WaitForChild("Cosmic")), tornado = require(RS:WaitForChild("Tornado")), divine = require(RS:WaitForChild("Divine")) }
 local FlugRegler, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugDaten"))
+local Buehne = require(RS:WaitForChild("Buehne"))
 local zeigen = RS:WaitForChild("Remotes"):WaitForChild("PusteZeigen")
 local ich = Players.LocalPlayer
 local WEITE = 220 -- weiter weg nichts animieren (Handy)
@@ -69,44 +70,46 @@ zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, spezial, weite, d
 	b.Parent = workspace
 	weite, drift, dauer = weite or 400, drift or 0, dauer or 4
 	local groesse = if modul then modul.GROESSE else 7
-	local vorne, ziel = f.hrp.CFrame.LookVector, FlugDaten.START
+	local vorne = f.hrp.CFrame.LookVector
 	local ok, err = pcall(function()
 		local ov = modul and modul.neu({ figur = f, blase = b, innen = innen }) -- gleiche Effekte, weniger Teilchen, keine Kamera
-		-- Loesen und Beginn des Flugs wie beim Spieler selbst
-		local ab, los = if modul then lauf.flug else lauf.loesen, lauf.ende
-		local regler = FlugRegler.neu({ art = spezial or "normal", blase = b, innen = innen, figur = f, lauf = lauf, ab = ab, los = los, groesse = groesse, gold = zone == "max" })
+		-- Aufbau, Abschuss und Flug wie beim Spieler selbst
+		local los = lauf.ende
+		local regler = FlugRegler.neu({ art = spezial or "normal", blase = b, innen = innen, figur = f, lauf = lauf, ab = los, los = los, groesse = groesse, gold = zone == "max" })
+		local voll = if modul then lauf.flug else lauf.voll -- ab hier wird die Blase zum Stab gezogen
 		local gross, start = if zone == "max" then 6.5 elseif zone == "schwach" then 3.5 else 5, nil
 		local bewegt, fehler = pcall(function()
 			while true do
 				local t = os.clock() - lauf.start
 				if t >= los then break end
 				if f.tot or not f.hrp.Parent or not p.Parent then error("weg", 0) end
-				local x = math.clamp((t - lauf.flug) / (los - lauf.flug), 0, 1)
+				local x = math.clamp((t - voll) / (los - 0.12 - voll), 0, 1)
 				if ov then
-					if not ov.galaxie and t < los - 0.45 then b.Transparency = if t < lauf.pust then 1 else b.Transparency end
-					if t >= lauf.flug then
+					if not ov.galaxie and t < los - 0.7 then b.Transparency = if t < lauf.pust then 1 else b.Transparency end
+					if t >= voll then
 						start = start or ov.mitte or b.Position
-						ov.fest = start:Lerp(ziel, x * x) + Vector3.yAxis * math.sin(x * math.pi) * 1.5 + regler:versatz()
+						ov.fest = Buehne.anStab(start, f, groesse, x) + regler:versatz()
 					end
 					ov:schritt(t)
 				elseif t > lauf.pust then
-					local d, ort
-					if t < lauf.loesen then
-						d = 0.4 + (gross - 0.4) * ((t - lauf.pust) / (lauf.loesen - lauf.pust)) ^ 1.3
+					local d, ort = gross, nil
+					if t < voll then
+						d = 0.4 + (gross - 0.4) * ((t - lauf.pust) / (voll - lauf.pust)) ^ 1.3
 						ort = f.ringMitte.Position + vorne * (d / 2)
 						start = ort
-					else -- loesen, kurz schweben, dann zum Startpunkt des Flugs
-						start = start or f.ringMitte.Position
-						local a = math.min(t, lauf.flug) - lauf.loesen
-						d = gross * (1 + 0.1 * math.exp(-a * 7) * math.sin(a * 32)) + (groesse - gross) * x
-						ort = (start + vorne * 3.2 * a + Vector3.yAxis * 1.8 * a):Lerp(ziel, x * x) + Vector3.yAxis * math.sin(x * math.pi) * 2 + regler:versatz()
+					else
+						start = start or f.ringMitte.Position + vorne * (d / 2)
+						ort = Buehne.anStab(start, f, d, x) + regler:versatz()
 					end
 					b.Size, b.CFrame = Vector3.one * d, CFrame.new(ort)
 				end
 				RunService.RenderStepped:Wait()
 			end
 		end)
-		if ov then ov:weg() end
+		if ov then
+			ov:weg()
+			b.Transparency, innen.Transparency = 1, 1
+		end
 		if not bewegt then
 			regler:platzen()
 			if fehler ~= "weg" then error(fehler, 0) end

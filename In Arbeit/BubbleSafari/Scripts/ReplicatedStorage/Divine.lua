@@ -13,7 +13,8 @@ local stufe, weich, raus, zahlen, neu, teil, funken = H.stufe, H.weich, H.raus, 
 local W = {}
 W.__index = W
 W.GROESSE = 10.5 -- Durchmesser der Blase (normal im Flug 7)
-local T = { platz = 0.5, portal = 0.6, saeule = 1.02, heben = 1.4, schein = 1.68, fluegel = 2.2, offen = 2.86, atem = 3.1, mini = 3.7, halt = 3.85, i1 = 4, i2 = 4.27, i3 = 4.55, zerfall = 4.92, sinken = 5.4, boden = 5.78, ende = 6, flug = 6.45 }
+local Buehne = require(script.Parent:WaitForChild("Buehne"))
+local T = { platz = 0.5, portal = 0.6, saeule = 1.02, heben = 1.4, schein = 1.68, fluegel = 2.2, offen = 2.86, atem = 3.1, mini = 3.7, halt = 3.85, i1 = 4, i2 = 4.27, i3 = 4.55, zerfall = 4.92, sinken = 5.4, boden = 5.78, ende = 6, flug = 6.75 }
 W.T = T
 local A = Overcharge.BILD
 local BILD = {
@@ -873,7 +874,7 @@ function W.eigen(o)
 	o.eigen = true
 	local lauf = figur:spielen("divine")
 	local e = W.neu(o)
-	local flieger = o.flug and o.flug(lauf, T.ende, T.flug) -- FlugRegler: Fluegel und Schein gehen auf die Blase ueber
+	local flieger = o.flug and o.flug(lauf, T.flug, T.flug) -- FlugRegler: Fluegel und Schein gehen auf die Blase ueber
 	local basis, vorne, rechts = e.basis, e.vorne, e.rechts
 	local start = cam.CFrame
 	if o.weg then o.weg.Enabled = false end
@@ -923,24 +924,28 @@ function W.eigen(o)
 			for _, s in toene do s.s.Volume = s.v * leise end
 			RunService.RenderStepped:Wait()
 		end
-		-- Uebergabe an den normalen Flug
-		zurueck()
-		cam.FieldOfView = fov
+		-- Letzter Atemzug und Abschuss, siehe Buehne.eigen; die Anzeigen kommen erst nach der Landung zurueck (Client)
+		for _, s in toene do s.s.Volume = s.v end
+		toene = {}
+		o.hud = zurueck
+		farbe.Enabled = false
 		if o.beiKnall then task.spawn(o.beiKnall) end
-		local von, camVon = e.mitte, cam.CFrame
+		local von = e.mitte
+		o.kamera = o.kameraNeu and o.kameraNeu(von, flieger)
 		while true do
 			local t = os.clock() - lauf.start
 			local a = stufe(t, T.ende, T.flug)
-			local pos = von:Lerp(o.ziel, a * a) + HOCH * math.sin(a * math.pi) * 1.5 + (if flieger then flieger:versatz() else Vector3.zero)
-			cam.CFrame = camVon:Lerp(CFrame.lookAt(pos - vorne * 23 + Vector3.new(0, 8.5, 0), pos + vorne * 12), weich(a))
+			if not figur.hrp.Parent then error("Figur weg") end
+			local pos = Buehne.anStab(von, figur, W.GROESSE, stufe(t, T.ende, T.flug - 0.15)) + (if flieger then flieger:versatz() else Vector3.zero)
+			if o.kamera then o.kamera(pos, vorne) end
 			e.fest = pos
 			e:schritt(t)
 			if a >= 1 then break end
 			RunService.RenderStepped:Wait()
 		end
 	end)
-	zurueck()
-	cam.FieldOfView = fov
+	if not o.kamera then cam.FieldOfView = fov end
+	if not ok or not o.hud then zurueck() o.hud = nil end
 	farbe:Destroy()
 	e:weg()
 	task.spawn(function() -- Schild und Tor erst wieder da, wenn die Blase weg ist

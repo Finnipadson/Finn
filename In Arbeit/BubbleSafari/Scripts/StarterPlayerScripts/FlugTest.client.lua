@@ -11,13 +11,13 @@ local spieler = Players.LocalPlayer
 local cam = workspace.CurrentCamera
 local ARTEN = { { "normal", "NORMAL", N.FARBE.Blau }, { "overcharge", "OVERCHARGE", N.FARBE.Blau }, { "tornado", "TORNADO", N.FARBE.Gruen }, { "cosmic", "COSMIC", N.FARBE.Orange }, { "divine", "DIVINE", N.FARBE.Orange } }
 local wahl = { art = "normal", tempo = 2, lupe = 1, groesse = 2, kamera = 1, wieder = false }
-local TEMPO, LUPE, GROESSE = { 0.5, 1, 2 }, { 1, 0.5, 0.2 }, { 0.6, 1, 1.5 }
+local TEMPO, LUPE, GROESSE = { 0.5, 1, 2 }, { 1, 0.5, 0.25 }, { 0.6, 1, 1.5 }
 local KAMERA = { { "Flug" }, { "Seite", { 0, 3, 30 } }, { "Nah", { 15, 5, 4 } }, { "Vorne", { -24, 4, 8 } }, { "Oben", { 6, 32, 0 } } }
 local neu, text = N.neu, N.text
 
 local gui = neu("ScreenGui", { Name = "FlugTest", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50, Parent = spieler:WaitForChild("PlayerGui") })
-local auf = N.knopf({ Name = "Auf", Size = UDim2.fromOffset(110, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -92, 0, 72), Text = "Flug-Test", Parent = gui }, N.FARBE.Blau)
-local feld = neu("Frame", { Name = "Feld", Size = UDim2.fromOffset(250, 426), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -92, 0, 110), BackgroundColor3 = Color3.fromRGB(20, 26, 44), BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { neu("UICorner", { CornerRadius = UDim.new(0, 12) }) })
+local auf = N.knopf({ Name = "Auf", Size = UDim2.fromOffset(110, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -118, 0, 72), Text = "Flug-Test", Parent = gui }, N.FARBE.Blau)
+local feld = neu("Frame", { Name = "Feld", Size = UDim2.fromOffset(250, 426), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -118, 0, 110), BackgroundColor3 = Color3.fromRGB(20, 26, 44), BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { neu("UICorner", { CornerRadius = UDim.new(0, 12) }) })
 auf.Activated:Connect(function() feld.Visible = not feld.Visible end)
 local stand = text({ Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 6), Text = "Phase: -", Parent = feld })
 local y = 36
@@ -29,8 +29,9 @@ local function knopf(name, breit, x, farbe, fn, zeile)
 end
 
 local laeuft, abbruch = false, false
+local testWeite
 local function resBauen()
-	local weite = 900
+	local weite = testWeite or 900
 	return { zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = weite, drift = 12, dauer = D.flugDauer(weite) / TEMPO[wahl.tempo], spezial = if wahl.art ~= "normal" then wahl.art else nil }
 end
 local function einmal(ganz)
@@ -64,25 +65,28 @@ local function einmal(ganz)
 		end
 		cam.CameraType = Enum.CameraType.Scriptable
 		cam.CFrame = CFrame.lookAt(start + Vector3.new(-5, 11, -26), start + Vector3.new(0, 0, 14))
-		local lauf = { start = os.clock() }
-		regler = FlugRegler.neu({ art = wahl.art, blase = blase, innen = innen, lauf = lauf, ab = 0.4, los = 0.5, eigen = true, groesse = groesse })
-		while os.clock() - lauf.start < 0.5 do
+		local lauf = { start = os.clock(), lade = 0.55 }
+		local kamera
+		regler = FlugRegler.neu({ art = wahl.art, blase = blase, innen = innen, lauf = lauf, ab = 0.7, los = 0.7, eigen = true, groesse = groesse })
+		kamera = T.kamera(wahl.art, start, regler)
+		regler.kameraBild = kamera
+		while os.clock() - lauf.start < 0.7 do
 			blase.CFrame = CFrame.new(start + regler:versatz())
+			kamera(blase.Position, Vector3.zAxis)
 			RunService.RenderStepped:Wait()
 		end
 	end
 	local ziel = FlugDaten.ziel(start, res.weite, res.drift, groesse)
 	local vorne = ((ziel - start) * Vector3.new(1, 0, 1)).Unit
 	FlugKamera.blick = KAMERA[wahl.kamera][2]
-	local kamera, uhr = FlugKamera.neu(cam, wahl.art, blase.Position, regler), os.clock()
+	local kamera = regler.kameraBild
 	FlugRegler.flug({ regler = regler, blase = blase, innen = innen, start = start, weite = res.weite, drift = res.drift, dauer = res.dauer, groesse = groesse, jeBild = function(t, _, bild)
-		local jetzt = os.clock()
 		if FlugKamera.blick ~= KAMERA[wahl.kamera][2] then FlugKamera.blick = KAMERA[wahl.kamera][2] end
-		kamera:bild(bild, vorne, jetzt - uhr, t)
-		uhr = jetzt
+		kamera(bild, vorne, t)
 		if abbruch then blase:Destroy() end
 	end })
 	FlugKamera.blick = nil
+	T.anzeigen()
 	if blase.Parent then
 		regler:landen()
 		task.wait(1)
@@ -100,6 +104,7 @@ local function starten(ganz)
 		local ok, fehler = pcall(einmal, ganz)
 		if not ok then
 			warn("FlugTest:", fehler)
+			T.anzeigen()
 			T.ordner:ClearAllChildren()
 			break
 		end
@@ -108,10 +113,16 @@ local function starten(ganz)
 	T.zurueck()
 	laeuft = false
 end
-_G.FlugTestStart = function(art, ganz) -- auch aus der Befehlsleiste: _G.FlugTestStart("divine", true)
-	wahl.art = art
-	starten(ganz)
-end
+-- auch von aussen startbar: Attribut "FlugTest" am Spieler = "divine ganz 0.25 900" (Blase, "ganz" oder "flug", Zeitlupe, Weite)
+spieler:GetAttributeChangedSignal("FlugTest"):Connect(function()
+	local w = string.split(spieler:GetAttribute("FlugTest") or "", " ")
+	if not w[2] then return end
+	wahl.art, testWeite = w[1], tonumber(w[4])
+	FlugRegler.zeitlupeSetzen(tonumber(w[3]) or 1)
+	starten(w[2] == "ganz")
+	FlugRegler.zeitlupeSetzen(LUPE[wahl.lupe])
+	testWeite = nil
+end)
 for _, a in ARTEN do
 	knopf("TEST " .. a[2] .. " FLIGHT", 234, 8, a[3], function()
 		wahl.art = a[1]

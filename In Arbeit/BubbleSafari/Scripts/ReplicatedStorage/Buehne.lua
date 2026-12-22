@@ -59,16 +59,16 @@ function B.fahrt(liste, hart)
 end
 
 -- Alle anderen Klaenge beim Spieler leiser drehen; gibt eine Funktion zurueck: setzen(anteil), nil = zurueck
-local function daempfer(eigenerTon)
+function B.daempfer(eigenerTon)
 	local toene = {}
-	for _, ort in { game:GetService("SoundService"), workspace.CurrentCamera, workspace:FindFirstChild("Map"), eigenerTon.Parent.Parent } do
+	for _, ort in { game:GetService("SoundService"), workspace.CurrentCamera, workspace:FindFirstChild("Map") or workspace.CurrentCamera, if eigenerTon then eigenerTon.Parent.Parent else nil } do
 		if ort then for _, s in ort:GetDescendants() do if s:IsA("Sound") and s ~= eigenerTon then toene[s] = s.Volume end end end
 	end
 	return function(anteil) for s, v in toene do if s.Parent then s.Volume = v * (anteil or 1) end end end
 end
 
 -- Anzeigen am Rand (Rucksack, Knoepfe, Geld) und Schilder in der Welt ausblenden, solange die Szene laeuft. Texte, die spaeter dazukommen, bleiben sichtbar.
-local function anzeigen(ausser)
+function B.anzeigen(ausser)
 	local liste = {}
 	for _, g in Players.LocalPlayer.PlayerGui:GetChildren() do
 		if g:IsA("ScreenGui") and g.Enabled and g.Name ~= "TouchGui" then
@@ -81,7 +81,13 @@ local function anzeigen(ausser)
 	return function(an) for _, x in liste do if x[1].Parent then x[1][x[2]] = an end end end
 end
 
--- o = { figur, blase, innen, ordner, cam, ziel = Vector3 (hier uebernimmt der Flug), beiKnall = function, weg = BillboardGui, tor = Part (beides solange ausgeblendet) }
+-- Blase wird beim Einatmen vor den Ring des Stabs gezogen (x = 0..1), Hoehe bleibt: grosse Blasen sollen nicht in den Boden
+function B.anStab(von, figur, d, x)
+	local ring = figur.ringMitte.Position + figur.hrp.CFrame.LookVector * (d / 2 + 0.15)
+	return von:Lerp(Vector3.new(ring.X, math.max(von.Y - 0.6, ring.Y), ring.Z), weich(x))
+end
+
+-- o = { figur, blase, innen, ordner, cam, kameraNeu = function(pos, flieger) -> function(pos, vorne) (FlugKamera), flug = function(lauf, ab, los) -> FlugRegler, beiKnall = function, weg = BillboardGui, tor = Part (beides solange ausgeblendet) }
 -- p = Regieplan: art, modul, knall, ende, flug, textAb, kamera (Liste), ruhe (ein fester Kamerastand), wackeln(t), stimmung(t, e, farbe), leise(t) = Lautstaerke der Umgebung, torWeg = { von, bis }, hudAb = Zeit, ab der die Anzeigen verschwinden (erst wenn etwas Seltsames passiert),
 --     impact = { helle Farbe, dunkle Farbe }, start(e, o), flugBild(e, a, pos), flugKamera = { zurueck, hoch, voraus }, spaetZurueck = Tor und Schild erst nach und nach wieder zeigen
 function B.eigen(o, p)
@@ -94,8 +100,8 @@ function B.eigen(o, p)
 	o.eigen = true
 	local lauf = figur:spielen(p.art)
 	local e = p.modul.neu(o)
-	local flieger = o.flug and o.flug(lauf, p.ende, p.flug) -- FlugRegler: Abloesen, Verformung, Schweif
-	local leiser = daempfer(e.ton)
+	local flieger = o.flug and o.flug(lauf, p.flug, p.flug) -- FlugRegler: Abloesen, Verformung, Schweif
+	local leiser = B.daempfer(e.ton)
 	local vorne, rechts = figur.hrp.CFrame.LookVector, figur.hrp.CFrame.RightVector
 	local kopf = figur.char:FindFirstChild("Head") or figur.hrp
 	local basis = figur.hrp.Position + Vector3.yAxis * (kopf.Position.Y - figur.hrp.Position.Y) -- ruhiger Punkt am Kopf, wackelt nicht mit
@@ -129,7 +135,7 @@ function B.eigen(o, p)
 			cam.FieldOfView = fov + k[8]
 			e:schritt(t)
 			e:einmal("text", t, p.textAb, function() if o.beiKnall then task.spawn(o.beiKnall) end end)
-			e:einmal("hud", t, p.hudAb, function() hud = anzeigen(o.weg) hud(false) end)
+			e:einmal("hud", t, p.hudAb, function() hud = B.anzeigen(o.weg) hud(false) end)
 			p.stimmung(t, e, farbe, if wenig then 0.2 else 1)
 			-- Impact-Bild: erst hell mit dunkler Figur, dann umgekehrt, zusammen etwa eine Zehntelsekunde
 			local a = t - p.knall
@@ -146,18 +152,20 @@ function B.eigen(o, p)
 			if tor then tor.LocalTransparencyModifier = weich(stufe(t, p.torWeg[1], p.torWeg[2])) end
 			RunService.RenderStepped:Wait()
 		end
-		-- Uebergabe an den normalen Flug
-		if hud then hud(true) hud = nil end
+		-- Letzter Atemzug: Blase kommt an den Stab, Energie sammelt sich. Ab hier fuehrt bis zur Landung nur noch FlugKamera die Kamera
+		if hud then o.hud, hud = hud, nil end -- Anzeigen kommen erst nach der Landung zurueck (Client)
+		leiser()
 		bild.Enabled = false
 		farbe.Enabled = false
 		Lighting.Ambient, Lighting.OutdoorAmbient = amb, draussen
-		local von, camVon, fovVon = e.mitte, cam.CFrame, cam.FieldOfView
+		local von = e.mitte
+		o.kamera = o.kameraNeu and o.kameraNeu(von, flieger)
 		while true do
 			local t = os.clock() - lauf.start
 			local a = stufe(t, p.ende, p.flug)
-			local pos = von:Lerp(o.ziel, a * a) + Vector3.yAxis * math.sin(a * math.pi) * 1.5 + (if flieger then flieger:versatz() else Vector3.zero)
-			cam.CFrame = camVon:Lerp(CFrame.lookAt(pos - vorne * p.flugKamera[1] + Vector3.new(0, p.flugKamera[2], 0), pos + vorne * p.flugKamera[3]), weich(a))
-			cam.FieldOfView = fovVon + (fov - fovVon) * weich(a)
+			if not figur.hrp.Parent then error("Figur weg") end
+			local pos = B.anStab(von, figur, p.modul.GROESSE, stufe(t, p.ende, p.flug - 0.15)) + (if flieger then flieger:versatz() else Vector3.zero)
+			if o.kamera then o.kamera(pos, vorne) end
 			e.fest = pos
 			e:schritt(t)
 			if p.flugBild then p.flugBild(e, a, pos) end
@@ -165,15 +173,16 @@ function B.eigen(o, p)
 			RunService.RenderStepped:Wait()
 		end
 	end)
-	cam.FieldOfView = fov
+	if not o.kamera then cam.FieldOfView = fov end
 	Lighting.Ambient, Lighting.OutdoorAmbient = amb, draussen
 	leiser()
 	if hud then hud(true) end
 	farbe:Destroy()
 	bild:Destroy()
 	e:weg()
+	if ok and flieger then o.blase.Transparency, o.innen.Transparency = 1, 1 end -- sonst blitzt die einfache Kugel beim Abschuss ein Bild lang auf
 	task.spawn(function() -- Tor (und bei bleibender Haut auch das Schild) erst wieder da, wenn die Blase weg ist
-		if o.weg and not p.spaetZurueck then o.weg.Enabled = true end
+		if o.weg and not p.spaetZurueck and not flieger then o.weg.Enabled = true end
 		for i = 1, 30 do
 			task.wait(0.03)
 			if tor then tor.LocalTransparencyModifier = 1 - i / 30 end
@@ -181,6 +190,7 @@ function B.eigen(o, p)
 		if o.weg then o.weg.Enabled = true end
 	end)
 	if not ok then
+		if o.hud then o.hud(true) o.hud = nil end
 		o.blase:Destroy()
 		error(fehler, 0)
 	end

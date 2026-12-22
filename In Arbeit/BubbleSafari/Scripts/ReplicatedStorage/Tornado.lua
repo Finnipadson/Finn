@@ -12,7 +12,7 @@ local stufe, weich, raus, zahlen, neu, teil, funken = H.stufe, H.weich, H.raus, 
 local W = {}
 W.__index = W
 W.GROESSE = 9 -- Durchmesser der Blase (normal im Flug 7)
-local T = { neugier = 0.08, wirbel = 0.6, natur = 1.3, auge = 2.2, still = 2.66, sog = 3.05, druck = 3.34, knall = 3.4, aus = 3.62, landen = 3.72, letzte = 3.96, ende = 4, flug = 4.45 }
+local T = { neugier = 0.08, wirbel = 0.6, natur = 1.3, auge = 2.2, still = 2.66, sog = 3.05, druck = 3.34, knall = 3.4, aus = 3.62, landen = 3.72, letzte = 3.96, ende = 4, flug = 4.75 }
 W.T = T
 local HOCH, R_UNTEN, R_OBEN = 14.5, 2, 7.8 -- Tornado: Hoehe und Radius unten/oben
 local VOLL = 6.4 -- Durchmesser der grossen Blase vor dem Schlussimpuls

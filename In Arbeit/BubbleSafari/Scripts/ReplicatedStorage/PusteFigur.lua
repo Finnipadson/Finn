@@ -212,56 +212,93 @@ local ZEIT = {
 	max = { 0.4, 0.8, 1.75, 0.55, 0.45 },
 	schnell = { 0.15, 0.2, 0.55, 0.2, 0.4 },
 }
+-- Der Abschuss: Luft holen und zuruecklehnen, anspannen, ein letzter kraeftiger Stoss, Rueckstoss. Baut auf der Stellung E auf (Fuesse bleiben dort), st = Staerke
+-- Genau bei "los" beginnt der Flug der Blase (gleiche Zeiten wie FlugAbschuss).
+local function abschussPosen(E, st, haende) -- haende: beide Haende am Stab (MAX)
+	local AUSH = pose({ hoch = E.hoch - 0.06, vor = E.vor - 0.1, neig = 6 + 2 * st, taille = 15 + 4 * st, dreh = if haende then 0 else -9, kopf = 9, kipp = 0, blick = 0, folg = 0, sch = 0.08, schv = 0, zeh = 0, flug = 0, rX = 50, rE = 60, rM = 0.9, rA = 0, lX = -34, lE = 40, lM = 0, lA = 24, fRh = 0, fLh = 0, stab = 4 }, E)
+	local SPANN = pose({ hoch = E.hoch - 0.1 - 0.05 * st, vor = E.vor - 0.13 - 0.03 * st, neig = 8 + 3 * st, taille = 19 + 6 * st, kopf = 12, sch = 0.2, rE = 66, lX = -46, lE = 64, lA = 32, stab = 8 }, AUSH)
+	local STOSS2 = pose({ hoch = E.hoch - 0.05, vor = E.vor + 0.12 + 0.07 * st, neig = -8 - 4 * st, taille = -15 - 7 * st, dreh = if haende then 0 else 9, kopf = 9, sch = 0, schv = 0.12, rX = 46, rE = 24, lX = -62, lE = 12, lA = 32, stab = -8 }, AUSH)
+	local RUECK = pose({ hoch = E.hoch - 0.1, vor = E.vor - 0.14 - 0.12 * st, neig = 7 + 6 * st, taille = 9 + 7 * st, dreh = -5, kopf = 6, sch = 0.05, schv = 0, rX = 88, rE = 14, rM = 0.5, lX = 48, lE = 28, lA = 44, fRh = 0.12 * st, stab = -30 }, AUSH)
+	local FERTIG = pose({ hoch = E.hoch, vor = E.vor - 0.08, neig = 0, taille = 5, dreh = 0, kopf = 13, sch = 0, schv = 0, rX = 56, rE = 28, rM = 0.3, lX = 6, lE = 20, lA = 14, fRh = 0, stab = -25 }, AUSH)
+	if haende then
+		for _, p in { AUSH, SPANN, STOSS2 } do p.lX, p.lE, p.lM, p.lA = p.rX - 8, p.rE + 8, 1, 0 end
+	end
+	return AUSH, SPANN, STOSS2, RUECK, FERTIG
+end
+-- haengt den Abschuss an einen Ablauf an: los = Zeitpunkt, lade = Dauer des Energieaufbaus, danach = weitere Bilder { Zeit nach dem Abschuss, Pose, Art }
+local function mitAbschuss(l, los, lade, E, st, danach, haende)
+	local k = {}
+	for _, b in l.bilder do if b[1] <= los - lade then table.insert(k, b) end end
+	local A1, A2, A3, A4, A5 = abschussPosen(E, st, haende)
+	table.insert(k, { los - lade * 0.45, A1 })
+	table.insert(k, { los - lade * 0.15, A2 })
+	table.insert(k, { los, A2 })
+	table.insert(k, { los + 0.07, A3, "raus" })
+	table.insert(k, { los + 0.12, A3 })
+	table.insert(k, { los + 0.26, A4, "raus" })
+	table.insert(k, { los + 0.36, A4 })
+	local schluss = los + 1.4
+	if danach then for _, b in danach do table.insert(k, { los + b[1], b[2], b[3] }) end
+	else
+		table.insert(k, { los + 0.75, A5 })
+		table.insert(k, { schluss, A5 })
+	end
+	schluss = k[#k][1]
+	table.insert(k, { schluss + 0.4, WARTE })
+	l.bilder, l.lade, l.abschuss, l.ende, l.schluss = k, lade, los, los, schluss + 0.4
+	return l
+end
 -- Gibt Zeiten und Schluesselbilder { Zeit, Pose, Art } zurueck; Art: "weich" (Standard), "raus" (schnell los, sanft an), "rein"
 local function ablauf(zone, schnell)
 	if zone == "overcharge" then -- feste Zeiten, passend zu Overcharge.lua und zur Tonspur
-		return { art = "overcharge", luft = 0.08, pust = 0.08, loesen = 2, flug = 3.2, ende = 3.65, bilder = {
+		return mitAbschuss({ art = "overcharge", luft = 0.08, pust = 0.08, loesen = 2, flug = 3.2, ende = 3.65, bilder = {
 			{ 0, WARTE }, { 0.07, HOCH }, { 0.13, N_PUST }, { 0.15, N_PUST }, { 0.21, O_SCHRECK, "raus" }, { 0.29, O_HAND }, { 0.35, O_HAND }, { 0.39, O_SCHLAG, "raus" }, { 0.44, O_SCHLAG },
 			{ 0.54, O_MUEH1 }, { 0.58, O_MUEH1 }, { 0.62, O_P1, "raus" }, { 0.75, O_MUEH2 }, { 0.8, O_MUEH2 }, { 0.84, O_P2, "raus" }, { 0.97, O_MUEH3 }, { 1.02, O_MUEH3 }, { 1.07, O_P3, "raus" },
 			{ 1.2, O_WANK1 }, { 1.31, O_KNIE1, "rein" }, { 1.44, O_WANK2 }, { 1.55, O_KNIE2, "rein" }, { 1.68, O_WANK3 }, { 1.75, O_WANK3 }, { 1.86, O_KRIT }, { 2, O_KRIT },
-			{ 2.07, O_BUMM, "raus" }, { 2.38, O_HALT }, { 2.49, O_R1, "raus" }, { 2.6, O_R2 }, { 2.68, O_R2 }, { 2.77, O_R3 }, { 2.86, O_R4 }, { 2.97, O_HOCKE }, { 3.03, O_HOCKE }, { 3.08, O_ZUCK, "raus" }, { 3.2, O_ENDE }, { 3.65, O_ENDE }, { 4, WARTE } } }
+			{ 2.07, O_BUMM, "raus" }, { 2.38, O_HALT }, { 2.49, O_R1, "raus" }, { 2.6, O_R2 }, { 2.68, O_R2 }, { 2.77, O_R3 }, { 2.86, O_R4 }, { 2.97, O_HOCKE }, { 3.03, O_HOCKE }, { 3.08, O_ZUCK, "raus" }, { 3.2, O_ENDE }, { 3.3, O_ENDE } } }, 3.95, 0.55, O_ENDE, 1)
 	end
 	if zone == "cosmic" then -- feste Zeiten, passend zu Cosmic.lua und zur Tonspur
-		return { art = "cosmic", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 5, ende = 5.45, bilder = {
+		return mitAbschuss({ art = "cosmic", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 5, ende = 5.45, bilder = {
 			{ 0, WARTE }, { 0.07, HOCH }, { 0.14, N_PUST }, { 0.22, N_PUST }, { 0.36, C_NEIG }, { 0.58, C_NEIG }, { 0.82, C_WEICH }, { 0.92, C_WEICH }, { 1.1, C_HAND }, { 1.32, C_HAND }, { 1.52, C_STEMM }, { 1.86, C_STEMM }, { 2.12, C_ZUG }, { 2.38, C_HEB },
-			{ 2.62, C_SCHWEB }, { 2.98, C_WEIT }, { 3.1, C_WEIT }, { 3.28, C_ATEM }, { 3.4, C_ATEM }, { 3.47, C_KNALL, "raus" }, { 3.8, C_KNALL }, { 4.12, C_WUNDER }, { 4.3, C_WUNDER }, { 4.66, C_BLICK }, { 4.86, C_LAND, "rein" }, { 5.05, C_STEH }, { 5.45, C_STEH }, { 5.8, WARTE } } }
+			{ 2.62, C_SCHWEB }, { 2.98, C_WEIT }, { 3.1, C_WEIT }, { 3.28, C_ATEM }, { 3.4, C_ATEM }, { 3.47, C_KNALL, "raus" }, { 3.8, C_KNALL }, { 4.12, C_WUNDER }, { 4.3, C_WUNDER }, { 4.66, C_BLICK }, { 4.86, C_LAND, "rein" }, { 5.05, C_STEH } } }, 5.75, 0.55, C_STEH, 0.95)
 	end
 	if zone == "tornado" then -- feste Zeiten, passend zu Tornado.lua und zur Tonspur
-		return { art = "tornado", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 4, ende = 4.45, bilder = {
+		return mitAbschuss({ art = "tornado", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 4, ende = 4.45, bilder = {
 			{ 0, WARTE }, { 0.07, HOCH }, { 0.13, N_PUST }, { 0.2, N_PUST }, { 0.31, T_LINKS }, { 0.45, T_RECHTS }, { 0.52, T_HUCH, "raus" }, { 0.72, T_SUCH }, { 1.1, T_SUCH }, { 1.26, T_KIPP }, { 1.46, T_SOG1 }, { 1.72, T_SOG2 }, { 1.98, T_SOG3 },
-			{ 2.26, T_AUGE }, { 2.48, T_OFFEN }, { 2.6, T_OFFEN }, { 2.76, T_ANSATZ }, { 3.05, T_VOLL }, { 3.1, T_VOLL }, { 3.18, T_STOSS, "raus" }, { 3.46, T_STOSS }, { 3.6, T_FALL }, { 3.72, T_LAND, "rein" }, { 3.82, T_KNIEN }, { 3.98, T_AUF }, { 4.04, T_BLINZ, "raus" }, { 4.2, T_AUF }, { 4.45, T_AUF }, { 4.8, WARTE } } }
+			{ 2.26, T_AUGE }, { 2.48, T_OFFEN }, { 2.6, T_OFFEN }, { 2.76, T_ANSATZ }, { 3.05, T_VOLL }, { 3.1, T_VOLL }, { 3.18, T_STOSS, "raus" }, { 3.46, T_STOSS }, { 3.6, T_FALL }, { 3.72, T_LAND, "rein" }, { 3.82, T_KNIEN }, { 3.98, T_AUF }, { 4.04, T_BLINZ, "raus" }, { 4.2, T_AUF } } }, 4.75, 0.55, T_AUF, 0.9)
 	end
 	if zone == "divine" then -- feste Zeiten, passend zu Divine.lua und zur Tonspur
-		return { art = "divine", luft = 0.1, pust = 3.7, loesen = 4.55, flug = 6, ende = 6.45, bilder = {
+		return mitAbschuss({ art = "divine", luft = 0.1, pust = 3.7, loesen = 4.55, flug = 6, ende = 6.45, bilder = {
 			{ 0, WARTE }, { 0.12, HOCH }, { 0.2, D_PUST0 }, { 0.36, D_GUCK }, { 0.6, D_GUCK }, { 1.0, D_HIMMEL }, { 1.35, D_HIMMEL }, { 1.8, D_HEB }, { 2.2, D_SCHWEB }, { 2.45, D_SCHWEB }, { 2.78, D_EIN }, { 2.92, D_BREIT, "raus" }, { 3.18, D_WEIT },
 			{ 3.45, D_MUND }, { 3.85, D_LUFT }, { 4.0, D_LUFT }, { 4.09, D_IMP1, "raus" }, { 4.26, D_IMP1 }, { 4.34, D_IMP2, "raus" }, { 4.53, D_IMP2 }, { 4.62, D_IMP3, "raus" }, { 4.8, D_IMP3 }, { 5.08, D_STAUN }, { 5.38, D_STAUN },
-			{ 5.7, D_SINK, "rein" }, { 5.8, D_LAND }, { 5.98, D_STEH }, { 6.45, D_STEH }, { 6.8, WARTE } } }
+			{ 5.7, D_SINK, "rein" }, { 5.8, D_LAND }, { 5.98, D_STEH }, { 6.2, D_STEH } } }, 6.75, 0.55, D_STEH, 1.2)
 	end
 	local art = if zone == "max" then "max" elseif schnell then "schnell" elseif zone == "schwach" then "schwach" else "normal"
 	local z = ZEIT[art]
 	local a, b = z[1], z[1] + z[2]
-	local l = b + z[3] -- Blase loest sich
-	local e = l + z[4]
-	local ende = e + z[5]
-	local k
+	local l = b + z[3] -- Blase ist fertig aufgepustet
+	local lade = if art == "schnell" then 0.34 else 0.55
+	local los = l + lade -- Abschuss
+	local k, danach
 	if art == "max" then
-		k = { { 0, WARTE }, { a, M_HOCH }, { b - 0.1, M_LADEN }, { b, M_LADEN }, { b + 0.22, M_PUST, "raus" }, { l - 0.05, M_PUST }, { l + 0.14, M_STOSS, "raus" }, { l + 0.42, M_JUBEL }, { ende, M_JUBEL }, { ende + 0.35, WARTE } }
+		k = { { 0, WARTE }, { a, M_HOCH }, { b - 0.1, M_LADEN }, { b, M_LADEN }, { b + 0.22, M_PUST, "raus" }, { l, M_PUST } }
+		danach = { { 0.7, M_JUBEL }, { 1.5, M_JUBEL } }
 	elseif zone == "schwach" then
 		local h = (l - b) / 4
-		k = { { 0, WARTE }, { a, HOCH }, { b, S_AUS }, { b + h, S_HUST, "raus" }, { b + 2 * h, S_LUFT }, { b + 3 * h, S_HUST, "raus" }, { l, S_LUFT }, { l + (e - l) * 0.7, S_TRAURIG }, { ende, S_TRAURIG }, { ende + 0.35, WARTE } }
+		k = { { 0, WARTE }, { a, HOCH }, { b, S_AUS }, { b + h, S_HUST, "raus" }, { b + 2 * h, S_LUFT }, { b + 3 * h, S_HUST, "raus" }, { l, S_LUFT } }
+		danach = { { 0.8, S_TRAURIG }, { 1.5, S_TRAURIG } }
 	else
-		k = { { 0, WARTE }, { a, HOCH }, { b, AUS }, { b + 0.18, PUST, "raus" }, { l - 0.02, PUST }, { l + 0.1, STOSS, "raus" }, { l + 0.24, STAND } }
+		k = { { 0, WARTE }, { a, HOCH }, { b, AUS }, { b + 0.18, PUST, "raus" }, { l, PUST } }
 		if zone == "perfekt" and art == "normal" then
-			for _, x in { { l + 0.3, J_DUCK }, { l + 0.42, J_HOCH, "raus" }, { l + 0.56, J_LAND, "rein" }, { ende, J_LAND } } do table.insert(k, x) end
+			danach = { { 0.52, J_DUCK }, { 0.64, J_HOCH, "raus" }, { 0.78, J_LAND, "rein" }, { 1.4, J_LAND } }
 		elseif zone == "perfekt" then
-			table.insert(k, { l + 0.36, J_LAND })
-			table.insert(k, { ende, J_LAND })
+			danach = { { 0.6, J_LAND }, { 1.2, J_LAND } }
 		else
-			table.insert(k, { ende, STAND })
+			danach = { { 0.6, STAND }, { 1.2, STAND } }
 		end
-		table.insert(k, { ende + 0.35, WARTE })
 	end
-	return { art = art, luft = a, pust = b, loesen = l, flug = e, ende = ende, bilder = k }
+	-- voll = fertig aufgepustet; loesen, flug und ende fallen mit dem Abschuss zusammen
+	return mitAbschuss({ art = art, luft = a, pust = b, voll = l, loesen = los, flug = los, bilder = k }, los, lade, if art == "max" then M_PUST else pose({ taille = 0, neig = 0, vor = 0, hoch = -0.06 }, PUST), if art == "max" then 1 elseif zone == "schwach" then 0.2 else 0.5, danach, art == "max")
 end
 P.ablauf = ablauf
 
@@ -456,7 +493,7 @@ function P:schritt(dt)
 				ganz.fL += (ganz.h - ganz.fL) * luft
 			end
 		end
-		if t > self.lauf.ende + 0.35 then self.lauf = nil end
+		if t > self.lauf.schluss then self.lauf = nil end
 	else
 		p = table.clone(WARTE)
 	end

@@ -8,7 +8,7 @@ local Buehne = require(script.Parent:WaitForChild("Buehne"))
 local O = {}
 O.__index = O
 O.GROESSE = 8.5 -- Durchmesser der Spezialblase (normal 5, im Flug 7)
-local T = { blase = 0.08, funke = 0.14, schlag = 0.36, verlust = 1.15, sog = 1.75, stopp = 1.85, bumm = 2, rueck = 2.45, aus = 2.95, letzter = 3.02, ende = 3.2, flug = 3.65 }
+local T = { blase = 0.08, funke = 0.14, schlag = 0.36, verlust = 1.15, sog = 1.75, stopp = 1.85, bumm = 2, rueck = 2.45, aus = 2.95, letzter = 3.02, ende = 3.2, flug = 3.95 }
 local PULSE = { 0.58, 0.8, 1.02 }
 O.T = T
 local BILD = {

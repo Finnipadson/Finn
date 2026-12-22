@@ -65,7 +65,7 @@ function S:schritt(dt, da)
 		lage(self.hinten, -zurKamera.Unit * rad * 0.3, -u * 0.4, 2 * rad * 0.98, 0.3 * s)
 		lage(self.lage1, ort, u * 0.33 + 0.3 * math.sin(u * 0.8), d * 0.99, 0.55 * s)
 		lage(self.lage2, ort, -u * 0.24 + 0.25 * math.sin(u * 1.2), d * 0.99, (0.32 + 0.16 * math.sin(u * 1.5)) * s)
-		lage(self.rand, ort, rw, d * 1.13, 0.75 * s)
+		lage(self.rand, ort, rw, d * 1.13, (0.75 + 0.25 * self.hell) * s)
 		lage(self.licht, ort, 0.06 * math.sin(u * 1.1), d, (0.9 + self.hell) * s)
 	end
 	local ersetzt = Z.da(if self.strom then "film" else "haut1") and Z.da("rand")

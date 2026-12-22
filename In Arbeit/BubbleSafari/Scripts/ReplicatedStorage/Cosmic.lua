@@ -12,7 +12,7 @@ local stufe, weich, raus, zahlen, neu, teil, funken = H.stufe, H.weich, H.raus, 
 local C = {}
 C.__index = C
 C.GROESSE = 9.5 -- Durchmesser der Blase (normal im Flug 7)
-local T = { punkt = 0.2, blinzel = 0.38, spiegel = 0.47, wandel = 0.6, loch = 1.4, still = 2.42, hinein = 2.85, weiss = 3.1, atem = 3.15, knall = 3.4, stabil = 4.1, stern = 4.16, klang = 4.58, heim = 4.65, ring = 4.86, ende = 5, flug = 5.45 }
+local T = { punkt = 0.2, blinzel = 0.38, spiegel = 0.47, wandel = 0.6, loch = 1.4, still = 2.42, hinein = 2.85, weiss = 3.1, atem = 3.15, knall = 3.4, stabil = 4.1, stern = 4.16, klang = 4.58, heim = 4.65, ring = 4.86, ende = 5, flug = 5.75 }
 C.T = T
 local A = Overcharge.BILD
 local BILD = {
@@ -160,7 +160,7 @@ function G:schritt(dt)
 	end
 	local quer = self.normal:Cross(Vector3.zAxis).Unit
 	local K = CFrame.fromMatrix(Vector3.zero, quer, self.normal)
-	local auf = self.auf
+	local auf = self.auf * (self.eng or 1) -- eng: vor dem Abschuss schrumpft alles zu einem Punkt (FlugCosmic)
 	local an = auf > 0.01 and R > 0.3
 	local st = self.st or FERTIG -- waehrend der Geburt erscheinen die Teile nacheinander
 	self.w += dt * self.tempo

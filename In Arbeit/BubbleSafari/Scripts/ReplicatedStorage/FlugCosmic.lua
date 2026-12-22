@@ -17,7 +17,7 @@ function M.neu(r)
 	-- Energiebaender vom Koerper zur Blase
 	s.baender = {}
 	for i, t in { { "RightHand", "Right Arm" }, { "UpperTorso", "Torso" }, { "LeftHand", "Left Arm" } } do
-		s.baender[i] = { b = Z.band(n, 9, "linie", { LightEmission = 0.6, Brightness = 1.9, Color = Z.farbe(({ VIOLETT, MAGENTA, BLAU })[i]) }), teil = t, ab = 0.02 + 0.07 * i, p = i * 2.1 }
+		s.baender[i] = { b = Z.band(n, 9, "linie", { LightEmission = 0.6, Brightness = 1.9, Color = Z.farbe(({ VIOLETT, MAGENTA, BLAU })[i]) }), teil = t, ab = 0.02 * i, p = i * 2.1 }
 	end
 	-- Staubringe aussen (der erste gehoert zur Galaxie), Neigung wandert langsam
 	s.staub = { Z.scheibe(n, "staub2", rgb(225, 205, 255), 2.2), Z.scheibe(n, "staub1", WEISS, 2.2) }
@@ -44,6 +44,10 @@ function M.neu(r)
 	s.strahler.Parent = n
 	s.staubflug = Z.funken(s.strahler, "glanz", { LockedToPart = true, EmissionDirection = Enum.NormalId.Back, SpreadAngle = Vector2.new(20, 20), Lifetime = NumberRange.new(0.6, 1.3), LightEmission = 1, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WEISS), ColorSequenceKeypoint.new(0.4, BLAU), ColorSequenceKeypoint.new(1, VIOLETT) }),
 		Size = Z.zahlen({ 0, 0 }, { 0.12, 0.2 }, { 0.7, 0.14 }, { 1, 0 }) })
+	-- Warp-Tunnel des Abschusses: violetter Nebel und zu Linien gestreckte Sterne ziehen von vorn ueber die Blase nach hinten
+	s.tunnel, s.warplinien = {}, {}
+	for i = 1, math.ceil(20 * r.viel) do s.tunnel[i] = { o = Z.bild(n, "nebel", { LightEmission = 0.6, Brightness = 1.7, ZOffset = -0.4, Color = Z.farbe(({ TIEF, rgb(150, 70, 220), rgb(120, 90, 255) })[i % 3 + 1]) }), w = i * 2.4, p = (i * 0.618) % 1, dreh = rng:NextNumber(0, pi2) } end
+	for i = 1, math.ceil(26 * r.viel) do s.warplinien[i] = { o = Z.bild(n, "linie", { LightEmission = 1, Brightness = 2.6, Color = Z.farbe(({ WEISS, rgb(200, 205, 255), rgb(235, 190, 255) })[i % 3 + 1]) }), w = rng:NextNumber(0, pi2), p = rng:NextNumber(), rad = rng:NextNumber(0.62, 1.5), v = rng:NextNumber(0.8, 1.3) } end
 	-- Supernova
 	s.lichtstoss = Z.bild(n, "glanz", { LightEmission = 1, Brightness = 2, ZOffset = 0.1, Color = Z.farbe(rgb(238, 220, 255)) })
 	s.wolke = Z.bild(n, "glutring", { LightEmission = 0.9, Brightness = 1.8, ZOffset = 0.12, Color = Z.farbe(rgb(225, 190, 255)) })
@@ -74,13 +78,13 @@ function M:bild(dt, a)
 	end
 	-- Energiebaender: haengen erst am Koerper, loesen sich und werden in Flugrichtung mitgezogen
 	for _, b in self.baender do
-		local s = weich(stufe(a, -0.9, -0.3)) * (1 - stufe(a, 0.5, 0.95))
+		local s = weich(stufe(a, -0.9, -0.3)) * (1 - stufe(a, 0.12, 0.3))
 		if s < 0.02 or r.lod > 2 then b.b:aus() continue end
 		local p = r:teilPos(b.teil[1], b.teil[2])
 		if p and a < b.ab then b.p0 = r.pos + p end
 		if not b.p0 then b.b:aus() continue end
 		local fern = b.p0 - r.pos
-		local los = weich(stufe(a, b.ab, b.ab + 0.75))
+		local los = weich(stufe(a, b.ab, b.ab + 0.22))
 		local n0 = fern.Unit
 		local anker = n0 * D * 0.5
 		b.b:setz(function(x)
@@ -91,30 +95,52 @@ function M:bild(dt, a)
 		end, function(x) return 0.7 * (1 - 0.6 * x) end, function(x) return s * 0.8 * (1 - x * (0.3 + 0.7 * los)) end)
 	end
 
-	-- Mini-Supernova: Anlauf 0.45 s, Lichtstoss, Ring, danach wieder ruhig
-	if kr > 0.7 and a > 0.8 then
+	local warp = if r.lod <= 2 and a >= 0 then stufe(a, 0, 0.05) * (1 - weich(stufe(a, 0.4, 0.75))) else 0
+	local lw = math.max(warp, if a > 1 then r.entladung * 0.9 * kr else 0)
+	if warp > 0.02 then
+		for _, t in self.tunnel do
+			local x = (t.p + a * 1.9) % 1
+			local wo = t.w + x * 0.8
+			zeig(t.o, r:hinter(D * (-1.5 + 6 * x), wo, D * (1.15 + 0.35 * x)), D * (1.1 + 0.7 * x), warp * 0.75 * math.sin(math.pi * x) ^ 0.6, oben * math.cos(t.dreh) + cam.RightVector * math.sin(t.dreh))
+		end
+	elseif self.tunnelAn then
+		for _, t in self.tunnel do Z.an(t.o, 0) end
+	end
+	self.tunnelAn = warp > 0.02
+	for _, t in self.warplinien do
+		if lw < 0.03 or not mittel then Z.an(t.o, 0) continue end
+		local x = (t.p + u * 1.5 * t.v) % 1
+		local s0 = D * (-1.6 + 6 * x)
+		Z.linie(t.o, r:hinter(s0, t.w, D * t.rad), r:hinter(s0 + D * 1.5 * lw, t.w, D * t.rad), D * 0.028, lw * math.sin(math.pi * x) ^ 0.5)
+	end
+
+	-- Mini-Supernova / Warp-Impuls: Anlauf 0.45 s, Lichtstoss, Ring, danach wieder ruhig
+	if kr > 0.7 and a > 1.1 then
 		self.bis -= dt
 		if self.bis <= 0 then
 			self.bis = rng:NextNumber(1.5, 2.5)
 			self.nova = u
 			r:ring("welle", rgb(215, 190, 255), D * 0.9, D * 2.3, 0.85, 0.75, 0)
 			r:ring("staub1", WEISS, D, D * 2, 1, 0.7, D * 0.1, 1.5)
-			r:stoss(0.05)
-			r:tonSpielen("nova", 0.5, 1)
+			r:stoss(0.2)
+			r:entladen(1)
+			r:durchbruch("glutring", rgb(220, 190, 255), D * 1.6, 0.8, 1.7)
+			r:tonSpielen("warp", 0.5, 1)
 			for i = 1, 3 do self:schnuppe(rng:NextUnitVector() * D * 0.4 - r.f * D * 0.3, (-r.f * 2 + rng:NextUnitVector()).Unit, rng:NextNumber(0.45, 0.7)) end
 		end
 	end
 	local anlauf = if r.gelandet then 0 else weich(1 - math.clamp(self.bis / 0.45, 0, 1))
 	local seit = u - self.nova
 	local nach = math.exp(-seit * 4)
-	r.laden = 0.5 * anlauf
+	r.laden = 0.75 * anlauf
 	r.leuchten = 0.5 + 0.8 * anlauf + 1.2 * nach * (if r.wenig then 0.3 else 1)
 	local g = self.galaxie
 	if g then
-		g.tempo = 1 + 2.6 * anlauf + 1.4 * nach
-		g.puls = 0.45 * anlauf + 0.5 * nach
+		g.tempo = 1 + 3.2 * anlauf + 1.8 * nach + 4 * r.sammeln
+		g.puls = 0.45 * anlauf + 0.5 * nach + 1.2 * r.druck * (if r.wenig then 0.4 else 1)
+		g.eng = (1 - 0.8 * r.druck) * (1 - 0.25 * anlauf) -- vor dem Abschuss schrumpft die Galaxie zu einem hellen Punkt
 		g.funkel = 1 + 0.8 * nach
-		if self.schluss ~= r.gelandet and r.gelandet then self.schluss = true g.tempo, g.puls, g.funkel = 1, 0, nil end
+		if self.schluss ~= r.gelandet and r.gelandet then self.schluss = true g.tempo, g.puls, g.funkel, g.eng = 1, 0, nil, 1 end
 	end
 	local x = stufe(seit, 0, 0.42)
 	local stark = if r.wenig then 0.3 else 0.75
@@ -207,7 +233,7 @@ end
 
 function M:weg()
 	local g = self.galaxie
-	if g then g.tempo, g.puls, g.funkel = 1, 0, nil end
+	if g then g.tempo, g.puls, g.funkel, g.eng = 1, 0, nil, 1 end
 end
 
 return M

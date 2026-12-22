@@ -1,7 +1,7 @@
 -- Bubble Safari: FlugRegler (ModuleScript). Der gemeinsame Regler fuer Pusten -> Abloesen -> Fliegen -> Landen -> Platzen, fuer alle fuenf Blasen, eigene und fremde.
 -- Er beobachtet nur die vorhandene Blase (Ort, Groesse) und legt Verformung, Haut, Effekte und Ton darueber. Bewegung und Flugbahn bestimmen weiter Client/Buehne/Divine/PusteFiguren.
 --   local r = FlugRegler.neu{ art, blase, innen, figur, lauf, ab, los, eigen, groesse, gold }   -- beim Beginn des Pustens; ab = Loesen, los = Beginn des Flugs (Sekunden der Pusteanimation)
---   pos + r:versatz()                                                                           -- kleines Schweben, das der Bewegung zugeschlagen wird
+--   pos + r:versatz()                                                                           -- kleines Schweben und Zittern, das der Bewegung zugeschlagen wird
 --   FlugRegler.flug{ regler, blase, innen, start, weite, drift, dauer, groesse, jeBild }         -- die ganze Flugbahn, kehrt bei der Landung zurueck
 --   r:landen() / r:platzen()                                                                    -- danach raeumt er sich selbst auf
 -- Zustaende (r.zustand): INFLATING, CHARGING, DETACHING, LAUNCHING, FLYING, ENDING, POPPING.
@@ -14,6 +14,7 @@ local Z = require(RS:WaitForChild("FlugTeile"))
 local Buehne = require(RS:WaitForChild("Buehne"))
 local FlugHaut = require(RS:WaitForChild("FlugHaut"))
 local FlugTon = require(RS:WaitForChild("FlugTon"))
+local FlugAbschuss, FlugSinne = require(RS:WaitForChild("FlugAbschuss")), require(RS:WaitForChild("FlugSinne"))
 local H = Z.H
 local stufe, weich, raus, neu, teil = H.stufe, H.weich, H.raus, H.neu, H.teil
 local WEISS, rgb = Z.WEISS, Z.rgb
@@ -60,7 +61,7 @@ function R.neu(o)
 		art = art, d = F[art], blase = o.blase, innen = o.innen, figur = o.figur, lauf = o.lauf, ab = o.ab, los = o.los, eigen = o.eigen == true, gold = o.gold == true,
 		viel = (if o.eigen then 1 else 0.6) * (if touch then 0.6 else 1), zustand = "INFLATING", pos = o.blase.Position, v = Vector3.zero, tempo = 0, mass = 0, D = o.groesse, u = rng:NextNumber(0, 50),
 		kraft = 0, spur = 0, gleit = 0, L = o.groesse, k = 1, kv = 0, zug = 0, zugV = 0, lod = 1, bahnliste = {}, wegTab = {}, heb = 0, zittern = 0, stossen = 0, wellen = 0, laden = 0, imFlug = false, t = 0,
-		wenig = Buehne.wenigBlitz(), ereignisse = {}, geraet = {},
+		lade = o.lauf and o.lauf.lade or F.LADE, sammeln = 0, druck = 0, entladung = 0, glut = 0, wenig = Buehne.wenigBlitz(), ereignisse = {}, geraet = {},
 	}, R)
 	self.vorne = if o.figur then o.figur.hrp.CFrame.LookVector else Vector3.zAxis
 	self.f, self.fTraege = self.vorne, self.vorne
@@ -78,6 +79,8 @@ function R.neu(o)
 	self.ton = FlugTon.neu(self)
 	if self.eigen then self.licht = neu("PointLight", { Brightness = 0, Range = 24, Color = self.d.licht or WEISS, Shadows = false, Parent = self.nabe }) end
 	self.modul = require(RS:WaitForChild(ARTEN[art])).neu(self)
+	self.abschuss = FlugAbschuss.neu(self)
+	if self.eigen then self.sinne = FlugSinne.neu(self) end
 	self.folge = o.blase:GetPropertyChangedSignal("CFrame"):Connect(function() self:folgen() end)
 	table.insert(alle, self)
 	if not verb then verb = RunService.RenderStepped:Connect(alleSchritt) end
@@ -96,6 +99,10 @@ end
 -- ---------- Werkzeuge fuer die fuenf Effektmodule ----------
 -- Ort s Studs hinter der Blase, entlang der wirklich geflogenen Bahn (relativ zur Mitte)
 function R:hinter(s, w, rad)
+	if s < 0 then -- vor der Blase
+		local p = self.f * -s
+		return if w then p + (self.q1 * math.cos(w) + self.q2 * math.sin(w)) * rad else p
+	end
 	local x = math.clamp(s / self.schrittweite, 0, PUNKTE - 0.001)
 	local i = math.floor(x)
 	local tab = self.wegTab
@@ -111,13 +118,22 @@ function R:ring(bild, farbe, von, bis, dauer, hell, s0, dreh, haltbar)
 	local frei
 	for _, g in self.ringe do if g.ab == nil and g.name == bild then frei = g break end end
 	if not frei then
-		if #self.ringe >= 14 then return end
+		if #self.ringe >= 18 then return end
 		frei = { name = bild, o = Z.scheibe(self.nabe, bild, WEISS, 1.8, 0.75) }
 		table.insert(self.ringe, frei)
 	end
 	Z.farbig(frei.o, farbe)
 	frei.ab, frei.von, frei.bis, frei.dauer, frei.hell, frei.s, frei.dreh, frei.f, frei.haltbar = self.u, von, bis, dauer, hell, s0 or 0, dreh or 0, self.f, haltbar or 1.5
+	frei.tempo = 0.55
+	return frei
 end
+-- Ring, der vor der Blase auftaucht, durchbrochen wird und dahinter aufgeht
+function R:durchbruch(bild, farbe, d, hell, tempo)
+	local g = self:ring(bild, farbe, d * 0.8, d * 1.7, 0.75, hell, -self.D * 1.1, 1, 1.1)
+	if g then g.tempo = tempo or 1.3 end
+end
+-- Energieimpuls im Flug: Kamera, Tempolinien und Stroemungen antworten weich darauf
+function R:entladen(x) self.entladung = math.max(self.entladung, x) end
 function R:tonSpielen(name, laut, tempo) if self.ton then self.ton:spiel(name, laut, tempo) end end
 function R:stoss(x) self.kv += x * 14 end -- Impuls auf die Streckung (Feder)
 function R:welle(x) self.wellen = math.max(self.wellen, x) self.wellenAchse = nil end -- kleine Welle ueber die Oberflaeche
@@ -143,7 +159,7 @@ function R:loesenSchritt(dt)
 	local l = self.l
 	if not l then return end
 	local a = self.t - self.ab
-	if a < -0.25 then return end
+	if a < -0.35 then return end
 	if a > 2.2 or not self.figur then
 		self.l = nil
 		for _, i in { l.faden, l.kern } do for _, b in i.b do b:Destroy() end for _, x in i.a do x:Destroy() end end
@@ -157,7 +173,7 @@ function R:loesenSchritt(dt)
 	local f = self.dehn.f
 	local hinten = -f * self.D * 0.4 * self.dehn.k
 	local bis = wand - self.pos
-	local zug = weich(stufe(a, -0.2, 0))
+	local zug = weich(stufe(a, -0.3, -0.1))
 	local hals = 0.35 + 0.6 * weich(stufe(a, -0.12, RISS)) -- wird immer duenner
 	local offen = raus(stufe(a, RISS, RISS + 0.16)) -- nach dem Riss schnurren beide Enden zurueck
 	local d1, d2 = self.D * 0.55, 1.5
@@ -182,7 +198,7 @@ function R:loesenSchritt(dt)
 		if self.lod <= 2 then l.tropfen:Emit(math.ceil(16 * self.viel)) end
 		l.anzahl = if self.lod <= 2 then rng:NextInteger(3, 5) else 0
 		for i, p in l.perlen do
-			p.p, p.v, p.g, p.dauer = rng:NextUnitVector() * 0.3, f * rng:NextNumber(1.5, 4.5) + rng:NextUnitVector() * 1.8 + Vector3.yAxis * 1.2, rng:NextNumber(0.25, 0.6), rng:NextNumber(0.9, 1.6)
+			p.p, p.v, p.g, p.dauer = rng:NextUnitVector() * 0.3, f * rng:NextNumber(-3, 2) + rng:NextUnitVector() * 2.6 + Vector3.yAxis * 1.4, rng:NextNumber(0.25, 0.6), rng:NextNumber(0.9, 1.6)
 		end
 	end
 	if l.gerissen then
@@ -209,8 +225,9 @@ function R:versatz()
 		v = (self.q1 or Vector3.xAxis) * d.schwank * m * (math.sin(u * 1.7) * 0.6 + math.noise(u * 0.8, 3) * 1.4) + Vector3.yAxis * (d.schwank * m * 0.7 * (math.sin(u * 2.3 + 1) * 0.6 + math.noise(u * 0.7, 9)) + self.heb * m)
 		if self.zittern > 0.01 then v += Vector3.new(math.noise(u * 31, 1), math.noise(u * 31, 5), math.noise(u * 31, 9)) * self.zittern * 0.45 end
 	else
-		local a = self.t - self.ab
-		v = self.vorne * 1.1 * raus(stufe(a, 0, 0.3))
+		local still = if self.t - self.ab > -self.lade * 0.15 then 0.15 else 1
+		local z = (0.05 * self.sammeln + 0.12 * self.druck) * still * self.d.wucht ^ 0.5
+		if z > 0.001 then v = Vector3.new(math.noise(u * 27, 1), math.noise(u * 27, 5), math.noise(u * 27, 9)) * z * 2 end
 	end
 	return v
 end
@@ -232,10 +249,10 @@ function R:schritt(dt)
 	-- Zustand
 	if not lebt then self:zustandSetzen("POPPING")
 	elseif self.gelandet then self:zustandSetzen("ENDING")
-	elseif self.imFlug then self:zustandSetzen(if self.u - self.flugAb > 0.35 then "FLYING" else "LAUNCHING")
-	elseif a >= 0.08 then self:zustandSetzen("LAUNCHING")
-	elseif a >= -0.2 then self:zustandSetzen("DETACHING")
-	elseif a >= -0.9 then self:zustandSetzen("CHARGING") end
+	elseif self.imFlug then self:zustandSetzen(if self.u - self.flugAb > 0.65 then "FLYING" else "LAUNCHING")
+	elseif a >= 0 then self:zustandSetzen("LAUNCHING")
+	elseif a >= -self.lade * 0.15 then self:zustandSetzen("DETACHING")
+	elseif a >= -self.lade then self:zustandSetzen("CHARGING") end
 
 	-- Tempo und Richtung aus der wirklichen Bewegung
 	local war = self.letzt or self.pos
@@ -263,8 +280,8 @@ function R:schritt(dt)
 		table.insert(liste, 1, self.pos)
 		if #liste > 200 then table.remove(liste) end
 	end
-	local soll = self.D * self.d.spur * (0.45 + 0.75 * math.min(1, mass)) * (1 - 0.35 * self.laden)
-	self.L += (soll - self.L) * math.min(1, dt * 6) -- Laenge des Schweifs
+	local soll = self.D * self.d.spur * (0.45 + 0.75 * math.min(1, mass)) * (1 - 0.4 * self.laden) * (1 + 0.7 * math.exp(-math.max(0, a) * 2.2) + 0.45 * self.entladung)
+	self.L += (soll - self.L) * math.min(1, dt * (if a < 0.4 then 14 else 6)) -- Laenge des Schweifs
 	self.schrittweite = self.L * 1.25 / PUNKTE
 	do
 		local tab, sw = self.wegTab, self.schrittweite
@@ -299,7 +316,7 @@ function R:schritt(dt)
 
 	-- Staerke der Effekte
 	local wunsch = if a >= 0 and not self.gelandet and lebt then 1 else 0
-	local schritt = dt / (if wunsch == 1 then 0.4 else F.FADE)
+	local schritt = dt / (if wunsch == 1 then 0.12 else F.FADE)
 	self.kraft = if wunsch > self.kraft then math.min(1, self.kraft + schritt) else math.max(0, self.kraft - schritt)
 	self.spur = weich(self.kraft) * (0.45 + 0.55 * math.min(1, mass))
 	self.schwanken = if self.imFlug then weich(stufe(self.u - self.flugAb, 0.1, 0.9)) * (1 - weich(stufe(self.rest or 0, 0.86, 0.99))) else 0
@@ -309,6 +326,17 @@ function R:schritt(dt)
 	local lod = if self.eigen or ab < F.LOD[1] then 1 elseif ab < F.LOD[2] then 2 elseif ab < F.LOD[3] then 3 else 4
 	self.lodNeu = lod ~= self.lod
 	self.lod = lod
+
+	-- Aufbau vor dem Abschuss: sammeln 0..1, druck 0..1 (zusammengedrueckt)
+	local lz = self.lade
+	if a < 0 then
+		self.sammeln, self.druck = weich(stufe(a, -lz, -lz * 0.4)), weich(stufe(a, -lz * 0.45, -lz * 0.15))
+	else
+		self.sammeln, self.druck = math.exp(-a * 9), 1 - stufe(a, 0, 0.06)
+	end
+	self.glut = if self.gelandet then 0 else self.druck + 0.4 * self.sammeln
+	self.entladung *= math.exp(-dt * 3.4)
+	local presse = 1 - (1 - self.d.druck) * self.druck
 
 	-- Verformung: Feder um (Tempo - Bremsen), dazu die feste Kurve beim Abloesen
 	local form = 1 + self.d.streck * math.min(1, mass) - math.clamp(bremst * 0.05, -0.1, 0.14)
@@ -323,18 +351,19 @@ function R:schritt(dt)
 	local k = math.clamp(self.k + kurve, 0.72, 1.5)
 	local dehn = self.dehn
 	dehn.f = if a < 0.1 and not self.imFlug then self.vorne else self.fTraege.Unit
-	dehn.k, dehn.q = k * (1 - 0.05 * self.laden), 1 / math.sqrt(k) * (1 - 0.05 * self.laden)
+	dehn.k, dehn.q = k * (1 - 0.07 * self.laden) * presse, 1 / math.sqrt(k) * (1 - 0.07 * self.laden) * presse
 	-- Wabern: mehrere Sinus + Rauschen, wiederholt sich nicht; direkt nach dem Start staerker
 	self.wellen *= math.exp(-dt * 2.6)
 	local tempo = self.d.weich
 	local u = self.u
 	local grund = self.d.wabern * (1 + 1.1 * math.exp(-math.max(0, a) * 1.8)) * stufe(a, -0.4, 0.1) * (if self.gelandet then 0.5 else 1)
 	dehn.w = grund * (0.45 * math.sin(u * 5.1 * tempo) + 0.3 * math.sin(u * 8.3 * tempo + 1.3) + 0.9 * math.noise(u * 2.7 * tempo, 5)) + self.wellen * math.sin(u * 17)
+	if a < 0 and a > -lz then dehn.w += (0.008 * self.sammeln + 0.02 * self.druck) * math.sin(u * 63) * (if a > -lz * 0.15 then 0.15 else 1) end -- vibriert unter dem Druck
 	local w = u * 0.9 * tempo + 2 * math.noise(u * 0.4, 2) + self.wellen * 40
 	dehn.g = (cam.RightVector * math.cos(w) + cam.UpVector * math.sin(w)).Unit
 
 	if lebt and self.haut then
-		self.haut:schritt(dt, if self.art == "normal" then 1 else weich(stufe(t, self.los - 0.45, self.los)))
+		self.haut:schritt(dt, if self.art == "normal" then 1 else weich(stufe(t, self.los - 0.7, self.los - 0.15)))
 	end
 	if not self.nabe then -- Effekte sind schon weg, nur die Haut lebt noch
 		if not lebt then self:weg() end
@@ -351,12 +380,15 @@ function R:schritt(dt)
 			Z.an(g.o, 0)
 			continue
 		end
-		g.s += schlupf * dt * 0.55
+		g.s += schlupf * dt * g.tempo
 		Z.leg(g.o, (Z.quer(self.f) + self:hinter(g.s)) * CFrame.Angles(0, g.dreh * (u - g.ab), 0), g.von + (g.bis - g.von) * raus(x), g.hell * stufe(x, 0, 0.08) * (1 - x) ^ g.haltbar * math.max(self.kraft, 0.4))
 	end
 	if self.kraft > 0 or a > -1.5 then self.modul:bild(dt, a) end
+	self.abschuss:bild(dt, a)
+	if self.sinne then self.sinne:bild(dt, a) end
+	if self.haut and self.glut > 0.01 then self.haut.hell = math.max(self.haut.hell, self.glut) elseif self.haut and self.art == "normal" then self.haut.hell = 0 end
 	self.ton:bild(dt)
-	if self.licht then self.licht.Brightness = self.kraft * (self.leuchten or 0.6) * (if self.wenig then 0.5 else 1) end
+	if self.licht then self.licht.Brightness = (self.kraft * (self.leuchten or 0.6) + 1.6 * self.glut * self.d.wucht + (if a >= 0 then 3 * self.d.wucht * math.exp(-a * 10) else 0)) * (if self.wenig then 0.5 else 1) end
 	-- Fertig: Schweife sind ausgeblendet, also alle Effektteile wegwerfen
 	if (self.gelandet or not lebt) and self.kraft <= 0 and self.ton:still() and (not self.platzAb or u - self.platzAb > 0.9) then
 		self:effekteWeg()
@@ -398,6 +430,7 @@ function R:effekteWeg()
 	if not self.nabe then return end
 	self.ton:weg()
 	if self.modul.weg then self.modul:weg() end
+	if self.sinne then self.sinne:weg() self.sinne = nil end
 	self.nabe, self.platzen_, self.l, self.licht = nil, nil, nil, nil
 	self.ordner:Destroy()
 end
@@ -417,7 +450,8 @@ function R.flug(o)
 	local r = o.regler
 	if r and r.tot then r = nil end
 	local p0 = o.blase.Position
-	local v0 = if r then r.v else Vector3.zero
+	local v0 = if r then r.vorne * o.groesse * 7 else Vector3.zero -- der Abschuss: sofort Tempo, danach weich auf die volle Fluggeschwindigkeit
+	local g0 = o.blase.Size.X
 	local T0 = math.min(F.UEBERGANG, o.dauer * 0.2)
 	local p1, v1 = bahn(T0), (bahn(T0 + 0.01) - bahn(T0 - 0.01)) / 0.02
 	if r then
@@ -437,7 +471,7 @@ function R.flug(o)
 			r.rest = t
 			bild += r:versatz()
 		end
-		o.blase.Size = Vector3.one * o.groesse
+		o.blase.Size = Vector3.one * (g0 + (o.groesse - g0) * weich(stufe(s, 0.05, 0.6))) -- waechst weich auf Fluggroesse
 		o.blase.CFrame = CFrame.new(bild)
 		if o.innen and o.innen.Parent then
 			o.innen.Size, o.innen.CFrame = o.blase.Size * 0.97, o.blase.CFrame

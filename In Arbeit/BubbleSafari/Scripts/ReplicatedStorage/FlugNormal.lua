@@ -11,10 +11,10 @@ M.__index = M
 
 function M.neu(r)
 	local n = r.nabe
-	local s = setmetatable({ r = r, welle = 1.2, funkel = 0.5, knacks = 1 }, M)
+	local s = setmetatable({ r = r, welle = 1.2, bis = 1.8 }, M)
 	s.farbe = r.blase.Color
 	s.baender = {}
-	for i = 1, 2 do s.baender[i] = Z.band(n, 7, "band", { LightEmission = 0.55, Brightness = 1.5, ZOffset = -0.4 }) end
+	for i = 1, 2 do s.baender[i] = Z.band(n, 7, "band", { LightEmission = 0.7, Brightness = 2.4, ZOffset = -0.4 }) end
 	s.perlen = {}
 	for i = 1, math.ceil(12 * r.viel) do
 		s.perlen[i] = { o = Z.bild(n, "mini" .. (i % 3 + 1), { LightEmission = 0.3 }), p = i / math.ceil(12 * r.viel), v = rng:NextNumber(0.35, 0.6), z = -1 }
@@ -42,6 +42,18 @@ function M:bild(dt)
 	local nah, mittel = r.lod == 1, r.lod <= 2
 	r.leuchten = 0.35
 
+	-- Sanfter Luftstoss: Blase zieht sich kurz zusammen, streckt sich, ein zarter Regenbogenring bleibt zurueck
+	if r.kraft > 0.6 and r.t - r.ab > 1 then self.bis -= dt end
+	r.laden = if r.gelandet then 0 elseif self.bis < 0.32 then 0.55 * weich(1 - math.max(0, self.bis) / 0.32) else r.laden * math.exp(-dt * 12)
+	if self.bis <= 0 then
+		self.bis = rng:NextNumber(1.9, 3.2)
+		r:stoss(0.09)
+		r:welle(0.05)
+		r:entladen(0.3)
+		r:ring("regenring", WEISS, D * 0.5, D * 1.35, 0.8, 0.55, D * 0.3, 0.5, 1.2)
+		r:tonSpielen("blub", 0.22, 1.1)
+		if mittel then self.glitzer:Emit(math.ceil(12 * r.viel)) end
+	end
 	-- In unregelmaessigen Abstaenden laeuft eine kleine Welle ueber die Haut
 	self.welle -= dt
 	if self.welle <= 0 and r.kraft > 0.5 then
@@ -55,7 +67,7 @@ function M:bild(dt)
 		b:setz(function(x)
 			local a = x * 2.4 + u * 1.3 * s + i * 2.2
 			return r:hinter(D * 0.32 + x * L, a, D * (0.2 + 0.16 * x) * (1 + 0.4 * math.noise(u * 0.7 + x, i)))
-		end, function(x) return D * (0.3 - 0.2 * x) end, function(x) return sp * 0.42 * math.sin(math.pi * math.min(1, x * 3.2 + 0.05) * 0.5) * (1 - x) ^ 1.2 end,
+		end, function(x) return D * (0.38 - 0.24 * x) end, function(x) return sp * 0.8 * math.sin(math.pi * math.min(1, x * 3.2 + 0.05) * 0.5) * (1 - x) ^ 1.2 end,
 			if nah then function(x) return Color3.fromHSV((u * 0.12 + x * 0.5 + i * 0.3) % 1, 0.4, 1):Lerp(self.farbe, 0.25) end else nil)
 	end
 	-- Kleine Blasen loesen sich, steigen ein wenig und zerplatzen

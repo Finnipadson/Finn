@@ -19,16 +19,17 @@ end
 
 F.UEBERGANG = 0.5 -- s: so lange holt das Bild die (sofort volle) Fluggeschwindigkeit weich ein
 F.FADE = 0.6 -- s: Schweife blenden nach der Landung aus
+F.LADE = 0.55 -- s: so lange vor dem Abschuss sammelt sich die Energie (im Schnellmodus kuerzer, steht dann in lauf.lade)
 F.LOD = { 130, 320, 900 } -- Abstand zur Kamera: nah / mittel / fern, dahinter nur noch die Blase
--- Verformung beim Abloesen: Zeit ab dem Loesen, Streckung nach vorn (0 = rund)
-F.LOESEN = { { -0.2, 0 }, { -0.1, 0.1 }, { 0, 0.26 }, { 0.08, -0.13 }, { 0.18, 0.1 }, { 0.27, -0.03 }, { 0.35, 0 } }
+-- Verformung beim Abschuss: Zeit ab dem Abschuss, Streckung nach vorn (0 = rund); danach federt sie einmal etwas breiter zurueck
+F.LOESEN = { { 0, 0 }, { 0.05, 0.22 }, { 0.15, 0.24 }, { 0.4, 0.09 }, { 0.68, -0.08 }, { 0.88, 0.025 }, { 1.1, 0 } }
 
 -- streck: Laenge bei vollem Tempo, wabern: Staerke der Oberflaeche (1-4 %), schwank: seitliches Schweben (Studs), spur: Laenge des Schweifs in Durchmessern,
--- kamera: hinter, hoch, seitlich, Blick voraus (Studs) + Blickfeld; laut: Dauerton
-F.normal = { streck = 0.09, wabern = 0.03, weich = 1, schwank = 0.32, ziehen = 1, spur = 2.6, laut = 0.3, kamera = { 26, 11, 5, 14, 70 } }
-F.overcharge = { streck = 0.14, wabern = 0.035, weich = 2.4, schwank = 0.2, ziehen = 1.15, spur = 3, laut = 0.34, kamera = { 27, 12, 8, 13, 71 } }
-F.tornado = { streck = 0.08, wabern = 0.035, weich = 1.5, schwank = 0.35, ziehen = 0.9, spur = 2.9, laut = 0.36, kamera = { 28, 12.5, 9, 13, 70 } }
-F.cosmic = { streck = 0.06, wabern = 0.015, weich = 0.6, schwank = 0.25, ziehen = 0.7, spur = 3.1, laut = 0.36, kamera = { 29, 13, 9, 13, 70 } }
-F.divine = { streck = 0.05, wabern = 0.014, weich = 0.6, schwank = 0.15, ziehen = 0.7, spur = 3.2, laut = 0.38, kamera = { 33, 12, 9, 13, 70 } }
+-- kamera: hinter, hoch, seitlich, Blick voraus (Studs) + Blickfeld; laut: Dauerton; druck: so klein wird sie kurz vor dem Abschuss zusammengedrueckt, wucht: Staerke des Abschusses (Welle, Licht, Wackeln, Rueckstoss)
+F.normal = { streck = 0.09, wabern = 0.03, weich = 1, schwank = 0.32, ziehen = 1, druck = 0.92, wucht = 0.45, spur = 2.6, laut = 0.3, kamera = { 26, 11, 5, 14, 70 } }
+F.overcharge = { streck = 0.14, wabern = 0.035, weich = 2.4, schwank = 0.2, ziehen = 1.1, druck = 0.87, wucht = 1, spur = 3, laut = 0.34, kamera = { 27, 12, 8, 13, 71 } }
+F.tornado = { streck = 0.08, wabern = 0.035, weich = 1.5, schwank = 0.35, ziehen = 1, druck = 0.88, wucht = 0.85, spur = 2.9, laut = 0.36, kamera = { 28, 12.5, 9, 13, 70 } }
+F.cosmic = { streck = 0.06, wabern = 0.015, weich = 0.6, schwank = 0.25, ziehen = 1, druck = 0.86, wucht = 0.95, spur = 3.1, laut = 0.36, kamera = { 29, 13, 9, 13, 70 } }
+F.divine = { streck = 0.05, wabern = 0.014, weich = 0.6, schwank = 0.15, ziehen = 1, druck = 0.85, wucht = 1.2, spur = 3.2, laut = 0.38, kamera = { 33, 12, 9, 13, 70 } }
 
 return F
