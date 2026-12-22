@@ -1,7 +1,7 @@
 -- Bubble Safari: Animationen der Laeden (nur Optik, laeuft auf dem Client).
 --   Seifenladen: Seife dreht/wippt, Pumpe drueckt alle 3,2 s und pustet Blasen.
 --   Tier-Index:  Teleskop schwenkt, Karussell aus Blasen mit Tieren kreist ueber der Kuppel.
---   Verkaufen:   Waagebalken kippt (Schalen + Blase folgen), Glocke schwingt, Muenzen springen aus der Truhe.
+--   Geraete:     Horn pustet Blasen, Glocke schwingt, Zahnraeder und das naechste Geraet auf dem Podest drehen sich.
 local RunService = game:GetService("RunService")
 
 local map = workspace:WaitForChild("Map", 30)
@@ -58,36 +58,41 @@ local function indexLaden(laden)
 	end)
 end
 
-local function verkaufLaden(laden)
-	local balken, achse = laden:FindFirstChild("Laden_Balken"), laden:FindFirstChild("BalkenAchse")
-	local schaleL, schaleR = laden:FindFirstChild("Laden_SchaleL"), laden:FindFirstChild("Laden_SchaleR")
-	local blase = laden:FindFirstChild("WaagenBlase")
-	local glocke, gAchse = laden:FindFirstChild("Laden_Glocke"), laden:FindFirstChild("GlockenAchse")
-	local quelle = laden:FindFirstChild("MuenzQuelle")
-	local muenzen = quelle and quelle:FindFirstChild("Muenzen")
-	if not (balken and achse and schaleL and schaleR) then return end
-	local bOff = achse.CFrame:ToObjectSpace(balken.CFrame)
-	local basisL, basisR = schaleL.CFrame, schaleR.CFrame
-	local blaseBasis = blase and blase.CFrame
-	local gOff = glocke and gAchse and gAchse.CFrame:ToObjectSpace(glocke.CFrame)
-	-- Abstand Achse -> Aufhaengepunkt der Schalen (entlang des Balkens)
-	local dL = achse.CFrame:PointToObjectSpace(schaleL.Position).X
-	local dR = achse.CFrame:PointToObjectSpace(schaleR.Position).X
-	local letzter = 0
+local function geraeteLaden(laden)
+	local G = require(game:GetService("ReplicatedStorage"):WaitForChild("TrainingsGeraet"))
+	local ich = game:GetService("Players").LocalPlayer
+	local hornAchse, glockenAchse, oben = laden:WaitForChild("HornAchse", 20), laden:WaitForChild("GlockenAchse", 20), laden:WaitForChild("PodestOben", 20)
+	local horn, glocke, blase = laden:WaitForChild("Laden_Horn", 20), laden:WaitForChild("Laden_Glocke", 20), laden:WaitForChild("HornBlase", 20)
+	local radA, radB, podest = laden:WaitForChild("Laden_ZahnradA", 20), laden:WaitForChild("Laden_ZahnradB", 20), laden:WaitForChild("Laden_Podest", 20)
+	if not (hornAchse and glockenAchse and oben and horn and glocke and blase and radA and radB and podest) then return end
+	local hOff, gOff = hornAchse.CFrame:ToObjectSpace(horn.CFrame), glockenAchse.CFrame:ToObjectSpace(glocke.CFrame)
+	local bOff = hornAchse.CFrame:ToObjectSpace(blase.CFrame)
+	local basisA, basisB, basisP, gross = radA.CFrame, radB.CFrame, podest.CFrame, blase.Size
+	local ausstellung, stufe
 	table.insert(schritte, function(t)
-		local a = math.sin(t * 1.1) * 0.16
-		balken.CFrame = achse.CFrame * CFrame.Angles(0, 0, a) * bOff
-		local hochL, hochR = math.sin(a) * dL, math.sin(a) * dR
-		local oben = achse.CFrame.UpVector
-		schaleL.CFrame = basisL + oben * hochL
-		schaleR.CFrame = basisR + oben * hochR
-		if blase then blase.CFrame = blaseBasis + oben * hochL end
-		if glocke and gOff then glocke.CFrame = gAchse.CFrame * CFrame.Angles(math.sin(t * 2.4) * 0.3, 0, 0) * gOff end
-		local takt = math.floor(t / 2.6)
-		if muenzen and takt ~= letzter then
-			letzter = takt
-			muenzen:Emit(math.random(3, 6))
+		-- naechstes kaufbares Geraet dreht sich auf dem Podest
+		local st = math.min((ich:GetAttribute("Blasebalg") or 1) + 1, 10)
+		if st ~= stufe then
+			stufe = st
+			if ausstellung then ausstellung:Destroy() end
+			ausstellung = G.schaustueck(st)
+			ausstellung:ScaleTo(math.min(6.4 / ausstellung:GetAttribute("Hoehe"), 7.6 / ausstellung:GetAttribute("Breite")))
+			ausstellung.Parent = workspace
 		end
+		local dreh = CFrame.Angles(0, t * 0.5, 0)
+		ausstellung:PivotTo(CFrame.new(oben.Position) * dreh)
+		podest.CFrame = CFrame.new(basisP.Position) * dreh * basisP.Rotation
+		radA.CFrame, radB.CFrame = basisA * CFrame.Angles(0, 0, t * 0.7), basisB * CFrame.Angles(0, 0, -t * 0.7)
+		glocke.CFrame = glockenAchse.CFrame * CFrame.Angles(0, 0, math.sin(t * 2.2) * 0.14) * gOff
+		-- Horn pustet alle 4 s: Blase waechst, schwebt davon, naechste kommt
+		local x = (t % 4) / 4
+		local wackel = if x < 0.12 then math.sin(x / 0.12 * math.pi) * 0.07 else 0
+		horn.CFrame = hornAchse.CFrame * CFrame.Angles(wackel, 0, 0) * hOff
+		local w = math.clamp(x / 0.45, 0, 1)
+		local flug = math.max(0, x - 0.6) / 0.4
+		blase.Size = gross * (0.15 + 0.85 * (1 - (1 - w) ^ 3))
+		blase.CFrame = hornAchse.CFrame * bOff + Vector3.new(math.sin(t * 2) * flug, 9 * flug * flug, 0)
+		blase.Transparency = 0.35 + 0.65 * math.clamp((flug - 0.6) / 0.4, 0, 1)
 	end)
 end
 
@@ -169,7 +174,7 @@ local function bestenliste(m)
 	end)
 end
 
-for name, fn in { Seifenladen = seifenladen, IndexStand = indexLaden, VerkaufStand = verkaufLaden, Blasenstab = blasenstab, Bestenliste = bestenliste } do
+for name, fn in { Seifenladen = seifenladen, IndexStand = indexLaden, GeraeteStand = geraeteLaden, Blasenstab = blasenstab, Bestenliste = bestenliste } do
 	local l = hub:WaitForChild(name, 30)
 	if l then fn(l) end
 end

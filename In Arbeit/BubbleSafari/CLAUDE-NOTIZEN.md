@@ -186,7 +186,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Tier in der Hand:** Rucksack-Menü „In die Hand“/„Weglegen“ oder Tasten 1–0 (Nummer-Abzeichen auf den Feldern, gehaltenes Feld goldener Rahmen + Pfote). Remote `Halten(id|0)`, Attribut `Hand`. Server baut `HandTier` (TierModelle in echter Gehege-Größe, Rückseite ≥0,9 Studs vor der Brust, Unterkante auf Handhöhe, an HRP geschweisst, kein PetIdle) – für alle sichtbar, nach Respawn wieder dran, fällt weg bei Gehege/Verkauf.
 - **Falle Avatar-Gelenke:** Der Place nutzt die neuen Gelenke (`AnimationConstraint` statt Motor6D). C0/Attachment drehen wirkt nicht → Arme setzt jeder Client in `RunService.PreSimulation` per `Transform` (nach der Animation) für alle Figuren mit `HandTier`.
 
-## Verkaufsladen neu (08.12.2026, nach Video des Users)
+## Verkaufsladen neu (08.12.2026, nach Video des Users) – seit 22.12.2026 kein Laden mehr, sondern Reiter „Verkaufen“ im Tiere-Fenster
 - VerkaufStand öffnet `Tiere verkaufen` (nicht mehr „Meine Tiere“): nur Rucksack-Tiere, Rucksack-Wert, „ALLE VERKAUFEN (n)“ → zweiter Klick innerhalb 3 s auf „SICHER?“ (Remote `AlleVerkaufen(ids)`, Server verkauft nur gültige, ungesperrte Rucksack-Tiere).
 - **Sperren:** Schloss je Zeile → `TierAktion(id, "sperren")`, Feld `tier.gesperrt` (true/nil, gespeichert). Server lehnt `verkaufen` gesperrter Tiere ab; Rucksack-Menü/„Meine Tiere“ zeigen GESPERRT; Rucksackfeld kleines Schloss.
 
@@ -323,3 +323,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Töne:** `UI/trainingston.py` → `UI/training/training.ogg` = Audio 75523653079876 (4 Plätze à 3 s: pusten, glocke, feld, aufwerten).
 - Trainingsleiste sitzt jetzt immer über dem Rucksack (vorher lag sie bei 2 Reihen darauf).
 - Geprüft im Playtest: alle 10 Stufen, keine Überlappung der Nachbarn (8/3/9/10), Training + XP, Glocke, Aufwert-Effekt (nur lokal ausgelöst), Konsole ohne Skriptfehler. NICHT geprüft: echter Kauf am Schild (Server-Ablauf unverändert), zweiter Spieler, echtes Handy. Place-Version 168 gespeichert, NICHT veröffentlicht.
+
+## Geräteladen + Verkaufen im Tiere-Fenster (22.12.2026)
+- **Geräteladen** ersetzt den Verkaufsstand am Platz (−34, 0, −78): `Hub/GeraeteStand`. Konzept `Konzepte/shop-geraeteladen.webp`, Bau `Blender/_Skripte/voxelladen_geraete.py` → Modell 131926832443996, Palette 134926063524239. Aufstellen im Edit-Modus: `Bauen/GeraeteLadenBauen.lua` NACH `Map.lua`.
+- **Kaufen nur noch dort:** `GeraeteLaden.client.lua` (eigene ScreenGui `GeraeteUI`, 3D-Bühne + 10 Karten), Remote `GeraetKaufen(i)`; der Server nimmt nur die nächste Stufe an. Der Prompt am `AufwertenSchild` ist weg, das Schild ist jetzt Wegweiser („Neues Gerät!“, sobald das Geld reicht), über dem Laden erscheint derselbe Hinweis.
+- `TrainingsGeraet.schaustueck(stufe)` = stilles Modell für Laden-Podest und Kauffenster (Pivot unten Mitte, Attribute `Hoehe`/`Breite`).
+- `LadenAnimation.client.lua` → `geraeteLaden`: Horn pustet alle 4 s eine Blase, Glocke, Zahnräder, Podest mit dem nächsten kaufbaren Gerät.
+- **Verkaufen:** Fenster `MeineTiere` hat zwei Reiter (`Inhalt.Seite1`/`Seite2`). Rucksack voll → „!“ am Tiere-Knopf, und der Knopf öffnet gleich „Verkaufen“.
+- Stand: eingesetzt in Studio (Edit), aber NOCH NICHT im Playtest geprüft und Place noch nicht gespeichert.

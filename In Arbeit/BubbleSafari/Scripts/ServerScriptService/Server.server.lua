@@ -36,6 +36,7 @@ local R = {
 	BesteAufstellen = remote("BesteAufstellen"),
 	AlleVerkaufen = remote("AlleVerkaufen"),
 	SeifeKaufen = remote("SeifeKaufen"),
+	GeraetKaufen = remote("GeraetKaufen"),
 	SeifeAusruesten = remote("SeifeAusruesten"),
 	TrainingStop = remote("TrainingStop"),
 	Status = remote("Status"),
@@ -483,36 +484,23 @@ for i = 1, 8 do
 	if g then grundstueckLeeren(g) end
 end
 
--- ===== Blasebalg aufwerten (ein Schild am Trainingsplatz; Preis zeigt der Client) =====
-local aufwertenSchild = Training and Training:FindFirstChild("AufwertenSchild")
-if aufwertenSchild then
-	local pr = Instance.new("ProximityPrompt")
-	pr.ActionText = "Aufwerten"
-	pr.ObjectText = "Trainingsgerät"
-	pr.HoldDuration = 0
-	pr.MaxActivationDistance = 12
-	pr.RequiresLineOfSight = false
-	pr.Parent = aufwertenSchild
-	pr.Triggered:Connect(function(p)
-		local d = Spieldaten.holen(p)
-		if not d then return end
-		local naechste = D.Blasebaelge[d.Blasebalg + 1]
-		if not naechste then
-			meldung(p, "Dein Trainingsgerät hat schon die höchste Stufe!", "info")
-			return
-		end
-		if d.Geld < naechste.preis then
-			meldung(p, "Nicht genug Geld! (" .. D.format(naechste.preis) .. " $)", "schlecht")
-			return
-		end
-		d.Geld -= naechste.preis
-		d.Blasebalg += 1
-		if maschineVon[p] then maschineVon[p]:SetAttribute("Stufe", d.Blasebalg) end
-		attributeSetzen(p)
-		statusSenden(p)
-		meldung(p, "Auf " .. naechste.name .. " verbessert!", "gut")
-	end)
-end
+-- ===== Trainingsgeraet kaufen (Geraeteladen; immer nur die naechste Stufe) =====
+R.GeraetKaufen.OnServerEvent:Connect(function(p, i)
+	local d = Spieldaten.holen(p)
+	if not d or typeof(i) ~= "number" or i ~= d.Blasebalg + 1 then return end
+	local naechste = D.Blasebaelge[i]
+	if not naechste then return end
+	if d.Geld < naechste.preis then
+		meldung(p, "Nicht genug Geld! (" .. D.format(naechste.preis) .. " $)", "schlecht")
+		return
+	end
+	d.Geld -= naechste.preis
+	d.Blasebalg = i
+	if maschineVon[p] then maschineVon[p]:SetAttribute("Stufe", i) end
+	attributeSetzen(p)
+	statusSenden(p)
+	meldung(p, naechste.name .. " gekauft!", "gut")
+end)
 
 -- ===== Seifenladen =====
 do
@@ -527,12 +515,12 @@ do
 	pr.Triggered:Connect(function(p) R.LadenOeffnen:FireClient(p) end)
 end
 
-for standName, art in { VerkaufStand = "tiere", IndexStand = "index" } do
+for standName, art in { GeraeteStand = "geraete", IndexStand = "index" } do
 	local st = Map.Hub:FindFirstChild(standName)
 	if st then
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText = if art == "tiere" then "Tiere verkaufen" else "Index ansehen"
-		pr.ObjectText = if art == "tiere" then "Verkaufen" else "Tier-Index"
+		pr.ActionText = if art == "geraete" then "Geräte ansehen" else "Index ansehen"
+		pr.ObjectText = if art == "geraete" then "Geräteladen" else "Tier-Index"
 		pr.HoldDuration = 0
 		pr.MaxActivationDistance = 14
 		pr.RequiresLineOfSight = false
@@ -954,7 +942,7 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	local char = p.Character
 	if not aufWurfplatz(char and char:FindFirstChild("HumanoidRootPart")) then return { fehler = "Stell dich auf den Wurfplatz." } end
 	if anzahl(d, false) >= S.rucksack(p) then
-		return { fehler = "Rucksack voll! Stelle Tiere ins Gehege oder verkaufe sie." }
+		return { fehler = "Rucksack voll! Verkaufe Tiere über den Knopf „Tiere“ oder stelle sie ins Gehege." }
 	end
 
 	-- TODO Phase 5: Zeiger-Zeitpunkt serverseitig pruefen (Client meldet den Zeigerwert)

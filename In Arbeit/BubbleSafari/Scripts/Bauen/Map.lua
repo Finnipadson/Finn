@@ -1683,38 +1683,7 @@ if not indexLaden then
 	stand("IndexStand", V(24, 0, -62), V(-1, 0, -0.6), rgb(150, 100, 230), "TIER-INDEX", rgb(150, 100, 230))
 end
 
--- Verkaufen (Marktstand): Waage kippt, Glocke schwingt, Muenzen springen aus der Truhe
-local verkaufLaden = ladenVoxel("VerkaufLaden", "VerkaufStand", V(-34, 0, -78), V(1, 0, 0.1), {
-	theke = { V(-0.25, 2.5, -3), V(12, 5, 2) },
-	kollision = { V(-0.25, 5, 2.5), V(14, 10, 5) },
-	schild = { V(-0.25, 11.75, -3.05), V(8.6, 2.4, 0.1), "VERKAUFEN" },
-	lichter = { V(7, 7, -4.75), V(-7.5, 7, -4.75) },
-	ring = { V(-0.25, 0, -0.5), rgb(255, 190, 70) },
-	extra = function(m)
-		deko(m, "BalkenAchse", V(0.4, 0.4, 0.4), CF(-0.25, 16.75, 2.5), rgb(255, 255, 255), nil, { Transparency = 1 })
-		deko(m, "GlockenAchse", V(0.4, 0.4, 0.4), CF(-0.25, 7.5, -2.75), rgb(255, 255, 255), nil, { Transparency = 1 })
-		local blase = deko(m, "WaagenBlase", V(3.2, 3.2, 3.2), CF(5.5, 14.4 + 1.6, 2.75), rgb(200, 235, 255), Enum.Material.ForceField, { Shape = Enum.PartType.Ball })
-		blase.CastShadow = false
-		local quelle = deko(m, "MuenzQuelle", V(0.4, 0.4, 0.4), CF(-8.5, 4, -3.25), rgb(255, 255, 255), nil, { Transparency = 1 })
-		local pe = Instance.new("ParticleEmitter")
-		pe.Name = "Muenzen"
-		pe.Texture = "rbxassetid://113748923402409"
-		pe.Rate = 0
-		pe.Lifetime = NumberRange.new(1.2, 1.6)
-		pe.Speed = NumberRange.new(9, 13)
-		pe.SpreadAngle = Vector2.new(25, 25)
-		pe.EmissionDirection = Enum.NormalId.Top
-		pe.Acceleration = V(0, -22, 0)
-		pe.Size = NumberSequence.new(0.9)
-		pe.RotSpeed = NumberRange.new(-200, 200)
-		pe.Rotation = NumberRange.new(0, 360)
-		pe.LightEmission = 0.3
-		pe.Parent = quelle
-	end,
-})
-if not verkaufLaden then
-	stand("VerkaufStand", V(-24, 0, -88), V(1, 0, -0.6), rgb(235, 60, 60), "VERKAUFEN", rgb(235, 60, 60))
-end
+-- Geraeteladen (Platz (-34, 0, -78), frueher Verkaufsstand): DANACH Bauen/GeraeteLadenBauen.lua ausfuehren.
 -- Bestenliste: Voxel-Tafel mit Dach, Medaillen, Laternen, Truhe + schwebender Krone (Vorlage BS_Deko.Bestenliste)
 -- Die Namen schreibt der Server in die SurfaceGui der unsichtbaren "Tafel".
 local function bestenlisteVoxel()

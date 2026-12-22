@@ -103,6 +103,30 @@ function G.neu(stufe, cf, eltern)
 	return self
 end
 
+-- Ausstellungsstueck (Laden, Kauffenster): steht still, ohne Ton/Kollision; Pivot = Mitte unten, Attribute Hoehe/Breite
+function G.schaustueck(stufe)
+	local d = DATEN[stufe]
+	local m = VORLAGEN["Stufe" .. stufe]:Clone()
+	m.Name = "Schaustueck"
+	for name, v in d.teile do
+		local p = m:FindFirstChild(name)
+		if p then p.CFrame = CFrame.new(v.pos + (if name == "Gewichte" then Vector3.new(0, 0.3 * (d.glas.l - d.gewichtOben), 0) else Vector3.zero)) end
+	end
+	local g = d.glas
+	local glas = teil("Glas", Enum.PartType.Cylinder, Vector3.new(g.l, g.r * 2, g.r * 2), Color3.fromHex("CFEBFF"), 0.78, m)
+	glas.CFrame = CFrame.new(g.pos) * CFrame.Angles(0, 0, rad(90))
+	local rb = g.r * 0.55
+	local blase = teil("Blase", Enum.PartType.Ball, Vector3.one * rb * 2, Color3.fromHex("C9A0FF"), 0.15, m)
+	blase.CFrame = CFrame.new(g.pos.X, g.pos.Y - g.l / 2 + d.gewichtOben + 0.3 * (g.l - d.gewichtOben) + rb * 0.94, g.pos.Z)
+	for i, p in d.felder or {} do
+		teil("Feld", Enum.PartType.Block, d.feldGr, FELDER[i], 0, m).CFrame = CFrame.new(p)
+	end
+	m.WorldPivot = CFrame.new(0, 0, d.teile.Koerper.pos.Z)
+	m:SetAttribute("Hoehe", d.hoehe)
+	m:SetAttribute("Breite", d.teile.Koerper.gr.X)
+	return m
+end
+
 function G:ton(name, laut, hoch)
 	local s = self.toene[name]
 	s.Volume, s.PlaybackSpeed = laut, hoch or 1

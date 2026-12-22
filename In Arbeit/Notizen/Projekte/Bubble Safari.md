@@ -42,6 +42,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Neue Tierenthüllung: lebendige Tiere, eigene Inszenierung je Seltenheit und Größe, eigene Töne, Testmenü (22.12.2026)
 - [x] Alle 42 Tiere neu nach Konzeptblatt gebaut, beweglich und im Spiel (22.12.2026)
 - [x] Trainingsgerät in 10 Stufen statt Blasebälge (22.12.2026, gespeichert, noch nicht veröffentlicht)
+- [x] Geräteladen statt Verkaufsstand, Verkaufen im Tiere-Fenster (22.12.2026, noch nicht veröffentlicht)
 - [ ] Abschuss auf einem echten Handy testen (Bildrate)
 - [ ] Neue Version mit Shop + OVERCHARGE + COSMIC BUBBLE + BUBBLE TORNADO + DIVINE BREATH veröffentlichen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen

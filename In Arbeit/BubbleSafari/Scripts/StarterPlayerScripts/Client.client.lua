@@ -254,7 +254,13 @@ UIS.InputBegan:Connect(function(i, verarbeitet)
 end)
 
 -- ===== Fenster: Meine Tiere =====
-local tierFenster, tierInhalt, tierInnen = fenster("MeineTiere", "Meine Tiere", "Pfote", N.FARBE.Orange, 780, 600, 74)
+local tierFenster, tierInhalt, tierInnen = fenster("MeineTiere", "Tiere", "Pfote", N.FARBE.Orange, 960, 690, 74)
+do -- Reiter "Meine Tiere" / "Verkaufen" (Seite2 fuellt der Verkaufen-Block weiter unten)
+	local fuss = tierInnen
+	for i = 1, 2 do neu("Frame", { Name = "Seite" .. i, Size = UDim2.new(1, 0, 1, -64), Position = UDim2.fromOffset(0, 64), BackgroundTransparency = 1, Visible = i == 1, Parent = fuss }) end
+	tierInnen = fuss.Seite1
+	tierInhalt.Parent = tierInnen
+end
 local besteKnopf = knopf({ Size = UDim2.fromOffset(320, 60), Position = UDim2.new(0, 4, 1, -62), Text = "Beste aufstellen", Parent = tierInnen }, N.FARBE.Gruen)
 N.knopfIcon(besteKnopf, "Krone", 42)
 local gehegeZaehler = text({ Size = UDim2.fromOffset(220, 36), Position = UDim2.new(1, -230, 1, -50), Text = "Gehege 0/6", RandDicke = 3, Parent = tierInnen })
@@ -300,8 +306,9 @@ do
 
 	-- ===================== Tiere verkaufen =====================
 	do
-		local f, liste, innen = fenster("VerkaufLaden", "Tiere verkaufen", "Geldsack", N.FARBE.Orange, 960, 620, 84)
-		verkaufFenster = f
+		local innen = tierFenster.Inhalt.Seite2
+		local liste = N.liste({ Parent = innen })
+		verkaufFenster = innen
 		liste.Position = UDim2.fromOffset(0, 82)
 		liste.Size = UDim2.new(1, 0, 1, -112)
 		local wertBox = N.zeile({ Size = UDim2.fromOffset(430, 66), Position = UDim2.fromOffset(4, 4), Parent = innen })
@@ -466,10 +473,24 @@ end)
 local function seitenKnopf(name, spalte, reihe, farbe, icon, f)
 	N.hudKnopf({ Name = name, Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4 + spalte * 100, 82 + reihe * 100), Parent = gui.SeitenLeiste }, farbe, icon, name).Activated:Connect(f)
 end
-seitenKnopf("Tiere", 1, 0, N.FARBE.Orange, "Pfote", function()
-	tierFensterZeichnen()
-	tierFenster.Visible = not tierFenster.Visible
-end)
+do
+	local seite = N.tabs(tierFenster.Inhalt, { "Meine Tiere", "Verkaufen" }, N.FARBE.Orange, function(i)
+		tierFenster.Inhalt.Seite1.Visible, tierFenster.Inhalt.Seite2.Visible = i == 1, i == 2
+		if i == 1 then tierFensterZeichnen() else verkaufZeichnen() end
+	end)
+	local function voll()
+		local n = 0
+		for _, t in status.Tiere do if not t.gehege and t.id < versteckAb then n += 1 end end
+		return n >= S.rucksack(spieler)
+	end
+	seitenKnopf("Tiere", 1, 0, N.FARBE.Orange, "Pfote", function()
+		if not tierFenster.Visible then seite(if voll() then 2 else 1) end -- Rucksack voll: gleich zum Verkaufen
+		tierFenster.Visible = not tierFenster.Visible
+	end)
+	local function abzeichen() N.abzeichen(gui.SeitenLeiste.Tiere, if voll() then "!" else nil) end
+	rucksackTitel:GetPropertyChangedSignal("Text"):Connect(abzeichen)
+	abzeichen()
+end
 seitenKnopf("Seifen", 0, 1, N.FARBE.Tuerkis, "Seife1", function()
 	seifenZeichnen()
 	seifenFenster.Visible = not seifenFenster.Visible
@@ -550,25 +571,27 @@ R.TrainingTick.OnClientEvent:Connect(function(plus)
 	if k then weltZahl(k.Position + Vector3.new(0, 7, 0), "+" .. D.format(plus) .. " XP", rgb(130, 220, 255)) end
 end)
 
--- Preis-Anzeige am Aufwerten-Schild (nur fuer diesen Spieler)
+-- Schild am Trainingsplatz: Wegweiser zum Geraeteladen (nur fuer diesen Spieler)
 do
 	local schild = TrainOrdner and TrainOrdner:FindFirstChild("AufwertenSchild")
 	if schild then
-		local bb = neu("BillboardGui", { Size = UDim2.fromOffset(260, 80), StudsOffset = Vector3.new(0, schild.Size.Y / 2 + 2, 0), MaxDistance = 70, LightInfluence = 0, Parent = schild })
+		local bb = neu("BillboardGui", { Size = UDim2.fromOffset(280, 80), StudsOffset = Vector3.new(0, schild.Size.Y / 2 + 2, 0), MaxDistance = 70, LightInfluence = 0, Parent = schild })
 		local zeile1 = text({ Size = UDim2.fromScale(1, 0.5), Text = "", Parent = bb })
 		local zeile2 = text({ Size = UDim2.fromScale(1, 0.5), Position = UDim2.fromScale(0, 0.5), Text = "", TextColor3 = rgb(255, 220, 80), Parent = bb })
 		local function zeigen()
 			local st = spieler:GetAttribute("Blasebalg") or 1
 			local n = D.Blasebaelge[st + 1]
 			if n then
-				zeile1.Text = "Stufe " .. st + 1 .. ": " .. n.name
-				zeile2.Text = "$" .. D.format(n.preis) .. " · +" .. n.xp .. " XP"
+				local genug = (spieler:GetAttribute("Geld") or 0) >= n.preis
+				zeile1.Text = if genug then "Neues Gerät!" else n.name
+				zeile2.Text = if genug then "Kauf es im Geräteladen" else "$" .. D.format(n.preis) .. " im Geräteladen"
 			else
 				zeile1.Text = D.Blasebaelge[st].name
 				zeile2.Text = "Höchste Stufe"
 			end
 		end
 		spieler:GetAttributeChangedSignal("Blasebalg"):Connect(zeigen)
+		spieler:GetAttributeChangedSignal("Geld"):Connect(zeigen)
 		zeigen()
 	end
 end
@@ -1472,10 +1495,7 @@ do
 end
 
 R.LadenOeffnen.OnClientEvent:Connect(function(art)
-	if art == "tiere" then -- Verkaufsladen
-		verkaufZeichnen()
-		verkaufFenster.Visible = true
-	elseif art == "index" then
+	if art == "index" then
 		indexZeichnen()
 		indexFenster.Visible = true
 	end
@@ -1488,8 +1508,8 @@ R.Status.OnClientEvent:Connect(function(s)
 	status.IndexBelohnt = status.IndexBelohnt or {}
 	status.Einstellungen = status.Einstellungen or { Schnell = false }
 	rucksackZeichnen()
-	if tierFenster.Visible then tierFensterZeichnen() end
-	if verkaufFenster.Visible then verkaufZeichnen() end
+	if tierFenster.Visible and not verkaufFenster.Visible then tierFensterZeichnen() end
+	if tierFenster.Visible and verkaufFenster.Visible then verkaufZeichnen() end
 	if seifenFenster.Visible then seifenZeichnen() end
 	if indexFenster.Visible then indexZeichnen() end
 	optZeichnen()

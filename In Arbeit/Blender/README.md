@@ -125,6 +125,7 @@ In Blender ausführen mit `exec(open(r"...\_Skripte\<datei>.py", encoding="utf-8
 | `voxel_spawndeko.py` | Blasenstab (Wahrzeichen), Bestenliste (Tafelhaus mit Dach, Medaillen, Laternen, Truhe), Krone – eine FBX |
 | `voxel_gehegeweg.py` | Gehege-Eingang: Torbogen mit Ranken/Pfote/leerem Schild/Laternen, Wegweiser, Bank, Trog – eine FBX |
 | `voxel_spawnboden.py` | Spawn-Boden: Grasbüschel, Hecke, Kiesel, Klee, Zaun, Seerose, Schilf, Gehege-Pfosten/-Latte, Aufwerten-Schild – eine FBX |
+| `voxelladen_geraete.py` | Geräteladen (Horn, Glocke, 2 Zahnräder, Podest als eigene Teile) |
 | `voxel_training.py` | Trainingsmaschine Riesen-Blasebalg: Basis + bewegliche Teile (Balg, Pedal, Hebel, Zeiger), 3 Stufen-Paletten |
 | `voxel_biomboden.py` | Schlucht-Boden: Pilz_Lila, Pilz_Leucht, Farn, Moosstamm, Moosstein, Trittstein, Brücke, Steg, toter Baum, Frosch – eine FBX |
 | `voxel_landmarke.py` | Landmarken: Sumpfbaum (Stamm + Krone) und Riesenpilz (Stiel + Kappe), je 2 Meshes wegen Dreiecksgrenze, in Roblox x3 |
