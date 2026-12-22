@@ -1,7 +1,7 @@
 -- Bubble Safari: gemalter Boden fuer die alte Blumenwiese (Edit-Modus, nach Map.lua). Ein Bild ueber die ganzen 600 Einheiten, nichts wiederholt sich:
 -- Erdweg -> Blumenteppich -> Bach quert mit Trittsteinen -> Steinweg -> Klee vor dem Pilzwald. Bilder + Maske: Texturen/wiese_boden.py.
 -- Baut nur ins Lager; einsetzen mit WieseWechsel.lua ("boden"), zurueck mit "alt".
-local BILDER = { "rbxassetid://114058021744487", "rbxassetid://110322354334070", "rbxassetid://137272844386331", "rbxassetid://94994428560254", "rbxassetid://106748744704877", "rbxassetid://79758413632175" }
+local BILDER = { "rbxassetid://114058021744487", "rbxassetid://110322354334070", "rbxassetid://137272844386331", "rbxassetid://94994428560254", "rbxassetid://106748744704877", "rbxassetid://101813152383328" }
 local MASKE = string.split([[
 ..UUUWWWWUU...........PPPPPPP.....................
 ..UUUWWWWUUU..........PPPPPPP.....................

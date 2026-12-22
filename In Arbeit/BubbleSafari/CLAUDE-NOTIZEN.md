@@ -364,4 +364,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `Texturen/wiese_boden.py` malt ein Bild über 100×600 (1 Pixel = 0,5 Einheiten, 6 PNGs à 1000 px) + `maske.txt`: Erdweg, Blumenteppich (z 118–262), Bach quert z 268–322, Steinweg ab 338, Klee vor dem Pilzwald. `Bauen/WieseBoden.lua` = 6 Bodenteile mit Decal (Teil um 180° gedreht) + Pflanzen passend zur Maske.
 - Umschalten: `Bauen/WieseWechsel.lua` mit `"alt"`, `"boden"` oder `"neu"`; `WieseFassung` ist jetzt eine Liste (`"alt boden"`). Alle Richtungen geprüft (alt wieder 30.371 Teile). `ServerStorage.WieseLager` nicht löschen.
 - Mit Decals statt gekachelter Textur waren an den Bildgrenzen keine Nähte zu sehen. Bodenbilder nicht zu hell malen, das Spiel-Licht überstrahlt (Sand).
-- Test: Testflug 590 weit, 60 fps, 0 Fehler. Offen: Boden der übrigen Welten; harte Kante zum Pilzwald bei z 600; Bach steht still.
+- Test: Testflug 590 weit, 60 fps, 0 Fehler. Übrige Welten: siehe nächster Abschnitt. Offen: Bach steht still.
+
+## Gemalte Böden Pilzwald bis Kristallhöhle (22.12.2026, Place-Version 187, eingesetzt)
+- `Texturen/welten_boden.py` malt z 500–6620 (61 Bilder `b_06..b_66.png`, 600 px je 100 Einheiten; `ids.json` = Asset-IDs, `belegung.txt` = Standorte der Deko, damit Wasser und Wege darauf Rücksicht nehmen). Der letzte Wiesen-Teil blendet in den Pilzwald über.
+- Einbau: `Bauen/WeltenBoden.lua` (nach `Map.lua` und `WieseBoden.lua`), Umschalten: `Bauen/BodenWechsel.lua` mit `"gemalt"` oder `"alt"`. Alter Boden liegt in `ServerStorage.BodenLager`, nicht löschen. Wiese getrennt über `WieseWechsel.lua`.
+- Geprüft: alt ↔ gemalt (alt wieder genau 30.541 Teile, gemalt 30.419), Testflug bis z 6375 mit 60 fps, 0 Fehler. Das fehlende Brett im Sumpf-Steg (z ~1798) ist Absicht. Offen: Wasser steht still.
+

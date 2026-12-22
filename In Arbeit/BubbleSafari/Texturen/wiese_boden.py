@@ -114,7 +114,7 @@ laengs = rausch(9, 41) * .6 + np.sin(db * 2.2 + rausch(11, 42) * 5) * .5
 bild[wasser & (laengs > .72) & (tiefe > 1.5)] = c("c9f5ff")
 bild = np.clip(bild, 0, 255).astype(np.uint8)
 Image.fromarray(np.rot90(bild)).resize((1200, 200)).save("Texturen/wiese_boden/uebersicht.png")
-for k in range(6): Image.fromarray(bild[k * 200:(k + 1) * 200]).resize((1000, 1000), Image.NEAREST).save(f"Texturen/wiese_boden/boden_{k + 1}.png")
+for k in range(6): Image.fromarray(bild[k * 200:(k + 1) * 200]).resize((1000, 1000), Image.NEAREST).save(f"Texturen/wiese_boden/boden_{k + 1}{'_wiese' if k == 5 else ''}.png")
 # Maske: je 2x2 Einheiten  W Wasser, U Ufer, P Weg, B Blumenteppich + Farbe 0-5, . Gras
 z = []
 for i in range(0, L, 4):
