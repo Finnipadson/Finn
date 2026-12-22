@@ -6,7 +6,7 @@ local H = O.H
 local neu, zahlen = H.neu, H.zahlen
 local Z = { H = H, FLACH = O.FLACH }
 local BILD = {} -- Name -> { Modul, Name dort }
-for m, namen in { [O] = "glanz strich linie luft film rand welle ering blitz risse", [W] = "haut1 haut2 glanzlicht mini1 mini2 mini3 band regenring wirbel lichtnetz", [C] = "arme gasnebel sterne nebel glutring staub1 staub2 karte3", [V] = "feder portal3 halo umlauf goldmini goldband saeule mitte zier1" } do
+for m, namen in { [O] = "glanz strich linie luft film rand welle ering blitz risse", [W] = "haut1 haut2 glanzlicht mini1 mini2 mini3 band regenring wirbel lichtnetz bodenring", [C] = "arme gasnebel sterne nebel glutring staub1 staub2 karte1 karte2 karte3 saturn tiefe", [V] = "feder portal3 halo umlauf goldmini goldband saeule mitte zier1 portal1 portal2 siegel" } do
 	for _, n in string.split(namen, " ") do BILD[n] = { m, n } end
 end
 BILD.stern, BILD.goldstern = { C, "stern" }, { V, "stern" }

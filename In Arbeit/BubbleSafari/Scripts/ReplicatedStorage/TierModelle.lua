@@ -946,6 +946,7 @@ function T.bauen(artId, groesse, material, tierId)
 		local basis = if e.an == "kopf" then hc else kc
 		local p = teil(m, e.name or "Deko", e.g, basis * CFrame.new(e.p), e.f or (if e.an == "kopf" then kopfFarbe else kFarbe),
 			if e.neon then Enum.Material.Neon else e.m, e.form, e.t or t)
+		if e.an == "kopf" then p:SetAttribute("AmKopf", true) end -- PetAnimationController: dreht sich mit dem Kopf
 		if e.name == "Flaum" and s.partikel == "flaum" then
 			local pe = Instance.new("ParticleEmitter")
 			pe.Color = ColorSequence.new(WEISS)

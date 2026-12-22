@@ -603,14 +603,6 @@ local function blende(ziel, zeit)
 	tw.Completed:Wait()
 end
 
--- Vignette (Tier-Augen): Kreise mit dickem Rand
-local vignette = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 45, Parent = gui })
-for i, e in { { 0.78, 0.82 }, { 0.92, 0.6 }, { 1.06, 0.3 } } do
-	neu("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(e[1], e[1]), SizeConstraint = Enum.SizeConstraint.RelativeXX, BackgroundTransparency = 1, ZIndex = 45, Parent = vignette }, {
-		ecke(10000), neu("UIStroke", { Thickness = 1400, Color = rgb(0, 0, 0), Transparency = e[2] }),
-	})
-end
-
 local farbKorrektur = neu("ColorCorrectionEffect", { Name = "BiomFarbe", Parent = Lighting })
 local BIOM_TINT = { Wiese = rgb(255, 255, 255), Pilzwald = rgb(215, 205, 255), Sumpf = rgb(220, 235, 210), Wueste = rgb(255, 240, 215), Schnee = rgb(232, 242, 255), Kristall = rgb(215, 200, 255) }
 
@@ -626,7 +618,7 @@ end
 local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = UDim2.new(0, 24, 0.44, -160), BackgroundTransparency = 1, Visible = false, Parent = gui }, {
 	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
-zonenFrame:GetPropertyChangedSignal("Visible"):Connect(function() gui.SeitenLeiste.Visible = not zonenFrame.Visible end) -- im Flug: Biom-Liste statt Knoepfe
+zonenFrame:GetPropertyChangedSignal("Visible"):Connect(function() if zonenFrame.Visible then gui.SeitenLeiste.Visible = false end end) -- im Flug: Biom-Liste statt Knoepfe; zurueck kommen sie erst nach der Enthuellung (flugAnzeigen)
 local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
 
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
@@ -754,37 +746,6 @@ local function zonenLeiste(aktiv)
 end
 local flugBiom = text({ Size = UDim2.new(0.54, 0, 0.26, 0), Position = UDim2.fromScale(0.23, 0.65), Text = "", ZIndex = 2, Parent = flugHUD })
 
--- Enthuellungs-HUD
-local enthHUD = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 46, Parent = gui })
-local enthTitel = text({ Size = UDim2.fromOffset(600, 60), Position = UDim2.new(0.5, -300, 0, 40), Text = "", TextColor3 = rgb(255, 180, 60), ZIndex = 47, RandDicke = 4, Parent = enthHUD })
-local function hinterText(label, bild) -- Bild nur zeigen, wenn das Label Text hat
-	bild.Visible = false
-	label:GetPropertyChangedSignal("Text"):Connect(function() bild.Visible = label.Text ~= "" end)
-end
-hinterText(enthTitel, U.rahmen("Band", { Size = UDim2.fromOffset(520, 96), Position = UDim2.new(0.5, -260, 0, 22), ScaleType = Enum.ScaleType.Stretch, ZIndex = 46, Parent = enthHUD }))
-local enthChance = text({ Size = UDim2.fromOffset(300, 38), Position = UDim2.new(0.5, -150, 0, 126), Text = "", ZIndex = 47, Parent = enthHUD })
-hinterText(enthChance, U.rahmen("PilleBlase", { Size = UDim2.fromOffset(330, 56), Position = UDim2.new(0.5, -165, 0, 117), ZIndex = 46, Parent = enthHUD }))
-local enthWort = text({ Size = UDim2.fromOffset(700, 56), Position = UDim2.new(0.5, -350, 1, -230), Text = "", ZIndex = 47, RandDicke = 4, Parent = enthHUD })
-local enthInfoBand = U.rahmen("Band", { Size = UDim2.fromOffset(540, 112), Position = UDim2.new(0.5, -270, 1, -178), ScaleType = Enum.ScaleType.Stretch, ZIndex = 46, Parent = enthHUD })
-local enthInfo = text({ Size = UDim2.fromOffset(340, 30), Position = UDim2.new(0.5, -170, 1, -168), Text = "", TextColor3 = rgb(255, 255, 255), ZIndex = 47, Parent = enthHUD })
-hinterText(enthInfo, enthInfoBand)
-local enthNeuBild = U.rahmen("Abzeichen", { Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, 190, 1, -320), Rotation = 12, ZIndex = 47, Parent = enthHUD })
-local enthNeu = text({ Size = UDim2.fromOffset(84, 40), Position = UDim2.new(0.5, 203, 1, -285), Rotation = 12, Text = "", TextColor3 = rgb(255, 80, 70), ZIndex = 48, RandDicke = 3, Parent = enthHUD })
-hinterText(enthNeu, enthNeuBild)
-local enthWeiter = text({ Size = UDim2.fromOffset(300, 22), Position = UDim2.new(0.5, -150, 1, -134), Text = "", ZIndex = 47, Parent = enthHUD })
-local enthGroesse = text({ Size = UDim2.fromOffset(300, 40), Position = UDim2.new(0.5, -150, 1, -272), Text = "", TextColor3 = rgb(255, 200, 50), ZIndex = 47, RandDicke = 3, Parent = enthHUD })
-local strahlen = neu("Frame", { Size = UDim2.fromOffset(420, 420), Position = UDim2.new(0.5, -210, 0, 70 - 210), BackgroundTransparency = 1, Visible = false, ZIndex = 46, Parent = enthHUD })
-for i = 0, 11 do
-	neu("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 24, 1, 0), Rotation = i * 15, BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 0.5, BorderSizePixel = 0, ZIndex = 46, Parent = strahlen }, {
-		neu("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(1, 1) }) }),
-	})
-end
-RunService.RenderStepped:Connect(function(dt)
-	if strahlen.Visible then strahlen.Rotation += dt * 25 end
-end)
-local blitz = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 1, ZIndex = 49, Parent = gui })
-
-
 -- Speed-Linien am Bildrand (Flug)
 local speedLinien = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3, Parent = gui })
 local linienListe = {}
@@ -808,24 +769,8 @@ local function speedLinienSetzen(staerke)
 	end
 end
 
--- Iris-Uebergang (MAX): runder Ausschnitt mit riesigem schwarzem Rand + weisser Glanzkante
-local iris = neu("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(4000, 4000), BackgroundTransparency = 1, Visible = false, ZIndex = 51, Parent = gui }, {
-	ecke(100000), neu("UIStroke", { Thickness = 4000, Color = rgb(0, 0, 0) }),
-})
-local irisRand = neu("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 52, Parent = iris }, {
-	ecke(100000), neu("UIStroke", { Thickness = 10, Color = rgb(255, 245, 210), Transparency = 0.15 }),
-})
-local function irisAuf(von, bis, dauer)
-	iris.Visible = true
-	iris.Size = UDim2.fromOffset(von, von)
-	local tw = TweenService:Create(iris, TweenInfo.new(dauer, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { Size = UDim2.fromOffset(bis, bis) })
-	tw:Play()
-	tw.Completed:Wait()
-	if bis >= 3000 then iris.Visible = false end
-end
-
 -- Goldene Voxel-Krone ueber dem Tier (MAX)
-local function kroneBauen(ueber)
+local function kroneBauen()
 	local m = Instance.new("Model")
 	m.Name = "Krone"
 	local gold, rot = rgb(255, 205, 60), rgb(235, 60, 90)
@@ -842,56 +787,7 @@ local function kroneBauen(ueber)
 	end
 	b(Vector3.new(0.34, 0.34, 0.34), CFrame.new(0, 0, -1.25), rot, Enum.Material.Neon)
 	m.WorldPivot = CFrame.new()
-	m.Parent = seqOrdner
-	local basis = ueber
-	task.spawn(function()
-		local t0 = os.clock()
-		local sc = 0.01
-		while m.Parent do
-			local t = os.clock() - t0
-			sc = math.min(1, sc + 0.08)
-			local k = sc * (1 + 0.25 * math.max(0, 1 - t * 3))
-			m:ScaleTo(math.max(0.01, k))
-			m:PivotTo(basis * CFrame.new(0, math.sin(t * 3) * 0.25, 0) * CFrame.Angles(0, t * 1.2, 0))
-			RunService.RenderStepped:Wait()
-		end
-	end)
 	return m
-end
-
--- Wasserspritzer bei der Landung
-local function spritzer(pos, groesse)
-	local a = neu("Part", { Size = Vector3.one * 0.2, CFrame = CFrame.new(pos), Anchored = true, CanCollide = false, CanQuery = false, Transparency = 1, Parent = seqOrdner })
-	local e = neu("ParticleEmitter", { Rate = 0, Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(10, 18), SpreadAngle = Vector2.new(70, 70), EmissionDirection = Enum.NormalId.Top,
-		Acceleration = Vector3.new(0, -45, 0), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5 * groesse), NumberSequenceKeypoint.new(1, 0.15) }),
-		Color = ColorSequence.new(rgb(200, 235, 255)), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 0.8) }),
-		LightEmission = 0.3, Texture = "rbxasset://textures/particles/sparkles_main.dds", Parent = a })
-	e:Emit(45)
-	local ring = neu("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 2, 2), CFrame = CFrame.new(pos + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Anchored = true, CanCollide = false, CanQuery = false,
-		Material = Enum.Material.Glass, Color = rgb(190, 230, 255), Transparency = 0.3, Parent = seqOrdner })
-	TweenService:Create(ring, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Size = Vector3.new(0.15, 9 * groesse, 9 * groesse), Transparency = 1 }):Play()
-	task.delay(1.2, function() a:Destroy(); ring:Destroy() end)
-end
-
-local function titelFuer(n)
-	if n >= 5000 then return "Regenbogenglück!!", rgb(255, 120, 230) end
-	if n >= 500 then return "Blasenwahn!", rgb(80, 240, 230) end
-	if n >= 50 then return "Riesenglück!", rgb(255, 110, 180) end
-	if n >= 10 then return "Glück!", rgb(255, 170, 50) end
-	return "", rgb(255, 255, 255)
-end
-
-local function lueckenWort(name, anteil, reihenfolge)
-	local zeichen = {}
-	for _, c in utf8.codes(gross(name)) do table.insert(zeichen, utf8.char(c)) end
-	local zeigen = math.floor(#zeichen * anteil)
-	local sichtbar = {}
-	for i = 1, zeigen do sichtbar[reihenfolge[i]] = true end
-	local out = {}
-	for i, c in zeichen do
-		table.insert(out, if (sichtbar[i] or c == " " or c == "-") then c else "_")
-	end
-	return table.concat(out, " ")
 end
 
 local function blaseBauen(farbe)
@@ -917,30 +813,6 @@ local function kameraZurueck()
 	farbKorrektur.TintColor = rgb(255, 255, 255)
 end
 
--- Laufen eines Tiers (Pivot) mit Wippen
-local function tierLaufen(m, von, nach, dauer, wippen)
-	local start = os.clock()
-	local blick = CFrame.lookAt(von, Vector3.new(nach.X, von.Y, nach.Z))
-	while true do
-		local t = math.min((os.clock() - start) / dauer, 1)
-		local p = von:Lerp(nach, t)
-		local hop = math.abs(math.sin(t * dauer * 9)) * wippen
-		m:PivotTo((blick - blick.Position) + p + Vector3.new(0, hop, 0))
-		if t >= 1 then break end
-		RunService.RenderStepped:Wait()
-	end
-end
-
-local function warteKlickOder(sek)
-	local fertig = false
-	local c1 = UIS.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then fertig = true end
-	end)
-	local start = os.clock()
-	while not fertig and os.clock() - start < sek do task.wait() end
-	c1:Disconnect()
-end
-
 local kameraFuehren, kameraArt, flugAnzeigen -- eine Kamera vom Aufladen bis zur Landung; flugAnzeigen(true) holt die Anzeigen am Rand zurueck
 do
 	kameraFuehren = function(pos, regler)
@@ -954,7 +826,9 @@ do
 	end
 end
 
--- ===== Die ganze Sequenz: Flug -> Tier-Sicht -> Bodenkamera -> Ergebnis =====
+-- ===== Die ganze Sequenz: Flug -> Enthuellung =====
+local Enthuellung = require(RS:WaitForChild("PetRevealController"))
+local enthVor -- vorbereitete Enthuellung, solange die Blase fliegt
 local function sequenz(res, startPos, blase, innen, regler)
 	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
 	local D_BLASE = if res.spezial then require(RS[SPEZIAL[res.spezial].modul]).GROESSE else 7
@@ -988,10 +862,12 @@ local function sequenz(res, startPos, blase, innen, regler)
 	end
 	local fwd = (ziel - startPos).Unit
 	fwd = Vector3.new(fwd.X, 0, fwd.Z).Unit
+	enthVor = Enthuellung.vorbereiten({ res = res, ziel = ziel }) -- Tier bauen und laden, waehrend die Blase fliegt
 	kameraArt = res.spezial or "normal"
 	local kamera = regler and regler.kameraBild or kameraFuehren(blase.Position, regler)
 	FlugRegler.flug({ regler = regler, blase = blase, innen = innen, start = startPos, weite = res.weite, drift = res.drift, dauer = res.dauer, groesse = D_BLASE, jeBild = function(t, pos, bild) -- Bahn wie immer (FlugDaten.bahn)
 		kamera(bild, fwd, t)
+		enthVor:flugBild(cam)
 		if not regler then speedLinienSetzen(math.clamp((1 - t) * 1.4, 0, 1) * 0.75) end -- sonst raeumliche Tempolinien aus FlugSinne
 		local biom, g = D.biomBei(pos.Z)
 		flugGlueck.Text = string.gsub(string.format("%.2fX Glück", g * bonus), "%.", ",")
@@ -1005,251 +881,15 @@ local function sequenz(res, startPos, blase, innen, regler)
 	end })
 	if regler then regler:landen() end -- Schweife, Fluegel und Ton blenden weich aus, die Haut bleibt
 	speedLinienSetzen(0)
-	if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end
 	xSchild:Destroy()
-	-- Landung: Quetschen + Wasserspritzer (Storyboard Panel 7)
-	spritzer(Vector3.new(ziel.X, 0.2, ziel.Z), if episch then 1.4 else 1)
-	for i = 1, 14 do
-		local q = math.sin(i / 14 * math.pi) * 0.3 * (1 - i / 20)
-		blase.Size = Vector3.new(D_BLASE * (1 + q), D_BLASE * (1 - q), D_BLASE * (1 + q))
-		blase.CFrame = CFrame.new(ziel - Vector3.new(0, D_BLASE * q / 2, 0))
-		innen.Size, innen.CFrame = blase.Size * 0.97, blase.CFrame
-		RunService.RenderStepped:Wait()
-	end
-	blaseSetzen(blase, innen, ziel, D_BLASE)
-	local komet = blase:FindFirstChild("Komet")
-	if komet then komet.Enabled = false end
 	flugHUD.Visible = false
 	zonenFrame.Visible = false
-
-	-- Tier vorbereiten
-	local tier = TM.bauen(res.art, res.groesse, res.material, res.tierId)
-	local h = TM.hoehe(tier)
-	local kurz = (not res.neu) and res.selten == "Gewoehnlich"
-	local chanceZiel = res.chance
-	local reihenfolge = {}
-	local nZeichen = utf8.len(res.name)
-	for i = 1, nZeichen do reihenfolge[i] = i end
-	for i = nZeichen, 2, -1 do
-		local j = rng:NextInteger(1, i)
-		reihenfolge[i], reihenfolge[j] = reihenfolge[j], reihenfolge[i]
-	end
-	local function spannung(anteil)
-		anteil = math.clamp(anteil, 0, 1)
-		local n = math.max(1, math.floor(chanceZiel ^ anteil + 0.5))
-		enthChance.Text = "1 in " .. D.format(n)
-		local t1, f1 = titelFuer(n)
-		enthTitel.Text = t1
-		enthTitel.TextColor3 = f1
-		strahlen.Visible = n >= 50
-		for _, s in strahlen:GetChildren() do
-			if s:IsA("Frame") then s.BackgroundColor3 = f1 end
-		end
-		enthWort.Text = lueckenWort(res.name, anteil * 0.85, reihenfolge)
-	end
-
-	-- Silhouette: Farben merken, Tier bleibt schwarz bis zur Enthuellung
-	local farben, effekte = {}, {}
-	for _, p in tier:GetDescendants() do
-		if p:IsA("BasePart") and p.Transparency < 1 then
-			farben[p] = { p.Color, p.Material, p:IsA("MeshPart") and p.TextureID or nil }
-			if p:IsA("MeshPart") then p.TextureID = "" end
-			p.Color = rgb(15, 15, 25)
-			p.Material = Enum.Material.SmoothPlastic
-		elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
-			effekte[p] = true
-			p.Enabled = false
-		end
-	end
-	local function farbeZurueck()
-		for p, f in farben do
-			p.Color, p.Material = f[1], f[2]
-			if f[3] then p.TextureID = f[3] end
-		end
-		for e in effekte do e.Enabled = true end
-	end
-
-	local rang = D.Seltenheit[res.selten].rang
-	local schnell = status.Einstellungen and status.Einstellungen.Schnell and rang <= 2
-	local istGross = (res.groesse or 1) >= 2 or rang >= 5
-	local ausmass = tier:GetExtentsSize()
-	local endD = math.max(D_BLASE, math.max(h, ausmass.Z, ausmass.X) * 1.25)
-	local mitte = Vector3.new(ziel.X, endD / 2 - h / 2, ziel.Z)
-	local winkel = math.rad(rng:NextNumber(-30, 30))
-	local dir = Vector3.new(math.sin(winkel), 0, math.cos(winkel)) -- Tier kommt von weiter hinten im Tal
-	local k = math.max(1, h / 3, endD / 8)
-	local seite = dir:Cross(Vector3.yAxis).Unit
-	if math.sign(seite.X) == math.sign(ziel.X) then seite = -seite end -- Kamera zur Schluchtmitte hin
-	local camPos = ziel + dir * (9 * k) + seite * math.min(3 * k, 8) + Vector3.new(0, 1.3 * k - D_BLASE / 2 + 0.5, 0)
-	camPos = Vector3.new(math.clamp(camPos.X, -(SB - 10), SB - 10), camPos.Y, camPos.Z)
-	enthNeu.Text, enthInfo.Text, enthWeiter.Text, enthGroesse.Text = "", "", "", ""
-
-	if schnell then
-		-- Schnelle Enthuellung: Tier ploppt direkt in die Blase
-		enthHUD.Visible = true
-		spannung(0.9)
-		cam.FieldOfView = 75
-		cam.CFrame = CFrame.lookAt(camPos, ziel + Vector3.new(0, 1, 0))
-		tier:PivotTo(CFrame.lookAt(mitte, Vector3.new(camPos.X, mitte.Y, camPos.Z)))
-		tier.Parent = seqOrdner
-		blase:SetAttribute("Sicht", 0.35)
-		blaseSetzen(blase, innen, Vector3.new(ziel.X, endD / 2, ziel.Z), endD)
-		task.wait(0.2)
-	else
-		-- 3) Tier-Sicht: man ist das Tier und laeuft zur Blase
-		if episch then -- Iris schliesst sich um die Blase (Storyboard MAX Panel 5)
-			cam.CFrame = CFrame.lookAt(ziel + Vector3.new(0, 4, -18), ziel)
-			irisAuf(3600, 340, 0.45)
-			task.wait(0.35)
-			irisAuf(340, 0, 0.18)
-			schwarz.BackgroundTransparency = 0
-		else
-			blende(0, 0.25)
-		end
-		local auge = math.max(1.3, h * 0.8)
-		local povStart = ziel + dir * (34 + endD)
-		povStart = Vector3.new(math.clamp(povStart.X, -(SB - 10), SB - 10), povStart.Y, povStart.Z)
-		local povEnde = ziel + dir * (D_BLASE / 2 + 4 + h * 0.6)
-		cam.FieldOfView = 100
-		vignette.Visible = true
-		enthHUD.Visible = true
-		spannung(0)
-		if episch then
-			iris.Visible = false
-			blende(1, 0.25)
-		else
-			blende(1, 0.25)
-		end
-		local povDauer = if kurz then 0.7 else 2.0
-		local schrittTempo = if h > 6 then 5 elseif h > 3 then 8 else 13
-		local beben = if h > 6 then 0.25 else 0
-		local start3 = os.clock()
-		while true do
-			local t = math.min((os.clock() - start3) / povDauer, 1)
-			local p = povStart:Lerp(povEnde, t)
-			local wipp = math.sin(os.clock() * schrittTempo) * 0.12 * auge
-			local seit = math.cos(os.clock() * schrittTempo * 0.5) * 0.06 * auge
-			local stoss = if math.abs(math.sin(os.clock() * schrittTempo)) > 0.97 then rng:NextNumber(-1, 1) * beben else 0
-			cam.CFrame = CFrame.lookAt(Vector3.new(p.X + stoss, auge + wipp, p.Z), ziel + Vector3.new(seit, auge * 0.6, 0))
-			spannung(t * 0.45)
-			if t >= 1 then break end
-			RunService.RenderStepped:Wait()
-		end
-
-		-- 4) Schnitt: Bodenkamera, Tier (Silhouette) laeuft vorbei in die Blase
-		blende(0, 0.12)
-		vignette.Visible = false
-		cam.FieldOfView = 75
-		cam.CFrame = CFrame.lookAt(camPos, ziel + Vector3.new(0, 1, 0))
-		local laufStart = camPos + dir * (5 * k) - seite * math.min(4.5 * k, 12)
-		laufStart = Vector3.new(math.clamp(laufStart.X, -(SB - 10), SB - 10), 0, laufStart.Z)
-		local laufEnde = Vector3.new(ziel.X, 0, ziel.Z) + dir * (D_BLASE / 2 + h * 0.4)
-		tier:PivotTo(CFrame.new(laufStart))
-		tier.Parent = seqOrdner
-		blende(1, 0.12)
-		local laufDauer = if kurz then 0.7 else 1.8
-		task.spawn(function()
-			local s0 = os.clock()
-			while os.clock() - s0 < laufDauer do
-				spannung(0.45 + (os.clock() - s0) / laufDauer * 0.45)
-				RunService.RenderStepped:Wait()
-			end
-		end)
-		tierLaufen(tier, laufStart, laufEnde, laufDauer, math.min(0.6, h * 0.12))
-
-		-- 5) Sprung in die Blase; bei grossen Tieren dehnt sich die Blase in Stoessen
-		blase:SetAttribute("Sicht", 0.35) -- COSMIC BUBBLE / TORNADO: Galaxie und Schillerhaut werden blasser, damit das Tier gut zu sehen ist
-		local sprungVon = tier:GetPivot()
-		local sprungD = if istGross then D_BLASE + (endD - D_BLASE) * 0.35 else endD
-		local s0 = os.clock()
-		while true do
-			local t = math.min((os.clock() - s0) / 0.4, 1)
-			local p = sprungVon.Position:Lerp(mitte, t) + Vector3.new(0, math.sin(math.pi * t) * h * 0.8, 0)
-			tier:PivotTo((sprungVon - sprungVon.Position) + p)
-			local dNow = D_BLASE + (sprungD - D_BLASE) * t
-			blaseSetzen(blase, innen, Vector3.new(ziel.X, dNow / 2, ziel.Z), dNow)
-			if t >= 1 then break end
-			RunService.RenderStepped:Wait()
-		end
-		tier:PivotTo(CFrame.lookAt(mitte, Vector3.new(camPos.X, mitte.Y, camPos.Z)))
-		if istGross then
-			local aktuell = sprungD
-			for stufe = 1, 3 do
-				local nach = D_BLASE + (endD - D_BLASE) * (0.35 + stufe * 0.65 / 3)
-				local s1 = os.clock()
-				while true do
-					local t = math.min((os.clock() - s1) / 0.28, 1)
-					local d = aktuell + (nach - aktuell) * t + math.sin(t * math.pi) * 0.12 * nach
-					blaseSetzen(blase, innen, Vector3.new(ziel.X, d / 2, ziel.Z), d)
-					if t >= 1 then break end
-					RunService.RenderStepped:Wait()
-				end
-				aktuell = nach
-				task.wait(0.18)
-			end
-		end
-		-- Hit-Stop + Wackeln
-		task.wait(0.1)
-		local wackel = if res.chance >= 50 then 0.5 elseif res.chance >= 10 then 0.3 else 0.15
-		for i = 1, 12 do
-			local f = 1 + math.sin(i * 1.3) * 0.08 * (1 - i / 12)
-			blase.Size = Vector3.new(endD * f, endD / f, endD * f)
-			cam.CFrame = CFrame.lookAt(camPos + Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-1, 1), 0) * wackel * (1 - i / 12), ziel + Vector3.new(0, 1, 0))
-			RunService.RenderStepped:Wait()
-		end
-	end
-	blaseSetzen(blase, innen, Vector3.new(ziel.X, endD / 2, ziel.Z), endD)
-
-	-- 6) Ergebnis: weisser Blitz, Tier bekommt seine Farben
-	farbeZurueck()
-	blitz.BackgroundTransparency = 0.15
-	TweenService:Create(blitz, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-	spannung(1)
-	enthWort.Text = gross(res.name)
-	enthWort.TextColor3 = D.Seltenheit[res.selten].farbe
-	enthGroesse.Text = D.Groessen[res.groesse or 1].name
-	enthInfo.Text = D.Seltenheit[res.selten].name .. " · $" .. D.format(res.einkommen) .. "/s"
-	enthInfoBand.ImageColor3 = rgb(255, 255, 255):Lerp(D.Seltenheit[res.selten].farbe, 0.55)
-	enthNeu.Text = if res.neu then "NEU!" else ""
-	if res.chance >= 10 or episch then konfetti() end
-	local krone
-	if episch then -- goldene Krone + Regenbogenstrahlen (Storyboard MAX Panel 6)
-		local cf, gr = tier:GetBoundingBox()
-		krone = kroneBauen(CFrame.new(cf.Position + Vector3.new(0, gr.Y / 2 + 1.2, 0)))
-		strahlen.Visible = true
-		local i = 0
-		for _, st in strahlen:GetChildren() do
-			if st:IsA("Frame") then st.BackgroundColor3 = Color3.fromHSV((i / 12) % 1, 0.65, 1); i += 1 end
-		end
-	end
-	local zurueckPos = camPos + dir * (4 * k) + Vector3.new(0, 2 * k, 0)
-	TweenService:Create(cam, TweenInfo.new(0.8, Enum.EasingStyle.Quad), { CFrame = CFrame.lookAt(zurueckPos, Vector3.new(ziel.X, endD / 2, ziel.Z)) }):Play()
-	task.wait(0.5)
-	enthWeiter.Text = "Tippe zum Fortfahren"
-	warteKlickOder(if kurz or schnell then 2.5 else 6)
-	strahlen.Visible = false
-
-	-- 7) Blase steigt auf und schwebt zurueck
-	local hoch = TweenService:Create(blase, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = blase.CFrame + Vector3.new(0, 30, 0) })
-	hoch:Play()
-	local tierHoch = tier:GetPivot()
-	task.spawn(function()
-		local s1 = os.clock()
-		while os.clock() - s1 < 0.6 do
-			local t = (os.clock() - s1) / 0.6
-			tier:PivotTo(tierHoch + Vector3.new(0, 30 * t * t, 0))
-			innen.CFrame = blase.CFrame
-			RunService.RenderStepped:Wait()
-		end
-	end)
-	blende(0, 0.5)
-	enthHUD.Visible = false
-	enthWort.TextColor3 = rgb(255, 255, 255)
-	if krone then krone:Destroy() end
-	tier:Destroy()
-	blase:Destroy()
-	kameraZurueck()
-	blende(1, 0.35)
+	-- 3) Enthuellung: ab hier fuehrt PetRevealController (Tier, Kamera, Licht, Ton, Anzeige) und gibt am Ende alles zurueck
+	local vor = enthVor
+	enthVor = nil
+	return Enthuellung.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = D_BLASE, cam = cam, zurueck = kameraZurueck, krone = episch and kroneBauen or nil,
+		schnell = status.Einstellungen and status.Einstellungen.Schnell,
+		anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end })
 end
 
 -- ===== Pusten: in den Kreis, waagerechte Leiste, Puste-Animation mit Blasenstab =====
@@ -1622,7 +1262,7 @@ local function pusteAnimation(res)
 	return blase, innen, ziel, regler
 end
 if RunService:IsStudio() then -- nur fuer das Testmenue FlugTest.client.lua, gibt es im echten Spiel nicht
-	_G.BubbleTest = { puste = pusteAnimation, ordner = seqOrdner, zurueck = kameraZurueck, frei = function() return not pustetGerade end, belegen = function(an) pustetGerade = an end, haut = blaseBauen, kamera = function(art, pos, regler) kameraArt = art return kameraFuehren(pos, regler) end, anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end end }
+	_G.BubbleTest = { puste = pusteAnimation, ordner = seqOrdner, zurueck = kameraZurueck, frei = function() return not pustetGerade end, belegen = function(an) pustetGerade = an end, haut = blaseBauen, kamera = function(art, pos, regler) kameraArt = art return kameraFuehren(pos, regler) end, anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end }
 end
 
 local function pusten()
@@ -1670,15 +1310,13 @@ local function pusten()
 	if not ok2 then
 		warn("Sequenz-Fehler:", err)
 		seqOrdner:ClearAllChildren()
+		if enthVor then enthVor:weg() enthVor = nil end
 		kameraZurueck()
-		vignette.Visible = false
-		enthHUD.Visible = false
 		flugHUD.Visible = false
+		zonenFrame.Visible = false
 		speedLinien.Visible = false
-		iris.Visible = false
-		schwarz.BackgroundTransparency = 1
 	end
-	if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end
+	if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true
 	versteckAb = math.huge
 	rucksackZeichnen()
 	if tierFenster.Visible then tierFensterZeichnen() end
@@ -1791,9 +1429,9 @@ local optZeichnen
 do
 	local schalter = {}
 	for i, o in {
-		{ "Schnell", "Weite", "Schnelle Enthüllung", "Überspringt die Tier-Sicht bei gewöhnlichen und ungewöhnlichen Tieren." },
-		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei besonderen Seifenblasen." },
-		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und schnelles Flackern bei besonderen Seifenblasen." },
+		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kurze Fassung bei gewöhnlichen und ungewöhnlichen Tieren, die du schon kennst." },
+		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei Seifenblasen und Enthüllungen." },
+		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und Flackern bei Seifenblasen und Enthüllungen." },
 	} do
 		local z = N.zeile({ Name = o[1], Size = UDim2.new(1, 0, 0, 104), Position = UDim2.fromOffset(0, (i - 1) * 116), Parent = optInhalt })
 		U.icon(o[2], { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(14, 20), Parent = z })

@@ -89,10 +89,10 @@ end
 
 function R:folgen() -- sofort nachruecken, sobald die Blase bewegt wird
 	local p = self.blase.Position
-	if p == self.pos or not self.nabe then return end
+	if p == self.pos then return end
 	self.pos = p
 	local cf = CFrame.new(p)
-	self.nabe.CFrame = cf
+	if self.nabe then self.nabe.CFrame = cf end -- nach der Landung sind die Effekte weg, die Haut muss der Blase weiter folgen
 	if self.hautteil then self.hautteil.CFrame = cf end
 end
 
@@ -361,6 +361,7 @@ function R:schritt(dt)
 	if a < 0 and a > -lz then dehn.w += (0.008 * self.sammeln + 0.02 * self.druck) * math.sin(u * 63) * (if a > -lz * 0.15 then 0.15 else 1) end -- vibriert unter dem Druck
 	local w = u * 0.9 * tempo + 2 * math.noise(u * 0.4, 2) + self.wellen * 40
 	dehn.g = (cam.RightVector * math.cos(w) + cam.UpVector * math.sin(w)).Unit
+	if self.form then self.form(dehn) end -- Enthuellung: das Tier drueckt von innen
 
 	if lebt and self.haut then
 		self.haut:schritt(dt, if self.art == "normal" then 1 else weich(stufe(t, self.los - 0.7, self.los - 0.15)))
