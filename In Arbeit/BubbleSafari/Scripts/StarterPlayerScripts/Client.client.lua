@@ -13,6 +13,7 @@ local U = require(RS:WaitForChild("UIStil"))
 local N = require(RS:WaitForChild("NeuUI")) -- Look der Oberflaeche: Fenster, Knoepfe, Karten
 local S = require(RS:WaitForChild("ShopDaten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
+task.spawn(function() require(RS:WaitForChild("Overcharge")).laden() end)
 local Remotes = RS:WaitForChild("Remotes")
 local R = {}
 for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten", "AlleVerkaufen", "PustKreis" } do
@@ -935,7 +936,7 @@ end
 -- ===== Die ganze Sequenz: Flug -> Tier-Sicht -> Bodenkamera -> Ergebnis =====
 local function sequenz(res, startPos, blase, innen)
 	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
-	local D_BLASE = 7
+	local D_BLASE = if res.overcharge then require(RS.Overcharge).GROESSE else 7
 	if not blase then -- 1) Blase waechst am Stab (ohne Puste-Animation)
 		blase, innen = blaseBauen(seife.farbe)
 		for i = 1, 15 do
@@ -1403,6 +1404,14 @@ local function pusteAnimation(res)
 	local blase, innen = blaseBauen(if episch then rgb(255, 235, 150) else seife.farbe)
 	blase.Size = Vector3.zero
 	innen.Size = Vector3.zero
+	if res.overcharge then -- seltene Spezialanimation (3 %): Bewegung, Effekte, Ton und Kamera in ReplicatedStorage/Overcharge
+		return require(RS.Overcharge).eigen({ figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = Vector3.new(0, 9, 0),
+			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
+			local schrift = grosserText("OVERCHARGE!", res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", rgb(110, 235, 255))
+			schrift.Parent.Position = UDim2.new(0.5, -350, 0.03, 0) -- ganz oben, damit die Blase frei bleibt
+			if episch then konfetti() end
+		end })
+	end
 	local vorne = hrp.CFrame.LookVector
 	local funkenRein -- MAX: goldene Funken fliegen in die Blase (Storyboard MAX Panel 3)
 	local wirbel = {}
@@ -1597,7 +1606,7 @@ local function pusten()
 		leisteBlitzt = false
 		pustLeiste.Visible = false
 	end
-	if res.zone ~= "max" then -- MAX zeigt die epische Animation selbst an
+	if res.zone ~= "max" and not res.overcharge then -- MAX und OVERCHARGE: Text kommt erst in der Animation; MAX zeigt die epische Animation selbst an
 		grosserText(qText .. "  x" .. (res.multi or 1), "Glück" .. (if res.serie > 0 then " · Serie x" .. res.serie .. " (+" .. res.serie * 10 .. "%)" else ""),
 			if res.zone == "perfekt" then rgb(120, 255, 140) elseif res.zone == "gut" then rgb(255, 220, 80) else rgb(255, 120, 120))
 	end

@@ -54,6 +54,7 @@ local WARTE = {
 	hoch = -0.03, vor = 0, neig = 0, taille = 0, dreh = 0, kopf = 0,
 	rX = 18, rE = 62, rM = 0.15, rA = 6, lX = 2, lE = 12, lM = 0, lA = 6,
 	fR = 0.1, fL = -0.06, fRh = 0, fLh = 0, sp = 4, stab = -28,
+	sch = 0, schv = 0, -- Schultern hoch / nach vorn (in Armlaengen)
 }
 local function pose(t, basis)
 	local p = table.clone(basis or WARTE)
@@ -81,6 +82,20 @@ local M_PUST = pose({ hoch = -0.13, vor = 0.16, neig = -9, taille = -17, kopf = 
 local M_STOSS = pose({ hoch = -0.2, vor = -0.42, neig = 17, taille = 20, kopf = 2, rX = 112, rE = 8, rM = 0.3, lX = 95, lE = 15, lM = -0.6, lA = 20, stab = -30, sp = 12, fR = -0.1, fRh = 0.22, fL = -0.42 }, M_HOCH)
 local M_JUBEL = pose({ hoch = -0.02, vor = -0.25, neig = 2, taille = 9, kopf = 16, rX = 166, rE = 8, rM = 0, rA = 12, lX = 168, lE = 8, lM = 0, lA = 14, stab = 8, sp = 12, fR = -0.2, fL = -0.4 }, M_HOCH)
 
+-- OVERCHARGE (selten, Effekte + Kamera in Overcharge.lua): zucken, anspannen, tief einatmen, Stillstand, Entladung, Rueckstoss mit zwei Schritten
+local O_BEREIT = pose({ taille = 5, rE = 55, hoch = -0.05, rM = 0.8 }, HOCH)
+local O_ZUCK = pose({ hoch = -0.1, taille = -9, neig = -2, kopf = 3, sch = 0.13, schv = 0.05, rX = 56, rE = 78, lX = 26, lE = 72, lA = 14, sp = 8, stab = 4 }, HOCH)
+local O_SPANN = pose({ hoch = -0.13, taille = 4, neig = 1, kopf = 11, sch = 0.15, rX = 50, rE = 66, rM = 0.7, rA = 10, lX = -12, lE = 52, lA = 30, sp = 14, fR = 0.12, fL = -0.12, stab = 2 }, HOCH)
+local O_LUFT = pose({ hoch = -0.25, vor = -0.17, neig = 9, taille = 20, kopf = 20, sch = 0.12, schv = -0.13, rX = 26, rE = 84, rA = 12, lX = -58, lE = 58, lA = 36, fR = 0.2, fL = -0.18, stab = -14 }, O_SPANN)
+local O_KRIT = pose({ hoch = -0.28, vor = -0.2, neig = 11, taille = 23, sch = 0.17, lX = -66, lE = 72, lA = 40, rE = 90 }, O_LUFT)
+local O_BUMM = pose({ hoch = -0.17, vor = 0.24, neig = -15, taille = -27, kopf = 6, sch = 0.02, schv = 0.16, rX = 46, rE = 22, rM = 0.8, rA = 4, lX = -78, lE = 12, lA = 32, fR = 0.34, fL = -0.4, stab = -10 }, O_SPANN)
+local O_HALT = pose({ hoch = -0.14, vor = 0.2, neig = -12, taille = -21, kopf = 10, lX = -66 }, O_BUMM)
+local O_R1 = pose({ hoch = -0.1, vor = -0.28, neig = 20, taille = 18, kopf = -8, sch = 0.08, schv = 0, rX = 138, rE = 16, rM = 0, rA = 30, lX = 88, lE = 14, lA = 48, fR = -0.14, fRh = 0.3, fL = -0.34, stab = -30 }, O_SPANN)
+local O_R2 = pose({ hoch = -0.19, vor = -0.44, neig = 23, taille = 14, dreh = 12, fR = -0.6, fRh = 0, fL = -0.36, rX = 82, rA = 62, lA = 52, lX = 150 }, O_R1)
+local O_R3 = pose({ hoch = -0.13, vor = -0.58, neig = 13, taille = 5, dreh = -12, fR = -0.6, fL = -0.62, fLh = 0.27, rX = 125, rA = 34, lA = 66, lX = 46 }, O_R2)
+local O_R4 = pose({ hoch = -0.18, vor = -0.56, neig = -8, taille = -15, dreh = -5, kopf = 8, fR = -0.5, fL = -0.86, fLh = 0, rX = 62, rE = 24, rA = 48, lA = 58, lX = -34 }, O_R3)
+local O_AUF = pose({ hoch = -0.07, vor = -0.52, neig = 1, taille = 3, dreh = 0, kopf = 5, sch = 0, rX = 34, rE = 58, rM = 0.6, rA = 4, lX = 34, lE = 62, lM = 0.6, lA = 0, sp = 8, fR = -0.42, fL = -0.66, stab = -20 }, O_R4)
+
 -- Dauer der Abschnitte in Sekunden: heben, luft (Ausholen), pusten, reaktion, los (Kamera folgt der Blase)
 local ZEIT = {
 	schwach = { 0.25, 0.25, 0.6, 0.5, 0.4 },
@@ -90,6 +105,11 @@ local ZEIT = {
 }
 -- Gibt Zeiten und Schluesselbilder { Zeit, Pose, Art } zurueck; Art: "weich" (Standard), "raus" (schnell los, sanft an), "rein"
 local function ablauf(zone, schnell)
+	if zone == "overcharge" then -- feste Zeiten, passend zu Overcharge.lua und zur Tonspur
+		return { art = "overcharge", luft = 0.4, pust = 1.1, loesen = 1.45, flug = 2.8, ende = 3.25, bilder = {
+			{ 0, WARTE }, { 0.16, O_BEREIT }, { 0.23, O_ZUCK, "raus" }, { 0.4, O_SPANN }, { 0.48, O_SPANN }, { 1.1, O_LUFT }, { 1.37, O_KRIT }, { 1.45, O_KRIT },
+			{ 1.54, O_BUMM, "raus" }, { 1.9, O_HALT }, { 2.0, O_R1, "raus" }, { 2.12, O_R2 }, { 2.22, O_R3 }, { 2.36, O_R4 }, { 2.62, O_AUF }, { 2.95, O_AUF }, { 3.3, WARTE } } }
+	end
 	local art = if zone == "max" then "max" elseif schnell then "schnell" elseif zone == "schwach" then "schwach" else "normal"
 	local z = ZEIT[art]
 	local a, b = z[1], z[1] + z[2]
@@ -176,6 +196,7 @@ function P.neu(char)
 		local e1, e2 = punkt(char, "RightLowerArm", "RightElbowRigAttachment"), punkt(char, "RightLowerArm", "RightWristRigAttachment")
 		local schulter = punkt(char, "UpperTorso", "RightShoulderRigAttachment")
 		local arm = if s1 and s2 and e1 and e2 then (s1 - s2).Magnitude + (e1 - e2).Magnitude else 1.6
+		self.arm = arm
 		self.mitte = math.deg(math.asin(math.clamp((if schulter then math.abs(schulter.X) else 1) / arm, 0, 0.8))) -- so weit dreht der Arm, bis die Hand vor der Koerpermitte ist
 	else
 		local torso = char:FindFirstChild("Torso")
@@ -243,12 +264,21 @@ function P:schritt(dt)
 			p.rX += z * 1.3
 			p.lX += z * 1.3
 		end
+		if self.lauf.art == "overcharge" and t > 0.45 and t < 1.37 then -- Zittern unter der Ladung, steht vor dem Knall still
+			local z = math.clamp((t - 0.45) / 0.92, 0, 1) ^ 1.6
+			p.taille += math.noise(jetzt * 31, 1) * 3.4 * z
+			p.dreh += math.noise(jetzt * 34, 2) * 4 * z
+			p.kopf += math.noise(jetzt * 29, 3) * 5 * z
+			p.lX += math.noise(jetzt * 37, 4) * 9 * z
+			p.rX += math.noise(jetzt * 36, 5) * 5 * z
+			p.sch += math.noise(jetzt * 40, 6) * 0.03 * z
+		end
 		if t > self.lauf.ende + 0.35 then self.lauf = nil end
 	else
 		p = table.clone(WARTE)
 	end
 	-- Atmen + Wippen (beim Ablauf fast aus)
-	local ruhe = if self.lauf then 0.25 else 1
+	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" then 0 else 0.25) else 1
 	local s1, s2 = math.sin(jetzt * 2.6 + self.phase), math.sin(jetzt * 1.3 + self.phase)
 	p.hoch += (s1 - 1) * 0.012 * ruhe
 	p.taille += s1 * 1.2 * ruhe
@@ -271,8 +301,9 @@ function P:schritt(dt)
 		self:setzen("Neck", CFrame.Angles(rad(p.kopf - (p.taille + p.neig) * 0.45), rad(-p.dreh * 0.8), 0))
 		-- Arme: Neigung des Rumpfs herausrechnen, damit die Hand vor dem Gesicht bleibt
 		local k = -(p.taille + p.neig) * 0.6
-		self:setzen("RightShoulder", CFrame.Angles(0, rad(p.rM * self.mitte - p.dreh), rad(p.rA)) * CFrame.Angles(rad(p.rX + k), 0, 0))
-		self:setzen("LeftShoulder", CFrame.Angles(0, rad(-p.lM * self.mitte - p.dreh), rad(-p.lA)) * CFrame.Angles(rad(p.lX + k), 0, 0))
+		local heb = CFrame.new(0, p.sch * self.arm, -p.schv * self.arm)
+		self:setzen("RightShoulder", heb * CFrame.Angles(0, rad(p.rM * self.mitte - p.dreh), rad(p.rA)) * CFrame.Angles(rad(p.rX + k), 0, 0))
+		self:setzen("LeftShoulder", heb * CFrame.Angles(0, rad(-p.lM * self.mitte - p.dreh), rad(-p.lA)) * CFrame.Angles(rad(p.lX + k), 0, 0))
 		self:setzen("RightElbow", CFrame.Angles(rad(p.rE), 0, 0))
 		self:setzen("LeftElbow", CFrame.Angles(rad(p.lE), 0, 0))
 	else

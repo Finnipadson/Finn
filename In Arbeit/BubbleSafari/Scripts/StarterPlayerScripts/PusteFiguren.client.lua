@@ -1,10 +1,11 @@
 -- Bubble Safari: Mitspieler beim Pusten zeigen (LocalScript). Bewegung, Stab und eine einfache Blase; Kamera, Texte und grosse Effekte gibt es nur beim Spieler selbst.
--- Server setzt das Attribut "PustKreis" an der Figur und meldet jedes Pusten ueber Remotes.PusteZeigen(spieler, zone, seife, schnell).
+-- Server setzt das Attribut "PustKreis" an der Figur und meldet jedes Pusten ueber Remotes.PusteZeigen(spieler, zone, seife, schnell, overcharge).
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local D = require(RS:WaitForChild("Daten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
+local Overcharge = require(RS:WaitForChild("Overcharge"))
 local zeigen = RS:WaitForChild("Remotes"):WaitForChild("PusteZeigen")
 local ich = Players.LocalPlayer
 local WEITE = 220 -- weiter weg nichts animieren (Handy)
@@ -38,11 +39,11 @@ task.spawn(function()
 	end
 end)
 
-zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell)
+zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, overcharge)
 	abgleichen()
 	local f = figuren[p]
 	if not f then return end
-	local lauf = f:spielen(zone, schnell)
+	local lauf = f:spielen(if overcharge then "overcharge" else zone, schnell)
 	local s = D.Seifen[seife] or D.Seifen[1]
 	local b = Instance.new("Part")
 	b.Name, b.Shape, b.Size, b.Material = "BlaseMitspieler", Enum.PartType.Ball, Vector3.one * 0.1, Enum.Material.ForceField
@@ -53,6 +54,32 @@ zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell)
 	local gross = if zone == "max" then 6 elseif zone == "schwach" then 3 else 4.5
 	local vorne = f.hrp.CFrame.LookVector
 	local start
+	if overcharge then -- seltene Spezialanimation: gleiche Effekte, weniger Teilchen, keine Kamera
+		local innen = b:Clone()
+		innen.Name, innen.Material, innen.Parent = "Innen", Enum.Material.Glass, b
+		local ov = Overcharge.neu({ figur = f, blase = b, innen = innen })
+		local ok, err = pcall(function()
+			while not f.tot and f.hrp.Parent do
+				local t = os.clock() - lauf.start
+				if t >= lauf.ende then break end
+				b.Transparency = if t < lauf.pust then 1 else 0
+				ov:schritt(t)
+				RunService.RenderStepped:Wait()
+			end
+		end)
+		ov:weg()
+		innen:Destroy()
+		if not ok then warn("Overcharge Mitspieler:", err) end
+		local t0, von = os.clock(), b.Position
+		while ok and not f.tot and os.clock() - t0 < 1.4 do -- davonfliegen
+			local a = os.clock() - t0
+			b.Position = von + vorne * 22 * a * a + Vector3.yAxis * 3 * a
+			b.Transparency = math.clamp((a - 0.6) / 0.8, 0, 1)
+			RunService.RenderStepped:Wait()
+		end
+		b:Destroy()
+		return
+	end
 	while not f.tot do
 		local t = os.clock() - lauf.start
 		if t > lauf.ende + 1.6 then break end

@@ -218,6 +218,15 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - MAX: Aura, Licht und Funken schwächer, Kamera näher, sonst war die Figur nicht zu sehen.
 - Testen: Figur mehrfach klonen, `PusteFigur.neu(klon)`, `lauf.start` festhalten → alle Phasen als Standbild-Reihe. Dafür eine eigene `Camera` als `CurrentCamera` setzen (Spiel hält sein altes Kamera-Objekt fest), danach Play neu starten. Noch nicht mit zwei echten Spielern getestet, nur mit einer Kopie des Mitspieler-Skripts an der eigenen Figur; R6 ungetestet.
 
+## OVERCHARGE: seltene Spezialanimation (22.12.2026)
+- **3 %** aller gültigen Würfe (`D.OVERCHARGE_CHANCE` in `Daten.lua`), Server zieht sie erst nach allen Prüfungen und schickt `overcharge` in der Antwort + als 5. Wert in `PusteZeigen`. Rein optisch, ändert Glück/Tier nicht. „Schnelle Enthüllung“ kürzt sie nicht.
+- `ReplicatedStorage/Overcharge.lua`: Effekte, Blase, Kamera, Ton. `O.eigen(o)` = eigener Spieler, `O.neu` + `:schritt(t)` + `:weg()` = Mitspieler (halbe Teilchen, keine Kamera). Körper: Posen `O_*` + Art `overcharge` in `PusteFigur.lua` (neue Werte `sch`/`schv` = Schultern hoch/vor). Rückstoß ist nur Animation, die Figur bewegt sich nicht wirklich.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,4 einatmen · 1,1/1,19/1,28 Impulse · 1,37 Stillstand · 1,45 Knall · 1,9 Rückstoß · 2,8 Übergabe · 3,25 Flug. Blase 8,5 Studs, bleibt im Flug so groß.
+- Texturen + Ton: `UI/overcharge_bauen.py` → `UI/overcharge/` (Ton-Asset 102140898051015, Bild-IDs oben im Modul). Vorschau `UI/overcharge/vorschau.mp4`.
+- Testen (nur Studio): Attribut `TestOvercharge` am Spieler auf dem **Server** (true = immer, false = nie), dazu `TestZeiger` am Client.
+- **Fallen:** Beam/Trail legen die Bild-HÖHE entlang des Strahls. Beams mit nicht geladener Textur sind weiße Flächen → erst zeigen, wenn `PreloadAsync` Success meldet (`da[...]`); frisch hochgeladene Bilder brauchen ~5–10 min. Billboards hinken schnell wachsenden Teilen nach → einfache Kugel solange ausblenden. Kamera seitlich höchstens 13 Studs (Laterne). Studio-Fenster minimiert = Bilder/Videos ohne 3D. `LoadAsset` liefert nach PATCH manchmal noch das alte Paket → Prüfsumme vergleichen.
+- Nicht getestet: zwei echte Spieler, R6, Handy-Leistung.
+
 ## Neue Oberfläche + Robux-Shop (22.12.2026, Stil nach TikTok-Video des Users)
 - **Bausteine:** `ReplicatedStorage/NeuUI.lua` (`N.fenster{}`, `N.knopf`, `N.hudKnopf`, `N.zeile`, `N.flaeche`, `N.liste`, `N.tabs`, `N.balken`; Farben `N.FARBE`, `N.SELTEN`). Neue Fenster IMMER damit bauen; es ist immer nur ein Fenster offen. Symbole weiter mit `U.icon("Name")`, neuer Atlas `UI/neu_icons.py`.
 - **HUD:** unten links Pustkraft/Stufe/Geld (`HudLinks`), links Täglich + Shop + Tiere/Seifen/Index (`SeitenLeiste`, im Flug durch die Biom-Liste ersetzt), oben rechts Optionen + Boost-Uhren. Alles über `N.hudSkala()`.

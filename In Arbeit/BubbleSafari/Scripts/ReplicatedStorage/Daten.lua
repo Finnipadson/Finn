@@ -225,6 +225,7 @@ end
 -- Zeiger 0..1 (unten..oben) -> Faktor, Text
 -- Puste-Leiste (waagerecht, Zeiger 0..1): Mitte = MAX. Rueckgabe: Glueck-Multi, Text, Zonen-Id
 -- Der Multi erhoeht das Glueck (seltenere Tiere, GROSS/RIESIG), NICHT die Weite.
+D.OVERCHARGE_CHANCE = 0.03 -- seltene Spezialanimation beim Pusten (rein optisch, aendert Glueck und Tier nicht)
 D.LEISTE = { max = 0.025, perfekt = 0.09, gut = 0.26 } -- halbe Breite der Zonen um die Mitte
 function D.qualitaet(z)
 	local a = math.abs(z - 0.5)
