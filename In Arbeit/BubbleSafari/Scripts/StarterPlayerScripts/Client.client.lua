@@ -10,9 +10,10 @@ local Lighting = game:GetService("Lighting")
 local D = require(RS:WaitForChild("Daten"))
 local TM = require(RS:WaitForChild("TierModelle"))
 local U = require(RS:WaitForChild("UIStil"))
+local PusteFigur = require(RS:WaitForChild("PusteFigur"))
 local Remotes = RS:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten", "AlleVerkaufen" } do
+for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten", "AlleVerkaufen", "PustKreis" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -1447,6 +1448,7 @@ end)
 local gespeichertTempo = 16
 
 local imKreis, mussRaus = false, false
+local pustFigur -- eigene Figur im Kreis: Wartepose + Stab (PusteFigur)
 -- Leiste im Storyboard-Look: Holzrahmen (R_Balken), innen Farbzonen rot -> gelb -> gruen -> gold (Mitte = MAX), Zeiger mit Pfeil
 local pustLeiste = neu("Frame", { Size = UDim2.fromOffset(600, 50), Position = UDim2.new(0.5, -300, 1, -252), BackgroundTransparency = 1, Visible = false, Parent = gui })
 U.rahmen("Balken", { Size = UDim2.new(1, 28, 1, 28), Position = UDim2.fromOffset(-14, -14), ZIndex = 1, Parent = pustLeiste })
@@ -1497,6 +1499,8 @@ end
 
 local function kreisVerlassen(wegschicken)
 	imKreis = false
+	R.PustKreis:FireServer(false)
+	if pustFigur then pustFigur:loslassen() pustFigur = nil end
 	pustLeiste.Visible, raus.Visible = false, false
 	if steuerung then steuerung:Enable() end
 	local hum = spieler.Character and spieler.Character:FindFirstChildOfClass("Humanoid")
@@ -1513,12 +1517,15 @@ local function kreisVerlassen(wegschicken)
 	end
 end
 raus.Activated:Connect(function() if not pustetGerade then kreisVerlassen(true) end end)
-spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; pustLeiste.Visible, raus.Visible = false, false end)
+spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; if pustFigur then pustFigur:weg() pustFigur = nil end; pustLeiste.Visible, raus.Visible = false, false end)
 
 local function inKreisGleiten(hrp, hum)
 	local _, kreis = platte()
 	if not kreis then return end
 	imKreis = true
+	R.PustKreis:FireServer(true) -- Server: Tier aus der Hand, Mitspieler sehen die Wartepose
+	if pustFigur then pustFigur:weg() end
+	pustFigur = PusteFigur.neu(hrp.Parent)
 	if steuerung then steuerung:Disable() end
 	hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
 	hum.AutoRotate = false
@@ -1562,46 +1569,6 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 end)
 
--- ---------- Blasenstab in der Hand (aus kleinen Voxel-Bloecken) ----------
-local function stabBauen()
-	local m = Instance.new("Model")
-	m.Name = "HandStab"
-	local function block(name, size, cf, farbe, mat, extra)
-		local p = neu("Part", { Name = name, Size = size, CFrame = cf, Color = farbe, Material = mat or Enum.Material.SmoothPlastic, CanCollide = false, CanQuery = false, CanTouch = false, Massless = true, CastShadow = false, Parent = m })
-		if extra then for k, v in extra do p[k] = v end end
-		return p
-	end
-	local griff = block("Griff", Vector3.new(0.3, 0.3, 0.3), CFrame.new(), rgb(255, 140, 190))
-	m.PrimaryPart = griff
-	for i = 1, 4 do -- Stiel entlang -Y (zeigt beim gehobenen Arm nach vorne), rosa/weiss gestreift
-		block("Stiel", Vector3.new(0.26, 0.4, 0.26), CFrame.new(0, -0.2 - i * 0.4, 0), if i % 2 == 0 then rgb(255, 255, 255) else rgb(255, 140, 190))
-	end
-	local ringMitte = CFrame.new(0, -2.6, 0)
-	for k = 0, 13 do -- Ring in der Ebene senkrecht zum Stiel
-		local w = k / 14 * math.pi * 2
-		block("Ring", Vector3.new(0.28, 0.28, 0.28), ringMitte * CFrame.new(math.cos(w) * 0.75, 0, math.sin(w) * 0.75), rgb(255, 210, 70), Enum.Material.SmoothPlastic)
-	end
-	local film = block("Film", Vector3.new(0.05, 1.3, 1.3), ringMitte * CFrame.Angles(0, 0, math.rad(90)), rgb(200, 235, 255), Enum.Material.Glass, { Shape = Enum.PartType.Cylinder, Transparency = 0.45 })
-	local mitte = block("RingMitte", Vector3.new(0.1, 0.1, 0.1), ringMitte, rgb(255, 255, 255), nil, { Transparency = 1 })
-	for _, p in m:GetChildren() do
-		if p ~= griff then
-			local w = Instance.new("WeldConstraint")
-			w.Part0, w.Part1 = griff, p
-			w.Parent = p
-		end
-	end
-	return m, film, mitte
-end
-
-local function armGelenk(char)
-	local ua = char:FindFirstChild("RightUpperArm")
-	local m = ua and ua:FindFirstChild("RightShoulder")
-	if m then return m, char:FindFirstChild("RightHand"), "r15" end
-	local t = char:FindFirstChild("Torso")
-	m = t and t:FindFirstChild("Right Shoulder")
-	return m, char:FindFirstChild("Right Arm"), "r6"
-end
-
 local function partikel(eltern, props)
 	local e = Instance.new("ParticleEmitter")
 	for k, v in props do e[k] = v end
@@ -1617,40 +1584,9 @@ local function pusteAnimation(res)
 	if not (hrp and head) then return nil end
 	local episch = res.zone == "max"
 	local perfekt = res.zone == "perfekt"
-	local gelenk, hand, typ = armGelenk(char)
-	-- Gelenk drehen: Motor6D ueber C0, neue Avatare (AnimationConstraint, C0 nur lesbar) ueber Transform
-	local c0 = gelenk and gelenk:IsA("Motor6D") and gelenk.C0
-	local armX, armY = 0, 0
-	local function armSetzen()
-		if not gelenk then return end
-		local dreh = if typ == "r15" then CFrame.Angles(math.rad(armX), math.rad(armY), 0) else CFrame.Angles(0, 0, math.rad(armX))
-		if c0 then gelenk.C0 = c0 * dreh else gelenk.Transform = dreh end
-	end
-	local function arm(rx, ry) armX, armY = rx, ry; armSetzen() end
-	-- Oberkoerper (nur R15): zuruecklehnen beim Luftholen, nach vorne beim Pusten, Rueckstoss beim Loesen
-	local ut = char:FindFirstChild("UpperTorso")
-	local huefte = ut and ut:FindFirstChild("Waist")
-	local hc0 = huefte and huefte:IsA("Motor6D") and huefte.C0
-	local lehn = 0
-	local function lehnSetzen()
-		if not huefte then return end
-		local dreh = CFrame.Angles(math.rad(lehn), 0, 0)
-		if hc0 then huefte.C0 = hc0 * dreh else huefte.Transform = dreh end
-	end
-	-- AnimationConstraint wirkt erst in der Physik: nach dem Animator (vor der Simulation) jedes Mal neu setzen
-	local armVerb = RunService.Stepped:Connect(function() armSetzen(); lehnSetzen() end)
-	local stab, film, ringMitte = stabBauen()
-	stab.Parent = seqOrdner
-	if hand then
-		local griffCF = if typ == "r15" then hand.CFrame * CFrame.new(0, -0.2, 0) else hand.CFrame * CFrame.new(0, -0.9, 0)
-		stab:PivotTo(griffCF)
-		local w = Instance.new("WeldConstraint")
-		w.Part0, w.Part1 = hand, stab.PrimaryPart
-		w.Parent = stab.PrimaryPart
-	else
-		stab:PivotTo(hrp.CFrame * CFrame.new(0.5, 1.2, -2) * CFrame.Angles(math.rad(90), 0, 0))
-		stab.PrimaryPart.Anchored = true
-	end
+	-- Figur (Wartepose laeuft schon seit dem Betreten des Kreises): ganzer Koerper + Stab, siehe ReplicatedStorage/PusteFigur
+	if not pustFigur or pustFigur.tot or pustFigur.char ~= char then pustFigur = PusteFigur.neu(char) end
+	local film, ringMitte = pustFigur.film, pustFigur.ringMitte
 	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
 	local blase, innen = blaseBauen(if episch then rgb(255, 235, 150) else seife.farbe)
 	blase.Size = Vector3.zero
@@ -1698,23 +1634,23 @@ local function pusteAnimation(res)
 		a.Parent = hrp
 		table.insert(effekte, a)
 		table.insert(effekte, partikel(a, {
-			Rate = if episch then 90 else 25, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180),
-			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, if episch then 1.3 else 0.7), NumberSequenceKeypoint.new(1, 0) }), LightEmission = 1,
+			Rate = if episch then 45 else 25, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) }), LightEmission = 1,
 			Color = ColorSequence.new(if episch then rgb(255, 215, 90) else rgb(140, 255, 160)), Texture = "rbxasset://textures/particles/sparkles_main.dds",
 		}))
 		if episch then
 			local licht = neu("PointLight", { Color = rgb(255, 210, 110), Range = 18, Brightness = 0, Parent = hrp })
 			table.insert(effekte, licht)
-			TweenService:Create(licht, TweenInfo.new(0.8), { Brightness = 4 }):Play()
+			TweenService:Create(licht, TweenInfo.new(0.8), { Brightness = 1.2 }):Play()
 			-- goldene Aura-Kugel (pulsiert) + Lichtring am Boden
 			local aura = neu("Part", { Name = "Aura", Shape = Enum.PartType.Ball, Size = Vector3.one * 2, CFrame = hrp.CFrame, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false,
 				Material = Enum.Material.Neon, Color = rgb(255, 205, 80), Transparency = 1, Parent = seqOrdner })
 			table.insert(effekte, aura)
-			TweenService:Create(aura, TweenInfo.new(0.6, Enum.EasingStyle.Back), { Size = Vector3.one * 9, Transparency = 0.82 }):Play()
+			TweenService:Create(aura, TweenInfo.new(0.6, Enum.EasingStyle.Back), { Size = Vector3.one * 9, Transparency = 0.93 }):Play()
 			task.spawn(function()
 				while aura.Parent do
 					aura.CFrame = hrp.CFrame
-					aura.Transparency = 0.8 + 0.06 * math.sin(os.clock() * 8)
+					aura.Transparency = 0.93 + 0.03 * math.sin(os.clock() * 8)
 					RunService.RenderStepped:Wait()
 				end
 			end)
@@ -1732,9 +1668,9 @@ local function pusteAnimation(res)
 			grosserText("MAX!", "x" .. (res.multi or 5) .. " Glück", rgb(255, 215, 80))
 		end
 	end
-	local T_HEBEN, T_LUFT, T_PUSTEN = 0.45, if episch then 0.6 else 0.35, if episch then 2.1 else 1.2
-	local D_END = if episch then 6.5 else 5 -- beim Losfliegen waechst sie auf 7 (Flug-Groesse)
-	local t0 = os.clock()
+	local D_END = if episch then 6.5 elseif res.zone == "schwach" then 3.5 else 5 -- beim Losfliegen waechst sie auf 7 (Flug-Groesse)
+	local lauf = pustFigur:spielen(res.zone, status.Einstellungen and status.Einstellungen.Schnell)
+	-- Zeitpunkte fuer spaetere Toene: lauf.luft (Luftholen), lauf.pust (Pusten), lauf.loesen (Plopp), lauf.flug (Kamera folgt)
 	local hauch = partikel(head, {
 		Rate = 0, Lifetime = NumberRange.new(0.3, 0.5), Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(12, 12),
 		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 0.6) }),
@@ -1742,25 +1678,16 @@ local function pusteAnimation(res)
 		EmissionDirection = Enum.NormalId.Front,
 	})
 	while true do
-		local t = os.clock() - t0
-		local gesamt = T_HEBEN + T_LUFT + T_PUSTEN
-		if t >= gesamt then break end
-		-- Arm heben (danach halten, beim Luftholen leicht zuruecknehmen)
-		local heben = math.min(1, t / T_HEBEN)
-		heben = heben * heben * (3 - 2 * heben)
-		local luft = if t > T_HEBEN and t < T_HEBEN + T_LUFT then math.sin((t - T_HEBEN) / T_LUFT * math.pi) else 0
-		arm(100 * heben - 30 * luft, 20 * heben)
-		-- Ausholen: beim Luftholen zuruecklehnen (Storyboard Panel 3), beim Pusten nach vorne
-		local pust = if t > T_HEBEN + T_LUFT then math.min(1, (t - T_HEBEN - T_LUFT) / 0.25) else 0
-		lehn = 22 * luft - 10 * pust
+		local t = os.clock() - lauf.start
+		if t >= lauf.loesen then break end
 		-- Kamera: anfangs naeher, bei MAX langsam herumfahren
 		-- Kamera von rechts (Stabseite); bei MAX langsam nach vorne herumfahren
-		local k = math.min(1, t / gesamt)
-		cam.CFrame = cam.CFrame:Lerp(if episch then kameraVorne(3 - 3 * k, 1.5 + 4 * k, 10 + 4 * k) else kameraVorne(3, 1.5, 10), 0.15)
+		local k = math.min(1, t / lauf.loesen)
+		cam.CFrame = cam.CFrame:Lerp(if episch then kameraVorne(3 - 2 * k, 1.5 + 2 * k, 8.5 + 3 * k) else kameraVorne(3, 1.5, 10), 0.15)
 		-- Pusten: Blase waechst wackelnd am Ring
-		if t > T_HEBEN + T_LUFT then
+		if t > lauf.pust then
 			hauch.Rate = 30
-			local p = (t - T_HEBEN - T_LUFT) / T_PUSTEN
+			local p = (t - lauf.pust) / (lauf.loesen - lauf.pust)
 			local d = 0.4 + (D_END - 0.4) * (p ^ 1.3)
 			local wackel = 1 + math.sin(t * 14) * 0.06 * (1 - p)
 			local pos = ringMitte.Position + vorne * (d / 2)
@@ -1789,8 +1716,6 @@ local function pusteAnimation(res)
 		funken:Emit(if episch then 50 else 22)
 		task.delay(0.8, function() scheibe:Destroy() end)
 	end
-	-- Loslassen: Blase loest sich, fliegt zum Startpunkt ueber dem Deck
-	local start = blase.Position
 	local ziel = Vector3.new(0, 9, 0)
 	if episch then -- Druckwelle, Wackeln, Konfetti
 		local welle = neu("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 2, 2), CFrame = CFrame.new(hrp.Position - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.Neon, Color = rgb(255, 225, 120), Transparency = 0.2, Parent = seqOrdner })
@@ -1799,23 +1724,30 @@ local function pusteAnimation(res)
 		konfetti()
 		grosserText("x" .. (res.multi or 5) .. " GLÜCK!", "MAX-Blase fliegt los!", rgb(255, 215, 80))
 	end
+	-- Reaktion der Figur (Rueckstoss, Jubel, Enttaeuschung): die Blase schwebt langsam weg, die Kamera bleibt noch bei der Figur
+	local start = blase.Position
+	local bleib = cam.CFrame
+	while true do
+		local a = os.clock() - lauf.start - lauf.loesen
+		if a >= lauf.flug - lauf.loesen then break end
+		local d = D_END * (1 + 0.1 * math.exp(-a * 7) * math.sin(a * 32)) -- wabert nach dem Loesen
+		blaseSetzen(blase, innen, start + vorne * (3.2 * a) + Vector3.new(0, 1.8 * a, 0), d)
+		local ruck = if episch then Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.8 * math.max(0, 1 - a * 2.5) else Vector3.zero
+		cam.CFrame = bleib * CFrame.new(0, 0, 1.6 * math.min(1, a * 2)) + ruck
+		RunService.RenderStepped:Wait()
+	end
+	start = blase.Position
 	local t1 = os.clock()
-	local dauer = if episch then 0.45 else 0.6
+	local dauer = lauf.ende - lauf.flug
 	local basis = cam.CFrame
 	while os.clock() - t1 < dauer do
 		local a = (os.clock() - t1) / dauer
 		local pos = start:Lerp(ziel, a * a) + Vector3.new(0, math.sin(a * math.pi) * 2, 0)
 		blaseSetzen(blase, innen, pos, D_END + (7 - D_END) * a)
-		local wackel = if episch then Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.8 * (1 - a) else Vector3.zero
-		cam.CFrame = basis:Lerp(CFrame.lookAt(pos - vorne * 22 + Vector3.new(0, 8, 0), pos + vorne * 10), a) + wackel
-		arm(90 * (1 - a), 20 * (1 - a))
-		lehn = -10 + 26 * math.sin(math.min(1, a * 1.6) * math.pi) * (1 - a) -- Rueckstoss: Koerper federt nach hinten
+		cam.CFrame = basis:Lerp(CFrame.lookAt(pos - vorne * 22 + Vector3.new(0, 8, 0), pos + vorne * 10), a)
 		RunService.RenderStepped:Wait()
 	end
-	armVerb:Disconnect()
-	if gelenk then if c0 then gelenk.C0 = c0 else gelenk.Transform = CFrame.identity end end
-	if huefte then if hc0 then huefte.C0 = hc0 else huefte.Transform = CFrame.identity end end
-	stab:Destroy()
+	film.Transparency = 0.45
 	hauch:Destroy()
 	for _, e in effekte do e:Destroy() end
 	return blase, innen, ziel

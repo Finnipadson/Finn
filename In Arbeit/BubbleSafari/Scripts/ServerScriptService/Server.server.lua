@@ -48,6 +48,8 @@ local R = {
 	Einstellung = remote("Einstellung"),
 	KraftSetzen = remote("KraftSetzen"),
 	Halten = remote("Halten"),
+	PustKreis = remote("PustKreis"),
+	PusteZeigen = remote("PusteZeigen"),
 }
 
 local function meldung(p, text, art)
@@ -94,6 +96,7 @@ local function handAnbauen(p)
 	local c = p.Character
 	local d = Spieldaten.holen(p)
 	if not id or not c or not d then return end
+	if c:GetAttribute("PustKreis") then return end -- im Pustekreis haelt die Figur den Blasenstab, das Tier kommt danach zurueck
 	local t = findeTier(d, id)
 	if not t or t.gehege then
 		handVon[p] = nil
@@ -905,6 +908,29 @@ task.spawn(function()
 end)
 
 -- ===== Pusten =====
+local function aufWurfplatz(hrp)
+	local platte = Map:FindFirstChild("Wurfplatz") and Map.Wurfplatz:FindFirstChild("Platte")
+	if not platte or not hrp then return false end
+	local abstand = platte.CFrame:PointToObjectSpace(hrp.Position)
+	return math.abs(abstand.X) <= platte.Size.X / 2 + 2 and math.abs(abstand.Z) <= platte.Size.Z / 2 + 2
+end
+-- Spieler steht im Pustekreis: Attribut an der Figur (Mitspieler zeigen Wartepose + Stab), Tier so lange aus der Hand
+R.PustKreis.OnServerEvent:Connect(function(p, an)
+	local c = p.Character
+	if not c or typeof(an) ~= "boolean" then return end
+	p:SetAttribute("PustWunsch", an)
+	if an then -- die Position kommt manchmal erst kurz nach der Meldung an: bis zu 1 s warten
+		local bis = os.clock() + 1
+		while not aufWurfplatz(c:FindFirstChild("HumanoidRootPart")) do
+			if os.clock() > bis or p.Character ~= c then return end
+			task.wait(0.1)
+		end
+		if p.Character ~= c or not p:GetAttribute("PustWunsch") then return end -- inzwischen schon wieder draussen
+	end
+	if (c:GetAttribute("PustKreis") == true) == an then return end
+	c:SetAttribute("PustKreis", if an then true else nil)
+	if an then handModellWeg(p) elseif handVon[p] then handAnbauen(p) end
+end)
 local function ziehen(liste)
 	local r = rng:NextNumber()
 	for _, e in liste do
@@ -920,14 +946,8 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	if not d or not g then return { fehler = "Noch nicht bereit." } end
 	if typeof(zeiger) ~= "number" or zeiger ~= zeiger then return { fehler = "Ungültig." } end
 	if os.clock() < (naechstesPusten[p] or 0) then return { fehler = "Warte, bis deine Blase zurück ist." } end
-	local platte = Map:FindFirstChild("Wurfplatz") and Map.Wurfplatz:FindFirstChild("Platte")
 	local char = p.Character
-	local hrp = char and char:FindFirstChild("HumanoidRootPart")
-	if not platte or not hrp then return { fehler = "Stell dich auf den Wurfplatz." } end
-	local abstand = platte.CFrame:PointToObjectSpace(hrp.Position)
-	if math.abs(abstand.X) > platte.Size.X / 2 + 2 or math.abs(abstand.Z) > platte.Size.Z / 2 + 2 then
-		return { fehler = "Stell dich auf den Wurfplatz." }
-	end
+	if not aufWurfplatz(char and char:FindFirstChild("HumanoidRootPart")) then return { fehler = "Stell dich auf den Wurfplatz." } end
 	if anzahl(d, false) >= D.RUCKSACK then
 		return { fehler = "Rucksack voll! Stelle Tiere ins Gehege oder verkaufe sie." }
 	end
@@ -969,6 +989,9 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	attributeSetzen(p)
 	indexPruefen(p, d, biom.id, dauer + 6)
 	statusSenden(p)
+	for _, q in Players:GetPlayers() do -- Mitspieler sehen Bewegung, Stab und Blase
+		if q ~= p then R.PusteZeigen:FireClient(q, p, zone, d.Seife, d.Einstellungen.Schnell == true) end
+	end
 	local art = D.Tiere[wahl.id]
 	return {
 		ok = true, weite = w, biom = biom.id, biomName = biom.name, glueck = glueck, art = wahl.id, name = art.name,

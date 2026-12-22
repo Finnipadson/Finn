@@ -25,6 +25,7 @@ Fang-und-Gehege-Spiel: Blasebalg treten → Seifenblase pusten → Blase treibt 
 - Dateien in `Scripts/` sind die Quelle: `ReplicatedStorage/Daten.lua`, `TierModelle.lua`, `ServerScriptService/Spieldaten.lua`, `Server.server.lua`, `StarterPlayerScripts/Client.client.lua`, `Bauen/Map.lua` (Welt einmalig bauen), `Bauen/Deploy.lua`.
 - Lokalen Server im Ordner `Scripts/` starten (Hintergrund): `python -m http.server 8765 --bind 127.0.0.1`. Domain `127.0.0.1:8765` steht in der MCP-HTTP-Allowlist (vom User freigegeben).
 - Einspielen: `execute_luau` (Edit) → `return loadstring(game:GetService("HttpService"):GetAsync("http://127.0.0.1:8765/Bauen/Deploy.lua?t="..os.clock()))()` – prüft Syntax und setzt alle Sources.
+- **Achtung (22.12.2026):** `execute_luau` sperrt jetzt private Adressen ("Request to private/reserved IP addresses is not allowed"), der HTTP-Weg geht nicht mehr. Stattdessen: kleine Änderungen per `execute_luau` (Edit) in `Script.Source` ersetzen, neue Skripte per `multi_edit`; danach Länge + djb2-Prüfsumme von Datei und `Source` vergleichen (gegen den Git-Stand auch VOR dem Überschreiben). `loadstring` geht nur in Edit, nicht im Client.
 - Welt neu bauen: gleich mit `Bauen/Map.lua` (löscht `Workspace/Map` und baut neu).
 
 ## Aufbau (Phase 1)
@@ -208,3 +209,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Seltene Pets (Episch/Legendär/Mythisch, Welten 1–5) – Vorlagen (09.12.2026)
 - Stand: 27 Pets als Blender-Blockfiguren fertig (24 Gewöhnlich–Selten + Kristallwolf/-motte/-drache). Es fehlen 15: Blütenhirsch, Rosenpfau, Frühlings-Einhorn, Glimmer-Eule, Pilzkönig-Bär, Wurzelgeist-Elch, Seerosen-Krokodil, Irrlicht-Reiher, Nebelschlange, Karakal, Panzer-Skorpion, Sphinx-Katze, Schneeleopard, Eis-Rentier, Yeti.
 - Prompts je Pet (Ansichten- + Detailblatt im Kristallwolf-v2-Format): `Konzepte/prompt-seltene-pets.md` (erzeugt von `prompt_seltene_pets.py`). Erwartete Dateien `Konzepte/ansichten-<pet>.webp` + `details-<pet>.webp`, dann Bau wie Kristallwolf (`Pets/<Name>/<name>_build.py`, `pet_scan_einzel.py`, `go_pet.sh`).
+
+## Puste-Animation: ganzer Körper (22.12.2026)
+- `ReplicatedStorage/PusteFigur.lua` bewegt die ganze Figur per Gelenk-`Transform` in PreSimulation: Wartepose im Kreis, Ausholen, Pusten, Rückstoß mit Schritt, Reaktion. Beine per 2-Gelenk-IK (Füße stehen fest, Maße aus den RigAttachments), Stab per `Weld.C0` ausgerichtet (Ring vor dem Mund). R6 bekommt nur die Arme.
+- Posen = Tabellen oben im Modul (Winkel in Grad, Längen in Beinlängen), Ablauf in `ablauf(zone, schnell)`. Dauer: schwach 2,0 s, gut/perfekt 2,95 s, max 4,05 s, „Schnelle Enthüllung“ 1,5 s (MAX immer voll).
+- Zeitpunkte für spätere Töne: `lauf.luft`, `lauf.pust`, `lauf.loesen`, `lauf.flug` (Sekunden ab `lauf.start`).
+- Mitspieler: Remote `PustKreis(true/false)` → Attribut `PustKreis` an der Figur (Server prüft die Platte, wartet bis 1 s auf die Position); `PusteZeigen(spieler, zone, seife, schnell)` → `PusteFiguren.client.lua` zeigt Bewegung, Stab und einfache Blase (< 220 Studs). Tier in der Hand verschwindet im Kreis und kommt danach zurück.
+- MAX: Aura, Licht und Funken schwächer, Kamera näher, sonst war die Figur nicht zu sehen.
+- Testen: Figur mehrfach klonen, `PusteFigur.neu(klon)`, `lauf.start` festhalten → alle Phasen als Standbild-Reihe. Dafür eine eigene `Camera` als `CurrentCamera` setzen (Spiel hält sein altes Kamera-Objekt fest), danach Play neu starten. Noch nicht mit zwei echten Spielern getestet, nur mit einer Kopie des Mitspieler-Skripts an der eigenen Figur; R6 ungetestet.

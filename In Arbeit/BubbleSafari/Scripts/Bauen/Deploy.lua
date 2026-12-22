@@ -7,12 +7,14 @@ local liste = {
 	{ "ReplicatedStorage/Daten.lua", "ModuleScript", game.ReplicatedStorage, "Daten" },
 	{ "ReplicatedStorage/TierModelle.lua", "ModuleScript", game.ReplicatedStorage, "TierModelle" },
 	{ "ReplicatedStorage/UIStil.lua", "ModuleScript", game.ReplicatedStorage, "UIStil" },
+	{ "ReplicatedStorage/PusteFigur.lua", "ModuleScript", game.ReplicatedStorage, "PusteFigur" },
 	{ "ServerScriptService/Spieldaten.lua", "ModuleScript", game.ServerScriptService, "Spieldaten" },
 	{ "ServerScriptService/Server.server.lua", "Script", game.ServerScriptService, "Server" },
 	{ "ServerScriptService/Tierschau.server.lua", "Script", game.ServerScriptService, "Tierschau" },
 	{ "StarterPlayerScripts/Client.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "Client" },
 	{ "StarterPlayerScripts/LadenAnimation.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "LadenAnimation" },
 	{ "StarterPlayerScripts/PetIdle.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "PetIdle" },
+	{ "StarterPlayerScripts/PusteFiguren.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "PusteFiguren" },
 }
 local out = {}
 for _, e in liste do
