@@ -24,6 +24,10 @@ local STANDARD = {
 	Einstellungen = { Schnell = false },
 	IndexBelohnt = {},
 	KraftWahl = -1, -- Pustkraft-Regler: -1 = MAX
+	Boosts = { Glueck = 0, Training = 0 }, -- Restzeit in Sekunden, laeuft nur beim Spielen
+	SuperPuster = 0,
+	Taeglich = { Tag = 0, Zuletzt = 0 }, -- zuletzt geholter Tag 1..7, Tagnummer (UTC)
+	Kaeufe = {}, -- letzte PurchaseIds (nicht doppelt gutschreiben)
 }
 
 local store
@@ -92,17 +96,20 @@ function M.speichern(player, freigeben)
 	local d = cache[player]
 	if not d or not speicherbar[player] or not store then return false end
 	local kopie = tiefKopie(d)
+	local geschrieben = false
 	local ok, err = pcall(function()
 		store:UpdateAsync(schluessel(player), function(alt)
+			geschrieben = false
 			if alt and alt.Lock and alt.Lock.job ~= game.JobId then
 				return nil -- anderer Server hat uebernommen
 			end
 			kopie.Lock = if freigeben then nil else { job = game.JobId, zeit = os.time() }
+			geschrieben = true
 			return kopie
 		end)
 	end)
 	if not ok then warn("Speichern fehlgeschlagen", player.Name, err) end
-	return ok
+	return ok and geschrieben
 end
 
 function M.entfernen(player)

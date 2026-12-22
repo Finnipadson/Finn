@@ -3,7 +3,7 @@
 -- U.rahmen(name, props)    -> ImageLabel als 9-Slice-Rahmen (R_Panel, R_KnopfGruen, R_KarteGold, ...)
 -- U.KARTE[selten]          -> Rahmenname je Seltenheit, U.knopfBild(farbe) -> Rahmenname + Toenung
 local U = {}
-U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950" }
+U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950", "rbxassetid://79257929390763" } -- 3 = UI/neu_icons.py
 local A = {
 	I_Muenze = { 1, 0, 0, 128, 128 },
 	I_Rucksack = { 1, 128, 0, 128, 128 },
@@ -67,6 +67,10 @@ local A = {
 	R_Abzeichen = { 2, 799, 323, 79, 78 },
 	R_Band = { 2, 0, 470, 165, 62 },
 }
+-- Atlas 3: Icons der neuen Oberflaeche (4 x 4 Zellen a 256 px, gezeichnet mit UI/neu_icons.py)
+for i, n in { "Geschenk", "Korb", "Zahnrad", "Glueckstrank", "Glueckstrank3", "Trainingstrank", "Geld1", "Geld2", "Geld3", "Staerke", "AutoTraining", "RucksackPlus", "SuperBlase", "Klee4", "Chancen", "Schliessen" } do
+	A["I_" .. n] = { 3, (i - 1) % 4 * 256, (i - 1) // 4 * 256, 256, 256 }
+end
 U.A = A
 
 local function setzen(o, props)
@@ -93,7 +97,7 @@ function U.bild(name, props, klasse)
 	end
 	return setzen(o, props)
 end
-function U.icon(name, props) return U.bild(if string.sub(name, 1, 5) == "Seife" then name else "I_" .. name, props) end
+function U.icon(name, props) return U.bild(if A[name] then name else "I_" .. name, props) end
 function U.rahmen(name, props) return U.bild("R_" .. name, props) end
 function U.setzeBild(o, name) -- vorhandenes ImageLabel auf anderes Atlas-Bild umstellen
 	local e = A[name]

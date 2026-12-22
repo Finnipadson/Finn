@@ -10,6 +10,8 @@ local Lighting = game:GetService("Lighting")
 local D = require(RS:WaitForChild("Daten"))
 local TM = require(RS:WaitForChild("TierModelle"))
 local U = require(RS:WaitForChild("UIStil"))
+local N = require(RS:WaitForChild("NeuUI")) -- Look der Oberflaeche: Fenster, Knoepfe, Karten
+local S = require(RS:WaitForChild("ShopDaten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
 local Remotes = RS:WaitForChild("Remotes")
 local R = {}
@@ -32,90 +34,40 @@ seqOrdner.Name = "LokaleSequenz"
 seqOrdner.Parent = workspace
 
 -- ===== UI-Hilfen =====
-local FONT = Enum.Font.FredokaOne
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
-local function neu(klasse, props, kinder)
-	local o = Instance.new(klasse)
-	for k, v in props or {} do
-		if k ~= "Parent" then o[k] = v end
-	end
-	for _, k in kinder or {} do k.Parent = o end
-	if props and props.Parent then o.Parent = props.Parent end
-	return o
-end
-local function ecke(r) return neu("UICorner", { CornerRadius = UDim.new(0, r or 12) }) end
-local function rand(dicke, farbe) return neu("UIStroke", { Thickness = dicke or 3, Color = farbe or rgb(40, 40, 70), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }) end
-local function textRand(dicke) return neu("UIStroke", { Thickness = dicke or 2.5, Color = rgb(45, 28, 22) }) end
-local function text(props)
-	props.BackgroundTransparency = props.BackgroundTransparency or 1
-	props.Font = FONT
-	props.TextScaled = if props.TextScaled == nil then true else props.TextScaled
-	props.TextColor3 = props.TextColor3 or rgb(255, 255, 255)
-	local rd = props.RandDicke
-	props.RandDicke = nil
-	local t = neu("TextLabel", props)
-	if rd ~= 0 then textRand(rd).Parent = t end
-	return t
-end
-local function druckEffekt(b)
-	local sc = neu("UIScale", { Parent = b })
-	b.MouseButton1Down:Connect(function() TweenService:Create(sc, TweenInfo.new(0.06), { Scale = 0.92 }):Play() end)
-	local function los() TweenService:Create(sc, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Scale = 1 }):Play() end
-	b.MouseButton1Up:Connect(los)
-	b.MouseLeave:Connect(los)
-end
-local function knopf(props, farbe)
-	local txt, tf = props.Text or "", props.TextColor3
-	props.Text, props.TextColor3 = "", nil
-	props.BackgroundTransparency = 1
-	props.BackgroundColor3 = farbe or rgb(80, 170, 255)
-	props.AutoButtonColor = false
-	local b = neu("TextButton", props)
-	local name, ton = U.knopfBild(b.BackgroundColor3)
-	local bg = U.bild(name, { Name = "Bild", Size = UDim2.fromScale(1, 1), ImageColor3 = ton, ZIndex = b.ZIndex, Parent = b })
-	local l = text({ Name = "Beschriftung", Size = UDim2.new(1, -18, 0.58, 0), Position = UDim2.new(0, 9, 0.17, 0), Text = txt, TextColor3 = tf, ZIndex = b.ZIndex, Parent = b })
-	b:GetPropertyChangedSignal("Text"):Connect(function()
-		if b.Text ~= "" then l.Text = b.Text; b.Text = "" end
-	end)
-	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-		local n, t = U.knopfBild(b.BackgroundColor3)
-		U.setzeBild(bg, n)
-		bg.ImageColor3 = t
-	end)
-	b:GetPropertyChangedSignal("ZIndex"):Connect(function() bg.ZIndex, l.ZIndex = b.ZIndex, b.ZIndex end)
-	druckEffekt(b)
-	return b
-end
+local neu, ecke, rand, text, knopf, druckEffekt = N.neu, N.ecke, N.rand, N.text, N.knopf, N.druckEffekt
 
 local gui = neu("ScreenGui", { Name = "BubbleUI", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = spieler:WaitForChild("PlayerGui") })
 
--- ===== HUD oben links =====
--- HUD + Seitenknoepfe liegen in Rahmen mit UIScale (Groesse je nach Bildschirmhoehe, siehe hudSkalieren)
-neu("Frame", { Name = "HudLinks", Size = UDim2.fromOffset(330, 200), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
-neu("Frame", { Name = "SeitenLeiste", Size = UDim2.fromOffset(110, 420), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 30), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
-local geldBox = U.rahmen("PilleHolz", { Size = UDim2.fromOffset(240, 56), Position = UDim2.fromOffset(62, 62), Parent = gui.HudLinks })
-U.icon("Muenze", { Size = UDim2.fromOffset(74, 74), Position = UDim2.fromOffset(-44, -9), ZIndex = 2, Parent = geldBox })
-local geldText = text({ Size = UDim2.new(1, -46, 0, 40), Position = UDim2.fromOffset(34, 8), Text = "$0", RandDicke = 3, Parent = geldBox })
-local ekBox = U.rahmen("KnopfGruen", { Size = UDim2.fromOffset(150, 38), Position = UDim2.fromOffset(110, 114), Parent = gui.HudLinks })
-local ekText = text({ Size = UDim2.new(1, -20, 0.66, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "+$0/s", Parent = ekBox })
-local stufeText = text({ Size = UDim2.fromOffset(280, 24), Position = UDim2.fromOffset(20, 158), Text = "", TextXAlignment = Enum.TextXAlignment.Left, Parent = gui.HudLinks })
-
--- Zahnrad-Ersatz: runde Blase mit Weite-Icon rechts neben der Pustkraft, oeffnet den Pustkraft-Regler
-local kraftKnopf = U.bild("R_BlaseRund", { Name = "KraftKnopf", Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(250, 150), Parent = gui.HudLinks }, "ImageButton")
-U.icon("Weite", { Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.14), Parent = kraftKnopf })
-druckEffekt(kraftKnopf)
-stufeText:GetPropertyChangedSignal("TextBounds"):Connect(function()
-	local f = stufeText.AbsoluteSize.X / stufeText.Size.X.Offset -- TextBounds ist skaliert, Position nicht
-	kraftKnopf.Position = UDim2.fromOffset(20 + stufeText.TextBounds.X / (f > 0 and f or 1) + 8, 150)
-end)
+-- ===== HUD: Geld + Stufe unten links, Knoepfe links, Zahnrad oben rechts (UIScale je nach Bildschirm, siehe hudSkalieren) =====
+neu("Frame", { Name = "HudLinks", Size = UDim2.fromOffset(330, 172), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -10), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+neu("Frame", { Name = "SeitenLeiste", Size = UDim2.fromOffset(200, 280), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.41, 0), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+neu("Frame", { Name = "ObenRechts", Size = UDim2.fromOffset(74, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 66), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+U.icon("Weite", { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(0, 0), Parent = gui.HudLinks })
+local kraftText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.fromOffset(42, 4), Text = "", TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, Parent = gui.HudLinks })
+local kraftKnopf = N.knopf({ Name = "KraftKnopf", Size = UDim2.fromOffset(38, 34), Position = UDim2.fromOffset(200, 1), Text = "", Parent = gui.HudLinks }, N.FARBE.Blau) -- oeffnet den Pustkraft-Regler
+U.icon("Zahnrad", { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), ZIndex = 4, Parent = kraftKnopf })
+local stufeBalken, stufeFuellung = N.balken({ Size = UDim2.fromOffset(238, 28), Position = UDim2.fromOffset(2, 44), Parent = gui.HudLinks }, N.FARBE.Orange)
+local stufeText = text({ Size = UDim2.new(1, -16, 0.74, 0), Position = UDim2.new(0, 8, 0.13, 0), Text = "", ZIndex = 3, Parent = stufeBalken })
+local geldText = text({ Size = UDim2.fromOffset(260, 50), Position = UDim2.fromOffset(0, 80), Text = "$0", TextColor3 = rgb(110, 240, 72), TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 4, Parent = gui.HudLinks })
+local geldPlus = N.knopf({ Name = "GeldPlus", Size = UDim2.fromOffset(44, 42), Position = UDim2.fromOffset(200, 84), Text = "+", Parent = gui.HudLinks }, N.FARBE.Gruen) -- Klick: ShopFenster.client.lua
+geldPlus.Beschriftung.Size, geldPlus.Beschriftung.Position = UDim2.new(1, 0, 1, 0), UDim2.fromOffset(0, -4)
+local ekText = text({ Size = UDim2.fromOffset(260, 28), Position = UDim2.fromOffset(2, 136), Text = "+$0 / s", TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, Parent = gui.HudLinks })
+for _, e in { { geldText, geldPlus, 10 }, { kraftText, kraftKnopf, 8 } } do -- kleiner Knopf rueckt direkt hinter den Text
+	local function ruecken()
+		local f = e[1].AbsoluteSize.X / e[1].Size.X.Offset -- TextBounds ist skaliert, Position nicht
+		e[2].Position = UDim2.fromOffset(e[1].Position.X.Offset + e[1].TextBounds.X / (f > 0 and f or 1) + e[3], e[2].Position.Y.Offset)
+	end
+	e[1]:GetPropertyChangedSignal("TextBounds"):Connect(ruecken)
+	ruecken()
+end
 
 do
 	local function hudSkalieren()
-		local s = math.clamp(cam.ViewportSize.Y / 850, 0.75, 1.4)
-		gui.HudLinks.Skala.Scale = s
-		gui.SeitenLeiste.Skala.Scale = s
+		local s = N.hudSkala()
+		for _, n in { "HudLinks", "SeitenLeiste", "ObenRechts" } do gui[n].Skala.Scale = s end
 		local regler = gui:FindFirstChild("KraftRegler")
-		if regler then regler.Position = UDim2.fromOffset(math.floor(300 * s) + 30, 44) end
+		if regler then regler.Position = UDim2.new(0, 20, 1, -math.floor(190 * s) - 12) end
 	end
 	cam:GetPropertyChangedSignal("ViewportSize"):Connect(hudSkalieren)
 	hudSkalieren()
@@ -123,13 +75,15 @@ end
 
 local function hudAktualisieren()
 	geldText.Text = "$" .. D.format(spieler:GetAttribute("Geld") or 0)
-	ekText.Text = "+$" .. D.format(spieler:GetAttribute("Einkommen") or 0) .. "/s"
+	ekText.Text = "+$" .. D.format(spieler:GetAttribute("Einkommen") or 0) .. " / s"
 	local max = math.floor(spieler:GetAttribute("Pustkraft") or 10)
 	local wahl = spieler:GetAttribute("KraftWahl") or -1
-	local kraft = if wahl >= 0 and wahl < max then math.floor(wahl) .. " / " .. max else tostring(max)
-	stufeText.Text = "Stufe " .. (spieler:GetAttribute("Stufe") or 1) .. " · Pustkraft " .. kraft
+	kraftText.Text = "Pustkraft " .. (if wahl >= 0 and wahl < max then math.floor(wahl) .. " / " .. max else tostring(max))
+	local xp, bed = spieler:GetAttribute("XP") or 0, spieler:GetAttribute("XPBedarf") or 6
+	stufeText.Text = "Stufe " .. (spieler:GetAttribute("Stufe") or 1) .. "  ·  " .. D.format(xp) .. " / " .. D.format(bed)
+	stufeFuellung.Size = UDim2.fromScale(math.clamp(xp / bed, 0.05, 1), 1)
 end
-for _, a in { "Geld", "Einkommen", "Stufe", "Pustkraft", "KraftWahl" } do
+for _, a in { "Geld", "Einkommen", "Stufe", "Pustkraft", "KraftWahl", "XP", "XPBedarf" } do
 	spieler:GetAttributeChangedSignal(a):Connect(hudAktualisieren)
 end
 hudAktualisieren()
@@ -140,16 +94,17 @@ local meldungsFrame = neu("Frame", { Size = UDim2.fromOffset(600, 200), Position
 })
 local function meldung(t, art)
 	local farbe = if art == "gut" then rgb(120, 255, 140) elseif art == "schlecht" then rgb(255, 110, 110) else rgb(255, 255, 255)
-	-- Holz-Pille, Breite passt sich dem Text an
+	-- dunkle Pille, Breite passt sich dem Text an
 	local box = neu("Frame", { Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = meldungsFrame })
-	local bild = U.rahmen("PilleHolz", { Size = UDim2.fromScale(1, 1), Parent = box })
+	local bild = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = N.KOERPER, Parent = box }, { ecke(16), rand(4) })
 	local l = text({ Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, TextScaled = false, TextSize = 26, Text = t, TextColor3 = farbe, ZIndex = 2, Parent = box })
 	neu("UIPadding", { PaddingLeft = UDim.new(0, 26), PaddingRight = UDim.new(0, 26), Parent = l })
 	local sc = neu("UIScale", { Scale = 0.6, Parent = box })
 	TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(2.6, function()
 		TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
-		TweenService:Create(bild, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play()
+		TweenService:Create(bild, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		TweenService:Create(bild.UIStroke, TweenInfo.new(0.4), { Transparency = 1 }):Play()
 		local st = l:FindFirstChildOfClass("UIStroke")
 		if st then TweenService:Create(st, TweenInfo.new(0.4), { Transparency = 1 }):Play() end
 		task.wait(0.4)
@@ -158,28 +113,27 @@ local function meldung(t, art)
 end
 R.Meldung.OnClientEvent:Connect(meldung)
 
--- ===== Fenster-Grundgeruest =====
-local function fenster(titel, breite, hoehe)
-	local f = neu("Frame", { Size = UDim2.fromOffset(breite, hoehe), Position = UDim2.new(0.5, -breite / 2, 0.5, -hoehe / 2), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
-	U.rahmen("Panel", { Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = f })
-	text({ Size = UDim2.new(0.56, 0, 0, 34), Position = UDim2.new(0.22, 0, 0, 0), Text = titel, RandDicke = 3, ZIndex = 21, Parent = f })
-	local zu = U.bild("I_Kreuz", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -44, 0, -12), ZIndex = 23, Parent = f }, "ImageButton")
-	druckEffekt(zu)
-	zu.Activated:Connect(function() f.Visible = false end)
-	local inhalt = neu("ScrollingFrame", { Size = UDim2.new(1, -40, 1, -100), Position = UDim2.fromOffset(20, 64), BackgroundTransparency = 1, ScrollBarThickness = 8, ScrollBarImageColor3 = U.BRAUN, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ZIndex = 21, Parent = f }, {
-		neu("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }),
-		neu("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-	})
-	return f, inhalt
+-- ===== Fenster-Grundgeruest (NeuUI): Kopfzeile + Liste zum Scrollen =====
+local function fenster(name, titel, icon, farbe, breite, hoehe, unten)
+	local f, innen = N.fenster({ gui = gui, name = name, titel = titel, icon = icon, farbe = farbe, B = breite, H = hoehe })
+	return f, N.liste({ Size = UDim2.new(1, 0, 1, -(unten or 0)), Parent = innen }), innen
 end
 
--- ===== Rucksack-Leiste =====
-U.rahmen("PilleHolz", { Size = UDim2.fromOffset(10 * 74 + 40, 98), Position = UDim2.new(0.5, -(10 * 74 + 40) / 2, 1, -104), Parent = gui })
-local leiste = neu("Frame", { Size = UDim2.fromOffset(10 * 74 + 8, 82), Position = UDim2.new(0.5, -(10 * 74 + 8) / 2, 1, -96), BackgroundTransparency = 1, ZIndex = 2, Parent = gui }, {
-	ecke(14), neu("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center }),
+-- ===== Rucksack-Leiste (10 Plaetze, mit Pass 20 in zwei Reihen) =====
+local rucksackBox = neu("Frame", { Name = "Rucksack", Size = UDim2.fromOffset(780, 96), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+local leiste = neu("Frame", { Name = "Leiste", Size = UDim2.fromScale(1, 1), BackgroundColor3 = N.KOERPER, BackgroundTransparency = 0.12, Parent = rucksackBox }, {
+	ecke(18), rand(4), neu("UIGridLayout", { CellSize = UDim2.fromOffset(70, 70), CellPadding = UDim2.fromOffset(5, 6), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center }),
 })
-local rucksackTitel = text({ Size = UDim2.fromOffset(300, 28), Position = UDim2.new(0.5, -150, 1, -134), Text = "Rucksack 0/10", RandDicke = 3, Parent = gui })
-U.icon("Rucksack", { Size = UDim2.fromOffset(40, 40), Position = UDim2.new(0.5, -128, 1, -142), Parent = gui })
+local rucksackTitel = text({ Size = UDim2.fromOffset(260, 30), Position = UDim2.new(0.5, -108, 0, -36), Text = "Rucksack 0/10", RandDicke = 3, Parent = rucksackBox })
+U.icon("Rucksack", { Size = UDim2.fromOffset(42, 42), Position = UDim2.new(0.5, -128, 0, -44), Parent = rucksackBox })
+do
+	local function skalieren()
+		local v = cam.ViewportSize
+		rucksackBox.Skala.Scale = math.clamp(math.min(v.X * 0.5 / 780, v.Y / 800), 0.42, 1.3)
+	end
+	cam:GetPropertyChangedSignal("ViewportSize"):Connect(skalieren)
+	skalieren()
+end
 local menue -- kleines Aktions-Menue
 local function menueZu()
 	if menue then menue:Destroy(); menue = nil end
@@ -188,8 +142,8 @@ end
 local function tierAktionMenue(tier, ueber)
 	menueZu()
 	local art = D.Tiere[tier.art]
-	menue = neu("Frame", { Size = UDim2.fromOffset(230, 214), Position = UDim2.new(0, ueber.AbsolutePosition.X - 75, 0, ueber.AbsolutePosition.Y - 184), BackgroundTransparency = 1, ZIndex = 30, Parent = gui })
-	U.rahmen("KarteGrau", { Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = menue })
+	menue = neu("Frame", { Size = UDim2.fromOffset(230, 214), Position = UDim2.new(0, ueber.AbsolutePosition.X - 75, 0, ueber.AbsolutePosition.Y - 170), BackgroundTransparency = 1, ZIndex = 30, Parent = gui })
+	N.zeile({ Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = menue }, N.KOERPER, 16)
 	text({ Size = UDim2.new(1, -10, 0, 30), Position = UDim2.fromOffset(5, 4), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, ZIndex = 31, Parent = menue })
 	local a = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 40), Text = if tier.gehege then "Raus aus dem Gehege" else "Ins Gehege", ZIndex = 31, Parent = menue }, rgb(90, 200, 110))
 	local v = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 94), Text = if tier.gesperrt then "Gesperrt" else "Verkaufen $" .. D.format(D.verkaufspreis(tier)), ZIndex = 31, Parent = menue }, if tier.gesperrt then rgb(150, 150, 160) else rgb(240, 150, 60))
@@ -205,14 +159,13 @@ local function tierAktionMenue(tier, ueber)
 	h.Activated:Connect(function() R.Halten:FireServer(if inHand then 0 else tier.id); menueZu() end)
 end
 
-local function tierKachel(tier, parent, groesse)
+local function tierKachel(tier, parent, groesse, ohneEk)
 	local art = D.Tiere[tier.art]
-	local farbe = D.Seltenheit[art.selten].farbe
 	local k = neu("TextButton", { Size = groesse, BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = parent })
-	U.bild(U.KARTE[art.selten], { Size = UDim2.fromScale(1, 1), ImageColor3 = U.KARTE_TON[art.selten] or rgb(255, 255, 255), ZIndex = 0, Parent = k })
+	N.flaeche({ Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = k }, N.SELTEN[art.selten], 12, 3)
 	druckEffekt(k)
 	-- 3D-Vorschau
-	local vp = neu("ViewportFrame", { Size = UDim2.new(1, 0, 0.72, 0), BackgroundTransparency = 1, Parent = k })
+	local vp = neu("ViewportFrame", { Size = UDim2.new(1, 0, if ohneEk then 0.94 else 0.72, 0), BackgroundTransparency = 1, Parent = k })
 	local m = TM.bauen(tier.art, tier.groesse, tier.material, tier.id)
 	if m then
 		m:PivotTo(CFrame.Angles(0, math.rad(-25), 0))
@@ -225,7 +178,7 @@ local function tierKachel(tier, parent, groesse)
 		vc.Parent = vp
 		vp.CurrentCamera = vc
 	end
-	text({ Size = UDim2.new(1, -8, 0.26, 0), Position = UDim2.new(0, 4, 0.7, 0), Text = "$" .. D.format(D.einkommen(tier)) .. "/s", TextColor3 = rgb(120, 255, 120), Parent = k })
+	if not ohneEk then text({ Size = UDim2.new(1, -8, 0.26, 0), Position = UDim2.new(0, 4, 0.68, 0), Text = "$" .. D.format(D.einkommen(tier)) .. "/s", TextColor3 = rgb(150, 255, 120), Parent = k }) end
 	if (tier.groesse or 1) > 1 then
 		text({ Size = UDim2.new(0.9, 0, 0.24, 0), Position = UDim2.new(0.05, 0, 0, 2), Text = D.Groessen[tier.groesse].name, TextColor3 = rgb(255, 190, 40), ZIndex = k.ZIndex + 2, Parent = k })
 	end
@@ -243,11 +196,11 @@ local function rucksackZeichnen()
 	for _, t in status.Tiere do
 		if not t.gehege and t.id < versteckAb then
 			n += 1
-			rucksackIds[n] = t.id
+			if n <= 10 then rucksackIds[n] = t.id end
 			local k = tierKachel(t, leiste, UDim2.fromOffset(70, 70))
 			k.LayoutOrder = n
 			k.Activated:Connect(function() tierAktionMenue(t, k) end)
-			text({ Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(-5, -7), Text = tostring(n % 10), TextColor3 = U.CREME, RandDicke = 2, ZIndex = k.ZIndex + 4, Parent = k }) -- Taste
+			if n <= 10 then text({ Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(-4, -6), Text = tostring(n % 10), RandDicke = 2, ZIndex = k.ZIndex + 4, Parent = k }) end -- Taste
 			if t.gesperrt then -- gesperrt: kleines Schloss unten links
 				U.icon("Schloss", { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(0, -4, 1, -30), ZIndex = k.ZIndex + 4, Parent = k })
 			end
@@ -257,11 +210,14 @@ local function rucksackZeichnen()
 			end
 		end
 	end
-	for i = n + 1, D.RUCKSACK do
-		neu("Frame", { Size = UDim2.fromOffset(70, 70), BackgroundColor3 = U.CREME, BackgroundTransparency = 0.55, LayoutOrder = i, Parent = leiste }, { ecke(12), rand(2, rgb(150, 95, 50)) })
+	local plaetze = S.rucksack(spieler)
+	for i = n + 1, plaetze do
+		neu("Frame", { BackgroundColor3 = rgb(36, 44, 70), BackgroundTransparency = 0.25, LayoutOrder = i, Parent = leiste }, { ecke(12), rand(2) })
 	end
-	rucksackTitel.Text = "Rucksack " .. n .. "/" .. D.RUCKSACK
+	rucksackBox.Size = UDim2.fromOffset(780, if math.max(n, plaetze) > 10 then 172 else 96)
+	rucksackTitel.Text = "Rucksack " .. n .. "/" .. plaetze
 end
+spieler:GetAttributeChangedSignal("Pass_Rucksack"):Connect(function() rucksackZeichnen() end)
 spieler:GetAttributeChangedSignal("Hand"):Connect(function() rucksackZeichnen() end)
 -- Tier in der Hand: Arme nach vorn. Jeder Client fuer alle Figuren mit "HandTier" (vom Server angebaut),
 -- in PreSimulation = nach der Animation, damit Lauf-/Stand-Animation die Arme nicht wieder runterzieht.
@@ -289,10 +245,11 @@ UIS.InputBegan:Connect(function(i, verarbeitet)
 end)
 
 -- ===== Fenster: Meine Tiere =====
-local tierFenster, tierInhalt = fenster("Meine Tiere", 560, 520)
-local besteKnopf = knopf({ Size = UDim2.fromOffset(230, 50), Position = UDim2.new(0, 22, 1, -64), Text = "Beste aufstellen", ZIndex = 21, Parent = tierFenster }, rgb(90, 200, 110))
-local gehegeZaehler = text({ Size = UDim2.fromOffset(170, 34), Position = UDim2.new(1, -196, 1, -58), Text = "Gehege 0/6", ZIndex = 21, Parent = tierFenster })
-U.icon("Zaun", { Size = UDim2.fromOffset(44, 44), Position = UDim2.new(1, -240, 1, -64), ZIndex = 22, Parent = tierFenster })
+local tierFenster, tierInhalt, tierInnen = fenster("MeineTiere", "Meine Tiere", "Pfote", N.FARBE.Orange, 780, 600, 74)
+local besteKnopf = knopf({ Size = UDim2.fromOffset(320, 60), Position = UDim2.new(0, 4, 1, -62), Text = "Beste aufstellen", Parent = tierInnen }, N.FARBE.Gruen)
+N.knopfIcon(besteKnopf, "Krone", 42)
+local gehegeZaehler = text({ Size = UDim2.fromOffset(220, 36), Position = UDim2.new(1, -230, 1, -50), Text = "Gehege 0/6", RandDicke = 3, Parent = tierInnen })
+U.icon("Zaun", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -288, 1, -60), Parent = tierInnen })
 besteKnopf.Activated:Connect(function() R.BesteAufstellen:FireServer() end)
 
 local function tierFensterZeichnen()
@@ -311,163 +268,50 @@ local function tierFensterZeichnen()
 	end)
 	for i, t in liste do
 		local art = D.Tiere[t.art]
-		local z = neu("Frame", { Size = UDim2.new(1, -14, 0, 74), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 21, Parent = tierInhalt })
-		U.rahmen("KarteGrau", { Size = UDim2.fromScale(1, 1), ImageColor3 = if t.gehege then rgb(200, 255, 200) else rgb(255, 255, 255), ZIndex = 21, Parent = z })
-		local k = tierKachel(t, z, UDim2.fromOffset(62, 62))
-		k.Position = UDim2.fromOffset(6, 6)
-		k.ZIndex = 22
-		text({ Size = UDim2.new(0.38, 0, 0, 30), Position = UDim2.fromOffset(74, 6), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = z })
-		text({ Size = UDim2.new(0.45, 0, 0, 24), Position = UDim2.fromOffset(74, 38), Text = (if t.gehege then "Im Gehege · " else "Rucksack · ") .. "$" .. D.format(D.einkommen(t)) .. "/s", TextColor3 = U.BRAUN, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 0, ZIndex = 22, Parent = z })
-		local a = knopf({ Size = UDim2.fromOffset(100, 40), Position = UDim2.new(1, -214, 0, 15), Text = if t.gehege then "RAUS" else "GEHEGE", ZIndex = 22, Parent = z }, rgb(90, 200, 110))
-		local v = knopf({ Size = UDim2.fromOffset(100, 40), Position = UDim2.new(1, -108, 0, 15), Text = if t.gesperrt then "GESPERRT" else "VERKAUFEN", ZIndex = 22, Parent = z }, if t.gesperrt then rgb(150, 150, 160) else rgb(240, 150, 60))
+		local z = N.zeile({ Size = UDim2.new(1, 0, 0, 88), LayoutOrder = i, Parent = tierInhalt }, if t.gehege then rgb(62, 122, 98) else nil)
+		local k = tierKachel(t, z, UDim2.fromOffset(72, 72), true)
+		k.Position = UDim2.fromOffset(9, 8)
+		text({ Size = UDim2.new(1, -400, 0, 34), Position = UDim2.fromOffset(96, 10), Text = art.name, TextColor3 = D.Seltenheit[art.selten].farbe, RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		text({ Size = UDim2.new(1, -400, 0, 24), Position = UDim2.fromOffset(96, 50), Text = (if t.gehege then "Im Gehege  ·  " else "Rucksack  ·  ") .. "$" .. D.format(D.einkommen(t)) .. "/s", TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		local a = knopf({ Size = UDim2.fromOffset(128, 56), Position = UDim2.new(1, -292, 0, 16), Text = if t.gehege then "Raus" else "Gehege", Parent = z }, if t.gehege then N.FARBE.Blau else N.FARBE.Gruen)
+		local v = knopf({ Size = UDim2.fromOffset(146, 56), Position = UDim2.new(1, -156, 0, 16), Text = if t.gesperrt then "Gesperrt" else "Verkaufen", Parent = z }, if t.gesperrt then N.FARBE.Grau else N.FARBE.Orange)
 		a.Activated:Connect(function() R.TierAktion:FireServer(t.id, if t.gehege then "raus" else "gehege") end)
 		v.Activated:Connect(function() if not t.gesperrt then R.TierAktion:FireServer(t.id, "verkaufen") end end)
 	end
 	gehegeZaehler.Text = "Gehege " .. imGehege .. "/" .. status.Plaetze
 end
 
--- ===== Fenster: Verkaufsladen ("Haendlertheke") + Seifenladen ("Alchemisten-Regal") =====
--- Design nach Konzepte/laden-verkaufen.webp und Konzepte/laden-seifen.webp.
+-- ===== Fenster: Tiere verkaufen + Seifenladen =====
 -- Verkaufen: nur Tiere aus dem Rucksack; Schloss sperrt ein Tier gegen versehentliches Verkaufen (auch bei "Alle verkaufen").
 local verkaufFenster, verkaufZeichnen, seifenFenster, seifenZeichnen
 do
-	local GOLD, GOLD_D = rgb(242, 192, 82), rgb(150, 100, 30)
-	local DUNKEL = rgb(72, 40, 24)
-	local HOLZ_H, HOLZ_D = rgb(150, 86, 46), rgb(98, 54, 30)
-	local PAPIER, PAPIER_D = rgb(252, 242, 218), rgb(230, 210, 170)
-	local TEXT_D = rgb(74, 44, 26)
-	local TITEL_GOLD = rgb(255, 224, 150)
-	local SELTEN_FARBE = {
-		Gewoehnlich = rgb(150, 150, 150), Ungewoehnlich = rgb(105, 170, 75), Selten = rgb(80, 140, 215),
-		Episch = rgb(140, 90, 210), Legendaer = rgb(215, 160, 45), Mythisch = rgb(190, 170, 235),
-	}
+	local LINKS = Enum.TextXAlignment.Left
 	local GROESSE_NAME = { "Normal", "Groß", "Riesig" }
+	local GRUEN, GRAU = rgb(150, 255, 110), N.FARBE.Grau
 
-	local function verlauf(a, b, rot) return neu("UIGradient", { Color = ColorSequence.new(a, b), Rotation = rot or 90 }) end
-	local function kasten(props, r, dicke, farbe, a, b)
-		props.BackgroundColor3 = props.BackgroundColor3 or rgb(255, 255, 255)
-		props.BorderSizePixel = 0
-		local k = { ecke(r) }
-		if dicke and dicke > 0 then table.insert(k, rand(dicke, farbe)) end
-		if a then table.insert(k, verlauf(a, b or a)) end
-		return neu("Frame", props, k)
-	end
-	local function raute(parent, x, y, g) -- kleine Gold-Raute als Schmuck
-		local r = kasten({ Size = UDim2.fromOffset(g, g), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Rotation = 45, BackgroundColor3 = GOLD, Parent = parent }, 2, 2, GOLD_D)
-		return r
-	end
-
-	local function platzFuerIcon(b, links) -- Knopf-Beschriftung rechts neben ein Icon schieben
-		local l = b:FindFirstChild("Beschriftung")
-		if l then l.Position = UDim2.new(0, links, 0.17, 0); l.Size = UDim2.new(1, -links - 14, 0.58, 0) end
-	end
-
-	-- Grundgeruest: Holzrahmen + Goldecken + Titelschild + Schliessen-Knopf; waechst mit dem Bildschirm wie der Index
-	local function ladenFenster(name, titel, icon, B, H)
-		local f = neu("Frame", { Name = name, Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
-		local skala = neu("UIScale", { Parent = f })
-		local function skalieren()
-			local v = cam.ViewportSize
-			skala.Scale = math.clamp(math.min(v.X * 0.72 / (B + 80), v.Y * 0.74 / (H + 90)), 0.4, 2)
-		end
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(skalieren)
-		skalieren()
-		kasten({ Name = "Holz", Size = UDim2.fromScale(1, 1), Parent = f }, 24, 5, DUNKEL, HOLZ_H, HOLZ_D)
-		-- Goldecken mit Niete
-		for _, p in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do
-			local e = kasten({ Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(p[1], p[1] == 0 and 14 or -14, p[2], p[2] == 0 and 14 or -14), ZIndex = 6, Parent = f }, 10, 3, GOLD_D, rgb(255, 220, 120), rgb(214, 156, 50))
-			kasten({ Size = UDim2.fromOffset(10, 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = GOLD_D, Parent = e }, 5)
-		end
-		-- Titelschild: dunkles Holz, Goldrand, goldene Schrift
-		local tb = math.min(B * 0.6, 560)
-		local schild = kasten({ Size = UDim2.fromOffset(tb, 78), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -44), ZIndex = 8, Parent = f }, 16, 4, GOLD, rgb(112, 64, 36), rgb(66, 36, 20))
-		kasten({ Size = UDim2.new(1, -14, 1, -14), Position = UDim2.fromOffset(7, 7), BackgroundTransparency = 1, Parent = schild }, 11, 2, GOLD_D)
-		raute(schild, 18, 39, 12)
-		raute(schild, tb - 18, 39, 12)
-		U.icon(icon, { Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(34, 10), ZIndex = 2, Parent = schild })
-		text({ Size = UDim2.new(1, -150, 0, 50), Position = UDim2.fromOffset(100, 14), Text = titel, TextColor3 = TITEL_GOLD, RandDicke = 3, ZIndex = 2, Parent = schild })
-		local zu = U.bild("I_Kreuz", { Size = UDim2.fromOffset(68, 68), Position = UDim2.new(1, -46, 0, -30), ZIndex = 12, Parent = f }, "ImageButton")
-		druckEffekt(zu)
-		zu.Activated:Connect(function() f.Visible = false end)
-		return f
-	end
-
-	-- Tier-Portraet: Seltenheits-Rahmen + 3D-Modell
-	local function portraet(t, parent, g)
-		local art = D.Tiere[t.art]
-		local farbe = SELTEN_FARBE[art.selten] or SELTEN_FARBE.Gewoehnlich
-		local p = kasten({ Size = UDim2.fromOffset(g, g), BackgroundColor3 = farbe:Lerp(rgb(255, 255, 255), 0.72), Parent = parent }, 12, 4, farbe)
-		local vp = neu("ViewportFrame", { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, Parent = p })
-		local m = TM.bauen(t.art, t.groesse, t.material, t.id)
-		if m then
-			m:PivotTo(CFrame.Angles(0, math.rad(-25), 0))
-			m.Parent = vp
-			local h = TM.hoehe(m)
-			local ex = m:GetExtentsSize()
-			local vc = Instance.new("Camera")
-			vc.FieldOfView = 40
-			local dist = math.max(h, ex.Z, ex.X) * 1.3
-			vc.CFrame = CFrame.lookAt(Vector3.new(dist * 0.35, h * 0.7, -dist), Vector3.new(0, h * 0.45, 0))
-			vc.Parent = vp
-			vp.CurrentCamera = vc
-		end
-		return p
-	end
-
-	-- ===================== Verkaufsladen =====================
+	-- ===================== Tiere verkaufen =====================
 	do
-		local B, H = 1000, 640
-		local f = ladenFenster("VerkaufLaden", "TIERE VERKAUFEN", "Geldsack", B, H)
+		local f, liste, innen = fenster("VerkaufLaden", "Tiere verkaufen", "Geldsack", N.FARBE.Orange, 960, 620, 84)
 		verkaufFenster = f
-		-- Markise: rot-cremefarbene Streifen mit Bogen-Kante
-		local markise = neu("Frame", { Size = UDim2.fromOffset(B + 40, 96), Position = UDim2.fromOffset(-20, -60), BackgroundTransparency = 1, ZIndex = 2, Parent = f })
-		local N = 14
-		local sw = (B + 40) / N
-		for i = 0, N - 1 do
-			local farbe = if i % 2 == 0 then rgb(176, 52, 46) else rgb(244, 226, 196)
-			local s = neu("Frame", { Size = UDim2.fromOffset(math.ceil(sw), 74), Position = UDim2.fromOffset(math.floor(i * sw), 0), BackgroundColor3 = farbe, BorderSizePixel = 0, Parent = markise }, { verlauf(rgb(255, 255, 255), rgb(205, 190, 180)) })
-			kasten({ Size = UDim2.fromOffset(math.ceil(sw), 30), Position = UDim2.fromOffset(math.floor(i * sw), 62), BackgroundColor3 = farbe, Parent = markise }, 15, 0, nil, rgb(225, 210, 200), rgb(190, 175, 165))
-			if i == 0 then neu("UICorner", { CornerRadius = UDim.new(0, 14), Parent = s }) end
-		end
-		neu("Frame", { Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = rgb(120, 34, 30), BorderSizePixel = 0, Parent = markise }, { ecke(4) })
-		-- Laternen links und rechts
-		for _, seite in { -1, 1 } do
-			local x = if seite < 0 then -34 else B + 4
-			local l = neu("Frame", { Size = UDim2.fromOffset(30, 120), Position = UDim2.fromOffset(x, 170), BackgroundTransparency = 1, ZIndex = 3, Parent = f })
-			neu("Frame", { Size = UDim2.fromOffset(4, 36), Position = UDim2.fromOffset(13, 0), BackgroundColor3 = rgb(50, 36, 28), BorderSizePixel = 0, Parent = l })
-			local k = kasten({ Size = UDim2.fromOffset(30, 46), Position = UDim2.fromOffset(0, 34), BackgroundColor3 = rgb(60, 42, 30), Parent = l }, 6, 2, rgb(30, 20, 14))
-			kasten({ Size = UDim2.new(1, -10, 1, -12), Position = UDim2.fromOffset(5, 6), Parent = k }, 4, 0, nil, rgb(255, 236, 150), rgb(255, 176, 60))
-		end
-		-- Kopfzeile: Rucksack-Wert + Alle verkaufen
-		local wertBox = kasten({ Size = UDim2.fromOffset(400, 66), Position = UDim2.fromOffset(44, 72), ZIndex = 4, Parent = f }, 14, 3, GOLD_D, PAPIER, PAPIER_D)
-		U.icon("Muenze", { Size = UDim2.fromOffset(54, 54), Position = UDim2.fromOffset(12, 6), Parent = wertBox })
-		text({ Size = UDim2.fromOffset(150, 30), Position = UDim2.fromOffset(74, 18), Text = "Rucksack-Wert:", TextColor3 = TEXT_D, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, Parent = wertBox })
-		local wertText = text({ Size = UDim2.fromOffset(160, 40), Position = UDim2.fromOffset(230, 13), Text = "$0", TextColor3 = TEXT_D, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, Parent = wertBox })
-		local alleKnopf = knopf({ Size = UDim2.fromOffset(410, 72), Position = UDim2.new(1, -454, 0, 69), Text = "ALLE VERKAUFEN (0)", ZIndex = 4, Parent = f }, rgb(90, 200, 110))
-		platzFuerIcon(alleKnopf, 78)
-		U.icon("Geldsack", { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(26, 9), ZIndex = 6, Parent = alleKnopf })
-		-- Liste auf Pergament
-		local blatt = kasten({ Size = UDim2.new(1, -72, 1, -248), Position = UDim2.fromOffset(36, 156), ZIndex = 4, Parent = f }, 14, 3, GOLD_D, PAPIER, PAPIER_D)
-		local liste = neu("ScrollingFrame", { Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 10, ScrollBarImageColor3 = rgb(170, 120, 60), AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = blatt }, {
-			neu("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 18), PaddingBottom = UDim.new(0, 4) }),
-			neu("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-		})
-		-- Fusszeile: Holzschild mit Hinweis
-		local fuss = kasten({ Size = UDim2.fromOffset(600, 54), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -76), ZIndex = 4, Parent = f }, 14, 3, GOLD, rgb(112, 64, 36), rgb(70, 38, 22))
-		raute(fuss, 26, 27, 14)
-		raute(fuss, 574, 27, 14)
-		local hinweis = text({ Size = UDim2.new(1, -90, 0, 30), Position = UDim2.fromOffset(45, 12), Text = "", TextColor3 = rgb(255, 238, 205), RandDicke = 2, Parent = fuss })
-		local HINWEIS = "Gesperrte Tiere werden nie verkauft."
+		liste.Position = UDim2.fromOffset(0, 82)
+		liste.Size = UDim2.new(1, 0, 1, -112)
+		local wertBox = N.zeile({ Size = UDim2.fromOffset(430, 66), Position = UDim2.fromOffset(4, 4), Parent = innen })
+		U.icon("Geld2", { Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(4, -4), ZIndex = 2, Parent = wertBox })
+		text({ Size = UDim2.fromOffset(150, 28), Position = UDim2.fromOffset(84, 19), Text = "Rucksack-Wert", TextXAlignment = LINKS, Parent = wertBox })
+		local wertText = text({ Size = UDim2.fromOffset(170, 40), Position = UDim2.fromOffset(248, 13), Text = "$0", TextColor3 = GRUEN, RandDicke = 3, TextXAlignment = LINKS, Parent = wertBox })
+		local alleKnopf = knopf({ Size = UDim2.new(1, -466, 0, 66), Position = UDim2.fromOffset(448, 4), Text = "Alle verkaufen (0)", Parent = innen }, N.FARBE.Gruen)
+		N.knopfIcon(alleKnopf, "Geldsack", 50, 16)
+		local hinweis = text({ Size = UDim2.new(1, -20, 0, 22), Position = UDim2.new(0, 10, 1, -24), Text = "", TextColor3 = N.MATT, Parent = innen })
 
 		local alleSicher = false -- zweiter Klick bestaetigt
 		local sicherZaehler = 0
 		local alleIds = {}
 		local function alleZuruecksetzen()
 			alleSicher = false
-			alleKnopf.BackgroundColor3 = if #alleIds > 0 then rgb(90, 200, 110) else rgb(150, 150, 160)
-			alleKnopf.Text = "ALLE VERKAUFEN (" .. #alleIds .. ")"
-			hinweis.Text = HINWEIS
-			hinweis.TextColor3 = rgb(255, 238, 205)
+			alleKnopf.BackgroundColor3 = if #alleIds > 0 then N.FARBE.Gruen else GRAU
+			alleKnopf.Text = "Alle verkaufen (" .. #alleIds .. ")"
+			hinweis.Text = "Gesperrte Tiere werden nie verkauft."
+			hinweis.TextColor3 = N.MATT
 		end
 
 		verkaufZeichnen = function()
@@ -490,34 +334,21 @@ do
 			wertText.Text = "$" .. D.format(wert)
 			alleZuruecksetzen()
 			if #tiere == 0 then
-				text({ Size = UDim2.new(1, 0, 0, 44), Text = "Dein Rucksack ist leer – puste ein paar Blasen!", TextColor3 = TEXT_D, RandDicke = 0, LayoutOrder = 1, Parent = liste })
+				text({ Size = UDim2.new(1, 0, 0, 40), Text = "Dein Rucksack ist leer – puste ein paar Blasen!", LayoutOrder = 1, Parent = liste })
 				return
 			end
 			for i, t in tiere do
 				local art = D.Tiere[t.art]
-				local farbe = SELTEN_FARBE[art.selten] or SELTEN_FARBE.Gewoehnlich
-				local z = kasten({ Size = UDim2.new(1, 0, 0, 96), BackgroundColor3 = if t.gesperrt then rgb(226, 208, 176) else rgb(255, 249, 234), LayoutOrder = i, Parent = liste }, 12, 2, rgb(214, 186, 140))
-				local p = portraet(t, z, 82)
-				p.Position = UDim2.fromOffset(8, 7)
-				text({ Size = UDim2.fromOffset(270, 36), Position = UDim2.fromOffset(104, 8), Text = art.name, TextColor3 = TEXT_D, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
-				local tag = text({ Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(104, 54), TextScaled = false, TextSize = 19, Text = D.Seltenheit[art.selten].name .. "  •  Größe: " .. GROESSE_NAME[t.groesse or 1], TextColor3 = TEXT_D, RandDicke = 0, BackgroundTransparency = 0, BackgroundColor3 = farbe:Lerp(rgb(255, 255, 255), 0.6), Parent = z })
-				ecke(14).Parent = tag
-				neu("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = tag })
-				-- Trennlinien
-				for _, x in { -500, -300 } do
-					neu("Frame", { Size = UDim2.fromOffset(2, 64), Position = UDim2.new(1, x, 0, 16), BackgroundColor3 = rgb(214, 186, 140), BorderSizePixel = 0, Parent = z })
-				end
-				-- Preis
-				U.icon("Muenze", { Size = UDim2.fromOffset(46, 46), Position = UDim2.new(1, -488, 0, 25), ImageTransparency = if t.gesperrt then 0.3 else 0, Parent = z })
-				text({ Size = UDim2.fromOffset(160, 40), Position = UDim2.new(1, -436, 0, 28), Text = "$" .. D.format(D.verkaufspreis(t)), TextColor3 = TEXT_D, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
-				-- Schloss-Knopf: offen = hell, gesperrt = dunkel mit Gold
-				local schloss = neu("TextButton", { Size = UDim2.fromOffset(92, 54), Position = UDim2.new(1, -288, 0, 21), Text = "", AutoButtonColor = false, BackgroundColor3 = if t.gesperrt then rgb(96, 64, 40) else rgb(240, 230, 210), BorderSizePixel = 0, Parent = z }, {
-					ecke(27), rand(3, if t.gesperrt then GOLD else rgb(150, 128, 100)),
-				})
-				U.icon("Schloss", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(27, 8), ImageTransparency = if t.gesperrt then 0 else 0.45, ImageColor3 = if t.gesperrt then rgb(255, 210, 80) else rgb(150, 150, 160), Parent = schloss })
-				druckEffekt(schloss)
+				local z = N.zeile({ Size = UDim2.new(1, 0, 0, 96), LayoutOrder = i, Parent = liste }, if t.gesperrt then rgb(62, 72, 106) else nil)
+				local k = tierKachel(t, z, UDim2.fromOffset(80, 80), true)
+				k.Position = UDim2.fromOffset(9, 8)
+				text({ Size = UDim2.fromOffset(290, 36), Position = UDim2.fromOffset(104, 12), Text = art.name, RandDicke = 3, TextXAlignment = LINKS, Parent = z })
+				text({ Size = UDim2.fromOffset(290, 26), Position = UDim2.fromOffset(104, 54), Text = D.Seltenheit[art.selten].name .. "  ·  " .. GROESSE_NAME[t.groesse or 1], TextColor3 = D.Seltenheit[art.selten].farbe, TextXAlignment = LINKS, Parent = z })
+				text({ Size = UDim2.fromOffset(170, 40), Position = UDim2.new(1, -470, 0, 28), Text = "$" .. D.format(D.verkaufspreis(t)), TextColor3 = GRUEN, RandDicke = 3, Parent = z })
+				local schloss = knopf({ Size = UDim2.fromOffset(74, 62), Position = UDim2.new(1, -284, 0, 17), Text = "", Parent = z }, if t.gesperrt then N.FARBE.Gold else GRAU)
+				U.icon("Schloss", { Size = UDim2.fromOffset(42, 42), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), ImageTransparency = if t.gesperrt then 0 else 0.35, ZIndex = 4, Parent = schloss })
 				schloss.Activated:Connect(function() R.TierAktion:FireServer(t.id, "sperren") end)
-				local v = knopf({ Size = UDim2.fromOffset(176, 60), Position = UDim2.new(1, -186, 0, 18), Text = if t.gesperrt then "GESPERRT" else "VERKAUFEN", Parent = z }, if t.gesperrt then rgb(150, 150, 160) else rgb(240, 130, 40))
+				local v = knopf({ Size = UDim2.fromOffset(186, 62), Position = UDim2.new(1, -198, 0, 17), Text = if t.gesperrt then "Gesperrt" else "Verkaufen", Parent = z }, if t.gesperrt then GRAU else N.FARBE.Orange)
 				v.Activated:Connect(function()
 					if not t.gesperrt then R.TierAktion:FireServer(t.id, "verkaufen") end
 				end)
@@ -528,10 +359,10 @@ do
 			if #alleIds == 0 then return end
 			if not alleSicher then
 				alleSicher = true
-				alleKnopf.BackgroundColor3 = rgb(240, 150, 60)
-				alleKnopf.Text = "SICHER?"
-				hinweis.Text = #alleIds .. (if #alleIds == 1 then " Tier" else " Tiere") .. " verkaufen? Nochmal auf SICHER? tippen"
-				hinweis.TextColor3 = rgb(255, 170, 120)
+				alleKnopf.BackgroundColor3 = N.FARBE.Rot
+				alleKnopf.Text = "Sicher?"
+				hinweis.Text = #alleIds .. (if #alleIds == 1 then " Tier" else " Tiere") .. " verkaufen? Tippe noch einmal auf „Sicher?“."
+				hinweis.TextColor3 = rgb(255, 190, 120)
 				sicherZaehler += 1
 				local merk = sicherZaehler
 				task.delay(3, function() -- ohne zweiten Klick nach 3 s zurueck
@@ -546,86 +377,60 @@ do
 
 	-- ===================== Seifenladen =====================
 	do
-		local n = #D.Seifen
-		local SP = math.min(4, n) -- Karten pro Regalbrett
-		local REIHEN = math.ceil(n / SP)
-		local KB, KH, LUECKE, REIHE_H = 210, 300, 26, 330
-		local B = math.max(760, SP * KB + (SP - 1) * LUECKE + 140)
-		local SICHTBAR = math.min(REIHEN, 2) -- so viele Bretter sichtbar, Rest per Scrollen
-		local H = 110 + SICHTBAR * REIHE_H + 120
-		local f = ladenFenster("SeifenLaden", "SEIFENLADEN", "Stab", B, H)
+		local f, liste, innen = fenster("SeifenLaden", "Seifenladen", "Seife", N.FARBE.Tuerkis, 1000, 630, 0)
 		seifenFenster = f
-		-- Rueckwand des Regals
-		kasten({ Size = UDim2.new(1, -60, 1, -200), Position = UDim2.fromOffset(30, 70), ZIndex = 2, Parent = f }, 14, 3, DUNKEL, rgb(92, 52, 30), rgb(62, 34, 20))
-		-- Regal zum Scrollen (Bretter + Karten), x-Koordinaten darin = Fenster-x minus 20
-		local regal = neu("ScrollingFrame", { Size = UDim2.fromOffset(B - 40, SICHTBAR * REIHE_H + 8), Position = UDim2.fromOffset(20, 66), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 10, ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.fromOffset(0, REIHEN * REIHE_H + 10), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 3, Parent = f })
-		for r = 1, REIHEN do
-			local y = r * REIHE_H - 10
-			kasten({ Size = UDim2.new(1, -14, 0, 20), Position = UDim2.fromOffset(0, y), Parent = regal }, 5, 2, DUNKEL, rgb(176, 108, 60), rgb(118, 66, 34))
-			for _, x in { 40, B - 110 } do
-				kasten({ Size = UDim2.fromOffset(24, 26), Position = UDim2.fromOffset(x, y + 14), Parent = regal }, 5, 2, GOLD_D, rgb(255, 220, 120), rgb(214, 156, 50))
-			end
-		end
-		-- Geld-Schild unten mit tuerkisen Leuchtleisten
-		local geldSchild = kasten({ Size = UDim2.fromOffset(330, 70), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -100), ZIndex = 5, Parent = f }, 16, 4, GOLD, rgb(112, 64, 36), rgb(66, 36, 20))
-		U.icon("Muenze", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(26, 7), Parent = geldSchild })
-		local geldLabel = text({ Size = UDim2.new(1, -110, 0, 46), Position = UDim2.fromOffset(90, 12), Text = "$0", TextColor3 = rgb(255, 238, 205), RandDicke = 3, Parent = geldSchild })
-		for _, seite in { -1, 1 } do
-			local leiste = kasten({ Size = UDim2.fromOffset(170, 12), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, seite * 270, 1, -65), BackgroundColor3 = rgb(90, 235, 230), ZIndex = 5, Parent = f }, 6, 2, rgb(30, 120, 130))
-			neu("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.5) }), Parent = leiste })
-			raute(f, B / 2 + seite * 180, H - 65, 16).ZIndex = 6
-		end
+		liste.Position, liste.Size = UDim2.fromOffset(0, 66), UDim2.new(1, 0, 1, -66)
+		liste.UIListLayout:Destroy()
+		neu("UIGridLayout", { CellSize = UDim2.fromOffset(222, 262), CellPadding = UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = liste })
+		local geldBox = N.zeile({ Size = UDim2.fromOffset(330, 52), Position = UDim2.fromOffset(4, 4), Parent = innen })
+		U.icon("Geld2", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(4, -5), ZIndex = 2, Parent = geldBox })
+		local geldLabel = text({ Size = UDim2.new(1, -88, 0, 34), Position = UDim2.fromOffset(74, 8), Text = "$0", TextColor3 = GRUEN, RandDicke = 3, TextXAlignment = LINKS, Parent = geldBox })
+		local chancen = knopf({ Size = UDim2.fromOffset(190, 52), Position = UDim2.new(1, -208, 0, 4), Text = "Chancen", Parent = innen }, N.FARBE.Blau)
+		N.knopfIcon(chancen, "Chancen", 38)
+		chancen.Activated:Connect(function()
+			local shop = spieler.PlayerGui:FindFirstChild("ShopUI")
+			if shop then shop.ChancenOeffnen:Fire(f) end
+		end)
 		local function geldZeigen() geldLabel.Text = "$" .. D.format(spieler:GetAttribute("Geld") or 0) end
 		spieler:GetAttributeChangedSignal("Geld"):Connect(function() if f.Visible then geldZeigen() end end)
-		-- schwebende Blasen als Deko
-		for _, b in { { -40, 150, 56 }, { -20, 250, 34 }, { B - 10, 190, 60 }, { B + 6, 300, 36 } } do
-			local bl = U.icon("Blase", { Size = UDim2.fromOffset(b[3], b[3]), Position = UDim2.fromOffset(b[1], b[2]), ImageTransparency = 0.15, ZIndex = 9, Parent = f })
-			TweenService:Create(bl, TweenInfo.new(1.6 + b[3] / 40, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(b[1], b[2] - 14) }):Play()
-		end
-		local dyn = neu("Frame", { Size = UDim2.new(1, 0, 0, REIHEN * REIHE_H + 10), BackgroundTransparency = 1, ZIndex = 2, Parent = regal })
 
 		local function chip(parent, x, icon, wert, farbe)
-			local c = kasten({ Size = UDim2.fromOffset(88, 36), Position = UDim2.fromOffset(x, 0), BackgroundColor3 = rgb(236, 224, 198), Parent = parent }, 8, 2, rgb(196, 170, 128))
-			U.icon(icon, { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(5, 4), Parent = c })
-			text({ Size = UDim2.fromOffset(50, 26), Position = UDim2.fromOffset(35, 5), Text = wert, TextColor3 = farbe, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, Parent = c })
+			U.icon(icon, { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(x, 0, 0, 162), ZIndex = 4, Parent = parent })
+			text({ Size = UDim2.fromOffset(62, 28), Position = UDim2.new(x, 36, 0, 165), Text = wert, TextColor3 = farbe, TextXAlignment = LINKS, ZIndex = 4, Parent = parent })
 		end
 
 		seifenZeichnen = function()
 			geldZeigen()
-			dyn:ClearAllChildren()
+			for _, c in liste:GetChildren() do
+				if c:IsA("GuiObject") then c:Destroy() end
+			end
 			local geld = spieler:GetAttribute("Geld") or 0
 			for i, s in D.Seifen do
-				local reihe, spalte = (i - 1) // SP, (i - 1) % SP
-				local inReihe = math.min(SP, n - reihe * SP)
-				local x0 = (B - (inReihe * KB + (inReihe - 1) * LUECKE)) / 2
 				local hat = status.SeifenBesitz[tostring(i)]
 				local an = status.Seife == i
 				local genug = geld >= s.preis
-				local karte = kasten({ Size = UDim2.fromOffset(KB, KH), Position = UDim2.fromOffset(x0 - 20 + spalte * (KB + LUECKE), reihe * REIHE_H + 14), Parent = dyn }, 14, if an then 5 else 4, if an then GOLD else rgb(120, 72, 40), PAPIER, PAPIER_D)
-				if an then -- Gold-Schein + Haken
-					kasten({ Size = UDim2.new(1, 18, 1, 18), Position = UDim2.fromOffset(-9, -9), BackgroundColor3 = rgb(255, 210, 80), BackgroundTransparency = 0.55, ZIndex = 0, Parent = karte }, 20)
-					U.icon("Haken", { Size = UDim2.fromOffset(52, 52), Position = UDim2.new(1, -40, 0, -14), ZIndex = 4, Parent = karte })
-				end
-				-- Lichtschein hinter der Flasche in Seifenfarbe
-				kasten({ Size = UDim2.fromOffset(120, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 18), BackgroundColor3 = s.farbe, BackgroundTransparency = 0.55, Parent = karte }, 60)
-				U.icon("Seife" .. (s.icon or 1), { Size = UDim2.fromOffset(112, 140), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), ImageTransparency = if hat or genug then 0 else 0.35, ImageColor3 = if hat or genug then rgb(255, 255, 255) else rgb(170, 170, 170), ZIndex = 2, Parent = karte })
-				local schild = kasten({ Size = UDim2.new(1, -24, 0, 38), Position = UDim2.fromOffset(12, 152), BackgroundColor3 = rgb(248, 234, 204), ZIndex = 3, Parent = karte }, 10, 2, rgb(190, 150, 100))
-				text({ Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 5), Text = s.name, TextColor3 = TEXT_D, RandDicke = 0, Parent = schild })
-				local chips = neu("Frame", { Size = UDim2.fromOffset(if s.glueck > 0 then 184 else 88, 36), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 198), BackgroundTransparency = 1, ZIndex = 3, Parent = karte })
-				chip(chips, 0, "Weite", "x" .. string.gsub(string.format("%.1f", s.weite), "%.", ","), rgb(40, 110, 190))
-				if s.glueck > 0 then chip(chips, 96, "Klee", "+" .. math.floor(s.glueck * 100 + 0.5) .. "%", rgb(50, 140, 50)) end
-				local kp = { Size = UDim2.new(1, -24, 0, 54), Position = UDim2.fromOffset(12, 240), ZIndex = 3, Parent = karte }
+				local zu = not hat and not genug
+				local h, sa, v = s.farbe:ToHSV()
+				local farbe = if zu then rgb(84, 96, 130) else Color3.fromHSV(h, math.clamp(sa, 0.3, 0.72), math.clamp(v, 0.6, 0.86))
+				local karte = N.flaeche({ Name = "Seife" .. i, LayoutOrder = i, Parent = liste }, farbe, 16, 4)
+				karte.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
+				if an then karte.UIStroke.Color = rgb(255, 222, 80) end
+				text({ Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 9), Text = s.name, RandDicke = 3, ZIndex = 4, Parent = karte })
+				U.icon("Seife" .. (s.icon or 1), { Size = UDim2.fromOffset(98, 122), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 40), ImageTransparency = if zu then 0.35 else 0, ZIndex = 3, Parent = karte })
+				if an then U.icon("Haken", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -58, 0, 42), ZIndex = 5, Parent = karte }) end
+				chip(karte, if s.glueck > 0 then 0.06 else 0.28, "Weite", "x" .. string.gsub(string.format("%.1f", s.weite), "%.", ","), rgb(200, 236, 255))
+				if s.glueck > 0 then chip(karte, 0.5, "Klee4", "+" .. math.floor(s.glueck * 100 + 0.5) .. "%", rgb(190, 255, 160)) end
+				local kp = { Size = UDim2.new(1, -20, 0, 50), Position = UDim2.new(0, 10, 1, -62), ZIndex = 4, Parent = karte }
 				if an then
-					kp.Text = "AUSGERÜSTET"
-					knopf(kp, rgb(150, 150, 160))
+					kp.Text = "Ausgerüstet"
+					knopf(kp, GRAU)
 				elseif hat then
-					kp.Text = "AUSRÜSTEN"
-					knopf(kp, rgb(80, 170, 255)).Activated:Connect(function() R.SeifeAusruesten:FireServer(i) end)
+					kp.Text = "Ausrüsten"
+					knopf(kp, N.FARBE.Blau).Activated:Connect(function() R.SeifeAusruesten:FireServer(i) end)
 				else
 					kp.Text = "$" .. D.format(s.preis)
-					local b = knopf(kp, if genug then rgb(90, 200, 110) else rgb(150, 150, 160))
-					platzFuerIcon(b, 62)
-					U.icon(if genug then "Muenze" else "Schloss", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(20, 8), ZIndex = 5, Parent = b })
+					local b = knopf(kp, if genug then N.FARBE.Gruen else GRAU)
+					if not genug then N.knopfIcon(b, "Schloss", 34) end
 					b.Activated:Connect(function() R.SeifeKaufen:FireServer(i) end)
 				end
 			end
@@ -646,30 +451,19 @@ R.LadenOeffnen.OnClientEvent:Connect(function(art)
 	if art and art ~= "seifen" then return end -- Tiere/Index oeffnet der Handler weiter unten
 	seifenZeichnen()
 	seifenFenster.Visible = true
-	tierFenster.Visible = false
-	verkaufFenster.Visible = false
 end)
 
--- ===== Seiten-Knoepfe =====
-local SEITEN_ICON = { Tiere = "Rucksack", Seifen = "Seife1", Index = "Buch", Optionen = "Stern" }
-local function seitenKnopf(t, y, farbe, f)
-	local b = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(14, (y + 70) / 70 * 100 + 10), Parent = gui.SeitenLeiste }, "ImageButton")
-	U.icon(SEITEN_ICON[t] or "Stern", { Size = UDim2.fromScale(0.66, 0.66), Position = UDim2.fromScale(0.17, 0.15), Parent = b })
-	text({ Size = UDim2.fromOffset(110, 24), Position = UDim2.new(0.5, -55, 1, -10), Text = t, RandDicke = 3, Parent = b })
-	druckEffekt(b)
-	b.Activated:Connect(f)
+-- ===== Seiten-Knoepfe (2 x 2; "Täglich" und "Shop" baut ShopFenster.client.lua) =====
+local function seitenKnopf(name, spalte, reihe, farbe, icon, f)
+	N.hudKnopf({ Name = name, Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4 + spalte * 100, 82 + reihe * 100), Parent = gui.SeitenLeiste }, farbe, icon, name).Activated:Connect(f)
 end
-seitenKnopf("Tiere", -70, rgb(255, 150, 60), function()
+seitenKnopf("Tiere", 1, 0, N.FARBE.Orange, "Pfote", function()
 	tierFensterZeichnen()
 	tierFenster.Visible = not tierFenster.Visible
-	seifenFenster.Visible = false
-	verkaufFenster.Visible = false
 end)
-seitenKnopf("Seifen", 0, rgb(80, 170, 255), function()
+seitenKnopf("Seifen", 0, 1, N.FARBE.Tuerkis, "Seife1", function()
 	seifenZeichnen()
 	seifenFenster.Visible = not seifenFenster.Visible
-	tierFenster.Visible = false
-	verkaufFenster.Visible = false
 end)
 
 rucksackZeichnen()
@@ -677,7 +471,7 @@ rucksackZeichnen()
 -- ===== Training =====
 local trainFrame = neu("Frame", { Size = UDim2.fromOffset(420, 110), Position = UDim2.new(0.5, -210, 1, -250), BackgroundTransparency = 1, Visible = false, Parent = gui })
 local trainTitel = text({ Size = UDim2.new(1, 0, 0, 30), Text = "Tritt auf den Blasebalg!", Parent = trainFrame })
-local balkenHG = neu("Frame", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 34), BackgroundColor3 = rgb(90, 85, 90), Parent = trainFrame }, { ecke(15), rand(4, rgb(130, 72, 30)) })
+local balkenHG = neu("Frame", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 34), BackgroundColor3 = rgb(34, 40, 64), Parent = trainFrame }, { ecke(15), rand(4) })
 local balken = neu("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = rgb(110, 220, 60), Parent = balkenHG }, { ecke(15), neu("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 255, 255), rgb(170, 170, 170)) }) })
 local balkenText = text({ Size = UDim2.fromScale(1, 1), Text = "", ZIndex = 3, Parent = balkenHG })
 local haltKnopf = knopf({ Size = UDim2.fromOffset(140, 40), Position = UDim2.new(0.5, -70, 0, 70), Text = "HALT", Parent = trainFrame }, rgb(235, 70, 70))
@@ -814,41 +608,42 @@ local BIOM_TINT = { Wiese = rgb(255, 255, 255), Pilzwald = rgb(215, 205, 255), S
 -- Flug-HUD
 local flugHUD = neu("Frame", { Size = UDim2.fromOffset(460, 100), Position = UDim2.new(0.5, -230, 0, 50), BackgroundTransparency = 1, Visible = false, Parent = gui })
 U.rahmen("PilleBlase", { Size = UDim2.new(0.7, 0, 0.56, 0), Position = UDim2.fromScale(0.15, 0), Parent = flugHUD })
-U.rahmen("PilleHolz", { Size = UDim2.new(0.62, 0, 0.36, 0), Position = UDim2.fromScale(0.19, 0.6), Parent = flugHUD })
+neu("Frame", { Size = UDim2.new(0.62, 0, 0.36, 0), Position = UDim2.fromScale(0.19, 0.6), BackgroundColor3 = N.KOERPER, Parent = flugHUD }, { ecke(14), rand(4) })
 U.icon("Klee", { Size = UDim2.fromOffset(52, 52), Position = UDim2.new(0.15, -18, 0, 2), ZIndex = 2, Parent = flugHUD })
 local flugGlueck = text({ Size = UDim2.new(0.6, 0, 0.44, 0), Position = UDim2.fromScale(0.2, 0.06), Text = "", TextColor3 = rgb(255, 255, 255), RandDicke = 3, ZIndex = 2, Parent = flugHUD })
 local function gross(t) -- string.upper kennt keine Umlaute
 	return (string.upper(t):gsub("ä", "Ä"):gsub("ö", "Ö"):gsub("ü", "Ü"))
 end
-local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = UDim2.new(0, 140, 0.5, -160), BackgroundTransparency = 1, Visible = false, Parent = gui }, {
+local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = UDim2.new(0, 24, 0.44, -160), BackgroundTransparency = 1, Visible = false, Parent = gui }, {
 	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
+zonenFrame:GetPropertyChangedSignal("Visible"):Connect(function() gui.SeitenLeiste.Visible = not zonenFrame.Visible end) -- im Flug: Biom-Liste statt Knoepfe
 local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
 
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
 do
 	local B, H = 460, 196
-	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), Position = UDim2.fromOffset(math.floor(300 * gui.HudLinks.Skala.Scale) + 30, 44), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
-	U.rahmen("Panel", { Size = UDim2.fromScale(1, 1), ZIndex = 25, Parent = panel })
-	U.icon("Weite", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(22, 0), ZIndex = 26, Parent = panel })
-	local titel = text({ Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(62, 2), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, ZIndex = 26, Parent = panel })
-	local zu = U.bild("I_Kreuz", { Size = UDim2.fromOffset(50, 50), Position = UDim2.new(1, -42, 0, -12), ZIndex = 28, Parent = panel }, "ImageButton")
-	druckEffekt(zu)
+	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -math.floor(190 * gui.HudLinks.Skala.Scale) - 12), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
+	N.zeile({ Size = UDim2.fromScale(1, 1), ZIndex = 1, Active = true, Parent = panel }, N.KOERPER, 18)
+	N.flaeche({ Size = UDim2.new(1, 12, 0, 50), Position = UDim2.fromOffset(-6, -14), ZIndex = 2, Parent = panel }, N.FARBE.Blau, 14, 4)
+	U.icon("Weite", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(14, -8), ZIndex = 26, Parent = panel })
+	local titel = text({ Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(58, -6), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, ZIndex = 26, Parent = panel })
+	local zu = N.schliessKnopf(panel, { Size = UDim2.fromOffset(42, 36), Position = UDim2.new(1, -44, 0, -9), ZIndex = 28 })
 
-	-- Schiene: Holzbalken, blaue Fuellung, Biom-Marken, Blasen-Knopf
-	local spur = neu("TextButton", { Size = UDim2.fromOffset(B - 72, 34), Position = UDim2.fromOffset(36, 72), BackgroundColor3 = rgb(70, 42, 24), Text = "", AutoButtonColor = false, ZIndex = 26, Parent = panel }, { ecke(17), rand(3, U.HOLZ) })
+	-- Schiene: dunkler Balken, blaue Fuellung, Biom-Marken, Blasen-Knopf
+	local spur = neu("TextButton", { Size = UDim2.fromOffset(B - 72, 34), Position = UDim2.fromOffset(36, 72), BackgroundColor3 = rgb(34, 40, 64), Text = "", AutoButtonColor = false, ZIndex = 26, Parent = panel }, { ecke(17), rand(3) })
 	local fuellung = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(80, 170, 255), ZIndex = 27, Parent = spur }, {
 		ecke(17),
 		neu("UIGradient", { Color = ColorSequence.new(rgb(140, 215, 255), rgb(60, 140, 245)), Rotation = 90 }),
 	})
 	local marken = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 28, Parent = spur })
 	local griff = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), ZIndex = 30, Parent = spur })
-	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(36, 110), Text = "MIN", TextColor3 = U.BRAUN, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
-	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.new(1, -86, 0, 110), Text = "MAX", TextColor3 = U.BRAUN, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 26, Parent = panel })
+	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(36, 110), Text = "MIN", TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
+	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.new(1, -86, 0, 110), Text = "MAX", TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 26, Parent = panel })
 
 	-- Zeile unten: wo die Blase landet + MAX-Knopf
 	local biomIcon = U.icon("Wiese", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(26, 136), ZIndex = 26, Parent = panel })
-	local landet = text({ Size = UDim2.fromOffset(B - 200, 28), Position = UDim2.fromOffset(70, 141), Text = "", RichText = true, TextColor3 = U.BRAUN, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
+	local landet = text({ Size = UDim2.fromOffset(B - 200, 28), Position = UDim2.fromOffset(70, 141), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
 	local maxKnopf = knopf({ Size = UDim2.fromOffset(96, 46), Position = UDim2.new(1, -118, 0, 132), Text = "MAX", ZIndex = 26, Parent = panel }, rgb(90, 200, 110))
 
 	local function maxKraft() return math.max(1, math.floor(spieler:GetAttribute("Pustkraft") or 10)) end
@@ -879,12 +674,12 @@ do
 		fuellung.Visible = a > 0.02
 		griff.Position = UDim2.fromScale(a, 0.5)
 		if k >= max then
-			titel.Text = 'PUSTKRAFT <font color="#5AC8FF">' .. max .. '</font> <font color="#7CF07C">MAX</font>'
+			titel.Text = 'PUSTKRAFT <font color="#FFE678">' .. max .. '</font> <font color="#7CF07C">MAX</font>'
 		else
-			titel.Text = 'PUSTKRAFT <font color="#5AC8FF">' .. k .. '</font> / ' .. max
+			titel.Text = 'PUSTKRAFT <font color="#FFE678">' .. k .. '</font> / ' .. max
 		end
 		local b = D.biomBei(D.landeWeite(k, spieler:GetAttribute("Seife") or 1))
-		landet.Text = 'Landet in: <font color="' .. hex((BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(60, 30, 10), 0.35)) .. '">' .. b.name .. "</font>"
+		landet.Text = 'Landet in: <font color="' .. hex((BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(255, 255, 255), 0.3)) .. '">' .. b.name .. "</font>"
 		U.setzeBild(biomIcon, "I_" .. (U.BIOM_ICON[b.id] or "Wiese"))
 	end
 
@@ -1449,9 +1244,9 @@ local gespeichertTempo = 16
 
 local imKreis, mussRaus = false, false
 local pustFigur -- eigene Figur im Kreis: Wartepose + Stab (PusteFigur)
--- Leiste im Storyboard-Look: Holzrahmen (R_Balken), innen Farbzonen rot -> gelb -> gruen -> gold (Mitte = MAX), Zeiger mit Pfeil
+-- Leiste: dunkler Rahmen, innen Farbzonen rot -> gelb -> gruen -> gold (Mitte = MAX), Zeiger mit Pfeil
 local pustLeiste = neu("Frame", { Size = UDim2.fromOffset(600, 50), Position = UDim2.new(0.5, -300, 1, -252), BackgroundTransparency = 1, Visible = false, Parent = gui })
-U.rahmen("Balken", { Size = UDim2.new(1, 28, 1, 28), Position = UDim2.fromOffset(-14, -14), ZIndex = 1, Parent = pustLeiste })
+neu("Frame", { Size = UDim2.new(1, 20, 1, 20), Position = UDim2.fromOffset(-10, -10), BackgroundColor3 = N.KOERPER, ZIndex = 1, Parent = pustLeiste }, { ecke(20), rand(5) })
 local leisteInnen = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(235, 70, 60), BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2, Parent = pustLeiste }, { ecke(12) })
 neu("Frame", { Size = UDim2.fromScale(1, 0.4), BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 0.75, BorderSizePixel = 0, ZIndex = 4, Parent = leisteInnen }) -- Glanz oben
 for _, sx in { -1, 1 } do
@@ -1472,13 +1267,30 @@ for _, z in { { (0.5 + L.gut) / 2, "x1" }, { (L.gut + L.perfekt) / 2, "x2" }, { 
 		text({ Size = UDim2.fromOffset(44, 24), Position = UDim2.new(0.5 + s * z[1], -22, 0, -40), Text = z[2], TextColor3 = if z[1] == 0 then rgb(255, 225, 90) else rgb(255, 255, 255), ZIndex = 7, Parent = pustLeiste })
 	end
 end
-local zeiger = neu("Frame", { Size = UDim2.new(0, 8, 1, 10), Position = UDim2.new(0.5, -4, 0, -5), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 8, Parent = pustLeiste }, { ecke(4), rand(2.5, rgb(45, 28, 22)) })
+local zeiger = neu("Frame", { Size = UDim2.new(0, 8, 1, 10), Position = UDim2.new(0.5, -4, 0, -5), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 8, Parent = pustLeiste }, { ecke(4), rand(2.5) })
 U.icon("PfeilHoch", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, -17, 0, -36), Rotation = 180, ZIndex = 8, Parent = zeiger })
 local leisteBlitz = neu("Frame", { Size = UDim2.new(1, 40, 1, 40), Position = UDim2.fromOffset(-20, -20), BackgroundColor3 = rgb(255, 230, 120), BackgroundTransparency = 1, ZIndex = 9, Parent = pustLeiste }, { ecke(24) })
 local leisteBlitzt = false
 local serieText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.new(1, -200, 1, 18), Text = "", TextColor3 = rgb(140, 255, 160), Parent = pustLeiste })
 local pustHinweis = text({ Size = UDim2.fromOffset(600, 30), Position = UDim2.new(0, 0, 1, 18), Text = "Klick, Leertaste oder Tippen – triff die Mitte!", Parent = pustLeiste })
-local raus = knopf({ Size = UDim2.fromOffset(190, 56), Position = UDim2.new(1, -210, 1, -256), Text = "Verlassen (Q)", Visible = false, Parent = gui }, rgb(240, 150, 60))
+do -- Leiste sitzt immer ueber dem Rucksack (1 oder 2 Reihen, jede Bildschirmgroesse)
+	local function setzen()
+		local titel = 46 * rucksackBox.Skala.Scale -- Hoehe der Rucksack-Ueberschrift
+		local v = cam.ViewportSize
+		local sk = math.clamp(math.min(v.Y / 800, v.X / 1300), 0.5, 1)
+		pustLeiste.Groesse.Scale = sk
+		gui.RausBox.Groesse.Scale = sk
+		gui.RausBox.Position = UDim2.new(1, -20, 1, -math.floor(60 + 140 * sk))
+		pustLeiste:SetAttribute("Skala", sk) -- Grundgroesse fuer das MAX-Blitzen
+		pustLeiste.Position = UDim2.new(0.5, 0, 1, -math.floor(8 + rucksackBox.AbsoluteSize.Y + titel + 54 * sk))
+	end
+	neu("UIScale", { Name = "Groesse", Parent = pustLeiste })
+	neu("Frame", { Name = "RausBox", Size = UDim2.fromOffset(190, 56), AnchorPoint = Vector2.new(1, 1), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Groesse" }) })
+	pustLeiste.AnchorPoint = Vector2.new(0.5, 1)
+	rucksackBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(setzen)
+	setzen()
+end
+local raus = knopf({ Size = UDim2.fromOffset(190, 56), Text = "Verlassen (Q)", Visible = false, Parent = gui.RausBox }, rgb(240, 150, 60))
 do local bl = raus:FindFirstChild("Beschriftung"); bl.Position = UDim2.new(0, 58, 0.18, 0); bl.Size = UDim2.new(1, -72, 0.56, 0) end
 U.icon("Tuer", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(12, 5), ZIndex = 2, Parent = raus })
 
@@ -1776,10 +1588,10 @@ local function pusten()
 		leisteBlitzt = true
 		pustLeiste.Visible = true
 		zeiger.Position = UDim2.new(wert, -4, 0, -5)
-		local sc = pustLeiste:FindFirstChildOfClass("UIScale") or neu("UIScale", { Parent = pustLeiste })
-		sc.Scale = 1.15
+		local sc, sk = pustLeiste.Groesse, pustLeiste:GetAttribute("Skala")
+		sc.Scale = 1.15 * sk
 		leisteBlitz.BackgroundTransparency = 0.05
-		TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = sk }):Play()
 		TweenService:Create(leisteBlitz, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
 		task.wait(0.55)
 		leisteBlitzt = false
@@ -1821,71 +1633,16 @@ UIS.InputBegan:Connect(function(i, verarbeitet)
 	end
 end)
 
--- ===== Fenster: Tier-Index als Forscher-Tagebuch (Vorlage Konzepte/index-tagebuch.webp) =====
--- Links Biom-Lesezeichen + Biom-Abzeichen + Belohnung, rechts 7 Tierkarten (4 + 3), unten Gesamt-Fortschritt.
+-- ===== Fenster: Tier-Index =====
+-- Oben Biom-Reiter mit Zaehler, darunter 7 Tierkarten + Belohnung, unten Gesamt-Fortschritt.
 local indexFenster, indexZeichnen
 do
-	local B, H = 1080, 620
-	local GOLD, GOLD_D = rgb(242, 192, 82), rgb(150, 100, 30)
-	local DUNKEL = rgb(72, 40, 24)
-	local PAPIER, PAPIER_D = rgb(252, 243, 222), rgb(228, 208, 172)
-	local SELTEN_FARBE = {
-		Gewoehnlich = rgb(140, 140, 140), Ungewoehnlich = rgb(105, 165, 75), Selten = rgb(85, 135, 200),
-		Episch = rgb(135, 85, 200), Legendaer = rgb(215, 165, 55), Mythisch = rgb(226, 220, 246),
-	}
-	local TAB_FARBE = {
-		Wiese = rgb(96, 152, 52), Pilzwald = rgb(140, 56, 62), Sumpf = rgb(70, 96, 56),
-		Wueste = rgb(168, 106, 50), Schnee = rgb(70, 92, 132), Kristall = rgb(120, 76, 152),
-	}
+	local LINKS = Enum.TextXAlignment.Left
 	local gewaehlt = D.Biome[1].id
+	local f, innen = N.fenster({ gui = gui, name = "IndexBuch", titel = "Tier-Index", icon = "Buch", farbe = N.FARBE.Gruen, B = 1040, H = 640 })
+	indexFenster = f
 
-	indexFenster = neu("Frame", { Name = "IndexBuch", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 20, Parent = gui })
-	local skala = neu("UIScale", { Parent = indexFenster })
-	local function skalieren() -- Buch fuellt ~3/4 der Breite und ~4/5 der Hoehe (Reiter + Titel mitgerechnet)
-		local v = cam.ViewportSize
-		skala.Scale = math.clamp(math.min(v.X * 0.78 / (B + 110), v.Y * 0.76 / (H + 70)), 0.4, 2)
-	end
-	cam:GetPropertyChangedSignal("ViewportSize"):Connect(skalieren)
-	skalieren()
-
-	-- Einband, Seitenstapel, Seiten
-	neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 1, Parent = indexFenster }, {
-		ecke(30), rand(5, DUNKEL),
-		neu("UIGradient", { Color = ColorSequence.new(rgb(150, 72, 44), rgb(104, 48, 30)), Rotation = 90 }),
-	})
-	local FALZ = math.floor(B * 0.4) -- wie im Konzept: linke Seite schmaler, rechte breiter
-	for _, seite in { { 36, FALZ - 44 }, { FALZ + 8, B - 44 - (FALZ + 8) } } do
-		local x, SB = seite[1], seite[2]
-		neu("Frame", { Size = UDim2.fromOffset(SB, H - 56), Position = UDim2.fromOffset(x + (if x < FALZ then -4 else 4), 32), BackgroundColor3 = PAPIER_D, ZIndex = 2, Parent = indexFenster }, { ecke(14), rand(2, rgb(170, 130, 90)) })
-		neu("Frame", { Size = UDim2.fromOffset(SB, H - 60), Position = UDim2.fromOffset(x, 26), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 3, Parent = indexFenster }, {
-			ecke(14), rand(2, rgb(205, 178, 135)),
-			-- zur Buchmitte hin etwas dunkler (Falz)
-			neu("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, PAPIER), ColorSequenceKeypoint.new(0.85, PAPIER), ColorSequenceKeypoint.new(1, PAPIER_D) }), Rotation = if x < FALZ then 0 else 180 }),
-		})
-	end
-	-- Lesezeichen-Band unten in der Mitte
-	neu("Frame", { Size = UDim2.fromOffset(30, 64), Position = UDim2.fromOffset(FALZ - 11, H - 34), BackgroundColor3 = rgb(196, 46, 40), ZIndex = 5, Parent = indexFenster }, { ecke(4), rand(2, rgb(110, 20, 20)) })
-	-- Gold-Ecken
-	for _, e in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do
-		neu("Frame", { Size = UDim2.fromOffset(64, 64), AnchorPoint = Vector2.new(e[1], e[2]), Position = UDim2.new(e[1], if e[1] == 0 then -8 else 8, e[2], if e[2] == 0 then -8 else 8), BackgroundColor3 = GOLD, ZIndex = 6, Parent = indexFenster }, {
-			ecke(16), rand(3, GOLD_D),
-			neu("UIGradient", { Color = ColorSequence.new(rgb(255, 255, 255), rgb(215, 200, 170)), Rotation = 90 }),
-		})
-	end
-	-- Titel-Schild + Schliessen
-	local schild = neu("Frame", { Size = UDim2.fromOffset(380, 78), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -46), BackgroundColor3 = GOLD, ZIndex = 7, Parent = indexFenster }, {
-		ecke(20), rand(4, GOLD_D),
-		neu("UIGradient", { Color = ColorSequence.new(rgb(255, 255, 255), rgb(222, 205, 170)), Rotation = 90 }),
-	})
-	local titel = text({ Size = UDim2.new(1, -40, 0.72, 0), Position = UDim2.new(0, 20, 0.14, 0), Text = "TIER-INDEX", TextColor3 = DUNKEL, RandDicke = 0, ZIndex = 8, Parent = schild })
-	neu("UIStroke", { Thickness = 2, Color = rgb(255, 238, 180), Parent = titel })
-	local zu = U.bild("I_Kreuz", { Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -52, 0, -26), ZIndex = 9, Parent = indexFenster }, "ImageButton")
-	druckEffekt(zu)
-	zu.Activated:Connect(function() indexFenster.Visible = false end)
-
-	local dyn = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 4, Parent = indexFenster })
-
-	-- 3D-Bild eines Tiers (unbekannt = braune Silhouette)
+	-- 3D-Bild eines Tiers (unbekannt = dunkle Silhouette)
 	local function tierBild(vp, artId, silhouette)
 		local m = TM.bauen(artId, 1, 1)
 		if not m then return end
@@ -1893,7 +1650,7 @@ do
 			for _, p in m:GetDescendants() do
 				if p:IsA("BasePart") then
 					if p:IsA("MeshPart") then p.TextureID = "" end
-					p.Color = rgb(118, 94, 74)
+					p.Color = rgb(30, 36, 60)
 					p.Material = Enum.Material.SmoothPlastic
 				elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
 					p:Destroy()
@@ -1913,28 +1670,8 @@ do
 		vp.CurrentCamera = vc
 	end
 
-	local function tierKarte(t, x, y, w, h)
-		local bekannt = status.Index[t.id]
-		local k = neu("Frame", { Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y), BackgroundColor3 = rgb(247, 235, 210), ZIndex = 4, Parent = dyn }, { ecke(10), rand(3, GOLD) })
-		for _, e in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do -- Foto-Ecken
-			neu("Frame", { Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(e[1], e[2]), Position = UDim2.new(e[1], if e[1] == 0 then -3 else 3, e[2], if e[2] == 0 then -3 else 3), BackgroundColor3 = GOLD, Rotation = 45, ZIndex = 7, Parent = k }, { rand(1.5, GOLD_D) })
-		end
-		local bh = math.floor(h * 0.6)
-		local vp = neu("ViewportFrame", { Size = UDim2.fromOffset(w - 12, bh), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = if bekannt then (BIOM_FARBE[t.biom] or rgb(200, 220, 180)):Lerp(rgb(255, 255, 255), 0.55) else rgb(236, 222, 194), ZIndex = 5, Parent = k }, { ecke(7) })
-		tierBild(vp, t.id, not bekannt)
-		if bekannt then -- rotes Siegel mit Pfote
-			local siegel = neu("Frame", { Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -30, 0, -6), BackgroundColor3 = rgb(168, 36, 36), ZIndex = 8, Parent = k }, { neu("UICorner", { CornerRadius = UDim.new(0.5, 0) }), rand(2, rgb(105, 18, 18)) })
-			U.icon("Pfote", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), ZIndex = 9, Parent = siegel })
-		end
-		text({ Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(5, bh + 10), Text = if bekannt then t.name else "???", TextColor3 = DUNKEL, RandDicke = 0, ZIndex = 5, Parent = k })
-		local sf = SELTEN_FARBE[t.selten] or rgb(140, 140, 140)
-		local streifen = neu("Frame", { Size = UDim2.new(1, -12, 0, 26), Position = UDim2.new(0, 6, 1, -32), BackgroundColor3 = sf, ZIndex = 5, Parent = k }, { ecke(6) })
-		text({ Size = UDim2.new(1, -10, 0.8, 0), Position = UDim2.new(0, 5, 0.1, 0), Text = D.Seltenheit[t.selten].name, TextColor3 = if t.selten == "Mythisch" then DUNKEL else rgb(255, 255, 255), RandDicke = if t.selten == "Mythisch" then 0 else 2, ZIndex = 6, Parent = streifen })
-	end
-
 	indexZeichnen = function()
-		dyn:ClearAllChildren()
-		-- Gesamtzaehler + Zaehler je Biom
+		innen:ClearAllChildren()
 		local gesamt, hat = 0, 0
 		local proBiom = {}
 		for _, t in D.TierListe do
@@ -1946,21 +1683,13 @@ do
 				proBiom[t.biom].n += 1
 			end
 		end
-
-		-- Lesezeichen links
+		-- Biom-Reiter
+		local TB = (1000 - 5 * 8) / 6
 		for i, b in D.Biome do
-			local an = b.id == gewaehlt
-			local f = TAB_FARBE[b.id] or rgb(120, 120, 120)
-			local w = if an then 262 else 238
-			local tab = neu("TextButton", { Size = UDim2.fromOffset(w, 62), Position = UDim2.fromOffset(-72, 64 + (i - 1) * 76), BackgroundColor3 = if an then f:Lerp(rgb(255, 255, 255), 0.18) else f, Text = "", AutoButtonColor = false, ZIndex = if an then 3 else 2, Parent = dyn }, { ecke(12), rand(3, if an then GOLD else f:Lerp(rgb(0, 0, 0), 0.4)) })
-			if an then -- Pfeilspitze nach rechts
-				neu("Frame", { Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Rotation = 45, BackgroundColor3 = tab.BackgroundColor3, ZIndex = 2, Parent = tab }, { ecke(6) })
-			end
-			U.icon(U.BIOM_ICON[b.id] or "Wiese", { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(14, 8), ZIndex = 4, Parent = tab })
-			local p = proBiom[b.id] or { n = 0, voll = 0 }
-			text({ Size = UDim2.new(1, -84, 0, 34), Position = UDim2.fromOffset(68, 6), Text = b.name, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 2, ZIndex = 4, Parent = tab })
-			text({ Size = UDim2.new(1, -84, 0, 18), Position = UDim2.fromOffset(68, 38), Text = p.n .. "/" .. p.voll .. (if status.IndexBelohnt[b.id] then " · fertig" else ""), TextColor3 = rgb(255, 240, 200), TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 2, ZIndex = 4, Parent = tab })
-			druckEffekt(tab)
+			local tab = knopf({ Size = UDim2.fromOffset(TB, 70), Position = UDim2.fromOffset((i - 1) * (TB + 8), 0), Text = b.name, Parent = innen }, if b.id == gewaehlt then N.FARBE.Orange else N.FARBE.Grau)
+			N.knopfIcon(tab, U.BIOM_ICON[b.id] or "Wiese", 48, 6)
+			tab.Beschriftung.Size, tab.Beschriftung.Position = UDim2.new(1, -66, 0, 24), UDim2.fromOffset(58, 8)
+			text({ Size = UDim2.new(1, -66, 0, 20), Position = UDim2.fromOffset(58, 35), Text = proBiom[b.id].n .. "/" .. proBiom[b.id].voll, TextColor3 = if status.IndexBelohnt[b.id] then rgb(170, 255, 130) else rgb(255, 240, 170), ZIndex = 4, Parent = tab })
 			tab.Activated:Connect(function()
 				if gewaehlt ~= b.id then
 					gewaehlt = b.id
@@ -1968,93 +1697,67 @@ do
 				end
 			end)
 		end
-
-		-- Biom-Abzeichen + Fortschritt
-		local bio = D.Biome[1]
-		for _, b in D.Biome do if b.id == gewaehlt then bio = b end end
-		local p = proBiom[bio.id] or { n = 0, voll = 0 }
-		local kreis = neu("Frame", { Size = UDim2.fromOffset(190, 190), Position = UDim2.fromOffset(224, 58), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 4, Parent = dyn }, {
-			neu("UICorner", { CornerRadius = UDim.new(0.5, 0) }), rand(9, GOLD),
-			neu("UIGradient", { Color = ColorSequence.new(rgb(185, 225, 250), (BIOM_FARBE[bio.id] or rgb(150, 200, 120)):Lerp(rgb(255, 255, 255), 0.25)), Rotation = 90 }),
-		})
-		U.icon(U.BIOM_ICON[bio.id] or "Wiese", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.1), ZIndex = 5, Parent = kreis })
-		local pille = neu("Frame", { Size = UDim2.fromOffset(122, 50), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -4), BackgroundColor3 = rgb(96, 62, 30), ZIndex = 6, Parent = kreis }, { ecke(16), rand(4, GOLD) })
-		text({ Size = UDim2.new(1, -16, 0.78, 0), Position = UDim2.new(0, 8, 0.11, 0), Text = p.n .. "/" .. p.voll, TextColor3 = rgb(255, 236, 190), RandDicke = 0, ZIndex = 7, Parent = pille })
-		text({ Size = UDim2.fromOffset(210, 28), Position = UDim2.fromOffset(214, 272), Text = bio.name, TextColor3 = DUNKEL, RandDicke = 0, ZIndex = 4, Parent = dyn })
-
-		-- Belohnung
-		local box = neu("Frame", { Size = UDim2.fromOffset(204, 100), Position = UDim2.fromOffset(217, 318), BackgroundColor3 = rgb(250, 238, 210), ZIndex = 4, Parent = dyn }, { ecke(14), rand(4, GOLD) })
-		local erhalten = status.IndexBelohnt[bio.id]
-		U.icon(if erhalten then "Haken" else "Muenze", { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(10, 19), ZIndex = 5, Parent = box })
-		text({ Size = UDim2.fromOffset(118, 26), Position = UDim2.fromOffset(78, 16), Text = if erhalten then "Belohnung" else "Belohnung:", TextColor3 = DUNKEL, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, Parent = box })
-		text({ Size = UDim2.fromOffset(118, 38), Position = UDim2.fromOffset(78, 44), Text = if erhalten then "erhalten!" else "$" .. D.format(D.IndexBelohnung[bio.id] or 0), TextColor3 = if erhalten then rgb(70, 150, 60) else DUNKEL, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, Parent = box })
-		text({ Size = UDim2.fromOffset(204, 20), Position = UDim2.fromOffset(217, 426), Text = if erhalten then "" else "Fang alle " .. p.voll .. " Tiere dieses Bioms.", TextColor3 = U.BRAUN, RandDicke = 0, ZIndex = 4, Parent = dyn })
-
-		-- Tierkarten rechts: 4 oben, 3 darunter mittig
-		local liste = {}
+		-- 7 Tierkarten + Belohnung im 4 x 2 Raster
+		local W, H, L = 241, 212, 12
+		local nr = 0
+		local function platz() local x, y = nr % 4 * (W + L), 84 + nr // 4 * (H + L) nr += 1 return UDim2.fromOffset(x, y) end
 		for _, t in D.TierListe do
-			if t.biom == bio.id then table.insert(liste, t) end
+			if t.biom ~= gewaehlt then continue end
+			local bekannt = status.Index[t.id]
+			local k = N.flaeche({ Name = t.id, Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }, if bekannt then N.SELTEN[t.selten] else rgb(74, 86, 122), 16, 4)
+			k.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
+			tierBild(neu("ViewportFrame", { Size = UDim2.new(1, -12, 1, -74), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ZIndex = 2, Parent = k }), t.id, not bekannt)
+			if bekannt then U.icon("Haken", { Size = UDim2.fromOffset(38, 38), Position = UDim2.new(1, -44, 0, 6), ZIndex = 4, Parent = k }) end
+			text({ Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -70), Text = if bekannt then t.name else "???", RandDicke = 3, ZIndex = 3, Parent = k })
+			text({ Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 1, -36), Text = D.Seltenheit[t.selten].name, TextColor3 = if bekannt then rgb(255, 255, 255) else D.Seltenheit[t.selten].farbe, ZIndex = 3, Parent = k })
 		end
-		local x0, abst = FALZ + 24, 12
-		local w = math.floor((B - 44 - x0 - 16 - 3 * abst) / 4)
-		local h = 212
-		for i, t in liste do
-			local reihe = if i <= 4 then 0 else 1
-			local inReihe = if reihe == 0 then math.min(#liste, 4) else #liste - 4
-			local spalte = if reihe == 0 then i - 1 else i - 5
-			local breite = inReihe * w + (inReihe - 1) * abst
-			local start = x0 + (4 * w + 3 * abst - breite) / 2
-			tierKarte(t, start + spalte * (w + abst), 48 + reihe * (h + 16), w, h)
-		end
-
-		-- Gesamt-Fortschritt unten rechts
-		local leiste = neu("Frame", { Size = UDim2.fromOffset(4 * w + 3 * abst, 54), Position = UDim2.fromOffset(x0, H - 96), BackgroundColor3 = rgb(250, 238, 210), ZIndex = 4, Parent = dyn }, { ecke(16), rand(4, GOLD) })
-		text({ Size = UDim2.fromOffset(210, 34), Position = UDim2.fromOffset(16, 10), Text = "Entdeckt: " .. hat .. "/" .. gesamt, TextColor3 = DUNKEL, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5, Parent = leiste })
-		local spur = neu("Frame", { Size = UDim2.new(1, -250, 0, 22), Position = UDim2.fromOffset(234, 16), BackgroundColor3 = rgb(120, 92, 62), ZIndex = 5, Parent = leiste }, { ecke(11) })
-		neu("Frame", { Size = UDim2.fromScale(math.clamp(hat / math.max(gesamt, 1), 0.04, 1), 1), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 6, Parent = spur }, {
-			ecke(11), neu("UIGradient", { Color = ColorSequence.new(rgb(120, 200, 255), rgb(50, 130, 230)), Rotation = 90 }),
-		})
+		local erhalten = status.IndexBelohnt[gewaehlt]
+		local box = N.zeile({ Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }, nil, 16)
+		text({ Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 12), Text = "Belohnung", RandDicke = 3, Parent = box })
+		U.icon(if erhalten then "Haken" else "Truhe", { Size = UDim2.fromOffset(92, 92), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Parent = box })
+		text({ Size = UDim2.new(1, -16, 0, 32), Position = UDim2.new(0, 8, 1, -72), Text = if erhalten then "Erhalten!" else "$" .. D.format(D.IndexBelohnung[gewaehlt] or 0), TextColor3 = rgb(150, 255, 110), RandDicke = 3, Parent = box })
+		text({ Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 1, -34), Text = if erhalten then "" else "Fang alle " .. proBiom[gewaehlt].voll .. " Tiere!", TextColor3 = N.MATT, RandDicke = 0, Parent = box })
+		-- Gesamt-Fortschritt
+		local spur, voll = N.balken({ Size = UDim2.fromOffset(1000, 36), Position = UDim2.fromOffset(0, 524), Parent = innen }, N.FARBE.Gruen)
+		voll.Size = UDim2.fromScale(math.clamp(hat / math.max(gesamt, 1), 0.03, 1), 1)
+		text({ Size = UDim2.new(1, -20, 0.72, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "Entdeckt  " .. hat .. " / " .. gesamt, ZIndex = 3, Parent = spur })
 	end
 end
 
 -- ===== Fenster: Einstellungen =====
-local optFenster, optInhalt = fenster("Einstellungen", 460, 260)
-local schnellKnopf = knopf({ Size = UDim2.new(1, -10, 0, 56), Text = "", LayoutOrder = 1, ZIndex = 22, Parent = optInhalt }, rgb(150, 150, 160))
-text({ Size = UDim2.new(1, -10, 0, 44), Text = "Überspringt die Tier-Sicht bei gewöhnlichen und ungewöhnlichen Tieren.", TextColor3 = U.BRAUN, RandDicke = 0, LayoutOrder = 2, ZIndex = 22, Parent = optInhalt })
-local function optZeichnen()
-	local an = status.Einstellungen and status.Einstellungen.Schnell
-	schnellKnopf.Text = "Schnelle Enthüllung: " .. (if an then "AN" else "AUS")
-	schnellKnopf.BackgroundColor3 = if an then rgb(90, 200, 110) else rgb(150, 150, 160)
+local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 230)
+local optZeichnen
+do
+	local z = N.zeile({ Size = UDim2.new(1, 0, 0, 104), Parent = optInhalt })
+	U.icon("Weite", { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(14, 20), Parent = z })
+	text({ Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(90, 12), Text = "Schnelle Enthüllung", RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+	text({ Size = UDim2.new(1, -250, 0, 42), Position = UDim2.fromOffset(90, 50), Text = "Überspringt die Tier-Sicht bei gewöhnlichen und ungewöhnlichen Tieren.", TextScaled = false, TextSize = 18, TextWrapped = true, TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = z })
+	local schalter = knopf({ Size = UDim2.fromOffset(126, 58), Position = UDim2.new(1, -140, 0, 23), Text = "", Parent = z }, N.FARBE.Rot)
+	optZeichnen = function()
+		local an = status.Einstellungen and status.Einstellungen.Schnell
+		schalter.Text = if an then "AN" else "AUS"
+		schalter.BackgroundColor3 = if an then N.FARBE.Gruen else N.FARBE.Rot
+	end
+	schalter.Activated:Connect(function()
+		R.Einstellung:FireServer("Schnell", not (status.Einstellungen and status.Einstellungen.Schnell))
+	end)
 end
-schnellKnopf.Activated:Connect(function()
-	R.Einstellung:FireServer("Schnell", not (status.Einstellungen and status.Einstellungen.Schnell))
-end)
 optZeichnen()
 
-local function alleFensterZu()
-	tierFenster.Visible, seifenFenster.Visible, indexFenster.Visible, optFenster.Visible, verkaufFenster.Visible = false, false, false, false, false
+seitenKnopf("Index", 1, 1, N.FARBE.Gruen, "Buch", function()
+	if not indexFenster.Visible then indexZeichnen() end
+	indexFenster.Visible = not indexFenster.Visible
+end)
+do
+	local b = N.hudKnopf({ Name = "Optionen", Size = UDim2.fromOffset(74, 74), Parent = gui.ObenRechts }, N.FARBE.Grau, "Zahnrad", "Optionen")
+	b.Activated:Connect(function() optFenster.Visible = not optFenster.Visible end)
 end
-seitenKnopf("Index", 70, rgb(150, 110, 230), function()
-	local war = indexFenster.Visible
-	alleFensterZu()
-	if not war then
-		indexZeichnen()
-		indexFenster.Visible = true
-	end
-end)
-seitenKnopf("Optionen", 140, rgb(120, 130, 150), function()
-	local war = optFenster.Visible
-	alleFensterZu()
-	optFenster.Visible = not war
-end)
 
 R.LadenOeffnen.OnClientEvent:Connect(function(art)
 	if art == "tiere" then -- Verkaufsladen
-		alleFensterZu()
 		verkaufZeichnen()
 		verkaufFenster.Visible = true
 	elseif art == "index" then
-		alleFensterZu()
 		indexZeichnen()
 		indexFenster.Visible = true
 	end

@@ -246,7 +246,7 @@ Die Blase **passt sich immer dem Tier an** – kein Tier ist zu groß, aber gro�
 - **Event „Schaumparty“:** alle 30 Min für 5 Min (Uhrzeit-Rechnung wie [[System-Rezepte]] „Shop mit Restock-Timer“ → alle Server gleich). Countdown-Symbol unten rechts. Während der Party: Himmel pink-violett, Schaum rieselt, Musik schneller; jedes gefangene Tier bringt **Schaumperlen** mit („+1 SCHAUMPERLE!“). Event-NPC **Bademeister-Walross** am Hub tauscht Perlen gegen Glückstränke, Event-Seife und ein Event-Tier.
 - **Glückstrank:** 5 Min ×2 Glück (aus Event, Login-Belohnung oder Robux).
 - **Tägliche Login-Belohnung** (7 Tage), **Tier-Index** pro Biom mit Silhouetten + Belohnung bei vollem Biom ([[System-Rezepte]] „Sammelbuch“).
-- **Robux (fair, Phase 5):** Gamepässe AUTO-Training, AUTO-Pusten, ×2 Geld, +5 Rucksack; Developer Products Glückstrank, Super-Puster (garantiert Episch oder besser). Siehe [[Monetarisierung]].
+- **Robux (gebaut 22.12.2026, IDs fehlen noch):** Pässe ×2 Geld 199, ×2 Glück 249, ×2 Stärke 149, Auto-Training 149, +10 Rucksack 99; Artikel Glückstrank 29, 3er 69, Trainings-Boost 29, Super-Puster 99, Geldpakete 25/79/199. Siehe [[Monetarisierung]].
 
 ---
 
@@ -254,8 +254,8 @@ Die Blase **passt sich immer dem Tier an** – kein Tier ist zu groß, aber gro�
 
 | Bereich | Inhalt |
 |---|---|
-| Oben links | Geld (groß) + $/s, Schaumperlen (nur im Event) |
-| Links | Knöpfe: Tiere, Seifen, Index, Shop, Einstellungen |
+| Unten links | Pustkraft, Stufe, Geld (groß) + $/s, Schaumperlen (nur im Event) |
+| Links | Knöpfe: Täglich, Shop, Tiere, Seifen, Index (Optionen oben rechts) |
 | Unten mittig | Rucksack-Leiste; beim Training Balken + HALT/AUTO; beim Pusten Puste-Balken |
 | Oben mittig | im Flug: Biom + Glück + Weite; sonst Meldungen |
 | Unten rechts | Event-Countdown, Glückstrank-Zeit |

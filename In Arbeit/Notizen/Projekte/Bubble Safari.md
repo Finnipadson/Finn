@@ -29,6 +29,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Alle 24 Pets nach den Detailblättern überarbeitet (06.12.2026)
 - [x] Alle 24 Pets in Roblox (07.12.2026: hochgeladen, in `TierMeshes`, alte Versionen in `ServerStorage.TierMeshes_Backup`; Einbau-Skript `Scripts/Bauen/PetMeshes.lua`)
 - [x] Puste-Animation mit ganzem Körper, Wartepose, drei Varianten, für Mitspieler sichtbar (22.12.2026)
+- [x] Neue Oberfläche im Video-Stil, Robux-Shop, Chancen-Anzeige, tägliche Belohnung (22.12.2026)
+- [ ] Pässe und Artikel bei Roblox anlegen, IDs eintragen, Testkauf
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)

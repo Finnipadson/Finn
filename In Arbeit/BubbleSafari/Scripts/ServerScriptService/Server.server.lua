@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local D = require(RS:WaitForChild("Daten"))
+local S = require(RS:WaitForChild("ShopDaten")) -- Paesse, Boosts
 local TM = require(RS:WaitForChild("TierModelle"))
 local Spieldaten = require(script.Parent:WaitForChild("Spieldaten"))
 
@@ -356,6 +357,7 @@ local function einkommenNeu(p)
 	for _, t in d.Tiere do
 		if t.gehege then e += D.einkommen(t) end
 	end
+	e *= S.geldFaktor(p) -- Pass x2 Geld
 	einkommen[p] = e
 	p:SetAttribute("Einkommen", e)
 	local g = plotVon[p]
@@ -620,7 +622,7 @@ R.TierAktion.OnServerEvent:Connect(function(p, id, aktion)
 			meldung(p, "Super! Dein Tier verdient jetzt Geld für dich.", "gut")
 		end
 	elseif aktion == "raus" and t.gehege then
-		if anzahl(d, false) >= D.RUCKSACK then
+		if anzahl(d, false) >= S.rucksack(p) then
 			meldung(p, "Rucksack voll!", "schlecht")
 			return
 		end
@@ -649,7 +651,7 @@ end)
 -- Verkaufsladen: alle angezeigten Rucksack-Tiere verkaufen (gesperrte und Gehege-Tiere bleiben)
 R.AlleVerkaufen.OnServerEvent:Connect(function(p, ids)
 	local d = Spieldaten.holen(p)
-	if not d or typeof(ids) ~= "table" or #ids > D.RUCKSACK then return end
+	if not d or typeof(ids) ~= "table" or #ids > S.rucksack(p) then return end
 	local gewollt = {}
 	for _, id in ids do
 		if typeof(id) == "number" then gewollt[id] = true end
@@ -863,22 +865,24 @@ RunService.Heartbeat:Connect(function(dt)
 		if not drin then gestoppt[p] = nil end
 		local aktiv = drin and not gestoppt[p]
 		if p:GetAttribute("Trainiert") ~= aktiv then p:SetAttribute("Trainiert", aktiv) end
-		if not aktiv then
+		local c = p.Character
+		local unterwegs = not aktiv and S.hat(p, "AutoTraining") and not (c and c:GetAttribute("PustKreis")) -- Pass: trainiert ueberall weiter
+		if not aktiv then x2Naechstes[p] = nil end
+		if not aktiv and not unterwegs then
 			trainAcc[p] = 0
-			x2Naechstes[p] = nil
 			continue
 		end
 		local jetzt = os.clock()
-		if not x2Naechstes[p] then x2Naechstes[p] = jetzt + rng:NextNumber(12, 25) end
-		if jetzt >= x2Naechstes[p] then
+		if aktiv and not x2Naechstes[p] then x2Naechstes[p] = jetzt + rng:NextNumber(12, 25) end
+		if aktiv and jetzt >= x2Naechstes[p] then
 			x2Naechstes[p] = jetzt + rng:NextNumber(20, 40)
 			x2Angebot[p] = jetzt + 6
 			R.X2Angebot:FireClient(p)
 		end
-		trainAcc[p] = (trainAcc[p] or 0) + schritt
+		trainAcc[p] = (trainAcc[p] or 0) + schritt * (if aktiv then 1 else S.AUTO_TEMPO)
 		if trainAcc[p] >= D.WDH_ZEIT then
 			trainAcc[p] -= D.WDH_ZEIT
-			local plus = D.Blasebaelge[d.Blasebalg].xp * (if (x2Bis[p] or 0) > os.clock() then 2 else 1)
+			local plus = D.Blasebaelge[d.Blasebalg].xp * (if (x2Bis[p] or 0) > os.clock() then 2 else 1) * S.trainingFaktor(p)
 			d.XP += plus
 			R.TrainingTick:FireClient(p, plus)
 			while d.XP >= D.xpBedarf(d.Stufe) do
@@ -948,7 +952,7 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	if os.clock() < (naechstesPusten[p] or 0) then return { fehler = "Warte, bis deine Blase zurück ist." } end
 	local char = p.Character
 	if not aufWurfplatz(char and char:FindFirstChild("HumanoidRootPart")) then return { fehler = "Stell dich auf den Wurfplatz." } end
-	if anzahl(d, false) >= D.RUCKSACK then
+	if anzahl(d, false) >= S.rucksack(p) then
 		return { fehler = "Rucksack voll! Stelle Tiere ins Gehege oder verkaufe sie." }
 	end
 
@@ -957,8 +961,14 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	serie[p] = if zone == "perfekt" or zone == "max" then math.min((serie[p] or 0) + 1, 5) else 0
 	local w = D.landeWeite(D.kraftGenutzt(d.Stufe, d.KraftWahl), d.Seife) -- Pustkraft-Regler
 	local biom, g0 = D.biomBei(w)
-	local glueck = g0 * (1 + D.Seifen[d.Seife].glueck + serie[p] * 0.1) * multi -- Treffer-Multi = Glueck
+	local glueck = g0 * (1 + D.Seifen[d.Seife].glueck + serie[p] * 0.1) * multi * S.glueckFaktor(p) -- Treffer-Multi = Glueck, dazu Pass/Trank
+	p:SetAttribute("Serie", serie[p]) -- fuer die Chancen-Anzeige im Shop
 	local liste = D.chancen(biom.id, glueck)
+	if d.ErsterFang and d.SuperPuster > 0 then
+		d.SuperPuster -= 1
+		p:SetAttribute("SuperPuster", d.SuperPuster)
+		liste = S.nurEpisch(liste)
+	end
 	local wahl
 	if not d.ErsterFang then
 		d.ErsterFang = true
@@ -999,6 +1009,22 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 		dauer = dauer, neu = neu, tierId = tier.id, drift = rng:NextNumber(-25, 25), einkommen = D.einkommen(tier),
 		groesse = groesse, material = 1,
 	}
+end
+
+-- ===== Shop.server.lua hat Paesse/Daten geaendert: Einkommen, Index und Anzeige auffrischen =====
+do
+	local SSS = game:GetService("ServerScriptService")
+	local geaendert = SSS:FindFirstChild("DatenGeaendert") or Instance.new("BindableEvent")
+	geaendert.Name = "DatenGeaendert"
+	geaendert.Parent = SSS
+	geaendert.Event:Connect(function(p)
+		local d = Spieldaten.holen(p)
+		if not d then return end
+		for _, b in D.Biome do indexPruefen(p, d, b.id) end
+		einkommenNeu(p)
+		attributeSetzen(p)
+		statusSenden(p)
+	end)
 end
 
 print("Bubble Safari Server bereit")
