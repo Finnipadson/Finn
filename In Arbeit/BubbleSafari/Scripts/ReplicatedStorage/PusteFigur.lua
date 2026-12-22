@@ -54,6 +54,7 @@ local WARTE = {
 	hoch = -0.03, vor = 0, neig = 0, taille = 0, dreh = 0, kopf = 0,
 	rX = 18, rE = 62, rM = 0.15, rA = 6, lX = 2, lE = 12, lM = 0, lA = 6,
 	fR = 0.1, fL = -0.06, fRh = 0, fLh = 0, sp = 4, stab = -28,
+	zeh = 0, -- Fussspitzen haengen lassen (Grad)
 	sch = 0, schv = 0, -- Schultern hoch / nach vorn (in Armlaengen)
 }
 local function pose(t, basis)
@@ -96,6 +97,16 @@ local O_R3 = pose({ hoch = -0.13, vor = -0.58, neig = 13, taille = 5, dreh = -12
 local O_R4 = pose({ hoch = -0.18, vor = -0.56, neig = -8, taille = -15, dreh = -5, kopf = 8, fR = -0.5, fL = -0.86, fLh = 0, rX = 62, rE = 24, rA = 48, lA = 58, lX = -34 }, O_R3)
 local O_AUF = pose({ hoch = -0.07, vor = -0.52, neig = 1, taille = 3, dreh = 0, kopf = 5, sch = 0, rX = 34, rE = 58, rM = 0.6, rA = 4, lX = 34, lE = 62, lM = 0.6, lA = 0, sp = 8, fR = -0.42, fL = -0.66, stab = -20 }, O_R4)
 
+-- COSMIC BUBBLE (sehr selten, Effekte + Kamera in Cosmic.lua): stutzen, staunen, tief einatmen, schweben, anspannen, pusten, betrachten, landen
+local C_STAUN = pose({ hoch = -0.05, vor = 0.03, taille = -7, neig = -2, kopf = -9, rX = 34, rE = 58, rM = 0.45, rA = 8, lX = 12, lE = 34, lA = 9, stab = -14 }, HOCH)
+local C_LUFT = pose({ hoch = 0.02, vor = -0.02, neig = 3, taille = 13, kopf = 17, sch = 0.08, schv = -0.06, rX = 12, rE = 24, rM = 0, rA = 26, lX = 14, lE = 26, lA = 48, sp = 6, stab = -105, fR = 0.05, fL = -0.05 }, HOCH)
+local C_SCHWEB = pose({ hoch = 0.36, neig = 5, taille = 15, kopf = 20, sch = 0.1, rX = 8, rE = 16, rA = 34, lX = 10, lE = 18, lA = 66, fR = 0.05, fL = -0.16, fRh = 0.42, fLh = 0.36, zeh = 38 }, C_LUFT)
+local C_SPANN = pose({ hoch = 0.4, neig = 8, taille = 20, kopf = 12, sch = 0.17, schv = -0.08, rX = 16, rE = 40, rA = 32, lX = 24, lE = 66, lA = 56, fR = 0.14, fL = -0.1, fRh = 0.52, fLh = 0.44, zeh = 30 }, C_SCHWEB)
+local C_PUST = pose({ hoch = 0.32, vor = 0.14, neig = -15, taille = -20, kopf = 12, sch = 0.03, schv = 0.12, rX = -28, rE = 16, rA = 30, lX = -46, lE = 14, lA = 42, stab = -125, fR = 0.02, fL = -0.42, fRh = 0.4, fLh = 0.4, zeh = 42 }, C_SCHWEB)
+local C_BLICK = pose({ hoch = 0.33, vor = 0, neig = 1, taille = 5, kopf = 20, sch = 0, schv = 0, rX = 20, rE = 20, rA = 24, lX = 32, lE = 24, lA = 38, fR = 0.04, fL = -0.14, fRh = 0.38, fLh = 0.33, zeh = 40 }, C_SCHWEB)
+local C_LAND = pose({ hoch = -0.2, neig = -5, taille = -7, kopf = 14, rX = 26, rE = 34, rA = 26, lX = 20, lE = 30, lA = 34, stab = -70, fR = 0.1, fL = -0.1, fRh = 0, fLh = 0, zeh = 0, sp = 8 }, C_BLICK)
+local C_STEH = pose({ hoch = -0.04, taille = 2, kopf = 12, rX = 26, rE = 54, rM = 0.2, rA = 6, lX = 6, lE = 18, lA = 10, stab = -26 }, WARTE)
+
 -- Dauer der Abschnitte in Sekunden: heben, luft (Ausholen), pusten, reaktion, los (Kamera folgt der Blase)
 local ZEIT = {
 	schwach = { 0.25, 0.25, 0.6, 0.5, 0.4 },
@@ -109,6 +120,11 @@ local function ablauf(zone, schnell)
 		return { art = "overcharge", luft = 0.4, pust = 1.1, loesen = 1.45, flug = 2.8, ende = 3.25, bilder = {
 			{ 0, WARTE }, { 0.16, O_BEREIT }, { 0.23, O_ZUCK, "raus" }, { 0.4, O_SPANN }, { 0.48, O_SPANN }, { 1.1, O_LUFT }, { 1.37, O_KRIT }, { 1.45, O_KRIT },
 			{ 1.54, O_BUMM, "raus" }, { 1.9, O_HALT }, { 2.0, O_R1, "raus" }, { 2.12, O_R2 }, { 2.22, O_R3 }, { 2.36, O_R4 }, { 2.62, O_AUF }, { 2.95, O_AUF }, { 3.3, WARTE } } }
+	end
+	if zone == "cosmic" then -- feste Zeiten, passend zu Cosmic.lua und zur Tonspur
+		return { art = "cosmic", luft = 0.55, pust = 2.5, loesen = 2.5, flug = 4.5, ende = 4.95, bilder = {
+			{ 0, WARTE }, { 0.2, HOCH }, { 0.4, C_STAUN }, { 0.58, C_STAUN }, { 1.2, C_LUFT }, { 1.65, C_SCHWEB }, { 2.12, C_SPANN }, { 2.5, C_SPANN },
+			{ 2.6, C_PUST, "raus" }, { 3.0, C_PUST }, { 3.45, C_BLICK }, { 3.95, C_BLICK }, { 4.17, C_LAND, "rein" }, { 4.45, C_STEH }, { 4.7, C_STEH }, { 5.05, WARTE } } }
 	end
 	local art = if zone == "max" then "max" elseif schnell then "schnell" elseif zone == "schwach" then "schwach" else "normal"
 	local z = ZEIT[art]
@@ -228,7 +244,7 @@ function P:setzen(name, cf)
 	if j then j.Transform = if self.w >= 1 then cf else j.Transform:Lerp(cf, self.w) end
 end
 
-function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp)
+function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh)
 	local b = self.bein[s]
 	if not b then return end
 	local l1, l2 = b.l1, b.l2
@@ -245,7 +261,7 @@ function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp)
 	local o, u = quer * CFrame.Angles(oben, 0, 0), quer * CFrame.Angles(unten, 0, 0)
 	self:setzen(s .. "Hip", rumpf:Inverse() * o)
 	self:setzen(s .. "Knee", CFrame.Angles(unten - oben, 0, 0))
-	self:setzen(s .. "Ankle", u:Inverse()) -- Fuss bleibt flach
+	self:setzen(s .. "Ankle", u:Inverse() * CFrame.Angles(rad(-(zeh or 0)), 0, 0)) -- Fuss bleibt flach (ausser beim Schweben)
 end
 
 function P:schritt(dt)
@@ -273,12 +289,21 @@ function P:schritt(dt)
 			p.rX += math.noise(jetzt * 36, 5) * 5 * z
 			p.sch += math.noise(jetzt * 40, 6) * 0.03 * z
 		end
+		if self.lauf.art == "cosmic" then
+			if t > 1.5 and t < 2.12 then -- anspannen: feines Zittern, vor dem Urknall ganz still
+				local z = (t - 1.5) / 0.62
+				p.taille += math.noise(jetzt * 30, 1) * 2.4 * z
+				p.lX += math.noise(jetzt * 34, 4) * 5 * z
+				p.rX += math.noise(jetzt * 33, 5) * 4 * z
+			end
+			if t > 3 and t < 4 then p.hoch += math.sin((t - 3) * math.pi * 2) * 0.02 end -- sanftes Schweben
+		end
 		if t > self.lauf.ende + 0.35 then self.lauf = nil end
 	else
 		p = table.clone(WARTE)
 	end
 	-- Atmen + Wippen (beim Ablauf fast aus)
-	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" then 0 else 0.25) else 1
+	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" or self.lauf.art == "cosmic" then 0 else 0.25) else 1
 	local s1, s2 = math.sin(jetzt * 2.6 + self.phase), math.sin(jetzt * 1.3 + self.phase)
 	p.hoch += (s1 - 1) * 0.012 * ruhe
 	p.taille += s1 * 1.2 * ruhe
@@ -294,8 +319,8 @@ function P:schritt(dt)
 		local rumpf = CFrame.Angles(rad(p.neig), 0, 0)
 		local pos = Vector3.new(0, (p.hoch - (1 - math.cos(rad(p.sp)))) * lang, -p.vor * lang)
 		self:setzen("Root", CFrame.new(pos) * rumpf)
-		self:beinSetzen("Right", 1, rumpf, pos, p.fR, p.fRh, rad(p.sp))
-		self:beinSetzen("Left", -1, rumpf, pos, p.fL, p.fLh, rad(p.sp))
+		self:beinSetzen("Right", 1, rumpf, pos, p.fR, p.fRh, rad(p.sp), p.zeh)
+		self:beinSetzen("Left", -1, rumpf, pos, p.fL, p.fLh, rad(p.sp), p.zeh)
 		self:setzen("Waist", CFrame.Angles(rad(p.taille), rad(p.dreh), 0))
 		-- Kopf schaut geradeaus: Drehung des Oberkoerpers und Neigung zum Teil ausgleichen
 		self:setzen("Neck", CFrame.Angles(rad(p.kopf - (p.taille + p.neig) * 0.45), rad(-p.dreh * 0.8), 0))

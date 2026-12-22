@@ -225,6 +225,9 @@ function O:einmal(name, t, ab, fn)
 	end
 end
 
+O.H = { stufe = stufe, weich = weich, raus = raus, zahlen = zahlen, neu = neu, teil = teil, funken = funken } -- auch fuer Cosmic.lua
+O.BILD = BILD
+
 -- ---------- Ein Bild zum Zeitpunkt t ----------
 function O:schritt(t)
 	local tl = self.teile
@@ -535,20 +538,31 @@ function O.eigen(o)
 	return o.blase, o.innen, o.ziel
 end
 
--- Bilder und Ton vorab laden. Strahlen und Spuren zeigen sich erst, wenn ihr Bild da ist (sonst waeren es weisse Flaechen)
-function O.laden()
-	for versuch = 1, 6 do
+-- Bilder und Ton vorab laden. Strahlen und Spuren zeigen sich erst, wenn ihr Bild da ist (sonst waeren es weisse Flaechen).
+-- Die Fassung fuer Strahlen holt Roblox erst beim ersten echten Zeichnen: deshalb schweben winzige, praktisch unsichtbare Strahlen mit allen Bildern vor der Kamera.
+-- Sie bleiben, damit die Bilder nicht wieder aus dem Speicher fliegen. "Success" zaehlt nur mit der blossen Nummer, ein ImageLabel meldet es zu frueh.
+function O.H.vorladen(bilder, fertig, ton)
+	local p = teil(workspace, { Name = "BilderVorladen" })
+	local k = 0
+	for _, id in bilder do
+		k += 1
+		local a0, a1 = neu("Attachment", { Position = Vector3.new(k * 0.03, 0.01, 0), Parent = p }), neu("Attachment", { Position = Vector3.new(k * 0.03, -0.01, 0), Parent = p })
+		neu("Beam", { Attachment0 = a0, Attachment1 = a1, Width0 = 0.02, Width1 = 0.02, Segments = 1, FaceCamera = true, Texture = id, TextureMode = Enum.TextureMode.Stretch, Transparency = NumberSequence.new(0.98), Parent = p })
+	end
+	RunService.RenderStepped:Connect(function() p.CFrame = workspace.CurrentCamera.CFrame * CFrame.new(0, 0, -5) end)
+	task.spawn(function() pcall(function() ContentProvider:PreloadAsync({ neu("Sound", { SoundId = ton }) }) end) end)
+	for versuch = 1, 60 do
+		task.wait(math.min(0.5 + versuch * 0.25, 10))
 		local offen = false
-		for name, id in BILD do
-			if not da[name] then
-				pcall(function() ContentProvider:PreloadAsync({ id }, function(_, stand) da[name] = stand == Enum.AssetFetchStatus.Success or nil end) end)
-				offen = offen or not da[name]
+		for name, id in bilder do
+			if not fertig[name] then
+				pcall(function() ContentProvider:PreloadAsync({ id }, function(_, stand) fertig[name] = stand == Enum.AssetFetchStatus.Success or nil end) end)
+				offen = offen or not fertig[name]
 			end
 		end
-		if versuch == 1 then pcall(function() ContentProvider:PreloadAsync({ neu("Sound", { SoundId = TON }) }) end) end
 		if not offen then return end
-		task.wait(15)
 	end
 end
+function O.laden() O.H.vorladen(BILD, da, TON) end
 
 return O

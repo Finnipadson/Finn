@@ -999,17 +999,24 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	attributeSetzen(p)
 	indexPruefen(p, d, biom.id, dauer + 6)
 	statusSenden(p)
-	local overcharge = rng:NextNumber() < D.OVERCHARGE_CHANCE -- seltene Spezialanimation, nur Optik; erst hier, damit nur gueltige Pustvorgaenge zaehlen
-	if RunService:IsStudio() and p:GetAttribute("TestOvercharge") ~= nil then overcharge = p:GetAttribute("TestOvercharge") == true end -- Test-Schalter, nur in Studio
+	-- Seltene Spezialanimation, nur Optik; erst hier, damit nur gueltige Pustvorgaenge zaehlen. Ein Wurf fuer beide: nie gleichzeitig, beide Chancen bleiben genau
+	local wurf = rng:NextNumber()
+	local spezial = if wurf < D.COSMIC_CHANCE then "cosmic" elseif wurf < D.COSMIC_CHANCE + D.OVERCHARGE_CHANCE then "overcharge" else nil
+	if RunService:IsStudio() then -- Test-Schalter, nur in Studio: true = immer, false = nie
+		local tc, to = p:GetAttribute("TestCosmic"), p:GetAttribute("TestOvercharge")
+		if tc then spezial = "cosmic"
+		elseif to then spezial = "overcharge"
+		elseif (tc == false and spezial == "cosmic") or (to == false and spezial == "overcharge") then spezial = nil end
+	end
 	for _, q in Players:GetPlayers() do -- Mitspieler sehen Bewegung, Stab und Blase
-		if q ~= p then R.PusteZeigen:FireClient(q, p, zone, d.Seife, d.Einstellungen.Schnell == true, overcharge) end
+		if q ~= p then R.PusteZeigen:FireClient(q, p, zone, d.Seife, d.Einstellungen.Schnell == true, spezial) end
 	end
 	local art = D.Tiere[wahl.id]
 	return {
 		ok = true, weite = w, biom = biom.id, biomName = biom.name, glueck = glueck, art = wahl.id, name = art.name,
 		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse]) + 0.5)), quali = qText, zone = zone, multi = multi, serie = serie[p],
 		dauer = dauer, neu = neu, tierId = tier.id, drift = rng:NextNumber(-25, 25), einkommen = D.einkommen(tier),
-		groesse = groesse, material = 1, overcharge = overcharge,
+		groesse = groesse, material = 1, spezial = spezial,
 	}
 end
 

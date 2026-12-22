@@ -227,6 +227,17 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Fallen:** Beam/Trail legen die Bild-HÖHE entlang des Strahls. Beams mit nicht geladener Textur sind weiße Flächen → erst zeigen, wenn `PreloadAsync` Success meldet (`da[...]`); frisch hochgeladene Bilder brauchen ~5–10 min. Billboards hinken schnell wachsenden Teilen nach → einfache Kugel solange ausblenden. Kamera seitlich höchstens 13 Studs (Laterne). Studio-Fenster minimiert = Bilder/Videos ohne 3D. `LoadAsset` liefert nach PATCH manchmal noch das alte Paket → Prüfsumme vergleichen.
 - Nicht getestet: zwei echte Spieler, R6, Handy-Leistung.
 
+## COSMIC BUBBLE: sehr seltene Spezialanimation (22.12.2026)
+- **1 %** (`D.COSMIC_CHANCE`), gleicher Wurf wie OVERCHARGE (nie beides). Server-Antwort heißt jetzt `spezial` = nil / "overcharge" / "cosmic" (auch 5. Wert in `PusteZeigen`). Rein optisch. Text/Farbe je Animation: Tabelle `SPEZIAL` in `Client.client.lua` und `PusteFiguren.client.lua`.
+- `ReplicatedStorage/Cosmic.lua`: `C.eigen(o)` (Kamera, Farben, Ton), `C.neu(o)` (Mitspieler, weniger Teilchen, keine Kamera), `C.galaxie(blase, viel, blick)` = Galaxie aus mehreren Ebenen, Planeten, Sternschalen, Staubring. Hängt als Ordner `Galaxie` an der Blase und verschwindet mit ihr; Attribut `Sicht` (0..1) an der Blase dimmt sie (0,35, wenn das Tier kommt). Hilfen `O.H` + Bilder `O.BILD` kommen aus `Overcharge.lua`. Körper: Posen `C_*` in `PusteFigur.lua`, neuer Wert `zeh`.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,22 Lichtpunkt · 0,55 Luft holen · 1,25 Sog · 2,1 hinein · 2,34 Stille · 2,5 Knall · 3,1 stabil · 3,9 letzter Stern · 4,5 Übergabe · 4,95 Flug. Blase 9,5 Studs.
+- Das Tor `Deck_Ring` und das Schild „Hier pusten“ sind während der Szene nur beim eigenen Spieler ausgeblendet.
+- Texturen + Ton: `UI/cosmic_bauen.py` → `UI/cosmic/` (Ton-Asset 99081102371528, Bild-IDs oben im Modul). Vorschau `UI/cosmic/vorschau.mp4`.
+- Testen (nur Studio): Attribut `TestCosmic` am Spieler auf dem **Server** (true = immer, false = nie). Mitspieler-Ansicht allein: `PusteFiguren` in Edit klonen mit `local ich = nil`, `PusteZeigen:FireClient(p,p,"perfekt",1,false,"cosmic")`, Klon danach löschen.
+- Einspielen: `_G.einspielen({Name = Prüfsumme, ...})` in Edit setzt nur, wenn alle Prüfsummen des Pakets stimmen (nil = noch altes Paket). Liegt nur in `_G`, nach Studio-Neustart neu anlegen.
+- **Fallen:** Bilder für Strahlen lädt Roblox zuverlässig erst, wenn sie einmal gezeichnet werden → `O.H.vorladen` hält winzige Strahlen vor der Kamera (alle Bilder nach wenigen Sekunden da). Ein ImageLabel meldet „Success“ zu früh, nur die blosse Nummer in `PreloadAsync` stimmt. Die Meldungen „No asset content representation found“ beim Start sind harmlos. Billboards hinken an schnellen Teilen nach → Strahlen am Teil.
+- Gemessen am PC: durchgehend 60 Bilder/s, ein Ruckler von 48 ms. Nicht getestet: zwei echte Spieler, R6, Handy-Leistung.
+
 ## Neue Oberfläche + Robux-Shop (22.12.2026, Stil nach TikTok-Video des Users)
 - **Bausteine:** `ReplicatedStorage/NeuUI.lua` (`N.fenster{}`, `N.knopf`, `N.hudKnopf`, `N.zeile`, `N.flaeche`, `N.liste`, `N.tabs`, `N.balken`; Farben `N.FARBE`, `N.SELTEN`). Neue Fenster IMMER damit bauen; es ist immer nur ein Fenster offen. Symbole weiter mit `U.icon("Name")`, neuer Atlas `UI/neu_icons.py`.
 - **HUD:** unten links Pustkraft/Stufe/Geld (`HudLinks`), links Täglich + Shop + Tiere/Seifen/Index (`SeitenLeiste`, im Flug durch die Biom-Liste ersetzt), oben rechts Optionen + Boost-Uhren. Alles über `N.hudSkala()`.
