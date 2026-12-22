@@ -179,3 +179,62 @@ def rose(q, c, n, r, seed=0.0, blatt=((-1, -.5), (1, -.5))):
                 a = seed + lage * .6 + 6.283 * i / cnt; ps = sd * math.cos(a) + u * math.sin(a); pu = u * math.cos(a) - sd * math.sin(a); pn = (N * el + ps * (1 - el * .6)).normalized(); up_ = (ps - pn * pn.dot(ps)).normalized(); pk.box(q, p3(*(C + ps * R * rr + N * R * hh)), pu, up_, pn, R * w / 100, R * (.34 - lage * .06) / 100, R * .11 / 100, M[key[i % 2]], .78)
         pk.disc(q, tuple(C + N * R * .8), tuple(N), R * .16, R * .3, M["pink_d"], (0, 0, 1), 6)
     for k, (a, b) in enumerate(blatt): d = (sd * a + u * b).normalized(); pk.laub(q, [(tuple(C + d * R * .7 - N * 1), tuple(N), tuple(d))], (R * .95, R * 1.1), (R * .62, R * .7), k + int(r))
+def raute(q, p, n, w, h, gem=("tk_l", "tk", "tk_d", "tk"), rim=("gold", "gold2"), up=(0, 0, 1), rand=.3, th=4, haften=True):
+    """Gefasster Rauten-Edelstein (halbe Breite w, halbe Hoehe h): Goldrahmen aus 4 Balken + vierseitiger Stein."""
+    N, u, sd = pk.frame(n, V(up)); C = haft(q, p, n) if haften else V(p); E = [(0, h), (w, 0), (0, -h), (-w, 0)]; Q = lambda a, b, e: p3(*(C + sd * a + u * b + N * e)); f = 1 - rand
+    with grp(q):
+        pk.bp.loft(q, [[Q(a * .97, b * .97, -th * 1.6) for a, b in E], [Q(a * .97, b * .97, th * .3) for a, b in E]], M["rahm"])
+        for k in range(4):
+            (a, b), (c, d) = E[k], E[(k + 1) % 4]; pk.bp.hexa(q, [Q(a, b, -th), Q(c, d, -th), Q(c * f, d * f, -th), Q(a * f, b * f, -th)], [Q(a * .96, b * .96, th), Q(c * .96, d * .96, th), Q(c * f * 1.08, d * f * 1.08, th * 1.15), Q(a * f * 1.08, b * f * 1.08, th * 1.15)], M[rim[k % 2]])
+        g = f * .92; S_ = Q(0, 0, th * 2.1)
+        for k in range(4): (a, b), (c, d) = E[k], E[(k + 1) % 4]; e = S_ - Q(0, 0, 0); pk.bp.hexa(q, [Q(a * g, b * g, th * .3), Q(c * g, d * g, th * .3), Q(c * g * .5, d * g * .5, -1), Q(a * g * .5, b * g * .5, -1)], [Q(a * .06, b * .06, th * 2.1), Q(c * .06, d * .06, th * 2.1), Q(0, 0, th * 1.4), Q(0, 0, th * 1.4)], M[gem[k]])
+def reif(q, f, axis, m, lagen, a0=0, a1=360):
+    """Reif aus Bloecken: f(a) -> Punkt, axis = Breitenrichtung; lagen = [(versatz, halbe Breite, halbe Dicke, farben)]."""
+    X = V(axis).normalized()
+    with grp(q):
+        for k in range(m):
+            t0, t1 = [a0 + (a1 - a0) * (k + e) / m for e in (0, 1)]; A, B, Mi = V(f(t0)), V(f(t1)), V(f((t0 + t1) / 2)); T_ = (B - A); L = T_.length / 2; T_ = T_.normalized(); N = T_.cross(X).normalized(); c = V(f(0)).lerp(V(f(180)), .5); N = N if N.dot(Mi - c) > 0 else -N; ax = N.cross(T_)
+            ax = ax if ax.dot(X) > 0 else -ax
+            for off, hb, hd, keys in lagen: pk.box(q, p3(*(Mi + ax * off)), T_, ax, N, L * 1.03 / 100, hb / 100, hd / 100, M[keys[k % len(keys)]], .96)
+def pranke(q, s, x, y, n, w, z=15, L=30, r=8, key="gold"):
+    """Grosse gebogene Krallen vor den Zehen (y = Zehenspitze)."""
+    for k in range(n):
+        t = k - (n - 1) / 2; X = s * x + t * w * 1.14
+        with grp(q): pk.bp.loft(q, [[p3(X + a * e, yy, zz + b * e) for a, b in ((0, 1), (.9, 0), (0, -1), (-.9, 0))] for yy, zz, e in ((y + L * .35, z + 3, r * .8), (y, z + 2, r), (y - L * .3, z - 3, r * .8), (y - L * .62, 2, .8))], M[key if k % 2 else key + "2"])
+def spitz(q, a, b, n, w, cols, th=6, tip=None, breit=.42, tv=.74):
+    """Spitze Fell-/Federplatte mit Mittelgrat: linke Haelfte cols[0], rechte cols[1] (leicht dunkler), Spitze optional in Farbe(n) tip."""
+    A, B = p3(*a), p3(*b); u = B - A; n = V(n); n = (n - u * (n.dot(u) / u.dot(u))).normalized(); s = u.normalized().cross(n) * (w / 200); t = n * (th / 100)
+    W = lambda x: .68 + .32 * x / breit if x < breit else 1 - .97 * (x - breit) / (1 - breit); X = [0, breit] + ([tv] if tip else []) + [1]
+    for sd in (1, -1):
+        R = [[A + u * x + s * sd * W(x) - t * .5, A + u * x + s * sd * W(x) + t * .12, A + u * x + t * (.6 if x < 1 else .2), A + u * x - t * .5][::sd] for x in X]; c = cols[0 if sd > 0 else -1]
+        for i, (r0, r1) in enumerate(zip(R, R[1:])): pk.bp.hexa(q, r0, r1, M[(tip[0 if sd > 0 else -1] if tip and i == len(X) - 2 else c)])
+def fell(q, view, P_, w, keys, L=26, d=(0, -1), th=6):
+    """Reihe spitzer Fellplatten auf der Oberflaeche: P_ = [(u, z)], d = Richtung in der Ansicht; die Spitze folgt der Flaeche. keys = [(hell, dunkel)]."""
+    e = V((d[0], d[1], 0)).normalized()
+    for k, (u, z) in enumerate(P_):
+        h = pk.auf(q, view, u, z)
+        if not h: continue
+        l = L * (.88 + .24 * (k * 5 % 3) / 2); n = V(h[1]); a = V(h[0]) + n * 1; g = pk.auf(q, view, u + e.x * l, z + e.y * l); b = V(g[0]) + V(g[1]) * th * .7 if g else None
+        if b is None or (b - a).length > l * 1.7: dd = {"front": V((e.x, 0, e.y)), "back": V((e.x, 0, e.y)), "top": V((e.x, e.y, 0))}.get(view, V((0, e.x, e.y))); dd = (dd - n * dd.dot(n)).normalized(); b = a + dd * l + n * 2
+        spitz(q, tuple(a), tuple(b), tuple(n), w, keys[k % len(keys)], th)
+def pranke(q, s, x, y, n, w, z=15, L=30, r=8, key="gold"):
+    """Grosse gebogene Krallen, die die Zehen vorne ganz bedecken (y = Zehenspitze)."""
+    for k in range(n):
+        t = k - (n - 1) / 2; X = s * x + t * w * 1.14
+        with grp(q): pk.bp.loft(q, [[p3(X + a * e, yy + b * e * bz, zz + b * e * (1 - .5 * bz)) for a, b in ((0, 1), (.95, .1), (.5, -.8), (-.5, -.8), (-.95, .1))] for yy, zz, e, bz in ((y + L * .4, z + 9, r * .7, 0), (y + 1, z + 6, r * 1.05, -.4), (y - L * .27, z - 4, r * .85, -.9), (y - L * .4, 1.5, .7, -1))], lambda i: M[(key, key + "2", key + "3", key, key + "2")[i % 5]])
+def mandel(q, s, x, y, z, rx, rz, dr, n=(.35, -1, .1), cols=("rimm", "glow", "hell"), rand=1.35, kern=.42):
+    """Leuchtendes Mandelauge (spitz innen und aussen), dr = Schraege; dunkler Rand, Leuchtflaeche, heller Kern."""
+    n = V((s * n[0], n[1], n[2])).normalized(); ax = V((s, 0, dr)); ax = (ax - n * ax.dot(n)).normalized(); u = n.cross(ax); u = u if u.z > 0 else -u
+    with grp(q):
+        for g, gz, e0, e1, key in ((rand, rand + .25, -4, 1.5, cols[0]), (1, 1, 0, 3.6, cols[1]), (kern, kern, 3, 4.8, cols[2])): pk.bp.loft(q, [[p3(*(V((s * x, y, z)) + ax * a * rx * g * k + u * b * rz * gz * k + n * e)) for a, b in ((-1, -.25), (-.3, -1), (.45, -.75), (1, .35), (.35, .95), (-.45, .7))] for e, k in ((e0, 1), (e1, .9))], M[key])
+def katzenohr(q, a, b, n, w, d, aus, innen, form=((0, .78), (.3, 1), (1, .05)), rand=.24):
+    """Spitzes Ohr aus klaren Flaechen: Rueckseite mit Grat, vorne Rahmen und eingelassene Innenflaeche in zwei Toenen."""
+    A, B = p3(*a), p3(*b); u = B - A; n = V(n); n = (n - u * (n.dot(u) / u.dot(u))).normalized(); s = u.normalized().cross(n) * (w / 200); t = n / 100; X = [form[0]]
+    for f0, f1 in zip(form, form[1:]): m = max(1, round((f1[0] - f0[0]) / .24)); X += [(f0[0] + (f1[0] - f0[0]) * i / m, f0[1] + (f1[1] - f0[1]) * i / m) for i in range(1, m + 1)]
+    with grp(q):
+        for sd in (1, -1):
+            for i, ((x0, w0), (x1, w1)) in enumerate(zip(X, X[1:])):
+                Q = lambda x, k, e: A + u * x + s * sd * k + t * e; k = max(0, 1 - rand / max(w0, .3)); k1 = max(0, 1 - rand / max(w1, .24)); D = lambda x: d * (1 - .75 * x)
+                pk.bp.hexa(q, [Q(x0, 0, -D(x0)), Q(x0, w0, -2), Q(x0, w0 * .9, 1), Q(x0, 0, -1)][::sd], [Q(x1, 0, -D(x1)), Q(x1, w1, -2), Q(x1, w1 * .9, 1), Q(x1, 0, -1)][::sd], M[aus[(i + (sd > 0)) % 2]])
+                pk.bp.hexa(q, [Q(x0, w0 * k, -1), Q(x0, w0 * 1.02, -1), Q(x0, w0 * .98, 4), Q(x0, w0 * k, 4)][::sd], [Q(x1, w1 * k1, -1), Q(x1, w1 * 1.02, -1), Q(x1, w1 * .98, 4), Q(x1, w1 * k1, 4)][::sd], M[aus[2 + (sd > 0)]])
+                if x0 < .86: pk.bp.hexa(q, [Q(x0, 0, -3), Q(x0, w0 * k, -3), Q(x0, w0 * k, 1.5), Q(x0, 0, -.2)][::sd], [Q(x1, 0, -3), Q(x1, w1 * k1, -3), Q(x1, w1 * k1, 1.5), Q(x1, 0, -.2)][::sd], M[innen[(i + (sd > 0)) % len(innen)]])
