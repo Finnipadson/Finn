@@ -2,26 +2,26 @@
  "name": "Kristallechse",
  "height_studs": 4.0,
  "colors": 41,
- "tris_raw": 18993,
+ "tris_raw": 21422,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 410,
+   "tris": 414,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 4994,
+   "tris": 5808,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 496,
+   "tris": 492,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2810,
+   "tris": 3131,
    "neon": false
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 1862,
+   "tris": 2102,
    "neon": false
   },
   {
@@ -41,7 +41,7 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 1894,
+   "tris": 2144,
    "neon": false
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 1765,
+   "tris": 2009,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "LegFR",
-   "tris": 1754,
+   "tris": 2011,
    "neon": false
   },
   {
@@ -71,7 +71,7 @@
   },
   {
    "mesh": "Tail",
-   "tris": 2354,
+   "tris": 2644,
    "neon": false
   }
  ],

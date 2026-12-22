@@ -58,27 +58,29 @@ if len(colors) > GRID * GRID:                                          # sehr ae
     neu = {i: n for n, i in enumerate(sorted(lebt))}; faces = [(g, neu[wurzel(c)], v, kk) for g, c, v, kk in faces]; colors = {inv[i]: n for i, n in neu.items()}; print("FARBEN", roh, "->", len(colors))
 
 # Innenflaechen weglassen: eine Flaeche bleibt nur, wenn von ihr aus ein Strahl ins Freie kommt (je Glied getrennt, damit beim Bewegen nichts fehlt)
-def nur_sichtbare(faces, m=40):
+gedreht = [0]
+def nur_sichtbare(faces, m=32):
     from mathutils.bvhtree import BVHTree
     import math
     R = [Vector((math.cos(i * 2.39996) * math.sqrt(1 - z * z), math.sin(i * 2.39996) * math.sqrt(1 - z * z), z)) for i in range(m) for z in [1 - (2 * i + 1) / m]]; aus = []
     for kk in {f[3] for f in faces}:
         fl = [f for f in faces if f[3] == kk]; vs, ps = [], []
-        for f in fl: ps.append(list(range(len(vs), len(vs) + len(f[2])))); vs += f[2]
+        for f in fl:                                                                                 # Dreiecke statt Vielecke: leicht verdrehte Vierecke sind nicht eben, sonst liegt der Messpunkt unter der Oberflaeche
+            k0 = len(vs); vs += f[2]; ps += [(k0, k0 + i, k0 + i + 1) for i in range(1, len(f[2]) - 1)]
         bvh = BVHTree.FromPolygons(vs, ps, epsilon=0.0)
         for f in fl:
-            P = f[2]; c = sum(P, Vector()) / len(P); n = (P[1] - P[0]).cross(P[2] - P[0])
-            if n.length < 1e-10: n = (P[2] - P[0]).cross(P[-1] - P[0])
-            if n.length < 1e-10: continue
-            n.normalize(); frei = False
-            for p in [c] + [c.lerp(v, .88) for v in P]:
-                for sg in (1, -1):
-                    o = p + n * sg * 2e-4
-                    if any(d.dot(n) * sg > .05 and bvh.ray_cast(o, d)[0] is None for d in R): frei = True; break
-                if frei: break
-            if frei: aus.append(f)
+            z = {1: 0, -1: 0}; Q = f[2]
+            for i in range(1, len(Q) - 1):
+                P = (Q[0], Q[i], Q[i + 1]); n = (P[1] - P[0]).cross(P[2] - P[0])
+                if n.length < 1e-9: continue
+                n.normalize(); c = (P[0] + P[1] + P[2]) / 3
+                for p in [c] + [c.lerp(v, .85) for v in P]:
+                    for sg in (1, -1): o = p + n * sg * 3e-4; z[sg] += sum(1 for d in R if d.dot(n) * sg > .05 and bvh.ray_cast(o, d)[0] is None)
+            if z[1] + z[-1] == 0: continue
+            if z[-1] > z[1]: f = (f[0], f[1], Q[::-1], f[3]); gedreht[0] += 1                       # Roblox zeichnet nur die Vorderseite: nach innen zeigende Flaechen umdrehen
+            aus.append(f)
     return aus
-if "--innen" not in argv: vorher = len(faces); faces = nur_sichtbare(faces); print("INNEN", vorher, "->", len(faces))
+if "--innen" not in argv: vorher = len(faces); faces = nur_sichtbare(faces); print("INNEN", vorher, "->", len(faces), "gedreht", gedreht[0])
 
 # palette texture (written as PNG by hand - Blender's img.pixels + save() gave a black image)
 import zlib, struct
@@ -112,9 +114,10 @@ def simplify(fl):
         try: nf = bm.faces.new([bm.verts.new((v - off) * k) for v in vs]); nf.material_index = ci
         except ValueError: pass
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bm.normal_update()
     if SIMPLIFY:
         bmesh.ops.dissolve_limit(bm, angle_limit=0.0175, use_dissolve_boundaries=False, verts=list(bm.verts), edges=list(bm.edges), delimit={"MATERIAL"})
-    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    bm.normal_update(); bmesh.ops.triangulate(bm, faces=list(bm.faces))
     out = [(f.material_index, [v.co.copy() for v in f.verts]) for f in bm.faces]; bm.free(); return out
 
 SIMPLIFY = "--raw" not in argv

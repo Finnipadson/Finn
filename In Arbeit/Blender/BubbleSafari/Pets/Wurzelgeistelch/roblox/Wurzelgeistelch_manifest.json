@@ -2,41 +2,41 @@
  "name": "Wurzelgeistelch",
  "height_studs": 4.0,
  "colors": 37,
- "tris_raw": 42254,
+ "tris_raw": 46040,
  "parts": [
   {
    "mesh": "AntlerL_Glow",
-   "tris": 220,
+   "tris": 216,
    "neon": true
   },
   {
    "mesh": "AntlerL",
-   "tris": 1794,
+   "tris": 2028,
    "neon": false
   },
   {
    "mesh": "AntlerR_Glow",
-   "tris": 220,
+   "tris": 216,
    "neon": true
   },
   {
    "mesh": "AntlerR",
-   "tris": 1786,
+   "tris": 1988,
    "neon": false
   },
   {
    "mesh": "Body_Glow",
-   "tris": 1204,
+   "tris": 1218,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 6262,
+   "tris": 7494,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 74,
+   "tris": 76,
    "neon": false
   },
   {
@@ -46,12 +46,12 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 134,
+   "tris": 130,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 5005,
+   "tris": 5434,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "LampeL",
-   "tris": 354,
+   "tris": 352,
    "neon": false
   },
   {
@@ -71,52 +71,52 @@
   },
   {
    "mesh": "LampeR",
-   "tris": 354,
+   "tris": 352,
    "neon": false
   },
   {
    "mesh": "Laub",
-   "tris": 15409,
+   "tris": 15873,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 274,
+   "tris": 278,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 2376,
+   "tris": 2675,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 132,
+   "tris": 136,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 2032,
+   "tris": 2340,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 380,
+   "tris": 388,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1809,
+   "tris": 2070,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 378,
+   "tris": 384,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1769,
+   "tris": 2082,
    "neon": false
   }
  ],
@@ -129,105 +129,105 @@
   "AntlerL": {
    "parent": "Head",
    "pivot": [
-    0.269,
-    -0.667,
-    1.038
+    0.279,
+    -0.641,
+    1.036
    ]
   },
   "AntlerR": {
    "parent": "Head",
    "pivot": [
-    -0.358,
-    -0.668,
-    1.037
+    -0.364,
+    -0.643,
+    1.035
    ]
   },
   "Body": {
    "parent": null,
    "pivot": [
-    -0.044,
-    0.014,
-    -0.446
+    -0.045,
+    0.011,
+    -0.448
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.513,
-    -0.741,
-    1.229
+    0.303,
+    -0.728,
+    0.765
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.605,
-    -0.74,
-    1.226
+    -0.392,
+    -0.729,
+    0.769
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.044,
-    -0.684,
-    0.576
+    -0.043,
+    -0.683,
+    0.575
    ]
   },
   "LampeL": {
    "parent": "AntlerL",
    "pivot": [
-    1.354,
-    0.519,
-    0.961
+    1.358,
+    0.521,
+    0.963
    ]
   },
   "LampeR": {
    "parent": "AntlerR",
    "pivot": [
-    -1.443,
-    0.519,
-    0.961
+    -1.447,
+    0.521,
+    0.963
    ]
   },
   "Laub": {
    "parent": "Body",
    "pivot": [
-    -0.044,
-    0.207,
-    0.158
+    -0.043,
+    0.165,
+    0.123
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
     0.547,
-    1.017,
-    -0.546
+    1.015,
+    -0.551
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -0.632,
+    -0.633,
     0.746,
-    -0.624
+    -0.626
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
     0.567,
-    -0.53,
-    -0.596
+    -0.529,
+    -0.6
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
     -0.658,
-    -0.531,
-    -0.595
+    -0.53,
+    -0.6
    ]
   }
  }

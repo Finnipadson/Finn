@@ -179,7 +179,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Asset-IDs: `Blender/BubbleSafari/Pets/glieder_ids.json`. `Blender/_Skripte/pet_glieder_lua.py` erzeugt daraus `Scripts/Bauen/PetGlieder.lua` (Edit-Modus, baut `ReplicatedStorage.TierMeshes`, alte Einträge -> `ServerStorage.TierMeshes_Backup`).
 - Achsen Blender -> Roblox: (x,y,z) -> (-x,z,y), 1 BU = 1 Stud. Drehpunkt-Attribute `J_<Glied>` (Modellraum, Skala 1, Boden-Mitte=0) + `E_<Glied>` (Eltern) am Model; `TierModelle.lua` kopiert sie und setzt Tag `PetIdle`.
 - `StarterPlayerScripts/PetIdle.client.lua`: Body atmet, Beine gegenläufig (bleiben am Boden), Kopf schaut, Kiefer, Schwanz, Ohren zucken, Flügel, Antennen, Flossen; nur Pets < 150 Studs; BulkMoveTo.
-- Ohne Idle (noch Block-Bau, kein Blender-Mesh): Glimmereule, Wurzelgeistelch, Pilzkoenigbaer, Irrlichtreiher, Seerosenkrokodil, Schneeleopard, Nebelschlange, Yeti, Eisrentier. Hub-Karussell-Modelle (Map.lua, Edit-Modus gebaut) bräuchten Neubau für den Tag.
+- Seit 22.12.2026 haben alle 42 Arten ein Glieder-Mesh (siehe unten „Alle 42 Pets neu“). Hub-Karussell-Modelle (Map.lua, Edit-Modus gebaut) bräuchten Neubau für den Tag.
 
 ## Pustkraft-Regler + Tier in der Hand (08.12.2026, nach Video des Users)
 - **Regler:** Blasen-Knopf (Weite-Icon) rechts neben „Stufe · Pustkraft“ öffnet `KraftRegler` (Panel neben dem HUD): Schiene mit Biom-Marken (Kraft, ab der das nächste Biom erreicht wird), Blasen-Griff, „Landet in: <Biom>“, MAX-Knopf. Speichert `d.KraftWahl` (-1 = MAX) über Remote `KraftSetzen`; Attribut `KraftWahl`. Server: `D.landeWeite(D.kraftGenutzt(stufe, wahl), seife)` beim Pusten – Client rechnet gleich.
@@ -302,3 +302,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Falle:** `zonenFrame.Visible = false` löste verzögert aus und holte die Seitenknöpfe mitten in die Enthüllung zurück. Seitenknöpfe kommen jetzt nur über `anzeigen` zurück.
 - **Falle:** Nach `regler:landen()` ist `nabe` weg; `FlugRegler:ort` muss die Haut trotzdem mitführen (sonst bleibt die Blase stehen, wenn sie sich dehnt).
 - Getestet: 30 Kombinationen Seltenheit × Größe, alle 42 Tiere, 5 Blasenarten als echter Wurf, Überspringen, Handy hoch/quer (simuliert), ruhige Kamera, ca. 15 Bilder/s. OFFEN: echtes Handy, zwei echte Spieler, Töne mit Kopfhörern abhören.
+
+## Alle 42 Pets neu nach Konzeptblatt (22.12.2026)
+- Alle 42 Arten neu gebaut, Teile einzeln beweglich, AssetIds in `Blender/BubbleSafari/Pets/glieder_ids.json`; Übersicht `Blender/BubbleSafari/Pets/uebersicht_alle_pets.png`, Werte in `Blender/README.md`.
+- **Modell ändern:** Build-Skript `-- Renders all` → `pet_roblox_export.py ... --glieder` (absoluter Zielpfad!) → PATCH auf dieselbe AssetId → `pet_glieder_lua.py` → `PetGlieder.lua` im Edit-Modus ausführen. Wurde nur ein Tier neu hochgeladen: dort Attribut `Stand` löschen; bei allen: `STAND` in `PetGlieder_vorlage.lua` erhöhen. Vorher prüfen, dass `LoadAsset` wirklich neue MeshIds liefert (Zwischenspeicher).
+- **Skripte nach Studio:** `python skriptpaket.py <Pfade>` in `UI/`, PATCH auf Paket 120205719541993, im Edit-Modus laden, Prüfsumme vergleichen, `Source` setzen (`PetGlieder` per `loadstring`).
+- **Falle schwarze Löcher:** Roblox zeichnet nur Vorderseiten. Der erste Export ließ sichtbare Flächen weg (leicht verdrehte Vierecke, Messpunkt lag unter der Oberfläche). Jetzt prüft `nur_sichtbare` Dreiecke und dreht falsche Flächen um. Vor jedem Upload `pet_fbx_ansicht.py` ansehen (zeigt das FBX wie Roblox).
+- Frische Uploads: Farbtexturen fehlen in den ersten Minuten („No asset content representation“), danach da.
+- Geprüft: alle 42 im Playtest sichtbar und in Bewegung, Enthüllung Wurzelgeistelch, Nebelschlange, Karakal, 60 FPS, keine Skriptfehler. Place-Version 165 gespeichert, NICHT veröffentlicht.

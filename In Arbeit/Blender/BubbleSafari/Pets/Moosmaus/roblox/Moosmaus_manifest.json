@@ -2,51 +2,51 @@
  "name": "Moosmaus",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 35019,
+ "tris_raw": 37362,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 16365,
+   "tris": 17035,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 582,
+   "tris": 604,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 438,
+   "tris": 462,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 10747,
+   "tris": 11419,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1252,
+   "tris": 1422,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1297,
+   "tris": 1458,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1010,
+   "tris": 1172,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1034,
+   "tris": 1190,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 2286,
+   "tris": 2580,
    "neon": false
   }
  ],

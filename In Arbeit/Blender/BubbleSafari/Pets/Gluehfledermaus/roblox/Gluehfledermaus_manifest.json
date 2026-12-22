@@ -2,16 +2,16 @@
  "name": "Gluehfledermaus",
  "height_studs": 4.0,
  "colors": 41,
- "tris_raw": 11746,
+ "tris_raw": 12540,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 114,
+   "tris": 116,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 2366,
+   "tris": 2670,
    "neon": false
   },
   {
@@ -21,7 +21,7 @@
   },
   {
    "mesh": "EarL",
-   "tris": 494,
+   "tris": 508,
    "neon": false
   },
   {
@@ -31,17 +31,17 @@
   },
   {
    "mesh": "EarR",
-   "tris": 460,
+   "tris": 472,
    "neon": false
   },
   {
    "mesh": "FootL",
-   "tris": 621,
+   "tris": 651,
    "neon": false
   },
   {
    "mesh": "FootR",
-   "tris": 601,
+   "tris": 647,
    "neon": false
   },
   {
@@ -51,27 +51,27 @@
   },
   {
    "mesh": "Head",
-   "tris": 2367,
+   "tris": 2656,
    "neon": false
   },
   {
    "mesh": "WingL_Glow",
-   "tris": 696,
+   "tris": 700,
    "neon": true
   },
   {
    "mesh": "WingL",
-   "tris": 1694,
+   "tris": 1730,
    "neon": false
   },
   {
    "mesh": "WingR_Glow",
-   "tris": 668,
+   "tris": 660,
    "neon": true
   },
   {
    "mesh": "WingR",
-   "tris": 1458,
+   "tris": 1514,
    "neon": false
   }
  ],

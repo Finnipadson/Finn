@@ -3,6 +3,7 @@
 -- Im Edit-Modus ausfuehren (execute_luau). Alte Eintraege gleichen Namens -> ServerStorage.TierMeshes_Backup (erste Sicherung bleibt).
 -- Teile heissen <Glied>, <Glied>_Glow (-> Neon), <Glied>_2 ...; Attribut "Glied" an jedem Teil.
 -- Am Model: J_<Glied> = Drehpunkt relativ zur Bounding-Box-Mitte / Hoehe (Roblox-Achsen), E_<Glied> = Eltern-Glied.
+local STAND = 3 -- erhoehen, wenn die Modelle unter GLEICHER AssetId neu hochgeladen wurden (PATCH)
 local PETS = {
 --@DATEN@
 }
@@ -14,10 +15,10 @@ bak.Name = "TierMeshes_Backup"; bak.Parent = game.ServerStorage
 local log = {}
 for art, e in PETS do
 	local alt = tm:FindFirstChild(art)
-	if alt and alt:GetAttribute("AssetId") == e.id then log[art] = "schon da"; continue end
+	if alt and alt:GetAttribute("AssetId") == e.id and (alt:GetAttribute("Stand") or 1) == STAND then log[art] = "schon da"; continue end
 	local ok, res = pcall(function() return IS:LoadAsset(e.id) end)
 	if not ok then log[art] = "FEHLER " .. tostring(res); continue end
-	local neu = Instance.new("Model"); neu.Name = art; neu:SetAttribute("AssetId", e.id)
+	local neu = Instance.new("Model"); neu.Name = art; neu:SetAttribute("AssetId", e.id) neu:SetAttribute("Stand", STAND)
 	for _, d in res:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false

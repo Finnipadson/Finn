@@ -2,46 +2,46 @@
  "name": "Kamel",
  "height_studs": 4.0,
  "colors": 38,
- "tris_raw": 20082,
+ "tris_raw": 22894,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 9148,
+   "tris": 10607,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 190,
+   "tris": 186,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 188,
+   "tris": 192,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3330,
+   "tris": 3717,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1888,
+   "tris": 2152,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1914,
+   "tris": 2126,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1614,
+   "tris": 1882,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1556,
+   "tris": 1772,
    "neon": false
   },
   {

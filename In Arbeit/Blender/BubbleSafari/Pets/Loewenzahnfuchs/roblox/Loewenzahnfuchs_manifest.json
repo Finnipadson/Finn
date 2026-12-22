@@ -2,51 +2,51 @@
  "name": "Loewenzahnfuchs",
  "height_studs": 4.0,
  "colors": 49,
- "tris_raw": 28771,
+ "tris_raw": 31138,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 6872,
+   "tris": 7336,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 554,
+   "tris": 552,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 550,
+   "tris": 540,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 5561,
+   "tris": 6188,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1414,
+   "tris": 1632,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1416,
+   "tris": 1630,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1162,
+   "tris": 1378,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1174,
+   "tris": 1356,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 10044,
+   "tris": 10492,
    "neon": false
   }
  ],

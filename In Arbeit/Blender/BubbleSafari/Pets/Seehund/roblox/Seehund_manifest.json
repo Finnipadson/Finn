@@ -2,36 +2,36 @@
  "name": "Seehund",
  "height_studs": 4.0,
  "colors": 43,
- "tris_raw": 18112,
+ "tris_raw": 20171,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 10291,
+   "tris": 11573,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3889,
+   "tris": 4260,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 424,
+   "tris": 436,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 1264,
+   "tris": 1440,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 1300,
+   "tris": 1447,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 935,
+   "tris": 999,
    "neon": false
   }
  ],

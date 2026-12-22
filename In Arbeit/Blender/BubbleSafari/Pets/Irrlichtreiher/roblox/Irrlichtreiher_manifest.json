@@ -2,11 +2,11 @@
  "name": "Irrlichtreiher",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 12311,
+ "tris_raw": 13273,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3780,
+   "tris": 4433,
    "neon": false
   },
   {
@@ -16,17 +16,17 @@
   },
   {
    "mesh": "Head",
-   "tris": 4828,
+   "tris": 5138,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 412,
+   "tris": 416,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 424,
+   "tris": 426,
    "neon": false
   },
   {
@@ -41,12 +41,12 @@
   },
   {
    "mesh": "WingR_Glow",
-   "tris": 54,
+   "tris": 52,
    "neon": true
   },
   {
    "mesh": "WingR",
-   "tris": 976,
+   "tris": 972,
    "neon": false
   }
  ],

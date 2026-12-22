@@ -2,7 +2,7 @@
  "name": "Kristallwolf",
  "height_studs": 4.0,
  "colors": 43,
- "tris_raw": 26089,
+ "tris_raw": 29159,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,17 +11,17 @@
   },
   {
    "mesh": "Body",
-   "tris": 6926,
+   "tris": 7927,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 416,
+   "tris": 426,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 416,
+   "tris": 424,
    "neon": false
   },
   {
@@ -31,22 +31,22 @@
   },
   {
    "mesh": "Head",
-   "tris": 4005,
+   "tris": 4372,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 456,
+   "tris": 458,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 3601,
+   "tris": 4097,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 3577,
+   "tris": 4091,
    "neon": false
   },
   {
@@ -56,7 +56,7 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 2206,
+   "tris": 2526,
    "neon": false
   },
   {
@@ -66,7 +66,7 @@
   },
   {
    "mesh": "LegFR",
-   "tris": 2242,
+   "tris": 2512,
    "neon": false
   },
   {
@@ -86,7 +86,7 @@
   },
   {
    "mesh": "ManeL",
-   "tris": 260,
+   "tris": 262,
    "neon": false
   },
   {
@@ -101,12 +101,12 @@
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 162,
+   "tris": 166,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 593,
+   "tris": 649,
    "neon": false
   }
  ],

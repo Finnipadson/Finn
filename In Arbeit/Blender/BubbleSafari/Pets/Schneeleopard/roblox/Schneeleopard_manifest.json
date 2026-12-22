@@ -2,56 +2,56 @@
  "name": "Schneeleopard",
  "height_studs": 4.0,
  "colors": 49,
- "tris_raw": 33896,
+ "tris_raw": 38293,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 106,
+   "tris": 108,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 10154,
+   "tris": 11205,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 42,
+   "tris": 44,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 40,
+   "tris": 44,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 5393,
+   "tris": 5863,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 715,
+   "tris": 790,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 3240,
+   "tris": 3847,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 3318,
+   "tris": 3850,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 3802,
+   "tris": 4340,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 3650,
+   "tris": 4230,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "Tail",
-   "tris": 3361,
+   "tris": 3859,
    "neon": false
   }
  ],

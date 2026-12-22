@@ -2,46 +2,46 @@
  "name": "Rosenpfau",
  "height_studs": 4.0,
  "colors": 54,
- "tris_raw": 19123,
+ "tris_raw": 20875,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 7587,
+   "tris": 8287,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 4491,
+   "tris": 4767,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 847,
+   "tris": 934,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 812,
+   "tris": 926,
    "neon": false
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 280,
+   "tris": 220,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 1914,
+   "tris": 2144,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 1536,
+   "tris": 1737,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1574,
+   "tris": 1762,
    "neon": false
   }
  ],

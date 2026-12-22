@@ -2,7 +2,7 @@
  "name": "Karakal",
  "height_studs": 4.0,
  "colors": 47,
- "tris_raw": 25544,
+ "tris_raw": 28991,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,7 +11,7 @@
   },
   {
    "mesh": "Body",
-   "tris": 7515,
+   "tris": 8599,
    "neon": false
   },
   {
@@ -21,7 +21,7 @@
   },
   {
    "mesh": "EarL",
-   "tris": 600,
+   "tris": 652,
    "neon": false
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "mesh": "EarR",
-   "tris": 608,
+   "tris": 666,
    "neon": false
   },
   {
@@ -41,12 +41,12 @@
   },
   {
    "mesh": "Head",
-   "tris": 3429,
+   "tris": 3829,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 380,
+   "tris": 386,
    "neon": false
   },
   {
@@ -56,7 +56,7 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 3128,
+   "tris": 3606,
    "neon": false
   },
   {
@@ -66,27 +66,27 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 3129,
+   "tris": 3619,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2904,
+   "tris": 3300,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2844,
+   "tris": 3305,
    "neon": false
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 82,
+   "tris": 86,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 442,
+   "tris": 454,
    "neon": false
   }
  ],

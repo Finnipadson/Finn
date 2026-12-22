@@ -2,41 +2,41 @@
  "name": "Pinguin",
  "height_studs": 4.0,
  "colors": 33,
- "tris_raw": 13034,
+ "tris_raw": 14796,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 5419,
+   "tris": 6110,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3840,
+   "tris": 4376,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 466,
+   "tris": 546,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 486,
+   "tris": 556,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 386,
+   "tris": 408,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 1224,
+   "tris": 1410,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1208,
+   "tris": 1376,
    "neon": false
   }
  ],

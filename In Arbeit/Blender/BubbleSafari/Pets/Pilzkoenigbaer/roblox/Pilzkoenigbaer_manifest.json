@@ -2,16 +2,16 @@
  "name": "Pilzkoenigbaer",
  "height_studs": 4.0,
  "colors": 55,
- "tris_raw": 25262,
+ "tris_raw": 28556,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3532,
+   "tris": 4394,
    "neon": false
   },
   {
    "mesh": "Cape",
-   "tris": 10143,
+   "tris": 11249,
    "neon": false
   },
   {
@@ -26,27 +26,27 @@
   },
   {
    "mesh": "Head",
-   "tris": 2891,
+   "tris": 3471,
    "neon": false
   },
   {
    "mesh": "Krone_Glow",
-   "tris": 248,
+   "tris": 250,
    "neon": true
   },
   {
    "mesh": "Krone",
-   "tris": 1600,
+   "tris": 1602,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 998,
+   "tris": 1126,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1001,
+   "tris": 1126,
    "neon": false
   },
   {
@@ -56,22 +56,22 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 2016,
+   "tris": 2252,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 172,
+   "tris": 176,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 2015,
+   "tris": 2240,
    "neon": false
   },
   {
    "mesh": "Medaillon",
-   "tris": 234,
+   "tris": 242,
    "neon": false
   }
  ],

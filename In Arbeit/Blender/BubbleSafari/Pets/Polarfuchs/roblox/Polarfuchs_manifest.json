@@ -2,51 +2,51 @@
  "name": "Polarfuchs",
  "height_studs": 4.0,
  "colors": 31,
- "tris_raw": 23536,
+ "tris_raw": 26142,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 6253,
+   "tris": 6927,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 634,
+   "tris": 648,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 636,
+   "tris": 644,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 4389,
+   "tris": 4785,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 2332,
+   "tris": 2666,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 2306,
+   "tris": 2640,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1788,
+   "tris": 2018,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1882,
+   "tris": 2080,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 3304,
+   "tris": 3718,
    "neon": false
   }
  ],

@@ -2,51 +2,51 @@
  "name": "Fennek",
  "height_studs": 4.0,
  "colors": 38,
- "tris_raw": 18885,
+ "tris_raw": 21011,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3683,
+   "tris": 4185,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 1160,
+   "tris": 1126,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 1158,
+   "tris": 1174,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 4134,
+   "tris": 4549,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1554,
+   "tris": 1807,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1578,
+   "tris": 1803,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1312,
+   "tris": 1500,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1304,
+   "tris": 1514,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 2987,
+   "tris": 3317,
    "neon": false
   }
  ],

@@ -2,46 +2,46 @@
  "name": "Seerosenfrosch",
  "height_studs": 4.0,
  "colors": 44,
- "tris_raw": 20277,
+ "tris_raw": 22914,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 6047,
+   "tris": 6914,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3205,
+   "tris": 3502,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 2332,
+   "tris": 2660,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1814,
+   "tris": 2132,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1850,
+   "tris": 2154,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1266,
+   "tris": 1388,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1252,
+   "tris": 1368,
    "neon": false
   },
   {
    "mesh": "Pad",
-   "tris": 2406,
+   "tris": 2597,
    "neon": false
   }
  ],

@@ -2,36 +2,36 @@
  "name": "Moosschildkroete",
  "height_studs": 4.0,
  "colors": 43,
- "tris_raw": 20687,
+ "tris_raw": 23596,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 11448,
+   "tris": 12933,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 2952,
+   "tris": 3368,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1542,
+   "tris": 1766,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1591,
+   "tris": 1830,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1568,
+   "tris": 1828,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1542,
+   "tris": 1790,
    "neon": false
   }
  ],

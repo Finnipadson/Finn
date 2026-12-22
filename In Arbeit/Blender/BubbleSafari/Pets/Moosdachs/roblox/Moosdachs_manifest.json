@@ -2,7 +2,7 @@
  "name": "Moosdachs",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 44136,
+ "tris_raw": 47203,
  "parts": [
   {
    "mesh": "Body",
@@ -11,12 +11,12 @@
   },
   {
    "mesh": "Body_2",
-   "tris": 9821,
+   "tris": 11335,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 300,
+   "tris": 298,
    "neon": false
   },
   {
@@ -26,27 +26,27 @@
   },
   {
    "mesh": "Head",
-   "tris": 5310,
+   "tris": 5684,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 2174,
+   "tris": 2498,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 2238,
+   "tris": 2608,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2961,
+   "tris": 3183,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 3027,
+   "tris": 3272,
    "neon": false
   }
  ],

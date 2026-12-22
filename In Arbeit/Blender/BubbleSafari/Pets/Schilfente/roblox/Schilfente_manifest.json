@@ -2,26 +2,26 @@
  "name": "Schilfente",
  "height_studs": 4.0,
  "colors": 56,
- "tris_raw": 13149,
+ "tris_raw": 14414,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 5703,
+   "tris": 6216,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3227,
+   "tris": 3822,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 536,
+   "tris": 564,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 538,
+   "tris": 574,
    "neon": false
   },
   {
@@ -31,12 +31,12 @@
   },
   {
    "mesh": "WingL",
-   "tris": 1402,
+   "tris": 1442,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1440,
+   "tris": 1490,
    "neon": false
   }
  ],

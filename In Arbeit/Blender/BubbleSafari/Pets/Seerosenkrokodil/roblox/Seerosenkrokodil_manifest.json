@@ -2,51 +2,51 @@
  "name": "Seerosenkrokodil",
  "height_studs": 4.0,
  "colors": 59,
- "tris_raw": 35919,
+ "tris_raw": 40786,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 8618,
+   "tris": 9896,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 6099,
+   "tris": 6944,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 4786,
+   "tris": 5346,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 2761,
+   "tris": 3252,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 2675,
+   "tris": 3190,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2149,
+   "tris": 2503,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2418,
+   "tris": 2728,
    "neon": false
   },
   {
    "mesh": "Seerose",
-   "tris": 1220,
+   "tris": 1278,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 5092,
+   "tris": 5463,
    "neon": false
   }
  ],

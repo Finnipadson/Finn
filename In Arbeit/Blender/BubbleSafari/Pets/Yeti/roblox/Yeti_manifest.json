@@ -2,7 +2,7 @@
  "name": "Yeti",
  "height_studs": 4.0,
  "colors": 41,
- "tris_raw": 31919,
+ "tris_raw": 39684,
  "parts": [
   {
    "mesh": "ArmL_Glow",
@@ -11,27 +11,27 @@
   },
   {
    "mesh": "ArmL",
-   "tris": 4538,
+   "tris": 5845,
    "neon": false
   },
   {
    "mesh": "ArmR_Glow",
-   "tris": 12,
+   "tris": 16,
    "neon": true
   },
   {
    "mesh": "ArmR",
-   "tris": 4862,
+   "tris": 5995,
    "neon": false
   },
   {
    "mesh": "Body_Glow",
-   "tris": 210,
+   "tris": 212,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 6222,
+   "tris": 7886,
    "neon": false
   },
   {
@@ -41,7 +41,7 @@
   },
   {
    "mesh": "HandL",
-   "tris": 1424,
+   "tris": 1880,
    "neon": false
   },
   {
@@ -51,42 +51,42 @@
   },
   {
    "mesh": "HandR",
-   "tris": 1522,
+   "tris": 1979,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 88,
+   "tris": 92,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 4162,
+   "tris": 4880,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 876,
+   "tris": 958,
    "neon": false
   },
   {
    "mesh": "LegL_Glow",
-   "tris": 386,
+   "tris": 478,
    "neon": true
   },
   {
    "mesh": "LegL",
-   "tris": 3457,
+   "tris": 4357,
    "neon": false
   },
   {
    "mesh": "LegR_Glow",
-   "tris": 334,
+   "tris": 480,
    "neon": true
   },
   {
    "mesh": "LegR",
-   "tris": 3664,
+   "tris": 4414,
    "neon": false
   }
  ],

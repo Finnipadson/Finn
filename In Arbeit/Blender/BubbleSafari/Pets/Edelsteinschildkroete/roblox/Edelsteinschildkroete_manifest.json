@@ -2,7 +2,7 @@
  "name": "Edelsteinschildkroete",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 16348,
+ "tris_raw": 19087,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,27 +11,27 @@
   },
   {
    "mesh": "Body",
-   "tris": 6665,
+   "tris": 8028,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 150,
+   "tris": 160,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2814,
+   "tris": 3220,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 208,
+   "tris": 212,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 1366,
+   "tris": 1578,
    "neon": false
   },
   {
@@ -41,17 +41,17 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 1358,
+   "tris": 1600,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 208,
+   "tris": 212,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1356,
+   "tris": 1598,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "LegFR",
-   "tris": 1362,
+   "tris": 1588,
    "neon": false
   }
  ],

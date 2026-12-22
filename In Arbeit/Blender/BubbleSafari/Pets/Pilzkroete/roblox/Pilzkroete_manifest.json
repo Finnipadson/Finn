@@ -2,7 +2,7 @@
  "name": "Pilzkroete",
  "height_studs": 4.0,
  "colors": 47,
- "tris_raw": 49901,
+ "tris_raw": 53220,
  "parts": [
   {
    "mesh": "Body",
@@ -11,37 +11,37 @@
   },
   {
    "mesh": "Body_2",
-   "tris": 4873,
+   "tris": 6232,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 8025,
+   "tris": 8508,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 2182,
+   "tris": 2370,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 5500,
+   "tris": 5835,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 5761,
+   "tris": 6209,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2794,
+   "tris": 3025,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2712,
+   "tris": 2921,
    "neon": false
   }
  ],
