@@ -1,6 +1,7 @@
 -- Bubble Safari: Tierschau (Test-/Vorschau-Plattform neben der Karte)
 -- Baut beim Serverstart eine Plattform bei SCHAU_POS mit ALLEN Tieren aus Daten.TierListe (je Biom eine Reihe),
 -- gebaut mit TierModelle -> zeigt immer den aktuellen Stand der Modelle.
+-- Links daneben (+X, rechts steht Workspace.Probe) je Mutation ein eigener Bereich mit allen Tieren. Die mutierten Tiere (252) stehen nur, solange jemand in der Tierschau ist.
 -- Hin: Teleport-Feld im Kessel (links neben dem Spawn), zurueck: Feld auf der Plattform.
 local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -58,42 +59,61 @@ for _, b in D.Biome do maxProReihe = math.max(maxProReihe, #reihen[b.id]) end
 local breite = maxProReihe * ABSTAND + 30
 local VORNE = 50 -- Platz vor der ersten Reihe (Ankunft + Rueckweg-Feld)
 local tiefe = #D.Biome * REIHE + VORNE + 14
-local mitte = SCHAU_POS + Vector3.new(0, 0, tiefe / 2 - VORNE)
-local boden = teil("Boden", Vector3.new(breite, 2, tiefe), CFrame.new(mitte - Vector3.new(0, 1, 0)), rgb(235, 228, 210), Enum.Material.Plastic)
+local BEREICHE = #D.Materialien -- 1 = normale Tiere, danach Gold .. Regenbogen
+local function bereichX(m) return SCHAU_POS.X + (m - 1) * breite end
+local gesamt = BEREICHE * breite
+local mitte = SCHAU_POS + Vector3.new((BEREICHE - 1) * breite / 2, 0, tiefe / 2 - VORNE)
+local boden = teil("Boden", Vector3.new(gesamt, 2, tiefe), CFrame.new(mitte - Vector3.new(0, 1, 0)), rgb(235, 228, 210), Enum.Material.Plastic)
 boden.TopSurface = Enum.SurfaceType.Studs
 -- Rand (niedrige Mauer, damit niemand herunterfaellt)
 for _, r in {
-	{ Vector3.new(breite, 4, 1), Vector3.new(0, 2, -tiefe / 2) }, { Vector3.new(breite, 4, 1), Vector3.new(0, 2, tiefe / 2) },
-	{ Vector3.new(1, 4, tiefe), Vector3.new(-breite / 2, 2, 0) }, { Vector3.new(1, 4, tiefe), Vector3.new(breite / 2, 2, 0) },
+	{ Vector3.new(gesamt, 4, 1), Vector3.new(0, 2, -tiefe / 2) }, { Vector3.new(gesamt, 4, 1), Vector3.new(0, 2, tiefe / 2) },
+	{ Vector3.new(1, 4, tiefe), Vector3.new(-gesamt / 2, 2, 0) }, { Vector3.new(1, 4, tiefe), Vector3.new(gesamt / 2, 2, 0) },
 } do
 	teil("Rand", r[1], CFrame.new(mitte + r[2]), rgb(160, 105, 62), Enum.Material.WoodPlanks)
 end
 
 local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
 
+-- Schilder und Streifen aller Bereiche (stehen immer)
+for m = 1, BEREICHE do
+	local mitteX, mat = bereichX(m), D.Materialien[m]
+	if m > 1 then
+		teil("Trennlinie", Vector3.new(1.5, 0.3, tiefe), CFrame.new(mitteX - breite / 2, 0.15, mitte.Z), mat.farbe, Enum.Material.Neon)
+		local tafel = teil("MutationsSchild", Vector3.new(44, 9, 1), CFrame.new(mitteX, 24, SCHAU_POS.Z + #D.Biome * REIHE - 6), rgb(58, 62, 96)) -- hinter der letzten Reihe, ueber den Tieren
+		text(tafel, string.upper(mat.name) .. "  x" .. mat.mult, mat.farbe, Enum.NormalId.Front, 10)
+		for _, sx in { -1, 1 } do teil("Pfosten", Vector3.new(1.2, 20, 1.2), CFrame.new(mitteX + sx * 20, 10, tafel.Position.Z), rgb(95, 60, 35), Enum.Material.Wood) end
+	end
+	for i, b in ipairs(D.Biome) do
+		local z = SCHAU_POS.Z + (i - 1) * REIHE
+		-- Biom-Schild links an der Reihe
+		local schild = teil("BiomSchild", Vector3.new(12, 4, 1), CFrame.new(mitteX + breite / 2 - 8, 4, z - 6), BIOM_FARBE[b.id] or rgb(200, 200, 200))
+		text(schild, b.name, rgb(255, 255, 255), Enum.NormalId.Front)
+		-- Streifen in Biom-Farbe unter der Reihe
+		teil("Streifen", Vector3.new(breite - 6, 0.2, 10), CFrame.new(mitteX, 0.1, z), (BIOM_FARBE[b.id] or rgb(200, 200, 200)):Lerp(rgb(255, 255, 255), 0.45))
+	end
+end
+
 -- Reihen: vorne (kleines z) = Biom 1; Tiere schauen nach -Z (zum Eingang)
+local function tiereBauen(material, ziel)
+local mitteX, mat = bereichX(material), D.Materialien[material]
 for i, b in ipairs(D.Biome) do
 	local z = SCHAU_POS.Z + (i - 1) * REIHE
-	local x0 = SCHAU_POS.X + (#reihen[b.id] - 1) * ABSTAND / 2 -- Blick +Z: +X ist links -> Gewoehnlich links
-	-- Biom-Schild links an der Reihe
-	local schild = teil("BiomSchild", Vector3.new(12, 4, 1), CFrame.new(SCHAU_POS.X + breite / 2 - 8, 4, z - 6), BIOM_FARBE[b.id] or rgb(200, 200, 200))
-	text(schild, b.name, rgb(255, 255, 255), Enum.NormalId.Front)
-	-- Streifen in Biom-Farbe unter der Reihe
-	teil("Streifen", Vector3.new(breite - 6, 0.2, 10), CFrame.new(SCHAU_POS.X, 0.1, z), (BIOM_FARBE[b.id] or rgb(200, 200, 200)):Lerp(rgb(255, 255, 255), 0.45))
+	local x0 = mitteX + (#reihen[b.id] - 1) * ABSTAND / 2 -- Blick +Z: +X ist links -> Gewoehnlich links
 	for k, t in ipairs(reihen[b.id]) do
 		local x = x0 - (k - 1) * ABSTAND
 		local s = D.Seltenheit[t.selten]
-		local sockel = teil("Sockel", Vector3.new(1, 9, 9), CFrame.new(x, 0.5, z) * CFrame.Angles(0, 0, math.rad(90)), s.farbe, Enum.Material.SmoothPlastic)
+		local sockel = teil("Sockel", Vector3.new(1, 9, 9), CFrame.new(x, 0.5, z) * CFrame.Angles(0, 0, math.rad(90)), s.farbe, Enum.Material.SmoothPlastic, ziel)
 		sockel.Shape = Enum.PartType.Cylinder
-		local ok, m = pcall(T.bauen, t.id)
+		local ok, m = pcall(T.bauen, t.id, 1, material)
 		if ok and m then
 			m:PivotTo(CFrame.new(x, 1, z)) -- Vorderseite -Z = zum Besucher
 			for _, p in m:GetDescendants() do
 				if p:IsA("BasePart") then p.Anchored = true; p.CanCollide = false end
 			end
-			m.Parent = ordner
+			m.Parent = ziel
 			local hoehe = m:GetExtentsSize().Y
-			local anker = teil("NamensAnker", Vector3.new(0.2, 0.2, 0.2), CFrame.new(x, 1 + hoehe + 2.2, z), rgb(255, 255, 255))
+			local anker = teil("NamensAnker", Vector3.new(0.2, 0.2, 0.2), CFrame.new(x, 1 + hoehe + 2.2, z), rgb(255, 255, 255), nil, ziel)
 			anker.Transparency, anker.CanCollide, anker.CanQuery = 1, false, false
 			local bb = Instance.new("BillboardGui")
 			bb.Size = UDim2.fromOffset(170, 46)
@@ -112,8 +132,8 @@ for i, b in ipairs(D.Biome) do
 			local r = n:Clone()
 			r.Size = UDim2.fromScale(1, 0.4)
 			r.Position = UDim2.fromScale(0, 0.6)
-			r.Text = s.name
-			r.TextColor3 = s.farbe
+			r.Text = if material > 1 then string.upper(mat.name) .. " x" .. mat.mult else s.name
+			r.TextColor3 = if material > 1 then mat.farbe else s.farbe
 			r.Parent = bb
 		else
 			warn("Tierschau: " .. t.id .. " nicht gebaut: " .. tostring(m))
@@ -121,6 +141,8 @@ for i, b in ipairs(D.Biome) do
 	end
 	task.wait()
 end
+end
+tiereBauen(1, ordner)
 
 -- Teleport-Felder
 local function feld(name, pos, farbe, beschriftung)
@@ -169,6 +191,47 @@ end
 -- Ankunft neben dem Rueckweg-Feld, Blick auf die Tierreihen; zurueck neben dem Eingang, Blick zum Spawn
 verbinden(hin, zurueckPos + Vector3.new(12, 0, 0), SCHAU_POS + Vector3.new(12, 0, 20))
 verbinden(zurueck, EINGANG + Vector3.new(0, 0, -12), EINGANG + Vector3.new(0, 0, -30))
+
+-- Flache Farbfelder vor den normalen Tieren: direkt zu jeder Mutation, dort ein Feld zurueck zum Anfang
+local FELD_Z = SCHAU_POS.Z - 20
+local function flachFeld(x, farbe, beschriftung, zielX)
+	local f = teil("Mutationsfeld", Vector3.new(8, 0.4, 14), CFrame.new(x, 0.2, FELD_Z) * CFrame.Angles(0, math.rad(90), 0), farbe) -- gedreht, damit die Schrift zum Besucher steht
+	text(f, beschriftung, rgb(255, 255, 255), Enum.NormalId.Top)
+	verbinden(f, Vector3.new(zielX, 0, FELD_Z - 12), Vector3.new(zielX, 0, SCHAU_POS.Z))
+end
+for m = 2, BEREICHE do
+	local mat = D.Materialien[m]
+	flachFeld(SCHAU_POS.X + (m - 4.5) * 18 + (if m > 4 then 6 else -6), -- Luecke in der Mitte fuer das Schild ZURUECK
+		mat.farbe:Lerp(rgb(0, 0, 0), 0.15), string.upper(mat.name) .. " x" .. mat.mult, bereichX(m))
+	flachFeld(bereichX(m), rgb(255, 190, 60), "ZUM ANFANG", SCHAU_POS.X)
+end
+
+-- Mutierte Tiere nur bauen, solange jemand da ist (spart Ladezeit und Speicher fuer alle anderen)
+local function jemandDa()
+	for _, pl in Players:GetPlayers() do
+		local hrp = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+		if hrp and math.abs(hrp.Position.X - mitte.X) < gesamt / 2 + 40 and math.abs(hrp.Position.Z - mitte.Z) < tiefe then return true end
+	end
+	return false
+end
+task.spawn(function()
+	local mutiert, zuletzt = nil, 0
+	while true do
+		task.wait(1)
+		if jemandDa() then
+			zuletzt = os.clock()
+			if not mutiert then
+				mutiert = Instance.new("Folder")
+				mutiert.Name = "Mutationen"
+				mutiert.Parent = ordner
+				for m = 2, BEREICHE do tiereBauen(m, mutiert) end
+			end
+		elseif mutiert and os.clock() - zuletzt > 30 then
+			mutiert:Destroy()
+			mutiert = nil
+		end
+	end
+end)
 Players.PlayerRemoving:Connect(function(pl) sperre[pl] = nil end)
 
 ordner.Parent = workspace

@@ -118,6 +118,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Tierschau (29.11.2026)
 - `ServerScriptService/Tierschau.server.lua` (in `Deploy.lua`): baut beim Serverstart `Workspace.Tierschau` bei (2000, 0, 0) – alle Tiere aus `D.TierListe` mit `TierModelle`, je Biom eine Reihe (Gewöhnlich links → Mythisch rechts), Sockel in Seltenheitsfarbe, Namensschild (Billboard, MaxDistance 60), Biom-Schild.
 - Hin: blaues Neon-Feld „TIERSCHAU“ auf der Wiese bei (−80, −80) vor dem Querplatz (vom User gewählt, Deko darunter wird beim Start entfernt); zurück: gelbes Feld „ZURÜCK“ auf der Plattform. Teleport per Touched, 2 s Sperre.
+- **Mutationen (22.12.2026):** links neben den normalen Tieren (+X, rechts steht `Workspace.Probe`) je Mutation ein eigener Bereich mit allen 42 Tieren (je 142 Studs breit, bis x = 2923). Flache Farbfelder bei z = -20 springen direkt hin, „ZUM ANFANG“ zurück. Die 252 Tiere (`Tierschau.Mutationen`) werden erst gebaut, wenn jemand da ist, und 30 s nach dem Letzten gelöscht.
+- Falle: Nach `Script.Source = …` im Edit-Modus ~8 s warten, sonst startet der Playtest mit der alten Fassung.
 - Zeigt immer den aktuellen Stand der Modelle → nach Änderungen an `TierModelle.lua` nur deployen + Playtest.
 
 ## Tiere als Blender-Voxel-Meshes (29.11.2026, Start mit Biom 1)
