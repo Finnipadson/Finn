@@ -1,18 +1,20 @@
--- Bubble Safari: Himmel, Licht, Teilchen und Bewegung der Welten 7-12 (nur lokal, richtet sich nach der Kamera). Himmelsbilder: Texturen/neue_himmel.py
+-- Bubble Safari: Himmel, Licht, Teilchen und Bewegung je Welt (7-12 und aufgewertete alte Welten) (nur lokal, richtet sich nach der Kamera). Himmelsbilder: Texturen/neue_himmel.py
 local Lighting, TweenService, RunService, CS = game:GetService("Lighting"), game:GetService("TweenService"), game:GetService("RunService"), game:GetService("CollectionService")
 local cam = workspace.CurrentCamera
 local rgb, V = Color3.fromRGB, Vector3.new
-local VON, LANG = 6620, 1000
 local FUNKE, BLASE = "rbxasset://textures/particles/sparkles_main.dds", "rbxassetid://93711487994021"
 -- satt: Farben etwas zuruecknehmen, licht: Umgebungslicht, luft: Farbe der Ferne, dichte: wie stark; teile = Teilchen um die Kamera
+-- von/bis = z-Bereich; fehlt ein Bereich, bleibt dort der normale Tageshimmel
 local WELTEN = {
-	{ himmel = { seite = "133022693113860", vorn = "87003774830477", oben = "121963084872020", unten = "72030899348512" }, licht = rgb(196, 140, 120), satt = -0.3, hell = 2.3, luft = rgb(255, 130, 60), dichte = 0.2, teile = { FUNKE, rgb(255, 150, 50), 26, 0.5, V(0, 9, 0), 4 } },
-	{ himmel = { seite = "110602375310661", vorn = "113955677723965", oben = "85781636824202", unten = "99139807391387" }, licht = rgb(178, 164, 205), satt = -0.12, hell = 2.0, luft = rgb(92, 66, 130), dichte = 0.3, teile = { FUNKE, rgb(130, 255, 90), 12, 0.7, V(1, 1.5, 0), 2 } },
-	{ himmel = { seite = "111708598816862", vorn = "75229882061210", oben = "108900896413611", unten = "97273892422936" }, licht = rgb(168, 180, 212), satt = -0.12, hell = 1.9, luft = rgb(84, 112, 160), dichte = 0.26, teile = { FUNKE, rgb(190, 215, 255), 120, 0.35, V(-8, -90, 0), 0, true } },
-	{ himmel = { seite = "128963420916551", vorn = "129039066732346", oben = "137101530322415", unten = "135456902403244" }, licht = rgb(110, 178, 200), satt = -0.1, hell = 1.8, luft = rgb(26, 116, 160), dichte = 0.38, teile = { BLASE, rgb(200, 250, 255), 16, 1.2, V(0, 10, 0), 2 } },
-	{ himmel = { seite = "84137729495081", vorn = "113192417360979", oben = "107278422081055", unten = "137921614374386" }, licht = rgb(206, 150, 112), satt = -0.4, hell = 2.2, luft = rgb(255, 150, 80), dichte = 0.24, teile = { FUNKE, rgb(255, 200, 110), 24, 0.45, V(14, 1, 0), 3 } },
-	{ himmel = { seite = "85314420698926", vorn = "107062169446335", oben = "90374508039161", unten = "82768780884703" }, licht = rgb(190, 168, 225), satt = -0.15, hell = 2.0, luft = rgb(70, 26, 120), dichte = 0.2, teile = { FUNKE, rgb(205, 120, 255), 26, 0.6, V(0, 4, 0), 3 } },
+	{ von = 6620, bis = 7620, himmel = { seite = "133022693113860", vorn = "87003774830477", oben = "121963084872020", unten = "72030899348512" }, licht = rgb(196, 140, 120), satt = -0.3, hell = 2.3, luft = rgb(255, 130, 60), dichte = 0.2, teile = { FUNKE, rgb(255, 150, 50), 26, 0.5, V(0, 9, 0), 4 } },
+	{ von = 7620, bis = 8620, himmel = { seite = "110602375310661", vorn = "113955677723965", oben = "85781636824202", unten = "99139807391387" }, licht = rgb(178, 164, 205), satt = -0.12, hell = 2.0, luft = rgb(92, 66, 130), dichte = 0.3, teile = { FUNKE, rgb(130, 255, 90), 12, 0.7, V(1, 1.5, 0), 2 } },
+	{ von = 8620, bis = 9620, himmel = { seite = "111708598816862", vorn = "75229882061210", oben = "108900896413611", unten = "97273892422936" }, licht = rgb(168, 180, 212), satt = -0.12, hell = 1.9, luft = rgb(84, 112, 160), dichte = 0.26, teile = { FUNKE, rgb(190, 215, 255), 120, 0.35, V(-8, -90, 0), 0, true } },
+	{ von = 9620, bis = 10620, himmel = { seite = "128963420916551", vorn = "129039066732346", oben = "137101530322415", unten = "135456902403244" }, licht = rgb(110, 178, 200), satt = -0.1, hell = 1.8, luft = rgb(26, 116, 160), dichte = 0.38, teile = { BLASE, rgb(200, 250, 255), 16, 1.2, V(0, 10, 0), 2 } },
+	{ von = 10620, bis = 11620, himmel = { seite = "84137729495081", vorn = "113192417360979", oben = "107278422081055", unten = "137921614374386" }, licht = rgb(206, 150, 112), satt = -0.4, hell = 2.2, luft = rgb(255, 150, 80), dichte = 0.24, teile = { FUNKE, rgb(255, 200, 110), 24, 0.45, V(14, 1, 0), 3 } },
+	{ von = 11620, bis = math.huge, himmel = { seite = "85314420698926", vorn = "107062169446335", oben = "90374508039161", unten = "82768780884703" }, licht = rgb(190, 168, 225), satt = -0.15, hell = 2.0, luft = rgb(70, 26, 120), dichte = 0.2, teile = { FUNKE, rgb(205, 120, 255), 26, 0.6, V(0, 4, 0), 3 } },
 }
+local PILZ = { von = 600, bis = 1400, ordner = "Pilzwald", himmel = { seite = "89828502206763", vorn = "77312150828376", oben = "92363973605757", unten = "100984770109328" }, licht = rgb(150, 172, 205), satt = -0.05, hell = 2.1, luft = rgb(96, 150, 178), dichte = 0.24, teile = { FUNKE, rgb(150, 255, 215), 26, 0.55, V(1, 2.2, 0), 4 } }
+table.insert(WELTEN, PILZ)
 local tag = Lighting:FindFirstChildOfClass("Sky")
 local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 local sonne = Lighting:FindFirstChildOfClass("SunRaysEffect")
@@ -39,10 +41,18 @@ for _, w in WELTEN do
 	w.sender = e
 end
 -- ===== Umschalten =====
-local jetzt, alt = 0, nil
-local function wechsel(nr)
+local jetzt = 0
+local alt = { Lighting.OutdoorAmbient, Lighting.Brightness, atm and atm.Color, atm and atm.Density, atm and atm.Haze, atm and atm.Decay } -- Tageslicht vom Spielstart
+local laufend = {}
+local function fahre(ding, zeit, ziel)
+	local tw = TweenService:Create(ding, zeit, ziel)
+	table.insert(laufend, tw)
+	tw:Play()
+end
+local function wechsel(nr, sprung)
 	local w = WELTEN[nr]
-	if jetzt == 0 then alt = { Lighting.OutdoorAmbient, Lighting.Brightness, atm and atm.Color, atm and atm.Density, atm and atm.Haze, atm and atm.Decay } end
+	for _, tw in laufend do tw:Cancel() end -- sonst faerbt ein alter Uebergang nach
+	table.clear(laufend)
 	for i, q in WELTEN do q.sender.Enabled = i == nr if i ~= nr then q.sky.Parent = nil end end
 	if w then
 		if tag then tag.Parent = nil end
@@ -53,17 +63,17 @@ local function wechsel(nr)
 		huelle.Parent = nil
 	end
 	if sonne then sonne.Enabled = not w end
-	local zeit = TweenInfo.new(if w then 0.7 else 0)
-	TweenService:Create(Lighting, zeit, { OutdoorAmbient = if w then w.licht else alt[1], Brightness = if w then w.hell else alt[2] }):Play()
-	if atm then TweenService:Create(atm, zeit, { Color = if w then w.luft else alt[3], Density = if w then w.dichte else alt[4], Haze = if w then 0.6 else alt[5], Decay = if w then w.luft else alt[6] }):Play() end
+	local zeit = TweenInfo.new(if sprung then 0 else 0.7)
+	fahre(Lighting, zeit, { OutdoorAmbient = if w then w.licht else alt[1], Brightness = if w then w.hell else alt[2] })
+	if atm then fahre(atm, zeit, { Color = if w then w.luft else alt[3], Density = if w then w.dichte else alt[4], Haze = if w then 0.6 else alt[5], Decay = if w then w.luft else alt[6] }) end
 	if w then -- kurzer Lichtwechsel beim Durchfliegen des Tors
 		blende.TintColor, blende.Brightness = w.luft:Lerp(rgb(255, 255, 255), 0.35), 0.18
-		TweenService:Create(blende, TweenInfo.new(0.8), { TintColor = rgb(255, 255, 255), Brightness = 0, Saturation = w.satt }):Play()
+		fahre(blende, TweenInfo.new(0.8), { TintColor = rgb(255, 255, 255), Brightness = 0, Saturation = w.satt })
 	else blende.TintColor, blende.Brightness = rgb(255, 255, 255), 0 blende.Saturation = 0 end
 	jetzt = nr
 end
 -- ===== Inseln schweben, Quallen steigen, Blitze zucken =====
-local dinge = {}
+local dinge, letzteZ = {}, 0
 local function neu(m)
 	local d = { art = m:GetAttribute("Bewegt"), teile = {}, ab = {}, ziel = {}, takt = math.random() * 6 }
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(d.teile, p) table.insert(d.ab, p.CFrame) end end
@@ -74,8 +84,11 @@ CS:GetInstanceAddedSignal("NeueWeltBewegt"):Connect(function(m) task.defer(neu, 
 CS:GetInstanceRemovedSignal("NeueWeltBewegt"):Connect(function(m) dinge[m] = nil end)
 RunService:BindToRenderStep("WeltStimmung", Enum.RenderPriority.Last.Value + 10, function() -- nach allen Kamera-Skripten
 	local ort = cam.CFrame.Position
-	local nr = if ort.Z >= VON then math.min((ort.Z - VON) // LANG + 1, #WELTEN) else 0
-	if nr ~= jetzt then wechsel(nr) end
+	local nr = 0
+	for i, w in WELTEN do if ort.Z >= w.von and ort.Z < w.bis then nr = i break end end
+	if nr > 0 and WELTEN[nr].ordner and not (workspace.Map:FindFirstChild("WeltPlus") and workspace.Map.WeltPlus:FindFirstChild(WELTEN[nr].ordner)) then nr = 0 end -- Aufwertung ausgebaut: alter Himmel
+	if nr ~= jetzt then wechsel(nr, math.abs(ort.Z - letzteZ) > 150) end
+	letzteZ = ort.Z
 	if nr == 0 then return end
 	huelle.CFrame = CFrame.new(ort + cam.CFrame.LookVector * V(1, 0, 1) * 42)
 	local t = os.clock()

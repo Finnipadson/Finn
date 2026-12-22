@@ -56,7 +56,25 @@ def void(b, v):
         for g, f in ((.0, "4a1478"), (.45, "8a2cd0"), (.8, "d868f0"), (1.02, "ffc0ff")): b[(d < 88) & (sp - d / 130 + .25 > g)] = c(f)
         d2 = np.hypot(xx - 128, yy - 78)
         for r, f in ((25, "ff9ae8"), (22.5, "fff4ff"), (20, "7a28c8"), (18, "030108")): b[d2 < r] = c(f)
-W = dict(vulkan=("4a1420 64181e 8a241c b83a1c e8621e ff8a2a ffa83c", vulkan), grusel=("170e2c 1f1238 2c1a4c 3c2464 4e3078 5c3a80", grusel), gewitter=("131a34 1a2444 243258 32446e 46608e 5a7aa8", gewitter),
+def pilz(b, v):                                                              # Pilzwald: Daemmerung, Riesenpilze am Horizont
+    sterne(b, 90, 71, "ffffff c8fff0 ffd8f8")
+    wolken(b, 72, "5a74b0 7a88c4 a89ad4", 92, -.16)
+    if v:
+        for r, f in ((46, "4a7ca6"), (39, "78b4b4"), (33, "c8ecc4"), (30, "fbf6d0")): scheibe(b, 128, 66, r, f)
+        for x, y, r in ((118, 58, 5), (138, 72, 7), (131, 52, 3)): scheibe(b, x, y, r, "e4e6b8")
+    q = np.random.default_rng(74)
+    for farbe, fuss, n, gr, punkt in (("3c7c94", 150, 9, 13, None), ("28587c", 158, 7, 19, "6fe8d0"), ("1a3a5c", 170, 5, 27, "8affdc")):
+        for i in range(n):
+            x0, R, h = (i + q.uniform(.1, .9)) * N / n, gr * q.uniform(.75, 1.2), gr * q.uniform(2.6, 3.8)
+            if v and gr > 20 and abs(x0 - 128) < 66: h *= .55
+            dx = (xx - x0 + N / 2) % N - N / 2; y0 = fuss - h
+            b[(np.abs(dx) < R * .16 + np.clip(yy - fuss + 12, 0, 20) * .3) & (yy > y0) & (yy < 200)] = c(farbe)
+            b[((dx / R) ** 2 + ((yy - y0) / (R * .62)) ** 2 < 1) & (yy < y0 + R * .1)] = c(farbe)
+            if punkt:
+                for _ in range(6): px, py = q.uniform(-.7, .7) * R, y0 - q.uniform(.08, .38) * R; b[(np.abs(dx - px) < 1.6) & (np.abs(yy - py) < 1.1)] = c(punkt)
+        b[yy > fuss + 6 * np.sin(xx / N * 6.2832 * 3 + gr) - 6] = c(farbe)
+    b[yy > 176] = c("123048")
+W = dict(pilz=("1c2660 26367a 34508e 447a9e 5aaaa8 8cdcb0 123048", pilz), vulkan=("4a1420 64181e 8a241c b83a1c e8621e ff8a2a ffa83c", vulkan), grusel=("170e2c 1f1238 2c1a4c 3c2464 4e3078 5c3a80", grusel), gewitter=("131a34 1a2444 243258 32446e 46608e 5a7aa8", gewitter),
     tiefsee=("2fa8c4 2494b8 1c7ea8 176894 12527c 0f4068", tiefsee), ruinen=("8a241a a8301a c84420 e25e26 f27e30 ffa044", ruinen), void=("07030f 0b0518 10081f 170b2c 1f0f3a", void))
 for name, (farben, fn) in W.items():
     b0 = verlauf(farben, 70); p = farben.split(); bilder = {}
@@ -65,7 +83,7 @@ for name, (farben, fn) in W.items():
     if name in ("void", "grusel"): r = np.random.default_rng(8); q = r.integers(4, N - 4, (260 if name == "void" else 50, 2)); o[q[:, 0], q[:, 1]] = c("e8d0ff")
     bilder["o"] = o; bilder["u"] = np.zeros((8, 8, 3)) + c(p[-1])
     for art, b in bilder.items(): Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).resize((1024, 1024) if art in "sv" else (512, 512), 0).save(f"{AUS}/h_{name}_{art}.png", optimize=True)
-S = Image.new("RGB", (1536, 512))
+S = Image.new("RGB", (256 * len(W), 512))
 for i, n in enumerate(W):
     for j, a in enumerate("vs"): S.paste(Image.open(f"{AUS}/h_{n}_{a}.png").resize((256, 256)), (i * 256, j * 256))
 S.save(f"{AUS}/himmel.png")

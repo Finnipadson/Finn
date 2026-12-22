@@ -14,22 +14,22 @@ local rng = Random.new(712)
 local WELTEN = {
 	{ id = "vulkan", name = "VULKAN", modell = 134063815180834, glut = rgb(255, 106, 20), oben = rgb(58, 48, 58), wand = rgb(42, 35, 44), schrift = rgb(255, 200, 90),
 		boden = { "Lavakristall", "Basalt", "Lavakristall", "Kohlebaum", "Schlot" }, stufe = { "Kohlebaum", "Lavakristall", "Basalt", "Schlot" },
-		gross = { { "Schaedel", 60, 30, 180, 1.5 }, { "Schaedel", -61, 30, 640, 1.4 }, { "Vulkan", 165, 82, 660, 8 }, { "Vulkan", -170, 82, 330, 6 }, { "Vulkan", -160, 82, 900, 5 } } },
+		gross = { { "Schaedel", 60, 30, 180, 1.5 }, { "Schaedel", -61, 30, 640, 1.4 }, { "Vulkan", 200, 83, 660, V(5.5, 8.5, 5.5) }, { "Vulkan", -188, 83, 330, V(4.8, 7, 4.8) }, { "Vulkan", -176, 83, 900, V(4, 5.5, 4) } } },
 	{ id = "grusel", name = "GRUSELWALD", modell = 96516697049502, glut = rgb(110, 240, 60), oben = rgb(62, 78, 46), wand = rgb(50, 43, 62), schrift = rgb(170, 255, 120),
 		boden = { "Grabstein", "Kuerbis", "Leuchtpilz", "Kreuz", "Zaun", "Laterne", "Grabstein" }, stufe = { "Spukbaum", "Kuerbis", "Leuchtpilz", "Spukbaum", "Laterne", "Grabstein" },
-		gross = { { "Spukhaus", -128, 84, 330, 5 }, { "Gesichtsbaum", 130, 84, 420, 4.4 }, { "Gesichtsbaum", -132, 84, 720, 4 }, { "Spukhaus", 130, 84, 830, 4.6 } } },
+		gross = { { "Spukhaus", -136, 84, 330, 5 }, { "Gesichtsbaum", 130, 84, 420, 4.4 }, { "Gesichtsbaum", -132, 84, 720, 4 }, { "Spukhaus", 130, 84, 830, 4.6 } } },
 	{ id = "gewitter", name = "GEWITTERBERGE", modell = 114257134169050, glut = rgb(255, 214, 60), oben = rgb(74, 92, 112), wand = rgb(58, 70, 104), schrift = rgb(255, 235, 120),
 		boden = { "Blitzkristall", "Runensaeule", "Blitzkristall", "Banner" }, stufe = { "Blitzkristall", "Banner", "Runensaeule" },
-		gross = { { "Sturmturm", 142, 82, 620, 5 }, { "Sturmturm", -140, 82, 300, 3.6 }, { "Insel", -62, 118, 220, 2.4 }, { "Insel", 66, 126, 420, 2.8 }, { "Insel", -70, 124, 700, 3 }, { "Blitz", 118, 84, 250, 3 }, { "Blitz", -122, 84, 520, 3.4 }, { "Blitz", 124, 84, 860, 3 } } },
+		gross = { { "Sturmturm", 154, 83, 620, 5 }, { "Sturmturm", -142, 83, 300, 3.6 }, { "Insel", -62, 118, 220, 2.4 }, { "Insel", 66, 126, 420, 2.8 }, { "Insel", -70, 124, 700, 3 }, { "Blitz", 118, 84, 250, 3 }, { "Blitz", -122, 84, 520, 3.4 }, { "Blitz", 124, 84, 860, 3 } } },
 	{ id = "tiefsee", name = "TIEFSEE-GRABEN", modell = 76826617496755, glut = rgb(60, 235, 250), oben = rgb(36, 110, 124), wand = rgb(24, 60, 100), schrift = rgb(150, 250, 255),
 		boden = { "KoralleP", "Seetang", "KoralleC", "Muschel", "KoralleV", "Truhe", "Seetang" }, stufe = { "Seetang", "KoralleP", "KoralleC", "Seetang", "KoralleV" },
-		gross = { { "Wrack", 128, 88, 300, 4 }, { "Leuchtturm", -124, 84, 200, 3.4 }, { "Walskelett", -140, 84, 620, 4 }, { "Wrack", 130, 88, 820, 3.6 }, { "Qualle", 44, 60, 150, 1.8 }, { "Qualle", -45, 66, 390, 2 }, { "Qualle", 46, 58, 560, 1.7 }, { "Qualle", -44, 62, 780, 1.9 }, { "Qualle", 42, 72, 900, 2.1 } } },
+		gross = { { "Wrack", 152, 84, 300, 4 }, { "Leuchtturm", -124, 84, 200, 3.4 }, { "Walskelett", -164, 84, 620, 4 }, { "Wrack", 148, 84, 820, 3.6 }, { "Qualle", 44, 60, 150, 1.8 }, { "Qualle", -45, 66, 390, 2 }, { "Qualle", 46, 58, 560, 1.7 }, { "Qualle", -44, 62, 780, 1.9 }, { "Qualle", 42, 72, 900, 2.1 } } },
 	{ id = "ruinen", name = "VERWÜSTETE RUINEN", modell = 118091173455725, glut = rgb(255, 170, 40), oben = rgb(196, 124, 62), wand = rgb(150, 86, 42), schrift = rgb(255, 225, 130),
 		boden = { "SaeuleBruch", "Feuerschale", "Saeule", "Obelisk", "Feuerschale" }, stufe = { "Saeule", "Feuerschale", "SaeuleBruch", "Obelisk" },
 		gross = { { "Titan", 138, 82, 560, 4.6 }, { "Titan", -138, 82, 850, 4.2 }, { "Tempelinsel", -66, 120, 300, 2.8 }, { "Tempelinsel", 70, 126, 780, 3 }, { "Steinkopf", -59, 30, 440, 1.25 }, { "Steinkopf", 59, 30, 160, 1.25 }, { "Steinkopf", 132, 84, 240, 4.4 } } },
 	{ id = "void", name = "VOID", modell = 96666200375229, glut = rgb(176, 70, 255), oben = rgb(48, 38, 72), wand = rgb(38, 30, 60), schrift = rgb(225, 170, 255),
 		boden = { "Voidkristall", "Altar", "Voidkristall", "Wuerfel" }, stufe = { "Voidkristall", "Wuerfel", "Altar", "Voidkristall" },
-		gross = { { "Portal", 126, 84, 330, 4.4 }, { "Planet", -120, 190, 560, 4 }, { "Portal", -126, 84, 860, 3.8 }, { "Insel", 64, 122, 190, 2.6 }, { "Insel", -66, 118, 260, 2.8 }, { "Wuerfel", -46, 88, 120, 2.6 }, { "Wuerfel", 48, 96, 450, 3 }, { "Wuerfel", -44, 92, 700, 3 }, { "Wuerfel", 46, 86, 800, 2.6 } } },
+		gross = { { "Portal", 136, 84, 330, 4.4 }, { "Planet", -120, 190, 560, 4 }, { "Portal", -126, 84, 860, 3.8 }, { "Insel", 64, 122, 190, 2.6 }, { "Insel", -66, 118, 260, 2.8 }, { "Wuerfel", -46, 88, 120, 2.6 }, { "Wuerfel", 48, 96, 450, 3 }, { "Wuerfel", -44, 92, 700, 3 }, { "Wuerfel", 46, 86, 800, 2.6 } } },
 }
 -- Groesse der kleinen Deko (Massstab) und wie nah sie an die Mitte darf
 local MASS = { Lavakristall = 1.7, Basalt = 1.3, Kohlebaum = 2, Schlot = 1.5, Grabstein = 1.5, Kuerbis = 1.5, Leuchtpilz = 1.6, Kreuz = 1.5, Zaun = 1.4, Laterne = 1.6, Spukbaum = 1.7, Blitzkristall = 1.6, Runensaeule = 1.2, Banner = 1.1,
@@ -70,13 +70,14 @@ local alt = Map:FindFirstChild("NeueWelten")
 if alt then alt:Destroy() end
 local ganz = Instance.new("Folder")
 ganz.Name = "NeueWelten"
-local function setze(ziel, w, name, cf, s)
+local function setze(ziel, w, name, cf, s) -- s: Zahl oder Vector3 (Breite, Hoehe, Tiefe)
+	if typeof(s) == "number" then s = V(s, s, s) end
 	local v = assert(vorlagen[w.id]:FindFirstChild(name), name)
 	local m = Instance.new("Model")
 	m.Name = name
 	for _, p in v:GetChildren() do
 		local c = p:Clone()
-		c.Size = p.Size * s
+		c.Size = p.Size * (p.CFrame.Rotation:Inverse() * s):Abs()
 		c.CFrame = cf * CF(p.Position * s) * p.CFrame.Rotation
 		c.Parent = m
 	end
@@ -161,9 +162,9 @@ for i, w in WELTEN do
 			for z = von + 30, von + 980, 38 do
 				nr += 1
 				local name = w.stufe[nr % #w.stufe + 1]
-				local x, zz = s * (if k < 3 then 42 + 16 * k + rng:NextNumber(0, 2) else rng:NextNumber(93, 112)), z + rng:NextNumber(-10, 10)
+				local x, zz = s * (if k < 3 then 42 + 16 * k + rng:NextNumber(0, 2) else rng:NextNumber(97, 114)), z + rng:NextNumber(-10, 10)
 				local frei = true
-				for _, g in w.gross do if g[3] < 100 and math.abs(g[2] - x) < 14 + g[5] * 9 and math.abs(von + g[4] - zz) < 14 + g[5] * 12 and (k == 3) == (g[3] > 60) then frei = false end end
+				for _, g in w.gross do if g[3] < 100 and math.abs(g[2] - x) < 14 + (if typeof(g[5]) == "number" then g[5] * 9 else 75) and math.abs(von + g[4] - zz) < 14 + (if typeof(g[5]) == "number" then g[5] * 12 else 75) and (k == 3) == (g[3] > 60) then frei = false end end
 				if frei then
 					local y = if name == "Wuerfel" then 5 else 0
 					setze(f, w, name, CF(x, 27 * k + 3 + y, zz) * CFrame.Angles(0, rng:NextNumber(-0.7, 0.7) + (if s > 0 then -0.5 else 0.5), 0), (MASS[name] or 1.5) * rng:NextNumber(0.9, 1.25) * (if k == 3 then 1.5 else 1))

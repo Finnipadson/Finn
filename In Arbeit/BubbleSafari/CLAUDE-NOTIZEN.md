@@ -400,3 +400,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `WeltStimmung.client.lua`: Himmel, Licht, Teilchen, Sättigung je Welt nach Kamera-z (läuft nach allen Kamera-Skripten), schwebende Inseln/Quallen und Blitze über Tag `NeueWeltBewegt`. Bei z < 6620 alles wieder wie vorher. Himmel-Seite `Bk` zeigt in Flugrichtung +Z.
 - Ansehen: Flug-Test → „NEUE WELTEN ANSEHEN“ (ab z 6500, 70 s). Geprüft: Flug bis z 12537 mit 60 fps, 0 Fehler, Himmel danach wieder normal, aus/an ohne Verlust. Nicht geprüft: Handy, zwei Spieler. Bild: `Texturen/neue_welten/bilder/alle_sechs.jpg`.
 - Fallen: Studio-`screen_capture` mit Kameraposition zeigt den Himmel der vorherigen Welt (Kamera springt nur für ein Bild); `execute_luau` stellt am Ende `CameraType` zurück. Ein fehlgeschlagener Blender-Lauf lässt die alte FBX liegen: Upload nie blind anhängen.
+
+## Alte Welten aufwerten, Probe Pilzwald (23.12.2026, eingesetzt)
+- User findet die alten Welten neben 7–12 langweilig. Plan: je Welt eigener Himmel/Licht, Teilchen, große Hingucker; Blumenwiese bleibt hell, Kristallhöhle behält den Tageshimmel. Danach alte Welten kürzen.
+- `Bauen/WeltPlus.lua` mit `"an"`/`"aus"`: baut `Map.WeltPlus.<Ort>` (Pilzwald: 8 Hingucker, 2 Hängebrücken, 132 kleine Leuchtdeko), 67 Bäume im Weg warten in `ServerStorage.WeltPlusLager` (nicht löschen). Weitere Welt = Eintrag in `WELTEN` + Modelle in `voxel_neue_welten.py` + Himmel in `neue_himmel.py` + Eintrag in `WeltStimmung.client.lua` mit `ordner` (ohne den Ordner bleibt der Tageshimmel).
+- `WeltStimmung`: Tageslicht wird beim Spielstart gemerkt, laufende Übergänge werden abgebrochen, bei Kamerasprüngen sofort umgeschaltet.
+- Geprüft: aus/an gleicher Fingerabdruck, Flüge und Enthüllung im Wald, ~60 fps, 0 Fehler. Lampen danach noch von 2,4 auf 1,2 gedimmt (nicht neu fotografiert).
+- Falle Größe: Hingucker auf der Hochebene brauchen Fuß-Radius < |x| − 82, sonst hängen sie über die Schlucht (Vulkan-Fehler). `setze` in `NeueWelten.lua` nimmt auch Vector3 (Breite, Höhe, Tiefe).
+- Falle Textur: frisch hochgeladene FBX-Texturen sind erst nach der Freigabe sichtbar (vorher grau); die laufende Sitzung merkt sich den Fehlschlag, also neu starten.

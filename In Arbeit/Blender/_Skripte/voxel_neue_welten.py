@@ -3,7 +3,9 @@
 import os, sys, math, random
 AUS, WELT = sys.argv[sys.argv.index("--") + 1:][:2]
 NAME = "welt_" + WELT
-MIX = {  # Label -> Farben (Muster in 2x2-Feldern)
+MIX = {  # "pilz" = Aufwertung der alten Welt 2 (WeltPlus.lua)
+    "pilz": dict(st="e8dcc4 f4ead6 d8c8ac", li="8a3cdc a052f0 7428c4", tk="1c9cb8 28b8cc 147c9c", ro="d8202c f03840 b81424", we="fff4e0 f4e4c8", ho="7a4a28 905830" , dk="3a2418 4a3020", mo="2c8c5c 3aa46c", fe="ffd860 ffe888", gs="2a8a50 38a464", br="2a1c1a 3a2620", G="6cffd8"),
+    # Label -> Farben (Muster in 2x2-Feldern)
     "vulkan": dict(st="332b35 3e3440 2a232c 4a3e4a", dk="1d181f 262028", kn="d8c4a4 e6d6ba c4ac88", kr="c81e2e e8323e a01424", ho="3a241c 4a3026", me="4a4450 5a5462", br="1e1418 2a1c20", G="ff7a1c"),
     "grusel": dict(st="4a4458 565066 3c364a 625a74", dk="221a2c 2c2238", ho="4a3426 5a4030 3a281e", mo="44592f 567038", kn="c8c0b0 b0a898", ku="d8701c f08a28 b85814", me="38343e 48444e", br="2a1c1a 382622", da="33284a 40325a", G="7cff4a"),
     "gewitter": dict(st="48526f 545f7e 3c4562 66739a", dk="222a4a 2c365a", kr="2a7cff 4a9cff 1c5cd8 7cc4ff", go="d89a18 ffc828", mo="3c5a4a 4a6e54", st2="8a94b0 a0aac4", tu="24327a 2c3c90", me="38405c 464f6e", br="1c2440 26305a", G="ffe45a"),
@@ -140,6 +142,64 @@ if WELT == "vulkan":
         if k[2] < 30 and all((k[0] + a, k[1] + b, k[2] + e) in Z for a, b, e in NB): Z[k] = "st"
     [Z.__setitem__((x, y, z), "st") for x in range(-9, 9) for y in range(-9, 9) for z in range(34, 36) if 5.6 < math.hypot(x + .5, y + .5) < 7.6 and (x, y, 33) in Z and hsh(x // 2, y // 2, 5) > .25]
     zyl(Z, 0, 0, 5.6, 34, 35, "G"); T["Vulkan"] = Z
+elif WELT == "pilz":
+    def hut(Z, cx, cy, z0, r, h, lab, punkte, seed):                          # Kappe: Kuppel, Punkte, leuchtende Lamellen darunter
+        q = random.Random(seed); pk = [(q.uniform(0, 6.28), q.uniform(.15, .95), q.uniform(1.4, 1 + r * .16)) for _ in range(punkte)]
+        for t in range(h):
+            f = r * math.sqrt(max(0, 1 - (t / h) ** 2)); g = r * math.sqrt(max(0, 1 - ((t + 1.6) / h) ** 2)) if t + 1.6 < h else 0
+            for x in range(int(-f) - 1, int(f) + 2):
+                for y in range(int(-f) - 1, int(f) + 2):
+                    d = math.hypot(x + .5, y + .5)
+                    if d < f and (t < 1 or d > g - 1.6):
+                        l = lab
+                        for a, w, gr in pk:
+                            if math.dist((x, y, t), (math.cos(a) * r * w, math.sin(a) * r * w, h * math.sqrt(1 - w * w))) < gr: l = "we"
+                        Z[(int(cx) + x, int(cy) + y, z0 + t)] = l
+        for x in range(-int(r), int(r) + 1):
+            for y in range(-int(r), int(r) + 1):
+                d = math.hypot(x + .5, y + .5)
+                if d < r * .9: Z[(int(cx) + x, int(cy) + y, z0 - 1)] = "G" if int((math.atan2(y, x) + math.pi) * 3.2) % 2 and d > r * .3 else "st"
+    def stiel(Z, x, y, h, r, bx=0., by=0.):
+        for t in range(h): f = t / h; zyl(Z, x + bx * f * f, y + by * f * f, r * (1.35 - .5 * f) + 2.2 * math.exp(-t / 3), t, t + 1, "st")
+        return x + bx, y + by
+    for n, l, sd in (("RieseT", "tk", 3), ("RieseL", "li", 5)):
+        Z = {}; stiel(Z, 0, 0, 36, 4.4, 2, 0); zyl(Z, 1.4, 0, 6.6, 27, 28, "we"); zyl(Z, 1.4, 0, 7.6, 26, 27, "we"); hut(Z, 2, 0, 36, 21, 14, l, 15, sd)
+        for x, y, h, r in ((9, -7, 10, 5), (-9, -5, 7, 4)): stiel(Z, x, y, h, 1.3); hut(Z, x, y, h, r, 4, l, 4, sd + x)
+        for a in range(5): z = 10 + a * 4; w = -1.6 + a * .7; X, Y = math.cos(w) * 6, math.sin(w) * 6; zyl(Z, X, Y, 3.2, z, z + 1, "G"); zyl(Z, X, Y, 2.6, z + 1, z + 2, l)
+        T[n] = Z
+    Z = {}; x, y = stiel(Z, -5, 0, 27, 3.2, -6, 0); hut(Z, x, y, 27, 13, 9, "li", 9, 1); x, y = stiel(Z, 4, 1, 36, 3.4, 7, 0); hut(Z, x, y, 36, 14, 10, "tk", 9, 2); stiel(Z, 2, -7, 11, 1.8, 2, -2); hut(Z, 4, -9, 11, 7, 5, "ro", 6, 3); T["Zwilling"] = Z
+    Z = {}                                                                   # Pilzhaus
+    for t in range(18): zyl(Z, 0, 0, 9.4 - t * .08 + 1.5 * math.exp(-t / 2), t, t + 1, "st")
+    hut(Z, 0, 0, 18, 17, 13, "ro", 13, 7); box(Z, 5, 9, 2, 6, 24, 36, "dk"); box(Z, 4, 10, 1, 7, 36, 37, "me" if "me" in MIX else "ho")
+    box(Z, -3, 3, -11, -8, 0, 10, "ho"); box(Z, -4, 4, -11, -8, 10, 11, "dk"); [box(Z, s * 4 - (s > 0), s * 4 + (s < 0), -11, -8, 0, 11, "dk") for s in (-1, 1)]; Z[(1, -12, 5)] = "fe"
+    for s in (-1, 1):
+        for z in range(9, 14):
+            for k in range(-2, 3):
+                a = -math.pi / 2 + s * (.95 + k * .1); X, Y = math.cos(a), math.sin(a)
+                for d in (8, 8.7, 9.4): Z[(int(X * d), int(Y * d), z)] = "fe"
+                if k in (-2, 2) or z in (9, 13): Z[(int(X * 10), int(Y * 10), z)] = "ho"
+    for a in range(3): stiel(Z, -13 + a * 3, -9 - a, 4 + a, .9); hut(Z, -13 + a * 3, -9 - a, 4 + a, 3, 3, "li", 2, a)
+    box(Z, -2, 3, -16, -11, 0, 1, "ho"); T["Pilzhaus"] = Z
+    Z = {}
+    for x, y, h, r in ((0, 0, 13, 5.5), (6, 2, 8, 3.6), (-5, 3, 6, 3.2), (2, -5, 4, 2.4)):
+        zyl(Z, x, y, 1.2, 0, h, "we"); zyl(Z, x, y, r, h, h + 1, "G"); zyl(Z, x, y, r * .86, h + 1, h + 2, "tk"); zyl(Z, x, y, r * .7, h + 2, h + 3, "tk"); zyl(Z, x, y, r * .4, h + 3, h + 4, "G")
+    T["Leucht"] = Z
+    Z = {}                                                                   # Glockenblume, haengt ueber
+    for t in range(40): f = t / 39; box(Z, int(9 * f * f), int(9 * f * f) + 1, 0, 1, int(26 * math.sin(f * 2.0)), int(26 * math.sin(f * 2.0)) + 2, "gs")
+    for t in range(7): zyl(Z, 9.5, .5, 1.4 + t * .62, 22 - t, 23 - t, "li" if t < 6 else "we")
+    zyl(Z, 9.5, .5, 2, 14, 16, "G")
+    for s in (-1, 1): kapsel(Z, (0, 0, 1), (s * 7, s * 2, 6), 1.2, "gs")
+    T["Glocke"] = Z
+    Z = {}                                                                   # Haengebruecke, 88 lang
+    for x in range(-44, 44):
+        z = int(7 * (x / 44) ** 2)
+        if x % 3: box(Z, x, x + 1, -4, 4, z, z + 1, "ho")
+        for y in (-5, 4): Z[(x, y, z)] = "dk"; Z[(x, y, z + 6)] = "dk"; (x % 6 == 0) and box(Z, x, x + 1, y, y + 1, z, z + 6, "dk")
+    for x in (-45, 44): [box(Z, x - 1, x + 2, y - 1, y + 2, 2, 17, "ho") for y in (-5, 4)]
+    for x in (-32, -20, 20, 32):
+        z = int(7 * (x / 44) ** 2); box(Z, x, x + 1, -5, -4, z - 5, z, "dk"); zyl(Z, x + .5, -4.5, 2.6, z - 6, z - 5, "ro"); zyl(Z, x + .5, -4.5, 1.7, z - 9, z - 6, "G")
+    for x in range(-42, 43, 5): z = int(7 * (x / 44) ** 2); box(Z, x, x + 1, 4, 5, z - 2 - int(hsh(x, 3, 1) * 6), z, "mo")
+    T["Bruecke"] = Z
 elif WELT == "grusel":
     Z = {}
     for t in range(60):
