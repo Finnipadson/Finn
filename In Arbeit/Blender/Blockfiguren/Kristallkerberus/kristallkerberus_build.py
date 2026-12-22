@@ -2,13 +2,14 @@
 Konzept/kristallkerberus_konzept.webp (4 views + boxes), kristallkerberus_details.webp (8 detail boxes) and
 kristallkerberus_ansichten.webp (8 views, new). Version 1 (12.12.2026) is in the git history.
 
-Headless: blender -b --factory-startup --python kristallkerberus_build.py -- <ABSOLUTE Renders> [quick|sheet|still|score|blend|all]
+Headless: blender -b --factory-startup --python kristallkerberus_build.py -- <ABSOLUTE Renders> [quick|sheet|still|score|blend|all|frames|clip]  (KK_FR = frames, KK_RANGE = a-b)
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
 sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
+import leg_rig, plates; importlib.reload(leg_rig); importlib.reload(plates)
 bk.WELD = True
 import bpy
 from mathutils import Vector, Matrix
@@ -30,6 +31,7 @@ COL = dict(main="#414FAE", main2="#38459E", main3="#2C367F", lite="#5768CC", sha
            white="#F0F2FA", white2="#C6CBE4", white3="#A6ACCE", pink="#E0608C", pink2="#C8456E", mouth="#3A1030")
 LIGHT, FLOOR, GROW, Y0, X0 = 1.42, 0.36, 445, 640, 192
 M, P, D, K = {}, {}, {}, {}
+PL, FRAMES, HIT, SOLO = {}, 210, 104, {"R": 18, "L": 42}                        # SOLO = frame at which a side head starts to snarl alone
 V = Vector
 
 def p3(x, col, row): return V((x / 100, (col - Y0) / 100, (GROW - row) / 100 + FLOOR))
@@ -54,7 +56,7 @@ def _materials():
     def glow(k, hx, e, base):
         c = h(hx)[:3]; m = M[k] = bk.glow_mat(f"{NAME}_{k}", c, e); bs = bk._principled(m); bs.inputs['Base Color'].default_value = (*[x * base for x in c], 1); bs.inputs['Roughness'].default_value = 0.35
     for k, hx, e in (("pale", "#A8F7FF", 0.78), ("rim", "#62EDFF", 0.74), ("mid2", "#2ADFFF", 0.72), ("mid", "#0ECBFA", 0.7), ("deep2", "#0AA9EE", 0.66), ("deep", "#0C88D8", 0.6), ("edgeC", "#D8FDFF", 0.9)): glow(k, hx, e, 0.22)
-    for k, hx, e in (("glow", "#45E4FA", 1.0), ("eye", "#FF1818", 1.1), ("hot", "#FFE9E4", 1.5)): glow(k, hx, e, 0.1)
+    for k, hx, e in (("glow", "#45E4FA", 1.0), ("glowP", "#45E4FA", 1.0), ("eye", "#FF1818", 1.1), ("hot", "#FFE9E4", 1.5)): glow(k, hx, e, 0.1)
     m = M["inkblue"] = bk.outline_mat().copy(); m.name = f"{NAME}_InkBlue"; bs = bk._principled(m)
     for i in ('Base Color', 'Emission Color'): bs.inputs[i].default_value = (*h("#12307E"), 1)
 
@@ -258,12 +260,15 @@ FRONT = ((232, 40, 98, 520, 588), (258, 40, 118, 506, 602), (300, 46, 123, 503, 
 HIND = ((236, 26, 62, 706, 788), (262, 32, 86, 694, 796), (298, 36, 101, 691, 799), (326, 38, 107, 700, 800), (350, 41, 110, 728, 807), (384, 45, 112, 750, 814))
 def octo(cx, cy, a, b, row, ch): return [p3(cx + x, cy + y, row) for x, y in ((-a + ch, -b), (a - ch, -b), (a, -b + ch), (a, b - ch), (a - ch, b), (-a + ch, b), (-a, b - ch), (-a, -b + ch))]
 def leg(key, s, tab, rows, cx, a, cuff, paw, claw, seed):
-    lr = "L" if s > 0 else "R"; q, d, k = part(f"Leg{key}{lr}", p3(s * (tab[0][1] + tab[0][2]) / 2, (tab[1][3] + tab[1][4]) / 2, tab[1][0]), "Body")
+    lr = "L" if s > 0 else "R"; q, d, k = part(f"Leg{key}{lr}", p3(s * cx, (tab[1][3] + tab[1][4]) / 2, tab[1][0]), "Body")
+    kr = rows[KNEE[key][0]]; sh, shd, shk = part(f"Shank{key}{lr}", p3(s * cx, KNEE[key][1], kr), f"Leg{key}{lr}")
     def R(row, an, kk=1.0, e=0.0):
         x0, x1, c0, c1 = lerp(tab, row); c, z = math.cos(math.radians(an)), math.sin(math.radians(an)); return p3(s * ((x0 + x1) / 2 + ((x1 - x0) / 2 * kk + e) * SE(c, 0.55)), (c0 + c1) / 2 + ((c1 - c0) / 2 * kk + e) * SE(z, 0.55), row)
-    bricks(q, R, rows, 10, seed=seed, phase=18)
+    n = KNEE[key][0]; bricks(q, R, rows[:n + 1], 10, seed=seed, phase=18); bricks(sh, R, rows[n:], 10, seed=seed + 2, phase=18 * (1 - 2 * (n % 2)) + 0.0)
+    x0, x1, k0, k1 = lerp(tab, kr); hw, rr = (x1 - x0) / 2, (k1 - k0) / 2                    # roll in the knee: hidden while the leg stands, closes the joint when it bends
+    bp.loft(sh, [[p3(s * (x0 + x1) / 2 + hw * u, (k0 + k1) / 2 + rr * v * math.cos(math.radians(22.5 * i)), kr + rr * v * math.sin(math.radians(22.5 * i))) for i in range(16)] for u, v in ((-0.9, 0.62), (-0.84, 0.8), (0.84, 0.8), (0.9, 0.62))], M["main2"])
     t0 = rows[0]; bp.loft(q, [[R(t0 + 1, 22.5 * i, 0.98) for i in range(16)], [R(t0, 22.5 * i, 0.6) + V((0, 0, 0.03)) for i in range(16)]], M["main2"])
-    c0, c1, r0, r1 = cuff; cy = (c0 + c1) / 2; b = (c1 - c0) / 2; CX = s * cx; f, fd, fk = part(f"Foot{key}{lr}", p3(CX, cy, r0 + 4), f"Leg{key}{lr}")
+    c0, c1, r0, r1 = cuff; cy = (c0 + c1) / 2; b = (c1 - c0) / 2; CX = s * cx; f, fd, fk = part(f"Foot{key}{lr}", p3(CX, cy, r0 + 4), f"Shank{key}{lr}")
     dk, dk2 = M["second"], M["second2"]; O = lambda e, row: octo(CX, cy, a + e, b + e, row, 17)
     bp.loft(f, [O(-3, r0), O(0, r0 + 4), O(1, (r0 + r1) / 2), O(0, r1 - 4), O(-3, r1)], dk)
     for r in (r0 + 3.5, r1 - 3.5): bp.loft(fd, [O(1.2, r - 2.6), O(1.2, r + 2.6)], M["glow"])
@@ -281,14 +286,15 @@ def leg(key, s, tab, rows, cx, a, cuff, paw, claw, seed):
         x = CX + u; F = p0 - 10; hw = 13
         bp.loft(f, [[p3(x + X * hw, F + y, r) for X, y in ((-1, 5), (-0.6, 0), (0.6, 0), (1, 5), (1, 40), (-1, 40))] for r, hw in ((444.5, 13.6), (424, 13.6))] + [[p3(x + X * 10, F + y, 408) for X, y in ((-1, 12), (-0.6, 8), (0.6, 8), (1, 12), (1, 40), (-1, 40))]], (m2, m3, m2)[i])
         claw_(fk, p3(x, F + 7, 408), p3(x, claw, 446), 0.205, (0, -1, 0.35))
-    return q, d, k
+    return q, d, k, sh, shd, shk
 
+KNEE = {"F": (4, 540), "B": (4, 775)}                               # index of the knee row, column of the pivot (front legs bend forwards, hind legs backwards)
 def _legs():
     def side(s):
-        q, d, k = leg("F", s, FRONT, (232, 252, 274, 297, 320, 345, 372), 100, 46, (490, 588, 368, 412), (503, 582), 474, 21)
+        _, _, _, q, d, k = leg("F", s, FRONT, (232, 252, 274, 297, 320, 345, 372), 100, 46, (490, 588, 368, 412), (503, 582), 474, 21)
         n = (s * 0.42, -0.9, 0.05); c = p3(s * 99, 503.5, 345); frame4(q, c + V((0, 0.02, 0)), (0.9, s * 0.42, 0), (0, 0, 1), n, 0.2, 0.285, 0.34, 0.05, M["second"], M["second2"]); cap4(k, c + V(n) * 0.03, (0.9, s * 0.42, 0), (0, 0, 1), n, 0.155, 0.235, 0.09)
         cry(k, p3(s * 119, 566, 338), p3(s * 131, 582, 290), 0.25, (s, -0.4, 0.2), waist=0.5, foot=0.3)
-        q, d, k = leg("B", s, HIND, (236, 258, 280, 303, 326, 350, 384), 86, 42, (743, 829, 375, 415), (758, 829), 729, 33)
+        q, d, k, *_ = leg("B", s, HIND, (236, 258, 280, 303, 326, 350, 384), 86, 42, (743, 829, 375, 415), (758, 829), 729, 33)
         # hip plate: hook-shaped charcoal arch that follows the round thigh, glow line on it
         hx = lambda row: lerp(((228, 60), (245, 78), (262, 92), (280, 102), (300, 108), (332, 111)), row)[0]
         H = lambda c, r, e=0.0: p3(s * (hx(r) + e), c, r - e * 0.35)
@@ -331,21 +337,21 @@ def _tail():
 # ---------------------------------------------------------------- pedestal (concept box PEDESTAL): gear drum, glow ring, indigo floor, clusters, floating crystals
 def _pedestal():
     R = 2.62; C = V((0, 0.1, 0)); pt = bk.Part(f"{NAME}_Pedestal"); dk, dk2, gl = M["second"], M["second2"], M["glow"]; fl = bk.stud_mat(f"{NAME}_Floor", bk.hex2lin("#2C3572"), cell=0.4, stud=0.4, contrast=0.35, rough=0.7)
+    PL.clear(); PL.update(R=R, C=C, gears=[], clusters=[], floats=[]); gl = M["glowP"]
     pr = lambda r, h, z, m, t=None: pt.prism(48, r, h, C + V((0, 0, z)), m, top_radius=t)
     pr(R * 0.97, 0.12, 0, dk); pr(R, 0.1, 0.05, dk2); pr(R * 1.004, 0.04, 0.15, gl); pr(R * 0.985, 0.13, 0.19, dk, R * 0.96); pr(R * 0.9, 0.012, 0.318, gl); pr(R * 0.885, 0.045, FLOOR - 0.045, fl)
     for i in range(12):
-        t = 2 * math.pi * (i + 0.5) / 12; o = V((math.cos(t), math.sin(t), 0)); a = math.degrees(t) + 90
-        pt.box((0.62, 0.34, 0.27), C + o * R * 1.0 + V((0, 0, 0.135)), dk, (0, 0, a), taper=0.94)
+        t = 2 * math.pi * (i + 0.5) / 12; o = V((math.cos(t), math.sin(t), 0)); a = math.degrees(t) + 90; c = C + o * R * 1.0 + V((0, 0, 0.135))
+        g = bk.Part(f"{NAME}_Gear{i + 1:02d}_Pedestal", c); g.box((0.62, 0.34, 0.27), c, dk, (0, 0, a), taper=0.94); g.finish(); PL["gears"].append((g, o))
         t2 = 2 * math.pi * i / 12; o2 = V((math.cos(t2), math.sin(t2), 0)); pt.box((0.5, 0.2, 0.09), C + o2 * R * 0.93 + V((0, 0, 0.345)), dk2, (0, 0, math.degrees(t2) + 90), taper=0.95)
     pt.finish()
-    k = bp.FPart(f"{NAME}_Props", (0, 0, 0)); rnd = random.Random(5)
-    for ang, big in ((256, 0.34), (346, 0.42), (62, 0.55), (212, 0.42)):
-        t = math.radians(ang); c = C + V((R * 0.9 * math.cos(t), R * 0.9 * math.sin(t), FLOOR - 0.05))
+    for m, (ang, big) in enumerate(((256, 0.34), (346, 0.42), (62, 0.55), (212, 0.42))):
+        t = math.radians(ang); c = C + V((R * 0.9 * math.cos(t), R * 0.9 * math.sin(t), FLOOR - 0.05)); k = bp.FPart(f"{NAME}_Props_Cluster{m + 1}", c)
         for i, (du, dv, h) in enumerate(((0, 0, 1.0), (0.17, 0.05, 0.62), (-0.15, 0.03, 0.7), (0.05, -0.14, 0.45))):
             b = c + V((-math.sin(t) * du - math.cos(t) * dv, math.cos(t) * du - math.sin(t) * dv, 0)); cry(k, b, b + V(((b - c).x * 0.9, (b - c).y * 0.9, big * h)), 0.24 * big * (0.6 + h * 0.6) / 0.5, (0.3, -1, 0.2), waist=0.55)
-    for ang, z in ((205, 1.5), (18, 1.7), (90, 2.4)):
-        t = math.radians(ang); c = C + V(((R + 0.1) * math.cos(t), (R + 0.1) * math.sin(t), z)); cry(k, c - V((0, 0, 0.21)), c + V((0, 0, 0.21)), 0.2, (0, -1, 0), waist=0.5, foot=0.03)
-    finish_crystal(k)
+        finish_crystal(k); PL["clusters"].append((k, c))
+    for m, (ang, z) in enumerate(((205, 1.5), (18, 1.7), (90, 2.4))):
+        t = math.radians(ang); c = C + V(((R + 0.1) * math.cos(t), (R + 0.1) * math.sin(t), z)); k = bp.FPart(f"{NAME}_Props_Float{m + 1}", c); cry(k, c - V((0, 0, 0.21)), c + V((0, 0, 0.21)), 0.2, (0, -1, 0), waist=0.5, foot=0.03); finish_crystal(k); PL["floats"].append(k)
 
 def finish_crystal(k):
     """Crystals: bright thin facet edges and a navy instead of a black outline."""
@@ -366,6 +372,136 @@ def build(pedestal=True):
         if o and "_Crystal" not in ob.name: o.thickness = 0.014 if ("HeadL" in ob.name or "HeadR" in ob.name or "Jaw" in ob.name) else 0.018
     if pedestal: _pedestal()
     return P
+
+# ---------------------------------------------------------------- animation
+CRYS = ("pale", "rim", "mid2", "mid", "deep2", "deep")
+def _own(key, tag, names):
+    """Own copies of some materials for one body part, so its light can flash alone."""
+    out = {}
+    for o in (P[key].obj, D[key].obj, K[key].obj):
+        if not o: continue
+        for j, m in enumerate(o.data.materials):
+            n = next((x for x in names if M[x] == m), None)
+            if n: out.setdefault(n, None); out[n] = out[n] or m.copy(); out[n].name = f"{NAME}_{n}_{tag}"; o.data.materials[j] = out[n]
+    return out
+
+def animate(wild=0.5, frames=FRAMES):
+    """7 s loop. The heads look around on their own, the right one snarls, then the left one; the light runs from the tail over the spine into the crests while the left front paw lifts;
+    HIT = stamp, all three heads throw themselves forwards and roar crystal shards; light rings run over the floor, crystals break out, the gear blocks jump."""
+    c, L, H = bk.controller(NAME, wild), frames, HIT; b = P["Body"]; h, e_ = H + 5, H + 47; rad = math.radians                      # h = roar starts, e_ = roar ends
+    rot = lambda k, ax, keys, idle=None: leg_rig.bake(P[k], "rotation_euler", ax, keys, L, idle, math.pi / 180); loc = lambda k, ax, keys, idle=None: leg_rig.bake(P[k], "location", ax, keys, L, idle)
+    # body: + around X = front down
+    rot("Body", 0, [(58, 0), (86, -4.5), (97, -5), (H, 3), (h + 6, 1.8), (e_, 1.6), (e_ + 30, 0)], (0.35, 3, 0.4)); rot("Body", 1, [(58, 0), (76, -2.4), (97, -2.6), (H + 2, 1.0), (h + 14, 0), (L, 0)], (0.4, 1, 1.0)); rot("Body", 2, [(58, 0), (86, -2.5), (H, 1.5), (e_, 1.2), (e_ + 30, 0)])
+    loc("Body", 0, [(58, 0), (76, -0.09), (97, -0.1), (H + 2, 0.02), (h + 18, 0)], (0.015, 1, 0.5)); loc("Body", 1, [(58, 0), (86, 0.11), (97, 0.13), (H + 2, -0.09), (h + 6, -0.12), (e_, -0.1), (e_ + 30, 0)]); loc("Body", 2, [(58, 0), (86, -0.07), (97, -0.05), (H + 1, -0.14), (h + 8, -0.07), (e_, -0.06), (e_ + 30, 0)], (0.018, 3, 0))
+    # necks, heads, jaws: pitch / yaw / roll around the axes of THAT head (degrees)
+    def pose(k, axes, pitch, yaw=None, roll=None, idle=((0, 1, 0),) * 3):
+        F = Matrix.Rotation(rad(axes), 3, 'Z'); fn = [leg_rig.smooth(q) if q else (lambda x: 0.0) for q in (pitch, yaw, roll)]; o = P[k].obj; last = None
+        for q in (pitch, yaw, roll): assert not q or abs(q[0][1] - q[-1][1]) < 1e-9, k
+        for f in range(1, L + 2):
+            x = f if f <= L else 1; p, y, r = [rad(fn[i](x) + idle[i][0] * math.sin(2 * math.pi * idle[i][1] * x / L + idle[i][2])) for i in range(3)]
+            T = F @ Matrix.Rotation(y, 3, 'Z') @ Matrix.Rotation(p, 3, 'X') @ Matrix.Rotation(r, 3, 'Y') @ F.transposed(); o.rotation_euler = T.to_euler('XYZ', last) if last else T.to_euler('XYZ'); last = o.rotation_euler.copy(); o.keyframe_insert("rotation_euler", frame=f)
+    shake = lambda v, a, n=5, st=6: [(a, 0)] + [(a + 5 + st * j, v * (-1) ** j * (1 - j / (n + 1))) for j in range(n)] + [(a + 8 + st * n, 0)]
+    for k, ph, a, d in (("C", 0.0, None, 0), ("L", 2.1, SOLO["L"], 3), ("R", 4.2, SOLO["R"], 5)):
+        ax, sd = HEADS[k]["yaw"], {"C": 0, "L": 1, "R": -1}[k]; t0 = max(62 + d, a + 35 if a else 0)
+        beat = lambda s_up, s_dn, up, dn: [(f, v * (s_up if v < 0 else s_dn)) for f, v in ([(a, 0), (a + 8, -1), (a + 13, 1), (a + 24, 0.7), (a + 34, 0)] if a else [])] + [(f, v * (up if v < 0 else dn)) for f, v in ((t0, 0), (89 + d, -1), (H - 1 + d, -1.1), (h + 2 + d, 1.15), (h + 10 + d, 0.9), (e_, 0.85), (e_ + 28 + d, 0))]
+        nk, hd = beat(5, 5, 10, 9) if k == "C" else beat(7, 7, 8, 8), beat(13, -11, 12, -11)
+        look = {"C": [(2, 0), (16, 13), (32, 13), (46, -11), (62, -11), (80, 0)], "L": [(2, 0), (16, -9), (32, -9), (50, 7), (72, 7), (86, 0)], "R": [(4, 0), (20, -8), (42, -8), (58, 9), (74, 9), (88, 0)]}[k]
+        pose(f"Neck{k}", ax, nk, [(f, v * 0.4) for f, v in look], None, ((0.8, 3, ph), (1.0, 1, ph), (0, 1, 0)))
+        pose(f"Head{k}", ax, hd, look + shake(7, e_ + 6 + d), [(h + 2, 0), (h + 8, 1.6), (h + 14, -1.6), (h + 20, 1.5), (h + 26, -1.5), (h + 32, 1.2), (h + 38, -0.8), (e_ + 4, 0)] + shake(4 * (sd or 1), e_ + 8 + d)[1:], ((1.0, 3, ph + 1.1), (1.5, 2, ph), (1.2, 1, ph)))
+        jw = [(1, -8)] + ([(a, -9), (a + 8, -13), (a + 13, 6), (a + 22, 4), (a + 34, -9)] if a else [(40, -9)]) + [(90 + d, -14), (H + d, -15), (h + 4 + d, 8), (h + 13, 5), (h + 22, 8), (e_, 6), (e_ + 12 + d, -10), (e_ + 34, -8), (L, -8)]
+        pose(f"Jaw{k}", ax, jw, None, None, ((0.9, 6, ph), (0, 1, 0), (0, 1, 0)))
+    # tail: wave from root to tip, lifts while charging, whips at the stamp
+    for i, k in enumerate(("Tail", "TailTip")):
+        rot(k, 2, None, (4.5 + 2.5 * i, 2, -0.8 * i)); rot(k, 1, None, (2.5 + 2 * i, 2, 0.6 - 0.8 * i)); rot(k, 0, [(58 + 4 * i, 0), (90 + 2 * i, 5), (H + i, 6), (h + 4 + 3 * i, -6), (h + 15 + 3 * i, 3), (e_ + 26, 0)], (1.2, 3, 1 - 0.8 * i))
+    # legs: joints by IK, planted paws stay exactly where they are; the left front paw lifts, hangs, stamps
+    F = lambda a, b_: [((a - Y0) / 100, FLOOR), ((b_ - Y0) / 100, FLOOR)]; legs = []
+    for e in "LR":
+        legs.append(dict(hip=P[f"LegF{e}"], knee=P[f"ShankF{e}"], foot=P[f"FootF{e}"], sole=F(474, 582), path=[(72, 0, 0, 0), (81, 0.02, 0.09, 9), (91, -0.1, 0.32, 20), (98, -0.17, 0.4, 10), (100, -0.16, 0.37, 5), (H, 0, 0, 0)] if e == "L" else None)); legs.append(dict(hip=P[f"LegB{e}"], knee=P[f"ShankB{e}"], foot=P[f"FootB{e}"], sole=F(729, 829)))
+    leg_rig.solve(b, legs, L, FLOOR)
+    # light: tail -> spine -> crests, eyes; every head flashes alone at its snarl
+    for tag, keys, a in (("Tip", ("TailTip",), 60), ("Tail", ("Tail",), 66), ("Body", ("Body",), 74), ("HC", ("HeadC",), 84), ("HL", ("HeadL",), 86), ("HR", ("HeadR",), 86)):
+        so = SOLO.get(tag[1:]) if tag[0] == "H" else None; pre = [(so + 6, 0), (so + 13, 0.3), (so + 32, 0)] if so else []
+        for n, m in _own(keys[0], tag, CRYS).items(): plates.glow_keys(m, pre + [(a, 0), (a + 8, 0.42), (H - 2, 0.25), (h + 2, 0.5), (e_, 0.3), (e_ + 30, 0)], c, 0.03, idle=(0.05, 3, 0.4, L))
+        if tag[0] == "H":
+            for n, m in _own(keys[0], tag, ("eye", "hot")).items(): plates.glow_keys(m, pre + [(88, 0), (102, 1.6), (e_, 1.2), (e_ + 30, 0)], c, 0.02, idle=(0.12, 3, 0, L))
+    plates.glow_keys(M["glow"], [(78, 0), (H - 2, 0.35), (H + 3, 0.9), (e_, 0.4), (e_ + 32, 0)], c, 0.03, idle=(0.12, 3, 0.6, L))
+    for k, a, z, n, sz in (("R", SOLO["R"] + 11, SOLO["R"] + 25, 24, 0.9), ("L", SOLO["L"] + 11, SOLO["L"] + 25, 24, 0.9), ("C", h, e_, 110, 1.25), ("L", h + 3, e_ - 2, 64, 1.0), ("R", h + 5, e_, 64, 1.0)): _shards(c, k, a, z, n, sz)
+    _plate_anim(c, L, H)
+
+def _gem(nm, s, bright=False):
+    """Loose crystal, long axis = Z, centre = origin."""
+    q = bp.FPart(nm, (0, 0, 0)); cry(q, (0, 0, -1.5 * s), (0, 0, 2.1 * s), 1.5 * s, (0.3, -1, 0), waist=0.5, foot=0.05); finish_crystal(q)
+    if bright:                                                                     # shards of the breath glow brighter than the crystals of the figure
+        for j, m in enumerate(q.obj.data.materials):
+            n = next((x for x in CRYS if M[x] == m), None)
+            if n: M.setdefault("S" + n, None) or M.__setitem__("S" + n, m.copy()); q.obj.data.materials[j] = M["S" + n]; bk._principled(M["S" + n]).inputs['Emission Strength'].default_value = 1.15
+        q.obj.modifiers["BK_Outline"].thickness = 0.007
+    return q.obj
+def _twin(o, nm):
+    q = o.copy(); q.name = nm; bk._MODEL.objects.link(q); return q
+_BASE = {}
+def _shards(c, k, a, z, n, sz):
+    """Stream of crystal shards out of the open mouth of head k, frames a..z: they start small between the teeth, grow, spread and vanish."""
+    sc = bpy.context.scene; rnd = random.Random(int(a) + n); F = head_frame(k); hd, jw = P[f"Head{k}"], P[f"Jaw{k}"]
+    if not _BASE:
+        for i, s in enumerate((0.05, 0.075, 0.1)): _BASE[i] = _gem(f"{NAME}_ShardBase{i}", s, True); _BASE[i].scale = (0, 0, 0)
+    for i in range(n):
+        f0 = a + (z - a) * (i / n) ** 1.35; fr_ = int(round(f0)); sc.frame_set(fr_); bpy.context.view_layer.update(); W = hd.obj.matrix_world; R3 = W.to_3x3().normalized()
+        p = W @ (F @ V((rnd.uniform(-10, 10), -8, -84 + rnd.uniform(-8, 8))) - hd.pivot); d = (R3 @ (F.to_3x3() @ V((0, -1, -0.42))).normalized() + V([rnd.uniform(-0.2, 0.2) for _ in range(3)])).normalized(); d.z = max(d.z, -0.42)
+        v = d * rnd.uniform(1.3, 2.3) * sz; T = rnd.uniform(11, 17); q = _twin(_BASE[rnd.randrange(3)], f"{NAME}_Shard{k}{int(a)}_{i + 1:02d}"); q.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); q.location = p; U = f"min(max((frame-{f0:.1f})/{T:.1f},0),1)"
+        for ax in range(3): bk._drv(q, "location", ax, f"{p[ax]:.4f}+{v[ax]:.4f}*{U}" + (f"-0.2*{U}*{U}" if ax == 2 else ""), c); bk._drv(q, "scale", ax, f"{sz:.2f}*(0.35+0.95*{U})*smoothstep(0,0.08,{U})*(1-smoothstep(0.68,1,{U}))", c)
+    # core of the breath: turning crystal cone, child of the head
+    o = F @ V((0, 4, -86)); dv = (F.to_3x3() @ V((0, -1, -0.42))).normalized(); X_ = dv.cross(V((0, 0, 1))).normalized(); Y_ = dv.cross(X_); q = bp.FPart(f"{NAME}_Breath{k}{int(a)}", o, hd, outline=False, bevel=False); ln = 0.5 * sz
+    ringc = lambda t, r_, a0: [o + dv * ln * t + (X_ * math.cos(a0 + 2 * math.pi * i / 7) + Y_ * math.sin(a0 + 2 * math.pi * i / 7)) * r_ * sz for i in range(7)]
+    bp.loft(q, [ringc(0, 0.04, 0), ringc(0.18, 0.075, 0.2), ringc(0.55, 0.11, 0.5), ringc(0.8, 0.12, 0.8), ringc(1.08, 0.015, 1.0)], lambda j: M[("pale", "rim", "edgeC", "mid2", "pale", "rim", "mid")[j]]); q.finish(); q.obj.rotation_mode = 'AXIS_ANGLE'; q.obj.rotation_axis_angle = (0, *dv)
+    bk._drv(q.obj, "rotation_axis_angle", 0, f"0.35*(frame-{a:g})*smoothstep({a - 2:g},{a - 1:g},frame)*(1-smoothstep({z + 5:g},{z + 6:g},frame))", c)
+    for ax in range(3): bk._drv(q.obj, "scale", ax, f"smoothstep({a - 1:g},{a + 4:g},frame)*(1-smoothstep({z - 6:g},{z + 3:g},frame))*(1+0.1*sin(1.3*frame))", c)
+    sc.frame_set(int((a + z) / 2)); bpy.context.view_layer.update(); p = hd.obj.matrix_world @ (F @ V((0, -190, -120)) - hd.pivot); sc.frame_set(1)
+    ld = bpy.data.lights.new(f"{NAME}_ShardLight{k}{int(a)}", 'POINT'); ld.energy = 0.0; ld.color = (0.25, 0.8, 1.0); ld.shadow_soft_size = 0.3; lo = bpy.data.objects.new(ld.name, ld); bk._MODEL.objects.link(lo); lo.location = p; bk.drive_keys(ld, "energy", None, 0.0, [(a - 1, 0), (a + 4, 26 * sz), (z - 2, 20 * sz), (z + 8, 0)], c)
+
+def _plate_anim(c, L, H):
+    """Calm: floating crystals bob and turn, motes rise. Stamp: three light rings, crystals break through the floor, clusters grow, gear blocks jump one after the other."""
+    R, C, Z = PL["R"], PL["C"], FLOOR; src = V((0.95, -1.05)); rnd = random.Random(12); at = lambda p: H + 20 * (V(p[:2]) - src).length / (2 * R)
+    for i, a in enumerate((H, H + 8, H + 17)):                             # rings: unit radius, scaled up, sink into the floor at the rim
+        q = bp.FPart(f"{NAME}_Wave{i + 1}_Pedestal", (0, 0, 0), outline=False, bevel=False); w = (0.075, 0.05, 0.035)[i]
+        ring_ = lambda r, z: [V((r * math.cos(2 * math.pi * j / 64), r * math.sin(2 * math.pi * j / 64), z)) for j in range(64)]
+        A, B = ring_(1 - w, 0), ring_(1, 0)
+        for j in range(64): face(q, [A[j], B[j], B[(j + 1) % 64], A[(j + 1) % 64]], M["glowP"], (0, 0, 1))
+        q.finish(); q.obj.location = C + V((0, 0, Z - 0.03)); r1 = R * 0.875
+        for ax in (0, 1): bk.drive_keys(q.obj, "scale", ax, 0.3, [(a, 0), (a + 22, r1 - 0.3), (a + 60, 0)], c)
+        bk.drive_keys(q.obj, "location", 2, Z - 0.03, [(a, 0), (a + 2, 0.036), (a + 20, 0.036), (a + 24, 0)], c)
+    base = [_gem(f"{NAME}_SpikeBase{i}_Pedestal", 0.12) for i in range(1)][0]; base.scale = (0, 0, 0)
+    for i, (d, r, s) in enumerate(((2, 0.62, 1.3), (-17, 0.74, 1.0), (19, 0.76, 1.1), (42, 0.72, 1.2), (-44, 0.72, 1.2), (64, 0.7, 1.5), (-64, 0.7, 1.5), (90, 0.72, 1.7), (-90, 0.72, 1.7), (114, 0.74, 1.4), (-114, 0.74, 1.4), (160, 0.78, 1.5), (200, 0.78, 1.5))):
+        t = rad = math.radians(d); e = V((math.sin(t), -math.cos(t), 0)); p = C + e * R * r + V((0, 0, Z)); q = _twin(base, f"{NAME}_Spike{i + 1:02d}_Pedestal"); q.location = p; q.rotation_euler = (e * 0.3 + V((0, 0, 1))).to_track_quat('Z', 'Y').to_euler(); a = at(p) + 2
+        for ax in range(3): bk.drive_keys(q, "scale", ax, 0.0, [(a, 0), (a + 4, s * 1.2), (a + 9, s), (a + 26, s), (a + 46, 0)], c)
+    for k, p in PL["clusters"]:
+        a = at(p) + 2
+        for ax, v in ((0, 0.12), (1, 0.12), (2, 0.5)): bk.drive_keys(k.obj, "scale", ax, 1.0, [(a, 0), (a + 5, v), (a + 10, v * 0.75), (a + 24, v * 0.75), (a + 46, 0)], c)
+    for g, o in PL["gears"]:
+        a = at(g.pivot) + 3
+        for ax in (0, 1): bk.drive_keys(g.obj, "location", ax, g.obj.location[ax], [(a, 0), (a + 4, 0.1 * o[ax]), (a + 14, 0.03 * o[ax]), (a + 30, 0)], c)
+        bk.drive_keys(g.obj, "location", 2, g.obj.location[2], [(a, 0), (a + 4, 0.06), (a + 12, 0)], c)
+    for i, k in enumerate(PL["floats"]):
+        bk.drive_keys(k.obj, "location", 2, k.obj.location[2], [(H, 0), (H + 9, 0.28), (H + 22, 0.12), (H + 50, 0)], c, idle=(0.07, 2, 2.1 * i, L)); bk._drv(k.obj, "rotation_euler", 2, f"6.283185*(frame-1)/{L}+6.283185*smoothstep({H},{H + 44},frame)", c)
+    plates.glow_keys(M["glowP"], [(H - 2, 0), (H + 4, 0.9), (H + 24, 0.45), (H + 56, 0)], c, 0.03, idle=(0.15, 3, 0, L))
+    mote = _gem(f"{NAME}_MoteBase_Pedestal", 0.03); mote.scale = (0, 0, 0)
+    for i in range(16):
+        t, rr = 2.39996 * i, R * rnd.uniform(0.74, 1.05); p = C + V((rr * math.cos(t), rr * math.sin(t), 0)); q = _twin(mote, f"{NAME}_Mote{i + 1:02d}_Pedestal"); s = rnd.uniform(0.7, 1.3); U = f"fmod((frame-1)/{L / (1 + i % 2):g}+{i * 7 % 16 / 16:.4f},1)"
+        bk._drv(q, "location", 2, f"{Z + 0.05:.3f}+{rnd.uniform(1.8, 3.4):.2f}*{U}", c); bk._drv(q, "rotation_euler", 2, f"12.56637*{U}", c)
+        for ax in (0, 1): bk._drv(q, "location", ax, f"{p[ax]:.4f}+0.1*sin(12.56637*{U}+{i + 1.6 * ax:.2f})", c)
+        for ax in range(3): bk._drv(q, "scale", ax, f"{s:.2f}*smoothstep(0,0.12,{U})*(1-smoothstep(0.7,1,{U}))", c)
+
+def stage_clip(res=1080):
+    sc = bpy.context.scene; sc.frame_set(1); bk.setup_stage(NAME, PLAN["preset"], light=float(os.environ.get("KK_LIGHT", LIGHT)), azimuth=float(os.environ.get("KK_AZ", 27)), elevation=float(os.environ.get("KK_EL", 11)), lens=85, res=res, margin=float(os.environ.get("KK_MA", 0.74))); sc.view_settings.view_transform = 'Standard'; sc.camera.data.shift_x = -0.03; sc.camera.data.shift_y = -0.02
+def motion_check():
+    """Numbers: planted paws, loop seam, deepest point of every paw."""
+    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get; feet = {k: [] for k in P if k.startswith("Foot")}; mats = lambda: {o.name: o.matrix_world.copy() for o in bpy.data.collections[f"BK_{NAME}"].all_objects}
+    for f in range(1, FRAMES + 1, 3):
+        sc.frame_set(f)
+        for k in feet: feet[k].append((f, P[k].obj.matrix_world.translation.copy()))
+    for k, v in feet.items(): print("CHECK", k, "max slide", round(max((p - v[0][1]).length for f, p in v if k != "FootFL" or not 70 < f < HIT), 4))
+    sc.frame_set(1); A = mats(); sc.frame_set(FRAMES + 1); B = mats(); w = max(((A[n].translation - B[n].translation).length + sum((A[n].col[i] - B[n].col[i]).length for i in range(3)), n) for n in A if min(max(abs(x) for x in q[n].to_scale()) for q in (A, B)) > 1e-4); print("CHECK loop seam", round(w[0], 5), w[1]); sc.frame_set(1)
+    bad = [d.data_path for o in bpy.data.objects if o.animation_data for d in o.animation_data.drivers if not d.driver.is_valid]; print("CHECK bad drivers", len(bad))
 
 # ---------------------------------------------------------------- checks
 WORK = os.path.join(HERE, "_work")
@@ -403,6 +539,11 @@ def run(out_dir, mode="sheet", preset=None):
     if mode in ("score", "all"): checks(out_dir, tag)
     if mode in ("sheet", "all"): print(bk.contact_sheet(NAME, os.path.join(out_dir, f"sheet_{tag}.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=420, margin=0.86))
     if mode in ("still", "quick", "score", "all"): print(bk.render_still(os.path.join(out_dir, f"hero_{tag}.png")))
+    if mode not in ("blend", "all", "frames", "clip"): return
+    animate(); motion_check(); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, FRAMES; sc.render.fps = 30; sc.frame_set(1)
+    if mode in ("frames", "clip"):                                                 # single frames as PNG: several Blender runs can share one clip
+        stage_clip(int(os.environ.get("KK_RES", 1080))); a, b = [int(x) for x in os.environ.get("KK_RANGE", f"1-{FRAMES}").split("-")]
+        for f in [int(x) for x in os.environ["KK_FR"].split(",")] if mode == "frames" else range(a, b + 1): sc.frame_set(f); sc.render.filepath = os.path.join(out_dir, f"{tag}_{f:04d}.png"); bpy.ops.render.render(write_still=True)
     if mode in ("blend", "all"): bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallkerberus.blend")); print("BLEND saved")
 
 if __name__ == "__main__" and "--" in sys.argv:
