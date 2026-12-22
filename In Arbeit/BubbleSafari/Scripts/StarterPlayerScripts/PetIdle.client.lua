@@ -1,114 +1,571 @@
--- Bubble Safari: Idle-Animation fuer die Blender-Pets (nur lokal).
+-- Bubble Safari: lebendige Bewegung der Blender-Pets im Gehege und in der Tierschau (nur lokal).
 -- Modelle mit Tag "PetIdle" (TierModelle.bauen) haben MeshParts mit Attribut "Glied" (Body, Head, Neck, Jaw, Tail, EarL, WingR ...)
 -- und am Model die Drehpunkte J_<Glied> (Modellraum bei Skala 1, Boden-Mitte = 0) + Eltern E_<Glied>.
--- Jedes Glied dreht sich um seinen Drehpunkt; Kinder (Kopf am Hals, Kiefer am Kopf ...) erben die Bewegung.
--- Der Rumpf atmet (hebt sich leicht), die Beine bleiben dabei am Boden.
+-- Aufbau je Tier und Bild:
+--   1. Tempo aus der Bewegung des Models (Client.client.lua laesst die Tiere wandern) -> Gangart mit Schritten nach zurueckgelegtem Weg
+--   2. Im Stand: atmen, Gewicht verlagern, umsehen (auch zum Spieler), blinzeln, Ohren zucken, dazu zufaellige Gesten
+--   3. Fuesse bleiben am Boden: jedes Bein zeigt von der Huefte (bewegt sich mit dem Rumpf) zu seinem Fusspunkt
+--   4. Kopf, Ohren und Schwanz haengen an Federn und schwingen nach
+-- Modellraum: vorne = -Z, oben = +Y. Nicken + = nach oben, Gieren + = nach links (-X), seite = +1/-1 je nach X des Drehpunkts.
 local CS = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local K = require(RS:WaitForChild("PetRevealConfig"))
+local LID = require(RS:WaitForChild("PetAnimationController")).LID
 local cam = workspace.CurrentCamera
+local rng = Random.new()
+local STUDIO = RunService:IsStudio()
 
 local WEITE = 150 -- nur Pets in dieser Entfernung animieren
-local rad, sin, max = math.rad, math.sin, math.max
+local WEITE_VOLL = 80 -- dahinter nur jedes zweite Bild
+local WEITE_AUGEN = 60 -- Blinzeln nur in der Naehe
+local rad, sin, cos, pi, max, min, abs, clamp = math.rad, math.sin, math.cos, math.pi, math.max, math.min, math.abs, math.clamp
+local V, CF, W = Vector3.new, CFrame.new, CFrame.Angles
 
-local daten = {} -- [model] = { glieder = {[key] = {dp, eltern, teile = {{part, ruhe}}}}, phase }
+-- Gangart: nichts angegeben = laufen (4 Beine) oder watscheln (2 Beine)
+local GANG = { Wiesenhase = "huepf", Seerosenfrosch = "huepf", Fliegenpilzkroete = "huepf", Robbe = "robbe", Nebelschlange = "schlange" }
+local SITZT = { Wiesenhase = true, Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Karakal = true, Sphinxkatze = true, Schneeleopard = true, Kristallwolf = true }
+local MAENNCHEN = { Wiesenhase = true, Moosmaus = true, Kristallmaus = true, Pilzhutwaschbaer = true, Nebelotter = true }
+local WEDELT = { Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Kristallwolf = true, Bluetenlamm = true }
 
+local lider = Instance.new("Folder")
+lider.Name = "PetLider"
+lider.Parent = workspace
+
+local daten = {} -- [model] = Zustand
+local bild = 0
+
+local function weich(x) x = clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+local function huelle(u, a) return weich(min(u, 1 - u) / a) end -- 0 -> 1 -> 0
+local function feder(s, ziel, k, c, dt)
+	s.v += (k * (ziel - s.x) - c * s.v) * dt
+	s.x += s.v * dt
+	return s.x
+end
+local function neueFeder() return { x = 0, v = 0 } end
+
+-- ---------- Gesten: u = Fortschritt 0..1, P = Haltung (wird addiert), g = Zustand der Geste ----------
+local GESTE = {}
+GESTE.schnuppern = { 2.6, 4.2, function(u, P, g, t)
+	local e = huelle(u, 0.22)
+	P.nick -= 5 * e
+	P.kn -= (24 + 3 * sin(t * 13) * (0.5 + 0.5 * sin(t * 2.3))) * e
+	P.kg += 10 * sin(u * 5) * e * g.s
+end }
+GESTE.picken = { 1.8, 2.8, function(u, P)
+	local e = huelle(u, 0.2)
+	local hack = max(0, sin(u * pi * 6)) ^ 3
+	P.nick -= (7 + 4 * hack) * e
+	P.kn -= (20 + 16 * hack) * e
+end }
+GESTE.schuetteln = { 0.9, 1.2, function(u, P, _, t)
+	local e = sin(pi * u) ^ 0.7
+	local s = sin(t * 34)
+	P.roll += 5 * s * e
+	P.kr -= 11 * sin(t * 34 - 0.9) * e
+	P.kn -= 6 * e
+	P.schw += 16 * sin(t * 34 - 1.8) * e
+	P.ohr += 12 * abs(s) * e
+	P.lid = max(P.lid, e)
+	P.schlag += 10 * s * e
+end }
+GESTE.scharren = { 1.8, 2.6, function(u, P, g)
+	local e = huelle(u, 0.15)
+	local z = (u * 3) % 1
+	P.pfote, P.pfoteZ, P.pfoteY = g.s, (if z < 0.45 then -weich(z / 0.45) else -1 + 2 * weich((z - 0.45) / 0.55)) * e, (if z < 0.45 then sin(pi * z / 0.45) else 0.06) * e
+	P.roll -= 2.5 * g.s * e
+	P.kn -= 14 * e
+end }
+GESTE.strecken = { 2.6, 3.4, function(u, P)
+	local e = huelle(u, 0.32)
+	P.nick -= 11 * e
+	P.y -= 0.02 * e
+	P.vor += -0.05 * e
+	P.kn += 16 * e
+	P.maul += 14 * e * max(0, sin(pi * u)) ^ 2
+	P.schwH += 18 * e
+	P.lid = max(P.lid, 0.9 * e)
+	P.ohr += 10 * e
+end }
+GESTE.schief = { 1.8, 3, function(u, P, g)
+	local e = huelle(u, 0.14)
+	P.kr += 17 * e * g.s
+	P.kg += 6 * e * g.s
+	P.kn += 3 * e
+	P.ohr -= 5 * e
+end }
+GESTE.gaehnen = { 2.2, 2.8, function(u, P)
+	local e = sin(pi * u) ^ 1.6
+	P.kn += 15 * e
+	P.maul += 24 * e
+	P.lid = max(P.lid, min(1, 1.5 * e))
+	P.ohr += 9 * e
+	P.y += 0.012 * e
+end }
+GESTE.umsehen = { 2.8, 4, function(u, P, g)
+	local e = huelle(u, 0.2)
+	P.gier += 9 * e * g.s
+	P.kg += 34 * e * g.s
+	P.kn += 5 * e
+	P.ohr -= 6 * e
+end }
+GESTE.fluegel = { 1.6, 2.4, function(u, P)
+	local e = huelle(u, 0.2)
+	P.flug += 14 * e
+	P.schlag += 20 * sin(u * pi * 9) * e
+	P.y += 0.02 * abs(sin(u * pi * 4.5)) * e
+	P.nick += 5 * e
+	P.kn += 5 * e
+end }
+GESTE.freude = { 1.0, 1.3, function(u, P)
+	local n = (u * 2) % 1
+	local a = clamp((n - 0.25) / 0.55, 0, 1)
+	P.luft += 0.11 * 4 * a * (1 - a)
+	P.y -= 0.03 * sin(pi * clamp(n / 0.25, 0, 1)) + 0.03 * sin(pi * clamp((n - 0.8) / 0.2, 0, 1))
+	P.nick += 7 * sin(2 * pi * a)
+	P.kn += 6 * sin(pi * u)
+	P.schlag += 16 * sin(pi * a)
+	P.ohr += 12 * sin(pi * a)
+end }
+GESTE.sitzen = { 6, 10, function(u, P)
+	local e = huelle(u, 0.09)
+	P.sitz += 17 * e
+	P.kn += 3 * e
+end }
+GESTE.maennchen = { 2.6, 4, function(u, P, g)
+	local e = huelle(u, 0.16)
+	P.hoch += 32 * e
+	P.frei += e
+	P.kg += 22 * sin(u * 8) * e * g.s
+	P.ohr -= 6 * e
+end }
+
+local function neueGeste(d, t)
+	local name = d.gesten[rng:NextInteger(1, #d.gesten)]
+	if name == d.letzte then name = d.gesten[rng:NextInteger(1, #d.gesten)] end
+	local test = STUDIO and workspace:GetAttribute("TestGeste") -- nur in Studio: eine Geste erzwingen
+	if test and table.find(d.gesten, test) then name = test end
+	d.letzte = name
+	local g = GESTE[name]
+	d.geste = { f = g[3], t0 = t, dauer = rng:NextNumber(g[1], g[2]) * d.traege, s = if rng:NextNumber() < 0.5 then 1 else -1 }
+end
+
+-- ---------- Vorbereitung ----------
 local function vorbereiten(m)
-	local piv = m:GetPivot()
-	local d = { glieder = {}, phase = ((m:GetAttribute("TierId") or 0) * 1.37 + math.random() * 6) % 6.28, h = m:GetExtentsSize().Y / m:GetScale(), rad = m:GetAttribute("Art") == "Rosenpfau" }
+	local piv, skala = m:GetPivot(), m:GetScale()
+	local art = m:GetAttribute("Art") or ""
+	local h = m:GetExtentsSize().Y / skala
+	local d = {
+		glieder = {}, beine = {}, art = art, h = h, schwebt = m:GetAttribute("Schwebt"), gehege = m.Parent ~= nil and m.Parent.Name == "GehegeTiere",
+		ph = rng:NextNumber(0, 100), traege = clamp(0.8 + h * skala * 0.035, 0.85, 1.35), -- grosse Tiere bewegen sich ruhiger
+		pos = piv.Position, blick = piv.LookVector, v = 0, dreh = 0, go = 0, weg = rng:NextNumber(), rest = 0,
+		kg = neueFeder(), kn = neueFeder(), kr = neueFeder(), schw = neueFeder(), schwH = neueFeder(), ohr = neueFeder(),
+		sieh = 0, siehG = 0, siehN = 0, zuck = {}, blinz = 0, P = {},
+	}
 	for name, wert in m:GetAttributes() do
 		if name:sub(1, 2) == "J_" then
 			local key = name:sub(3)
 			local e = m:GetAttribute("E_" .. key)
-			d.glieder[key] = { dp = wert, eltern = (e ~= "" and e) or nil, teile = {} }
+			d.glieder[key] = { dp = wert, eltern = (e ~= "" and e) or nil, teile = {}, seite = if wert.X >= 0 then 1 else -1 }
 		end
 	end
 	local anzahl = 0
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then
-			local g = d.glieder[p:GetAttribute("Glied") or ""]
+			local key = p:GetAttribute("Glied") or ""
+			local g = d.glieder[key]
 			if g then
-				table.insert(g.teile, { p, piv:ToObjectSpace(p.CFrame) })
+				local o = piv:ToObjectSpace(p.CFrame)
+				table.insert(g.teile, { p, o })
 				anzahl += 1
+				if key:sub(1, 3) == "Leg" and not g.fuss then
+					-- Fusspunkt: Huefte -> Beinmitte verlaengert, Hoehe = Unterkante
+					local c = o.Position / skala
+					g.fuss = V(2 * c.X - g.dp.X, max(0, c.Y - p.Size.Y / skala / 2), 2 * c.Z - g.dp.Z)
+					g.lang = max(0.2, g.dp.Y - g.fuss.Y)
+					d.beine[key] = g
+				end
 			end
 		end
 	end
 	if anzahl == 0 then return nil end
+	local gl = d.glieder
+	local vier = gl.LegFL ~= nil
+	d.gang = GANG[art] or (if gl.Leg1L then "krabbel" elseif vier then "lauf" else "watschel")
+	-- Schrittversatz und Schrittweite
+	local summe, n = 0, 0
+	for key, g in d.beine do
+		local links = key:sub(-1) == "L"
+		local nr = tonumber(key:sub(4, 4))
+		if nr then g.versatz = if (nr % 2 == 0) == links then 0.5 else 0
+		elseif d.gang == "robbe" then g.versatz = 0
+		elseif vier then
+			local vorn = key:sub(4, 4) == "F"
+			g.vorn = vorn
+			if h * skala > 7 then g.versatz = if vorn then (if links then 0.25 else 0.75) else (if links then 0 else 0.5) -- gross: Viertakt-Schritt
+			else g.versatz = (if vorn == links then 0 else 0.5) + (if vorn then 0.06 else 0) end -- klein: Trab, Beine ueber Kreuz
+		else g.versatz = if links then 0 else 0.5 end
+		g.kurz = g.lang < 0.2 * h
+		summe += if g.kurz then 0.09 * h else g.lang * 0.4
+		n += 1
+	end
+	d.schritt = if n > 0 then summe / n else 0.1 * h
+	d.stand = if h * skala > 7 then 0.64 else 0.56
+	-- Hebel fuer Sitzen und Maennchen
+	d.hinten = if gl.LegBL then gl.LegBL.dp.Z else 0
+	d.vorne = if gl.LegFL then gl.LegFL.dp.Z else 0
+	-- Gesten
+	local l = { "schuetteln", "schief", "umsehen", "gaehnen", "schief", "umsehen" }
+	if vier then for _, x in { "schnuppern", "schnuppern", "strecken" } do table.insert(l, x) end
+		if d.gang == "lauf" then table.insert(l, "scharren") end
+	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" then table.insert(l, "picken") table.insert(l, "picken")
+	else table.insert(l, "schnuppern") end
+	if gl.WingL then table.insert(l, "fluegel") table.insert(l, "fluegel") end
+	if h * skala < 7 and d.gang ~= "schlange" and not art:find("schildkroete") then table.insert(l, "freude") end
+	if SITZT[art] then table.insert(l, "sitzen") table.insert(l, "sitzen") end
+	if MAENNCHEN[art] then table.insert(l, "maennchen") table.insert(l, "maennchen") end
+	d.gesten = l
+	d.naechste = os.clock() + rng:NextNumber(0.5, 6)
+	-- Augen fuer das Blinzeln (gleiche Masse wie in der Enthuellung)
+	local a = K.AUGEN[art]
+	local fell = LID[m:GetAttribute("Mutation")] or (a and a.fell)
+	if a and fell and (gl.Head or gl.Face) then
+		local H = h + (if a.w then 0.5 else 0)
+		d.augen = { fell = fell, glied = if gl.Head then "Head" else "Face" }
+		for i = 1, 2 do
+			local x = a[i]
+			d.augen[i] = { cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
+		end
+	end
 	daten[m] = d
-	m.Destroying:Once(function() daten[m] = nil end)
+	m.Destroying:Once(function()
+		daten[m] = nil
+		if d.ordner then d.ordner:Destroy() end
+	end)
 	return d
 end
 
--- Drehung eines Glieds (Modellraum: vorne = -Z, oben = +Y). seite = +1/-1 je nach X des Drehpunkts.
-local function bewegung(key, t, ph, seite, h, breit)
-	if key == "Body" then
-		return CFrame.new(0, h * 0.012 * sin(t * 1.6 + ph), 0)
-	elseif key:sub(1, 3) == "Leg" or key:sub(1, 4) == "Foot" then
-		return CFrame.new(0, -h * 0.012 * sin(t * 1.6 + ph), 0) -- Beine bleiben am Boden
-	elseif key == "Head" or key == "Face" then
-		local blick = sin(t * 0.45 + ph) * 0.7 + sin(t * 0.17 + ph * 2) * 0.3
-		return CFrame.Angles(rad(3 * sin(t * 0.9 + ph) + 2), rad(13 * blick), rad(2 * sin(t * 0.6 + ph)))
+-- ---------- Lider ----------
+local function liderSetzen(d, zu, basis, skala)
+	local an = zu > 0.04
+	if not an and not d.liderAn then return end
+	if not d.ordner then
+		d.ordner = Instance.new("Folder")
+		d.ordner.Parent = lider
+		for i = 1, 2 do
+			for _, n in { "lid", "strich" } do
+				local p = Instance.new("Part")
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Material = true, false, false, false, false, Enum.Material.SmoothPlastic
+				p.Color = if n == "lid" then d.augen.fell else d.augen.fell:Lerp(Color3.new(), 0.62)
+				p.Parent = d.ordner
+				d.augen[i][n] = p
+			end
+		end
+	end
+	d.liderAn = an
+	for i = 1, 2 do
+		local a = d.augen[i]
+		local tr = if an then 0 else 1
+		a.lid.Transparency, a.strich.Transparency = tr, tr
+		if an then
+			local cf = basis * CF(a.cf.Position * skala) * a.cf.Rotation
+			local b, ho, ti = a.b * skala, a.h * skala, max(0.02, 0.012 * d.h * skala)
+			local hh = max(0.05, ho * zu)
+			a.lid.Size, a.lid.CFrame = V(b, hh, ti), cf * CF(0, (ho - hh) / 2, -ti * 0.5)
+			a.strich.Size, a.strich.CFrame = V(b, max(0.03, ho * 0.12), ti * 1.25), cf * CF(0, ho / 2 - hh, -ti * 0.5)
+		end
+	end
+end
+
+-- ---------- Haltung berechnen ----------
+local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm" }
+
+local function haltung(d, piv, t, dt, spieler)
+	local P = d.P
+	for _, k in NULL do P[k] = 0 end
+	local tr = d.traege
+	-- Tempo und Drehung aus der Bewegung des Models
+	if d.gehege and dt > 0 then
+		local weg = piv.Position - d.pos
+		local v = V(weg.X, 0, weg.Z).Magnitude / dt
+		local bl = piv.LookVector
+		local dreh = math.asin(clamp(d.blick:Cross(bl).Y, -1, 1)) / dt -- + = links herum
+		if v > 40 then v, dreh = 0, 0 end -- versetzt, nicht gelaufen
+		local a = 1 - math.exp(-dt * 10)
+		d.v += (v - d.v) * a
+		d.dreh += (dreh - d.dreh) * a
+		d.pos, d.blick = piv.Position, bl
+	end
+	local ziel = clamp(d.v / 1.2 + abs(d.dreh) / 1.6, 0, 1)
+	d.go += (ziel - d.go) * (1 - math.exp(-dt * 7))
+	if d.go < 0.01 then d.go = 0 end
+	local go, still = d.go, 1 - d.go
+	local h = d.h
+
+	-- im Stand: Atmen und Gewicht verlagern (Rauschen statt Sinus, damit sich nichts sichtbar wiederholt)
+	local atem = sin(t * 2.1 / tr + d.ph)
+	P.y += 0.009 * atem
+	P.nick += 0.7 * atem
+	P.kn -= 1.2 * sin(t * 2.1 / tr + d.ph - 0.7)
+	P.schlag += 3 * sin(t * 2.1 / tr + d.ph - 0.4)
+	local last = clamp(math.noise(t * 0.22, d.ph) * 2.4, -1, 1)
+	P.seit += 0.018 * last * still
+	P.roll -= 2.2 * last * still
+	P.gier += 3 * math.noise(t * 0.16, d.ph + 20) * still
+
+	-- Blick: springt zu einem neuen Ziel und bleibt dort eine Weile
+	if t > d.sieh then
+		d.sieh = t + rng:NextNumber(1.2, 4.5) * tr
+		d.spieler = spieler ~= nil and rng:NextNumber() < 0.4
+		d.siehG, d.siehN = rng:NextNumber(-32, 32), rng:NextNumber(-8, 10)
+	end
+	local bg, bn = d.siehG, d.siehN
+	if d.spieler and spieler then
+		local r = piv:PointToObjectSpace(spieler)
+		local g = math.deg(math.atan2(-r.X, -r.Z))
+		if abs(g) < 100 and r.Magnitude < 45 then
+			bg = clamp(g, -42, 42)
+			bn = clamp(math.deg(math.atan2(r.Y - h * 0.75, V(r.X, 0, r.Z).Magnitude)), -14, 16)
+		end
+	end
+	bg, bn = bg * (still * 0.75 + 0.25), bn * still
+	bg += clamp(math.deg(d.dreh) * 0.22, -26, 26) -- in die Kurve schauen
+
+	-- Gesten nur im Stand
+	if d.geste then
+		local u = (t - d.geste.t0) / d.geste.dauer
+		if u >= 1 or go > 0.6 then
+			d.geste, d.naechste = nil, t + rng:NextNumber(1.2, 5) * tr
+		else
+			local g = table.clone(P)
+			d.geste.f(u, g, d.geste, t)
+			for k, x in g do P[k] += (x - P[k]) * still end
+			if d.geste.f == GESTE.schnuppern[3] or d.geste.f == GESTE.umsehen[3] or d.geste.f == GESTE.picken[3] then
+				local e = 1 - huelle(u, 0.2)
+				bg *= e
+				bn *= e
+			end
+		end
+	elseif t > d.naechste and go < 0.05 then
+		neueGeste(d, t)
+	end
+
+	-- Gang: die Phase folgt dem Weg, dadurch rutschen die Fuesse nicht
+	local D = if d.gang == "huepf" then 0.4 * h + 1.1 elseif d.gang == "robbe" then 0.5 * h else 2 * d.schritt / d.stand
+	local rate = (d.v / d.skala + abs(d.dreh) * 0.35 * h) / D
+	d.weg = (d.weg + min(rate, 3.4) * dt) % 1
+	local p = d.weg
+	local w2 = 2 * pi * p
+	if go > 0 and not d.schwebt then
+		if d.gang == "huepf" then
+			local a = clamp((p - 0.26) / 0.74, 0, 1)
+			local boden = clamp(p / 0.26, 0, 1)
+			P.luft += 0.2 * 4 * a * (1 - a) * go
+			P.vor -= (a - p) * D / h * go
+			P.y -= 0.05 * sin(pi * boden) * go
+			P.nick += (if a > 0 then 13 * cos(pi * a) else -13 * cos(pi * boden)) * go
+			P.ohr += (12 * sin(pi * a)) * go
+			d.sprung = a
+		elseif d.gang == "robbe" then
+			P.luft += 0.05 * max(0, sin(w2)) * go
+			P.nick += 9 * sin(w2 + 0.6) * go
+			P.kn += 6 * sin(w2 - 0.6) * go
+			P.schwH -= 12 * sin(w2 - 0.8) * go
+		elseif d.gang == "schlange" then
+			P.gier += 9 * sin(w2) * go
+			P.seit += 0.05 * sin(w2 + 1) * go
+			P.kg -= 7 * sin(w2 - 0.5) * go
+		elseif d.gang == "watschel" then
+			local hochbein = d.schritt > 0.13 * h or d.art == "Rosenpfau"
+			P.roll += (if hochbein then 2.6 else 7) * sin(w2) * go
+			P.gier += (if hochbein then 2 else 5) * cos(w2) * go
+			P.y += 0.018 * abs(cos(w2)) * go
+			P.nick -= 2 * go
+			if d.art ~= "Yeti" then P.kz -= 0.035 * sin(2 * w2) * go P.kn -= 3 * sin(2 * w2 + 0.6) * go end -- Vogelnicken
+			P.arm += 15 * cos(w2) * go
+		else
+			local g = if d.gang == "krabbel" then 0.4 else 1
+			P.y += 0.014 * cos(2 * w2 + 0.6) * go * g
+			P.roll += 1.9 * sin(w2) * go * g
+			P.gier += 2.2 * cos(w2) * go * g
+			P.nick += 1.5 * sin(2 * w2) * go * g
+			P.kn += (2.6 * sin(2 * w2 + 2.4) - 3) * go
+			P.schw += 9 * sin(w2 - 0.8) * go
+			P.arm += 5 * sin(w2) * go
+		end
+	end
+	if d.schwebt and d.gehege then
+		local f = t * 13 / tr + d.ph
+		P.flug += 8
+		P.schlag += 30 * sin(f)
+		P.y -= 0.018 * sin(f - 0.5)
+		P.nick -= 10 * go
+		P.kn += 7 * go
+		P.roll += clamp(math.deg(d.dreh) * 0.1, -12, 12) + 2 * sin(t * 1.3 + d.ph)
+	end
+
+	-- Federn: Kopf dreht zuegig und kommt weich an, Schwanz und Ohren schwingen nach
+	local k = 75 / (tr * tr)
+	local c = 1.7 * math.sqrt(k)
+	P.kg += feder(d.kg, bg, k, c, dt)
+	P.kn += feder(d.kn, bn, k, c, dt)
+	P.kr += feder(d.kr, -bg * 0.12 + 4 * math.noise(t * 0.3, d.ph + 40), k, c, dt)
+	P.gier += 0.14 * d.kg.x * still -- Rumpf geht ein wenig mit
+	local wedel = if WEDELT[d.art] then 20 * sin(t * 11) * clamp(math.noise(t * 0.25, d.ph + 60) * 3 + (if d.spieler then 0.5 else 0), 0, 1) else 0
+	local pendel = 11 * sin(t * 1.15 / tr + d.ph) * (0.6 + math.noise(t * 0.2, d.ph + 80)) + 9 * math.noise(t * 0.5, d.ph + 90)
+	P.schw += wedel + pendel * (0.4 + 0.6 * still) + feder(d.schw, clamp(-math.deg(d.dreh) * 0.25, -25, 25), 40, 6, dt)
+	P.schwH += 4 * math.noise(t * 0.35, d.ph + 70) + feder(d.schwH, P.luft * -90, 60, 7, dt)
+	P.ohr += feder(d.ohr, clamp(d.kg.v * 0.05, -10, 10) + P.luft * 60, 90, 8, dt)
+
+	-- Blinzeln, manchmal doppelt
+	if t > d.blinz + 0.18 then d.blinz = t + (if rng:NextNumber() < 0.18 then 0.12 else rng:NextNumber(1.8, 5.5)) end
+	if t > d.blinz then P.lid = max(P.lid, sin(pi * clamp((t - d.blinz) / 0.18, 0, 1)) ^ 0.6) end
+	return P
+end
+
+-- ---------- Drehung der einzelnen Glieder ----------
+local function glied(d, key, g, P, t, h)
+	local seite = g.seite
+	if key == "Head" or key == "Face" then
+		local a = if d.glieder.Neck and key == "Head" then 0.65 else 1
+		-- Kopf gleicht die Rumpfbewegung zum Teil aus
+		return CF(0, 0, P.kz * h) * W(0, rad(P.kg * a - P.gier * 0.5), 0) * W(rad(P.kn * a - P.nick * 0.6 - P.sitz * 0.7 - P.hoch * 0.6), 0, rad(P.kr - P.roll * 0.6))
 	elseif key == "Neck" then
-		return CFrame.Angles(rad(2 * sin(t * 0.9 + ph + 0.6)), rad(5 * sin(t * 0.45 + ph)), 0)
+		return W(rad(P.kn * 0.35 + 2 * sin(t * 0.9 + d.ph)), rad(P.kg * 0.35), rad(3 * sin(t * 0.7 + d.ph)))
 	elseif key == "Jaw" then
-		return CFrame.Angles(rad(-5 * (0.5 + 0.5 * sin(t * 1.3 + ph))), 0, 0)
-	elseif key == "TailFin" then
-		return CFrame.Angles(0, rad(14 * sin(t * 1.4 + ph)), 0)
-	elseif key == "Tail" and breit then -- Pfauenrad: nur leicht neigen
-		return CFrame.Angles(rad(2.5 * sin(t * 0.9 + ph)), 0, rad(1.5 * sin(t * 0.7 + ph)))
+		return W(rad(-P.maul - 1.5 - 1.5 * sin(t * 2.1 / d.traege + d.ph)), 0, 0)
+	elseif key == "Tail" and d.art == "Rosenpfau" then -- Pfauenrad: neigen und zittern
+		local z = max(0, math.noise(t * 0.3, d.ph + 55)) * 2.2 * sin(t * 30)
+		return W(rad(2.5 * sin(t * 0.9 + d.ph)), 0, rad(P.schw * 0.12 + z))
 	elseif key:sub(1, 4) == "Tail" then
-		return CFrame.Angles(rad(3 * sin(t * 1.1 + ph)), rad(12 * sin(t * 0.85 + ph)), 0)
+		return W(rad(-P.schwH), rad(P.schw), rad(P.schw * 0.25))
 	elseif key:sub(1, 3) == "Ear" then
-		local zuck = max(0, sin(t * 0.7 + ph * 2)) ^ 12
-		return CFrame.Angles(rad(-4 * zuck), 0, rad(seite * (3 * sin(t * 1.2 + ph) + 10 * zuck)))
+		-- jedes Ohr zuckt fuer sich
+		local z = d.zuck[key]
+		if not z or t > z + 0.4 then z = t + rng:NextNumber(0.8, 6) d.zuck[key] = z end
+		local u = clamp((t - z) / 0.4, 0, 1)
+		local zuck = sin(u * pi * 4) * (1 - u) * 15
+		return W(rad(P.ohr * 0.8 + zuck * 0.3), rad(seite * zuck * 0.5), rad(-seite * (P.ohr * 0.5 + max(zuck, -4))))
 	elseif key:sub(1, 4) == "Wing" then
-		return CFrame.Angles(0, rad(-seite * 3 * sin(t * 0.9 + ph)), rad(seite * 7 * sin(t * 1.0 + ph)))
+		if d.art == "Kristallmotte" or d.art == "Leuchtfledermaus" then -- grosse Flaechen nach vorn: klappen auch um die Hochachse
+			return W(0, rad(-seite * P.schlag * 0.9), rad(seite * P.schlag * 0.35))
+		end
+		return W(0, rad(-seite * P.schlag * 0.25), rad(seite * (P.flug + P.schlag)))
 	elseif key:sub(1, 6) == "Antenn" then
-		return CFrame.Angles(rad(6 * sin(t * 1.7 + ph)), 0, rad(seite * 5 * sin(t * 1.3 + ph)))
-	elseif key:sub(1, 7) == "Flipper" then
-		return CFrame.Angles(0, 0, rad(seite * 9 * sin(t * 1.2 + ph)))
-	elseif key:sub(1, 3) == "Arm" then -- Arme (Yeti, Skorpion-Scheren)
-		return CFrame.Angles(rad(2.5 * sin(t * 1.1 + ph + seite)), rad(seite * 3 * sin(t * 0.8 + ph)), 0)
+		return W(rad(P.kn * 0.3 + 6 * sin(t * 1.7 + d.ph)), 0, rad(seite * 6 * math.noise(t * 0.8, d.ph + seite) * 2 - P.kg * 0.15))
+	elseif key:sub(1, 3) == "Arm" then -- Yeti-Arme schwingen gegen die Beine, Skorpion-Scheren greifen
+		return W(rad(P.arm * -seite + 2.5 * sin(t * 1.1 + d.ph + seite)), rad(seite * 6 * math.noise(t * 0.5, d.ph + seite * 3)), 0)
 	elseif key:sub(1, 5) == "Lampe" then
-		return CFrame.Angles(rad(7 * sin(t * 1.5 + ph)), 0, rad(6 * sin(t * 1.2 + ph + seite)))
+		return W(rad(-P.nick * 1.5 + 7 * sin(t * 1.5 + d.ph)), 0, rad(-P.roll * 1.5 + 6 * sin(t * 1.2 + d.ph + seite)))
 	elseif key == "Cape" then
-		return CFrame.Angles(rad(1.6 * sin(t * 1.0 + ph) - 1), 0, 0)
+		return W(rad(1.6 * sin(t * 1.0 + d.ph) - 1 - 2 * d.go), 0, rad(-P.roll * 0.3))
+	elseif key:sub(1, 4) == "Foot" or (key:sub(1, 3) == "Leg" and d.schwebt and d.gehege) then -- baumeln im Flug
+		return W(rad(-14 * d.go + 5 * sin(t * 2.3 + d.ph + seite)), 0, 0)
 	end
 	return nil
 end
 
+-- Bein: der Fuss steht (oder schwingt im Schritt), die Huefte folgt dem Rumpf
+local function bein(d, g, P, B, h)
+	local fuss = g.fuss
+	local ziel = fuss + V(0, 0, 0)
+	local go, S = d.go, d.schritt
+	if go > 0 then
+		if d.gang == "huepf" then
+			local a = d.sprung or 0
+			local z = if a > 0 then (if g.vorn then -0.9 * sin(pi * min(a * 1.1, 1)) else cos(pi * a) * sin(pi * a) * 2) else 0
+			ziel += V(0, 0, z * S * go)
+		else
+			local u = (d.weg + g.versatz) % 1
+			local st = d.stand
+			local seitw = clamp(math.deg(d.dreh) / 90, -1, 1) * (1 - clamp(d.v / 2, 0, 1)) -- auf der Stelle drehen: kleinere Schritte
+			local s = S * go * (1 - 0.5 * abs(seitw))
+			if u < st then
+				ziel += V(0, 0, s * (2 * u / st - 1)) -- am Boden: Fuss bleibt stehen, Koerper zieht vorbei
+			else
+				local q = (u - st) / (1 - st)
+				ziel += V(0, sin(pi * q) * (if g.kurz then 0.05 * h else 0.28 * g.lang) * go, s * (1 - 2 * weich(q)))
+			end
+		end
+	end
+	if P.pfote ~= 0 and g.vorn and g.seite == P.pfote then ziel += V(0, 0.3 * g.lang * P.pfoteY, 0.4 * g.lang * P.pfoteZ) end
+	ziel += V(0, P.luft * h, P.vor * h * (if d.gang == "huepf" then go else 0))
+	if g.vorn and P.frei > 0 then ziel = ziel:Lerp(B * fuss, P.frei) end
+	local huefte = B * g.dp
+	local alt, neu = fuss - g.dp, ziel - huefte
+	if neu.Magnitude < 0.05 then return B end
+	local r = CFrame.fromRotationBetweenVectors(alt.Unit, neu.Unit)
+	if g.kurz then r = CFrame.identity:Lerp(r, 0.35) end
+	return CF(ziel) * r * CF(-fuss)
+end
+
 local teile, ziele = {}, {}
-RunService.RenderStepped:Connect(function()
+RunService.RenderStepped:Connect(function(dtBild)
 	local kp = cam.CFrame.Position
 	local t = os.clock()
+	bild += 1
 	table.clear(teile)
 	table.clear(ziele)
-	for _, m in CS:GetTagged("PetIdle") do
+	local ich = Players.LocalPlayer.Character
+	local kopf = ich and ich:FindFirstChild("Head")
+	local spieler = kopf and kopf.Position
+	for i, m in CS:GetTagged("PetIdle") do
 		if not m:IsA("Model") or not m:IsDescendantOf(workspace) then continue end
 		local piv = m:GetPivot()
-		if (piv.Position - kp).Magnitude > WEITE then continue end
+		local fern = (piv.Position - kp).Magnitude
+		if fern > WEITE then continue end
 		local d = daten[m] or vorbereiten(m)
 		if not d then continue end
+		d.rest += dtBild
+		if fern > WEITE_VOLL and (bild + i) % 2 == 0 then continue end
+		local dt = min(d.rest, 0.05)
+		local echt = d.rest
+		d.rest = 0
+		if echt > 0.5 then d.pos, d.blick = piv.Position, piv.LookVector end -- war ausser Sicht
 		local skala = m:GetScale()
-		local h = d.h * skala
+		d.skala = skala
+		local P = haltung(d, piv, t, max(dt, 1 / 240), if spieler and (spieler - piv.Position).Magnitude < 40 then spieler else nil)
+		local h = d.h
+		-- Rumpf (alles im Modellraum bei Skala 1)
+		local b = d.glieder.Body
+		local mitte = if b then b.dp else V(0, h * 0.3, 0)
+		local B = CF(mitte + V(P.seit * h, (P.y + P.luft) * h, P.vor * h)) * W(rad(P.nick), rad(P.gier), rad(P.roll)) * CF(-mitte)
+		if P.sitz ~= 0 then
+			local q = V(0, mitte.Y, d.vorne)
+			B = CF(q) * W(rad(P.sitz), 0, 0) * CF(-q) * B
+		end
+		if P.hoch ~= 0 then
+			local q = V(0, mitte.Y * 0.6, d.hinten)
+			B = CF(q) * W(rad(P.hoch), 0, 0) * CF(-q) * B
+		end
 		local welt = {}
 		local function gelenk(key)
 			local w = welt[key]
 			if w then return w end
 			local g = d.glieder[key]
-			if not g then return CFrame.identity end
-			local basis = if g.eltern and d.glieder[g.eltern] then gelenk(g.eltern) else CFrame.identity
-			local dp = g.dp * skala
-			local r = bewegung(key, t, d.phase, if dp.X >= 0 then 1 else -1, h, d.rad)
-			w = if r then basis * CFrame.new(dp) * r * CFrame.new(-dp) else basis
+			if not g or key == "Body" then return B end
+			if g.fuss and not (d.schwebt and d.gehege) then
+				w = bein(d, g, P, B, h)
+			else
+				local basis = if g.eltern then gelenk(g.eltern) else B
+				local r = glied(d, key, g, P, t, h)
+				w = if r then basis * CF(g.dp) * r * CF(-g.dp) else basis
+			end
 			welt[key] = w
 			return w
 		end
 		for key, g in d.glieder do
 			local j = gelenk(key)
+			local js = piv * CF(j.Position * skala) * j.Rotation
 			for _, e in g.teile do
 				table.insert(teile, e[1])
-				table.insert(ziele, piv * j * e[2])
+				table.insert(ziele, js * e[2])
 			end
+		end
+		if d.augen and (fern < WEITE_AUGEN or d.liderAn) then
+			local j = gelenk(d.augen.glied)
+			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala) * j.Rotation, skala)
 		end
 	end
 	if #teile > 0 then

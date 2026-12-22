@@ -377,4 +377,5 @@ function A:weg()
 	self.m:Destroy()
 end
 
+A.LID = LID -- auch fuer PetIdle.client.lua
 return A

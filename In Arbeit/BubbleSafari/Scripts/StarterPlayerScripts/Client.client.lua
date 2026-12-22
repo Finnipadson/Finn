@@ -1611,7 +1611,7 @@ RunService.Heartbeat:Connect(function(dt)
 			local w = wandern[m]
 			if not w then
 				local pv = m:GetPivot()
-				w = { pos = pv.Position, blick = pv.LookVector, warte = rng:NextNumber(0, 3), tempo = rng:NextNumber(3, 5), phase = rng:NextNumber(0, 6), schwebt = m:GetAttribute("Schwebt"), fluegel = {} }
+				w = { pos = pv.Position, blick = pv.LookVector, warte = rng:NextNumber(0, 3), tempo = rng:NextNumber(3, 5) * (if (m:GetAttribute("Art") or ""):find("schildkroete") then 0.45 else 1), v = 0, glieder = m:HasTag("PetIdle"), phase = rng:NextNumber(0, 6), schwebt = m:GetAttribute("Schwebt"), fluegel = {} }
 				for _, p in m:GetDescendants() do
 					if p:IsA("BasePart") and p.Name == "Fluegel" then w.fluegel[p] = pv:ToObjectSpace(p.CFrame) end
 				end
@@ -1628,14 +1628,21 @@ RunService.Heartbeat:Connect(function(dt)
 					w.ziel = Vector3.new(z.X, w.pos.Y, z.Z)
 				end
 				local weg = w.ziel - w.pos
-				if weg.Magnitude < 0.5 then
-					w.ziel = nil
-					w.warte = rng:NextNumber(1.5, 5)
+				local fern = weg.Magnitude
+				if fern < 0.7 then
+					w.ziel, w.v = nil, 0
+					w.warte = rng:NextNumber(3, 9)
 				else
-					w.pos += weg.Unit * math.min(weg.Magnitude, w.tempo * dt)
-					w.blick = weg.Unit
+					-- weich in die Laufrichtung drehen, erst dann loslaufen; vor dem Ziel abbremsen
+					local ist, soll = math.atan2(-w.blick.X, -w.blick.Z), math.atan2(-weg.X, -weg.Z)
+					local diff = (soll - ist + math.pi) % (2 * math.pi) - math.pi
+					ist += math.clamp(diff * 3.5 * dt, -2.4 * dt, 2.4 * dt)
+					w.blick = Vector3.new(-math.sin(ist), 0, -math.cos(ist))
+					local vz = w.tempo * math.clamp(math.cos(diff) * 1.5 - 0.5, 0, 1) * math.clamp(fern / 2.5, 0.3, 1)
+					w.v += (vz - w.v) * math.min(1, dt * 4)
+					w.pos += (w.blick * 0.4 + weg.Unit * 0.6) * math.min(fern, w.v * dt)
 					w.phase += dt * 10
-					hop = math.abs(math.sin(w.phase)) * 0.4
+					if not w.glieder then hop = math.abs(math.sin(w.phase)) * 0.4 end -- Pets mit Gliedern machen echte Schritte (PetIdle)
 				end
 			end
 			if w.schwebt then hop = 2.5 + math.sin(zeit * 2 + w.phase) * 0.5 end
