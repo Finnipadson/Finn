@@ -999,14 +999,17 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	attributeSetzen(p)
 	indexPruefen(p, d, biom.id, dauer + 6)
 	statusSenden(p)
-	-- Seltene Spezialanimation, nur Optik; erst hier, damit nur gueltige Pustvorgaenge zaehlen. Ein Wurf fuer beide: nie gleichzeitig, beide Chancen bleiben genau
+	-- Seltene Spezialanimation, nur Optik; erst hier, damit nur gueltige Pustvorgaenge zaehlen. Ein Wurf fuer alle: nie gleichzeitig, jede Chance bleibt genau
 	local wurf = rng:NextNumber()
-	local spezial = if wurf < D.COSMIC_CHANCE then "cosmic" elseif wurf < D.COSMIC_CHANCE + D.OVERCHARGE_CHANCE then "overcharge" else nil
+	local spezial
+	for _, s in { { "cosmic", D.COSMIC_CHANCE }, { "tornado", D.TORNADO_CHANCE }, { "overcharge", D.OVERCHARGE_CHANCE } } do
+		if wurf < s[2] then spezial = s[1] break end
+		wurf -= s[2]
+	end
 	if RunService:IsStudio() then -- Test-Schalter, nur in Studio: true = immer, false = nie
-		local tc, to = p:GetAttribute("TestCosmic"), p:GetAttribute("TestOvercharge")
-		if tc then spezial = "cosmic"
-		elseif to then spezial = "overcharge"
-		elseif (tc == false and spezial == "cosmic") or (to == false and spezial == "overcharge") then spezial = nil end
+		local tests = { cosmic = p:GetAttribute("TestCosmic"), tornado = p:GetAttribute("TestTornado"), overcharge = p:GetAttribute("TestOvercharge") }
+		if spezial and tests[spezial] == false then spezial = nil end
+		for name, an in tests do if an then spezial = name end end
 	end
 	for _, q in Players:GetPlayers() do -- Mitspieler sehen Bewegung, Stab und Blase
 		if q ~= p then R.PusteZeigen:FireClient(q, p, zone, d.Seife, d.Einstellungen.Schnell == true, spezial) end

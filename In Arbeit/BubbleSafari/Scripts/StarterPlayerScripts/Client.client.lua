@@ -16,6 +16,7 @@ local PusteFigur = require(RS:WaitForChild("PusteFigur"))
 local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, res.spezial): Modul, Text, Farbe
 	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
 	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", farbe = Color3.fromRGB(205, 160, 255) },
+	tornado = { modul = "Tornado", text = "BUBBLE TORNADO!", farbe = Color3.fromRGB(140, 240, 235) },
 }
 for _, s in SPEZIAL do task.spawn(function() require(RS:WaitForChild(s.modul)).laden() end) end
 local Remotes = RS:WaitForChild("Remotes")
@@ -1143,7 +1144,7 @@ local function sequenz(res, startPos, blase, innen)
 		tierLaufen(tier, laufStart, laufEnde, laufDauer, math.min(0.6, h * 0.12))
 
 		-- 5) Sprung in die Blase; bei grossen Tieren dehnt sich die Blase in Stoessen
-		blase:SetAttribute("Sicht", 0.35) -- COSMIC BUBBLE: Galaxie wird blasser, damit das Tier gut zu sehen ist
+		blase:SetAttribute("Sicht", 0.35) -- COSMIC BUBBLE / TORNADO: Galaxie und Schillerhaut werden blasser, damit das Tier gut zu sehen ist
 		local sprungVon = tier:GetPivot()
 		local sprungD = if istGross then D_BLASE + (endD - D_BLASE) * 0.35 else endD
 		local s0 = os.clock()
@@ -1411,7 +1412,7 @@ local function pusteAnimation(res)
 	blase.Size = Vector3.zero
 	innen.Size = Vector3.zero
 	local spezial = SPEZIAL[res.spezial]
-	if spezial then -- seltene Spezialanimation: Bewegung, Effekte, Ton und Kamera in ReplicatedStorage/Overcharge bzw. Cosmic
+	if spezial then -- seltene Spezialanimation: Bewegung, Effekte, Ton und Kamera in ReplicatedStorage/Overcharge, Cosmic bzw. Tornado
 		return require(RS[spezial.modul]).eigen({ tor = workspace.Map.Wurfplatz:FindFirstChild("Deck_Ring"), figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = Vector3.new(0, 9, 0),
 			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
 			local schrift = grosserText(spezial.text, res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", spezial.farbe)

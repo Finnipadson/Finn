@@ -1,11 +1,11 @@
 -- Bubble Safari: Mitspieler beim Pusten zeigen (LocalScript). Bewegung, Stab und eine einfache Blase; Kamera, Texte und grosse Effekte gibt es nur beim Spieler selbst.
--- Server setzt das Attribut "PustKreis" an der Figur und meldet jedes Pusten ueber Remotes.PusteZeigen(spieler, zone, seife, schnell, spezial); spezial = nil, "overcharge" oder "cosmic".
+-- Server setzt das Attribut "PustKreis" an der Figur und meldet jedes Pusten ueber Remotes.PusteZeigen(spieler, zone, seife, schnell, spezial); spezial = nil, "overcharge", "cosmic" oder "tornado".
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local D = require(RS:WaitForChild("Daten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
-local SPEZIAL = { overcharge = require(RS:WaitForChild("Overcharge")), cosmic = require(RS:WaitForChild("Cosmic")) }
+local SPEZIAL = { overcharge = require(RS:WaitForChild("Overcharge")), cosmic = require(RS:WaitForChild("Cosmic")), tornado = require(RS:WaitForChild("Tornado")) }
 local zeigen = RS:WaitForChild("Remotes"):WaitForChild("PusteZeigen")
 local ich = Players.LocalPlayer
 local WEITE = 220 -- weiter weg nichts animieren (Handy)

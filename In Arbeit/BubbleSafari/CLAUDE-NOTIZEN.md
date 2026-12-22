@@ -238,6 +238,17 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Fallen:** Bilder für Strahlen lädt Roblox zuverlässig erst, wenn sie einmal gezeichnet werden → `O.H.vorladen` hält winzige Strahlen vor der Kamera (alle Bilder nach wenigen Sekunden da). Ein ImageLabel meldet „Success“ zu früh, nur die blosse Nummer in `PreloadAsync` stimmt. Die Meldungen „No asset content representation found“ beim Start sind harmlos. Billboards hinken an schnellen Teilen nach → Strahlen am Teil.
 - Gemessen am PC: durchgehend 60 Bilder/s, ein Ruckler von 48 ms. Nicht getestet: zwei echte Spieler, R6, Handy-Leistung.
 
+## BUBBLE TORNADO: seltene Spezialanimation (22.12.2026)
+- **2 %** (`D.TORNADO_CHANCE`), ein gemeinsamer Wurf mit COSMIC (1 %) und OVERCHARGE (3 %), nie zwei zugleich. `spezial = "tornado"`. Rein optisch.
+- `ReplicatedStorage/Tornado.lua`: `W.eigen(o)` (Kamera, Farben, Ton), `W.neu(o)` (Mitspieler), `W.haut(blase)` = Schillerhaut (Ordner `Schillerhaut` an der Blase, bleibt bis zu deren Ende, Attribut `Sicht` dimmt). 172 berechnete Blasen + Teilchen + Luftbänder. `viel` = Menge: eigen 1 / Handy 0,65 / Mitspieler 0,8 / Mitspieler am Handy 0,5; `fern` macht Blasen für Mitspieler größer und kräftiger.
+- Zeiten (`T`, Posen und Tonspur gehören zusammen): 0,45 Schwung · 1,0 Drehung · 1,8 Stand · 2,25 Einsaugen · 2,98 Knall · 3,5 Übergabe · 3,95 Flug. Blase 9 Studs.
+- Körper: Posen `T_*`, `DREHUNG`/`SCHRITTE` in `PusteFigur.lua` (Hüfte zuerst, dann Brust, Arme, Kopf verzögert), neue Werte `kipp` und `folg`.
+- Kamera `KAMERA` ist auf den Wurfplatz abgestimmt (über Geländer 6 vor der Figur und an der Laterne vorbei). Nach Umbau des Wurfplatzes neu prüfen.
+- Texturen + Ton: `UI/tornado_bauen.py` → `UI/tornado/` (Ton-Asset 113841583827502). Vorschau `UI/tornado/vorschau.mp4`.
+- Testen (nur Studio): Attribut `TestTornado` am Spieler auf dem **Server** (true = immer, false = nie). Rucksack voll? Vorübergehendes Server-Skript, das `R.Pusten.OnServerInvoke` durch eine feste Antwort ersetzt: Wurf läuft komplett, nichts wird gespeichert (danach löschen).
+- Studio-Videoaufnahme filtert Rauschen (Wind) aus dem Ton, echte Lautstärke über `Sound.PlaybackLoudness` messen.
+- Gemessen am PC: 60 Bilder/s, längstes Bild 23 ms, keine Reste, keine Fehler. Nicht getestet: zwei echte Spieler, R6, Handy, Wurf über den echten Server-Weg (Rucksack war voll).
+
 ## Neue Oberfläche + Robux-Shop (22.12.2026, Stil nach TikTok-Video des Users)
 - **Bausteine:** `ReplicatedStorage/NeuUI.lua` (`N.fenster{}`, `N.knopf`, `N.hudKnopf`, `N.zeile`, `N.flaeche`, `N.liste`, `N.tabs`, `N.balken`; Farben `N.FARBE`, `N.SELTEN`). Neue Fenster IMMER damit bauen; es ist immer nur ein Fenster offen. Symbole weiter mit `U.icon("Name")`, neuer Atlas `UI/neu_icons.py`.
 - **HUD:** unten links Pustkraft/Stufe/Geld (`HudLinks`), links Täglich + Shop + Tiere/Seifen/Index (`SeitenLeiste`, im Flug durch die Biom-Liste ersetzt), oben rechts Optionen + Boost-Uhren. Alles über `N.hudSkala()`.

@@ -55,6 +55,8 @@ local WARTE = {
 	rX = 18, rE = 62, rM = 0.15, rA = 6, lX = 2, lE = 12, lM = 0, lA = 6,
 	fR = 0.1, fL = -0.06, fRh = 0, fLh = 0, sp = 4, stab = -28,
 	zeh = 0, -- Fussspitzen haengen lassen (Grad)
+	kipp = 0, -- Kopf zur Seite neigen (Grad)
+	folg = 0, -- 1 = Arme drehen mit dem Oberkoerper mit
 	sch = 0, schv = 0, -- Schultern hoch / nach vorn (in Armlaengen)
 }
 local function pose(t, basis)
@@ -107,6 +109,52 @@ local C_BLICK = pose({ hoch = 0.33, vor = 0, neig = 1, taille = 5, kopf = 20, sc
 local C_LAND = pose({ hoch = -0.2, neig = -5, taille = -7, kopf = 14, rX = 26, rE = 34, rA = 26, lX = 20, lE = 30, lA = 34, stab = -70, fR = 0.1, fL = -0.1, fRh = 0, fLh = 0, zeh = 0, sp = 8 }, C_BLICK)
 local C_STEH = pose({ hoch = -0.04, taille = 2, kopf = 12, rX = 26, rE = 54, rM = 0.2, rA = 6, lX = 6, lE = 18, lA = 10, stab = -26 }, WARTE)
 
+-- BUBBLE TORNADO (selten, Effekte + Kamera in Tornado.lua): leicht pusten, neugierig gucken, Schwung holen, ganze Drehung, im Auge stehen, einsammeln, Schlussimpuls, stolze Pose
+local T_HOCH = pose({ rX = 48, rE = 52, taille = 4, kopf = 4 }, HOCH)
+local T_PUST = pose({ taille = -9, neig = -3, vor = 0.05, kopf = 8, lX = -10 }, T_HOCH)
+local T_GUCK = pose({ hoch = -0.05, taille = -5, kopf = 4, kipp = 15, rX = 30, rE = 46, rM = 0.2, rA = 14, lX = 10, lE = 40, lA = 14, stab = -45 }, HOCH)
+local T_STAUN = pose({ kipp = -9, kopf = 14, taille = 3, rA = 24, lA = 30, folg = 0.5 }, T_GUCK)
+local T_SCHWUNG = pose({ hoch = -0.23, vor = -0.02, neig = -5, taille = -9, dreh = -36, kopf = 4, kipp = 0, folg = 1, rX = 14, rE = 34, rM = 0, rA = 52, lX = 34, lE = 42, lM = 0.2, lA = 46, fR = 0.17, fL = -0.13, sp = 11, stab = -62, sch = 0.03 }, HOCH)
+local T_DREH = pose({ hoch = -0.13, neig = 4, taille = 5, dreh = 12, kopf = 3, rX = 10, rE = 12, rA = 80, lX = 4, lE = 14, lA = 82, fR = 0.06, fL = -0.04, sp = 9, stab = -78, sch = 0.05 }, T_SCHWUNG)
+local T_DREH2 = pose({ hoch = -0.17, dreh = 6, rA = 86, lA = 88 }, T_DREH)
+local T_AUGE = pose({ hoch = -0.12, vor = -0.06, neig = 6, taille = 14, dreh = 0, kopf = 13, rX = 16, rE = 12, rA = 74, lX = 12, lE = 14, lA = 78, fR = 0.24, fL = -0.2, sp = 12, stab = -50, sch = 0.03 }, T_DREH)
+local T_MUND = pose({ hoch = -0.1, vor = -0.05, neig = 4, taille = 12, dreh = 0, kopf = 6, folg = 0, rX = 50, rE = 60, rM = 0.8, rA = 4, lX = 44, lE = 66, lM = 0.8, lA = 2, fR = 0.2, fL = -0.2, sp = 10, stab = 2, sch = 0.05, kipp = 0 }, HOCH)
+local T_HALT = pose({ hoch = -0.18, vor = -0.1, neig = 8, taille = 16, rX = 46, lX = 40, sch = 0.1 }, T_MUND)
+local T_DRUCK = pose({ hoch = -0.25, vor = -0.12, neig = 9, taille = 19, rE = 84, lE = 90, sch = 0.14 }, T_HALT)
+local T_STOSS = pose({ hoch = -0.12, vor = 0.18, neig = -12, taille = -15, kopf = 8, rX = 66, rE = 8, rM = 0.35, rA = 12, lX = 74, lE = 8, lM = 0.25, lA = 16, fR = 0.3, fL = -0.32, stab = -25, sch = 0, schv = 0.12 }, T_MUND)
+local T_STOLZ = pose({ hoch = -0.03, vor = 0, neig = 2, taille = 8, dreh = 8, kopf = 12, kipp = 5, folg = 1, rX = 150, rE = 14, rM = 0, rA = 16, lX = -14, lE = 82, lA = 46, fR = 0.1, fL = -0.1, sp = 10, stab = 4, sch = 0, schv = 0 }, T_STOSS)
+-- Drehung der Huefte in Grad (+ = nach links); Oberkoerper, Arme und Kopf lesen dieselbe Kurve etwas spaeter. Die Fuesse setzen einzeln um.
+local DREHUNG = { { 0.45, 0 }, { 0.86, -36 }, { 1, -40 }, { 1.2, 62 }, { 1.4, 188 }, { 1.6, 296 }, { 1.78, 352 }, { 1.92, 367 }, { 2.12, 360 } }
+local SCHRITTE = { L = { { 1.03, 1.2, 0, 130 }, { 1.4, 1.56, 130, 300 }, { 1.72, 1.86, 300, 360 } }, R = { { 1.2, 1.38, 0, 215 }, { 1.56, 1.74, 215, 360 } } }
+local function drehung(t) -- weiche Kurve durch die Stuetzpunkte
+	local k = DREHUNG
+	if t <= k[1][1] then return 0 end
+	for i = 2, #k do
+		if t < k[i][1] then
+			local a, b, vor, nach = k[i - 1], k[i], k[i - 2], k[i + 1]
+			local l = b[1] - a[1]
+			local m0 = if vor then (b[2] - vor[2]) / (b[1] - vor[1]) else 0
+			local m1 = if nach then (nach[2] - a[2]) / (nach[1] - a[1]) else 0
+			local x = (t - a[1]) / l
+			local x2, x3 = x * x, x * x * x
+			return (2 * x3 - 3 * x2 + 1) * a[2] + (x3 - 2 * x2 + x) * l * m0 + (3 * x2 - 2 * x3) * b[2] + (x3 - x2) * l * m1
+		end
+	end
+	return 360
+end
+local function fussDrehung(liste, t) -- Winkel und Hoehe (0..1) des Fusses
+	local w = 0
+	for _, s in liste do
+		if t < s[1] then break end
+		if t < s[2] then
+			local x = (t - s[1]) / (s[2] - s[1])
+			return s[3] + (s[4] - s[3]) * x * x * (3 - 2 * x), math.sin(x * math.pi)
+		end
+		w = s[4]
+	end
+	return w, 0
+end
+
 -- Dauer der Abschnitte in Sekunden: heben, luft (Ausholen), pusten, reaktion, los (Kamera folgt der Blase)
 local ZEIT = {
 	schwach = { 0.25, 0.25, 0.6, 0.5, 0.4 },
@@ -125,6 +173,11 @@ local function ablauf(zone, schnell)
 		return { art = "cosmic", luft = 0.55, pust = 2.5, loesen = 2.5, flug = 4.5, ende = 4.95, bilder = {
 			{ 0, WARTE }, { 0.2, HOCH }, { 0.4, C_STAUN }, { 0.58, C_STAUN }, { 1.2, C_LUFT }, { 1.65, C_SCHWEB }, { 2.12, C_SPANN }, { 2.5, C_SPANN },
 			{ 2.6, C_PUST, "raus" }, { 3.0, C_PUST }, { 3.45, C_BLICK }, { 3.95, C_BLICK }, { 4.17, C_LAND, "rein" }, { 4.45, C_STEH }, { 4.7, C_STEH }, { 5.05, WARTE } } }
+	end
+	if zone == "tornado" then -- feste Zeiten, passend zu Tornado.lua und zur Tonspur
+		return { art = "tornado", luft = 0.1, pust = 0.12, loesen = 2.98, flug = 3.5, ende = 3.95, bilder = {
+			{ 0, WARTE }, { 0.09, T_HOCH }, { 0.16, T_PUST, "raus" }, { 0.22, T_PUST }, { 0.34, T_GUCK }, { 0.42, T_GUCK }, { 0.56, T_STAUN }, { 0.88, T_SCHWUNG }, { 1, T_SCHWUNG }, { 1.2, T_DREH }, { 1.62, T_DREH2 },
+			{ 1.86, T_AUGE }, { 2.24, T_AUGE }, { 2.42, T_MUND }, { 2.88, T_HALT }, { 2.96, T_DRUCK }, { 2.98, T_DRUCK }, { 3.06, T_STOSS, "raus" }, { 3.18, T_STOSS }, { 3.42, T_STOLZ }, { 3.95, T_STOLZ }, { 4.3, WARTE } } }
 	end
 	local art = if zone == "max" then "max" elseif schnell then "schnell" elseif zone == "schwach" then "schwach" else "normal"
 	local z = ZEIT[art]
@@ -244,7 +297,7 @@ function P:setzen(name, cf)
 	if j then j.Transform = if self.w >= 1 then cf else j.Transform:Lerp(cf, self.w) end
 end
 
-function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh)
+function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh, fuss) -- fuss = Drehung des Fusses gegen die Huefte (nur bei der ganzen Drehung)
 	local b = self.bein[s]
 	if not b then return end
 	local l1, l2 = b.l1, b.l2
@@ -252,6 +305,12 @@ function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh)
 	-- Knoechel-Ziel: unter der ruhenden Huefte, um vorn/hoch verschoben (vorn = -Z)
 	local ziel = Vector3.new(huefte.X, b.h.Y - (l1 + l2) * (1 - hoch), b.h.Z - vorn * (l1 + l2))
 	local ab, vor = huefte.Y - ziel.Y, -(ziel.Z - huefte.Z)
+	local dreh = CFrame.identity
+	if fuss then -- Fuss steht auf einem Kreis um die Koerpermitte, das Bein spreizt sich dorthin
+		dreh = CFrame.Angles(0, fuss, 0)
+		local v = dreh * Vector3.new(b.h.X + seite * math.tan(sp) * ab, ziel.Y, ziel.Z) - huefte
+		ab, vor, sp = -v.Y, -v.Z, math.atan2(v.X, -v.Y) * seite
+	end
 	ab /= math.cos(sp)
 	local dist = math.clamp(math.sqrt(ab * ab + vor * vor), math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.999)
 	local richt = math.atan2(vor, ab)
@@ -261,7 +320,7 @@ function P:beinSetzen(s, seite, rumpf, wurzelPos, vorn, hoch, sp, zeh)
 	local o, u = quer * CFrame.Angles(oben, 0, 0), quer * CFrame.Angles(unten, 0, 0)
 	self:setzen(s .. "Hip", rumpf:Inverse() * o)
 	self:setzen(s .. "Knee", CFrame.Angles(unten - oben, 0, 0))
-	self:setzen(s .. "Ankle", u:Inverse() * CFrame.Angles(rad(-(zeh or 0)), 0, 0)) -- Fuss bleibt flach (ausser beim Schweben)
+	self:setzen(s .. "Ankle", u:Inverse() * dreh * CFrame.Angles(rad(-(zeh or 0)), 0, 0)) -- Fuss bleibt flach (ausser beim Schweben)
 end
 
 function P:schritt(dt)
@@ -271,6 +330,7 @@ function P:schritt(dt)
 	if self.soll == 0 and self.w <= 0 then self:weg() return end
 	local jetzt = os.clock()
 	local p
+	local ganz -- ganze Drehung (Tornado): Winkel von Huefte, Brust, Armen, Kopf und Fuessen
 	if self.lauf then
 		local t = jetzt - self.lauf.start
 		p = lesen(self.lauf.bilder, t)
@@ -298,12 +358,27 @@ function P:schritt(dt)
 			end
 			if t > 3 and t < 4 then p.hoch += math.sin((t - 3) * math.pi * 2) * 0.02 end -- sanftes Schweben
 		end
+		if self.lauf.art == "tornado" then
+			if t > 2.3 and t < 2.93 then -- die Blase zieht: leichtes Zittern
+				local z = (t - 2.3) / 0.63
+				p.taille += math.noise(jetzt * 28, 1) * 2.6 * z
+				p.rX += math.noise(jetzt * 32, 4) * 4 * z
+				p.lX += math.noise(jetzt * 33, 5) * 4 * z
+			end
+			if t < 2.4 then
+				ganz = { h = drehung(t), b = drehung(t - 0.055), a = drehung(t - 0.085), k = drehung(t - 0.12) }
+				ganz.fR, ganz.hR = fussDrehung(SCHRITTE.R, t)
+				ganz.fL, ganz.hL = fussDrehung(SCHRITTE.L, t)
+				p.fRh += ganz.hR * 0.15
+				p.fLh += ganz.hL * 0.15
+			end
+		end
 		if t > self.lauf.ende + 0.35 then self.lauf = nil end
 	else
 		p = table.clone(WARTE)
 	end
 	-- Atmen + Wippen (beim Ablauf fast aus)
-	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" or self.lauf.art == "cosmic" then 0 else 0.25) else 1
+	local ruhe = if self.lauf then (if self.lauf.art == "overcharge" or self.lauf.art == "cosmic" or self.lauf.art == "tornado" then 0 else 0.25) else 1
 	local s1, s2 = math.sin(jetzt * 2.6 + self.phase), math.sin(jetzt * 1.3 + self.phase)
 	p.hoch += (s1 - 1) * 0.012 * ruhe
 	p.taille += s1 * 1.2 * ruhe
@@ -318,17 +393,21 @@ function P:schritt(dt)
 		local lang = if b then b.l1 + b.l2 else 2
 		local rumpf = CFrame.Angles(rad(p.neig), 0, 0)
 		local pos = Vector3.new(0, (p.hoch - (1 - math.cos(rad(p.sp)))) * lang, -p.vor * lang)
-		self:setzen("Root", CFrame.new(pos) * rumpf)
-		self:beinSetzen("Right", 1, rumpf, pos, p.fR, p.fRh, rad(p.sp), p.zeh)
-		self:beinSetzen("Left", -1, rumpf, pos, p.fL, p.fLh, rad(p.sp), p.zeh)
-		self:setzen("Waist", CFrame.Angles(rad(p.taille), rad(p.dreh), 0))
+		if ganz then pos += Vector3.new((ganz.hL - ganz.hR) * 0.07 * lang, 0, 0) end -- Gewicht auf das Standbein
+		local gier = if ganz then CFrame.Angles(0, rad(ganz.h), 0) else CFrame.identity
+		self:setzen("Root", gier * CFrame.new(pos) * rumpf)
+		self:beinSetzen("Right", 1, rumpf, pos, p.fR, p.fRh, rad(p.sp), p.zeh, ganz and rad(ganz.fR - ganz.h))
+		self:beinSetzen("Left", -1, rumpf, pos, p.fL, p.fLh, rad(p.sp), p.zeh, ganz and rad(ganz.fL - ganz.h))
+		local brust, arme, blick = 0, 0, 0
+		if ganz then brust, arme, blick = ganz.b - ganz.h, ganz.a - ganz.b, ganz.k - ganz.b end -- Nachziehen
+		self:setzen("Waist", CFrame.Angles(rad(p.taille), rad(p.dreh + brust), 0))
 		-- Kopf schaut geradeaus: Drehung des Oberkoerpers und Neigung zum Teil ausgleichen
-		self:setzen("Neck", CFrame.Angles(rad(p.kopf - (p.taille + p.neig) * 0.45), rad(-p.dreh * 0.8), 0))
+		self:setzen("Neck", CFrame.Angles(rad(p.kopf - (p.taille + p.neig) * 0.45), rad(-p.dreh * 0.8 + blick), rad(p.kipp)))
 		-- Arme: Neigung des Rumpfs herausrechnen, damit die Hand vor dem Gesicht bleibt
 		local k = -(p.taille + p.neig) * 0.6
 		local heb = CFrame.new(0, p.sch * self.arm, -p.schv * self.arm)
-		self:setzen("RightShoulder", heb * CFrame.Angles(0, rad(p.rM * self.mitte - p.dreh), rad(p.rA)) * CFrame.Angles(rad(p.rX + k), 0, 0))
-		self:setzen("LeftShoulder", heb * CFrame.Angles(0, rad(-p.lM * self.mitte - p.dreh), rad(-p.lA)) * CFrame.Angles(rad(p.lX + k), 0, 0))
+		self:setzen("RightShoulder", heb * CFrame.Angles(0, rad(p.rM * self.mitte - p.dreh * (1 - p.folg) + arme), rad(p.rA)) * CFrame.Angles(rad(p.rX + k), 0, 0))
+		self:setzen("LeftShoulder", heb * CFrame.Angles(0, rad(-p.lM * self.mitte - p.dreh * (1 - p.folg) + arme), rad(-p.lA)) * CFrame.Angles(rad(p.lX + k), 0, 0))
 		self:setzen("RightElbow", CFrame.Angles(rad(p.rE), 0, 0))
 		self:setzen("LeftElbow", CFrame.Angles(rad(p.lE), 0, 0))
 	else
@@ -337,7 +416,7 @@ function P:schritt(dt)
 	end
 	if self.weld then -- Stab behaelt seine Richtung, egal wie die Hand steht
 		local griff = if self.r15 then self.hand.Position else (self.hand.CFrame * CFrame.new(0, -0.9, 0)).Position
-		local ziel = CFrame.new(griff) * self.hrp.CFrame.Rotation * CFrame.Angles(rad(p.stab), 0, 0)
+		local ziel = CFrame.new(griff) * self.hrp.CFrame.Rotation * CFrame.Angles(0, rad(if ganz then ganz.a + p.dreh * p.folg else p.dreh * p.folg), 0) * CFrame.Angles(rad(p.stab), 0, 0)
 		self.weld.C0 = self.hand.CFrame:ToObjectSpace(ziel)
 	end
 end
