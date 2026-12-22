@@ -1236,7 +1236,7 @@ do
 end
 
 local BLASE_TEXTUR = "rbxassetid://93711487994021"
--- ===== Wurfdeck in der Mitte (Holzdeck mit Treppe, Gelaender, gelber Scheibe) =====
+-- ===== Wurfdeck in der Mitte (Holzdeck mit Treppe, Gelaender an den Seiten, goldener Pustlinie vorne) =====
 local HOLZ, HOLZ_DUNKEL, HOLZ_HELL = rgb(160, 105, 62), rgb(95, 60, 35), rgb(185, 128, 78)
 local wurf = Instance.new("Model")
 wurf.Name = "Wurfplatz"
@@ -1271,7 +1271,7 @@ if VOXEL_DECK then
 	for _, t in vd:GetChildren() do t.Parent = wurf end
 	vd:Destroy()
 	local tmp = Instance.new("Model")
-	for _, n in { "Deck_Haupt", "Deck_Ring" } do wurf[n].Parent = tmp end
+	for _, n in { "Deck_Haupt", "Deck_Seite" } do wurf[n].Parent = tmp end
 	tmp.WorldPivot = CFrame.new()
 	tmp:PivotTo(CFrame.lookAt(V(0, 0, -12), V(0, 0, -13)))
 	for _, t in tmp:GetChildren() do t.Parent = wurf end
@@ -1287,13 +1287,14 @@ if VOXEL_DECK then
 			pl.Parent = lp
 		end
 	end
-	-- goldener Wurfkreis (Decal) + aufsteigende Blasen; pulsiert im Client (LadenAnimation)
-	local kreis = deko(wurf, "Wurfkreis", V(11, 0.05, 11), CF(0, 2.63, -9), rgb(255, 255, 255), nil, { Transparency = 1 })
+end
+do -- goldene Pustlinie (Decal, Texturen/pustlinie.py) + aufsteigende Blasen; pulsiert im Client (LadenAnimation), wer sie betritt, pustet
+	local linie = deko(wurf, "PustLinie", V(22, 0.05, 4.5), CF(0, 2.63, -3.1), rgb(255, 255, 255), nil, { Transparency = 1 })
 	local dc = Instance.new("Decal")
-	dc.Name = "Kreis"
-	dc.Texture = "rbxassetid://75076206160843"
+	dc.Name = "Linie"
+	dc.Texture = "rbxassetid://113720754856340"
 	dc.Face = Enum.NormalId.Top
-	dc.Parent = kreis
+	dc.Parent = linie
 	local blasen = Instance.new("ParticleEmitter")
 	blasen.Name = "Blasen"
 	blasen.Texture = BLASE_TEXTUR
@@ -1304,25 +1305,10 @@ if VOXEL_DECK then
 	blasen.Acceleration = V(0, 1, 0)
 	blasen.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	blasen.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.85, 0.3), NumberSequenceKeypoint.new(1, 1) })
-	blasen.Parent = kreis
-else
-deko(wurf, "Scheibe", V(0.3, 10, 10), CF(0, 2.75, -9) * CFrame.Angles(0, 0, math.rad(90)), rgb(255, 210, 55), nil, { Shape = Enum.PartType.Cylinder })
-for k = 0, 15 do -- gestrichelter Ring aus orangen Kacheln
-	local a = k / 16 * math.pi * 2
-	local pos = V(math.cos(a) * 6.6, 2.7, -9 + math.sin(a) * 6.6)
-	deko(wurf, "Ringkachel", V(1.8, 0.2, 0.9), CF(pos, pos + V(-math.sin(a), 0, math.cos(a))), rgb(255, 130, 35))
-end
--- Blasenring-Gestell vorne am Deck
-for k = 0, 15 do
-	local a = k / 16 * math.pi * 2
-	deko(wurf, "Ring", V(0.9, 0.9, 0.9), CF(math.cos(a) * 3, 9 + math.sin(a) * 3, -1), rgb(255, 255, 255))
-end
-for _, s in { -1, 1 } do
-	deko(wurf, "Stange", V(0.6, 6.4, 0.6), CF(s * 3.2, 5.8, -1), rgb(255, 255, 255))
-end
+	blasen.Parent = linie
 end
 -- schwebende Schrift
-local hinweis = deko(wurf, "HinweisAnker", V(1, 1, 1), CF(0, 12, -9), rgb(255, 255, 255), nil, { Transparency = 1 })
+local hinweis = deko(wurf, "HinweisAnker", V(1, 1, 1), CF(0, 12, -3.1), rgb(255, 255, 255), nil, { Transparency = 1 })
 local hbb = Instance.new("BillboardGui")
 hbb.Size = UDim2.fromOffset(420, 80)
 hbb.MaxDistance = 160

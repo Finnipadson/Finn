@@ -3,7 +3,8 @@
 local F = {}
 
 F.SB = 50 -- halbe Schluchtbreite (wie Map.lua)
-F.START = Vector3.new(0, 9, 0) -- ueber dem Wurfdeck
+F.START = Vector3.new(0, 9, 5.9) -- vor der Mitte der Pustlinie
+function F.startVor(hrp) return if hrp then Vector3.new(hrp.Position.X, F.START.Y, hrp.Position.Z + 8.5) else F.START end -- vor der Figur
 function F.ziel(start, weite, drift, groesse)
 	return Vector3.new(math.clamp(start.X + drift, -(F.SB - 18), F.SB - 18), groesse / 2, weite)
 end

@@ -30,7 +30,8 @@ def laterne(Z, cx, cy, z0, hoehe=10):
     box(Z, cx - 1, cx + 1, cy - 1, cy + 1, k + 6, k + 7, "dach")
 
 def baue_deck():
-    Z = {}
+    """Zwei Gitter: Deck und das Gelaender der rechten Seite (blendet der Client beim Pusten aus, dort steht die Kamera)."""
+    Z, S = {}, {}
     T = 5  # Deckoberkante (Voxel) = 2,5 Studs
     # Unterbau: Steinsaeulen an den Ecken + Holzbalken, Plattform
     for x0, y0 in ((-28, -24), (24, -24), (-28, 20), (24, 20)):
@@ -40,31 +41,32 @@ def baue_deck():
     # Treppe Richtung Kessel (-Y), Breite 12 Studs
     for i in range(3):
         box(Z, -12, 12, -24 - (i + 1) * 3, -24 - i * 3, 0, T - 1 - i * 1 - (1 if i == 2 else 0), "stufe")
-    # Gelaender: Pfosten alle 4 Studs + 2 Latten; vorne nur neben der Treppe, hinten neben dem Ring
+    # Gelaender: Pfosten alle 4 Studs + 2 Latten; nur neben der Treppe und an den Seiten
     def gelaender_x(y, x0, x1):
         for x in range(x0, x1 + 1, 8): box(Z, x, x + 2, y, y + 2, T, T + 8, "pfosten")
         for zl in (T + 3, T + 6): box(Z, x0, x1 + 2, y, y + 2, zl, zl + 1, "latte")
-    def gelaender_y(x, y0, y1):
+    def gelaender_y(Z, x, y0, y1):
         for y in range(y0, y1 + 1, 8): box(Z, x, x + 2, y, y + 2, T, T + 8, "pfosten")
         for zl in (T + 3, T + 6): box(Z, x, x + 2, y0, y1 + 2, zl, zl + 1, "latte")
-    gelaender_y(-28, -24, 20); gelaender_y(26, -24, 20)
+    gelaender_y(Z, -28, -24, 20); gelaender_y(S, 26, -24, 20)
     gelaender_x(-24, -28, -14); gelaender_x(-24, 12, 26)
-    gelaender_x(22, -28, -10); gelaender_x(22, 8, 26)
+    # vorne (Schlucht-Seite) offen: dort liegt die Pustlinie (Teil in Roblox)
     # Laternen auf den vorderen Ecksaeulen + hinteren
     for cx, cy in ((-26, -22), (26, -22), (-26, 22), (26, 22)):
-        laterne(Z, cx, cy, T, 8)
+        laterne(S if cx > 0 else Z, cx, cy, T, 8)
     # blaue Banner mit Blase an den Seiten
     for x, y in ((-29, -10), (-29, 6), (28, -10), (28, 6)):
-        box(Z, x, x + 1, y, y + 5, T - 6, T + 6, "banner")
+        G = S if x > 0 else Z
+        box(G, x, x + 1, y, y + 5, T - 6, T + 6, "banner")
         for dz, dy in ((2, 2), (1, 1), (1, 3), (3, 1), (3, 3)):
-            Z[(x + (-1 if x < 0 else 1), y + dy, T + dz - 3)] = "banner_symbol"
+            G[(x + (-1 if x < 0 else 1), y + dy, T + dz - 3)] = "banner_symbol"
     # Blumen an der Treppe
     for x in list(range(-16, -12)) + list(range(12, 16)):
         for y in range(-30, -24):
             r = hsh(x, y, 3)
             if r > 0.4: Z[(x, y, 0)] = "blatt"
             if r > 0.75: Z[(x, y, 1)] = ["bl_r", "bl_g", "bl_l", "bl_b"][int(hsh(x, y, 4) * 4)]
-    return Z
+    return Z, S
 
 def baue_ring():
     Z = {}
@@ -133,9 +135,11 @@ def farbe(lab, k, n):
 if __name__ == "__main__":
     for o in list(D.objects): D.objects.remove(o)
     mat = paletten_material()
-    deck = mesh_aus("Deck_Haupt", baue_deck(), mat)
+    haupt, seite = baue_deck()
+    deck = mesh_aus("Deck_Haupt", haupt, mat)
+    zaun = mesh_aus("Deck_Seite", seite, mat)
     ring = mesh_aus("Deck_Ring", baue_ring(), mat)
     lat = mesh_aus("Laterne", baue_laterne(), mat); lat.location = (22, -22, 0)
     fass = mesh_aus("Blumenfass", baue_fass(), mat); fass.location = (-22, -22, 0)
-    fertig_machen([deck, ring, lat, fass], [((26, -40, 22), (0, 0, 3), "wurfdeck_schraeg.png"),
+    fertig_machen([deck, zaun, ring, lat, fass], [((26, -40, 22), (0, 0, 3), "wurfdeck_schraeg.png"),
                                              ((0, 40, 14), (0, 0, 5), "wurfdeck_hinten.png")])

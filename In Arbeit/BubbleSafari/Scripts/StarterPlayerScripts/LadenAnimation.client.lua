@@ -96,11 +96,11 @@ local function geraeteLaden(laden)
 	end)
 end
 
--- Wurfdeck: goldener Kreis pulsiert; Wasserfaelle: Textur rutscht nach unten
+-- Wurfdeck: goldene Pustlinie pulsiert; Wasserfaelle: Textur rutscht nach unten
 do
 	local wurf = map:WaitForChild("Wurfplatz", 30)
-	local kreis = wurf and wurf:FindFirstChild("Wurfkreis")
-	local decal = kreis and kreis:FindFirstChild("Kreis")
+	local linie = wurf and wurf:FindFirstChild("PustLinie")
+	local decal = linie and linie:FindFirstChild("Linie")
 	local wasser = {}
 	local gel = map:FindFirstChild("Gelaende")
 	if gel then

@@ -13,7 +13,7 @@ local U = require(RS:WaitForChild("UIStil"))
 local N = require(RS:WaitForChild("NeuUI")) -- Look der Oberflaeche: Fenster, Knoepfe, Karten
 local S = require(RS:WaitForChild("ShopDaten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
-local FlugRegler, FlugKamera, Buehne = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugKamera")), require(RS:WaitForChild("Buehne")) -- Verformung, Schweife, Ton und Kamera im Flug (Einstellungen: FlugDaten)
+local FlugRegler, FlugKamera, Buehne, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugKamera")), require(RS:WaitForChild("Buehne")), require(RS:WaitForChild("FlugDaten")) -- Verformung, Schweife, Ton und Kamera im Flug (Einstellungen: FlugDaten)
 task.spawn(require(RS:WaitForChild("FlugTon")).laden)
 local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, res.spezial): Modul, Text, Farbe
 	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
@@ -927,8 +927,8 @@ local function sequenz(res, startPos, blase, innen, regler)
 		anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end })
 end
 
--- ===== Pusten: in den Kreis, waagerechte Leiste, Puste-Animation mit Blasenstab =====
--- Betritt man die Wurfplattform, gleitet die Figur in den goldenen Kreis (Blick Schlucht), Steuerung + Springen aus.
+-- ===== Pusten: auf der Linie, waagerechte Leiste, Puste-Animation mit Blasenstab =====
+-- Betritt man die goldene Linie vorne am Wurfdeck, bleibt die Figur dort stehen, wo sie sie betritt (Blick Schlucht), Steuerung + Springen aus.
 -- Leiste: Zeiger laeuft hin und her, Linksklick / Leertaste / Tippen / E stoppt. Mitte = MAX (x5 Glueck), siehe D.qualitaet.
 -- Danach: Charakter hebt den Blasenstab, pustet, Blase waechst und fliegt los (MAX: epische Fassung). Dann normaler Flug.
 local steuerung -- Roblox-Steuerung (falls vorhanden); sonst sperrt WalkSpeed = 0
@@ -994,15 +994,31 @@ U.icon("Tuer", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(12
 local zeigerWert, zeigerRichtung = 0, 1
 local function platte()
 	local wp = Map:FindFirstChild("Wurfplatz")
-	return wp and wp:FindFirstChild("Platte"), wp and wp:FindFirstChild("Wurfkreis")
+	return wp and wp:FindFirstChild("PustLinie"), wp and wp:FindFirstChild("Deck_Seite")
 end
-local function aufPlatte(hrp)
+local function aufLinie(hrp)
 	local pl = platte()
 	if not pl or not hrp then return false end
 	local d = pl.CFrame:PointToObjectSpace(hrp.Position)
-	return math.abs(d.X) < pl.Size.X / 2 and math.abs(d.Z) < pl.Size.Z / 2 and d.Y < 9
+	return math.abs(d.X) < pl.Size.X / 2 and math.abs(d.Z) < pl.Size.Z / 2 and d.Y > 0 and d.Y < 7
 end
-local function aufPustplatz() -- fuer pusten(): im Kreis und Grundstueck vorhanden
+local function linienPlatz(linie, x) -- Stelle auf der Linie: wo man sie betritt, aber nicht in Mitspielern und nicht ganz am Rand (dort verdecken Gelaender und Laterne die Kamera)
+	local besetzt = {}
+	for _, p in Players:GetPlayers() do
+		local h = p ~= spieler and p.Character and p.Character:GetAttribute("PustKreis") and p.Character:FindFirstChild("HumanoidRootPart")
+		if h then table.insert(besetzt, h.Position.X - linie.Position.X) end
+	end
+	x = math.clamp(x - linie.Position.X, -6, 6)
+	local bester, weg = x, math.huge
+	for n = -4, 4 do
+		local k = math.clamp(x + n * 3, -6, 6)
+		local frei = true
+		for _, b in besetzt do if math.abs(b - k) < 2.8 then frei = false end end
+		if frei and math.abs(k - x) < weg then bester, weg = k, math.abs(k - x) end
+	end
+	return linie.Position.X + bester
+end
+local function aufPustplatz() -- fuer pusten(): auf der Linie und Grundstueck vorhanden
 	return imKreis and meinGrundstueck() ~= nil
 end
 
@@ -1022,15 +1038,19 @@ local function kreisVerlassen(wegschicken)
 	if wegschicken then
 		mussRaus = true
 		local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
-		if hrp then hrp.CFrame = CFrame.lookAt(Vector3.new(0, hrp.Position.Y, -28), Vector3.new(0, hrp.Position.Y, -40)) end
+		local linie = platte()
+		if hrp and linie then -- ein paar Schritte hinter die Linie, Ruecken zur Schlucht
+			local ort = Vector3.new(hrp.Position.X, hrp.Position.Y, linie.Position.Z - linie.Size.Z / 2 - 4)
+			hrp.CFrame = CFrame.lookAt(ort, ort - Vector3.zAxis)
+		end
 	end
 end
 raus.Activated:Connect(function() if not pustetGerade then kreisVerlassen(true) end end)
 spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; if pustFigur then pustFigur:weg() pustFigur = nil end; pustLeiste.Visible, raus.Visible = false, false end)
 
 local function inKreisGleiten(hrp, hum)
-	local _, kreis = platte()
-	if not kreis then return end
+	local linie = platte()
+	if not linie then return end
 	imKreis = true
 	R.PustKreis:FireServer(true) -- Server: Tier aus der Hand, Mitspieler sehen die Wartepose
 	if pustFigur then pustFigur:weg() end
@@ -1040,8 +1060,8 @@ local function inKreisGleiten(hrp, hum)
 	hum.AutoRotate = false
 	if hum.WalkSpeed > 0 then gespeichertTempo = hum.WalkSpeed end
 	hum.WalkSpeed = 0
-	local bodenY = kreis.Position.Y + hum.HipHeight + hrp.Size.Y / 2
-	local ziel = CFrame.lookAt(Vector3.new(kreis.Position.X, bodenY, kreis.Position.Z), Vector3.new(kreis.Position.X, bodenY, kreis.Position.Z + 10))
+	local ort = Vector3.new(linienPlatz(linie, hrp.Position.X), linie.Position.Y + hum.HipHeight + hrp.Size.Y / 2, linie.Position.Z)
+	local ziel = CFrame.lookAt(ort, ort + Vector3.zAxis)
 	local von = hrp.CFrame
 	local t0 = os.clock()
 	while os.clock() - t0 < 0.3 and imKreis do
@@ -1054,12 +1074,22 @@ local function inKreisGleiten(hrp, hum)
 	zeigerWert, zeigerRichtung = 0, 1
 end
 
+local seiteWeg = false -- Gelaender + Laternen auf der Kameraseite sind beim Aufpusten ausgeblendet (nur fuer einen selbst)
 RunService.RenderStepped:Connect(function(dt)
+	local _, seite = platte()
+	if not pustetGerade then seiteWeg = false end
+	if seite then
+		local soll = if seiteWeg then 1 else 0
+		local ist = seite.LocalTransparencyModifier
+		if ist ~= soll then seite.LocalTransparencyModifier = ist + math.clamp(soll - ist, -dt * 3, dt * 3) end
+		local schild = seite.Parent:FindFirstChild("TextLabel", true) -- "HIER PUSTEN!" nur, solange man nicht selbst dort steht
+		if schild then schild.Visible = not imKreis end
+	end
 	local char = spieler.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hrp or not hum or hum.Health <= 0 then return end
-	local auf = aufPlatte(hrp)
+	local auf = aufLinie(hrp)
 	if not auf then mussRaus = false end
 	if auf and not imKreis and not mussRaus and not pustetGerade and meinGrundstueck() then
 		task.spawn(inKreisGleiten, hrp, hum)
@@ -1092,6 +1122,8 @@ local function pusteAnimation(res)
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	local head = char and char:FindFirstChild("Head")
 	if not (hrp and head) then return nil end
+	seiteWeg = true
+	local abflug = FlugDaten.startVor(hrp)
 	local episch = res.zone == "max"
 	local perfekt = res.zone == "perfekt"
 	-- Figur (Wartepose laeuft schon seit dem Betreten des Kreises): ganzer Koerper + Stab, siehe ReplicatedStorage/PusteFigur
@@ -1112,7 +1144,7 @@ local function pusteAnimation(res)
 		end, flug = function(lauf, ab, los) -- der Flug-Regler ist schon beim Pusten dabei
 			flieger = FlugRegler.neu({ art = res.spezial, blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = ab, los = los, eigen = true, groesse = modul.GROESSE, gold = episch })
 			return flieger
-		end, tor = workspace.Map.Wurfplatz:FindFirstChild("Deck_Ring"), figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = Vector3.new(0, 9, 0),
+		end, figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = abflug,
 			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
 			local schrift = grosserText(spezial.text, res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", spezial.farbe)
 			schrift.Parent.Position = UDim2.new(0.5, -350, 0.03, 0) -- ganz oben, damit die Blase frei bleibt
@@ -1120,6 +1152,7 @@ local function pusteAnimation(res)
 		end }
 		local b, i, z = modul.eigen(o)
 		flugAnzeigen = o.hud
+		seiteWeg = false
 		return b, i, z, flieger
 	end
 	local regler
@@ -1275,7 +1308,8 @@ local function pusteAnimation(res)
 		funken:Emit(if episch then 50 else 22)
 		task.delay(0.8, function() scheibe:Destroy() end)
 	end
-	local ziel = Vector3.new(0, 9, 0)
+	local ziel = abflug
+	seiteWeg = false
 	if episch then -- Druckwelle, Wackeln, Konfetti
 		local welle = neu("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 2, 2), CFrame = CFrame.new(hrp.Position - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.Neon, Color = rgb(255, 225, 120), Transparency = 0.2, Parent = seqOrdner })
 		TweenService:Create(welle, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Size = Vector3.new(0.2, 40, 40), Transparency = 1 }):Play()
@@ -1566,7 +1600,7 @@ local tutText = text({ Size = UDim2.fromOffset(760, 40), Position = UDim2.new(0.
 local tutPfeil = U.icon("PfeilHoch", { Size = UDim2.fromOffset(60, 50), Position = UDim2.new(0.5, -30, 1, -175), Rotation = 180, Visible = false, Parent = gui })
 local TUT_TEXT = {
 	"Geh zum Trainingsplatz beim Tier-Index und stell dich auf eine Platte!",
-	"Geh zum Wurfplatz und puste deine erste Blase!",
+	"Stell dich vorne am Steg auf die goldene Linie und puste deine erste Blase!",
 	"Klick dein Tier im Rucksack an und stell es ins Gehege!",
 }
 local a0 = Instance.new("Attachment")
@@ -1589,7 +1623,7 @@ RunService.Heartbeat:Connect(function()
 	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
 	local g = meinGrundstueck()
 	local wp = Map:FindFirstChild("Wurfplatz")
-	local ziel = if schritt == 1 then (hrp and freieMaschine(hrp.Position)) else (wp and wp:FindFirstChild("Platte"))
+	local ziel = if schritt == 1 then (hrp and freieMaschine(hrp.Position)) else (wp and wp:FindFirstChild("PustLinie"))
 	if hrp and ziel then
 		a0.WorldPosition = hrp.Position - Vector3.new(0, 2.5, 0)
 		a1.WorldPosition = ziel.Position + Vector3.new(0, 0.6, 0)

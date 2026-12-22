@@ -43,7 +43,7 @@ end)
 
 -- Blase fliegt die gleiche Bahn wie beim Spieler selbst, landet und zerplatzt
 local function fliegen(p, b, innen, regler, groesse, weite, drift, dauer)
-	FlugRegler.flug({ regler = regler, blase = b, innen = innen, start = FlugDaten.START, weite = weite, drift = drift, dauer = dauer, groesse = groesse, jeBild = function()
+	FlugRegler.flug({ regler = regler, blase = b, innen = innen, start = FlugDaten.startVor(p.Character and p.Character:FindFirstChild("HumanoidRootPart")), weite = weite, drift = drift, dauer = dauer, groesse = groesse, jeBild = function()
 		if not p.Parent then b:Destroy() end -- Spieler ist gegangen
 	end })
 	if not b.Parent then return end
