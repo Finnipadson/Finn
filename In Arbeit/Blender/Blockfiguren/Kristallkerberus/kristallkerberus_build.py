@@ -1,7 +1,8 @@
-"""Kristallkerberus - three-headed crystal wolf (boss), built with the blocky-figure skills (/blockfigur bau) from
-Konzept/kristallkerberus_konzept.webp (4 views, 8 boxes incl. TOP VIEW + pedestal) and Konzept/kristallkerberus_details.webp (8 detail boxes).
+"""Kristallkerberus VERSION 2 - three-headed crystal wolf (boss), rebuilt from scratch with /blockfigur bau from
+Konzept/kristallkerberus_konzept.webp (4 views + boxes), kristallkerberus_details.webp (8 detail boxes) and
+kristallkerberus_ansichten.webp (8 views, new). Version 1 (12.12.2026) is in the git history.
 
-Headless: blender -b --factory-startup --python kristallkerberus_build.py -- <ABSOLUTE Renders> [sheet|still|score|blend|all]
+Headless: blender -b --factory-startup --python kristallkerberus_build.py -- <ABSOLUTE Renders> [quick|sheet|still|score|blend|all]
 """
 import sys, os, math, random, importlib
 KIT_DIR = globals().get("KIT_DIR") or os.path.expanduser(r"~/.claude/skills/stud-style/scripts")
@@ -9,298 +10,393 @@ sys.path.insert(0, os.path.abspath(KIT_DIR))
 import blocky_kit as bk; importlib.reload(bk)
 import blocky_parts as bp; importlib.reload(bp)
 bk.WELD = True
+import bpy
 from mathutils import Vector, Matrix
 
 NAME = "Kristallkerberus"
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 
 # ---------------------------------------------------------------- PLAN
-# category boss, preset abyss (ice), round charcoal plate with gear ring, cyan glow line, crystal clusters, 3 floating crystals on a dashed orbit.
-# Model faces -Y, its LEFT = +X, mirror-symmetrical (3/4 + FRONT + TOP win over the SIDE view, which draws the far legs staggered).
-# ALL COORDINATES ARE SHEET PIXELS (100 px = 1 BU):  x = front view column - 190.5 (+ = its left = image right),
-#   col = column of the SIDE view (smaller = further forward; 640 = 0), row = sheet row (445 = ground, the plate floor).
-# Measured (sheet px): front 17..364 x 18..445 (w/h 0.81), side 391..875 x 31..445 (w/h 1.17), back 904..1182 (w/h 0.68).
-#   centre head: eye row 133 / side col 440, crest tip row 18, cheeks +-83, snout tip col 393; side heads: x +-115, eye row 190, col 482, scale 0.72, yaw 22 deg out
-#   front legs x +-105 (col 535), hind legs x +-80 (col 805), cuffs rows 365-408, paws 408-445, body top row 195-220, belly row 330
-#   tail root (col 790, row 225), fan cols 735-895 rows 58-245, back view width +-65
-# PARTS LIST (detail checklist): 3 heads (each: crest 5 crystals, forehead diamond on the centre head, 2 ears with indigo inside, V brow of 2 charcoal plates,
-#   2 red slanted eyes + highlight, white muzzle + cheek fur 5 blades per side, black nose, open jaw: 2 long upper fangs + 4 small, 2 lower fangs + 2 small, pink tongue,
-#   back-of-head mane 7 dark blades), neck + mane, chest mane 4 rows of white blades + V tip, chest gem (charcoal frame + cyan diamond),
-#   2 shoulder clusters (3 crystals) + 2 leg crystals per front leg, front-leg diamond in charcoal frame, 4 cuffs (charcoal, 2 cyan glow lines, 3 front + 2 side
-#   studs, 4 corner spikes), 4 paws with 3 cyan claws = 12, 2 hip plates (octagon + cyan C line) + thigh diamond, spine ridge 7 crystals + 6 charcoal spikes,
-#   tail fan 8 cyan + 5 indigo blades.
-PLAN = {"category": "boss", "preset": "abyss"}
-COL = dict(main="#2B3576", main2="#33408A", shade="#232B62", print="#4152A3", second="#24263A", metal="#6C7190", white="#EEF1F8", white2="#C9CDE0",
-           pink="#C8456E", tongue="#E27A98", mouth="#A8355F")
-LIGHT, FLOOR, GROW, Y0 = 2.3, 0.30, 445, 640
-M, P, D = {}, {}, {}
+# Model faces -Y, its LEFT = +X, mirror-symmetrical. BODY COORDINATES ARE SHEET-1 PIXELS (100 px = 1 BU):
+#   x = front column - 192, col = SIDE view column (smaller = further forward), row = sheet row (445 = ground).
+# HEAD COORDINATES ARE SHEET-2 PIXELS (boxes CENTRE HEAD FRONT / SIDE share their rows): x = column - 217, y = side column - 565, z = 230 - row.
+# PARTS LIST: 3 heads (3 crest crystals + 1 behind, forehead gem, 2 framed ears, 2 brows, 2 red eyes with bright core, bridge, nose, muzzle,
+#   3 white cheek blades + 1 indigo blade per side, 2 fangs + 3 front + 3 side teeth above, 2 fangs + 2 front + 2 side teeth below, tongue, open jaw, ruff),
+#   3 necks of bricks, chest wreath (15 radiating blades + side fur), chest gem in charcoal frame, 2 x 3 shoulder crystals, brick body,
+#   4 spine crystals + charcoal pairs + 2 indigo tips, 4 legs of bricks, 4 cuffs (octagon, 2 glow lines, pyramids all round), 4 paws x 3 claws,
+#   front-leg diamonds + outer leg crystals, 2 hook-shaped hip plates with glow line, thigh diamonds, tail (indigo blades inside, cyan fan outside), gear pedestal.
+PLAN = {"category": "boss", "preset": "studio"}
+COL = dict(main="#414FAE", main2="#38459E", main3="#2C367F", lite="#5768CC", shade="#28306E", dark="#1A2050", second="#30324A", second2="#4A4C68", second3="#1E1F32", metal="#9A9CB4", metal2="#5E607A",
+           white="#F0F2FA", white2="#C6CBE4", white3="#A6ACCE", pink="#E0608C", pink2="#C8456E", mouth="#3A1030")
+LIGHT, FLOOR, GROW, Y0, X0 = 1.42, 0.36, 445, 640, 192
+M, P, D, K = {}, {}, {}, {}
 V = Vector
 
 def p3(x, col, row): return V((x / 100, (col - Y0) / 100, (GROW - row) / 100 + FLOOR))
 def part(key, pivot, parent=None, frame=None):
-    """Part + its print part (eyes, glow lines: no ink outline, no bevel). frame = local coordinate system (heads)."""
+    """Part key + print part (eyes, glow lines: no outline) + crystal part (light facet edges, navy outline)."""
     q = P[key] = bp.FPart(f"{NAME}_{key}", pivot, P.get(parent))
     d = D[key] = bp.FPart(f"{NAME}_{key}_Print", pivot, q, outline=False, bevel=False)
-    if frame is not None: q.frame = d.frame = frame
-    return q, d
+    k = K[key] = bp.FPart(f"{NAME}_{key}_Crystal", pivot, q)
+    if frame is not None: q.frame = d.frame = k.frame = frame
+    return q, d, k
 
 def _materials():
     h = bk.hex2lin
-    M.update({k: bk.stud_mat(f"{NAME}_{k}", h(c), studs=False, rough=0.5) for k, c in COL.items()}, ink=bk.stud_mat(f"{NAME}_Core", h("#0A0C1E"), studs=False, rough=0.9))
-    for k in ("main", "main2", "shade"): M[k] = bk.stud_mat(f"{NAME}_{k}S", h(COL[k]), studs=True, rough=0.55, cell=0.2, stud=0.42, contrast=0.55)
-    M["edge"] = bk.stud_mat(f"{NAME}_edge", h("#5A6BC0"), studs=False, rough=0.45)
-    def glow(k, hx, e, base=0.55):
-        c = h(hx)[:3]; m = M[k] = bk.glow_mat(f"{NAME}_{k}", c, e); bk._principled(m).inputs['Base Color'].default_value = (*[x * base for x in c], 1); bk._principled(m).inputs['Roughness'].default_value = 0.3
-    for k, hx, e in (("pale", "#D2F7FF", 0.55), ("rim", "#8FE6FF", 0.5), ("mid2", "#4CC9F5", 0.5), ("mid", "#33B0EC", 0.45), ("deep2", "#2290D6", 0.4), ("deep", "#176BB4", 0.35),
-                     ("glow", "#56D8FF", 2.2), ("eye", "#FF2B2B", 1.6), ("hl", "#FFFFFF", 3.0)): glow(k, hx, e, 0.6 if k == "eye" else 0.1 if k in ("glow", "hl") else 0.55)
+    M.update({k: bk.stud_mat(f"{NAME}_{k}", h(c), studs=False, rough=0.6) for k, c in COL.items()})
+    M["ink"] = bk.stud_mat(f"{NAME}_Core", h("#0E1230"), studs=False, rough=0.9)
+    for k in ("main", "main2", "main3"): M[k] = bk.stud_mat(f"{NAME}_{k}S", h(COL[k]), rough=0.6, cell=0.2, stud=0.42, contrast=1.0)
+    for k, c in COL.items():                                       # soft self light: shadows stay blue / lilac like in the sheets, never black
+        bs = bk._principled(M[k]); bs.inputs['Emission Color'].default_value = (*h(c), 1); bs.inputs['Emission Strength'].default_value = 0.35 if k.startswith('white') else 0.28
+    M["edge"] = bk.stud_mat(f"{NAME}_edge", h("#5E6DC8"), studs=False, rough=0.5)
+    M["edgeW"] = bk.stud_mat(f"{NAME}_edgeW", h("#FFFFFF"), studs=False, rough=0.5)
+    M["edgeD"] = bk.stud_mat(f"{NAME}_edgeD", h("#5A5C78"), studs=False, rough=0.5)
+    def glow(k, hx, e, base):
+        c = h(hx)[:3]; m = M[k] = bk.glow_mat(f"{NAME}_{k}", c, e); bs = bk._principled(m); bs.inputs['Base Color'].default_value = (*[x * base for x in c], 1); bs.inputs['Roughness'].default_value = 0.35
+    for k, hx, e in (("pale", "#A8F7FF", 0.78), ("rim", "#62EDFF", 0.74), ("mid2", "#2ADFFF", 0.72), ("mid", "#0ECBFA", 0.7), ("deep2", "#0AA9EE", 0.66), ("deep", "#0C88D8", 0.6), ("edgeC", "#D8FDFF", 0.9)): glow(k, hx, e, 0.22)
+    for k, hx, e in (("glow", "#45E4FA", 1.0), ("eye", "#FF1818", 1.1), ("hot", "#FFE9E4", 1.5)): glow(k, hx, e, 0.1)
+    m = M["inkblue"] = bk.outline_mat().copy(); m.name = f"{NAME}_InkBlue"; bs = bk._principled(m)
+    for i in ('Base Color', 'Emission Color'): bs.inputs[i].default_value = (*h("#12307E"), 1)
 
-# ---------------------------------------------------------------- shared shapes (work in any part frame)
-def box(q, c, s, mat, taper=1.0):
-    """Axis box centre c, size s; taper < 1 = smaller top."""
-    (x, y, z), (a, b, h) = c, (s[0] / 2, s[1] / 2, s[2] / 2); t = taper
-    bp.hexa(q, [V((x - a, y - b, z - h)), V((x + a, y - b, z - h)), V((x + a, y + b, z - h)), V((x - a, y + b, z - h))],
-            [V((x - a * t, y - b * t, z + h)), V((x + a * t, y - b * t, z + h)), V((x + a * t, y + b * t, z + h)), V((x - a * t, y + b * t, z + h))], mat)
-def frame_of(u, n):
-    """Orthonormal (u, side, n) for a blade along u whose flat side faces n."""
+# ---------------------------------------------------------------- shapes
+def face(q, co, mat, n):
+    """One face whose normal looks along n."""
+    c = bp._tf(q, co); mid = sum(c, V()) / len(c); nn = (q._m().to_3x3().inverted().transposed() @ V(n)).normalized(); bp._face(q, c, mat, mid - nn)
+def fr(u, n):
     u = V(u).normalized(); n = V(n); n = (n - u * n.dot(u)).normalized(); return u, u.cross(n), n
-def wedge(q, root, tip, w, th, n, mat, tipw=0.12, mid=0.45, midk=1.0):
-    """Pointed flat blade root -> tip: rectangular root w x th, widest at `mid`, sharp end. Flat side faces n."""
-    root, tip = V(root), V(tip); u, s, n = frame_of(tip - root, n)
-    rect = lambda c, k, kt: [c + s * (a * w / 2 * k) + n * (b * th / 2 * kt) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    bp.loft(q, [rect(root, 0.9, 1.0), rect(root + (tip - root) * mid, midk, 0.8), rect(tip, tipw, 0.3)], mat)
-def pyr(q, c, n, w, h, mat, up=(0, 0, 1)):
-    """Square pyramid on a surface (studs, spikes)."""
-    c, n = V(c), V(n).normalized(); a = V(up) - n * n.dot(V(up))
-    if a.length < 1e-3: a = V((1, 0, 0)) - n * n.x
-    a = a.normalized(); b = n.cross(a)
-    bp.loft(q, [[c + (a * x + b * y) * w / 2 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [c + n * h + (a * x + b * y) * 0.02 * w for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]], mat)
-def cut(q, base, tip, w, n=(0, -1, 0.2), **k): bp.cut(q, V(base), V(tip), w, n, M, **k)
-CRY = lambda: [M[c] for c in ("pale", "mid2", "deep2", "deep", "mid", "rim")]
-def diamond(q, c, ax_u, ax_v, n, hw, hh, depth, mats=None, frame=None, fk=1.3, fdepth=None):
-    """Flat cut diamond on a surface: centre c, half width hw along ax_u, half height hh along ax_v, raised by depth along n;
-    frame = charcoal frame material (wider ring behind)."""
-    c, u, v, n = V(c), V(ax_u).normalized(), V(ax_v).normalized(), V(n).normalized(); R = lambda k, e: [c + n * e + u * (x * hw * k) + v * (y * hh * k) for x, y in ((0, 1), (1, 0), (0, -1), (-1, 0))]
-    if frame is not None: bp.loft(q, [R(fk, -depth * 0.6), R(fk, fdepth if fdepth is not None else depth * 0.35)], frame)
-    bp.loft(q, [R(1.0, -depth * 0.5), R(1.0, depth * 0.45), R(0.1, depth)], mats or (lambda j: CRY()[j % 6]))
+def fur(q, root, tip, w, n, hi, lo, th=None, mid=0.42, rk=0.72, bow=None, back=None, k2=None, ink=0.0):
+    """Chunky pointed blade with a ridge: upper facet `hi`, lower facet `lo`. bow = vector of the bend; n = side the ridge looks to."""
+    root, tip = V(root), V(tip); L = (tip - root).length; u, s, n = fr(tip - root, n); s = s if s.z + 0.3 * abs(s.x) * (1 if s.x * root.x < 0 else -1) >= 0 else -s; th = th if th is not None else w * 0.28; bow = V(bow or (0, 0, 0))
+    def ring(t, k):
+        c = root + (tip - root) * t + bow * (4 * t * (1 - t)); a, b = w / 2 * k, th * max(k, 0.05)
+        return [c + s * a, c + n * b, c - s * a, c - s * a * 0.6 - n * b * 0.9, c + s * a * 0.6 - n * b * 0.9]
+    T = [(0, rk), (mid, 1.0)] + ([(mid + (1 - mid) * 0.5, k2 or 0.62)] if bow.length > 0 else []) + [(1, 0.03)]
+    b = back or lo
+    if ink:                                                        # thin dark twin behind the blade = drawn line where blades overlap
+        c = lambda t, k, e: [root + (tip - root) * t + s * (a * (w / 2 * k + ink)) - n * (th * 0.35 + e) for a in (1, -1)]
+        t1 = tip + u * ink * 1.6; bp.loft(q, [c(t, k, 0) + c(t, k, ink * 0.5)[::-1] for t, k in T[:-1]] + [[t1 + s * ink * 0.2, t1 - s * ink * 0.2, t1 - s * ink * 0.2 - n * ink * 0.5, t1 + s * ink * 0.2 - n * ink * 0.5]], M["ink"])
+    bp.loft(q, [ring(t, k) for t, k in T], lambda j: (hi, lo, lo, b, b)[j])
+def cry(k, base, tip, w, n=(0, -1, 0.2), waist=0.52, foot=0.6, th=0.8):
+    """Cut crystal as drawn: narrow foot, wide shoulders, pale point."""
+    bp.cut(k, V(base), V(tip), w, n, M, cols=(("mid2", "deep2", "deep", "deep", "deep2", "mid"), ("pale", "mid", "deep2", "deep2", "mid2", "rim")), waist=waist, foot=foot, th=th)
+def claw_(k, base, tip, w, n):
+    """Claw: light upper half, saturated lower half (light comes from above)."""
+    b, t = V(base), V(tip); u, sd, n = fr(t - b, n); sd = sd if sd.x > 0 else -sd
+    R = lambda x, q, o: [b + (t - b) * x + (n * (math.cos(a) * 0.9 + o) + sd * math.sin(a)) * w / 1.732 * q for a in [math.pi / 3 * i for i in range(6)]]
+    C = (("rim", "mid2", "deep2", "deep2", "rim", "pale"), ("mid", "deep2", "deep", "deep", "mid", "mid2"))
+    bp.shell(k, [R(0, 0.42, -0.1), R(0.42, 1.0, 0.14), R(1, 0.03, 0)], M, lambda i, j: C[i][j], ("rim", "deep"))
+def leafc(k, base, tip, w, n, bow=(0, 0, 0), th=0.42, foot=0.5, mid=0.42, k2=0.74):
+    """Curved crystal blade of the tail fan: broad side to n, ridge in the middle, pale point."""
+    b, t = V(base), V(tip); u, sd, n = fr(t - b, n); sd = sd if sd.z + 0.4 * sd.y > 0 else -sd; bow = V(bow)
+    R = lambda x, q: [b + (t - b) * x + bow * (4 * x * (1 - x)) + (sd * p + n * r * th) * (w / 2 * q) for p, r in ((1, 0), (0.12, 1), (-1, 0), (0.12, -1))]
+    C = (("mid2", "mid", "mid", "mid2"), ("rim", "mid2", "mid2", "rim"), ("pale", "rim", "rim", "pale"))
+    bp.shell(k, [R(0, foot), R(mid, 1), R(mid + (1 - mid) * 0.48, k2), R(1, 0.02)], M, lambda i, j: C[i][j], ("deep2", "pale"))
+def cap4(k, c, u, v, n, hw, hh, depth, mats=("pale", "mid", "mid2", "rim")):
+    """Four-facet diamond lying on a surface. Facets: upper right, lower right, lower left, upper left."""
+    c, u, v, n = V(c), V(u).normalized(), V(v).normalized(), V(n).normalized(); R = [c + v * hh, c + u * hw, c - v * hh, c - u * hw]; top = c + n * depth; lo = c - n * depth * 0.5
+    for j in range(4): a, b = R[j], R[(j + 1) % 4]; o = (a + b) / 2 - c; face(k, [a, b, top], M[mats[j]], n + o.normalized() * 0.3); face(k, [a, b, lo], M["deep"], o - n * 0.01)
+def frame4(q, c, u, v, n, hw, hh, bar, depth, mat, mat2):
+    """Raised charcoal diamond frame (outer half sizes hw, hh; bar = width as part of the size)."""
+    c, u, v, n = V(c), V(u).normalized(), V(v).normalized(), V(n).normalized(); R = lambda k, e: [c + n * e + (v * hh, u * hw, -v * hh, -u * hw)[j] * k for j in range(4)]
+    A, B, C, E = R(1.0, -depth), R(1.0, depth * 0.5), R(1 - bar * 0.45, depth), R(1 - bar, depth * 0.55)
+    for j in range(4):
+        i = (j + 1) % 4; o = ((A[j] + A[i]) / 2 - (c - n * depth)).normalized(); mm = mat2 if j in (0, 3) else mat
+        face(q, [A[j], A[i], B[i], B[j]], mat, o); face(q, [B[j], B[i], C[i], C[j]], mm, n + o * 0.5); face(q, [C[j], C[i], E[i], E[j]], mat, n - o * 0.5)
+    face(q, E, M["second3"], n); face(q, A, mat, -n)
+def pyr(q, c, n, w, h):
+    """Four-sided stud / spike with light and dark facets."""
+    c, n = V(c), V(n).normalized(); a = V((0, 0, 1)) - n * n.z; a = a.normalized(); b = n.cross(a); R = [c - n * 0.02 + (a, b, -a, -b)[j] * w / 2 for j in range(4)]; t = c + n * h
+    for j in range(4): i = (j + 1) % 4; face(q, [R[j], R[i], t], M["metal"] if j in (0, 3) else M["metal2"], (R[j] + R[i]) / 2 - c + n * 0.2)
+    face(q, R, M["metal2"], -n)
+def bricks(q, R, ts, N, seed=1, th=0.58, gap=0.7, mats=None, phase=0.0, core=0.7, rough=1.6):
+    """Masonry of plates: R(t, angle, k, e) = surface point. Staggered joints, every plate a bit in or out, dark core behind."""
+    rnd = random.Random(seed); mats = mats or [M[x] for x in ("main", "main2", "main", "main3", "main2")]
+    for i, (a, b) in enumerate(zip(ts, ts[1:])):
+        g = (b - a) * 0.02
+        for j in range(N):
+            a0, a1 = [phase + 360 / N * (j + d + 0.5 * (i % 2)) for d in (0, 1)]; e = rnd.uniform(-rough, rough); e2 = e + rnd.uniform(-rough, rough) * 0.5; m = rnd.choice(mats)
+            def pq(t, kk, x):
+                A, B = R(t, a0, kk, x), R(t, a1, kk, x); w = (B - A) * min(0.2, 0.0045 / max((B - A).length, 1e-4)); return A + w, B - w
+            i0, i1 = pq(a + g, th, 0); i3, i2 = pq(b - g, th, 0); o0, o1 = pq(a + g, 1, e); o3, o2 = pq(b - g, 1, e2)
+            bp.hexa(q, [i0, i1, i2, i3], [o0, o1, o2, o3], m)
+    bp.loft(q, [[R(t, 360 / 16 * j, core, 0) for j in range(16)] for t in ts], M["ink"])
+def lerp(tab, t):
+    for a, b in zip(tab, tab[1:]):
+        if t <= b[0]: f = max(0.0, (t - a[0]) / (b[0] - a[0])); return [x + (y - x) * f for x, y in zip(a[1:], b[1:])]
+    return list(tab[-1][1:])
+SE = lambda v, p: math.copysign(abs(v) ** p, v)
 def mir(fn):
     for s in (1, -1): fn(s)
 
-# ---------------------------------------------------------------- head (local px: x = its left, y = forward is NEGATIVE, z = up; origin = eye level, eye plane)
-def head(q, d, j, big):
-    m, m2, sh, wh, wh2, dk, ink = M["main"], M["main2"], M["shade"], M["white"], M["white2"], M["second"], M["ink"]
-    # skull: crown + lower skull + back block (chamfered)
-    bp.hexa(q, [V((-56, -12, -6)), V((56, -12, -6)), V((58, 72, -6)), V((-58, 72, -6))], [V((-44, -6, 42)), V((44, -6, 42)), V((46, 62, 40)), V((-46, 62, 40))], m)
-    bp.hexa(q, [V((-50, -6, -36)), V((50, -6, -36)), V((52, 74, -30)), V((-52, 74, -30))], [V((-60, -10, -5)), V((60, -10, -5)), V((60, 74, -5)), V((-60, 74, -5))], m2)
-    bp.hexa(q, [V((-48, 60, -34)), V((48, 60, -34)), V((40, 104, -28)), V((-40, 104, -28))], [V((-46, 60, 36)), V((46, 60, 36)), V((36, 100, 26)), V((-36, 100, 26))], sh)
-    bp.loft(q, [[V((x * 0.86, y, z)) for x, y in ((-56, -8), (56, -8), (58, 70), (-58, 70))] for z in (-30, 36)], ink)       # dark core: no holes between blocks
-    # snout: indigo bridge on top, white muzzle, black nose
-    bp.hexa(q, [V((-15, -10, 2)), V((15, -10, 2)), V((11, -58, -10)), V((-11, -58, -10))], [V((-12, -10, 16)), V((12, -10, 16)), V((9, -58, -2)), V((-9, -58, -2))], m)
-    bp.hexa(q, [V((-30, -6, -34)), V((30, -6, -34)), V((16, -60, -31)), V((-16, -60, -31))], [V((-24, -6, -2)), V((24, -6, -2)), V((12, -60, -8)), V((-12, -60, -8))], wh)
-    for s in (1, -1): bp.hexa(q, [V((s * 24, -6, -30)), V((s * 31, -4, -30)), V((s * 18, -58, -28)), V((s * 15, -60, -28))], [V((s * 24, -6, -4)), V((s * 31, -4, -10)), V((s * 18, -58, -14)), V((s * 12, -60, -10))], wh2)
-    bp.hexa(q, [V((-14, -52, -22)), V((14, -52, -22)), V((12, -72, -19)), V((-12, -72, -19))], [V((-16, -52, 4)), V((16, -52, 4)), V((14, -74, -1)), V((-14, -74, -1))], dk)
-    # mouth cavity (dark pink) + pink back wall
-    bp.hexa(q, [V((-23, -6, -80)), V((23, -6, -80)), V((14, -54, -80)), V((-14, -54, -80))], [V((-23, -6, -34)), V((23, -6, -34)), V((14, -54, -34)), V((-14, -54, -34))], M["mouth"]); box(q, (0, -6, -56), (40, 6, 38), M["pink"])
+# ---------------------------------------------------------------- head (sheet-2 pixels)
+def head(q, d, k, j, jk):
+    m, m2, m3, li, sh, dk, dk2, W, W2, W3 = [M[x] for x in ("main", "main2", "main3", "lite", "shade", "second", "second2", "white", "white2", "white3")]
+    oct_ = lambda y, hw, z0, z1, c=0.3: [V((x, y, z)) for x, z in ((-hw, z0 + (z1 - z0) * c), (-hw * (1 - c), z0), (hw * (1 - c), z0), (hw, z0 + (z1 - z0) * c), (hw, z1 - (z1 - z0) * c), (hw * (1 - c), z1), (-hw * (1 - c), z1), (-hw, z1 - (z1 - z0) * c))]
+    # skull, bridge, muzzle, nose
+    bp.loft(q, [oct_(-36, 22, -14, 16), oct_(6, 42, -34, 48), oct_(75, 82, -55, 88), oct_(135, 88, -80, 92), oct_(185, 74, -78, 78)], lambda i: (m2, m3, m2, m2, m, m, m, m)[i])
+    bp.hexa(q, [V((-23, -82, -16)), V((23, -82, -16)), V((28, -14, -12)), V((-28, -14, -12))], [V((-20, -82, -3)), V((20, -82, -3)), V((22, -14, 10)), V((-22, -14, 10))], li)
+    mz = lambda y, hw, z0, z1: [V((x, y, z)) for x, z in ((-hw, z0 + 8), (-hw + 7, z0), (hw - 7, z0), (hw, z0 + 8), (hw, z1 - 12), (hw * 0.62, z1), (-hw * 0.62, z1), (-hw, z1 - 12))]
+    bp.loft(q, [mz(-101, 40, -56, -17), mz(-88, 49, -62, -12), mz(-14, 57, -48, -13), mz(36, 62, -48, -16)], lambda i: (W2, W2, W2, W2, W, W, W, W)[i])
+    nz = lambda y, a, z0, z1: [V((x, y, z)) for x, z in ((-a * 0.55, z0), (a * 0.55, z0), (a, z0 + 12), (a, z1 - 4), (a - 5, z1), (-a + 5, z1), (-a, z1 - 4), (-a, z0 + 12))]
+    bp.loft(q, [nz(-113, 18, -32, -14), nz(-108, 24, -38, -10), nz(-78, 24, -36, -6)], lambda i: (dk, dk, dk, dk2, dk2, dk2, dk, dk)[i])
+    bp.hexa(q, [V((-12, -106, -44)), V((12, -106, -44)), V((12, -88, -44)), V((-12, -88, -44))], [V((-13, -107, -34)), V((13, -107, -34)), V((13, -88, -34)), V((-13, -88, -34))], dk)
+    bp.hexa(d, [V((-1.6, -103, -60)), V((1.6, -103, -60)), V((1.6, -90, -60)), V((-1.6, -90, -60))], [V((-1.6, -104, -42)), V((1.6, -104, -42)), V((1.6, -90, -42)), V((-1.6, -90, -42))], M["ink"])
+    # mouth cavity (behind the tongue) and palate
+    bp.hexa(q, [V((-41, 34, -128)), V((41, 34, -128)), V((44, 62, -112)), V((-44, 62, -112))], [V((-46, 6, -47)), V((46, 6, -47)), V((50, 62, -47)), V((-50, 62, -47))], M["mouth"])
+    bp.hexa(q, [V((-34, -86, -65)), V((34, -86, -65)), V((44, 0, -51)), V((-44, 0, -51))], [V((-34, -86, -58)), V((34, -86, -58)), V((44, 0, -44)), V((-44, 0, -44))], M["mouth"])
+    tooth = lambda pq, x, y, z, ln, w, yy=0.0: fur(pq, (x, y, z), (x * 0.97, y + yy, z + ln), w, (0.25 * (1 if x > 0 else -1 if x < 0 else 0), -1, 0), W, W2, th=w * 0.38, mid=0.3, rk=0.95)
+    block = lambda pq, x, y, z0, z1, a, b: bp.hexa(pq, [V((x - a * 0.8, y - b, z0)), V((x + a * 0.8, y - b, z0)), V((x + a * 0.8, y + b, z0)), V((x - a * 0.8, y + b, z0))], [V((x - a, y - b, z1)), V((x + a, y - b, z1)), V((x + a, y + b, z1)), V((x - a, y + b, z1))], W)
+    for x in (-15, 0, 15): block(q, x, -90, -74, -58, 6, 4)
     def side(s):
-        # white face plates under the eyes + cheek fur blades (flat side to the FRONT: broad in the front view)
-        bp.hexa(q, [V((s * 26, -14, -38)), V((s * 54, -12, -38)), V((s * 56, 10, -38)), V((s * 26, 10, -38))], [V((s * 24, -16, -6)), V((s * 56, -14, -6)), V((s * 58, 10, -6)), V((s * 24, 10, -6))], wh)
-        for i, (r, t, w) in enumerate((((40, 8, 2), (88, 2, 6), 26), ((42, 8, -12), (90, 4, -24), 26), ((40, 6, -27), (84, 2, -44), 24), ((36, 2, -40), (66, -4, -62), 20))):
-            wedge(q, V((s * r[0], r[1] - i, r[2])), V((s * t[0], t[1] - i, t[2])), w, 12, (0, -1, 0.1), wh if i % 2 == 0 else wh2)
-        # brow: thick charcoal plate, inner end LOW (V), in front of the eye
-        bp.hexa(q, [V((s * 5, -22, 6)), V((s * 64, -20, 22)), V((s * 64, -20, 40)), V((s * 5, -22, 24))], [V((s * 5, -4, 6)), V((s * 62, -2, 22)), V((s * 62, -2, 40)), V((s * 5, -4, 24))], dk)
-        # eye: dark socket, red slanted wedge (thick outer end), wraps round the outer corner so it reads from the side
-        bp.hexa(q, [V((s * 12, -16, -8)), V((s * 50, -14, -2)), V((s * 50, -14, 16)), V((s * 12, -16, 8))], [V((s * 12, -10, -8)), V((s * 52, -8, -2)), V((s * 52, -8, 16)), V((s * 12, -10, 8))], dk)
-        e = [V((s * 16, 0, -1)), V((s * 47, 0, 5)), V((s * 47, 0, 14)), V((s * 24, 0, 6))]
-        bp.hexa(d, [p + V((0, -19, 0)) for p in e], [p + V((0, -15, 0)) for p in e], M["eye"])
-        bp.hexa(d, [V((s * 47, -17, 5)), V((s * 51, -17, 5)), V((s * 51, -2, 6)), V((s * 47, -2, 6))], [V((s * 47, -17, 14)), V((s * 53, -17, 14)), V((s * 53, -2, 13)), V((s * 47, -2, 13))], M["eye"])
-        box(d, (s * 40, -20, 10), (4, 2, 4), M["hl"])
-        # ears: charcoal pyramid + indigo inside
-        bp.loft(q, [[V((s * 46, 10, 30)), V((s * 80, 10, 30)), V((s * 80, 44, 30)), V((s * 46, 44, 30))], [V((s * 83, 30, 92)), V((s * 84, 30, 92)), V((s * 84, 31, 92)), V((s * 83, 31, 92))]], dk)
-        bp.loft(q, [[V((s * 52, 6, 36)), V((s * 74, 6, 36)), V((s * 74, 12, 36)), V((s * 52, 12, 36))], [V((s * 78, 22, 80)), V((s * 79, 22, 80)), V((s * 79, 23, 80)), V((s * 78, 23, 80))]], m2)
-        # teeth: long upper fang, small upper teeth, lower fang + small lower tooth (lower ones in the jaw part)
-        wedge(q, V((s * 16, -52, -30)), V((s * 15, -54, -60)), 10, 7, (0, -1, 0), wh, 0.1, 0.3)
-        for x, y in ((5, -58), (10, -57), (21, -40), (25, -26)): wedge(q, V((s * x, y, -31)), V((s * x, y - 1, -42)), 5, 5, (0, -1, 0), wh, 0.1, 0.3)
-        wedge(j, V((s * 15, -45, -78)), V((s * 14, -47, -60)), 9, 6, (0, -1, 0), wh, 0.1, 0.3)
-        for x, y in ((6, -49), (21, -28)): wedge(j, V((s * x, y, -77)), V((s * x, y - 1, -68)), 5, 5, (0, -1, 0), wh, 0.1, 0.3)
-        # crest crystals beside the big one + behind
-        cut(q, (s * 24, 16, 30), (s * 40, 26, 96), 26, (0, -1, 0.1)); cut(q, (s * 30, 60, 26), (s * 46, 86, 80), 22, (s, -0.4, 0.3))
-        # mane: dark blades round the back of the skull, pointing back
-        for a, ln in ((25, 1.0), (62, 0.95), (100, 0.85), (140, 0.75)):
-            r = math.radians(a); c = V((s * 46 * math.sin(r), 86, 6 + 34 * math.cos(r))); t = c + V((s * 30 * math.sin(r), 50 * ln, 34 * math.cos(r) * ln)); wedge(q, c, t, 30, 14, (s * math.sin(r), 0.2, math.cos(r)), sh if a % 2 else m)
+        X = lambda x, y, z: V((s * x, y, z))
+        # white face plate behind the muzzle, cheek blades (3 white, 1 indigo above), short blade at the mouth corner
+        bp.hexa(q, [X(38, 50, -104), X(62, 46, -100), X(84, 112, -112), X(40, 112, -112)], [X(38, 6, -15), X(63, 4, -14), X(98, 108, 8), X(40, 108, 8)], W)
+        N = (s * 0.72, -0.68, 0.12)
+        fur(q, X(84, 92, 26), X(144, 214, 18), 44, (s * 0.7, -0.6, 0.35), li, m2, th=13)
+        nv = V(N); fur(q, X(68, 40, -16) + nv * 13, X(151, 166, -10) + nv * 6, 58, N, W, W2, th=15, mid=0.56, rk=0.95, ink=3.2)
+        fur(q, X(62, 40, -56) + nv * 5, X(147, 194, -68), 74, N, W, W2, th=17, mid=0.54, rk=0.9, ink=3.2)
+        fur(q, X(54, 46, -90) + nv * 2, X(116, 144, -130) + nv * 10, 62, N, W, W2, th=16, mid=0.5, rk=0.9, ink=3.2)
+        # brow: heavy charcoal beam, inner end low, light top facet
+        a = [X(13, -52, 2), X(13, -52, 24), X(16, -20, 40), X(18, -14, 4)]; b = [X(54, -10, 30), X(50, -10, 58), X(48, 26, 72), X(54, 24, 28)]; c = [X(95, 58, 42), X(93, 56, 72), X(78, 84, 88), X(80, 88, 44)]
+        bp.loft(q, [a, b, c], lambda i: (dk, dk2, dk2, dk)[i])
+        # eye: black socket, red slanted wedge, hot core; turned to the outer corner
+        n = V((s * 0.66, -0.75, 0.05)).normalized()
+        sock = [X(16, -24, -14), X(62, 20, -13), X(72, 34, 34), X(20, -22, 16)]; bp.hexa(q, [v - n * 14 for v in sock], [v + n * 0.5 for v in sock], M["second3"])
+        eye = [X(20, -20, -11), X(56, 15, -10), X(63, 23, 22), X(30, -10, 4)]; bp.hexa(d, eye, [v + n * 6 for v in eye], M["eye"])
+        ec = sum(eye, V()) / 4 + X(2, 2, -2); hot = [ec + (v - ec) * 0.42 + n * 6 for v in eye]; bp.hexa(d, hot, [v + n * 1.5 for v in hot], M["hot"])
+        # ear: thick back, raised rim, sunken indigo inside
+        O = [X(46, 92, 86), X(128, 146, 18), X(145, 160, 72), X(120, 188, 152)]; o = sum(O, V()) / 4; nn = (O[1] - O[0]).cross(O[3] - O[0]); nn = nn if nn.y < 0 else -nn; nn.normalize()
+        ctr = V((o.x, o.y, o.z - 12)); I = lambda k, e: [ctr + (v - ctr) * k + nn * e for v in O]
+        B, E, R, S = [v - nn * (30 if i < 3 else 6) + (ctr - v) * 0.18 for i, v in enumerate(O)], I(1.0, 0), I(0.84, 9), I(0.6, -2)
+        for i in range(4):
+            i2 = (i + 1) % 4; out = (O[i] + O[i2]) / 2 - ctr
+            face(q, [B[i], B[i2], E[i2], E[i]], dk, out - nn * 0.3 * out.length); face(q, [E[i], E[i2], R[i2], R[i]], dk2 if i in (3, 2) else dk, nn + out.normalized() * 0.5); face(q, [R[i], R[i2], S[i2], S[i]], M["second3"], nn - out.normalized() * 0.5)
+        face(q, S, sh, nn); face(q, B, dk, -nn)
+        # teeth: long fang, 3 along the side; lower jaw: fang, 2 along the side
+        tooth(q, s * 34, -84, -57, -42, 18, 4)
+        for y, z in ((-52, -58), (-34, -55), (-17, -52)): block(q, s * 47, y, z - 11, z + 3, 4.5, 6)
+        tooth(j, s * 28, -36, -146, 40, 17, -8)
+        block(j, s * 8, -39, -144, -130, 6.5, 4)
+        for x, y, z, ln in ((33, -14, -138, 20), (38, 8, -128, 20)): tooth(j, s * x, y, z, ln, 14, -5)
+        # lower jaw wall: from the hinge forward and down to the chin
+        bp.loft(j, [[X(28, y0, z0), X(o - 2, y0, z0), X(o, y1, z1), X(28 + (o - 42) * 0.6, y1, z1)] for y0, z0, y1, z1, o in ((-40, -168, -42, -139, 41), (4, -161, -4, -134, 46), (38, -140, 30, -96, 56), (66, -118, 34, -58, 61))], lambda i: (W2, W, W, W2)[i])
+        fur(j, X(34, -4, -158), X(30, -14, -181), 26, (s * 0.8, -0.6, 0), W2, W3, th=8)
+        # crest: outer crystals lean back and out
+        cry(k, X(38, 118, 74), X(72, 214, 164), 58, (0, -0.8, 0.5)); fur(q, X(26, 30, 70), X(44, 62, 106), 36, (0, -1, 0.4), li, m2)
+        # ruff: two rings of indigo blades round the back of the skull
+        for a, y0, y1, r1, w in ((40, 120, 236, 102, 70), (76, 116, 240, 108, 74), (112, 122, 226, 96, 70), (146, 118, 210, 100, 62), (22, 168, 306, 74, 62), (60, 166, 290, 88, 66)):
+            r = math.radians(a); S_, C_ = math.sin(r), math.cos(r); fur(q, X(70 * S_, y0, 5 + 68 * C_), X(r1 * S_, y1, 5 + (r1 - 24) * C_), w, (s * S_, -0.2, C_ + 0.01), (li, m)[(a // 2) % 2], (m2, m3)[(a // 3) % 2], th=15)
     mir(side)
-    wedge(q, V((0, 88, 30)), V((0, 140, 60)), 30, 14, (0, 0.2, 1), m)
-    # lower jaw (open, in its own part), tongue
-    bp.hexa(j, [V((-26, -2, -90)), V((26, -2, -90)), V((11, -52, -95)), V((-11, -52, -95))], [V((-28, -2, -66)), V((28, -2, -66)), V((15, -52, -79)), V((-15, -52, -79))], wh)
-    bp.hexa(j, [V((-17, -4, -77)), V((17, -4, -77)), V((10, -44, -80)), V((-10, -44, -80))], [V((-17, -4, -68)), V((17, -4, -68)), V((10, -44, -73)), V((-10, -44, -73))], M["tongue"])
-    # crest: big centre crystal (+ forehead diamond on every head, as drawn)
-    cut(q, (0, 12, 30), (0, 26, 118), 40, (0, -1, 0.1)); cut(q, (0, 58, 32), (0, 82, 104), 32, (0, -0.2, 1)); cut(q, (0, 96, 20), (0, 128, 80), 26, (0, -0.2, 1))
-    diamond(q, (0, -9, 40), (1, 0, 0), (0, 0.15, 1), (0, -1, 0.15), 19, 27, 7, frame=dk, fk=1.28)
+    # chin block with boss, jaw floor, tongue with groove
+    bp.loft(j, [[V((x, y, z)) for x, z in ((-hw, z0 + 6), (-hw + 8, z0), (hw - 8, z0), (hw, z0 + 6), (hw, z1), (-hw, z1))] for y, hw, z0, z1 in ((-49, 36, -166, -142), (-42, 42, -171, -139), (4, 44, -160, -134))], lambda i: (W2, W2, W2, W, W, W)[i])
+    bp.hexa(j, [V((-14, -54, -178)), V((14, -54, -178)), V((16, -14, -176)), V((-16, -14, -176))], [V((-17, -55, -146)), V((17, -55, -146)), V((17, -14, -146)), V((-17, -14, -146))], W)
+    bp.hexa(j, [V((-32, -34, -150)), V((32, -34, -150)), V((42, 60, -108)), V((-42, 60, -108))], [V((-30, -34, -140)), V((30, -34, -140)), V((41, 40, -96)), V((-41, 40, -96))], M["mouth"])
+    bp.loft(j, [[V((x, y, z + e)) for x, e in ((-w, -5), (w, -5), (w, 3), (w * 0.5, 7), (0, 3), (-w * 0.5, 7), (-w, 3))] for y, w, z in ((-28, 19, -130), (-14, 27, -118), (18, 29, -86), (32, 24, -66))], lambda i: (M["pink2"], M["pink2"], M["pink"], M["pink2"], M["pink"], M["pink"], M["pink2"])[i])
+    # crest centre + the one behind, forehead gem
+    cry(k, (0, 70, 74), (0, 142, 200), 68, (0, -1, 0.45), waist=0.6); cry(k, (0, 190, 58), (0, 292, 112), 56, (0, -0.4, 1))
+    cry(k, (0, -30, 16), (0, 50, 114), 62, (0, -0.8, 0.6), waist=0.5, foot=0.05, th=0.55)
 
-HEADS = {"C": dict(c=(0, 456, 133), yaw=0.0, s=1.0), "L": dict(c=(116, 482, 183), yaw=22.0, s=0.76), "R": dict(c=(-116, 482, 183), yaw=-22.0, s=0.76)}
+HEADS = {"C": dict(c=(0, 448, 134), yaw=0.0, roll=0.0, s=1.0), "L": dict(c=(130, 481, 191), yaw=20.0, roll=8.0, s=0.77), "R": dict(c=(-130, 481, 191), yaw=-20.0, roll=-8.0, s=0.77)}
+def head_frame(k):
+    h = HEADS[k]; s = h["s"] / 100
+    return Matrix.Translation(p3(*h["c"])) @ Matrix.Rotation(math.radians(h["yaw"]), 4, 'Z') @ Matrix.Rotation(math.radians(h["roll"]), 4, 'Y') @ Matrix.Diagonal((0.55 * s, 0.48 * s, 0.53 * s, 1))
 def _heads():
-    for k, h in HEADS.items():
-        F = Matrix.Translation(p3(*h["c"])) @ Matrix.Rotation(math.radians(h["yaw"]), 4, 'Z') @ Matrix.Scale(h["s"] / 100, 4)
-        q, d = part(f"Head{k}", F @ V((0, 70, -30)), "Neck", F); j, _ = part(f"Jaw{k}", F @ V((0, 0, -60)), f"Head{k}", F)
-        head(q, d, j, k == "C")
+    for k in HEADS:
+        F = head_frame(k); q, d, c = part(f"Head{k}", F @ V((0, 170, -20)), f"Neck{k}", F); j, _, jk = part(f"Jaw{k}", F @ V((0, 40, -70)), f"Head{k}", F); head(q, d, c, j, jk)
 
-# ---------------------------------------------------------------- body (courses of plates round a profile)
-BODY = ((500, 240, 345, 80), (540, 205, 345, 92), (600, 195, 336, 96), (660, 200, 330, 93), (720, 208, 326, 91), (776, 222, 326, 88), (804, 246, 316, 66))   # col, top row, bottom row, half width
-def prof(col):
-    for a, b in zip(BODY, BODY[1:]):
-        if col <= b[0]: t = max(0.0, (col - a[0]) / (b[0] - a[0])); return [a[i] + (b[i] - a[i]) * t for i in (1, 2, 3)]
-    return list(BODY[-1][1:])
+# ---------------------------------------------------------------- body
+BODY = ((484, 232, 330, 78), (505, 215, 340, 98), (545, 190, 344, 108), (592, 180, 343, 104), (640, 194, 337, 94), (690, 211, 328, 86), (740, 223, 322, 78), (780, 233, 318, 66), (800, 244, 318, 60))   # col, top, bottom, half width
 def ring(col, a, k=1.0, e=0.0):
-    T, B, W = prof(col); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); mid, rz = (T + B) / 2, (B - T) / 2; g = lambda v: math.copysign(abs(v) ** 0.6, v)
-    return p3((W * k + e) * g(c), col, mid - (rz * k + e) * g(s))
+    T, B, W = lerp(BODY, col); c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); mid, rz = (T + B) / 2, (B - T) / 2
+    return p3((W * k + e) * SE(c, 0.72), col, mid - (rz * k + e) * SE(s, 0.72))
+chest = lambda x, row, off=0.0: p3(x, 464 + 27 * (abs(x) / 95) ** 2 + max(0, row - 300) * 0.22 - off, row)
 
 def _body():
-    q, d = part("Body", p3(0, 640, 270)); m, m2, sh = M["main"], M["main2"], M["shade"]; cols = (500, 528, 558, 590, 622, 654, 686, 718, 746, 772, 792, 804); N = 16
-    for i, (y0, y1) in enumerate(zip(cols, cols[1:])):
-        for jn in range(N):
-            a, b = 360 / N * (jn + 0.5 * (i % 2)), 360 / N * (jn + 1 + 0.5 * (i % 2)); g = 0.6; e = 1.3 * ((i * 3 + jn) % 3) - 1
-            bp.hexa(q, [ring(y0 + 0.4, a + g, 0.84), ring(y0 + 0.4, b - g, 0.84), ring(y1 - 0.4, b - g, 0.84), ring(y1 - 0.4, a + g, 0.84)], [ring(y0 + 0.4, a + g, 1, e), ring(y0 + 0.4, b - g, 1, e), ring(y1 - 0.4, b - g, 1, e), ring(y1 - 0.4, a + g, 1, e)], (m, m2, m, sh)[(i * 5 + jn) % 4])
-    bp.loft(q, [[ring(c, 22.5 * jn, 0.9) for jn in range(N)] for c in cols], M["ink"])
-    # rump cap
-    bp.loft(q, [[ring(803, 22.5 * jn, 0.98) for jn in range(N)], [ring(812, 22.5 * jn, 0.62) for jn in range(N)]], sh)
-    # chest block in front of the body (carries the mane) + neck
-    bp.hexa(q, [p3(-92, 472, 352), p3(92, 472, 352), p3(96, 530, 352), p3(-96, 530, 352)], [p3(-88, 466, 225), p3(88, 466, 225), p3(94, 530, 230), p3(-94, 530, 230)], m)
-    n, _ = part("Neck", p3(0, 520, 280), "Body")
-    bp.chunk(n, p3(0, 520, 300), p3(0, 505, 120), (0, -1, 0), 1.9, 1.2, 1.5, 1.1, m2)
-    for s in (1, -1): bp.chunk(n, p3(s * 55, 520, 300), p3(s * 108, 505, 195), (0, -1, 0), 0.95, 1.15, 0.8, 0.95, m)
-    for i, (c, r) in enumerate(((535, 120), (552, 150), (568, 180))):                                  # neck mane: dark blades along the back of the neck
-        for s in (-1, 0, 1): wedge(n, p3(s * 45, c, r), p3(s * 70, c + 48, r - 30 + abs(s) * 10), 0.34, 0.14, (s * 0.6, 0.3, 1), sh if (i + s) % 2 else m)
-    # spine ridge: 7 crystals leaning back + 6 charcoal spikes between
-    for i, (c, h, w) in enumerate(((590, 100, 50), (622, 84, 46), (652, 70, 42), (682, 60, 38), (710, 52, 34), (738, 46, 30), (764, 40, 26))):
-        T = prof(c)[0]; cut(q, p3(0, c, T + 12), p3(0, c + h * 0.3, T - h), w / 100, (0, -0.3, 1))
-        if i < 6: c2 = c + 15; T2 = prof(c2)[0]; pyr(q, p3(0, c2, T2 + 6), (0, 0.35, 1), 0.2, 0.32, M["second"])
-    # shoulder clusters: 3 crystals per side, up / forward / out
-    def sh_cl(s):
-        for a, b, w in (((96, 600, 282), (122, 562, 212), 40), ((100, 616, 276), (138, 604, 200), 46), ((94, 632, 286), (124, 650, 226), 36)): cut(q, p3(s * a[0], a[1], a[2]), p3(s * b[0], b[1], b[2]), w / 100, (s, -0.3, 0.3))
-    mir(sh_cl)
-    # chest mane: white blades in rows, each lower row one step forward, + V tip
-    rows = ((225, 270, (-84, -56, -28, 0, 28, 56, 84), 0), (255, 302, (-72, -44, -16, 16, 44, 72), 3), (284, 332, (-60, -30, 0, 30, 60), 6), (310, 350, (-36, -12, 12, 36), 9), (330, 364, (0,), 12))
-    for r0, r1, xs, f in rows:
-        for i, x in enumerate(xs): wedge(q, p3(x, 466 - f, r0), p3(x * 1.08, 462 - f - 6, r1), 0.34, 0.12, (0, -1, 0.25), M["white"] if (i + f) % 2 == 0 else M["white2"])
-    for s in (1, -1): wedge(q, p3(s * 82, 484, 240), p3(s * 112, 488, 285), 0.3, 0.12, (s * 0.3, -1, 0.2), M["white"])
-    def chest_side(s):                                         # white fur on the sides of neck + chest: the SIDE view shows it broad (cols 445-530)
-        for i, (c, r0, r1, x) in enumerate(((464, 238, 284, 94), (484, 240, 290, 100), (504, 246, 292, 104), (470, 268, 320, 98), (490, 272, 328, 104), (476, 300, 348, 96), (496, 304, 344, 102))):
-            wedge(q, p3(s * x, c, r0), p3(s * (x + 12), c + 10, r1), 0.3, 0.12, (s, -0.25, 0.1), M["white"] if i % 2 == 0 else M["white2"])
-    mir(chest_side)
-    # chest gem: charcoal frame + cyan diamond
-    diamond(q, p3(0, 451, 290), (1, 0, 0), (0, 0, 1), (0, -1, 0), 0.29, 0.36, 0.08, frame=M["second"], fk=1.42, fdepth=0.03)
+    q, d, k = part("Body", p3(0, 660, 270)); W, W2, W3, dk, dk2 = M["white"], M["white2"], M["white3"], M["second"], M["second2"]
+    bricks(q, ring, (484, 505, 532, 560, 588, 616, 644, 671, 698, 724, 750, 776, 800), 16, seed=3)
+    bricks(q, lambda t, a, k=1.0, e=0.0: p3(*[(lambda P0: (P0.x * 100 * (1 - 0.45 * t), 800 + 6 * t * (1 if k > 0.99 else 0.2), 282 + (GROW - (P0.z - FLOOR) * 100 - 282) * (1 - 0.45 * t)))(ring(800, a, k * 0.99, e))][0]), (0, 1), 10, seed=9)
+    bp.loft(q, [[ring(800, 22.5 * j, 0.6) for j in range(16)], [ring(800, 22.5 * j, 0.56) + V((0, 0.06, 0)) for j in range(16)]], M["main3"])
+    bp.loft(q, [[ring(487, 22.5 * j, 0.97) for j in range(16)], [ring(476, 22.5 * j, 0.8) for j in range(16)]], M["main2"])
+    # spine: 4 crystals leaning back, pairs of charcoal spikes behind each, 2 indigo tips
+    for c0, r0, c1, r1, w in ((590, 186, 630, 116, 48), (634, 202, 667, 150, 43), (670, 216, 697, 176, 37), (702, 228, 727, 192, 32)): cry(k, p3(0, c0, r0), p3(0, c1, r1), w / 100, (0, -0.4, 1), waist=0.5)
+    for c0, r0, c1, r1, w in ((566, 178, 590, 130, 34), (606, 194, 633, 157, 34), (644, 206, 670, 184, 32), (680, 218, 703, 201, 28), (560, 176, 575, 148, 30)):
+        for s in (1, -1): fur(q, p3(s * 21, c0, r0 + 3), p3(s * 33, c1, r1 + 2), w / 74, (s, -0.2, 0.7), dk2, dk, th=0.12, rk=0.9)
+    for c0, r0, c1, r1, w in ((728, 232, 748, 206, 24), (752, 238, 769, 205, 22)): fur(q, p3(0, c0, r0), p3(0, c1, r1), w / 100, (0, -0.4, 1), M["lite"], M["main2"], th=0.09)
+    # chest wreath: white blades radiate from the gem, upper ones lie on the lower ones
+    fur(q, chest(0, 312, 12), chest(0, 376, 15), 0.52, (0, -1, 0.1), W, W2, th=0.1, mid=0.35, ink=0.016)
+    def side(s):
+        for x0, r0, x1, r1, w, off, a, b in ((10, 318, 20, 364, 32, 3, W2, W3), (22, 304, 42, 351, 36, 9, W, W2), (56, 296, 66, 339, 34, 1, W2, W3), (30, 290, 47, 325, 36, 15, W, W2), (54, 272, 101, 288, 36, 2, W2, W3), (42, 282, 77, 317, 38, 8, W, W2), (56, 262, 87, 231, 36, 7, W2, W3), (44, 272, 97, 259, 38, 14, W, W2), (24, 268, 56, 230, 42, 20, W, W2)):
+            fur(q, chest(s * x0, r0, off), chest(s * x1, r1, off + 1), w / 100, (s * abs(x1) / 160, -1, 0.1), a, b, th=0.085, mid=0.5, rk=0.9, ink=0.016)
+        # fur on the flanks of the chest (SIDE view: tips at cols 485-533)
+        for x0, c0, r0, x1, c1, r1, w, a, b in ((70, 478, 306, 82, 497, 346, 32, W2, W3), (88, 482, 286, 121, 522, 318, 36, W2, W3), (90, 484, 266, 125, 532, 264, 34, W, W2)):
+            fur(q, p3(s * x0, c0, r0), p3(s * x1, c1, r1), w / 100, (s, -0.7, 0.1), a, b, th=0.07, ink=0.016)
+    mir(side)
+    g = p3(0, 450, 292); frame4(q, g, (1, 0, 0), (0, 0.04, 1), (0, -1, 0.04), 0.325, 0.43, 0.36, 0.09, dk, dk2); cap4(k, g + V((0, -0.05, 0)), (1, 0, 0), (0, 0.04, 1), (0, -1, 0.04), 0.215, 0.3, 0.11)
+    # shoulder clusters: 3 crystals + indigo blades under them
+    def cl(s):
+        N = (s, -0.35, 0.25)
+        for a, b, w in (((104, 556, 300), (120, 564, 244), 27), ((106, 574, 282), (124, 616, 208), 42), ((102, 588, 292), (130, 638, 239), 34)): cry(k, p3(s * a[0], *a[1:]), p3(s * b[0], *b[1:]), w / 100, N, waist=0.5, foot=0.35)
+        for a, b, w in (((106, 552, 306), (124, 594, 268), 26), ((104, 570, 304), (118, 612, 284), 22)): fur(q, p3(s * a[0], *a[1:]), p3(s * b[0], *b[1:]), w / 100, N, M["lite"], M["main2"])
+    mir(cl)
+
+def _necks():
+    U = V((1, 0, 0))
+    for key, s, pts in (("C", 0, ((0, 502, 128, 60, 58), (0, 524, 162, 67, 68), (0, 546, 198, 72, 70), (0, 566, 236, 80, 72))), ("L", 1, ((112, 518, 184, 42, 43), (95, 542, 206, 49, 48), (78, 566, 234, 50, 50))), ("R", -1, ((-112, 518, 184, 42, 43), (-95, 542, 206, 49, 48), (-78, 566, 234, 50, 50)))):
+        q, _, _ = part(f"Neck{key}", p3(*pts[-1][:3]), "Body"); c = [p3(*p[:3]) for p in pts]; n = len(pts); f = bp.polyline(c)
+        def R(t, a, k=1.0, e=0.0):
+            i = min(int(t), n - 2); u = t - i; ctr = c[i] + (c[i + 1] - c[i]) * u; w = V((0, 0.62, -0.78)); v = w.cross(U).normalized(); v = v if v.z > 0 else -v; rx, rz = [pts[i][m] + (pts[i + 1][m] - pts[i][m]) * u for m in (3, 4)]; ang = math.radians(a)
+            return ctr + (U * math.cos(ang) * (rx * k + e) + v * math.sin(ang) * (rz * k + e)) / 100
+        bricks(q, R, [i * 0.5 for i in range(2 * n - 1)] if s == 0 else [i / 2 for i in range(2 * n - 1)], 12, seed=7 + s, phase=15)
+    # blades on the back of the centre neck (SIDE view tips 596,109 / 590,155)
+    q = P["NeckC"]
+    for s in (1, -1):
+        for a, b, w in (((30, 540, 150), (44, 596, 142), 36), ((52, 536, 176), (70, 590, 178), 36), ((62, 534, 204), (84, 584, 212), 36)): fur(q, p3(s * a[0], *a[1:]), p3(s * b[0], *b[1:]), w / 100, (s, 0, 0.5), M["lite"], M["main2"], th=0.1)
 
 # ---------------------------------------------------------------- legs
-def leg(key, s, x, col, top, thigh):
-    q, d = part(f"Leg{key}{'L' if s > 0 else 'R'}", p3(s * x, col, top), "Body"); m, m2, dk, gl = M["main"], M["main2"], M["second"], M["glow"]
-    tc, tw, tt = thigh
-    bp.chunk(q, p3(s * x, tc, top), p3(s * x, col, 366), (0, -1, 0), tw, tt, 0.78, 0.86, m)
-    bp.chunk(q, p3(s * x, (tc + col) / 2, top + 50), p3(s * x, col, 340), (s, 0, 0), tt * 0.72, tw * 0.98, 0.7, 0.78, m2)
-    # cuff (rows 366-408): charcoal band, 2 cyan glow lines, studs + 4 corner spikes
-    cx, cy = s * x, col; W, Dp = (100, 116) if key == "F" else (92, 112)
-    box(q, (p3(cx, cy, 387)), (W / 100, Dp / 100, 0.42), dk)
-    for r in (371, 401): box(d, p3(cx, cy, r), (W / 100 + 0.012, Dp / 100 + 0.012, 0.035), gl)
-    for u in (-30, 0, 30): pyr(q, p3(cx + u, cy - Dp / 2, 386), (0, -1, 0), 0.15, 0.1, M["metal"], up=(1, 0, 1))
-    for u in (-26, 26): pyr(q, p3(cx + s * W / 2, cy + u, 386), (s, 0, 0), 0.15, 0.1, M["metal"], up=(0, 1, 1))
-    for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)): c = p3(cx + a * W / 2, cy + b * Dp / 2, 386); pyr(q, c, (a * 0.8, b * 0.6, 0), 0.12, 0.26, M["metal"])
-    # paw + 3 cyan claws in front
-    bp.hexa(q, [p3(cx - 46, cy - 50, 444), p3(cx + 46, cy - 50, 444), p3(cx + 46, cy + 52, 444), p3(cx - 46, cy + 52, 444)], [p3(cx - 44, cy - 46, 408), p3(cx + 44, cy - 46, 408), p3(cx + 44, cy + 50, 408), p3(cx - 44, cy + 50, 408)], m)
-    for u in (-28, 0, 28): cut(q, p3(cx + u, cy - 40, 410), p3(cx + u * 1.05, cy - 64, 445), 0.26, (0, -1, 0.3), waist=0.5, foot=0.8)
-    return q, d
+FRONT = ((232, 40, 98, 520, 588), (258, 40, 118, 506, 602), (300, 46, 123, 503, 607), (335, 52, 127, 505, 604), (372, 56, 130, 506, 592))   # row, inner x, outer x, front col, back col
+HIND = ((236, 26, 62, 706, 788), (262, 32, 86, 694, 796), (298, 36, 101, 691, 799), (326, 38, 107, 700, 800), (350, 41, 110, 728, 807), (384, 45, 112, 750, 814))
+def octo(cx, cy, a, b, row, ch): return [p3(cx + x, cy + y, row) for x, y in ((-a + ch, -b), (a - ch, -b), (a, -b + ch), (a, b - ch), (a - ch, b), (-a + ch, b), (-a, b - ch), (-a, -b + ch))]
+def leg(key, s, tab, rows, cx, a, cuff, paw, claw, seed):
+    lr = "L" if s > 0 else "R"; q, d, k = part(f"Leg{key}{lr}", p3(s * (tab[0][1] + tab[0][2]) / 2, (tab[1][3] + tab[1][4]) / 2, tab[1][0]), "Body")
+    def R(row, an, kk=1.0, e=0.0):
+        x0, x1, c0, c1 = lerp(tab, row); c, z = math.cos(math.radians(an)), math.sin(math.radians(an)); return p3(s * ((x0 + x1) / 2 + ((x1 - x0) / 2 * kk + e) * SE(c, 0.55)), (c0 + c1) / 2 + ((c1 - c0) / 2 * kk + e) * SE(z, 0.55), row)
+    bricks(q, R, rows, 10, seed=seed, phase=18)
+    t0 = rows[0]; bp.loft(q, [[R(t0 + 1, 22.5 * i, 0.98) for i in range(16)], [R(t0, 22.5 * i, 0.6) + V((0, 0, 0.03)) for i in range(16)]], M["main2"])
+    c0, c1, r0, r1 = cuff; cy = (c0 + c1) / 2; b = (c1 - c0) / 2; CX = s * cx; f, fd, fk = part(f"Foot{key}{lr}", p3(CX, cy, r0 + 4), f"Leg{key}{lr}")
+    dk, dk2 = M["second"], M["second2"]; O = lambda e, row: octo(CX, cy, a + e, b + e, row, 17)
+    bp.loft(f, [O(-3, r0), O(0, r0 + 4), O(1, (r0 + r1) / 2), O(0, r1 - 4), O(-3, r1)], dk)
+    for r in (r0 + 3.5, r1 - 3.5): bp.loft(fd, [O(1.2, r - 2.6), O(1.2, r + 2.6)], M["glow"])
+    rm = (r0 + r1) / 2; w, h = 0.19, 0.17
+    for u in (-15, 15): pyr(f, p3(CX + u, cy - b, rm), (0, -1, 0), w, h)
+    for x in (-1, 1):
+        pyr(f, p3(CX + x * (a - 8.5), cy - b + 8.5, rm), (x, -1, 0), w, h)
+        for u in (-14, 18): pyr(f, p3(CX + x * a, cy + u, rm), (x, 0, 0), w, h + 0.02)
+    pyr(f, p3(CX, cy + b, rm), (0, 1, 0), w, h)
+    # paw: heel block of plates, 3 toes, 3 claws
+    p0, p1 = paw; pc = (p0 + p1) / 2; pb = (p1 - p0) / 2; m, m2, m3 = M["main"], M["main2"], M["main3"]
+    pr = lambda t, an, kk=1.0, e=0.0: p3(CX + ((a - 3 + 2 * t) * kk + e) * SE(math.cos(math.radians(an)), 0.45), pc + ((pb - 2 + 2 * t) * kk + e) * SE(math.sin(math.radians(an)), 0.45), 407 + 37.5 * t)
+    bricks(f, pr, (0, 0.98), 12, seed=seed + 4, phase=15, rough=0.8)
+    for i, u in enumerate((-28.5, 0, 28.5)):
+        x = CX + u; F = p0 - 10; hw = 13
+        bp.loft(f, [[p3(x + X * hw, F + y, r) for X, y in ((-1, 5), (-0.6, 0), (0.6, 0), (1, 5), (1, 40), (-1, 40))] for r, hw in ((444.5, 13.6), (424, 13.6))] + [[p3(x + X * 10, F + y, 408) for X, y in ((-1, 12), (-0.6, 8), (0.6, 8), (1, 12), (1, 40), (-1, 40))]], (m2, m3, m2)[i])
+        claw_(fk, p3(x, F + 7, 408), p3(x, claw, 446), 0.205, (0, -1, 0.35))
+    return q, d, k
 
 def _legs():
     def side(s):
-        q, d = leg("F", s, 97, 540, 270, (536, 0.84, 0.94))
-        diamond(q, p3(s * 97, 492, 333), (1, 0, 0), (0, 0, 1), (0, -1, 0), 0.15, 0.22, 0.05, frame=M["second"], fk=1.35, fdepth=0.02)
-        for a, b, w in (((s * 122, 526, 335), (s * 140, 512, 286), 24), ((s * 114, 549, 330), (s * 126, 552, 292), 20)): cut(q, p3(*a), p3(*b), w / 100, (s, -0.3, 0.2))
-        q, d = leg("B", s, 73, 802, 255, (765, 0.86, 1.0))
-        # hip plate: charcoal octagon on the outer thigh, cyan C line, thigh diamond
-        O = [(715, 226), (775, 229), (800, 251), (800, 300), (780, 330), (720, 330), (694, 305), (692, 256)]; X0 = s * 120
-        pl = lambda cc, rr, e: p3(X0 + s * e, cc, rr) + V((0, 0, 0))
-        bp.loft(q, [[pl(c, r, -26) for c, r in O], [pl(c, r, 0) for c, r in O], [pl(c + (747 - c) * 0.1, r + (278 - r) * 0.1, 8) for c, r in O]], M["second"])
-        C = [(710, 300), (712, 264), (736, 246), (770, 249), (788, 272), (780, 298)]
-        for a, b in zip(C, C[1:]): bp.bar(d, pl(*a, 9), pl(*b, 9), V((s, 0, 0)), 0.035, 0.02, M["glow"])
-        diamond(q, pl(748, 300, 8), (0, 1, 0), (0, 0, 1), (s, 0, 0), 0.12, 0.19, 0.05)
+        q, d, k = leg("F", s, FRONT, (232, 252, 274, 297, 320, 345, 372), 100, 46, (490, 588, 368, 412), (503, 582), 474, 21)
+        n = (s * 0.42, -0.9, 0.05); c = p3(s * 99, 503.5, 345); frame4(q, c + V((0, 0.02, 0)), (0.9, s * 0.42, 0), (0, 0, 1), n, 0.2, 0.285, 0.34, 0.05, M["second"], M["second2"]); cap4(k, c + V(n) * 0.03, (0.9, s * 0.42, 0), (0, 0, 1), n, 0.155, 0.235, 0.09)
+        cry(k, p3(s * 119, 566, 338), p3(s * 131, 582, 290), 0.25, (s, -0.4, 0.2), waist=0.5, foot=0.3)
+        q, d, k = leg("B", s, HIND, (236, 258, 280, 303, 326, 350, 384), 86, 42, (743, 829, 375, 415), (758, 829), 729, 33)
+        # hip plate: hook-shaped charcoal arch that follows the round thigh, glow line on it
+        hx = lambda row: lerp(((228, 60), (245, 78), (262, 92), (280, 102), (300, 108), (332, 111)), row)[0]
+        H = lambda c, r, e=0.0: p3(s * (hx(r) + e), c, r - e * 0.35)
+        ST = (((727, 329), (741, 312)), ((688, 301), (729, 291)), ((688, 276), (731, 285)), ((701, 247), (737, 278)), ((738, 230), (750, 271)), ((768, 239), (765, 270)), ((789, 262), (775, 277)), ((785, 287), (776, 287)))
+        mix = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        bp.loft(q, [[H(*o, -10), H(*o, 5), H(*mix(o, i, 0.22), 11), H(*mix(o, i, 0.8), 11), H(*i, 5), H(*i, -10)] for o, i in ST], lambda j: (M["second"], M["second2"], M["second"], M["second"], M["second3"], M["second"])[j])
+        for L in (((727, 316), (696, 288)), ((706, 284), (718, 256), (742, 246), (770, 262), (766, 271), (750, 265), (740, 272))):
+            for a, b in zip(L, L[1:]): bp.bar(d, H(*a, 11.5), H(*b, 11.5), V((s, 0, 0.35)), 0.042, 0.035, M["glow"])
+        # thigh diamond on its charcoal shield
+        S = ((743, 300), (763, 286), (785, 291), (795, 309), (773, 345), (750, 327)); sc = (767, 312); T = lambda c, r, e: p3(s * (105 + e), c, r)
+        bp.loft(q, [[T(*p, -10) for p in S], [T(*p, 2) for p in S], [T(*mix(p, sc, 0.16), 6) for p in S]], M["second"])
+        cap4(k, T(766, 313, 5), (0, s, 0), (0, 0, 1), (s, 0, 0), 0.145, 0.225, 0.09)
     mir(side)
 
-# ---------------------------------------------------------------- tail: fan of crystal blades round a curved root
-TAIL = ((788, 240), (806, 208), (816, 174), (816, 146))
-TAIL_CY = (((804, 196), (736, 116), 0, 32), ((800, 214), (745, 168), 0, 28), ((812, 172), (790, 58), -14, 34), ((815, 168), (836, 62), 14, 32), ((816, 172), (871, 92), -40, 32),
-           ((816, 186), (894, 148), 44, 32), ((814, 200), (890, 205), -54, 30), ((808, 214), (866, 242), 58, 26), ((812, 182), (852, 118), 62, 28), ((812, 182), (852, 118), -62, 28))
-TAIL_IN = (((806, 200), (772, 118), 10), ((812, 184), (812, 82), 0), ((815, 188), (856, 112), -20), ((815, 204), (870, 175), 24), ((808, 216), (845, 236), -30))
+# ---------------------------------------------------------------- tail (SIDE view shape, sideways spread from BACK + TOP)
 def _tail():
-    """Fan of crystal blades radiating from a short curved stem: tips measured in the SIDE view, sideways spread from the BACK view."""
-    q, d = part("Tail", p3(0, 788, 240), "Body"); pts = [p3(0, *a) for a in TAIL]; W = (0.46, 0.4, 0.34, 0.3)
-    for i in range(3): bp.chunk(q, pts[i], pts[i + 1], (0, 1, 0), W[i], W[i], W[i + 1], W[i + 1], M["main"] if i % 2 else M["main2"])
-    for x, r0, r1, w in ((0, 248, 345, 0.36), (24, 250, 330, 0.3), (-24, 250, 330, 0.3), (46, 252, 312, 0.26), (-46, 252, 312, 0.26)):     # rump fur under the tail (BACK view)
-        wedge(q, p3(x, 800, r0), p3(x * 1.1, 822, r1), w, 0.16, (x / 60, 1, 0), M["main2"] if x else M["shade"])
-    for i, k in ((0, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)):                    # indigo web between neighbouring cyan blades: one closed fan
-        a, b = TAIL_CY[i], TAIL_CY[k]; tp = ((a[1][0] + b[1][0]) / 2, (a[1][1] + b[1][1]) / 2); c = p3(0, 812, 186); e = c + (p3((a[2] + b[2]) / 2, *tp) - c) * 0.72
-        wedge(q, c, e, 0.42, 0.2, (1, 0, 0), M["shade"] if i % 2 else M["main2"], 0.15, 0.5)
-    for r, tp, x in TAIL_IN: wedge(q, p3(0, *r), p3(x, *tp), 0.38, 0.22, (1, 0, 0), M["main2"] if x % 20 else M["shade"], 0.12, 0.4)
-    for r, tp, x, w in TAIL_CY: cut(q, p3(x * 0.15, *r), p3(x, *tp), w * 1.3 / 100, (1, 0, 0.2), waist=0.42, th=0.5)
-    for (r, a, x0, w0), (_, b, x1, w1) in zip(TAIL_CY[2:8], TAIL_CY[3:8]):           # second layer between the outer blades: a dense fan, not single spikes
-        r2 = ((r[0] + 814) / 2, (r[1] + 180) / 2); tp = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c = p3(0, 814, 182); e = p3(0, *tp); e = c + (e - c) * 0.86
-        cut(q, p3(0, *r2), e + V(((x0 + x1) / 200, 0, 0)), (w0 + w1) / 200 * 1.25, (1, 0, 0.2), waist=0.42, th=0.5)
+    q, d, k = part("Tail", p3(0, 788, 248), "Body"); li, m, m2, m3 = M["lite"], M["main"], M["main2"], M["main3"]
+    pts = ((780, 246, 34, 24), (800, 244, 32, 24), (818, 228, 28, 21), (828, 204, 24, 17), (828, 180, 16, 12)); c = [p3(0, *p[:2]) for p in pts]; rg = []
+    for i, p in enumerate(pts):
+        u = (c[min(i + 1, 4)] - c[max(i - 1, 0)]).normalized(); rg.append((c[i], V((1, 0, 0)), u.cross(V((1, 0, 0))), p[2] / 100, p[3] / 100))
+    rnd = random.Random(4); bp.barrel(q, rg, 8, lambda i, a: rnd.choice((m, m2, m3)), M["ink"], flare=0.06, thick=0.3, cap=m2)
+    t, td, tk = part("TailTip", p3(0, 822, 222), "Tail")
+    B = lambda pq, x0, c0, r0, x1, c1, r1, w, n, hi=li, lo=m2, th=None, bow=(0, 0.06, 0.02): fur(pq, p3(x0, c0, r0), p3(x1, c1, r1), w / 100, n, hi, lo, th=th or w / 330, mid=0.42, rk=0.7, bow=bow)
+    # indigo blades: big inner ones (seen from the side), overlapping scales up the back
+    for s in (1, -1):
+        N = (s, 0.1, 0.1)
+        B(t, s * 7, 828, 214, s * 9, 790, 116, 44, N, bow=(0, 0.14, 0.03)); B(t, s * 13, 816, 218, s * 17, 775, 149, 36, N, bow=(0, 0.1, 0.02)); B(q, s * 16, 804, 230, s * 20, 769, 186, 30, N, bow=(0, 0.07, 0)); B(q, s * 17, 792, 242, s * 18, 766, 206, 24, N, bow=(0, 0.05, 0))
+        B(q, s * 24, 792, 252, s * 36, 822, 206, 26, N, m, m3); B(q, s * 28, 800, 258, s * 44, 838, 226, 24, (s, 0.5, 0), li, m2); B(q, s * 22, 802, 264, s * 40, 834, 248, 20, (s, 0.5, -0.3), m, m3)
+        B(t, s * 14, 832, 232, s * 40, 846, 184, 34, (s * 0.5, 1, 0), li, m2); B(q, s * 18, 822, 250, s * 46, 842, 240, 28, (s * 0.4, 1, 0), m, m3)
+        B(t, s * 8, 846, 226, s * 38, 860, 186, 40, (s * 0.3, 1, 0), li, m2, bow=(0, 0.03, 0)); B(q, s * 12, 836, 250, s * 48, 850, 222, 36, (s * 0.3, 1, 0), m, m3, bow=(0, 0.03, 0)); B(q, s * 10, 824, 262, s * 36, 838, 250, 28, (s * 0.3, 1, -0.2), li, m2, bow=(0, 0.02, 0)); B(t, s * 12, 842, 200, s * 26, 852, 150, 34, (s * 0.2, 1, 0), m2, m3)
+    B(t, 0, 850, 234, 0, 864, 156, 46, (0, 1, 0.1), li, m2, bow=(0, 0.03, 0)); B(q, 0, 842, 256, 0, 858, 220, 42, (0, 1, 0), m, m2, bow=(0, 0.02, 0)); B(q, 0, 804, 252, 0, 807, 296, 40, (0, 1, 0.1), li, m2, bow=(0, 0.02, 0))
+    # cyan fan: broad curved crystal blades, every root sits under the indigo blades
+    leafc(tk, p3(0, 838, 176), p3(0, 798, 56), 0.54, (1, 0, 0), (0, 0.13, 0.03), th=0.9)
+    leafc(tk, p3(0, 822, 146), p3(0, 757, 92), 0.36, (1, 0, 0), (0, 0.06, 0.07), th=0.8); leafc(tk, p3(0, 810, 172), p3(0, 741, 133), 0.34, (1, 0, 0), (0, 0.05, 0.08), th=0.8); leafc(k, p3(0, 798, 202), p3(0, 757, 179), 0.24, (1, 0, 0), (0, 0.03, 0.05), th=0.8)
+    for s in (1, -1):
+        leafc(tk, p3(s * 24, 840, 196), p3(s * 59, 853, 90), 0.56, (s * 0.9, 0.8, 0), (0, 0.1, 0))
+        leafc(tk, p3(s * 32, 832, 226), p3(s * 73, 874, 152), 0.44, (s * 0.8, 0.9, 0), (0, 0.1, -0.05))
+        leafc(k, p3(s * 32, 816, 246), p3(s * 71, 861, 211), 0.32, (s * 0.8, 0.8, 0.1), (0, 0.05, -0.04)); leafc(k, p3(s * 18, 800, 262), p3(s * 46, 834, 250), 0.2, (s, 0.4, -0.2))
 
-# ---------------------------------------------------------------- pedestal (not scored)
+# ---------------------------------------------------------------- pedestal (concept box PEDESTAL): gear drum, glow ring, indigo floor, clusters, floating crystals
 def _pedestal():
-    R = 2.05; pt = bk.Part(f"{NAME}_Pedestal"); dk, gl = M["second"], M["glow"]
-    floor = bk.stud_mat(f"{NAME}_Floor", bk.hex2lin("#2B3576"), cell=0.2, stud=0.42, contrast=0.55)
-    pt.prism(32, R, 0.17, (0, 0, 0), dk); pt.prism(32, R * 1.004, 0.03, (0, 0, 0.17), gl); pt.prism(32, R, 0.06, (0, 0, 0.2), dk); pt.prism(32, R * 0.9, 0.05, (0, 0, 0.25), floor)
-    for i in range(24):
-        t = 2 * math.pi * (i + 0.5) / 24; r = R * 1.045
-        pt.box((0.34, 0.16, 0.2), (r * math.cos(t), r * math.sin(t), 0.1), dk, (0, 0, math.degrees(t) + 90))
-        if i % 2 == 0: pt.box((0.16, 0.012, 0.035), ((r + 0.081) * math.cos(t), (r + 0.081) * math.sin(t), 0.13), gl, (0, 0, math.degrees(t) + 90))
+    R = 2.62; C = V((0, 0.1, 0)); pt = bk.Part(f"{NAME}_Pedestal"); dk, dk2, gl = M["second"], M["second2"], M["glow"]; fl = bk.stud_mat(f"{NAME}_Floor", bk.hex2lin("#2C3572"), cell=0.4, stud=0.4, contrast=0.35, rough=0.7)
+    pr = lambda r, h, z, m, t=None: pt.prism(48, r, h, C + V((0, 0, z)), m, top_radius=t)
+    pr(R * 0.97, 0.12, 0, dk); pr(R, 0.1, 0.05, dk2); pr(R * 1.004, 0.04, 0.15, gl); pr(R * 0.985, 0.13, 0.19, dk, R * 0.96); pr(R * 0.9, 0.012, 0.318, gl); pr(R * 0.885, 0.045, FLOOR - 0.045, fl)
+    for i in range(12):
+        t = 2 * math.pi * (i + 0.5) / 12; o = V((math.cos(t), math.sin(t), 0)); a = math.degrees(t) + 90
+        pt.box((0.62, 0.34, 0.27), C + o * R * 1.0 + V((0, 0, 0.135)), dk, (0, 0, a), taper=0.94)
+        t2 = 2 * math.pi * i / 12; o2 = V((math.cos(t2), math.sin(t2), 0)); pt.box((0.5, 0.2, 0.09), C + o2 * R * 0.93 + V((0, 0, 0.345)), dk2, (0, 0, math.degrees(t2) + 90), taper=0.95)
     pt.finish()
-    pr = bp.FPart(f"{NAME}_Props", (0, 0, 0)); rnd = random.Random(5)
-    for ang in (220, 330, 70):                                                    # crystal clusters on the rim
-        t = math.radians(ang); c = V((R * 0.86 * math.cos(t), R * 0.86 * math.sin(t), FLOOR - 0.02))
-        for k in range(3):
-            a = t + rnd.uniform(-0.5, 0.5); o = V((math.cos(a), math.sin(a), 0)) * rnd.uniform(0.02, 0.12); h = rnd.uniform(0.22, 0.42)
-            cut(pr, c + o, c + o + V((o.x * 1.5, o.y * 1.5, h)), rnd.uniform(0.09, 0.14), (math.cos(a), math.sin(a), 0))
-    for ang in (200, 270, 340):                                                   # 3 floating crystals on a dashed orbit
-        t = math.radians(ang); c = V(((R + 0.22) * math.cos(t), (R + 0.22) * math.sin(t), 0.62)); diamond(pr, c, (math.sin(t), -math.cos(t), 0), (0, 0, 1), (math.cos(t), math.sin(t), 0), 0.07, 0.13, 0.05)
-    for i in range(36):
-        if i % 2: continue
-        t = 2 * math.pi * i / 36; r = R + 0.22; box(pr, V((r * math.cos(t), r * math.sin(t), 0.5)), (0.05, 0.05, 0.02), gl)
-    pr.finish()
+    k = bp.FPart(f"{NAME}_Props", (0, 0, 0)); rnd = random.Random(5)
+    for ang, big in ((256, 0.34), (346, 0.42), (62, 0.55), (212, 0.42)):
+        t = math.radians(ang); c = C + V((R * 0.9 * math.cos(t), R * 0.9 * math.sin(t), FLOOR - 0.05))
+        for i, (du, dv, h) in enumerate(((0, 0, 1.0), (0.17, 0.05, 0.62), (-0.15, 0.03, 0.7), (0.05, -0.14, 0.45))):
+            b = c + V((-math.sin(t) * du - math.cos(t) * dv, math.cos(t) * du - math.sin(t) * dv, 0)); cry(k, b, b + V(((b - c).x * 0.9, (b - c).y * 0.9, big * h)), 0.24 * big * (0.6 + h * 0.6) / 0.5, (0.3, -1, 0.2), waist=0.55)
+    for ang, z in ((205, 1.5), (18, 1.7), (90, 2.4)):
+        t = math.radians(ang); c = C + V(((R + 0.1) * math.cos(t), (R + 0.1) * math.sin(t), z)); cry(k, c - V((0, 0, 0.21)), c + V((0, 0, 0.21)), 0.2, (0, -1, 0), waist=0.5, foot=0.03)
+    finish_crystal(k)
 
-STEPS = [("materials", _materials), ("body", _body), ("heads", _heads), ("legs", _legs), ("tail", _tail)]
+def finish_crystal(k):
+    """Crystals: bright thin facet edges and a navy instead of a black outline."""
+    if not len(k.bm.faces): return
+    k.mats.append(M["edgeC"]); e = len(k.mats) - 1; ob = k.finish(); b = ob.modifiers["BK_Bevel"]; b.width = 0.007; b.angle_limit = math.radians(12); b.material = e; ob.data.materials[-1] = M["inkblue"]; ob.modifiers["BK_Outline"].thickness = 0.016
 
+STEPS = [("materials", _materials), ("body", _body), ("necks", _necks), ("heads", _heads), ("legs", _legs), ("tail", _tail)]
 def build(pedestal=True):
-    bk.begin(NAME); [x.clear() for x in (M, P, D)]
+    bk.begin(NAME); [x.clear() for x in (M, P, D, K)]
     for label, fn in STEPS: fn(); print(f"[build] {label}")
-    for k in list(P):                                          # dict order = parents first
-        bp.finish_edges(P[k], (M["main"], M["main2"], M["shade"]), M["edge"], 0.01)
-        if len(D[k].bm.faces): D[k].finish()
+    for key in list(P):
+        blue = [M[x] for x in ("main", "main2", "main3", "lite", "shade")]
+        bp.finish_edges(P[key], blue, M["edge"], 0.009)
+        if len(D[key].bm.faces): D[key].finish()
+        finish_crystal(K[key])
+    for ob in bpy.data.collections[f"BK_{NAME}"].all_objects:                      # finer ink on the small face parts
+        o = ob.modifiers.get("BK_Outline")
+        if o and "_Crystal" not in ob.name: o.thickness = 0.014 if ("HeadL" in ob.name or "HeadR" in ob.name or "Jaw" in ob.name) else 0.018
     if pedestal: _pedestal()
     return P
 
 # ---------------------------------------------------------------- checks
 WORK = os.path.join(HERE, "_work")
+KON = lambda n: os.path.join(HERE, "Konzept", f"kristallkerberus_{n}.webp")
 CALLOUTS = [(10, 532, 205, 792), (219, 532, 401, 792), (415, 532, 601, 792), (615, 532, 788, 792), (801, 532, 984, 792), (997, 532, 1207, 792), (1220, 532, 1413, 792)]
 DETAILS = [(15, 27, 413, 415), (430, 27, 828, 415), (844, 27, 1243, 415), (1259, 27, 1657, 415), (15, 480, 402, 871), (419, 480, 770, 871), (786, 480, 1199, 871), (1215, 480, 1658, 871)]
-def checks(out_dir, tag="v1"):
+VIEWS = [(12, 30, 410, 416), (424, 30, 829, 416), (843, 30, 1249, 416), (1264, 30, 1661, 416), (12, 483, 410, 868), (424, 483, 829, 868), (843, 483, 1249, 868), (1264, 483, 1661, 868)]
+def checks(out_dir, tag, what="all"):
     sys.path.insert(0, WORK); import concept_tools as ct, sheetdef; importlib.reload(ct); importlib.reload(sheetdef)
-    sheet = sheetdef.load(); res = ct.score_views(NAME, sheet, os.path.join(out_dir, f"score_{tag}.png"))
-    import overlay; importlib.reload(overlay); overlay.overlay(NAME, p3, os.path.join(out_dir, f"overlay_{tag}.png"))
-    hc = lambda k, x, y, z: tuple(Matrix.Translation(p3(*HEADS[k]["c"])) @ Matrix.Rotation(math.radians(HEADS[k]["yaw"]), 4, 'Z') @ Matrix.Scale(HEADS[k]["s"] / 100, 4) @ V((x, y, z)))
-    C = hc("C", 0, -10, 0); L = hc("L", 0, -10, 0); chest = tuple(p3(0, 450, 290)); paw = tuple(p3(-105, 500, 400)); tail = tuple(p3(0, 815, 150)); spine = tuple(p3(0, 680, 200)); mid = tuple(p3(0, 640, 250))
-    ct.detail_sheet(sheetdef.CONCEPT, [(C, 0, 4, 3.3, 50), (L, 80, 4, 2.6, 50), (chest, 0, 4, 2.6, 50), (paw, 0, 4, 2.4, 50), (tail, 90, 4, 3.2, 50), (spine, 90, 8, 3.6, 50), (mid, 0, 89.9, 9.5, 50)],
-                    os.path.join(out_dir, f"details_{tag}.png"), size=260, boxes=CALLOUTS)
-    ct.detail_sheet(sheetdef.H + "/Konzept/kristallkerberus_details.webp", [(C, 0, 4, 3.0, 50), (C, 90, 4, 3.0, 50), (L, -35, 6, 2.4, 50), (chest, 0, 4, 2.4, 50), (tuple(p3(105, 500, 350)), 0, 4, 2.6, 50),
-                    (paw, 0, 10, 1.9, 50), (tuple(p3(105, 700, 250)), 90, 6, 4.0, 50), (tail, 90, 4, 3.4, 50)], os.path.join(out_dir, f"details2_{tag}.png"), size=230, boxes=DETAILS)
-    ct.face_check(C, os.path.join(out_dir, f"face_{tag}.png"), dist=3.6, size=240)
-    return res
+    mid = tuple(p3(0, 635, 250))
+    j = lambda n: os.path.join(out_dir, f"{n}_{tag}.png"); ped = [o for o in bpy.data.collections[f"BK_{NAME}"].all_objects if "_Pedestal" in o.name or "_Props" in o.name]
+    for o in ped: o.hide_render = True
+    ct.detail_sheet(KON("ansichten"), [(mid, 0, 5, 12.4, 80), (mid, 30, 6, 14.5, 85), (mid, 90, 5, 13.2, 80), (mid, 145, 8, 13.2, 80), (mid, 180, 5, 12.4, 80), (mid, 215, 8, 13.2, 80), (mid, 270, 5, 13.2, 80), (mid, 0, 89.9, 13.2, 80)], j("ansichten"), size=400, boxes=VIEWS)
+    for o in ped: o.hide_render = False
+    hc = lambda k, x, y, z: tuple(head_frame(k) @ V((x, y, z)))
+    C, S, L = hc("C", 0, 20, 0), hc("C", 0, 60, 10), hc("L", 0, 30, -10); ch = tuple(p3(0, 460, 290)); paw = tuple(p3(-100, 510, 405)); lg = tuple(p3(100, 530, 370)); tail = tuple(p3(0, 815, 160))
+    ct.detail_sheet(KON("details"), [(C, 0, 3, 5.2, 85), (S, 90, 3, 5.2, 85), (L, -15, 6, 4.4, 85), (ch, 0, 3, 4.0, 85), (lg, 0, 5, 4.6, 85), (paw, 0, 8, 2.9, 85), (tuple(p3(100, 720, 250)), 90, 5, 6.0, 85), (tail, 90, 3, 5.4, 85)], j("details2"), size=400, boxes=DETAILS)
+    if what != "all": return
+    ct.score_views(NAME, sheetdef.load(), j("score"))
+    import overlay; importlib.reload(overlay); overlay.overlay(NAME, p3, j("overlay"))
+    ct.detail_sheet(KON("konzept"), [(C, 0, 3, 5.2, 85), (L, 70, 3, 4.4, 85), (ch, 0, 3, 4.0, 85), (paw, 0, 4, 3.6, 85), (tail, 90, 3, 5.0, 85), (tuple(p3(0, 660, 205)), 90, 6, 4.4, 85), (mid, 0, 89.9, 13.2, 80)], j("details"), size=300, boxes=CALLOUTS)
+    ct.face_check(C, j("face"), dist=3.6, size=300)
 
 def run(out_dir, mode="sheet", preset=None):
-    import bpy
     if preset: PLAN["preset"] = preset
-    os.makedirs(out_dir, exist_ok=True); build(); bk.isolate(NAME)
-    bk.setup_stage(NAME, PLAN["preset"], light=LIGHT, azimuth=28.0, elevation=9.0, lens=85, res=1080, margin=0.8)
-    tag = os.environ.get("KK_TAG", "v1")
-    if mode in ("sheet", "score", "all"): print(bk.contact_sheet(NAME, os.path.join(out_dir, f"sheet_{tag}.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=420, margin=0.86))
+    os.makedirs(out_dir, exist_ok=True); build(); bk.isolate(NAME); tag = os.environ.get("KK_TAG", "v2")
+    bk.setup_stage(NAME, PLAN["preset"], light=float(os.environ.get("KK_LIGHT", LIGHT)), azimuth=30.0, elevation=7.0, lens=85, res=int(os.environ.get("KK_RES", 1080)), margin=0.7)
+    bpy.context.scene.view_settings.view_transform = 'Standard'                    # palette colours stay true (PBR Neutral turns the indigo into black-blue)
+    if mode == "quick": checks(out_dir, tag, "quick")
     if mode in ("score", "all"): checks(out_dir, tag)
-    if mode in ("still", "score", "all"): print(bk.render_still(os.path.join(out_dir, f"hero_{tag}.png")))
+    if mode in ("sheet", "all"): print(bk.contact_sheet(NAME, os.path.join(out_dir, f"sheet_{tag}.png"), views=((0, 6), (90, 6), (180, 6), (32, 16), (0, 89)), size=420, margin=0.86))
+    if mode in ("still", "quick", "score", "all"): print(bk.render_still(os.path.join(out_dir, f"hero_{tag}.png")))
     if mode in ("blend", "all"): bk.prepare_viewport(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "kristallkerberus.blend")); print("BLEND saved")
 
 if __name__ == "__main__" and "--" in sys.argv:

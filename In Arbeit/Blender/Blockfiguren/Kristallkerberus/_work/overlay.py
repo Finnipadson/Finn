@@ -21,7 +21,7 @@ def overlay(name, p3, out_png):
     for v, (x0, y0, x1, y1) in sheetdef.BOXES.items():
         if v == "threeq": continue
         w, h = x1 - x0, y1 - y0; cr = (y0 + y1) / 2
-        if v == "front": c = p3((x0 + x1) / 2 - 190.5, 640, cr); d = Vector((0, -1, 0))
+        if v == "front": c = p3((x0 + x1) / 2 - 192, 640, cr); d = Vector((0, -1, 0))
         elif v == "side": c = p3(0, (x0 + x1) / 2, cr); d = Vector((1, 0, 0))
         else: c = p3(1043 - (x0 + x1) / 2, 640, cr); d = Vector((0, 1, 0))
         mm = render(objs, d, c, w, h); cm = sheet[v]["mask"]
