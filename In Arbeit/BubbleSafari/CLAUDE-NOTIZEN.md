@@ -377,7 +377,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Bild-Ids der alten Fassung mit 3-5 Abschnitten: `Texturen/welten_boden/ids_5_abschnitte.json` (Bilder: Commit fe77c00).
 - `WeltenBoden.lua` läuft nur bei `Boeden = alt`: erst `SeitenWechsel("alt")`, `BodenWechsel("alt")`, dann neu bauen, dann beide auf `"gemalt"`.
 - Meldungen „No asset content representation found while do_not_fallback_to_baseline“ sind harmlos (alle 680 Bildflächen haben Status Success).
-- **Offen (gab es schon vorher, auch mit den alten Teilen):** Fliegt man in Studio ~12 s nach dem Start ganz schnell über z ~3300 hinaus, zeigt die Aufnahme nur Himmel, ohne Welt und Blase; nach 1-2 Minuten nicht mehr. Raycasts treffen die Teile. Mitgeführtes `Camera.Focus` hilft nicht. Im echten Spiel nicht geprüft.
+- **Geklärt, kein Spielfehler:** Leeres Bild (nur Himmel) bei Aufnahmen weit weg vom Start (z > ~3300) in den ersten ~35 s kommt von `screen_capture` selbst: Der Screenshot setzt die Zeichnung für ~20 s auf 0 Dreiecke zurück. Ohne Screenshot 0 leere Bilder (Flug ab Sekunde 4 und 35 s Standbild bei z 4300, je Bild `Stats.SceneTriangleCount`). Für Flugbilder: erst ~60 s nach Spielstart aufnehmen.
 
 ## Gemalte Seiten der Schlucht (22.12.2026, Place-Version 188, eingesetzt)
 - `Texturen/welten_seiten.py` (~6 s) malt beide Seiten, z 0–6660, alle 3 Stufen, Abschnitte passend zum Boden. Je Seite und 200 Länge ein Bild (`l_NN`, `r_NN`, 204×168 Einheiten, abgewickelt: Decke, Kante, Wand je Stufe, mit 2 Einheiten Rand gegen Nähte), dazu `ende.png` (Drachentor am Schlucht-Ende), `ids.json`, `tropfen.txt`.

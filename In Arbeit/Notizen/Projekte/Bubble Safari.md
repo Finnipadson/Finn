@@ -50,7 +50,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Gemalte Seitenwände für alle sechs Welten + Drachentor am Ende (umkehrbar, `SeitenWechsel.lua`)
 - [x] Höchstens zwei Designs je Welt mit weichen Übergängen
 - [ ] Gemalte Böden und Seiten im Spiel beurteilen
-- [ ] Klären: leeres Bild beim schnellen Flug über z 3300 kurz nach dem Start
+- [x] Leeres Bild beim schnellen Flug geklärt: kam nur vom Screenshot-Werkzeug
 - [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
