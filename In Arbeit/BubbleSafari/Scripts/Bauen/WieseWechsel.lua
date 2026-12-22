@@ -6,6 +6,7 @@ local ziel = ...
 assert(ziel == "alt" or ziel == "neu" or ziel == "boden", "alt, boden oder neu angeben")
 local SS = game:GetService("ServerStorage")
 local Map = workspace.Map
+assert(ziel ~= "neu" or Map:GetAttribute("Seiten") ~= "gemalt", "erst SeitenWechsel auf alt stellen (die Bauernhof-Wiese hat eigene Seiten)")
 local lager = SS:FindFirstChild("WieseLager") or Instance.new("Folder")
 lager.Name, lager.Parent = "WieseLager", SS
 local function gehoert(c) return table.find(string.split(c:GetAttribute("WieseFassung") or "", " "), ziel) ~= nil end

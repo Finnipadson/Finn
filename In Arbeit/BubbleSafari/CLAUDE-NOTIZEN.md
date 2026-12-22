@@ -371,3 +371,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Einbau: `Bauen/WeltenBoden.lua` (nach `Map.lua` und `WieseBoden.lua`), Umschalten: `Bauen/BodenWechsel.lua` mit `"gemalt"` oder `"alt"`. Alter Boden liegt in `ServerStorage.BodenLager`, nicht löschen. Wiese getrennt über `WieseWechsel.lua`.
 - Geprüft: alt ↔ gemalt (alt wieder genau 30.541 Teile, gemalt 30.419), Testflug bis z 6375 mit 60 fps, 0 Fehler. Das fehlende Brett im Sumpf-Steg (z ~1798) ist Absicht. Offen: Wasser steht still.
 
+## Gemalte Seiten der Schlucht (22.12.2026, Place-Version 188, eingesetzt)
+- `Texturen/welten_seiten.py` (~6 s) malt beide Seiten, z 0–6660, alle 3 Stufen, Abschnitte passend zum Boden. Je Seite und 200 Länge ein Bild (`l_NN`, `r_NN`, 204×168 Einheiten, abgewickelt: Decke, Kante, Wand je Stufe, mit 2 Einheiten Rand gegen Nähte), dazu `ende.png` (Drachentor am Schlucht-Ende), `ids.json`, `tropfen.txt`.
+- Einbau: `Bauen/WeltenSeiten.lua` (nach `Map.lua`): 409 Teile, jeweils `Texture` mit Offset in das gemeinsame Bild. Umschalten: `Bauen/SeitenWechsel.lua` mit `"gemalt"` oder `"alt"`. Alte Teile in `ServerStorage.SeitenLager`, nicht löschen. Die hängenden Tropfen bleiben und wechseln nur die Farbe (`FarbeAlt`/`FarbeGemalt`).
+- Bauernhof-Wiese (`WieseWechsel("neu")`) hat eigene Seiten: vorher `SeitenWechsel("alt")`, beide Skripte brechen sonst ab.
+- Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 30.419 Teile, gemalt 27.378), Testflug bis z 6375 mit 60 fps, 0 Fehler. Die Wände am Startplatz sind unverändert.
+
