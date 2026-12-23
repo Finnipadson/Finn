@@ -394,8 +394,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Einbau `Bauen/StartSeiten.lua` (braucht `SeitenWechsel("gemalt")`), umschalten `Bauen/StartWechsel.lua` mit `"gemalt"`/`"alt"`. Unabhängig von `SeitenWechsel`. Alte Teile in `ServerStorage.StartLager`, nicht löschen. Wird `WeltenSeiten.lua` neu gebaut, danach auch `StartSeiten.lua` neu laufen lassen (die Stirnseiten der Schlucht-Stufen tragen ein `StartBild`).
 - Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 27.378 Teile, gemalt 27.054), Playtest 60 fps, 0 Fehler. Vorher/nachher: `Texturen/start_seiten/bilder/`.
 
-## Welten 7–12, nur Landschaft (23.12.2026, eingesetzt, noch gesperrt)
-- Vulkan z 6620, Gruselwald 7620, Gewitterberge 8620, Tiefsee-Graben 9620, Verwüstete Ruinen 10620, Void 11620–12620. Je 1000 lang, zwei Designs je Welt. **Gesperrt:** `Daten.TAL_ENDE` bleibt 6600, Blasen landen höchstens in der Kristallhöhle; nicht in `Daten.Biome` eingetragen. Zum Freischalten fehlen Tiere, Glücks-/Geldwerte, Regler/Index.
+## Welten 7–12, Landschaft (23.12.2026; 7–9 offen, 10–12 gesperrt)
+- Vulkan z 6620, Gruselwald 7620, Gewitterberge 8620, Tiefsee-Graben 9620, Verwüstete Ruinen 10620, Void 11620–12620. Je 1000 lang, zwei Designs je Welt. 7–9 sind offen (siehe „Welten 7–9 offen“ am Ende), 10–12 warten auf ihre Tiere.
 - Bilder: `Texturen/neue_welten_boden.py` (z = 6620 + lokal), `neue_welten_seiten.py` (z = 6660 + lokal), `neue_himmel.py`; Ausgabe + `ids.json` in `Texturen/neue_welten/`. Modelle: `Blender/_Skripte/voxel_neue_welten.py -- <ausgabe> <welt>` (Label `G` = eigenes Neon-Teil `_G`); FBX in `Blender/BubbleSafari/NeueWelten/`.
 - Einbau: `Bauen/NeueWelten.lua` (nach `Map.lua` + `WeltenSeiten.lua`, wiederholbar, ~2.540 Teile in `Map.NeueWelten`; Asset-Id je Welt in `WELTEN`, neue Id = Vorlage wird neu geladen). Ein-/Ausbauen: `Bauen/NeueWeltenWechsel.lua` mit `"an"`/`"aus"`; altes Ende (Drachentor) in `ServerStorage.WeltenEndeAlt`, nicht löschen. Vor `SeitenWechsel("alt")` erst `"aus"`.
 - `WeltStimmung.client.lua`: Himmel, Licht, Teilchen, Sättigung je Welt nach Kamera-z (läuft nach allen Kamera-Skripten), schwebende Inseln/Quallen und Blitze über Tag `NeueWeltBewegt`. Bei z < 6620 alles wieder wie vorher. Himmel-Seite `Bk` zeigt in Flugrichtung +Z.
@@ -435,7 +435,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Rebirth (23.12.2026)
 - **Regeln (User):** 10 Rebirths, x2 bis x1024 Geld (Gesamtwert, nicht multipliziert). Nur Geld + Stärke (Stufe/XP) fangen neu an; Tiere, Seifen, Gerät, Plätze, Index bleiben. Überspringen mit Robux, jedes Mal teurer; beim Kauf bleiben auch Geld + Stärke.
 - **Daten:** `D.REBIRTH` in `Daten.lua` (mult, preis, robux, farbe), Spielstand-Feld `Rebirth`, Attribut `Rebirth`. `S.geldFaktor` = Rebirth x Pass „x2 Geld“.
-- **Preise** 150M, 10B, 100B, 400B, 2T, 6T, 20T, 50T, 150T, 400T aus Simulation (60 Läufe, ca. 13 h gut gespielt). Neu rechnen, sobald die Welten 7–12 Tiere/Einkommen haben.
+- **Preise** (seit Öffnung der Welten 7–9) 500M, 2,5T, 20T, 120T, 500T, 1,5Qa, 4,5Qa, 12Qa, 35Qa, 100Qa aus `Werkzeuge/rebirth_simulation.py` (ca. 15 h gut gespielt). Neu rechnen, sobald Welt 10–12 öffnen.
 - **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (am 23.12.2026 per Open Cloud angelegt, Bilder `UI/kauf/Rebirth*.png` aus `UI/rebirth_kaufbilder.py`).
 - **Dateien:** Server.server.lua (Remote `Rebirth`, Schild über dem Kopf), Shop.server.lua (Kauf), `RebirthFenster.client.lua` (Knopf, Fenster, Feier; hört auf `RebirthFertig`).
 - **Test:** erst `TestStand` setzen (Speichern aus), dann Server-Attribute `DevGeld`, `DevRebirth`, `TestKauf` = "Rebirth1" … "Rebirth10".
@@ -447,27 +447,26 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Test-Klicks im Fenster per `instance_path` machen, x/y aus dem Screenshot treffen daneben.
 
 ## Vulkan-Pets (23.12.2026)
-- Alle 7 Modelle in Blender gebaut (Details: `Blender/README.md`), seit 23.12.2026 mit Bewegung im Spiel (Place-Version 209, nicht veröffentlicht), aber noch nicht fangbar. Reihenfolge: Lava-Salamander, Magma-Käfer (gewöhnlich), Flammenschlange (ungewöhnlich), Feuerwolf (selten), Magma-Raptor (episch), Obsidian-Nashorn (legendär), Phönix (mythisch/Boss, beim Import am größten).
-- Daten stehen in `D.TierListeKommend` (Daten.lua): zählt nicht für Fangen und Index, erscheint in der Tierschau (Reihe „Vulkan (kommt)“, auch in allen Mutations-Bereichen) und im Tier-Test. Zum Öffnen Zeilen in `D.TierListe` verschieben + Biom in `D.Biome`. Größe je Tier: `mesh(...)` in TierModelle.lua.
+- Alle 7 Modelle in Blender gebaut (Details: `Blender/README.md`), seit 23.12.2026 mit Bewegung im Spiel (Place-Version 209, nicht veröffentlicht), seit der Öffnung fangbar. Reihenfolge: Lava-Salamander, Magma-Käfer (gewöhnlich), Flammenschlange (ungewöhnlich), Feuerwolf (selten), Magma-Raptor (episch), Obsidian-Nashorn (legendär), Phönix (mythisch/Boss, beim Import am größten).
+- Daten standen bis zur Öffnung in `D.TierListeKommend` (Daten.lua, jetzt leer, für Welt 10–12 wieder nutzen): zählt nicht für Fangen und Index, erscheint in der Tierschau (Reihe „Vulkan (kommt)“, auch in allen Mutations-Bereichen) und im Tier-Test. Zum Öffnen Zeilen in `D.TierListe` verschieben + Biom in `D.Biome`. Größe je Tier: `mesh(...)` in TierModelle.lua.
 - Bewegung (`PetIdle.client.lua`): Tabelle `EIGEN` = eigene Gesten je Art (liegestuetz, zangen, zischen, heulen, bruellen, pirschen, stampfen, hornstoss, schwingen). Neue Gelenknamen: `Zange*`, `Fuehler*`, `Flamme`, `Maehne`, `Tail2`, `LegM*` (6 Beine, Dreibeingang). Test in Studio: `workspace.TestGeste = "eigen"`.
 - Lider-Fehler behoben (betraf ALLE Tiere): `GetExtentsSize` zählt die unsichtbare `Wurzel` mit (0,5 zu hoch) → in PetIdle `h - 0.5`. `pet_augen.py` misst nur noch die Figur (Vulkan-Dateien enthalten die Bühne) und kennt `lv_l`/`weiss`.
 - Testvideo aufnehmen: Spielfigur in die Nähe der Kamera setzen, sonst bleibt das Bild leer; Kamera per `BindToRenderStep(…, 3000)` halten; ffmpeg mit `-map 0:v:0` (Aufnahmen enthalten ein zweites Vorschaubild).
 - Mutationsfarben für alle 7 eingebaut (Place-Version 213, 294 Bilder/49 Vorlagen insgesamt), Bild: `UI/mutationen_vulkan.jpg`.
 - Hochladen aus Luau: `CreatePlatformContentAsync` gibt `(ok, Content)` über pcall zurück, die ID steht in `content.Uri` (kein zweiter Rückgabewert). Paletten 6 gleichzeitig je Tier = wenige Sekunden.
 - `MutationProbe.lua` im Edit-Modus: `require` merkt sich alte Fassungen → TierModelle, Daten, Mutation, MutationsBilder + `TierMeshes` als Klone in einen Hilfsordner legen und dort laden (danach löschen).
-- Offen: Welt 7 öffnen, `D.REBIRTH`-Preise neu rechnen.
 
 ## Gruselwald-Pets (23.12.2026)
-- 7 Modelle in Blender gebaut (Vorlagen `Konzepte/ansichten-*.webp`), seit 23.12.2026 mit Bewegung und Mutationsfarben im Spiel (Place-Version 217, nicht veröffentlicht), aber noch nicht fangbar. Reihenfolge: Kürbis-Fledermaus, Laternen-Ratte (gewöhnlich), Geister-Eule (ungewöhnlich), Schattenwolf (selten), Fluch-Baumbär (episch), Geisterpferd (legendär), Skelett-Hirsch (mythisch/Boss).
+- 7 Modelle in Blender gebaut (Vorlagen `Konzepte/ansichten-*.webp`), seit 23.12.2026 mit Bewegung und Mutationsfarben im Spiel (Place-Version 217, nicht veröffentlicht), seit der Öffnung fangbar. Reihenfolge: Kürbis-Fledermaus, Laternen-Ratte (gewöhnlich), Geister-Eule (ungewöhnlich), Schattenwolf (selten), Fluch-Baumbär (episch), Geisterpferd (legendär), Skelett-Hirsch (mythisch/Boss).
 - Umriss vorne/hinten/Seite in %: Kürbis-Fledermaus 91/92/90, Laternen-Ratte 89/88/93, Geister-Eule 90/90/90, Schattenwolf 83/86/90, Fluch-Baumbär 92/92/93, Geisterpferd 86/89/91, Skelett-Hirsch 89/89/91.
 - Unter 90: Bei Wolf, Pferd und Ratte widersprechen sich Vorder- und Rückansicht der Vorlage (Schweif hinten bis zum Boden, vorne nicht gezeichnet; Rattenschwanz vorne gebogen, hinten gerade). Beim Hirsch passt die Vorlage, dort fehlt noch 1 Punkt.
-- Daten in `D.TierListeKommend`, Größen und Lichtfarbe in `TierModelle.lua` (`mesh(...)`), Tierschau-Reihe „Gruselwald (kommt)“.
+- Größen und Lichtfarbe in `TierModelle.lua` (`mesh(...)`).
 - Eigene Gesten (`EIGEN` in PetIdle): kichern, salto (nur im Flug), schwenken (Laterne), kopfdrehen, schnappen, trommeln, schmettern, aufbaeumen, maehneWerfen, beschwoeren. Neue Haltungswerte: `laterne`, `arme`, `innen`, `tritt`, `takt`. `fest = true` an einer Geste = läuft zu Ende, auch wenn das Tier losgeht.
 - Farbiges PointLight mit Helligkeit 1,5 färbt das ganze Tier ein → `hell = 0.5`; `FLACKERT` in PetIdle lässt es flackern und bei Gesten (`P.flamm`) aufleuchten.
 - Kürbis: Gesicht sitzt auf `Body`, nicht `Head` → Sonderfall in PetIdle, PetAnimationController und `pet_augen.py`.
 
 ## Gewitterberge-Pets (23.12.2026)
-- 7 Modelle (Welt 9) mit Bewegung und Mutationsfarben im Spiel (nicht veröffentlicht), noch nicht fangbar: Sturmfalke, Blitz-Igel (gewöhnlich), Donner-Widder (ungewöhnlich), Blitz-Panther (selten), Sturm-Stier (episch), Donnerdrache mit zwei Köpfen (legendär), Wolken-Greif (mythisch/Boss).
+- 7 Modelle (Welt 9) mit Bewegung und Mutationsfarben im Spiel (nicht veröffentlicht), fangbar: Sturmfalke, Blitz-Igel (gewöhnlich), Donner-Widder (ungewöhnlich), Blitz-Panther (selten), Sturm-Stier (episch), Donnerdrache mit zwei Köpfen (legendär), Wolken-Greif (mythisch/Boss).
 - Umriss vorne/hinten/Seite in %: Falke 90/88/91, Igel 89/90/95, Widder 94/95/96, Panther 93/90/93, Stier 94/93/95, Drache 84/86/88, Greif 88/89/90. Unter 90, weil sich Vorder- und Rückansicht der Vorlage widersprechen (Drache: nur 81 % gleich).
 - **Flughaut:** `membran` in `Pets/_gewitter.py` = ein geschlossenes Stück über alle Finger. Die alte `flughaut` (`_grusel.py`) besteht aus Einzelplatten, die die Passform auseinanderzieht (Löcher). Finger mit `horn_haut` bauen, dann verformen sie sich mit.
 - Eigene Gesten: sturzflug, spaehen, aufladen (`P.stachel`), rammen, anspringen, hoernerschwung, doppelbruellen, zanken, thronen.
@@ -477,3 +476,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `MutationsVorlagen.lua`: Attribut `Log` erscheint erst nach der ersten Vorlage und kann bei Upload-Limit noch leer sein. Fertig ist es erst, wenn alle Kinder da sind (jetzt 56). NICHT vorher speichern oder das Spiel starten, sonst bleiben Regenbogen-Tiere normal gefärbt.
 - Zweimal derselbe Wert in `RevealTest` startet keinen zweiten Test (Attribut ändert sich nicht).
 - Bilder: `UI/mutationen_gruselwald.jpg`, `UI/gruselwald_bewegung.mp4`.
+
+## Welten 7–9 offen (23.12.2026, Place-Version 232, nicht veröffentlicht)
+- Vulkan z 5400–6420 (22→29X, Basis 60K), Gruselwald 6420–7420 (29→37X, 400K), Gewitterberge 7420–8420 (37→46X, 2,5M); Index-Belohnung 2,5B / 25B / 250B. 63 Tiere. `D.TAL_ENDE` = Ende von Welt 9; `D.VERSATZ` hängt jetzt an `KRISTALL_ENDE`, nicht mehr an `TAL_ENDE`.
+- **Rebirth-Preise:** mit den alten Preisen wären alle 10 laut Simulation nach etwa 1,5 h fertig gewesen. Neu rechnen: `python Werkzeuge/rebirth_simulation.py` (alte und neue Welten im Vergleich).
+- **Weitere Welt öffnen (Checkliste):** Tiere in `D.TierListe`, `D.Biome`, `D.TAL_ENDE`, `D.IndexBelohnung`, `D.REBIRTH`; Symbol in `UI/biom_icons.py` + `UIStil` (Atlas 4, Asset 92795746369767) + `U.BIOM_ICON`; `BIOM_FARBE` in Client und Tierschau. Index-Reiter und Chancen-Knöpfe teilen sich die Breite selbst; bei mehr als 9 werden die Namen im Index sehr klein. Die Biom-Liste im Flug zeigt höchstens 6.
+- `grosserText` ersetzt jetzt den vorigen Text (bei schnellem Flug lagen zwei Weltnamen übereinander).
+- Geprüft: echte Würfe mit Landung und Enthüllung in allen drei Welten, 60 fps, 0 Fehler, Index, Regler, Chancen, Tierschau (Schilder). Nicht geprüft: Handy, zwei Spieler, Belohnung für volle Seite im Index.
