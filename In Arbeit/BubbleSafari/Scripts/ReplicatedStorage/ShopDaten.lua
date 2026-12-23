@@ -23,6 +23,11 @@ S.ARTIKEL = {
 	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2", farbe = rgb(38, 170, 110), sek = 2700, min = 15000, zufall = true },
 	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, zufall = true },
 }
+-- Rebirth ueberspringen: je Stufe ein eigener Artikel (Roblox kennt nur feste Preise). Reihenfolge = Rebirth 1..10
+local REBIRTH_IDS = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+for i, r in D.REBIRTH do
+	table.insert(S.ARTIKEL, { key = "Rebirth" .. i, id = REBIRTH_IDS[i], preis = r.robux, seite = "Rebirth", name = "Rebirth " .. i, rebirth = i })
+end
 S.nachKey = {}
 for _, l in { S.PAESSE, S.ARTIKEL } do
 	for _, e in l do S.nachKey[e.key] = e end
@@ -54,7 +59,7 @@ local function boost(p, name) return (p:GetAttribute("Boost" .. name) or 0) > 0 
 -- Pass und Trank werden addiert: x2 + x2 = x3
 function S.glueckFaktor(p) return 1 + (if S.hat(p, "Glueck") then 1 else 0) + (if boost(p, "Glueck") then 1 else 0) end
 function S.trainingFaktor(p) return 1 + (if S.hat(p, "Staerke") then 1 else 0) + (if boost(p, "Training") then 1 else 0) end
-function S.geldFaktor(p) return if S.hat(p, "Geld") then 2 else 1 end
+function S.geldFaktor(p) return D.rebirthMult(p:GetAttribute("Rebirth")) * (if S.hat(p, "Geld") then 2 else 1) end -- Rebirth x Pass
 function S.rucksack(p) return D.RUCKSACK + (if S.hat(p, "Rucksack") then 10 else 0) end
 S.AUTO_TEMPO = 0.5
 

@@ -18,6 +18,7 @@ local function remote(name)
 	return r
 end
 local KaufStarten, TagHolen, TagErhalten, Meldung = remote("KaufStarten"), remote("TagHolen"), remote("TagErhalten"), remote("Meldung")
+local RebirthFertig = remote("RebirthFertig")
 local geaendert = SSS:FindFirstChild("DatenGeaendert") or Instance.new("BindableEvent") -- Server.server.lua rechnet neu und schickt den Status
 geaendert.Name = "DatenGeaendert"
 geaendert.Parent = SSS
@@ -101,6 +102,7 @@ KaufStarten.OnServerEvent:Connect(function(p, key)
 		Meldung:FireClient(p, "Bald verfügbar!", "info")
 		return
 	end
+	if e.rebirth and e.rebirth ~= Spieldaten.holen(p).Rebirth + 1 then return end -- immer nur der naechste
 	if not Spieldaten.istSpeicherbar(p) then
 		Meldung:FireClient(p, "Speichern geht gerade nicht, bitte kauf später.", "schlecht")
 		return
@@ -124,6 +126,12 @@ local function gutschreiben(p, d, e)
 	elseif e.super then
 		d.SuperPuster += e.super
 		Meldung:FireClient(p, "Super-Puster bereit! Geh zum Wurfplatz.", "gut")
+	elseif e.rebirth and d.Rebirth < #D.REBIRTH then -- gekauft: Geld und Staerke bleiben. Zaehlt immer +1, auch wenn der Spieler inzwischen selbst weiter ist
+		d.Rebirth += 1
+		p:SetAttribute("Rebirth", d.Rebirth)
+		RebirthFertig:FireAllClients(p, d.Rebirth)
+	elseif e.rebirth then -- schon alle 10 (kaum moeglich): dafuer eine Stunde Einkommen
+		d.Geld += math.floor((p:GetAttribute("Einkommen") or 0) * 3600)
 	else
 		local menge = math.max(S.geldMenge(e, p:GetAttribute("Einkommen")), angebot[p] and angebot[p][e.key] or 0)
 		d.Geld += menge

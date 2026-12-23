@@ -430,3 +430,13 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `Konzepte/prompts_welten_7_12.py` erzeugt `Konzepte/prompts-welten-7-12/` (je Welt `prompt-*.txt` + `vorlage-*.png`, Stil-Vorbild, `ANLEITUNG.md` mit Tabelle aller 42 Tiere, Seltenheiten und Dateinamen). 7 Tiere pro Welt, ein Blatt pro Tier (kein eigenes Detailblatt).
 - Mythisch = Boss aus `tiere-bosse-7-12.webp`. Neu dazu (Vorschlag, vom User noch nicht bestätigt): Laternen-Ratte, Blitz-Igel, Leucht-Krabbe, Tempel-Affe, Riss-Rochen; Vulkan-Titan kommt aus dem Boss-Bild.
 - Fertige Blätter erwartet als `Konzepte/ansichten-<tier>.webp`, danach Bau wie die ersten 42 Pets.
+
+## Rebirth (23.12.2026)
+- **Regeln (User):** 10 Rebirths, x2 bis x1024 Geld (Gesamtwert, nicht multipliziert). Nur Geld + Stärke (Stufe/XP) fangen neu an; Tiere, Seifen, Gerät, Plätze, Index bleiben. Überspringen mit Robux, jedes Mal teurer; beim Kauf bleiben auch Geld + Stärke.
+- **Daten:** `D.REBIRTH` in `Daten.lua` (mult, preis, robux, farbe), Spielstand-Feld `Rebirth`, Attribut `Rebirth`. `S.geldFaktor` = Rebirth x Pass „x2 Geld“.
+- **Preise** 150M, 10B, 100B, 400B, 2T, 6T, 20T, 50T, 150T, 400T aus Simulation (60 Läufe, ca. 13 h gut gespielt). Neu rechnen, sobald die Welten 7–12 Tiere/Einkommen haben.
+- **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (**noch 0 = Knopf zeigt „Bald!“, Artikel müssen angelegt werden**).
+- **Dateien:** Server.server.lua (Remote `Rebirth`, Schild über dem Kopf), Shop.server.lua (Kauf), `RebirthFenster.client.lua` (Knopf, Fenster, Feier; hört auf `RebirthFertig`).
+- **Test:** erst `TestStand` setzen (Speichern aus), dann Server-Attribute `DevGeld`, `DevRebirth`, `TestKauf` = "Rebirth1" … "Rebirth10".
+- Vorschlag Welten 7–12 per Rebirth freischalten: vom User noch nicht beantwortet, nicht gebaut.
+- Nicht getestet: Handy, zwei Spieler, echter Robux-Kauf, Speichern eines echten Rebirths (Test lief ohne Speichern).

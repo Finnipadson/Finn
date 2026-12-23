@@ -12,6 +12,7 @@ local STANDARD = {
 	Geld = 0,
 	XP = 0,
 	Stufe = 1,
+	Rebirth = 0, -- 0..10, siehe D.REBIRTH
 	Blasebalg = 1,
 	Seife = 1,
 	SeifenBesitz = { ["1"] = true }, -- String-Schluessel: DataStore mag keine Luecken in Arrays

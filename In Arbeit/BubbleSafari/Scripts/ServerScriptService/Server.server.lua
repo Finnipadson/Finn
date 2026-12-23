@@ -50,6 +50,8 @@ local R = {
 	Einstellung = remote("Einstellung"),
 	KraftSetzen = remote("KraftSetzen"),
 	Halten = remote("Halten"),
+	Rebirth = remote("Rebirth"),
+	RebirthFertig = remote("RebirthFertig"),
 	PustKreis = remote("PustKreis"),
 	PusteZeigen = remote("PusteZeigen"),
 }
@@ -382,11 +384,12 @@ end
 local function einkommenNeu(p)
 	local d = Spieldaten.holen(p)
 	if not d then return end
+	p:SetAttribute("Rebirth", d.Rebirth) -- vor S.geldFaktor
 	local e = 0
 	for _, t in d.Tiere do
 		if t.gehege then e += D.einkommen(t) end
 	end
-	e *= S.geldFaktor(p) -- Pass x2 Geld
+	e *= S.geldFaktor(p) -- Rebirth und Pass x2 Geld
 	einkommen[p] = e
 	p:SetAttribute("Einkommen", e)
 	local g = plotVon[p]
@@ -529,6 +532,82 @@ R.GeraetKaufen.OnServerEvent:Connect(function(p, i)
 	statusSenden(p)
 	meldung(p, naechste.name .. " gekauft!", "gut")
 end)
+
+-- ===== Rebirth: nur Geld und Staerke gehen auf Anfang (Ueberspringen mit Robux: Shop.server.lua) =====
+R.Rebirth.OnServerEvent:Connect(function(p, nr)
+	local d = Spieldaten.holen(p)
+	if not d or nr ~= d.Rebirth + 1 then return end -- nr verhindert zwei Rebirths durch Doppelklick
+	local r = D.REBIRTH[nr]
+	if not r then return end
+	if os.clock() < (naechstesPusten[p] or 0) then
+		meldung(p, "Warte, bis deine Blase zurück ist.", "schlecht")
+		return
+	end
+	if d.Geld < r.preis then
+		meldung(p, "Nicht genug Geld! ($" .. D.format(r.preis) .. ")", "schlecht")
+		return
+	end
+	d.Rebirth = nr
+	d.Geld, d.Stufe, d.XP, d.KraftWahl = 0, 1, 0, -1
+	einkommenNeu(p)
+	attributeSetzen(p)
+	statusSenden(p)
+	R.RebirthFertig:FireAllClients(p, nr)
+	Spieldaten.speichern(p, false)
+end)
+
+do -- Schild ueber dem Kopf (fuer alle sichtbar), im Pustekreis aus
+	local function schild(p)
+		local c, n = p.Character, p:GetAttribute("Rebirth") or 0
+		local kopf = c and c:FindFirstChild("Head")
+		if not kopf then return end
+		local bb = kopf:FindFirstChild("RebirthSchild")
+		if n < 1 then
+			if bb then bb:Destroy() end
+			return
+		end
+		if not bb then
+			bb = Instance.new("BillboardGui")
+			bb.Name = "RebirthSchild"
+			bb.Size = UDim2.new(7, 0, 1.1, 0)
+			bb.StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0)
+			bb.MaxDistance = 90
+			bb.LightInfluence = 0
+			zeile(bb, "Text", 1)
+			bb.Parent = kopf
+			local function an() bb.Enabled = not c:GetAttribute("PustKreis") end
+			c:GetAttributeChangedSignal("PustKreis"):Connect(an)
+			an()
+		end
+		bb.Text.Text = "Rebirth " .. n
+		bb.Text.TextColor3 = D.REBIRTH[n].farbe
+	end
+	local function kommt(p)
+		p:GetAttributeChangedSignal("Rebirth"):Connect(function() schild(p) end)
+		p.CharacterAdded:Connect(function(c)
+			c:WaitForChild("Head", 10)
+			schild(p)
+		end)
+		schild(p)
+	end
+	Players.PlayerAdded:Connect(kommt)
+	for _, p in Players:GetPlayers() do kommt(p) end
+end
+if RunService:IsStudio() then -- Test-Hilfe: Attribut DevRebirth = Stufe, DevGeld = Betrag (vorher TestStand setzen, sonst wird es gespeichert)
+	local function hilfe(p)
+		for name, feld in { DevRebirth = "Rebirth", DevGeld = "Geld" } do
+			p:GetAttributeChangedSignal(name):Connect(function()
+				local d, v = Spieldaten.holen(p), p:GetAttribute(name)
+				if not d or type(v) ~= "number" then return end
+				d[feld] = v
+				einkommenNeu(p)
+				attributeSetzen(p)
+			end)
+		end
+	end
+	Players.PlayerAdded:Connect(hilfe)
+	for _, p in Players:GetPlayers() do hilfe(p) end
+end
 
 -- ===== Seifenladen =====
 do

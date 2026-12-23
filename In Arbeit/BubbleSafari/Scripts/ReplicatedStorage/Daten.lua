@@ -337,6 +337,26 @@ function D.verkaufspreis(tier)
 	return math.floor(D.einkommen(tier) * 30)
 end
 
+-- Rebirth: Geld + Staerke (Stufe) auf Anfang, dafuer fuer immer mehr Geld. Tiere, Seifen, Geraet, Plaetze, Index bleiben.
+-- mult gilt insgesamt (nicht mit den Stufen davor malnehmen). robux = Preis zum Ueberspringen (Artikel-Ids in ShopDaten).
+-- Kosten per Simulation (13 h gut gespielt fuer alle 10); neu rechnen, wenn die Welten 7-12 aufgehen.
+D.REBIRTH = {
+	{ mult = 2, preis = 150e6, robux = 49, farbe = Color3.fromRGB(110, 230, 110) },
+	{ mult = 4, preis = 10e9, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
+	{ mult = 8, preis = 100e9, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
+	{ mult = 16, preis = 400e9, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
+	{ mult = 32, preis = 2e12, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
+	{ mult = 64, preis = 6e12, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
+	{ mult = 128, preis = 20e12, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
+	{ mult = 256, preis = 50e12, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
+	{ mult = 512, preis = 150e12, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
+	{ mult = 1024, preis = 400e12, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
+}
+function D.rebirthMult(n)
+	local r = D.REBIRTH[math.min(n or 0, #D.REBIRTH)]
+	return if r then r.mult else 1
+end
+
 local KUERZEL = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx" }
 function D.format(n)
 	n = math.floor(n + 0.5)

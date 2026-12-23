@@ -50,7 +50,7 @@ local gui = neu("ScreenGui", { Name = "BubbleUI", ResetOnSpawn = false, IgnoreGu
 
 -- ===== HUD: Geld + Stufe unten links, Knoepfe links, Zahnrad oben rechts (UIScale je nach Bildschirm, siehe hudSkalieren) =====
 neu("Frame", { Name = "HudLinks", Size = UDim2.fromOffset(330, 172), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -10), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
-neu("Frame", { Name = "SeitenLeiste", Size = UDim2.fromOffset(200, 280), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.41, 0), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+neu("Frame", { Name = "SeitenLeiste", Size = UDim2.fromOffset(200, 350), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.41, 0), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
 neu("Frame", { Name = "ObenRechts", Size = UDim2.fromOffset(74, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 66), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
 U.icon("Weite", { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(0, 0), Parent = gui.HudLinks })
 local kraftText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.fromOffset(42, 4), Text = "", TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, Parent = gui.HudLinks })
@@ -470,7 +470,7 @@ R.LadenOeffnen.OnClientEvent:Connect(function(art)
 	seifenFenster.Visible = true
 end)
 
--- ===== Seiten-Knoepfe (2 x 2; "Täglich" und "Shop" baut ShopFenster.client.lua) =====
+-- ===== Seiten-Knoepfe (2 x 2; "Täglich" und "Shop" baut ShopFenster.client.lua, "Rebirth" RebirthFenster.client.lua) =====
 local function seitenKnopf(name, spalte, reihe, farbe, icon, f)
 	N.hudKnopf({ Name = name, Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4 + spalte * 100, 82 + reihe * 100), Parent = gui.SeitenLeiste }, farbe, icon, name).Activated:Connect(f)
 end
@@ -625,7 +625,11 @@ local function grosserText(t1, t2, farbe)
 	return a
 end
 
+local letzteStufe = -99
 R.StufeAuf.OnClientEvent:Connect(function(stufe, plus)
+	-- nach einem Rebirth steigen die Stufen sehr schnell: nicht in die Feier hinein und hoechstens alle 8 s
+	if spieler:GetAttribute("RebirthFeier") or ((spieler:GetAttribute("Rebirth") or 0) > 0 and os.clock() - letzteStufe < 8) then return end
+	letzteStufe = os.clock()
 	grosserText("STUFE ERHÖHT!", "Stufe " .. stufe .. " · Pustkraft +" .. string.gsub(string.format("%.1f", plus), "%.0$", ""):gsub("%.", ","))
 	konfetti()
 end)
