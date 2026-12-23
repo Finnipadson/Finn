@@ -1,5 +1,6 @@
 -- Bubble Safari: Robux-Kaeufe, Boosts und taegliche Belohnung (Script in ServerScriptService)
 -- Wirkung ueber Attribute am Spieler (Pass_*, BoostGlueck, BoostTraining, SuperPuster), gelesen in Server.server.lua.
+local DataStoreService = game:GetService("DataStoreService")
 local MPS = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local PolicyService = game:GetService("PolicyService")
@@ -19,6 +20,7 @@ local function remote(name)
 end
 local KaufStarten, TagHolen, TagErhalten, Meldung = remote("KaufStarten"), remote("TagHolen"), remote("TagErhalten"), remote("Meldung")
 local RebirthFertig, StufeAuf = remote("RebirthFertig"), remote("StufeAuf")
+local GeschenkErhalten = remote("GeschenkErhalten")
 local geaendert = SSS:FindFirstChild("DatenGeaendert") or Instance.new("BindableEvent") -- Server.server.lua rechnet neu und schickt den Status
 geaendert.Name = "DatenGeaendert"
 geaendert.Parent = SSS
@@ -48,10 +50,12 @@ end
 -- ===== Paesse: immer live abfragen (gilt auch fuer Gratis-Probe und Rueckgabe), nie speichern =====
 local function paessePruefen(p)
 	local neu = false
+	local d = Spieldaten.holen(p)
 	for _, e in S.PAESSE do
 		if e.id > 0 then
 			local ok, hat = pcall(MPS.UserOwnsGamePassAsync, MPS, p.UserId, e.id)
 			if ok and not hat and frisch[p] and os.clock() - (frisch[p][e.key] or -999) < 180 then continue end
+			if d and d.PassGeschenkt[e.key] then ok, hat = true, true end
 			if ok and p.Parent and (p:GetAttribute("Pass_" .. e.key) == true) ~= hat then
 				p:SetAttribute("Pass_" .. e.key, hat)
 				neu = true
@@ -59,6 +63,131 @@ local function paessePruefen(p)
 		end
 	end
 	if neu then geaendert:Fire(p) end
+end
+
+local function hatPass(p, key) -- nur echter Besitz: wer den Pass bloss probiert, darf ihn geschenkt bekommen
+	local d = Spieldaten.holen(p)
+	if d and d.PassGeschenkt[key] then return true end
+	local ok, info = pcall(function() return MPS:GetPassOwnershipAsync(p, S.nachKey[key].id) end)
+	if ok and type(info) == "table" and info.Owned ~= nil then return info.Owned == true end
+	return S.hat(p, key)
+end
+-- menge = Geld oder Pustkraft-Plus, das beim Klick im Shop stand (nie weniger geben). Gibt zurueck, was der Spieler bekommen hat
+local function gutschreiben(p, d, e, menge, schonDa)
+	local was
+	if e.boost then
+		d.Boosts[e.boost] = (d.Boosts[e.boost] or 0) + e.sek
+		was = e.name .. ": +" .. e.sek // 60 .. " Minuten!"
+	elseif e.super then
+		d.SuperPuster += e.super
+		was = "Super-Puster bereit! Geh zum Wurfplatz."
+	elseif e.puster then
+		d.GlueckPuster += e.puster
+		d.GlueckPusterAus = false
+		was = "+" .. e.puster .. " Glücks-Puster! Geh zum Wurfplatz."
+	elseif e.pass and not schonDa then -- geschenkter Pass
+		d.PassGeschenkt[e.pass] = true
+		p:SetAttribute("Pass_" .. e.pass, true)
+		was = e.name .. " für immer!"
+	elseif e.rebirth and d.Rebirth < #D.REBIRTH then -- gekauft: Geld und Staerke bleiben. Zaehlt immer +1, auch wenn der Spieler inzwischen selbst weiter ist
+		d.Rebirth += 1
+		p:SetAttribute("Rebirth", d.Rebirth)
+		RebirthFertig:FireAllClients(p, d.Rebirth)
+	elseif e.rebirth then -- schon alle 10 (kaum moeglich): dafuer eine Stunde Einkommen
+		d.Geld += math.floor((p:GetAttribute("Einkommen") or 0) * 3600)
+	elseif e.anteil then -- Staerke: angefangene XP bleiben
+		local plus
+		d.Stufe, plus = S.staerkePaket(e, d.Stufe, menge)
+		StufeAuf:FireClient(p, d.Stufe, plus)
+		was = "+" .. D.format(plus) .. " Pustkraft!"
+	else -- Geldpaket; ein Pass, den der Beschenkte inzwischen selbst hat, wird zu drei Stunden Einkommen
+		menge = math.max(S.geldMenge(if e.pass then S.nachKey.GeldGross else e, p:GetAttribute("Einkommen")), menge or 0)
+		d.Geld += menge
+		was = "+$" .. D.format(menge)
+	end
+	if was then Meldung:FireClient(p, was, "gut") end
+	attribute(p, d)
+	geaendert:Fire(p)
+	return was or e.name
+end
+
+-- ===== Geschenke: jedes liegt erst im Postfach des Beschenkten (DataStore), dann loest es sein Server ein.
+-- So kommt es auch an, wenn er gerade geht. Doppelt geht nicht: die Kauf-Nummer steht danach in seinen Kaeufen.
+local postfach
+do
+	local ok, s = pcall(function() return DataStoreService:GetDataStore("BubbleSafariGeschenke_v1") end)
+	if ok then postfach = s end
+end
+local function merken(d, id)
+	table.insert(d.Kaeufe, id)
+	while #d.Kaeufe > 100 do table.remove(d.Kaeufe, 1) end
+end
+local function einwerfen(userId, brief)
+	return postfach ~= nil and (pcall(postfach.UpdateAsync, postfach, "Geschenke_" .. userId, function(alt)
+		alt = alt or {}
+		for _, b in alt do if b.id == brief.id then return alt end end
+		table.insert(alt, brief)
+		return alt
+	end))
+end
+local holt = {} -- [player] = true laeuft, "nochmal" = inzwischen kam etwas dazu
+local function abholen(p)
+	if holt[p] then holt[p] = "nochmal" return end
+	holt[p] = true
+	local d = warteAufDaten(p)
+	local test = RunService:IsStudio() and p:GetAttribute("TestStand") ~= nil
+	if d and postfach and (test or Spieldaten.istSpeicherbar(p)) then
+		local frage = Instance.new("DataStoreGetOptions")
+		frage.UseCache = false
+		repeat
+			holt[p] = true
+			local ok, liste = pcall(postfach.GetAsync, postfach, "Geschenke_" .. p.UserId, frage)
+			if not ok or not p.Parent then break end
+			if liste and #liste > 0 then
+				local fertig = {}
+				for _, b in liste do
+					local e = S.nachKey[b.key]
+					fertig[b.id] = true
+					if e and not table.find(d.Kaeufe, "G" .. b.id) then
+						local schonDa = e.pass and hatPass(p, e.pass)
+						merken(d, "G" .. b.id)
+						local was = gutschreiben(p, d, e, b.menge, schonDa)
+						local von = Players:GetPlayerByUserId(b.von)
+						GeschenkErhalten:FireClient(p, if von then von.DisplayName else nil, was)
+					end
+				end
+				if test or Spieldaten.speichern(p, false) then -- erst leeren, wenn es sicher gespeichert ist
+					pcall(postfach.UpdateAsync, postfach, "Geschenke_" .. p.UserId, function(alt)
+						local rest = {}
+						for _, b in alt or {} do if not fertig[b.id] then table.insert(rest, b) end end
+						return rest
+					end)
+				end
+			end
+		until holt[p] ~= "nochmal"
+	end
+	holt[p] = nil
+end
+
+-- Bezahlten Kauf verbuchen, fuer sich selbst oder als Geschenk. false = hat nicht geklappt, spaeter noch einmal
+local function verbuchen(p, d, e, id)
+	if table.find(d.Kaeufe, id) then return true end -- jede PurchaseId nur einmal
+	local menge = angebot[p] and angebot[p][e.key]
+	local an = d.GeschenkAn[e.key] or (if e.nurGeschenk then p.UserId else nil)
+	if an then
+		if not einwerfen(an, { id = id, key = e.key, von = p.UserId, menge = menge }) then return false end
+		if table.find(d.Kaeufe, id) then return true end
+		merken(d, id)
+		d.GeschenkAn[e.key] = nil
+		local x = Players:GetPlayerByUserId(an)
+		Meldung:FireClient(p, if x then "Geschenk an " .. x.DisplayName .. " verschickt!" else "Geschenk verschickt!", "gut")
+		if x then task.spawn(abholen, x) end
+	else
+		merken(d, id)
+		gutschreiben(p, d, e, menge)
+	end
+	if angebot[p] then angebot[p][e.key] = nil end
+	return true
 end
 
 local function kommt(p)
@@ -74,10 +203,11 @@ local function kommt(p)
 	local d = warteAufDaten(p)
 	if d then attribute(p, d) end
 	paessePruefen(p)
+	abholen(p)
 end
 Players.PlayerAdded:Connect(kommt)
 for _, p in Players:GetPlayers() do task.spawn(kommt, p) end
-Players.PlayerRemoving:Connect(function(p) angebot[p], frisch[p] = nil, nil end)
+Players.PlayerRemoving:Connect(function(p) angebot[p], frisch[p], holt[p] = nil, nil, nil end)
 
 MPS.PromptGamePassPurchaseFinished:Connect(function(p, passId, gekauft)
 	if not gekauft then return end
@@ -92,68 +222,53 @@ MPS.PromptGamePassPurchaseFinished:Connect(function(p, passId, gekauft)
 	end
 end)
 
--- ===== Kaufen =====
-KaufStarten.OnServerEvent:Connect(function(p, key)
+-- ===== Kaufen (anId = UserId des Beschenkten, nil = fuer sich selbst) =====
+local belegt, wartet = {}, {} -- [player][key]: Beleg schon da / bezahlt, aber Beleg fehlt noch
+KaufStarten.OnServerEvent:Connect(function(p, key, anId)
 	local e = type(key) == "string" and S.nachKey[key]
-	if not e or not Spieldaten.holen(p) then return end
-	if e.zufall and p:GetAttribute("ZufallGesperrt") ~= false then
-		Meldung:FireClient(p, "In deiner Region nicht verfügbar.", "schlecht")
+	local d = Spieldaten.holen(p)
+	if not e or not d then return end
+	local function nein(t, art) Meldung:FireClient(p, t, art or "schlecht") end
+	local an = p
+	if anId ~= nil then
+		if type(anId) ~= "number" or e.rebirth then return end
+		an = Players:GetPlayerByUserId(anId)
+		if not an then return nein("Der Spieler ist nicht mehr da.") end
+		if an == p and not RunService:IsStudio() then return end
+		if table.find(S.PAESSE, e) then e = S.nachKey["Geschenk" .. key] end
+		if not Spieldaten.holen(an) or not Spieldaten.istSpeicherbar(an) then return nein(an.DisplayName .. " kann gerade nichts bekommen.") end
+	elseif e.nurGeschenk then
 		return
 	end
-	if e.id == 0 then
-		Meldung:FireClient(p, "Bald verfügbar!", "info")
-		return
+	if e.zufall and (p:GetAttribute("ZufallGesperrt") ~= false or an:GetAttribute("ZufallGesperrt") ~= false) then
+		return nein(if an == p then "In deiner Region nicht verfügbar." else "Das kannst du " .. an.DisplayName .. " nicht schenken.")
 	end
-	if e.rebirth and e.rebirth ~= Spieldaten.holen(p).Rebirth + 1 then return end -- immer nur der naechste
-	if not Spieldaten.istSpeicherbar(p) then
-		Meldung:FireClient(p, "Speichern geht gerade nicht, bitte kauf später.", "schlecht")
-		return
-	end
+	if e.id == 0 then return nein("Bald verfügbar!", "info") end
+	if e.rebirth and e.rebirth ~= d.Rebirth + 1 then return end -- immer nur der naechste
+	if not Spieldaten.istSpeicherbar(p) then return nein("Speichern geht gerade nicht, bitte kauf später.") end
 	if table.find(S.PAESSE, e) then
 		if S.hat(p, key) then return end
 		MPS:PromptGamePassPurchase(p, e.id)
-	else
-		angebot[p] = angebot[p] or {}
-		if e.anteil then
-			angebot[p][key] = select(2, S.staerkePaket(e, Spieldaten.holen(p).Stufe))
-		elseif e.min then
-			angebot[p][key] = S.geldMenge(e, p:GetAttribute("Einkommen"))
-		end
-		MPS:PromptProductPurchase(p, e.id)
+		return
 	end
+	if wartet[p] and wartet[p][e.key] then return nein("Dein letzter Kauf wird noch verbucht. Warte kurz.", "info") end
+	if e.pass and hatPass(an, e.pass) then return nein(an.DisplayName .. " hat das schon.", "info") end
+	angebot[p] = angebot[p] or {}
+	if e.anteil then
+		angebot[p][e.key] = select(2, S.staerkePaket(e, Spieldaten.holen(an).Stufe))
+	elseif e.min then
+		angebot[p][e.key] = S.geldMenge(e, an:GetAttribute("Einkommen"))
+	end
+	d.GeschenkAn[e.key] = if anId then an.UserId else nil
+	-- der Empfaenger muss gespeichert sein, bevor bezahlt wird
+	if anId and not Spieldaten.speichern(p, false) then
+		d.GeschenkAn[e.key] = nil
+		return nein("Speichern geht gerade nicht, bitte kauf später.")
+	end
+	belegt[p] = belegt[p] or {}
+	belegt[p][e.key] = nil
+	MPS:PromptProductPurchase(p, e.id)
 end)
-
-local function gutschreiben(p, d, e)
-	if e.boost then
-		d.Boosts[e.boost] = (d.Boosts[e.boost] or 0) + e.sek
-		Meldung:FireClient(p, e.name .. " aktiv: +" .. e.sek // 60 .. " Minuten!", "gut")
-	elseif e.super then
-		d.SuperPuster += e.super
-		Meldung:FireClient(p, "Super-Puster bereit! Geh zum Wurfplatz.", "gut")
-	elseif e.puster then
-		d.GlueckPuster += e.puster
-		d.GlueckPusterAus = false
-		Meldung:FireClient(p, "+" .. e.puster .. " Glücks-Puster! Geh zum Wurfplatz.", "gut")
-	elseif e.rebirth and d.Rebirth < #D.REBIRTH then -- gekauft: Geld und Staerke bleiben. Zaehlt immer +1, auch wenn der Spieler inzwischen selbst weiter ist
-		d.Rebirth += 1
-		p:SetAttribute("Rebirth", d.Rebirth)
-		RebirthFertig:FireAllClients(p, d.Rebirth)
-	elseif e.rebirth then -- schon alle 10 (kaum moeglich): dafuer eine Stunde Einkommen
-		d.Geld += math.floor((p:GetAttribute("Einkommen") or 0) * 3600)
-	elseif e.anteil then -- Staerke: nie weniger als beim Klick angezeigt; angefangene XP bleiben
-		local plus
-		d.Stufe, plus = S.staerkePaket(e, d.Stufe, angebot[p] and angebot[p][e.key])
-		StufeAuf:FireClient(p, d.Stufe, plus)
-		Meldung:FireClient(p, "+" .. D.format(plus) .. " Pustkraft!", "gut")
-	else
-		local menge = math.max(S.geldMenge(e, p:GetAttribute("Einkommen")), angebot[p] and angebot[p][e.key] or 0)
-		d.Geld += menge
-		Meldung:FireClient(p, "+$" .. D.format(menge), "gut")
-	end
-	if angebot[p] then angebot[p][e.key] = nil end
-	attribute(p, d)
-	geaendert:Fire(p)
-end
 
 remote("PusterSchalten").OnServerEvent:Connect(function(p) -- Gluecks-Puster pausieren / weiter
 	local d = Spieldaten.holen(p)
@@ -162,8 +277,23 @@ remote("PusterSchalten").OnServerEvent:Connect(function(p) -- Gluecks-Puster pau
 	attribute(p, d)
 end)
 
+Players.PlayerRemoving:Connect(function(p) belegt[p], wartet[p] = nil, nil end)
 local nachId = {}
 for _, e in S.ARTIKEL do if e.id > 0 then nachId[e.id] = e end end
+
+MPS.PromptProductPurchaseFinished:Connect(function(userId, artikelId, gekauft)
+	local p, e = Players:GetPlayerByUserId(userId), nachId[artikelId]
+	local d = p and Spieldaten.holen(p)
+	if not d or not e then return end
+	if gekauft then
+		if not (belegt[p] and belegt[p][e.key]) then
+			wartet[p] = wartet[p] or {}
+			wartet[p][e.key] = true
+		end
+	else
+		d.GeschenkAn[e.key] = nil
+	end
+end)
 
 MPS.ProcessReceipt = function(beleg)
 	local NOCH_NICHT = Enum.ProductPurchaseDecision.NotProcessedYet
@@ -177,11 +307,10 @@ MPS.ProcessReceipt = function(beleg)
 	local d = warteAufDaten(p)
 	if not d or not Spieldaten.istSpeicherbar(p) then return NOCH_NICHT end
 	local id = tostring(beleg.PurchaseId)
-	if not table.find(d.Kaeufe, id) then -- jede PurchaseId nur einmal gutschreiben
-		table.insert(d.Kaeufe, id)
-		while #d.Kaeufe > 100 do table.remove(d.Kaeufe, 1) end
-		gutschreiben(p, d, e)
-	end
+	if not verbuchen(p, d, e, id) then return NOCH_NICHT end
+	belegt[p] = belegt[p] or {}
+	belegt[p][e.key] = true
+	if wartet[p] then wartet[p][e.key] = nil end
 	-- erst bestaetigen, wenn der Kauf wirklich gespeichert ist (sonst fragt Roblox spaeter noch einmal)
 	return if Spieldaten.speichern(p, false) then Enum.ProductPurchaseDecision.PurchaseGranted else NOCH_NICHT
 end
@@ -245,6 +374,13 @@ if RunService:IsStudio() then
 		p:GetAttributeChangedSignal("TestKauf"):Connect(function()
 			local e, d = S.nachKey[p:GetAttribute("TestKauf") or ""], Spieldaten.holen(p)
 			if e and d and not table.find(S.PAESSE, e) then gutschreiben(p, d, e) end
+		end)
+		p:GetAttributeChangedSignal("TestGeschenk"):Connect(function() -- key: sich selbst beschenken, ganzer Weg uebers Postfach (vorher TestStand setzen)
+			local e, d = S.nachKey[p:GetAttribute("TestGeschenk") or ""], Spieldaten.holen(p)
+			if not e or not d or p:GetAttribute("TestStand") == nil then return end
+			d.GeschenkAn[e.key] = p.UserId
+			local id = "Test" .. game:GetService("HttpService"):GenerateGUID(false)
+			print("Geschenk-Test", verbuchen(p, d, e, id), verbuchen(p, d, e, id))
 		end)
 	end
 	Players.PlayerAdded:Connect(test)

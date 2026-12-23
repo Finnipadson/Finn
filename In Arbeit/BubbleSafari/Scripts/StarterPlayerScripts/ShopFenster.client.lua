@@ -2,6 +2,7 @@
 local MPS = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local D = require(RS:WaitForChild("Daten"))
 local S = require(RS:WaitForChild("ShopDaten"))
@@ -101,133 +102,178 @@ end
 local signal = neu("BindableEvent", { Name = "ChancenOeffnen", Parent = gui })
 signal.Event:Connect(chancenOeffnen)
 
--- ===== Shop =====
-local shopFenster, shopInhalt = N.fenster({ gui = gui, name = "Shop", titel = "Shop", icon = "Korb", farbe = F.Rot, B = 1000, H = 610 })
-local shopSeite = neu("ScrollingFrame", { Name = "Seite", Size = UDim2.new(1, 8, 1, -72), Position = UDim2.fromOffset(-4, 70), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 12, ScrollBarImageColor3 = N.MATT, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), Parent = shopInhalt })
+-- ===== Shop (Look nach Finns Bildern in Konzepte/shop-design) =====
+local LILA, NAVY, GELB = rgb(134, 24, 240), rgb(24, 38, 104), rgb(255, 214, 20)
+local shopFenster, shopInhalt = N.fenster({ gui = gui, name = "Shop", titel = "SHOP", icon = "Tasche2", farbe = LILA, B = 1000, H = 610 })
+local shopKopf = shopFenster.Kopf
+shopFenster.Koerper.UIGradient.Color = ColorSequence.new(rgb(20, 16, 62), rgb(10, 8, 36))
+for _, x in shopFenster.Koerper:GetDescendants() do
+	if x:IsA("ImageLabel") then x.ImageTransparency = 0.86 elseif x:IsA("UIStroke") and x.Parent ~= shopFenster.Koerper then x.Color = rgb(84, 52, 190) end
+end
+neu("ImageLabel", { Name = "Noppen", Size = UDim2.new(1, -10, 1, -14), Position = UDim2.fromOffset(5, 5), BackgroundTransparency = 1, Image = N.KACHEL, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(38, 38), ImageTransparency = 0.5, ZIndex = 2, Parent = shopKopf }, { N.ecke(14) })
+shopKopf.Titel.Size, shopKopf.Titel.Position = UDim2.fromOffset(260, 60), UDim2.fromOffset(88, 4)
+local shopSeite = neu("Frame", { Name = "Seite", Size = UDim2.fromOffset(960, 468), Position = UDim2.fromOffset(0, 68), BackgroundTransparency = 1, Parent = shopInhalt })
 local preise = {} -- [key] = Preis laut Roblox (kann je Spieler abweichen)
 local STRAHLEN = "rbxassetid://71061019935447" -- UI/strahlen.py
-local BAND_FARBE = { Gut = F.Blau, Super = F.Orange, Best = WEISS }
-local REGENBOGEN = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 84, 84)), ColorSequenceKeypoint.new(0.25, rgb(255, 190, 50)), ColorSequenceKeypoint.new(0.5, rgb(90, 215, 90)), ColorSequenceKeypoint.new(0.75, rgb(60, 160, 255)), ColorSequenceKeypoint.new(1, rgb(200, 90, 255)) })
+local BAND_FARBE = { Gut = rgb(40, 150, 255), Super = rgb(255, 150, 30), Best = WEISS }
+local REGENBOGEN = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 70, 170)), ColorSequenceKeypoint.new(0.25, rgb(255, 170, 40)), ColorSequenceKeypoint.new(0.5, rgb(80, 220, 70)), ColorSequenceKeypoint.new(0.75, rgb(40, 160, 255)), ColorSequenceKeypoint.new(1, rgb(180, 80, 255)) })
+local beschenkt = nil -- Player, fuer den gerade eingekauft wird (nil = fuer mich)
+local waehlerZeigen
 
 local function kaufKnopf(e, k, props)
-	props.Name, props.ZIndex, props.Parent = "Kaufen", 4, k
-	if table.find(S.PAESSE, e) and S.hat(p, e.key) then
+	props.Name, props.ZIndex, props.Parent = "Kaufen", 6, k
+	local pass = table.find(S.PAESSE, e) ~= nil
+	if pass and not beschenkt and S.hat(p, e.key) then
 		props.Text = "Gehört dir"
-		N.knopfIcon(N.knopf(props, F.Grau), "Haken", 36)
+		N.knopfIcon(N.knopf(props, F.Grau), "Haken", math.min(36, props.Size.Y.Offset - 18))
 		return
 	end
-	local gesperrt = e.zufall and attr("ZufallGesperrt", true)
-	props.Text = if gesperrt then "Hier nicht verfügbar" elseif e.id == 0 then "Bald!" else N.ROBUX .. " " .. (preise[e.key] or e.preis)
-	N.knopf(props, if gesperrt or e.id == 0 then F.Grau else F.Gruen).Activated:Connect(function() KaufStarten:FireServer(e.key) end)
+	local a = if pass and beschenkt then S.nachKey["Geschenk" .. e.key] else e
+	local gesperrt = e.zufall and (attr("ZufallGesperrt", true) or beschenkt and beschenkt:GetAttribute("ZufallGesperrt") ~= false)
+	local zu = gesperrt or a.id == 0
+	props.Text = if gesperrt then "Nicht verfügbar" elseif zu then "Bald!" else N.ROBUX .. " " .. (preise[a.key] or a.preis)
+	local b = N.knopf(props, if zu then F.Grau elseif beschenkt then F.Orange else rgb(84, 214, 20))
+	if beschenkt and not zu then N.knopfIcon(b, "Geschenk2", props.Size.Y.Offset - 12) end
+	b.Activated:Connect(function() KaufStarten:FireServer(e.key, if beschenkt then beschenkt.UserId else nil) end)
 end
 local function chancenKnopf(k, props)
-	props.Name, props.Text, props.ZIndex, props.Parent = "Chancen", "Chancen", 5, k
-	N.knopf(props, F.Blau).Activated:Connect(function() chancenOeffnen(shopFenster) end)
+	props.Name, props.Text, props.ZIndex, props.Parent = "Chancen", "Chancen", 7, k
+	N.knopf(props, rgb(20, 130, 255)).Activated:Connect(function() chancenOeffnen(shopFenster) end)
 end
-local function grund(e, x, y, w, h)
+-- Karte mit Strahlen, die vom Icon (cx, cy) ausgehen, Icon und Funken
+local function grund(e, x, y, w, h, cx, cy, g)
 	local k = N.flaeche({ Name = e.key, Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y), Parent = shopSeite }, e.farbe, 18, 4)
-	k.Innen.Glanz.Size = UDim2.new(1, -10, 0.24, 0)
-	neu("ImageLabel", { Size = UDim2.new(1, -6, 1, -8), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, Image = N.KACHEL, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(38, 38), ImageTransparency = 0.45, ZIndex = 1, Parent = k }, { N.ecke(16) })
+	k.Innen.Glanz.Visible = false; k.Innen.UIGradient.Color = ColorSequence.new(e.farbe:Lerp(WEISS, 0.05), e.farbe:Lerp(rgb(0, 0, 0), 0.2))
+	-- Bildausschnitt so waehlen, dass die Mitte der Strahlen unter dem Icon liegt und die Karte ganz gefuellt ist
+	local s = math.max(cx, w - cx, cy, h - cy) / 250
+	neu("ImageLabel", { Name = "Strahlen", Size = UDim2.new(1, 0, 1, -5), BackgroundTransparency = 1, Image = STRAHLEN, ImageRectOffset = Vector2.new(256 - cx / s, 256 - cy / s), ImageRectSize = Vector2.new(w / s, h / s), ImageTransparency = 0.7, ZIndex = 1, Parent = k }, { N.ecke(18) })
+	neu("Frame", { Name = "Licht", Size = UDim2.new(1, -8, 1, -13), Position = UDim2.fromOffset(4, 4), BackgroundTransparency = 1, ZIndex = 1, Parent = k }, { N.ecke(15), N.rand(2, e.farbe:Lerp(WEISS, 0.35)) })
+	U.icon(e.icon, { Name = "Icon", Size = UDim2.fromOffset(g, g), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx, cy), ZIndex = 3, Parent = k })
+	for i, q in { { -0.47, -0.3, 0.17 }, { 0.46, -0.36, 0.13 }, { 0.44, 0.34, 0.16 } } do
+		local f = U.icon("Funke", { Size = UDim2.fromOffset(g * q[3], g * q[3]), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx + g * q[1], cy + g * q[2]), ZIndex = 4, Parent = k })
+		TweenService:Create(f, TweenInfo.new(0.7 + i * 0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(g * q[3] * 0.6, g * q[3] * 0.6), ImageTransparency = 0.25 }):Play()
+	end
 	return k
 end
--- Breite Karte (Paesse, Boosts): Bild links, Text und Knopf rechts
+-- Breite Karte (Paesse, Boosts): Bild links, Name, Text und Knopf rechts
 local function karte(e, x, y, w, h)
-	local k = grund(e, x, y, w, h)
-	local g = math.min(h - 74, math.floor(w * 0.4))
-	text({ Size = UDim2.new(1, if e.chancen then -140 else -28, 0, 40), Position = UDim2.fromOffset(14, 10), Text = e.name, RandDicke = 3.5, TextXAlignment = LINKS, ZIndex = 4, Parent = k })
-	neu("ImageLabel", { Size = UDim2.fromOffset(g * 1.1, g * 1.1), Position = UDim2.fromOffset(8 - g * 0.05, 58 - g * 0.05), BackgroundTransparency = 1, Image = STRAHLEN, ImageTransparency = 0.55, ZIndex = 2, Parent = k })
-	U.icon(e.icon, { Size = UDim2.fromOffset(g, g), Position = UDim2.fromOffset(8, 58), Rotation = -4, ZIndex = 3, Parent = k })
-	local tx = g + 20
-	text({ Name = "Text", Size = UDim2.new(1, -tx - 14, 0, h - 142), Position = UDim2.fromOffset(tx, 56), Text = e.text, TextWrapped = true, TextScaled = false, TextSize = if w > 400 then 28 else 22, ZIndex = 4, Parent = k })
-	kaufKnopf(e, k, { Size = UDim2.new(1, -tx - 14, 0, 58), Position = UDim2.new(0, tx, 1, -76) })
-	if e.chancen then chancenKnopf(k, { Size = UDim2.fromOffset(112, 40), Position = UDim2.new(1, -122, 0, 10) }) end
-	if e.super and attr("SuperPuster", 0) > 0 then
-		text({ Size = UDim2.fromOffset(g, 30), Position = UDim2.new(0, 8, 1, -44), Text = "Bereit: " .. attr("SuperPuster", 0), TextColor3 = rgb(255, 240, 130), ZIndex = 5, Parent = k })
+	local klein = w < 400
+	local tx = if klein then 140 else 216
+	local k = grund(e, x, y, w, h, if klein then 72 else 110, h / 2, if klein then 126 else 184)
+	local r = -tx - 14
+	text({ Size = UDim2.new(1, r, 0, if klein then 58 else 46), Position = UDim2.fromOffset(tx, if klein then 12 else 24), Text = e.name, TextWrapped = klein, RandDicke = 4, ZIndex = 5, Parent = k })
+	text({ Name = "Text", Size = UDim2.new(1, r, 0, if klein then 60 else 56), Position = UDim2.fromOffset(tx, if klein then 74 else 80), Text = e.text, TextWrapped = true, TextScaled = false, TextSize = if klein then 18 else 23, ZIndex = 5, Parent = k })
+	kaufKnopf(e, k, { Size = UDim2.new(1, r, 0, if klein then 54 else 60), Position = UDim2.new(0, tx, 1, if klein then -70 else -80) })
+	if e.chancen then chancenKnopf(k, { Size = UDim2.fromOffset(112, 38), Position = UDim2.fromOffset(8, 10), Rotation = -7 }) end
+	if e.super and not beschenkt and attr("SuperPuster", 0) > 0 then
+		text({ Size = UDim2.fromOffset(150, 28), Position = UDim2.new(0, 35, 1, -40), Text = "Bereit: " .. attr("SuperPuster", 0), TextColor3 = rgb(255, 240, 130), RandDicke = 3, ZIndex = 5, Parent = k })
 	end
 end
--- Hohe Karte (Mengen): Band, Bild auf Strahlen, Menge, Knopf
-local HAUFEN = { [1] = { { 0, 0, 1 } }, [3] = { { 0, -0.24, 0.62 }, { -0.26, 0.18, 0.62 }, { 0.26, 0.18, 0.62 } } }
-for n, spalten in { [10] = { 3, 4, 3 }, [25] = { 4, 5, 5, 4 } } do
-	HAUFEN[n] = {}
-	for z, anzahl in spalten do
-		for i = 1, anzahl do table.insert(HAUFEN[n], { (i - (anzahl + 1) / 2) * 0.88 / 4, (z - (#spalten + 1) / 2) * 0.7 / #spalten, if n == 10 then 0.42 else 0.34 }) end
-	end
-end
+-- Hohe Karte (Mengen): Band, Bild, Menge, Knopf
 local function hoheKarte(e, x, y, w, h)
-	local k = grund(e, x, y, w, h)
+	local my = h - (if e.chancen then 172 else 136)
+	local k = grund(e, x, y, w, h, w / 2, (62 + my) / 2, math.min(w - 26, my - 44))
 	if e.band then
-		local b = N.flaeche({ Name = "Band", Size = UDim2.new(1, -16, 0, 40), Position = UDim2.fromOffset(8, 8), ZIndex = 5, Parent = k }, BAND_FARBE[e.band], 20, 3)
-		if e.band == "Best" then
-			b.Innen.UIGradient.Color, b.Innen.UIGradient.Rotation = REGENBOGEN, 0
-		end
-		text({ Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(10, 5), Text = S.BAND[e.band], RandDicke = 3, ZIndex = 3, Parent = b })
+		local bw = math.min(w - 8, 236)
+		local b = U.icon("Band", { Name = "Band", Size = UDim2.fromOffset(bw, bw * 0.3125), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), ImageColor3 = BAND_FARBE[e.band], ZIndex = 5, Parent = k })
+		if e.band == "Best" then neu("UIGradient", { Color = REGENBOGEN, Parent = b }) end
+		text({ Size = UDim2.fromScale(0.68, 0.38), Position = UDim2.fromScale(0.16, 0.12), Text = S.BAND[e.band], RandDicke = 3, ZIndex = 6, Parent = b })
 	end
-	local g = 150
-	local my = 128
-	neu("ImageLabel", { Size = UDim2.fromOffset(w - 10, w - 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, my + 4), BackgroundTransparency = 1, Image = STRAHLEN, ImageTransparency = 0.45, ZIndex = 2, Parent = k })
-	for i, q in HAUFEN[e.puster or 1] do
-		U.icon(e.icon, { Size = UDim2.fromOffset(g * q[3], g * q[3]), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, g * q[1] * 1.15, 0, my + g * q[2]), Rotation = -4, ZIndex = 3, Parent = k })
-	end
-	if e.chancen then chancenKnopf(k, { Size = UDim2.fromOffset(104, 34), Position = UDim2.fromOffset(8, 54) }) end
-	local menge = if e.puster then "+" .. e.name elseif e.min then "+$" .. D.format(S.geldMenge(e, attr("Einkommen", 0))) else "+" .. D.format(select(2, S.staerkePaket(e, attr("Stufe", 1)))) .. " Kraft"
-	neu("Frame", { Size = UDim2.new(1, -24, 0, 38), Position = UDim2.new(0, 12, 1, -116), BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.62, BorderSizePixel = 0, ZIndex = 3, Parent = k }, { N.ecke(19) })
-	text({ Name = "Text", Size = UDim2.new(1, -44, 0, 28), Position = UDim2.new(0, 22, 1, -111), Text = menge, TextColor3 = rgb(255, 240, 130), RandDicke = 3, ZIndex = 4, Parent = k })
-	kaufKnopf(e, k, { Size = UDim2.new(1, -24, 0, 56), Position = UDim2.new(0, 12, 1, -70) })
+	local z = beschenkt or p -- Menge richtet sich nach dem, der es bekommt
+	local menge = if e.puster then "+" .. e.name elseif e.min then "+$" .. D.format(S.geldMenge(e, z:GetAttribute("Einkommen") or 0)) else "+" .. D.format(select(2, S.staerkePaket(e, z:GetAttribute("Stufe") or 1))) .. " Kraft"
+	text({ Name = "Text", Size = UDim2.new(1, -20, 0, 44), Position = UDim2.fromOffset(10, my), Text = menge, TextColor3 = if e.min then rgb(255, 232, 30) else WEISS, RandDicke = 4.5, ZIndex = 5, Parent = k })
+	if e.chancen then chancenKnopf(k, { Size = UDim2.fromOffset(130, 34), Position = UDim2.new(0.5, -65, 1, -120) }) end
+	kaufKnopf(e, k, { Size = UDim2.new(1, -28, 0, 62), Position = UDim2.new(0, 14, 1, -80) })
 end
 
 local SEITEN = { "Pässe", "Boosts", "Glück", "Geld", "Stärke" }
-local ABSCHNITT = { "Pässe", "Boosts", "Glücks-Puster", "Geld", "Stärke" }
-local abschnittY = {}
-local function shopZeichnen() -- alles untereinander; die Reiter springen zum Abschnitt
-	leeren(shopSeite)
-	local B, L, hB, hH = 944, 14, 226, 330
-	local y = 4
-	for s, seite in SEITEN do
-		abschnittY[s] = y - 4
-		for _, sx in { 0, 1 } do
-			neu("Frame", { Size = UDim2.fromOffset(B / 2 - 170, 3), AnchorPoint = Vector2.new(sx, 0.5), Position = UDim2.fromOffset(4 + sx * B, y + 22), BackgroundColor3 = N.MATT, BorderSizePixel = 0, Parent = shopSeite }, { neu("UIGradient", { Rotation = sx * 180, Transparency = NumberSequence.new(1, 0) }) })
-		end
-		local titel = N.zeile({ Size = UDim2.fromOffset(300, 42), Position = UDim2.fromOffset(4 + B / 2 - 150, y), Parent = shopSeite }, N.ZEILE, 21)
-		text({ Size = UDim2.new(1, -30, 0, 28), Position = UDim2.fromOffset(15, 6), Text = ABSCHNITT[s], RandDicke = 3, Parent = titel })
-		y += 54
-		if s == 3 then
-			text({ Name = "Hinweis", Size = UDim2.fromOffset(B - 20, 24), Position = UDim2.fromOffset(14, y - 4), Text = "Für den nächsten Wurf: x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und Mythisch!" .. (if attr("GlueckPuster", 0) > 0 then "  ·  Du hast noch " .. attr("GlueckPuster", 0) else ""), TextColor3 = rgb(150, 255, 120), Parent = shopSeite })
-			y += 30
-		elseif s == 5 then -- passt sich der eigenen Staerke an
-			local kraft = D.pustkraft(attr("Stufe", 1))
-			local amEnde = D.weiteBei(kraft, attr("Seife", 1)) >= D.TAL_ENDE - 30
-			text({ Name = "Hinweis", Size = UDim2.fromOffset(B - 20, 24), Position = UDim2.fromOffset(14, y - 4), Text = "Deine Pustkraft: " .. D.format(kraft) .. "  ·  " .. (if amEnde then "Du kommst schon bis in die letzte Welt!" else "Ein Rebirth setzt sie zurück."), TextColor3 = if amEnde then rgb(255, 214, 90) else nil, Parent = shopSeite })
-			y += 30
-		end
-		local liste = {}
-		for _, e in if s == 1 then S.PAESSE else S.ARTIKEL do if s == 1 or e.seite == seite then table.insert(liste, e) end end
-		if s <= 2 then
-			local gw, kw = (B - L) / 2, (B - 2 * L) / 3
-			for i, e in liste do -- zwei je Zeile; Paesse ab dem dritten drei je Zeile
-				if s == 1 and i > 2 then karte(e, 4 + (i - 3) * (kw + L), y + hB + L, kw, hB) else karte(e, 4 + (i - 1) % 2 * (gw + L), y + (i - 1) // 2 * (hB + L), gw, hB) end
-			end
-			y += 2 * hB + L
-		else
-			local w = (B - 3 * L) / 4
-			local x0 = 4 + (B - #liste * w - (#liste - 1) * L) / 2
-			for i, e in liste do hoheKarte(e, x0 + (i - 1) * (w + L), y, w, hH) end
-			y += hH
-		end
-		y += 24
-	end
-	shopSeite.CanvasSize = UDim2.fromOffset(0, y - 10)
-end
 local aktSeite = 1
-local function springen() shopSeite.CanvasPosition = Vector2.new(0, abschnittY[aktSeite] or 0) end
-local shopTab = N.tabs(shopInhalt, SEITEN, F.Orange, function(i)
-	aktSeite = i
-	if shopFenster.Visible then springen() end
-end)
+local reiter = {}
+local function shopZeichnen()
+	leeren(shopSeite)
+	local s, B, L, H = aktSeite, 960, 14, 468
+	local y = 0
+	local fuer = if beschenkt then beschenkt.DisplayName else nil
+	if s == 3 then
+		local rest = attr("GlueckPuster", 0)
+		text({ Size = UDim2.fromOffset(B, 46), Text = "Glücks-Puster", RandDicke = 4.5, Parent = shopSeite })
+		text({ Name = "Hinweis", Size = UDim2.fromOffset(B, 24), Position = UDim2.fromOffset(0, 48), Text = "x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und Mythisch pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else ""), Parent = shopSeite })
+		y = 80
+	elseif s == 5 then -- passt sich der Staerke an
+		local z = beschenkt or p
+		local kraft = D.pustkraft(z:GetAttribute("Stufe") or 1)
+		local amEnde = D.weiteBei(kraft, z:GetAttribute("Seife") or 1) >= D.TAL_ENDE - 30
+		text({ Name = "Hinweis", Size = UDim2.fromOffset(B, 28), Position = UDim2.fromOffset(0, 2), Text = (if fuer then "Pustkraft von " .. fuer else "Deine Pustkraft") .. ": " .. D.format(kraft) .. "  ·  " .. (if amEnde then "Reicht schon bis in die letzte Welt!" else "Ein Rebirth setzt sie zurück."), Parent = shopSeite })
+		y = 38
+	end
+	local liste = {}
+	for _, e in if s == 1 then S.PAESSE else S.ARTIKEL do if s == 1 or e.seite == SEITEN[s] then table.insert(liste, e) end end
+	if s <= 2 then
+		local gw, kw, h = (B - L) / 2, (B - 2 * L) / 3, (H - 8 - L) / 2
+		for i, e in liste do -- zwei je Zeile; Paesse ab dem dritten drei je Zeile
+			if s == 1 and i > 2 then karte(e, (i - 3) * (kw + L), h + L, kw, h) else karte(e, (i - 1) % 2 * (gw + L), (i - 1) // 2 * (h + L), gw, h) end
+		end
+	else
+		local w = (B - (#liste - 1) * L) / #liste
+		for i, e in liste do hoheKarte(e, (i - 1) * (w + L), y, w, H - 8 - y) end
+	end
+end
 local function shopAuffrischen() if shopFenster.Visible then shopZeichnen() end end
-shopFenster:GetPropertyChangedSignal("Visible"):Connect(function()
+local function shopTab(i)
+	aktSeite = i
+	for k, b in reiter do
+		b.BackgroundColor3 = if k == i then LILA else NAVY
+		b.Strich.Visible = k == i
+	end
+	waehlerZeigen(false)
 	shopAuffrischen()
-	if shopFenster.Visible then springen() end
-end)
+end
+for i, t in SEITEN do
+	reiter[i] = N.knopf({ Name = "Reiter" .. i, Size = UDim2.new(1 / #SEITEN, -10, 0, 56), Position = UDim2.new((i - 1) / #SEITEN, 5, 0, 0), Text = t, Parent = shopInhalt }, NAVY)
+	neu("Frame", { Name = "Strich", Size = UDim2.new(1, -16, 0, 7), Position = UDim2.new(0, 8, 1, -9), BackgroundColor3 = GELB, BorderSizePixel = 0, Visible = false, ZIndex = 5, Parent = reiter[i] }, { N.ecke(4) })
+	reiter[i].Activated:Connect(function() shopTab(i) end)
+end
+
+-- Verschenken: Spieler auf diesem Server auswaehlen, danach gelten alle Kaufknoepfe fuer ihn
+local schenkKnopf = N.knopf({ Name = "Verschenken", Size = UDim2.fromOffset(264, 54), Position = UDim2.new(1, -346, 0, 8), Text = "Verschenken", ZIndex = 5, Parent = shopKopf }, F.Orange)
+N.knopfIcon(schenkKnopf, "Geschenk2", 46)
+local waehler = neu("Frame", { Name = "Waehler", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = shopInhalt })
+text({ Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 4), Text = "Wen möchtest du beschenken?", RandDicke = 4, Parent = waehler })
+local waehlerListe = neu("ScrollingFrame", { Name = "Liste", Size = UDim2.new(1, 0, 1, -140), Position = UDim2.fromOffset(0, 62), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 10, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = waehler }, {
+	neu("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 14) }),
+	neu("UIGridLayout", { CellSize = UDim2.fromOffset(302, 100), CellPadding = UDim2.fromOffset(14, 14), HorizontalAlignment = Enum.HorizontalAlignment.Center }),
+})
+local niemand = text({ Name = "Niemand", Size = UDim2.new(1, -80, 0, 70), Position = UDim2.fromOffset(40, 190), Text = "Gerade ist niemand sonst auf diesem Server.\nLade Freunde ein!", TextWrapped = true, Parent = waehler })
+local function schenkenAn(x)
+	beschenkt = x
+	schenkKnopf.Text = if x then "Für " .. x.DisplayName else "Verschenken"
+	N.faerben(schenkKnopf.Bild, if x then rgb(240, 60, 170) else F.Orange)
+	waehlerZeigen(false)
+	shopAuffrischen()
+end
+waehlerZeigen = function(an)
+	waehler.Visible = an
+	shopSeite.Visible = not an
+	for _, b in reiter do b.Visible = not an end
+	if not an then return end
+	leeren(waehlerListe)
+	local n = 0
+	for _, x in Players:GetPlayers() do
+		if x == p and not game:GetService("RunService"):IsStudio() then continue end -- sich selbst nur zum Testen in Studio
+		n += 1
+		local b = N.knopf({ Name = x.Name, Text = x.DisplayName, Parent = waehlerListe }, if x == beschenkt then rgb(240, 60, 170) else NAVY)
+		neu("ImageLabel", { Size = UDim2.fromOffset(78, 78), Position = UDim2.fromOffset(10, 8), BackgroundColor3 = LILA, Image = "rbxthumb://type=AvatarHeadShot&id=" .. x.UserId .. "&w=150&h=150", ZIndex = 4, Parent = b }, { N.ecke(39), N.rand(3) })
+		b.Beschriftung.Size, b.Beschriftung.Position = UDim2.new(1, -112, 0, 32), UDim2.fromOffset(100, 31)
+		b.Activated:Connect(function() schenkenAn(x) end)
+	end
+	niemand.Visible = n == 0
+end
+N.knopf({ Name = "Zurueck", Size = UDim2.fromOffset(300, 58), Position = UDim2.new(0.5, -150, 1, -66), Text = "Für mich kaufen", Parent = waehler }, rgb(84, 214, 20)).Activated:Connect(function() schenkenAn(nil) end)
+schenkKnopf.Activated:Connect(function() waehlerZeigen(not waehler.Visible) end)
+Players.PlayerRemoving:Connect(function(x) if x == beschenkt then schenkenAn(nil) elseif waehler.Visible then task.defer(waehlerZeigen, true) end end)
+Players.PlayerAdded:Connect(function() if waehler.Visible then waehlerZeigen(true) end end)
+
+shopFenster:GetPropertyChangedSignal("Visible"):Connect(shopAuffrischen)
 do
 	local a = { "ZufallGesperrt", "SuperPuster", "GlueckPuster", "Einkommen", "Stufe", "Seife" }
 	for _, e in S.PAESSE do table.insert(a, "Pass_" .. e.key) end
@@ -244,6 +290,7 @@ task.spawn(function() -- echte Preise holen
 	shopAuffrischen()
 end)
 local function shopOeffnen(seite)
+	schenkenAn(nil) -- immer erst einmal fuer mich
 	shopTab(seite)
 	shopFenster.Visible = true
 end
@@ -303,7 +350,7 @@ bei({ "TagBereit", "TagNr", "Stufe", "Seife", "Einkommen" }, tagAuffrischen)
 local leiste = haupt:WaitForChild("SeitenLeiste")
 local tagKnopf = N.hudKnopf({ Name = "Belohnung", Size = UDim2.fromOffset(188, 62), Position = UDim2.fromOffset(4, 6), Parent = leiste }, F.Orange, "Geschenk", "Täglich")
 tagKnopf.Activated:Connect(function() tagFenster.Visible = not tagFenster.Visible end)
-local shopKnopf = N.hudKnopf({ Name = "Shop", Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4, 82), Parent = leiste }, F.Rot, "Korb", "Shop")
+local shopKnopf = N.hudKnopf({ Name = "Shop", Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4, 82), Parent = leiste }, F.Rot, "Tasche2", "Shop")
 shopKnopf.Activated:Connect(function()
 	if shopFenster.Visible then shopFenster.Visible = false else shopOeffnen(1) end
 end)
@@ -312,16 +359,18 @@ local function abzeichen() N.abzeichen(tagKnopf, if attr("TagBereit", false) the
 bei({ "TagBereit" }, abzeichen)
 abzeichen()
 
-TagErhalten.OnClientEvent:Connect(function(nr, was)
+local function erhalten(icon, titel, was)
 	local f = neu("Frame", { Size = UDim2.fromOffset(560, 150), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), BackgroundTransparency = 1, ZIndex = 60, Parent = gui }, { neu("UIScale", { Scale = 0.3 }) })
 	N.flaeche({ Size = UDim2.fromScale(1, 1), Parent = f }, F.Orange, 22, 5)
-	U.icon("Geschenk", { Size = UDim2.fromOffset(150, 150), Position = UDim2.fromOffset(-50, -10), Rotation = -8, ZIndex = 3, Parent = f })
-	text({ Size = UDim2.new(1, -130, 0, 46), Position = UDim2.fromOffset(110, 18), Text = "Tag " .. nr .. " geholt!", RandDicke = 4, ZIndex = 3, Parent = f })
+	U.icon(icon, { Size = UDim2.fromOffset(150, 150), Position = UDim2.fromOffset(-50, -10), Rotation = -8, ZIndex = 3, Parent = f })
+	text({ Size = UDim2.new(1, -130, 0, 46), Position = UDim2.fromOffset(110, 18), Text = titel, RandDicke = 4, ZIndex = 3, Parent = f })
 	text({ Size = UDim2.new(1, -130, 0, 44), Position = UDim2.fromOffset(110, 78), Text = was, TextColor3 = rgb(255, 246, 150), RandDicke = 3.5, ZIndex = 3, Parent = f })
-	game:GetService("TweenService"):Create(f.UIScale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	task.wait(2.2)
+	TweenService:Create(f.UIScale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.wait(2.6)
 	f:Destroy()
-end)
+end
+TagErhalten.OnClientEvent:Connect(function(nr, was) erhalten("Geschenk", "Tag " .. nr .. " geholt!", was) end)
+Remotes:WaitForChild("GeschenkErhalten").OnClientEvent:Connect(function(von, was) erhalten("Geschenk2", if von then "Geschenk von " .. von .. "!" else "Du hast ein Geschenk!", was) end)
 
 -- ===== Uhren laufender Boosts oben rechts, unter dem Zahnrad =====
 do

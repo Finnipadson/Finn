@@ -7,36 +7,41 @@ local S = {}
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
 S.PAESSE = {
-	{ key = "Geld", id = 2131687182, preis = 199, name = "x2 Geld", text = "Alle Tiere im Gehege verdienen doppelt. Für immer!", icon = "Geld3", farbe = rgb(62, 190, 84) },
-	{ key = "Glueck", id = 2132610801, preis = 249, name = "x2 Glück", text = "Seltene und große Tiere kommen öfter. Für immer!", icon = "Klee4", farbe = rgb(150, 84, 236), zufall = true, chancen = true },
-	{ key = "Staerke", id = 2129031041, preis = 149, name = "x2 Stärke", text = "Doppelte Erfahrung bei jedem Training.", icon = "Staerke", farbe = rgb(48, 140, 240) },
-	{ key = "Rucksack", id = 2130228746, preis = 99, name = "+10 Rucksack", text = "20 statt 10 Plätze für deine Tiere.", icon = "RucksackPlus", farbe = rgb(240, 132, 44) },
-	{ key = "AutoTraining", id = 2132754758, preis = 149, name = "Auto-Training", text = "Trainiert überall weiter, mit halbem Tempo.", icon = "AutoTraining", farbe = rgb(30, 178, 190) },
+	{ key = "Geld", id = 2131687182, preis = 199, name = "x2 Geld", text = "Für immer doppelt Geld von allen Tieren!", icon = "PGeld", farbe = rgb(16, 160, 50) },
+	{ key = "Glueck", id = 2132610801, preis = 249, name = "x2 Glück", text = "Für immer mehr seltene und große Tiere!", icon = "PGlueck", farbe = rgb(130, 30, 226), zufall = true, chancen = true },
+	{ key = "Staerke", id = 2129031041, preis = 149, name = "x2 Stärke", text = "Doppelte Erfahrung bei jedem Training.", icon = "PStaerke", farbe = rgb(24, 96, 240) },
+	{ key = "Rucksack", id = 2130228746, preis = 99, name = "+10 Rucksack", text = "20 statt 10 Plätze für deine Tiere.", icon = "PRucksack", farbe = rgb(244, 112, 20) },
+	{ key = "AutoTraining", id = 2132754758, preis = 149, name = "Auto-Training", text = "Trainiert überall, mit halbem Tempo.", icon = "PAuto", farbe = rgb(0, 176, 200) },
 }
 S.ARTIKEL = {
-	{ key = "Glueckstrank", id = 3749906543, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Glueckstrank", farbe = rgb(62, 190, 84), boost = "Glueck", sek = 900, zufall = true, chancen = true },
-	{ key = "Glueckstrank3", id = 3749906609, preis = 69, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Glueckstrank3", farbe = rgb(28, 160, 130), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
-	{ key = "Trainingstrank", id = 3749906616, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "Trainingstrank", farbe = rgb(48, 140, 240), boost = "Training", sek = 900 },
-	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Boosts", name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBlase", farbe = rgb(246, 160, 30), super = 1, zufall = true, chancen = true },
+	{ key = "Glueckstrank", id = 3749906543, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Trank", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 900, zufall = true, chancen = true },
+	{ key = "Glueckstrank3", id = 3749906609, preis = 69, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Trank3", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
+	{ key = "Trainingstrank", id = 3749906616, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "TrankBlau", farbe = rgb(92, 26, 176), boost = "Training", sek = 900 },
+	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Boosts", name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBall", farbe = rgb(92, 26, 176), super = 1, zufall = true, chancen = true },
 	-- Gluecks-Puster: ein Wurf mit x3 Chance auf Legendaer und Mythisch (S.glueckPuster). Nicht einfach mehr Glueck: das ist in den hinteren Welten schon ausgereizt.
-	{ key = "Puster1", id = 0, preis = 15, seite = "Glück", name = "1 Wurf", icon = "Klee", farbe = rgb(40, 160, 90), puster = 1, zufall = true, chancen = true },
-	{ key = "Puster3", id = 0, preis = 39, seite = "Glück", name = "3 Würfe", icon = "Klee", farbe = rgb(40, 160, 90), puster = 3, band = "Gut", zufall = true, chancen = true },
-	{ key = "Puster10", id = 0, preis = 119, seite = "Glück", name = "10 Würfe", icon = "Klee", farbe = rgb(40, 160, 90), puster = 10, band = "Super", zufall = true, chancen = true },
-	{ key = "Puster25", id = 0, preis = 269, seite = "Glück", name = "25 Würfe", icon = "Klee", farbe = rgb(40, 160, 90), puster = 25, band = "Best", zufall = true, chancen = true },
+	{ key = "Puster1", id = 0, preis = 15, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
+	{ key = "Puster3", id = 0, preis = 39, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },
+	{ key = "Puster10", id = 0, preis = 119, seite = "Glück", name = "10 Würfe", icon = "Puster10", farbe = rgb(0, 190, 200), puster = 10, band = "Super", zufall = true, chancen = true },
+	{ key = "Puster25", id = 0, preis = 269, seite = "Glück", name = "25 Würfe", icon = "Puster25", farbe = rgb(140, 30, 240), puster = 25, band = "Best", zufall = true, chancen = true },
 	-- Geldpakete: Menge = Einkommen * sek, mindestens min. Geld kauft Seifen mit Glueck -> gilt mit als bezahlter Zufall.
-	{ key = "GeldKlein", id = 3749906626, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1", farbe = rgb(88, 186, 74), sek = 600, min = 2500, zufall = true },
-	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2", farbe = rgb(38, 170, 110), sek = 2700, min = 15000, band = "Gut", zufall = true },
-	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, band = "Super", zufall = true },
-	{ key = "GeldTruhe", id = 0, preis = 399, seite = "Geld", name = "Schatztruhe", icon = "Truhe", farbe = rgb(236, 120, 40), sek = 25200, min = 200000, band = "Best", zufall = true },
+	{ key = "GeldKlein", id = 3749906626, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1x", farbe = rgb(70, 200, 40), sek = 600, min = 2500, zufall = true },
+	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2x", farbe = rgb(0, 170, 90), sek = 2700, min = 15000, band = "Gut", zufall = true },
+	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3x", farbe = rgb(246, 176, 10), sek = 10800, min = 75000, band = "Super", zufall = true },
+	{ key = "GeldTruhe", id = 0, preis = 399, seite = "Geld", name = "Schatztruhe", icon = "Geld4x", farbe = rgb(250, 104, 10), sek = 25200, min = 200000, band = "Best", zufall = true },
 	-- Staerke: waechst mit. anteil = Teil der jetzigen Pustkraft, mindest = wenigstens so viel (fuer den Anfang). Groessere Pakete geben je Robux mehr.
-	{ key = "StaerkeKlein", id = 3750621363, preis = 39, seite = "Stärke", name = "Kleiner Schub", icon = "Staerke", farbe = rgb(48, 140, 240), anteil = 0.1, mindest = 10 },
-	{ key = "StaerkeMittel", id = 3750621380, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Staerke", farbe = rgb(150, 84, 236), anteil = 0.5, mindest = 40, band = "Gut" },
-	{ key = "StaerkeGross", id = 3750621400, preis = 249, seite = "Stärke", name = "Mega-Schub", icon = "Staerke", farbe = rgb(240, 90, 60), anteil = 1.5, mindest = 100, band = "Best" },
+	{ key = "StaerkeKlein", id = 3750621363, preis = 39, seite = "Stärke", name = "Kleiner Schub", icon = "Hantel1", farbe = rgb(20, 110, 246), anteil = 0.1, mindest = 10 },
+	{ key = "StaerkeMittel", id = 3750621380, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Hantel2", farbe = rgb(124, 26, 236), anteil = 0.5, mindest = 40, band = "Gut" },
+	{ key = "StaerkeGross", id = 3750621400, preis = 249, seite = "Stärke", name = "Mega-Schub", icon = "Hantel3", farbe = rgb(240, 60, 50), anteil = 1.5, mindest = 100, band = "Best" },
 }
 -- Rebirth ueberspringen: je Stufe ein eigener Artikel (Roblox kennt nur feste Preise). Reihenfolge = Rebirth 1..10
 local REBIRTH_IDS = { 3750525951, 3750526086, 3750526096, 3750526111, 3750526130, 3750526150, 3750526173, 3750526191, 3750526204, 3750526222 }
 for i, r in D.REBIRTH do
 	table.insert(S.ARTIKEL, { key = "Rebirth" .. i, id = REBIRTH_IDS[i], preis = r.robux, seite = "Rebirth", name = "Rebirth " .. i, rebirth = i })
+end
+-- Paesse verschenken: geht bei Roblox nur ueber eigene Artikel (gleicher Preis). key = "Geschenk" .. Pass-key
+local PASS_GESCHENK_IDS = { Geld = 0, Glueck = 0, Staerke = 0, Rucksack = 0, AutoTraining = 0 }
+for _, e in S.PAESSE do
+	table.insert(S.ARTIKEL, { key = "Geschenk" .. e.key, id = PASS_GESCHENK_IDS[e.key], preis = e.preis, seite = "Geschenk", name = e.name, pass = e.key, nurGeschenk = true, zufall = e.zufall })
 end
 -- Baender auf den Karten (band): "Best" = am meisten je Robux in der Reihe; bei neuen Preisen nachrechnen
 S.BAND = { Gut = "Guter Wert", Super = "Super Wert", Best = "Bester Wert" }

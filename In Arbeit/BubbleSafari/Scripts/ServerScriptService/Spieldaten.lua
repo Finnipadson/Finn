@@ -30,6 +30,8 @@ local STANDARD = {
 	SuperPuster = 0,
 	GlueckPuster = 0, -- uebrige Wuerfe mit x3 Chance auf Legendaer/Mythisch
 	GlueckPusterAus = false, -- vom Spieler pausiert
+	GeschenkAn = {}, -- [Artikel-key] = UserId: fuer wen der gerade offene Kauf ist
+	PassGeschenkt = {}, -- [Pass-key] = true: Pass geschenkt bekommen
 	Taeglich = { Tag = 0, Zuletzt = 0 }, -- zuletzt geholter Tag 1..7, Tagnummer (UTC)
 	Kaeufe = {}, -- letzte PurchaseIds (nicht doppelt gutschreiben)
 }
