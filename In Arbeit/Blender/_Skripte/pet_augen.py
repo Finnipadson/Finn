@@ -16,7 +16,7 @@ for o in bpy.data.objects:
     for p in o.data.polygons:
         m = o.data.materials[p.material_index]; (F3 if DREI and teil == 'HeadL' else F2 if teil == 'HeadR' else F).append((m.name.split("_", 1)[-1].split(".")[0], [W @ o.data.vertices[i].co for i in p.vertices], (W.to_3x3() @ p.normal).normalized(), p.area, tuple(srgb(c) for c in tuple(m["bk_color"])[:3]) if m.get("bk_color") is not None else None))
 from mathutils import Matrix
-alle, farben = [], {}; GIER = [0, 46, -46]  # Frost-Zerberus: seitliche Koepfe zum Messen geradedrehen
+alle, farben = [], {}; GIER = [0, 36, -36]  # Frost-Zerberus: seitliche Koepfe zum Messen geradedrehen
 for nr, F in enumerate((F, F3, F2) if DREI else (F, F2) if ZWEI else (F,)):
     RZ = Matrix.Rotation(GIER[nr] * math.pi / 180 if DREI else 0, 3, 'Z'); RI = RZ.inverted(); F = [(f[0], [RI @ v for v in f[1]], RI @ f[2], *f[3:]) for f in F] if DREI else F
     H = hi[2] - lo[2]; mid = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); da = {f[0] for f in F}

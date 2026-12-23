@@ -1,5 +1,5 @@
 """Verfluchtes Frost-Mammut - Bubble-Safari-Pet (Winterkugel, 4 %) nach Konzepte/ansichten-frostmammut.webp. KEINE Plattform. x aus FRONT (Mitte = Ruessel), y aus SIDE; rechte Beine im Schritt weiter vorn.
-Ganzer Stosszahn im Bild FRONT links (x < 0), abgebrochener rechts (x > 0). Teile: Body, Leg*, Tail, Head (Maske, Stosszaehne), Ruessel, Ruessel2, Ear*."""
+Beide Stosszaehne ganz (Wunsch Finn, weicht von der Vorlage ab). Teile: Body, Leg*, Tail, Head (Maske, Stosszaehne), Ruessel, Ruessel2, Ear*."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from _winter import *
@@ -59,11 +59,10 @@ def _head():
         for a, b, w, k in (((12, -66, 238), (26, -52, 266), 13, F1), ((26, -62, 236), (46, -48, 258), 13, F3), ((38, -56, 230), (58, -42, 244), 13, F1), ((10, -50, 246), (12, -14, 270), 16, F3), ((30, -46, 242), (36, -6, 258), 16, F1), ((46, -46, 226), (66, -14, 226), 17, F3), ((52, -44, 206), (76, -18, 184), 17, F1)): f(q, a, b, w, 9, k, (.8, .3, -.5), s, voll=.64)
         e, _ = part(f"Ear{LR(s)}", (s * 52, -44, 210), "Head"); pk._limb0(e, [(s * 48, -54, 210, 9, 14), (s * 62, -56, 209, 10, 17), (s * 78, -54, 204, 9, 16)], M["ru"], .3, (0, 0, 1)); kissen(e, (s * 65, -66, 209), (11, 3, 13), "ru_l", (s * .1, -1, .1)); kissen(e, (s * 65, -55, 226), (12, 9, 3), "ru_l", (0, 0, 1), (0, 1, 0))
     f(q, (0, -74, 236), (0, -58, 274), 14, 9, F3, voll=.7); f(q, (0, -52, 246), (0, -20, 276), 17, 10, F1, voll=.62)
-    # Stosszaehne: ganz (x < 0) und abgebrochen (x > 0)
+    # Stosszaehne: beide ganz (Wunsch Finn, die Vorlage hat rechts einen Bruchzahn)
     q, _ = part("Zahn", (0, -86, 150), "Head")
     I = (("ei_l", "ei"), ("ei", "ei_d"), ("ei_h", "ei"), ("ei_l", "ei_d")); Z = lambda P_, sp=None: rohr(q, P_, lambda i, j: I[(i + j // 2) % 4][j % 2], up=(1, 0, 0), ex=1, n=8, fuge=.985)
-    Z([(-38, -84, 144, 11, 11), (-43, -87, 118, 12.5, 12.5), (-52, -98, 98, 14, 14), (-68, -118, 78, 17, 16.5), (-88, -138, 75, 19, 18), (-102, -153, 93, 19.5, 18), (-107, -160, 118, 17.5, 16.5), (-101, -157, 144, 13.5, 13), (-89, -147, 164, 8.5, 8.5), (-76, -134, 182, 1, 1)])
-    Z([(37, -84, 144, 11, 11), (41, -86, 122, 12, 12), (46, -89, 106, 11, 11), (52, -92, 94, 8, 8)]); eis(q, (52, -94, 96), (62, -96, 68), 9, 9); eis(q, (58, -92, 88), (74, -92, 98), 8, 8); eis(q, (60, -92, 90), (76, -94, 74), 7, 7)
+    for s in (1, -1): Z([(s * x, *r) for x, *r in ((38, -84, 144, 11, 11), (43, -87, 118, 12.5, 12.5), (52, -98, 98, 14, 14), (68, -118, 78, 17, 16.5), (88, -138, 75, 19, 18), (102, -153, 93, 19.5, 18), (107, -160, 118, 17.5, 16.5), (101, -157, 144, 13.5, 13), (89, -147, 164, 8.5, 8.5), (76, -134, 182, 1, 1))])
 RP = glatt(((0, -110, 154, 19), (0, -112, 128, 19.5), (0, -116, 98, 18.5), (2, -120, 70, 17), (6, -117, 48, 15.5), (15, -106, 37, 13.5), (26, -94, 39, 12), (31, -86, 51, 10.5), (30, -84, 63, 8)), 2)
 def _ruessel():
     q, d = part("Ruessel", (0, -108, 152), "Head"); T = [(x, y, z, r, r) for x, y, z, r in RP]; k = lambda i, j: "ru_l" if j in (7, 8, 9) else ("ru", "ru_d")[i % 2] if j > 5 else "ru_d"

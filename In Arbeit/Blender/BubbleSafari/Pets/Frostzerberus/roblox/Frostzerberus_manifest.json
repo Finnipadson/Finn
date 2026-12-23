@@ -2,7 +2,7 @@
  "name": "Frostzerberus",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 21182,
+ "tris_raw": 21657,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,7 +11,7 @@
   },
   {
    "mesh": "Body",
-   "tris": 6166,
+   "tris": 5924,
    "neon": false
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 2414,
+   "tris": 2442,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "HeadL",
-   "tris": 1908,
+   "tris": 2166,
    "neon": false
   },
   {
@@ -71,42 +71,42 @@
   },
   {
    "mesh": "HeadR",
-   "tris": 1946,
+   "tris": 2185,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 484,
+   "tris": 486,
    "neon": false
   },
   {
    "mesh": "JawL",
-   "tris": 458,
+   "tris": 534,
    "neon": false
   },
   {
    "mesh": "JawR",
-   "tris": 460,
+   "tris": 534,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1483,
+   "tris": 1477,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1492,
+   "tris": 1482,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1324,
+   "tris": 1356,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1318,
+   "tris": 1348,
    "neon": false
   },
   {
@@ -116,8 +116,8 @@
   }
  ],
  "size_studs": [
-  3.33,
-  5.04,
+  4.09,
+  5.05,
   4.0
  ],
  "joints": {
@@ -125,144 +125,144 @@
    "parent": null,
    "pivot": [
     0.0,
-    0.164,
-    -0.486
+    0.166,
+    -0.478
    ]
   },
   "EarL": {
    "parent": "Head",
    "pivot": [
-    0.395,
-    -1.247,
-    1.389
+    0.393,
+    -1.243,
+    1.39
    ]
   },
   "EarLL": {
    "parent": "HeadL",
    "pivot": [
-    1.19,
-    -0.837,
-    0.896
+    1.587,
+    -1.124,
+    0.826
    ]
   },
   "EarLR": {
    "parent": "HeadL",
    "pivot": [
-    0.965,
-    -1.362,
-    0.841
+    0.959,
+    -1.58,
+    0.826
    ]
   },
   "EarR": {
    "parent": "Head",
    "pivot": [
-    -0.396,
-    -1.247,
-    1.39
+    -0.392,
+    -1.243,
+    1.389
    ]
   },
   "EarRL": {
    "parent": "HeadR",
    "pivot": [
-    -0.965,
-    -1.362,
-    0.842
+    -0.959,
+    -1.58,
+    0.826
    ]
   },
   "EarRR": {
    "parent": "HeadR",
    "pivot": [
-    -1.19,
-    -0.837,
-    0.895
+    -1.587,
+    -1.124,
+    0.826
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.0,
-    -1.0,
-    1.125
+    -0.001,
+    -0.991,
+    1.132
    ]
   },
   "HeadL": {
    "parent": "Body",
    "pivot": [
-    0.932,
-    -0.899,
-    0.574
+    1.109,
+    -1.127,
+    0.56
    ]
   },
   "HeadR": {
    "parent": "Body",
    "pivot": [
-    -0.933,
-    -0.898,
-    0.574
+    -1.109,
+    -1.127,
+    0.56
    ]
   },
   "Jaw": {
    "parent": "Head",
    "pivot": [
-    0.0,
-    -1.874,
-    0.504
+    -0.0,
+    -1.51,
+    0.576
    ]
   },
   "JawL": {
    "parent": "HeadL",
    "pivot": [
-    1.161,
-    -1.293,
-    0.139
+    1.401,
+    -1.528,
+    0.24
    ]
   },
   "JawR": {
    "parent": "HeadR",
    "pivot": [
-    -1.161,
-    -1.293,
-    0.139
+    -1.401,
+    -1.528,
+    0.24
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    0.735,
-    1.335,
-    -0.185
+    0.785,
+    1.338,
+    -0.184
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -0.734,
-    1.334,
-    -0.185
+    -0.784,
+    1.337,
+    -0.184
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.745,
-    -0.372,
-    -0.248
+    0.769,
+    -0.374,
+    -0.243
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.745,
-    -0.372,
-    -0.248
+    -0.769,
+    -0.373,
+    -0.243
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    0.0,
-    1.572,
-    0.045
+    -0.0,
+    1.559,
+    0.047
    ]
   }
  }

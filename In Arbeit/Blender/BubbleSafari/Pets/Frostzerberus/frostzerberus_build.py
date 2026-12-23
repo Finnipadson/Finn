@@ -12,7 +12,8 @@ def kr(q, a, b, w, k, s=1, ref=(1, 0, 0), d=None): f(q, a, b, w, d or w * .62, k
 def _body():
     leuchten(); q, d = part("Body", (0, 10, 115)); pk.ybody(q, BT, sw, n=18, ex=.7, front="sw_d", back="sw_d")
     pk._limb0(q, [(0, -36, 158, 34, 30), (0, -58, 184, 30, 28)], M["sw_d"], .3, (1, 0, 0))
-    for s in (1, -1): pk._limb0(q, [(s * 24, -34, 146, 28, 28), (s * 56, -52, 162, 25, 25)], M["sw_d"], .3, (0, 1, 0))
+    for s in (1, -1):                                                            # sichtbare Seitenhaelse aus Ringen, nach vorn aussen
+        for a, b, r, k in (((22, -26, 142), (44, -48, 154), 31, "sw_d"), ((42, -46, 153), (58, -66, 163), 30, "sw"), ((56, -62, 161), (68, -74, 167), 28, "sw_l")): pk._limb0(q, [(s * a[0], a[1], a[2], r, r), (s * b[0], b[1], b[2], r - 1, r - 1)], M[k], .3, (0, 1, 0))
     # Maehne: violette Kristalle, dazwischen Eis
     for a, b, w, k in (((16, -50, 200), (32, -26, 249), 12, V1), ((26, -46, 194), (54, -12, 224), 13, V1), ((36, -40, 184), (76, 4, 206), 14, V1), ((42, -36, 172), (87, 12, 186), 14, V1), ((44, -32, 160), (84, 32, 162), 14, V1), ((42, -34, 148), (74, 50, 141), 13, V1), ((42, -38, 138), (72, 20, 129), 13, V2), ((38, -46, 130), (64, -14, 124), 13, V1), ((36, -58, 130), (56, -44, 104), 12, V1), ((28, -66, 124), (38, -64, 97), 11, V2),
                        ((16, -30, 184), (36, 16, 204), 14, V1), ((26, -18, 168), (52, 38, 176), 14, V1), ((30, -8, 156), (56, 54, 152), 13, V2), ((12, -8, 166), (22, 50, 184), 13, V1), ((14, 14, 154), (26, 66, 158), 12, V1),
@@ -42,8 +43,8 @@ def _legs():
             splitter(q, (s * x, y - r2 + 2, zm + 3), (0, -1, .05), 6, 12, keys=GK, th=6)
             horn(q, [(s * (x + r1 - 8), y, zm - 1, 10), (s * (x + r1 + 2), y, zm + 1, 8), (s * (x + r1 + 13), y, zm + 8, .8)], HK, 6); horn(q, [(s * x, y + r2 - 8, zm - 4, 10), (s * x, y + r2 + 2, zm - 3, 8), (s * x, y + r2 + 13, zm + 5, .8)], HK, 6)
 P0 = V((0, -58, 188)); HT = pk.dicht(((-126, 176, 205, 25), (-112, 170, 215, 36), (-92, 166, 222, 42), (-70, 166, 221, 42), (-50, 172, 213, 34)), 14)
-def kopf(suf, Pn, yaw, sk, krone=False):
-    Rm = Matrix.Rotation(math.radians(yaw), 3, "Z") * 1.0; neu = lambda p: V(Pn) + Rm @ ((V(p) - P0) * sk)
+def kopf(suf, Pn, yaw, sk, krone=False, nick=0):
+    Rm = Matrix.Rotation(math.radians(yaw), 3, "Z") @ Matrix.Rotation(math.radians(nick), 3, "X"); neu = lambda p: V(Pn) + Rm @ ((V(p) - P0) * sk)
     def setze(q, p):                                                              # im Mittelkopf-Raum gebaut -> verkleinert und gedreht an die Halsstelle
         for v in q.bm.verts: v.co = Rm @ (v.co * sk)
         q.pivot = p3(*neu(p))
@@ -72,10 +73,10 @@ def _krone(q):
         schal(q, [R(25, 219), R(28, 221), R(28, 227), R(27, 228), [p3(c[0] + a * 28.5, c[1] + b * 27, h) for (a, b), h in zip(E, H_)], [p3(c[0] + a * 23, c[1] + b * 22, h) for (a, b), h in zip(E, H_)], R(22, 228)], lambda i, j: ("go_d", "go_l", "go", "go_l" if j % 2 else "go", "go_l", "go_d", "go_d")[min(i, 6)])
         for x, y in ((-26, -98), (26, -62)): klinge(q, [(x * .96, y, 228, 6), (x * 1.02, y, 238, 5), (x * 1.05, y, 245, 4.6), (x * 1.08, y, 246, 8.4), (x * 1.12, y, 252, 6), (x * 1.16, y, 264, .8)], .8, (1, .5, 0), (("go_d", "go"), ("go", "go_l"), ("go_l", "go"), ("go", "go_l"), ("go_l", "go")))
         band(q, [(6, -109.6, 243), (3, -109.8, 237), (8, -109.4, 232), (4, -109.8, 226), (7, -109.5, 220)], (0, -1, 0), 3, 1.5, "go_n")
-def _heads(): kopf("", P0, 0, 1, True); kopf("L", (67, -56, 162), 46, .84); kopf("R", (-67, -56, 162), -46, .84)
+def _heads(): kopf("", P0, 0, 1, True); kopf("L", (72, -74, 168), 36, .84, nick=4); kopf("R", (-72, -74, 168), -36, .84, nick=4)
 SF = [((y - 64) / 101, (z - 232) / 101) for y, z in ((127, 198), (150, 197), (166, 186), (160, 212), (146, 230), (126, 259), (104, 257), (84, 249), (64, 235), (90, 233), (105, 224), (112, 207), (119, 214))]
 def _tail():
     q, d = part("Tail", (0, 108, 138), "Body"); rohr(q, [(0, y, z, r, r) for y, z, r in glatt(((104, 138, 16), (124, 134, 14.5), (141, 146, 13.5), (147, 166, 12.5), (145, 186, 11.5), (138, 204, 11)), 2)], ("sw", "sw_l", "sw", "sw_d"), ex=.66, n=10, fuge=.93)
     blitz(q, (0, 64, 232), (0, 165, 232), (0, 0, 1), 15, 1, ("ei_d", "ei", "ei_l", "ei", "ei_l", "ei_h", "ei_l", "ei_h", "ei", "ei_d", "ei", "ei_d", "ei"), 1, SF, .22, "ei_l")
 STEPS = [("body", _body), ("legs", _legs), ("tail", _tail), ("heads", _heads)]
-haupt("Frostzerberus", "frostzerberus", COL, FUR, STEPS, HERE, AZ, [("Head", float(os.environ.get("KH", .8))), ("Jaw", float(os.environ.get("KH", .8))), ("Ear", float(os.environ.get("KH", .8))), ("Leg", .5), ("Tail", .7)], [((0, -130, 180), 0, 5, 270), ((40, -100, 170), 60, 5, 260), ((0, 0, 170), 160, 40, 300), ((0, 90, 150), 150, 18, 380)], dict(LEU, gl=1.2, gl_l=1.9, gl_d=.8), .5, runden=4)
+haupt("Frostzerberus", "frostzerberus", COL, FUR, STEPS, HERE, AZ, [("Head", float(os.environ.get("KH", .8))), ("Jaw", float(os.environ.get("KH", .8))), ("Ear", float(os.environ.get("KH", .8))), ("Leg", .5), ("Tail", .7), *((k, 0) for k in ("HeadL", "HeadR", "JawL", "JawR", "EarLL", "EarLR", "EarRL", "EarRR"))], [((0, -130, 180), 0, 5, 270), ((40, -100, 170), 60, 5, 260), ((0, 0, 170), 160, 40, 300), ((0, 90, 150), 150, 18, 380)], dict(LEU, gl=1.2, gl_l=1.9, gl_d=.8), .5, runden=4)
