@@ -34,9 +34,11 @@ local EIGEN = {
 	Magmaraptor = { "bruellen", "bruellen", "pirschen", "pirschen" }, Obsidiannashorn = { "stampfen", "stampfen", "hornstoss", "hornstoss" }, Phoenix = { "schwingen", "schwingen", "schwingen" },
 	Kuerbisfledermaus = { "kichern", "kichern", "salto", "salto" }, Laternenratte = { "schwenken", "schwenken", "schwenken" }, Geistereule = { "kopfdrehen", "kopfdrehen", "kopfdrehen" }, Schattenwolf = { "heulen", "heulen", "pirschen", "schnappen", "schnappen" },
 	Fluchbaumbaer = { "trommeln", "trommeln", "schmettern", "schmettern" }, Geisterpferd = { "aufbaeumen", "aufbaeumen", "aufbaeumen", "maehneWerfen" }, Skeletthirsch = { "beschwoeren", "beschwoeren", "hornstoss", "stampfen" },
+	Sturmfalke = { "sturzflug", "sturzflug", "spaehen", "spaehen" }, Blitzigel = { "aufladen", "aufladen", "aufladen" }, Donnerwidder = { "rammen", "rammen", "rammen", "stampfen" }, Blitzpanther = { "anspringen", "anspringen", "pirschen", "bruellen" },
+	Sturmstier = { "hoernerschwung", "hoernerschwung", "stampfen", "stampfen", "hornstoss" }, Donnerdrache = { "doppelbruellen", "doppelbruellen", "zanken", "zanken", "zanken" }, Wolkengreif = { "thronen", "thronen", "schwingen", "spaehen" },
 }
 
-local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true } -- Licht flackert, bei Gesten heller
+local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true } -- Licht flackert, bei Gesten heller
 local lider = Instance.new("Folder")
 lider.Name = "PetLider"
 lider.Parent = workspace
@@ -351,6 +353,146 @@ GESTE.beschwoeren = { 3.6, 4.6, function(u, P, g, t) -- Haupt senken, dann das G
 	P.flamm += 0.3 * tief + 2 * auf
 end }
 
+-- Gewitterberge-Tiere
+local function fenster(u, a, b, s) return weich((u - a) / s) * (1 - weich((u - b + s) / s)) end -- 0 vor a, 1 dazwischen, 0 nach b
+GESTE.sturzflug = { 2.6, 3.2, function(u, P) -- hochflattern, Fluegel anlegen, herunterstuerzen, abfangen
+	local hol = sin(pi * clamp(u / 0.16, 0, 1))
+	local auf = weich((u - 0.12) / 0.36)
+	local sturz = clamp((u - 0.56) / 0.2, 0, 1)
+	local steig = fenster(u, 0.12, 0.58, 0.08)
+	local jagd = fenster(u, 0.52, 0.78, 0.07)
+	local fang = fenster(u, 0.72, 0.98, 0.08)
+	P.y -= 0.05 * hol
+	P.luft += 0.5 * auf * (1 - sturz * sturz)
+	P.schlag += 30 * sin(u * pi * 26) * steig + 12 * sin(u * pi * 24) * fang
+	P.flug += 12 * steig - 26 * jagd + 26 * fang
+	P.nick += 12 * steig - 34 * jagd + 10 * fang
+	P.kn += 14 * jagd
+	P.schwH += 14 * fang
+	P.flamm += 0.5 * steig + jagd
+end, fest = true }
+GESTE.spaehen = { 2.4, 3.4, function(u, P, g) -- Greifvogel: der Kopf ruckt von Punkt zu Punkt
+	local e = huelle(u, 0.12)
+	local x = u * 5
+	local i = math.floor(x)
+	local z = weich((x - i) / 0.22)
+	local W1 = { 0, 34, -22, 40, -36, 0 }
+	local W2 = { 0, 10, -8, -12, 14, 0 }
+	P.kg += (W1[i + 1] + ((W1[i + 2] or 0) - W1[i + 1]) * z) * g.s * e
+	P.kr += (W2[i + 1] + ((W2[i + 2] or 0) - W2[i + 1]) * z) * g.s * e
+	P.kn += 4 * e
+end }
+GESTE.aufladen = { 2.4, 3.2, function(u, P, _, t) -- Stacheln laden sich auf, dann springt der Funke
+	local lad = weich(u / 0.55) * (1 - weich((u - 0.6) / 0.06))
+	local entlad = weich((u - 0.6) / 0.06) * (1 - weich((u - 0.7) / 0.3))
+	P.y -= 0.045 * lad
+	P.seit += 0.007 * sin(t * 61) * lad
+	P.kn -= 9 * lad
+	P.kz += 0.02 * lad
+	P.lid = max(P.lid, 0.6 * lad)
+	P.stachel += 0.7 * lad * (1 + 0.25 * sin(t * 47)) + 1.7 * entlad
+	P.luft += 0.09 * sin(pi * clamp((u - 0.6) / 0.16, 0, 1))
+	P.kn += 9 * entlad
+	P.ohr += 12 * lad
+	P.flamm += 0.7 * lad + 2.2 * entlad
+end, fest = true }
+GESTE.rammen = { 2.4, 3, function(u, P, g) -- zuruecklehnen, Kopf senken, mit den Hoernern vorstossen, abschuetteln
+	local zieh = weich(u / 0.34) * (1 - weich((u - 0.42) / 0.07))
+	local stoss = weich((u - 0.42) / 0.07) * (1 - weich((u - 0.56) / 0.18))
+	local nach = fenster(u, 0.66, 1, 0.1)
+	P.kn += 10 * zieh - 24 * stoss
+	P.vor += 0.06 * zieh - 0.09 * stoss
+	P.nick += 5 * zieh - 6 * stoss
+	P.y -= 0.02 * zieh
+	P.kr += 9 * sin(u * 62) * nach
+	P.kg += 5 * sin(u * 62 + 1) * nach * g.s
+	P.ohr += 13 * max(zieh, stoss)
+	P.flamm += 1.6 * stoss
+end, fest = true }
+GESTE.anspringen = { 2.6, 3.2, function(u, P, g) -- Raubkatze: ducken, Hinterteil wackelt, Satz, weiche Landung
+	local duck = weich(u / 0.24) * (1 - weich((u - 0.56) / 0.05))
+	local a = clamp((u - 0.57) / 0.2, 0, 1)
+	local flug = if a > 0 and a < 1 then 4 * a * (1 - a) else 0
+	local land = sin(pi * clamp((u - 0.76) / 0.2, 0, 1))
+	P.y -= 0.075 * duck + 0.045 * land
+	P.vor += 0.03 * duck
+	P.nick -= 5 * duck
+	P.gier += 4.5 * sin(u * 52) * fenster(u, 0.26, 0.58, 0.07) * g.s
+	P.kn += 9 * duck + 8 * land
+	P.luft += 0.24 * flug
+	P.nick += 15 * cos(pi * a) * (if a > 0 and a < 1 then 1 else 0) * min(1, flug * 3)
+	P.schw += 16 * sin(u * 21) * duck
+	P.schwH += 10 * flug
+	P.maul += 6 * duck + 15 * max(flug, land * 0.6)
+	P.ohr += 13 * max(duck, flug)
+	P.flamm += 0.4 * duck + 1.4 * flug
+end, fest = true }
+GESTE.hoernerschwung = { 2.4, 3, function(u, P, g) -- der Stier reisst die Hoerner tief nach links und rechts hoch
+	local e = huelle(u, 0.16)
+	local s = sin(u * pi * 4) * g.s
+	P.kn += (-17 + 20 * abs(s) ^ 1.5) * e
+	P.kr += 20 * s * e
+	P.kg += 15 * s * e
+	P.roll += 2.5 * s * e
+	P.nick -= 3 * e
+	P.vor -= 0.03 * abs(s) * e
+	P.ohr += 10 * e
+	P.flamm += 1.3 * abs(s) * e
+end }
+GESTE.doppelbruellen = { 3.8, 4.6, function(u, P, _, t) -- erst der eine Kopf, dann der andere, zum Schluss beide
+	local a, b = fenster(u, 0.04, 0.38, 0.08), fenster(u, 0.3, 0.64, 0.08)
+	local z = fenster(u, 0.66, 1, 0.09)
+	local hol = fenster(u, 0.58, 0.72, 0.06)
+	local zit = 1.4 * sin(t * 31)
+	P.solo = 1
+	P.kn += (13 + zit) * a - 5 * b - 10 * hol + (17 + zit) * z
+	P.kn2 += (13 + zit) * b - 5 * a - 10 * hol + (17 - zit) * z
+	P.kg += 9 * a - 5 * b + 9 * z
+	P.kg2 += -9 * b + 5 * a - 9 * z
+	P.maul += 19 * max(a, z)
+	P.maul2 += 19 * max(b, z)
+	P.nick += 5 * z - 3 * hol
+	P.y -= 0.02 * hol
+	P.flug += 18 * z - 8 * hol
+	P.schlag += 5 * sin(t * 15) * z
+	P.schwH += 8 * z
+	P.flamm += 0.7 * max(a, b) + 1.8 * z
+end, fest = true }
+GESTE.zanken = { 3.2, 4, function(u, P) -- die beiden Koepfe fauchen sich an und schnappen abwechselnd
+	local e = huelle(u, 0.14)
+	local z = clamp((u - 0.2) / 0.6, 0, 1) * 4
+	local n = math.floor(z)
+	local biss = if z > 0 and z < 4 then sin(pi * (z % 1)) ^ 2 else 0
+	local a, b = if n % 2 == 0 then biss else 0, if n % 2 == 1 then biss else 0
+	P.solo = 1
+	P.kg -= (9 + 9 * a - 14 * b) * e -- nach innen schauen, der Angegriffene weicht aus
+	P.kg2 += (9 + 9 * b - 14 * a) * e
+	P.kn += (3 - 7 * a + 11 * b) * e
+	P.kn2 += (3 - 7 * b + 11 * a) * e
+	P.kr -= 9 * e
+	P.kr2 += 9 * e
+	P.maul += (5 + 16 * a) * e
+	P.maul2 += (5 + 16 * b) * e
+	P.roll += 1.6 * (a - b) * e
+	P.schw += 12 * sin(u * 17) * e
+	P.flamm += 0.8 * biss
+end }
+GESTE.thronen = { 3.4, 4.2, function(u, P, g, t) -- der Greif steigt auf, breitet die Fluegel aus und ruft
+	local hol = sin(pi * clamp(u / 0.18, 0, 1))
+	local e = weich((u - 0.12) / 0.2) * (1 - weich((u - 0.78) / 0.18))
+	P.y -= 0.03 * hol + 0.025 * sin(pi * clamp((u - 0.88) / 0.12, 0, 1))
+	P.hoch += 25 * e
+	P.frei += e
+	P.tritt += 0.8 * e
+	P.takt = u * 17
+	P.flug += 10 * hol - 16 * e
+	P.schlag += 17 * sin(u * pi * 12) * e
+	P.kn += 15 * e + 1.2 * sin(t * 29) * e
+	P.kg += 9 * sin(u * 9) * e * g.s
+	P.schwH += 6 * e
+	P.flamm += 1.6 * e
+end, fest = true }
+
 local function neueGeste(d, t)
 	local name = d.gesten[rng:NextInteger(1, #d.gesten)]
 	if name == d.letzte then name = d.gesten[rng:NextInteger(1, #d.gesten)] end
@@ -431,7 +573,7 @@ local function vorbereiten(m)
 	local l = { "schuetteln", "schief", "umsehen", "gaehnen", "schief", "umsehen" }
 	if vier then for _, x in { "schnuppern", "schnuppern", "strecken" } do table.insert(l, x) end
 		if d.gang == "lauf" then table.insert(l, "scharren") end
-	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" and art ~= "Magmaraptor" and art ~= "Fluchbaumbaer" and art ~= "Geistereule" then table.insert(l, "picken") table.insert(l, "picken")
+	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" and art ~= "Magmaraptor" and art ~= "Fluchbaumbaer" and art ~= "Geistereule" and art ~= "Sturmfalke" then table.insert(l, "picken") table.insert(l, "picken")
 	else table.insert(l, "schnuppern") end
 	if gl.WingL and art ~= "Phoenix" then table.insert(l, "fluegel") table.insert(l, "fluegel") end
 	if h * skala < 7 and d.gang ~= "schlange" and not art:find("schildkroete") then table.insert(l, "freude") end
@@ -452,9 +594,8 @@ local function vorbereiten(m)
 	if a and fell and (gl.Head or gl.Face or art == "Kuerbisfledermaus") then
 		local H = h - 0.5 -- h zaehlt die untere Haelfte der unsichtbaren "Wurzel" mit
 		d.augen = { fell = fell, glied = if gl.Head then "Head" elseif gl.Face then "Face" else "Body" }
-		for i = 1, 2 do
-			local x = a[i]
-			d.augen[i] = { cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
+		for i, x in ipairs(a) do -- 3 und 4 = zweiter Kopf
+			d.augen[i] = { zwei = i > 2, cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
 		end
 	end
 	daten[m] = d
@@ -466,13 +607,13 @@ local function vorbereiten(m)
 end
 
 -- ---------- Lider ----------
-local function liderSetzen(d, zu, basis, skala)
+local function liderSetzen(d, zu, basis, skala, basis2)
 	local an = zu > 0.04
 	if not an and not d.liderAn then return end
 	if not d.ordner then
 		d.ordner = Instance.new("Folder")
 		d.ordner.Parent = lider
-		for i = 1, 2 do
+		for i = 1, #d.augen do
 			for _, n in { "lid", "strich" } do
 				local p = Instance.new("Part")
 				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Material = true, false, false, false, false, Enum.Material.SmoothPlastic
@@ -483,8 +624,9 @@ local function liderSetzen(d, zu, basis, skala)
 		end
 	end
 	d.liderAn = an
-	for i = 1, 2 do
+	for i = 1, #d.augen do
 		local a = d.augen[i]
+		local basis = if a.zwei then basis2 else basis
 		local tr = if an then 0 else 1
 		a.lid.Transparency, a.strich.Transparency = tr, tr
 		if an then
@@ -498,7 +640,7 @@ local function liderSetzen(d, zu, basis, skala)
 end
 
 -- ---------- Haltung berechnen ----------
-local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt" }
+local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2" }
 
 local function haltung(d, piv, t, dt, spieler)
 	local P = d.P
@@ -638,6 +780,20 @@ local function haltung(d, piv, t, dt, spieler)
 	-- Federn: Kopf dreht zuegig und kommt weich an, Schwanz und Ohren schwingen nach
 	local k = 75 / (tr * tr)
 	local c = 1.7 * math.sqrt(k)
+	if d.glieder.Head2 then -- zweiter Kopf: macht allgemeine Gesten mit, schaut sonst fuer sich
+		if t > (d.sieh2 or 0) then
+			d.sieh2 = t + rng:NextNumber(1, 4) * tr
+			d.g2, d.n2 = rng:NextNumber(-30, 30), rng:NextNumber(-8, 10)
+			d.f2g, d.f2n = d.f2g or neueFeder(), d.f2n or neueFeder()
+		end
+		local mit = 1 - P.solo
+		local bl = (1 - P.solo) * (0.25 + 0.75 * still)
+		P.kg2 += 0.8 * P.kg * mit + feder(d.f2g, d.g2 * bl, k, c, dt)
+		P.kn2 += 0.8 * P.kn * mit + feder(d.f2n, d.n2 * bl, k, c, dt)
+		P.maul2 += P.maul * mit
+		bg *= mit
+		bn *= mit
+	end
 	P.kg += feder(d.kg, bg, k, c, dt)
 	P.kn += feder(d.kn, bn, k, c, dt)
 	P.kr += feder(d.kr, -bg * 0.12 + 4 * math.noise(t * 0.3, d.ph + 40), k, c, dt)
@@ -664,7 +820,17 @@ end
 -- ---------- Drehung der einzelnen Glieder ----------
 local function glied(d, key, g, P, t, h)
 	local seite = g.seite
-	if key == "Head" or key == "Face" then
+	if d.glieder.Head2 and (key == "Head" or key == "Head2") then -- lange Haelse nebeneinander: nicht ineinander drehen
+		local zwei = key == "Head2"
+		local mitte, halb = (P.kg + P.kg2) * 0.25, max((P.kg - P.kg2) * 0.25, -11)
+		local kn = if zwei then P.kn2 else P.kn
+		local eigen = sin(t * (if zwei then 1.05 else 0.85) + d.ph)
+		return W(0, rad(mitte + (if zwei then -halb else halb) - P.gier * 0.4), 0) * W(rad(kn * 0.7 + 1.8 * eigen - P.nick * 0.6 - P.hoch * 0.6), 0, rad((if zwei then P.kr2 else P.kr) * 0.7 - P.roll * 0.5 + 1.2 * eigen))
+	elseif key == "Jaw2" then
+		return W(rad(-P.maul2 - 1.5 - 1.5 * sin(t * 1.8 / d.traege + d.ph + 2)), 0, 0)
+	elseif key == "Stacheln" then -- Blitz-Igel: straeuben sich
+		return CF(0, (0.045 * P.stachel + 0.002 * sin(t * 2.1 / d.traege + d.ph)) * h, -0.012 * P.stachel * h) * W(rad(-6 * P.stachel - P.nick * 0.2), 0, rad(P.roll * 0.3 + 0.8 * P.stachel * sin(t * 43)))
+	elseif key == "Head" or key == "Face" then
 		local a = if d.glieder.Neck and key == "Head" then 0.65 else 1
 		-- Kopf gleicht die Rumpfbewegung zum Teil aus
 		return CF(0, 0, P.kz * h) * W(0, rad(P.kg * a - P.gier * 0.5), 0) * W(rad(P.kn * a - P.hals * 0.8 - P.nick * 0.6 - P.sitz * 0.7 - P.hoch * 0.6), 0, rad(P.kr - P.roll * 0.6))
@@ -683,7 +849,7 @@ local function glied(d, key, g, P, t, h)
 		return W(rad(-P.nick + P.schwH * 0.25 + 5 * sin(t * 1.9 + d.ph) + 5 * d.go * sin(4 * pi * d.weg)), 0, rad(-P.roll - P.schw * 0.2 + P.laterne + 6 * sin(t * 1.5 + d.ph) + clamp(-d.schw.v * 0.12, -14, 14)))
 	elseif key == "Tail" and (d.art == "Schattenwolf" or d.art == "Geisterpferd") then -- Schweif reicht bis zum Boden: nur nach oben
 		return W(rad(-P.nick - P.hoch * 0.8 - max(0.5, P.schwH + 2.5)), rad(P.schw * 0.8), rad(P.schw * 0.15))
-	elseif key == "Mane" and d.art == "Geisterpferd" or key == "Maehne" and d.art == "Schattenwolf" then -- weht weich, kein Feuer
+	elseif key == "Mane" and d.art == "Geisterpferd" or key == "Maehne" and (d.art == "Schattenwolf" or d.art == "Blitzpanther") then -- weht weich, kein Feuer
 		local s = if key == "Mane" then 2.6 * (1 + 0.8 * P.flamm + 0.6 * d.go) else 1.1
 		return W(rad(s * (sin(t * 2.3 + d.ph) - 1) * 0.6 - P.ohr * 0.12), rad(s * sin(t * 1.7 + d.ph + 1)), rad(s * 0.7 * sin(t * 2.9 + d.ph)))
 	elseif key == "Tail2" then
@@ -827,7 +993,8 @@ RunService.RenderStepped:Connect(function(dtBild)
 		end
 		if d.augen and (fern < WEITE_AUGEN or d.liderAn) then
 			local j = gelenk(d.augen.glied)
-			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala) * j.Rotation, skala)
+			local j2 = if d.glieder.Head2 then gelenk("Head2") else j
+			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala) * j.Rotation, skala, piv * CF(j2.Position * skala) * j2.Rotation)
 		end
 	end
 	if #teile > 0 then

@@ -28,7 +28,8 @@ for o in src:
         if md.type in ("SOLIDIFY", "BEVEL"): md.show_viewport = False
 bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
 GLIEDER = "--glieder" in argv
-key_of = lambda o: o.name.split("_")[1] if o.name.count("_") >= 1 else None   # <Pet>_<Teil>[_Trim|_Print]
+ZWEI = {"HeadL": "Head", "JawL": "Jaw", "HeadR": "Head2", "JawR": "Jaw2"}      # Zweikopf-Tiere: Skripte im Spiel erwarten Head/Jaw, der zweite Kopf heisst Head2/Jaw2
+key_of = lambda o: (lambda k: ZWEI.get(k, k))(o.name.split("_")[1]) if o.name.count("_") >= 1 else None   # <Pet>_<Teil>[_Trim|_Print]
 joints = {}
 for o in src:
     kk = key_of(o)

@@ -1,0 +1,191 @@
+{
+ "name": "Donnerdrache",
+ "height_studs": 4.0,
+ "colors": 32,
+ "tris_raw": 15776,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 2874,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 36,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2414,
+   "neon": false
+  },
+  {
+   "mesh": "Head2_Glow",
+   "tris": 36,
+   "neon": true
+  },
+  {
+   "mesh": "Head2",
+   "tris": 2394,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 390,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw2",
+   "tris": 390,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 888,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 800,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 230,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1076,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 224,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1068,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1077,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 936,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 938,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.56,
+  4.61,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.544,
+    -0.795
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.365,
+    -1.102,
+    0.033
+   ]
+  },
+  "Head2": {
+   "parent": "Body",
+   "pivot": [
+    -0.365,
+    -1.098,
+    0.035
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.69,
+    -1.528,
+    1.135
+   ]
+  },
+  "Jaw2": {
+   "parent": "Head2",
+   "pivot": [
+    -0.69,
+    -1.528,
+    1.135
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.497,
+    0.363,
+    -1.104
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.499,
+    0.354,
+    -1.088
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.707,
+    -0.883,
+    -0.623
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.707,
+    -0.871,
+    -0.625
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    0.744,
+    -1.032
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.829,
+    -0.961,
+    -0.184
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.829,
+    -0.961,
+    -0.184
+   ]
+  }
+ }
+}

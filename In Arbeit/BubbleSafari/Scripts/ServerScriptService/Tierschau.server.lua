@@ -51,6 +51,7 @@ end
 local BIOME = table.clone(D.Biome)
 table.insert(BIOME, { id = "Vulkan", name = "Vulkan (kommt)" })
 table.insert(BIOME, { id = "Gruselwald", name = "Gruselwald (kommt)" })
+table.insert(BIOME, { id = "Gewitterberge", name = "Gewitterberge (kommt)" })
 local reihen = {}
 for _, b in BIOME do reihen[b.id] = {} end
 for _, liste in { D.TierListe, D.TierListeKommend } do

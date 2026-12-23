@@ -861,6 +861,15 @@ do
 	mesh("Fluchbaumbaer", 9.6, 8, 6, true, GRUEN)
 	mesh("Geisterpferd", 9, 6, 9, true, EIS)
 	mesh("Skeletthirsch", 15, 10, 14, true, GRUEN)
+	-- Gewitterberge (Welt 9), Hoehe samt Hoernern und Fluegeln; Boss = Wolken-Greif
+	local STROM, GOLD = rgb(90, 200, 255), rgb(255, 215, 90)
+	mesh("Sturmfalke", 4.4, 4.5, 3, false, GOLD)
+	mesh("Blitzigel", 3.8, 3.4, 3, true, GOLD)
+	mesh("Donnerwidder", 6, 5, 4, true, STROM)
+	mesh("Blitzpanther", 6, 4.6, 5, true, STROM)
+	mesh("Sturmstier", 8.2, 5.6, 6, true, STROM)
+	mesh("Donnerdrache", 11, 11, 9, true, STROM)
+	mesh("Wolkengreif", 15, 14, 14, true, GOLD)
 end
 for id, spec in KT do
 	if type(spec) == "table" and spec.teile then S[id] = spec end

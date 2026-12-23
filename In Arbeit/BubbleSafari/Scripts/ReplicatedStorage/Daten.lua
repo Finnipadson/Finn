@@ -74,7 +74,7 @@ D.TierListe = {
 	{ id = "Kristallmotte", name = "Kristallmotte", biom = "Kristall", selten = "Legendaer" },
 	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Mythisch" },
 }
--- Welt 7 (Vulkan) und 8 (Gruselwald), noch nicht fuer Spieler offen: zaehlt weder im Index noch beim Fangen, steht aber in der Tierschau und im Enthuellungs-Test.
+-- Welt 7 (Vulkan), 8 (Gruselwald) und 9 (Gewitterberge), noch nicht fuer Spieler offen: zaehlt weder im Index noch beim Fangen, steht aber in der Tierschau und im Enthuellungs-Test.
 -- Zum Oeffnen: Zeilen in D.TierListe verschieben und das Biom in D.Biome eintragen.
 D.TierListeKommend = {
 	{ id = "Lavasalamander", name = "Lava-Salamander", biom = "Vulkan", selten = "Gewoehnlich" },
@@ -92,6 +92,14 @@ D.TierListeKommend = {
 	{ id = "Fluchbaumbaer", name = "Fluch-Baumbär", biom = "Gruselwald", selten = "Episch" },
 	{ id = "Geisterpferd", name = "Geisterpferd", biom = "Gruselwald", selten = "Legendaer" },
 	{ id = "Skeletthirsch", name = "Skelett-Hirsch", biom = "Gruselwald", selten = "Mythisch" },
+	-- Welt 9 (Gewitterberge)
+	{ id = "Sturmfalke", name = "Sturmfalke", biom = "Gewitterberge", selten = "Gewoehnlich" },
+	{ id = "Blitzigel", name = "Blitz-Igel", biom = "Gewitterberge", selten = "Gewoehnlich" },
+	{ id = "Donnerwidder", name = "Donner-Widder", biom = "Gewitterberge", selten = "Ungewoehnlich" },
+	{ id = "Blitzpanther", name = "Blitz-Panther", biom = "Gewitterberge", selten = "Selten" },
+	{ id = "Sturmstier", name = "Sturm-Stier", biom = "Gewitterberge", selten = "Episch" },
+	{ id = "Donnerdrache", name = "Donnerdrache", biom = "Gewitterberge", selten = "Legendaer" },
+	{ id = "Wolkengreif", name = "Wolken-Greif", biom = "Gewitterberge", selten = "Mythisch" },
 }
 D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end

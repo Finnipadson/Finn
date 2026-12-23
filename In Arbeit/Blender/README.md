@@ -173,6 +173,7 @@ Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es ze
 - Gelenke, Export und Mutationsfarben: erledigt (23.12.2026).
 
 **Gruselwald-Pets, Welt 8 (23.12.2026):** `BubbleSafari/Pets/{Kuerbisfledermaus,Laternenratte,Geistereule,Schattenwolf,Fluchbaumbaer,Geisterpferd,Skeletthirsch}`, Baukasten `Pets/_grusel.py` (klinge, schuppe/schuppenring, tafel, drehteil, kachel, flughaut, krallen), Übersicht `_Skripte/pet_grusel_uebersicht.py`.
+**Gewitterberge-Pets, Welt 9 (23.12.2026):** `BubbleSafari/Pets/{Sturmfalke,Blitzigel,Donnerwidder,Blitzpanther,Sturmstier,Donnerdrache,Wolkengreif}`, Baukasten `Pets/_gewitter.py`, Übersicht `_Skripte/pet_gewitter_uebersicht.py`, mehrere Einstellungen parallel messen: `_Skripte/pet_var.sh`.
 - Werkzeuge: `pet_grid.py` (Vorlage mit Koordinatengitter), `pet_diff.py` (rot fehlt, blau zu viel), `pet_blatt.py` (Kontrollblatt), `pet_vorlage_passt.py` (wie gut FRONT und BACK der Vorlage zueinander passen).
 - Obergrenze: Passen FRONT und BACK nur zu x % zusammen, können beide Ansichten im Schnitt höchstens (100 + x) / 2 % erreichen (Wolf 76 -> 88, Pferd 80 -> 90, Ratte 84 -> 92).
 - `_petkit._reg_fein`: feinere Überlagerung beim Messen seit 23.12. (rund +0,3 bis 2 Punkte); ältere Werte sind mit der groben Suche gemessen.

@@ -3,6 +3,7 @@ Headless: blender -b <pet>.blend --python pet_augen.py -- <Name> ; Ausgabe "AUGE
 import bpy, sys
 from mathutils import Vector
 NAME = sys.argv[sys.argv.index("--") + 1]; F, lo, hi = [], [1e9] * 3, [-1e9] * 3; KOPF = "Body" if NAME == "Kuerbisfledermaus" else "Head"  # Kuerbis: Gesicht sitzt auf dem Koerper
+ZWEI = ('HeadL', 'HeadR') if NAME == 'Donnerdrache' else (); F2 = []  # zwei Koepfe: 4 Augen, erst HeadL (im Spiel Head), dann HeadR (Head2)
 srgb = lambda c: 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
 BK = {o.name for c in bpy.data.collections if c.name == "BK_" + NAME for o in c.all_objects}  # nur die Figur (Vulkan-Dateien enthalten noch die Buehne)
 for o in bpy.data.objects:
@@ -11,25 +12,29 @@ for o in bpy.data.objects:
     for v in o.data.vertices:
         w = W @ v.co
         for i in range(3): lo[i] = min(lo[i], w[i]); hi[i] = max(hi[i], w[i])
-    if teil != KOPF: continue
+    if teil != KOPF and not (ZWEI and teil in ZWEI): continue
     for p in o.data.polygons:
-        m = o.data.materials[p.material_index]; F.append((m.name.split("_", 1)[-1].split(".")[0], [W @ o.data.vertices[i].co for i in p.vertices], (W.to_3x3() @ p.normal).normalized(), p.area, tuple(srgb(c) for c in tuple(m["bk_color"])[:3]) if m.get("bk_color") is not None else None))
-H = hi[2] - lo[2]; mid = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); da = {f[0] for f in F}
-key = next((k for k in ("eyew", "yel", "weissa", "glow", "glo", "iris", "weiss", "lv_l", "rimm", "gl_l") if k in da), None); aus = []; farben = {}
-for s in (1, -1):
-    E = [f for f in F if f[0] == key and all(v.x * s > .02 for v in f[1]) and (KOPF == "Head" or min(v.z for v in f[1]) > lo[2] + .42 * H)]; vorn = [f for f in E if f[2].y < -.35]
-    if not vorn: vorn = E
-    if key in ("lv_l", "weiss"):  # Vulkan-Augen: gleiche Farbe wie Lavarisse -> nur das hoechste zusammenhaengende Stueck
-        oben = max(vorn, key=lambda f: max(v.z for v in f[1])); teil = [oben]; rest = [f for f in E if f is not oben]; neu = True
-        while neu:
-            neu = [f for f in rest if any((a - b).length < 1e-4 for g in teil for a in g[1] for b in f[1])]; teil += neu; rest = [f for f in rest if f not in neu]
-        vorn = [f for f in teil if f[2].y < -.2]
-    n = sum((f[2] * f[3] for f in vorn), Vector()).normalized(); n.z = max(-.1, min(.15, n.z)); n.normalize()
-    if key in ("lv_l", "weiss"): n = max(vorn, key=lambda f: f[3])[2].copy()  # schraeg liegende Augen: Lid genau auf die groesste Flaeche legen
-    r = Vector((0, 0, 1)).cross(n).normalized(); u = n.cross(r); P = [v for f in vorn for v in f[1]]
-    R, U, N = [sorted(v.dot(a) for v in P) for a in (r, u, n)]; c = r * (R[0] + R[-1]) / 2 + u * (U[0] + U[-1]) / 2 + n * N[-1]; b, h = (R[-1] - R[0]) / H, (U[-1] - U[0]) / H; q = (c - mid) / H
-    aus.append("{ %s }" % ", ".join(f"{round(x, 4):g}" for x in (-q.x, q.z, q.y, b, h, -n.x, n.z, n.y)))
-    for f in F:
-        if f[4] and sum(f[4]) > .5 and f[0] not in ("eyew", "yel", "yel_h", "weissa", "glow", "glo", "iris", "iris_d", "rimm", "wim", "eye", "hell", "shine", "nose", "brow", "tooth", "mund", "mouth", "dunk") and f[2].y < -.2 and (sum(f[1], Vector()) / len(f[1]) - c).length < 1.1 * max(b, h) * H: farben[f[4]] = farben.get(f[4], 0) + f[3]
+        m = o.data.materials[p.material_index]; (F if teil != 'HeadR' else F2).append((m.name.split("_", 1)[-1].split(".")[0], [W @ o.data.vertices[i].co for i in p.vertices], (W.to_3x3() @ p.normal).normalized(), p.area, tuple(srgb(c) for c in tuple(m["bk_color"])[:3]) if m.get("bk_color") is not None else None))
+alle, farben = [], {}
+for F in (F, F2) if ZWEI else (F,):
+    H = hi[2] - lo[2]; mid = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); da = {f[0] for f in F}
+    key = next((k for k in (("gl_l",) if NAME == "Blitzigel" else ()) + ("eyew", "yel", "weissa", "glow", "glo", "iris", "weiss", "lv_l", "rimm", "gl_l") if k in da), None); aus = []
+    X = [v.x for f in F if f[0] == key for v in f[1]]; cx = (min(X) + max(X)) / 2 if ZWEI else 0
+    for s in (1, -1):
+        E = [f for f in F if f[0] == key and all((v.x - cx) * s > .02 for v in f[1]) and (KOPF == "Head" or min(v.z for v in f[1]) > lo[2] + .42 * H)]; vorn = [f for f in E if f[2].y < -.35]
+        if not vorn: vorn = E
+        if key in ("lv_l", "weiss"):  # Vulkan-Augen: gleiche Farbe wie Lavarisse -> nur das hoechste zusammenhaengende Stueck
+            oben = max(vorn, key=lambda f: max(v.z for v in f[1])); teil = [oben]; rest = [f for f in E if f is not oben]; neu = True
+            while neu:
+                neu = [f for f in rest if any((a - b).length < 1e-4 for g in teil for a in g[1] for b in f[1])]; teil += neu; rest = [f for f in rest if f not in neu]
+            vorn = [f for f in teil if f[2].y < -.2]
+        n = sum((f[2] * f[3] for f in vorn), Vector()).normalized(); n.z = max(-.1, min(.15, n.z)); n.normalize()
+        if key in ("lv_l", "weiss"): n = max(vorn, key=lambda f: f[3])[2].copy()  # schraeg liegende Augen: Lid genau auf die groesste Flaeche legen
+        r = Vector((0, 0, 1)).cross(n).normalized(); u = n.cross(r); P = [v for f in vorn for v in f[1]]
+        R, U, N = [sorted(v.dot(a) for v in P) for a in (r, u, n)]; c = r * (R[0] + R[-1]) / 2 + u * (U[0] + U[-1]) / 2 + n * N[-1]; b, h = (R[-1] - R[0]) / H, (U[-1] - U[0]) / H; q = (c - mid) / H
+        aus.append("{ %s }" % ", ".join(f"{round(x, 4):g}" for x in (-q.x, q.z, q.y, b, h, -n.x, n.z, n.y)))
+        for f in F:
+            if f[4] and sum(f[4]) > .5 and f[0] not in ("eyew", "yel", "yel_h", "weissa", "glow", "glo", "iris", "iris_d", "rimm", "wim", "eye", "hell", "shine", "nose", "brow", "tooth", "mund", "mouth", "dunk") and f[2].y < -.2 and (sum(f[1], Vector()) / len(f[1]) - c).length < 1.1 * max(b, h) * H: farben[f[4]] = farben.get(f[4], 0) + f[3]
+    alle += aus[::-1]
 fell = max(farben, key=farben.get) if farben else (.5, .5, .5)
-print("AUGE", NAME, "%s, fell = rgb(%d, %d, %d)" % (", ".join(reversed(aus)), *[round(c * 255) for c in fell]), "|", key)
+print("AUGE", NAME, "%s, fell = rgb(%d, %d, %d)" % (", ".join(alle), *[round(c * 255) for c in fell]), "|", key)

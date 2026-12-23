@@ -1,0 +1,152 @@
+{
+ "name": "Wolkengreif",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 16516,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 8,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 3832,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 40,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2744,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1032,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1086,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1014,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1020,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 802,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 188,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1824,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 188,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1846,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.28,
+  4.23,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.302,
+    -0.569
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.112,
+    0.175
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.365,
+    0.078,
+    -0.855
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.365,
+    0.087,
+    -0.846
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.556,
+    -0.89,
+    -0.663
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.556,
+    -0.89,
+    -0.663
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    0.451,
+    -0.608
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.581,
+    -0.83,
+    0.179
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.581,
+    -0.827,
+    0.176
+   ]
+  }
+ }
+}

@@ -1,0 +1,163 @@
+{
+ "name": "Blitzpanther",
+ "height_studs": 4.0,
+ "colors": 27,
+ "tris_raw": 13799,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3784,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 32,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1687,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 334,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1402,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1208,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1476,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1458,
+   "neon": false
+  },
+  {
+   "mesh": "Maehne",
+   "tris": 1626,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 520,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.05,
+  6.05,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.202,
+    -0.301
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.602,
+    -1.567,
+    0.503
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.603,
+    -1.565,
+    0.502
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.415,
+    0.1
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -2.063,
+    -0.395
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.608,
+    1.307,
+    -0.126
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.607,
+    1.316,
+    -0.126
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.681,
+    -0.639,
+    0.038
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.681,
+    -0.639,
+    0.038
+   ]
+  },
+  "Maehne": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    -1.254,
+    0.538
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.649,
+    0.012
+   ]
+  }
+ }
+}

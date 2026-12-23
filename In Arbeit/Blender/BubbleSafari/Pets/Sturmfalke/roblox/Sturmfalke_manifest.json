@@ -1,0 +1,121 @@
+{
+ "name": "Sturmfalke",
+ "height_studs": 4.0,
+ "colors": 33,
+ "tris_raw": 12624,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 1972,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 32,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2552,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 1168,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 1158,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 466,
+   "neon": false
+  },
+  {
+   "mesh": "WingL_Glow",
+   "tris": 152,
+   "neon": true
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1595,
+   "neon": false
+  },
+  {
+   "mesh": "WingR_Glow",
+   "tris": 154,
+   "neon": true
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1587,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.46,
+  4.29,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.454,
+    -0.506
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.001,
+    -0.91,
+    0.651
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.337,
+    -0.334,
+    -0.91
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.337,
+    -0.334,
+    -0.91
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    0.119,
+    -0.845
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.449,
+    -0.816,
+    0.29
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.449,
+    -0.816,
+    0.29
+   ]
+  }
+ }
+}

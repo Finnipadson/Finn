@@ -464,6 +464,14 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Eigene Gesten (`EIGEN` in PetIdle): kichern, salto (nur im Flug), schwenken (Laterne), kopfdrehen, schnappen, trommeln, schmettern, aufbaeumen, maehneWerfen, beschwoeren. Neue Haltungswerte: `laterne`, `arme`, `innen`, `tritt`, `takt`. `fest = true` an einer Geste = läuft zu Ende, auch wenn das Tier losgeht.
 - Farbiges PointLight mit Helligkeit 1,5 färbt das ganze Tier ein → `hell = 0.5`; `FLACKERT` in PetIdle lässt es flackern und bei Gesten (`P.flamm`) aufleuchten.
 - Kürbis: Gesicht sitzt auf `Body`, nicht `Head` → Sonderfall in PetIdle, PetAnimationController und `pet_augen.py`.
+
+## Gewitterberge-Pets (23.12.2026)
+- 7 Modelle (Welt 9) mit Bewegung und Mutationsfarben im Spiel (nicht veröffentlicht), noch nicht fangbar: Sturmfalke, Blitz-Igel (gewöhnlich), Donner-Widder (ungewöhnlich), Blitz-Panther (selten), Sturm-Stier (episch), Donnerdrache mit zwei Köpfen (legendär), Wolken-Greif (mythisch/Boss).
+- Umriss vorne/hinten/Seite in %: Falke 90/88/91, Igel 89/90/95, Widder 94/95/96, Panther 93/90/93, Stier 94/93/95, Drache 84/85/87, Greif 88/89/90. Unter 90, weil sich Vorder- und Rückansicht der Vorlage widersprechen (Drache: nur 81 % gleich).
+- Eigene Gesten: sturzflug, spaehen, aufladen (`P.stachel`), rammen, anspringen, hoernerschwung, doppelbruellen, zanken, thronen.
+- **Zwei Köpfe:** beim Export heißen `HeadL/JawL/HeadR/JawR` jetzt `Head/Jaw/Head2/Jaw2`. PetIdle hat dafür eigene Werte (`kg2, kn2, kr2, maul2`); `P.solo = 1` in einer Geste = Kopf 2 macht sie nicht nach. `K.AUGEN` hat dann 4 Augen (1–2 Head, 3–4 Head2).
+- **TexturePack-Sperre:** Die genannte Uhrzeit ist immer „jetzt“. Alle 13 s neu versuchen hielt die Sperre über 20 min am Leben, nach einigen Minuten Ruhe ging es sofort. `MutationsVorlagen.lua` wartet jetzt immer länger und prüft über `SerializationService`, ob `TexturePackContent` eine Id hat (Attribut `Stopp` bricht ab).
+- `CreatePlatformContentAsync` gibt den `Content` direkt als ersten Wert zurück (nicht `ok, Content`).
 - `MutationsVorlagen.lua`: Attribut `Log` erscheint erst nach der ersten Vorlage und kann bei Upload-Limit noch leer sein. Fertig ist es erst, wenn alle Kinder da sind (jetzt 56). NICHT vorher speichern oder das Spiel starten, sonst bleiben Regenbogen-Tiere normal gefärbt.
 - Zweimal derselbe Wert in `RevealTest` startet keinen zweiten Test (Attribut ändert sich nicht).
 - Bilder: `UI/mutationen_gruselwald.jpg`, `UI/gruselwald_bewegung.mp4`.

@@ -128,10 +128,9 @@ function A.neu(modell, art)
 	if daten then
 		local h, mitte = self.H + (if daten.w then 0.5 else 0), 0
 		mitte = if daten.w then h / 2 - 0.0 else lo.Y + self.H / 2
-		for i = 1, 2 do
-			local a = daten[i]
+		for i, a in ipairs(daten) do
 			local n = V(a[6], a[7], a[8]).Unit
-			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02 })
+			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if i > 2 then "Head2" else nil })
 		end
 	else
 		for _, e in self.teile do
@@ -141,7 +140,7 @@ function A.neu(modell, art)
 	end
 	local fell = LID[modell:GetAttribute("Mutation")] or daten and daten.fell or self.fell
 	for i, a in liste do
-		if i > 2 then break end
+		if i > 2 and not a.glied then break end
 		local function platte(farbe, stoff)
 			local p = Instance.new("Part")
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Color, p.Material, p.Transparency, p.Size = true, false, false, false, false, farbe, stoff, 1, V(0.05, 0.05, 0.05)
@@ -149,7 +148,7 @@ function A.neu(modell, art)
 			return p
 		end
 		local tief = max(0.02, 0.012 * self.H)
-		table.insert(self.augen, { cf = a.cf, b = a.b, h = a.h, tief = tief, glied = kopf, glut = platte(Color3.new(1, 1, 1), Enum.Material.Neon), lid = fell and platte(fell, Enum.Material.SmoothPlastic), strich = fell and platte(fell:Lerp(SCHWARZ, 0.62), Enum.Material.SmoothPlastic) })
+		table.insert(self.augen, { cf = a.cf, b = a.b, h = a.h, tief = tief, glied = a.glied or kopf, glut = platte(Color3.new(1, 1, 1), Enum.Material.Neon), lid = fell and platte(fell, Enum.Material.SmoothPlastic), strich = fell and platte(fell:Lerp(SCHWARZ, 0.62), Enum.Material.SmoothPlastic) })
 	end
 	local hl = Instance.new("Highlight")
 	hl.Name, hl.Enabled, hl.FillColor, hl.FillTransparency, hl.OutlineTransparency, hl.DepthMode = "Schatten", false, SCHWARZ, 0, 1, Enum.HighlightDepthMode.Occluded
@@ -217,6 +216,13 @@ local function drehung(self, key, j, P, d)
 		return CFrame.new(0, self.H * 0.009 * sin(t * 1.9) - P.knie * self.beinlang, 0) * CFrame.Angles(0, rad(d.kopfG * 0.06), 0)
 	elseif key:sub(1, 3) == "Leg" or key:sub(1, 4) == "Foot" then -- Fuesse bleiben stehen, wenn der Koerper atmet oder in die Knie geht
 		return CFrame.new(0, -self.H * 0.009 * sin(t * 1.9) + P.knie * self.beinlang + (P.h[key] or 0) * j.lang, 0) * CFrame.Angles(rad((P.b[key] or 0) + d.bein * (if j.vorn then 1 else -1)), 0, 0)
+	elseif self.g.Head2 and (key == "Head" or key == "Head2") then -- zwei Koepfe: gleiche Haltung, aber jeder lebt fuer sich
+		local zwei = key == "Head2"
+		local eigen = if zwei then sin(t * 1.7 + 2) else sin(t * 1.4)
+		return CFrame.Angles(rad(d.kopfN * 0.6 + 2.5 * eigen), rad(d.kopfG * 0.5 - s * (3 + 3 * eigen)), rad(P.kr * (if zwei then -0.5 else 0.6)))
+	elseif key == "Jaw2" then -- der zweite Kopf bruellt einen Moment spaeter
+		self.maul2 = (self.maul2 or 0) + (P.maul - (self.maul2 or 0)) * 0.16
+		return CFrame.Angles(rad(-32 * self.maul2 - 2 - 2 * sin(t * 2.2 + 1)), 0, 0)
 	elseif key == "Head" or key == "Face" then
 		local a = if self.g.Neck then 0.62 else 1
 		if key == "Face" then a = 0.45 end
@@ -245,11 +251,11 @@ local function drehung(self, key, j, P, d)
 		local unten = key:sub(5, 5) == "D"
 		local f = self.fluegel - (if unten then 0.55 else 0)
 		local falt = (1 - P.flug)
-		local weit = if self.art == "Kristallmotte" then 34 elseif self.beinlang > 0 and self.W < self.H * 1.1 then 16 else 46
+		local weit = if self.art == "Kristallmotte" then 34 elseif self.art == "Sturmfalke" or self.art == "Donnerdrache" then 18 elseif self.beinlang > 0 and self.W < self.H * 1.1 then 16 else 46
 		return CFrame.Angles(rad(8 * cos(f) * P.schlag), rad(-s * weit * falt), rad(s * ((2 + 30 * P.schlag) * sin(f) + 10 * P.flug * P.schlag + d.flug - 6 * falt)))
 	elseif key:sub(1, 5) == "Zange" then -- vorne offen + zuschnappen
 		return CFrame.Angles(0, rad(-s * (4 + 4 * sin(t * 2.1) + 26 * P.maul)), 0)
-	elseif key == "Flamme" or (key == "Maehne" and self.art ~= "Schattenwolf") then -- Feuer flackert
+	elseif key == "Flamme" or (key == "Maehne" and self.art ~= "Schattenwolf" and self.art ~= "Blitzpanther") then -- Feuer flackert
 		return CFrame.Angles(rad(2.5 * sin(t * 9.1) + d.lose * 0.3), rad(2.5 * sin(t * 6.7 + 1) + d.schwG * 0.4), rad(2.5 * sin(t * 11.3)))
 	elseif key:sub(1, 6) == "Antenn" or key:sub(1, 7) == "Fuehler" then
 		return CFrame.Angles(rad(5 * sin(t * 2.3 + s) + d.ohr * 0.8), 0, rad(s * (4 * sin(t * 1.7) + 6 * P.ohr)))
@@ -259,7 +265,7 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(rad(6 * sin(t * 1.9) + d.lose * 0.5), 0, rad(6 * sin(t * 1.5 + s) + d.schwG * 0.4))
 	elseif key:sub(1, 7) == "Flipper" then
 		return CFrame.Angles(rad((P.b[key] or 0) * 0.5), 0, rad(s * (5 * sin(t * 1.6) + 26 * P.schlag * sin(self.fluegel) + 0.7 * d.flug)))
-	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Maehne" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" then -- lose Teile wackeln nach
+	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Maehne" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" or key == "Stacheln" then -- lose Teile wackeln nach
 		return CFrame.new(0, -d.lose * self.H * 0.0011, 0) * CFrame.Angles(rad(d.lose * 0.22), 0, rad(d.schwG * 0.12))
 	end
 	return nil
@@ -355,7 +361,7 @@ function A:bild(wurzel, s, P, dt)
 		elseif a.lid then a.lid.Transparency, a.strich.Transparency = 1, 1 end
 	end
 	local kj = if g.Head then "Head" elseif g.Face then "Face" else nil
-	self.kopf = if #self.augen == 2 then (basis * gelenk(self.augen[1].glied) * CFrame.new((self.augen[1].cf.Position + self.augen[2].cf.Position) / 2 * q)).Position
+	self.kopf = if #self.augen >= 2 then (basis * gelenk(self.augen[1].glied) * CFrame.new((self.augen[1].cf.Position + self.augen[#self.augen].cf.Position) / 2 * q)).Position
 		elseif kj then (basis * gelenk(kj) * CFrame.new(g[kj].dp * q)).Position else (basis * CFrame.new(0, self.H * q.Y * 0.75, -self.L * q.Z * 0.3)).Position
 	self.scheitel = basis * CFrame.new(0, self.hi.Y * q.Y, 0)
 end
