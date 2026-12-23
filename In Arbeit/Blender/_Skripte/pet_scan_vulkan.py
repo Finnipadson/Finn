@@ -1,0 +1,47 @@
+"""Einzelblaetter (FRONT | SIDE | BACK | 3/4 oben, TOP VIEW im letzten Kasten) -> BubbleSafari/Pets/_scan/<tier>.npz (Zeile 0) mit sauberen Masken.
+Flutet vom Rand durch alles, was Hintergrund oder Bodenschatten ist (hell und nicht waermer als blau); der Rest ist Figur.
+python pet_scan_vulkan.py [tier ...]"""
+import sys, os, numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); KON = os.path.join(HERE, "..", "..", "BubbleSafari", "Konzepte"); AUS = os.path.join(HERE, "..", "BubbleSafari", "Pets", "_scan"); SC = .7
+B = {  # Spaltengrenzen front/side/back/q34 (Originalpixel), Boden (Zeile unter den Fuessen), TOP-Kasten
+ "lavasalamander": ((5, 340, 886, 1204, 1668), 402, (1181, 540, 1432, 854)), "magmakaefer": ((0, 340, 830, 1200, 1668), 402, (1155, 532, 1425, 852)),
+ "flammenschlange": ((10, 380, 830, 1230, 1660), 438, (1170, 540, 1427, 856)), "feuerwolf": ((0, 315, 892, 1206, 1670), 438, (1192, 538, 1426, 858)),
+ "magmaraptor": ((40, 310, 900, 1160, 1670), 434, (1202, 536, 1422, 858)), "obsidiannashorn": ((5, 307, 906, 1196, 1668), 418, (1184, 536, 1422, 858)),
+ "phoenix": ((0, 385, 798, 1202, 1670), 438, (1163, 536, 1426, 858))}
+def label(m):
+    """4er-Nachbarschaft ueber Zeilenlaeufe (schnell, ohne scipy)."""
+    el = [0]; L = np.zeros(m.shape, np.int32); alt = []
+    def f(i):
+        while el[i] != i: el[i] = el[el[i]]; i = el[i]
+        return i
+    for z in range(m.shape[0]):
+        d = np.diff(np.concatenate([[0], m[z].astype(np.int8), [0]])); A, E = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]; neu = []; k = 0
+        for a, e in zip(A, E):
+            el.append(len(el)); i = len(el) - 1; L[z, a:e] = i; neu.append((a, e, i))
+            for a2, e2, i2 in alt:
+                if a2 >= e: break
+                if e2 > a: x, y = f(i), f(i2); el[max(x, y)] = min(x, y)
+        alt = neu
+    w = np.array([f(i) for i in range(len(el))]); return np.unique(w[L], return_inverse=True)[1].reshape(m.shape)
+klein = lambda c, w, h: np.asarray(Image.fromarray(c).resize((w, h), Image.BOX))
+def maske(c, loch):
+    c = c.astype(int); mx = c.max(2); warm = c[..., 0] - c[..., 2]
+    frei = ((mx > 165) & (warm < 6) & (mx - c.min(2) < 60)).astype(np.uint8)          # Hintergrund, Schatten
+    b = int(c.shape[0] * .93); frei[b:] |= ((mx > 105) & (warm < 2) & (mx - c.min(2) < 60)).astype(np.uint8)[b:]   # Schatten am Boden
+    L = label(frei); n = L.max() + 1; rand = set(L[0]) | set(L[:, 0]) | set(L[:, -1]) | set(L[-1]); rand.discard(int(L.flat[np.argmin(frei)]))
+    m = ~np.isin(L, list(rand)); area = np.bincount(L.ravel()); H = c.shape[0]
+    for i in range(n):
+        if i in rand or area[i] < loch or i == L.flat[np.argmin(frei)]: continue
+        q = L == i; bg = np.median(np.abs(c[q] - np.array([245, 246, 251])).max(1))
+        if bg < 7: m[q] = False                                                       # echte Luecke (Tageslicht), keine Zaehne
+    L = label(m); g = np.bincount(L.ravel()); return m & np.isin(L, np.nonzero(g > 1500)[0])
+for t in sys.argv[1:] or B:
+    sp, bod, top = B[t]; a = np.asarray(Image.open(os.path.join(KON, f"ansichten-{t}.webp")).convert("RGB")); D, dbg = {"bg": np.array([245, 246, 251]) / 255}, []
+    for v, (x0, y0, x1, y1) in zip(("front", "side", "back", "q34", "top"), [(sp[i], 0, sp[i + 1], bod) for i in range(4)] + [top]):
+        c = a[y0:y1, x0:x1]; m = maske(c, 90); ys, xs = np.nonzero(m); Y0, Y1, X0, X1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        rand = [k for k, z in (("links", X0 == 0), ("rechts", X1 == x1 - x0), ("oben", Y0 == 0)) if z]
+        w, h = round((X1 - X0) * SC), round((Y1 - Y0) * SC); r = klein(c[Y0:Y1, X0:X1], w, h); k = klein((m[Y0:Y1, X0:X1] * 255).astype(np.uint8), w, h) > 127
+        bx = [round((x0 + X0) * SC), round((y0 + Y0) * SC)]; D[f"0_{v}_rgb"] = r.astype(np.float32) / 255; D[f"0_{v}_m"] = k; D[f"0_{v}_box"] = np.array(bx + [bx[0] + w, bx[1] + h]); print(t, v, w, "x", h, "RAND" if rand else "", *rand)
+        g = r.copy(); g[~k] = (g[~k] * .3 + np.array([255, 0, 255]) * .7).astype(np.uint8); dbg.append(np.pad(g, ((max(0, 305 - h), 0), (4, 4), (0, 0)), constant_values=255))
+    np.savez_compressed(os.path.join(AUS, f"{t}.npz"), **D); Image.fromarray(np.concatenate(dbg, 1)).save(os.path.join(AUS, f"{t}_debug.png"))
