@@ -1,0 +1,52 @@
+Create ONE high-resolution UI design of a limited-time event banner for the shop of my Roblox game "Bubble Safari"
+(kids blow soap bubbles that catch blocky animals). Wide landscape image, banner format about 2.6 : 1, straight front
+view, no perspective, no device frame. The banner fills almost the whole image; plain very dark navy around it.
+
+ATTACHED IMAGE: use it only as a guide for the arrangement and the level of polish. Do NOT copy its egg, its animals,
+its texts or its background. Everything must be a new original design with the theme "winter magic in a snow globe".
+
+BANNER FRAME:
+- big rounded corners, thick dark navy outline (#1a1426), thin light-blue inner edge
+- thick glossy white snow lying on the whole top edge, dripping down in soft uneven bumps
+- a small bunch of blue-white ice crystals with two frosted fir twigs on the top left corner
+
+BACKGROUND INSIDE THE BANNER:
+- deep blue winter night, brighter blue towards the middle, soft light rays from the centre
+- one large pale moon that looks like a giant soap bubble with a faint rainbow shimmer
+- thin green and violet northern lights, small snowy hills and blue fir trees at the bottom left and right
+- a string of warm golden lights with fir twigs under the snow edge
+- the middle and lower area stay calm and low in contrast, so pictures and buttons are easy to read
+
+LEFT SIDE (about 1/4 of the width): the hero object, one big magical SNOW GLOBE, reaching slightly over the frame:
+- clear round glass ball like a soap bubble with rainbow shine and two white highlights
+- inside: a small snowy hill, one fir tree with a golden star, floating snowflakes, and the dark silhouette of a
+  mysterious animal with two glowing eyes
+- chunky golden and dark-blue base with a big golden paw emblem in the middle, thick fluffy snow around the base
+- small golden wings of ice crystals on the left and right of the glass
+
+TOP: title "WINTERKUGEL" in big rounded bold golden-yellow to orange letters with a thick dark brown outline,
+right of the snow globe. In the top right corner a small red alarm clock and the white text "Endet in 3 Tagen".
+
+MIDDLE RIGHT: a row of 6 picture frames standing on ONE common bottom line, growing clearly from left to right
+like a staircase (the last frame is about twice as high as the first):
+- rounded frames, thick dark outline, light-blue see-through inside; frame 6 has a glowing rainbow background and edge
+- the animals come later: put only a plain dark-blue animal silhouette with a white question mark into every frame
+- on the top edge of every frame a small dark pill with a green banknote icon and a number:
+  "100%", "150%", "200%", "300%", "500%", and on frame 6 a bigger rainbow pill "1000%"
+- in the bottom right corner of every frame a bold white number: "40%", "27%", "18%", "10%", then in golden "4%", "1%"
+
+BOTTOM: 4 wide buy buttons of the same size in one row over the full width:
+- button 1: rainbow gradient with shine, buttons 2, 3 and 4: glossy yellow-green to bright green
+- thick dark outline, light inner edge, a faint pattern of small square studs
+- on every button a white hexagon coin symbol and only the placeholder number "000"
+- under each number, overlapping the lower edge, a white label: "50 Kugeln", "10 Kugeln", "3 Kugeln", "1 Kugel"
+
+STYLE:
+- premium cartoon Roblox simulator look, thick dark outlines, bright glossy gradients, strong depth, crisp edges
+- rounded bold white lettering with a thick dark outline
+- colours: night blue, ice blue, white, gold, a little violet and turquoise; red only on the alarm clock
+
+RULES:
+- spell all words and numbers exactly as written above, no other text
+- nothing overlaps the numbers, nothing is cut off, even spacing between frames and between buttons
+- no Santa, no dragon egg, no egg at all, no logos or characters from other games, no Roblox logo, no watermark

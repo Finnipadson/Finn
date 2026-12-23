@@ -1,0 +1,10 @@
+Now create ONE parts sheet of exactly this banner, same design and same colours, no redesign.
+Landscape 16:9, plain flat light grey background (#d9d9d9), clear gaps between the parts, nothing overlaps, nothing cut off.
+
+1. TOP, full width: the EMPTY banner: frame, snow edge, corner decoration and winter background only.
+   No snow globe, no title, no frames, no buttons, no text, no clock.
+2. BOTTOM LEFT: the snow globe alone, large, with a clean closed outline.
+3. BOTTOM MIDDLE: the same snow globe cracked open, golden light shining out of the crack.
+4. BOTTOM RIGHT, small: the alarm clock, one empty light-blue picture frame, the empty rainbow picture frame.
+
+RULES: sharp edges, no shadows on the grey background, no glow or snowflakes outside the parts, no text, no labels, no watermark.
