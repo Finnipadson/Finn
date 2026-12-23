@@ -3,7 +3,7 @@
 -- U.rahmen(name, props)    -> ImageLabel als 9-Slice-Rahmen (R_Panel, R_KnopfGruen, R_KarteGold, ...)
 -- U.KARTE[selten]          -> Rahmenname je Seltenheit, U.knopfBild(farbe) -> Rahmenname + Toenung
 local U = {}
-U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950", "rbxassetid://79257929390763" } -- 3 = UI/neu_icons.py
+U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950", "rbxassetid://79257929390763", "rbxassetid://92795746369767" } -- 3 = UI/neu, 4 = UI/biom_icons.py
 local A = {
 	I_Muenze = { 1, 0, 0, 128, 128 },
 	I_Rucksack = { 1, 128, 0, 128, 128 },
@@ -71,6 +71,7 @@ local A = {
 for i, n in { "Geschenk", "Korb", "Zahnrad", "Glueckstrank", "Glueckstrank3", "Trainingstrank", "Geld1", "Geld2", "Geld3", "Staerke", "AutoTraining", "RucksackPlus", "SuperBlase", "Klee4", "Chancen", "Schliessen" } do
 	A["I_" .. n] = { 3, (i - 1) % 4 * 256, (i - 1) // 4 * 256, 256, 256 }
 end
+for i, n in { "Vulkan", "Gruselwald", "Gewitterberge" } do A["I_" .. n] = { 4, (i - 1) * 256, 0, 256, 256 } end -- Atlas 4: UI/biom_icons.py
 U.A = A
 
 local function setzen(o, props)
@@ -133,7 +134,7 @@ function U.knopfBild(farbe) -- gibt Rahmenname + ImageColor3
 	return "R_KnopfGrau", Color3.fromHSV(h, math.min(1, s * 1.1), 1)
 end
 
-U.BIOM_ICON = { Wiese = "Wiese", Pilzwald = "Pilzwald", Sumpf = "Sumpf", Wueste = "Wueste", Schnee = "Schnee", Kristall = "Kristall" }
+U.BIOM_ICON = { Wiese = "Wiese", Pilzwald = "Pilzwald", Sumpf = "Sumpf", Wueste = "Wueste", Schnee = "Schnee", Kristall = "Kristall", Vulkan = "Vulkan", Gruselwald = "Gruselwald", Gewitterberge = "Gewitterberge" }
 U.HOLZ = Color3.fromRGB(90, 50, 20)   -- Textrand dunkelbraun
 U.CREME = Color3.fromRGB(255, 244, 226)
 U.BRAUN = Color3.fromRGB(110, 62, 28)

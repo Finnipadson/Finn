@@ -3,8 +3,9 @@
 local D = {}
 
 local KURZ = script:GetAttribute("Kurz") == true -- gesetzt von Bauen/WeltenKuerzen.lua: Wueste, Schnee, Kristall je 1000 lang statt 1200/1400/1600
-D.TAL_ENDE = if KURZ then 5400 else 6600 -- Tal endet nach der Kristallhoehle (Biom 6)
-D.VERSATZ = 6600 - D.TAL_ENDE -- so weit sind die Welten 7-12 nach vorn gerueckt
+local KRISTALL_ENDE = if KURZ then 5400 else 6600
+D.TAL_ENDE = KRISTALL_ENDE + 3020 -- so weit fliegen Blasen: Ende der letzten offenen Welt (Gewitterberge, Biom 9)
+D.VERSATZ = 6600 - KRISTALL_ENDE -- so weit sind die Welten 7-12 nach vorn gerueckt
 D.RUCKSACK = 10
 D.START_PLAETZE = 6
 D.WDH_ZEIT = 0.8 -- Sekunden pro Pusten ins Trainingsgeraet
@@ -15,7 +16,10 @@ D.Biome = {
 	{ id = "Sumpf", name = "Sumpf", von = 1400, bis = 2400, gVon = 4, gBis = 7, basis = 40 },
 	{ id = "Wueste", name = "Wüstenoase", von = 2400, bis = if KURZ then 3400 else 3600, gVon = 7, gBis = 11, basis = 250 },
 	{ id = "Schnee", name = "Schneegipfel", von = if KURZ then 3400 else 3600, bis = if KURZ then 4400 else 5000, gVon = 11, gBis = 16, basis = 1600 },
-	{ id = "Kristall", name = "Kristallhöhle", von = if KURZ then 4400 else 5000, bis = D.TAL_ENDE, gVon = 16, gBis = 22, basis = 10000 },
+	{ id = "Kristall", name = "Kristallhöhle", von = if KURZ then 4400 else 5000, bis = KRISTALL_ENDE, gVon = 16, gBis = 22, basis = 10000 },
+	{ id = "Vulkan", name = "Vulkan", von = KRISTALL_ENDE, bis = KRISTALL_ENDE + 1020, gVon = 22, gBis = 29, basis = 60e3 },
+	{ id = "Gruselwald", name = "Gruselwald", von = KRISTALL_ENDE + 1020, bis = KRISTALL_ENDE + 2020, gVon = 29, gBis = 37, basis = 400e3 },
+	{ id = "Gewitterberge", name = "Gewitterberge", von = KRISTALL_ENDE + 2020, bis = D.TAL_ENDE, gVon = 37, gBis = 46, basis = 2.5e6 },
 }
 
 D.Seltenheit = {
@@ -73,10 +77,7 @@ D.TierListe = {
 	{ id = "Kristallwolf", name = "Kristallwolf", biom = "Kristall", selten = "Episch" },
 	{ id = "Kristallmotte", name = "Kristallmotte", biom = "Kristall", selten = "Legendaer" },
 	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Mythisch" },
-}
--- Welt 7 (Vulkan), 8 (Gruselwald) und 9 (Gewitterberge), noch nicht fuer Spieler offen: zaehlt weder im Index noch beim Fangen, steht aber in der Tierschau und im Enthuellungs-Test.
--- Zum Oeffnen: Zeilen in D.TierListe verschieben und das Biom in D.Biome eintragen.
-D.TierListeKommend = {
+	-- Welt 7 (Vulkan)
 	{ id = "Lavasalamander", name = "Lava-Salamander", biom = "Vulkan", selten = "Gewoehnlich" },
 	{ id = "Magmakaefer", name = "Magma-Käfer", biom = "Vulkan", selten = "Gewoehnlich" },
 	{ id = "Flammenschlange", name = "Flammenschlange", biom = "Vulkan", selten = "Ungewoehnlich" },
@@ -101,6 +102,9 @@ D.TierListeKommend = {
 	{ id = "Donnerdrache", name = "Donnerdrache", biom = "Gewitterberge", selten = "Legendaer" },
 	{ id = "Wolkengreif", name = "Wolken-Greif", biom = "Gewitterberge", selten = "Mythisch" },
 }
+-- Tiere, deren Welt noch nicht offen ist (jetzt keine): stehen nur in der Tierschau und im Enthuellungs-Test.
+-- Zum Oeffnen: Zeilen in D.TierListe verschieben, Biom in D.Biome, D.TAL_ENDE, D.IndexBelohnung, Symbol/Farben im Client.
+D.TierListeKommend = {}
 D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end
 for _, t in D.TierListeKommend do D.Tiere[t.id] = t end
@@ -248,7 +252,7 @@ function D.zaunStuecke(cx, cz, plaetze)
 end
 
 -- Belohnung fuer ein volles Biom im Index
-D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000, Wueste = 2.5e6, Schnee = 25e6, Kristall = 250e6 }
+D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000, Wueste = 2.5e6, Schnee = 25e6, Kristall = 250e6, Vulkan = 2.5e9, Gruselwald = 25e9, Gewitterberge = 250e9 }
 -- Mutationen (Feld tier.material, 1 = keine): eigener Zufallswurf, zusaetzlich zu GROSS/RIESIG. chance = Grundwert pro Fang. id = Name in Mutation.lua / MutationsBilder.lua
 D.Materialien = {
 	{ id = "", name = "", mult = 1, farbe = Color3.fromRGB(255, 255, 255) },
@@ -370,18 +374,18 @@ end
 
 -- Rebirth: Geld + Staerke (Stufe) auf Anfang, dafuer fuer immer mehr Geld. Tiere, Seifen, Geraet, Plaetze, Index bleiben.
 -- mult gilt insgesamt (nicht mit den Stufen davor malnehmen). robux = Preis zum Ueberspringen (Artikel-Ids in ShopDaten).
--- Kosten per Simulation (13 h gut gespielt fuer alle 10); neu rechnen, wenn die Welten 7-12 aufgehen.
+-- Kosten per Simulation (Werkzeuge/rebirth_simulation.py, ca. 15 h gut gespielt fuer alle 10); neu rechnen, wenn die Welten 10-12 aufgehen.
 D.REBIRTH = {
-	{ mult = 2, preis = 150e6, robux = 49, farbe = Color3.fromRGB(110, 230, 110) },
-	{ mult = 4, preis = 10e9, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
-	{ mult = 8, preis = 100e9, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
-	{ mult = 16, preis = 400e9, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
-	{ mult = 32, preis = 2e12, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
-	{ mult = 64, preis = 6e12, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
-	{ mult = 128, preis = 20e12, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
-	{ mult = 256, preis = 50e12, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
-	{ mult = 512, preis = 150e12, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
-	{ mult = 1024, preis = 400e12, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
+	{ mult = 2, preis = 500e6, robux = 49, farbe = Color3.fromRGB(110, 230, 110) },
+	{ mult = 4, preis = 2.5e12, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
+	{ mult = 8, preis = 20e12, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
+	{ mult = 16, preis = 120e12, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
+	{ mult = 32, preis = 500e12, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
+	{ mult = 64, preis = 1.5e15, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
+	{ mult = 128, preis = 4.5e15, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
+	{ mult = 256, preis = 12e15, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
+	{ mult = 512, preis = 35e15, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
+	{ mult = 1024, preis = 100e15, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
 }
 function D.rebirthMult(n)
 	local r = D.REBIRTH[math.min(n or 0, #D.REBIRTH)]

@@ -608,8 +608,11 @@ local function konfetti()
 	end
 end
 
+local grossJetzt -- der neue Text ersetzt den alten (bei schnellem Flug wechseln die Welten schneller, als er ausblendet)
 local function grosserText(t1, t2, farbe)
+	if grossJetzt then grossJetzt:Destroy() end
 	local f = neu("Frame", { Size = UDim2.fromOffset(700, 140), Position = UDim2.new(0.5, -350, 0.28, 0), BackgroundTransparency = 1, ZIndex = 35, Parent = gui })
+	grossJetzt = f
 	local a = text({ Size = UDim2.new(1, 0, 0.6, 0), Text = t1, TextColor3 = farbe or rgb(255, 230, 80), ZIndex = 36, RandDicke = 4, Parent = f })
 	if t2 and t2 ~= "" then -- Untertitel auf goldenem Band
 		U.rahmen("Band", { Size = UDim2.new(0.7, 0, 0.56, 0), Position = UDim2.fromScale(0.15, 0.56), ScaleType = Enum.ScaleType.Stretch, ZIndex = 35, Parent = f })
@@ -618,6 +621,7 @@ local function grosserText(t1, t2, farbe)
 	local sc = neu("UIScale", { Scale = 0.3, Parent = f })
 	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(2.2, function()
+		if not f.Parent then return end
 		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
 		task.wait(0.3)
 		f:Destroy()
@@ -658,7 +662,7 @@ local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = 
 	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 zonenFrame:GetPropertyChangedSignal("Visible"):Connect(function() if zonenFrame.Visible then gui.SeitenLeiste.Visible = false end end) -- im Flug: Biom-Liste statt Knoepfe; zurueck kommen sie erst nach der Enthuellung (flugAnzeigen)
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200) }
 
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
 do
@@ -775,7 +779,9 @@ local function zonenLeiste(aktiv)
 	for _, c in zonenFrame:GetChildren() do
 		if c:IsA("GuiObject") then c:Destroy() end
 	end
-	for i = #D.Biome, 1, -1 do -- weiteste Zone oben
+	local ab = 1 -- hoechstens 6 Zonen zeigen, die aktive ungefaehr in der Mitte
+	for i, b in D.Biome do if b.id == aktiv then ab = math.clamp(i - 2, 1, math.max(1, #D.Biome - 5)) end end
+	for i = math.min(ab + 5, #D.Biome), ab, -1 do -- weiteste Zone oben
 		local b = D.Biome[i]
 		local an = b.id == aktiv
 		local z = neu("Frame", { Size = UDim2.fromOffset(if an then 190 else 150, if an then 64 else 46), BackgroundTransparency = 1, LayoutOrder = #D.Biome - i, Parent = zonenFrame })
@@ -1457,12 +1463,12 @@ do
 			end
 		end
 		-- Biom-Reiter
-		local TB = (1000 - 5 * 8) / 6
+		local TB = (1000 - (#D.Biome - 1) * 8) / #D.Biome
 		for i, b in D.Biome do
 			local tab = knopf({ Size = UDim2.fromOffset(TB, 70), Position = UDim2.fromOffset((i - 1) * (TB + 8), 0), Text = b.name, Parent = innen }, if b.id == gewaehlt then N.FARBE.Orange else N.FARBE.Grau)
-			N.knopfIcon(tab, U.BIOM_ICON[b.id] or "Wiese", 48, 6)
-			tab.Beschriftung.Size, tab.Beschriftung.Position = UDim2.new(1, -66, 0, 24), UDim2.fromOffset(58, 8)
-			text({ Size = UDim2.new(1, -66, 0, 20), Position = UDim2.fromOffset(58, 35), Text = proBiom[b.id].n .. "/" .. proBiom[b.id].voll, TextColor3 = if status.IndexBelohnt[b.id] then rgb(170, 255, 130) else rgb(255, 240, 170), ZIndex = 4, Parent = tab })
+			N.knopfIcon(tab, U.BIOM_ICON[b.id] or "Wiese", 40, 6).Position = UDim2.new(0, 8, 0, 23)
+			tab.Beschriftung.Size, tab.Beschriftung.Position = UDim2.new(1, -8, 0, 20), UDim2.fromOffset(4, 42)
+			text({ Size = UDim2.new(1, -58, 0, 22), Position = UDim2.fromOffset(52, 12), Text = proBiom[b.id].n .. "/" .. proBiom[b.id].voll, TextColor3 = if status.IndexBelohnt[b.id] then rgb(170, 255, 130) else rgb(255, 240, 170), ZIndex = 4, Parent = tab })
 			tab.Activated:Connect(function()
 				if gewaehlt ~= b.id then
 					gewaehlt = b.id

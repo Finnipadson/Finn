@@ -43,8 +43,9 @@ do
 		for _, x in D.Biome do if x.id == biom then b = x end end
 		if b ~= hier then g0 = b.gVon end
 		for i, x in D.Biome do
-			local k = N.knopf({ Size = UDim2.fromOffset(66, 58), Position = UDim2.fromOffset((i - 1) * 72, 0), Parent = chancenInhalt }, if x.id == biom then F.Gruen else F.Grau)
-			U.icon(U.BIOM_ICON[x.id], { Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), ZIndex = 4, Parent = k })
+			local schritt = 432 / #D.Biome
+			local k = N.knopf({ Size = UDim2.fromOffset(schritt - 4, 58), Position = UDim2.fromOffset((i - 1) * schritt, 0), Parent = chancenInhalt }, if x.id == biom then F.Gruen else F.Grau)
+			U.icon(U.BIOM_ICON[x.id], { Size = UDim2.fromOffset(38, 38), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), ZIndex = 4, Parent = k })
 			k.Activated:Connect(function() biom = x.id; chancenZeichnen() end)
 		end
 		for i, z in ZONEN do
