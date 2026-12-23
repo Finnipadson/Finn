@@ -1,24 +1,31 @@
-Create ONE design overview sheet with 6 event pets and one snow globe for my Roblox game "Bubble Safari"
+Create ONE design overview sheet with 6 limited winter event pets for my Roblox game "Bubble Safari"
 (kids blow soap bubbles that catch blocky animals). Landscape 16:9, clean very light grey background, soft even light.
 
-TOP ROW "PETS": 6 different pets side by side on one ground line, 3/4 front view, clear gaps, all fully visible,
-getting more impressive from left to right:
-1. SNOW BUNNY (common): small white rabbit with a red knitted scarf and ice-blue paws
-2. GINGERBREAD FOX (common): warm brown fox with white icing lines and two candy buttons on the chest
-3. SCARF PENGUIN (uncommon): stocky navy penguin with a green striped scarf and a small ice crystal crest
-4. FROST LYNX (rare): silver-blue lynx with thick white cheek fur and ice crystal ear tips
-5. AURORA STAG (epic): dark blue stag, antlers of clear ice in green, turquoise and violet
-6. ICE DRAGON OF THE POLAR NIGHT (mythic): white and deep-blue four-legged dragon, large crystal wings, golden horns and chest star
+LAYOUT: 2 rows with 3 pets each, 3/4 front view, all looking to the image left, clear gaps, all fully visible.
+The pets get bigger and more impressive from 1 to 6.
 
-BOTTOM: one large SNOW GLOBE, front view: clear glass ball with a small snowy hill and a fir tree inside, chunky wooden
-base with a golden paw emblem, snow on the rim; next to it the same globe cracked open with light inside.
+1. GINGERBREAD DACHSHUND (common): long low dog with short legs and floppy ears, warm gingerbread brown, white icing
+   zigzag lines on the back and paws, three candy buttons (red, green, yellow) along the side, small red scarf
+2. COCOA HAMSTER (common): round chubby cream and cocoa-brown hamster with full cheeks, wearing a big white marshmallow
+   as a hat, chocolate drips running down the back, tiny pink paws
+3. GIFT PANDA (uncommon): sitting-strong panda on four legs, white and dark navy instead of black, a wide red ribbon
+   around the body with a big golden bow on the back, small golden bell under the chin
+4. CANDY CANE TIGER (rare): muscular white tiger with candy red stripes and a few mint green ones, tail curled like a
+   candy cane, two large sabre teeth striped like candy canes, mint green eyes
+5. FROST MAMMOTH (epic): massive mammoth with long shaggy deep-blue fur in overlapping block rows, two huge curved tusks
+   of clear ice, icicles hanging from the belly fur, golden forehead plate with a snowflake, glowing ice-blue eyes
+6. NORTH STAR LION (mythic): majestic night-blue lion king, giant mane of sharp ice crystals fading from turquoise over
+   green to violet like northern lights, golden crown with one large glowing star, golden chest armour with a star gem,
+   golden claws, long tail ending in a big shining star
 
 STYLE:
 - chunky blocky 3D game pets, collectible toy look; bodies built from many small slightly tilted blocks in 2-3 shades
-- horns, claws and crystals are sharp faceted prisms; thin dark outline around every part, flat faces, crisp edges
-- big heads (about 1/3 of the height), strong readable silhouettes, friendly to cool, for kids: no blood, no weapons
+- horns, tusks, claws and crystals are sharp faceted prisms; thin dark outline around every part, flat faces, crisp edges
+- big heads (about 1/3 of the height), strong readable silhouettes that are clearly different from each other
+- pets 1 to 3 cute and friendly, pet 4 cool, pets 5 and 6 powerful and epic; for kids: no blood, no weapons
 - original characters, no Santa, no characters or logos from other games
 
 RULES:
-- no pedestals, no scenery, no loose snowflakes, sparks, mist or glow around the pets
-- nothing cut off, nothing overlaps, no text except the small labels "PETS" and "GLOBE", no watermark
+- all pets stand on their four feet, no pedestals, no scenery
+- no loose snowflakes, sparks, mist or glow around the pets
+- nothing cut off, nothing overlaps, only a small number 1 to 6 under each pet, no other text, no watermark
