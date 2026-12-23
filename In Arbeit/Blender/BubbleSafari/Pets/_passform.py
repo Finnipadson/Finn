@@ -49,7 +49,7 @@ def _bloecke(A, B, L, lam=50.0, smax=1.2, dreh=0.3, scher=0.07):
     X = np.clip(sy, -scher, scher) * (1 - np.eye(3)) + np.einsum("ki,ij->kij", D, np.eye(3)) + np.clip(an, -dreh, dreh)
     return np.einsum("ki,kij->kj", a, X[L]) + cb[L]
 def iou(a, b): return (a & b).sum() / max((a | b).sum(), 1)
-def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34.0, sym=True, step=0.8, maxmove=None, views=("front", "side"), keep=None, starr=0.35, frei=("Body", "Cape", "Laub"), smax=1.16, grob=(), weich=False, fein=11.0, fein_s=(16, 14, 12, 11, 10), runden=4):
+def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34.0, sym=True, step=0.8, maxmove=None, views=("front", "side"), keep=None, starr=0.35, frei=("Body", "Cape", "Laub"), smax=1.16, grob=(), weich=False, fein=11.0, fein_s=(16, 14, 12, 11, 10), runden=4, mix=0.0):
     """grob = Teile (Geweih, Krallen), die nur grossraeumig mitgehen; keep = Liste von (Teil, Faktor): diese Teile nur anteilig verformen (z. B. Gesicht)."""
     bpy.context.view_layer.update(); objs = _objs(name); P = []
     for o in objs:
@@ -58,11 +58,21 @@ def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11,
     piv = np.array([o.matrix_world.translation for o in objs]) * 100; P0, piv0 = P.copy(), piv.copy(); Hm = P[:, 2].max() - P[:, 2].min(); P[:, 2] -= P0[:, 2].min(); piv[:, 2] -= P0[:, 2].min()
     th = math.radians(side_az); fa = math.radians(front_az); U = {"front": np.array([math.cos(fa), math.sin(fa)]), "side": np.array([math.cos(th), math.sin(th)])}          # Bild-x aus (x, y)
     K = {}
+    def raster(m, W=None):                                                     # Maske auf das Messraster, Mitte = Bildmitte
+        s = Hm / m.shape[0]; h, w = m.shape; pad = 60; W = W or w * s; gh, gw = int((h * s + 2 * pad) / C), int((W + 2 * pad) / C)
+        zi = ((np.arange(gh) + .5) * C - pad) / s; xi = ((np.arange(gw) + .5) * C - pad - (W - w * s) / 2) / s; zz, xx = zi.astype(int), xi.astype(int); ok = (zi >= 0) & (zi < h); ox = (xi >= 0) & (xi < w)
+        g = np.zeros((gh, gw), bool); g[np.ix_(ok, ox)] = m[np.ix_(zz[ok], xx[ox])]; return g
     for v in views:
         if v not in sheet: continue
-        m = sheet[v]["mask"][::-1]; s = Hm / m.shape[0]; h, w = m.shape; pad = 60; gh, gw = int((h * s + 2 * pad) / C), int((w * s + 2 * pad) / C)
-        zi = ((np.arange(gh) + .5) * C - pad) / s; xi = ((np.arange(gw) + .5) * C - pad) / s; zz, xx = zi.astype(int), xi.astype(int); ok = (zi >= 0) & (zi < h); ox = (xi >= 0) & (xi < w)
-        g = np.zeros((gh, gw), bool); g[np.ix_(ok, ox)] = m[np.ix_(zz[ok], xx[ox])]
+        m = sheet[v]["mask"][::-1]; s = Hm / m.shape[0]; h, w = m.shape; pad = 60; g = raster(m)
+        if v == "front" and mix and "back" in sheet:                             # Blatt widerspricht sich vorne/hinten: Ziel = Mittelweg der beiden Umrisse
+            r = raster(sheet["back"]["mask"][::-1][:, ::-1], w * s); r = max((np.roll(r, d, 1) for d in range(-12, 13)), key=lambda q: iou(g, q))
+            def weich_(q, n=9):
+                q = q.astype(float)
+                for _ in range(2):
+                    for ax in (0, 1): q = sum(np.roll(q, d, ax) for d in range(-n, n + 1)) / (2 * n + 1)
+                return q
+            z = weich_(g) * (1 - mix) + weich_(r) * mix > .5; z = np.where(g == r, g, z); print(f"MIX {name}: Blatt vorne/hinten {iou(g, r):.0%}, Ziel zu vorne {iou(g, z):.0%}, zu hinten {iou(r, z):.0%}"); g = z
         K[v] = {"m": g, "e": _edge(g), "lo": np.array([-w * s / 2 - pad, -pad])}
     def proj(Q, v): return np.stack([Q[:, :2] @ U[v], Q[:, 2]], 1)
     # Startlage: Modell je Ansicht waagrecht auf die Vorlage schieben (nur Messung, front bleibt mittig)

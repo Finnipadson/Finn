@@ -28,8 +28,8 @@ def _legs():
             for vv in ("front", "back"):
                 for z, dx, w, h, k in ((104, 0, 17, 10, "wo_l"), (82, -7, 8.5, 9, "wo"), (82, 9, 8.5, 9, "wo_l"), (60, 1, 15, 10, "wo"), (38, -7, 8, 9, "wo_l"), (38, 9, 8, 9, "wo")): r = H(vv, s * (A[2][0] + dx), z); r and pk._pillow0(q, tuple(r[0]), (w, 3.6, h), M[k], tuple(r[1]), (0, 0, 1), .2, .88)
             H = Haut(q)
-            if nm == "F": riss(q, H, v, [(ay(50) - 14, 48), (ay(60) - 8, 62), (ay(68) + 4, 67), (ay(80) + 8, 82)], 3.2); riss(q, H, "front", [(s * 47, 48), (s * 44, 62), (s * 40, 64), (s * 40, 76)], 3.2)
-            else: riss(q, H, v, [(ay(104) + 4, 104), (ay(84) + 2, 84), (ay(72) + 8, 74), (ay(58) + 4, 58)], 3.2); riss(q, H, "back", [(s * 45, 76), (s * 47, 64), (s * 51, 52)], 3.2)
+            if nm == "F": naht(q, H, v, [(ay(50) - 14, 48), (ay(60) - 8, 62), (ay(68) + 4, 67), (ay(80) + 8, 82)], 3.2, (s, 0, 0)); naht(q, H, "front", [(s * 47, 48), (s * 44, 62), (s * 40, 64), (s * 40, 76)], 3.2, (0, -1, 0))
+            else: naht(q, H, v, [(ay(104) + 4, 104), (ay(84) + 2, 84), (ay(72) + 8, 74), (ay(58) + 4, 58)], 3.2, (s, 0, 0)); naht(q, H, "back", [(s * 45, 76), (s * 47, 64), (s * 51, 52)], 3.2, (0, 1, 0))
             pk._limb0(q, [(s * fx, fy + 7, 0, fw, 27), (s * fx, fy + 7, 20, fw, 27), (s * fx, fy + 3, 33, fw * .84, 22)], M["og"], .2, (0, 1, 0))
             for t in (-1.5, -.5, .5, 1.5): e = V((s * fx + t * fw * .5, fy - 18, 0)); zehe(q, e + V((0, 10, 0)), (t * .05, -1, 0), fw * .25, 17, 34 - abs(t), "og_l" if t < 0 else "og", "og_d"); zehe(q, e + V((0, -2, 0)), (t * .05, -1, 0), fw * .19, 21 - 2 * abs(t), 23 - abs(t), "ge_l", "ge")
             for t in (-.5, .5): pk._pillow0(q, (s * fx + t * fw, fy + 33, 13), (fw * .46, 3, 12), M["og_d" if t > 0 else "og"], (0, 1, 0), (0, 0, 1), .18, .9)
@@ -58,10 +58,10 @@ def _maehne():
         rnd = random.Random(seed)
         for i in range(n):
             for s in (1, -1):
-                a = math.radians(a0 + (180 - 2 * 0) * 0 + (i + .5) * 180 / n - 90); ca, sa = math.cos(a), math.sin(a); R = (ro if sa > 0 else ru); k = rnd.uniform(.95, 1.05); T = V((s * ca * rx * k, yt(sa), Z0 + sa * R * k)); A = V((s * ca * r0, y0 + max(0, -sa) * -8, Z0 + sa * r0 * 1.05))
+                a = math.radians(a0 + (180 - 2 * 0) * 0 + (i + .5) * 180 / n - 90); ca, sa = math.cos(a), math.sin(a); R = (ro if sa > 0 else ru); k = rnd.uniform(.985, 1.015) * (.86 if .7 < sa < .93 else 1); T = V((s * ca * rx * k, yt(sa), Z0 + sa * R * k)); A = V((s * ca * r0, y0 + max(0, -sa) * -8, Z0 + sa * r0 * 1.05))
                 N = V((s * ca, -.85, sa)); u = (T - A).normalized(); flamme(q, A, T, w * (.9 if abs(sa) > .9 else 1), th, ref=tuple(u.cross(N)), waist=.46, keys=keys, voll=.76)
     red = lambda sa: 4 - 42 * max(0, sa) ** 1.4 - 78 * max(0, -sa) ** 1.2; ora = lambda sa: -12 - 44 * max(0, sa) ** 1.4 - 78 * max(0, -sa) ** 1.2; gel = lambda sa: -38 - 34 * max(0, sa) - 70 * max(0, -sa)
-    lage(8, 0, 38, -66, 96, 108, 88, red, 22, ROT, 8, 1); lage(8, 11, 38, -78, 82, 103, 72, ora, 20, ORA, 8, 2); lage(7, 0, 36, -92, 72, 84, 56, gel, 18, GEL, 8, 3)
+    lage(8, 0, 38, -66, 96, 108, 88, red, 18.5, ROT, 8, 1); lage(8, 11, 38, -78, 76, 98, 68, ora, 18, ORA, 8, 2); lage(7, 0, 36, -92, 72, 84, 56, gel, 18, GEL, 8, 3)
     # Schopf: grosse Flammen in der Mitte, Brustspitze
     flamme(q, (0, -88, 186), (0, Y(-60), 270), 19, 13, waist=.42, keys=ORA); flamme(q, (0, -112, 190), (0, Y(-106), 247), 14, 9, waist=.4, keys=GEL); flamme(q, (0, -62, 180), (0, Y(-32), 268), 17, 13, keys=ROT)
     for s in (1, -1): flamme(q, (s * 14, -108, 190), (s * 25, Y(-108, s * 0), 236), 9, 8, keys=GEL); flamme(q, (s * 16, -92, 188), (s * 30, Y(-84), 254), 11, 9, keys=ORA)
@@ -77,4 +77,4 @@ def _tail():
         for s in (1, -1): flamme(q, (s * x * .7, Y(u), z), (s * x1, Y(u1), z1), w, dd, keys=k, waist=.45)
     flamme(q, (0, Y(140), 165), (0, Y(130), 270), 15, 21, waist=.48, keys=GEL, bow=-9); flamme(q, (0, Y(122), 138), (0, Y(176), 122), 13, 14, keys=ROT); flamme(q, (0, Y(140), 160), (0, Y(186), 222), 14, 16, keys=ORA)
 STEPS = [("body", _body), ("legs", _legs), ("head", _head), ("maehne", _maehne), ("tail", _tail)]
-pk.main("Feuerwolf", "feuerwolf", 0, COL, FUR, STEPS, HERE, light=1.5, glow=GLUT, side_az=int(os.environ.get("SAZ", AZ)), passform=dict(keep=[("Head", .7), ("Jaw", .7), ("Ear", .7)], sigmas=(46, 34, 26, 20), runden=int(os.environ.get('RU', 2))), shots=[((0, -150, 150), 0, 5, 150), ((0, -140, 155), 70, 5, 200), ((0, -40, 150), 80, 20, 260), ((0, 140, 180), 90, 10, 220)])
+pk.main("Feuerwolf", "feuerwolf", 0, COL, FUR, STEPS, HERE, light=1.5, glow=GLUT, side_az=int(os.environ.get("SAZ", AZ)), passform=dict(keep=[("Head", .7), ("Jaw", .7), ("Ear", .7)], mix=float(os.environ.get('MIX', .5)), sigmas=(46, 34, 26, 20), runden=int(os.environ.get('RU', 2))), shots=[((0, -150, 150), 0, 5, 150), ((0, -140, 155), 70, 5, 200), ((0, -40, 150), 80, 20, 260), ((0, 140, 180), 90, 10, 220)])

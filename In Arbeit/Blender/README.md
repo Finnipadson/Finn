@@ -165,3 +165,9 @@ Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es ze
 **Trainingsgerät in 10 Stufen (22.12.2026):** `BubbleSafari/Trainingsgeraet/` mit `geraet_kit.py` (Baukasten) und `trainingsgeraet_build.py` (`-- [1,5|alle] [bilder] [export]`).
 - Eine 16×16-Palettentextur für alles, Leuchtteile als eigene Meshes `SNN_Glow_<farbe>`, Masse in `roblox/geraet_daten.json`.
 - Ersetzt `voxel_training.py` (alter Riesen-Blasebalg).
+
+**Vulkan-Pets, Welt 7 (23.12.2026):** `BubbleSafari/Pets/{Lavasalamander,Magmakaefer,Flammenschlange,Feuerwolf,Magmaraptor,Obsidiannashorn,Phoenix}`, Baukasten `Pets/_vulkan.py`, Masken `_Skripte/pet_scan_vulkan.py`, Übersicht `_Skripte/pet_vulkan_uebersicht.py`.
+- Umriss vorne/hinten/Seite: Salamander 94/92/94, Käfer 91/90/92, Schlange 94/93/91, Wolf 91/90/91, Raptor 90/90/92, Nashorn 95/94/95, Phönix 90/89/91.
+- Widersprechen sich FRONT und BACK auf dem Blatt (Wolf, Raptor 88 %, Phönix 86 % Deckung): `passform=dict(mix=.4-.65)` zielt auf den Mittelweg.
+- Glutlinien über Platten: `naht()` / `band()` statt `riss()`, sonst werden sie halb verdeckt. Leuchtfarben immer mit `gluehen()`.
+- Offen: Gelenke, Animationen, Rückseiten-Prüfung (`pet_fbx_ansicht.py`), Roblox-Export.

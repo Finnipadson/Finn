@@ -444,3 +444,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Einstellung „Meine Tiere ausblenden“ (23.12.2026)
 - Schlüssel `TiereAus` (Spieldaten.Einstellungen, `EINSTELLUNGEN` in Server.server.lua, Attribut `TiereAus` am LocalPlayer). Nur lokal, nur das eigene Gehege: die Wander-Schleife in Client.client.lua schiebt die Modelle 3000 Studs nach oben; Schild (MaxDistance) und PetIdle fallen dort von selbst weg. Server und Einkommen unberührt.
 - Test-Klicks im Fenster per `instance_path` machen, x/y aus dem Screenshot treffen daneben.
+
+## Vulkan-Pets (23.12.2026)
+- Alle 7 Modelle in Blender gebaut (Details: `Blender/README.md`), noch NICHT im Spiel. Reihenfolge: Lava-Salamander, Magma-Käfer (gewöhnlich), Flammenschlange (ungewöhnlich), Feuerwolf (selten), Magma-Raptor (episch), Obsidian-Nashorn (legendär), Phönix (mythisch/Boss, beim Import am größten).
+- Danach: Rückmeldung des Users, Gelenke + Animationen, Import, Dateneinträge, Welt 7 öffnen, `D.REBIRTH`-Preise neu rechnen.

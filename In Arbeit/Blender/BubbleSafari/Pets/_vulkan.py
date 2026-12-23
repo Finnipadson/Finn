@@ -129,3 +129,23 @@ def beinkette(q, P_, keys, up=(0, 1, 0), spalt=.5):
     for i, (a, b) in enumerate(zip(P_, P_[1:])):
         A, B = V(a[:3]), V(b[:3]); u = (B - A).normalized(); g = min(4, (B - A).length * .2); f = lambda t: A.lerp(B, t); L = (B - A).length; t0, t1 = g / L, 1 - g / L; m = lambda t, k: (*f(t), (a[3] + (b[3] - a[3]) * t) * k, (a[4] + (b[4] - a[4]) * t) * k)
         pk._limb0(q, [m(-.04, .9), m(t0, 1), m(t1, 1), m(1.04, .9)], M[keys[i % len(keys)]], .24, up)
+@_gr
+def band(q, P_, n, w, th, key):
+    """Durchgehendes Zickzack-Band durch die Punkte P_ (px) mit Gehrung an den Knicken; Dicke th in Richtung n."""
+    C = [V(p) for p in P_]; N = V(n).normalized(); R = []
+    for i, c in enumerate(C):
+        a = (C[i] - C[i - 1]).normalized() if i else None; b = (C[i + 1] - C[i]).normalized() if i < len(C) - 1 else None; t = ((a or b) + (b or a)).normalized(); s = t.cross(N).normalized(); k = 1 / max(.6, t.dot(a or b)); e = .35 if i in (0, len(C) - 1) else 1
+        R.append([p3(*(c + s * (x * w / 2 * k * e) + N * z)) for x, z in ((-1, -th), (-1, 0), (-.7, th * .4), (.7, th * .4), (1, 0), (1, -th))])
+    schal(q, R, lambda i, j: key)
+def naht(q, H, view, P_, w, n, th=3.5, hoch=.8):
+    """Glutnaht ueber Platten hinweg: folgt der Flaeche in kurzen Schritten (Hoehe geglaettet), dadurch nie halb verdeckt."""
+    N = V(n).normalized(); S = []
+    for a, b in zip(P_, P_[1:]): k = max(1, round(math.dist(a, b) / 9)); S += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+    D = []
+    for u, z in S + [P_[-1]]:
+        c = H(view, u, z)
+        if not c: continue
+        T = [H(view, u + du, z + dz) for du in (-3, 0, 3) for dz in (-3, 0, 3)]; D.append((c[0], max(t[0].dot(N) for t in T if t)))
+    if len(D) < 2: return
+    h = [d[1] for d in D]; h = [max(h[i], (h[max(i - 1, 0)] + h[min(i + 1, len(h) - 1)]) / 2) for i in range(len(h))]; D = [c + N * (e - c.dot(N) + hoch) for (c, _), e in zip(D, h)]
+    band(q, D, N, w * 1.8, th, "la_l"); band(q, [d + N * 1.2 for d in D], N, w, th, "lv_l")
