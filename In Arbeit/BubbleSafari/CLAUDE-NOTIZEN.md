@@ -425,3 +425,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Wird das Bildskript mit anderen Schnitten neu gestartet, müssen `SCHNITT` und die Bildlisten in `WeltenKuerzen.lua` mit.
 - Geprüft: kurz → lang auf jedes Teil genau gleich (29.590), Boden ohne Lücke bis 11420, Flug bis z 5345 mit 60 fps (max 25 ms), Himmel wechselt an jedem Tor, Enthüllung in der Kristallhöhle, Weltgrenzen auf dem Server, 0 Fehler. Nicht geprüft: Handy, zwei Spieler, Rundflug-Knopf „NEUE WELTEN ANSEHEN“ (nur Startwerte angepasst, Himmel dort geprüft).
 - Balance: Schnee wird ab 3400 statt 3600 erreicht, Kristall ab 4400 statt 5000. Preise und Verdienst nicht angepasst.
+
+## Tiere der Welten 7–12: Bild-Prompts (23.12.2026)
+- `Konzepte/prompts_welten_7_12.py` erzeugt `Konzepte/prompts-welten-7-12/` (je Welt `prompt-*.txt` + `vorlage-*.png`, Stil-Vorbild, `ANLEITUNG.md` mit Tabelle aller 42 Tiere, Seltenheiten und Dateinamen). 7 Tiere pro Welt, ein Blatt pro Tier (kein eigenes Detailblatt).
+- Mythisch = Boss aus `tiere-bosse-7-12.webp`. Neu dazu (Vorschlag, vom User noch nicht bestätigt): Laternen-Ratte, Blitz-Igel, Leucht-Krabbe, Tempel-Affe, Riss-Rochen; Vulkan-Titan kommt aus dem Boss-Bild.
+- Fertige Blätter erwartet als `Konzepte/ansichten-<tier>.webp`, danach Bau wie die ersten 42 Pets.

@@ -1,0 +1,119 @@
+You will create a SERIES of 7 images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image write only one short line "Done: <file name> - next: <next file name>".
+When I write "next", create the next image. Never skip a pet, never put two pets into one image, never change the order.
+Each image is a character design reference sheet for a 3D game pet that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (vorlage-08-gruselwald.png): the pet DESIGNS of the world "Haunted Forest". Top row "PETS" = 6 pets standing side by side, bottom "BOSS" = one big pet.
+  Each pet below says which figure to use. Keep that figure's design idea, colours and mood. Ignore all loose sparks, smoke,
+  floating cubes, swirls, lightning and glow haze around the figures.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+JOB LIST:
+1. ansichten-kuerbisfledermaus.webp - PET 1, PUMPKIN BAT
+2. ansichten-laternenratte.webp - PET 2, LANTERN RAT
+3. ansichten-geistereule.webp - PET 3, GHOST OWL
+4. ansichten-schattenwolf.webp - PET 4, SHADOW WOLF
+5. ansichten-fluchbaumbaer.webp - PET 5, CURSED TREE BEAR
+6. ansichten-geisterpferd.webp - PET 6, GHOST HORSE
+7. ansichten-skeletthirsch.webp - PET 7, SKELETON STAG KING
+
+RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- FLAMES, GHOST FIRE and LIGHTNING are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- glowing cracks are thin clean lines or small squares BETWEEN the blocks, on less than 10% of the surface
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: spooky, cursed, moonlit - old wood, bones and ghost fire. Fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 7 PETS:
+
+PET 1 - PUMPKIN BAT (common)
+- DESIGN SOURCE: PETS row, figure 4 of 6 counted from the left.
+- SUBJECT: hovering bat with a round ribbed pumpkin as its body, carved jack-o'-lantern face glowing from inside, two wide dark bat wings with orange membranes, two pointed ears, a short curled pumpkin stem with one green leaf on top, small dark feet with claws hanging down.
+- FACE: carved triangular glowing eyes angled down to the middle, wide zigzag carved grin with 6 square teeth.
+- PALETTE: MAIN pumpkin orange #E8761C ~55% | SECOND dark plum #3B2A40 (wings, ears, feet) ~25% | ACCENT membrane rust #B4501E (wing skin) ~10% | EXTRA leaf green #5E8F3A (stem, leaf) | GLOW #FFD04A (carved eyes and mouth), only there.
+- CALLOUTS: WING (front side) | STEM + LEAF | FEET
+- FIXED STATES: wings spread flat, hovering at the same height in all views.
+- COUNTS: 2 wings with 3 finger bones each, 2 ears, 2 feet with 3 claws, 2 eyes, 6 teeth.
+
+PET 2 - LANTERN RAT (common)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: sneaky hunched graveyard rat on four legs, grey-violet shaggy fur blocks, bone-white rib plates on both flanks like armour, two large torn-edged ears, long segmented tail curving up over the back that holds a small old iron lantern with green ghost light at its tip.
+- FACE: glowing green narrow eyes, brows angled down, long snout with a dark nose, two big front teeth, sly grin.
+- PALETTE: MAIN grey violet #5F566E ~55% | SECOND bone #E6DCC3 (rib plates, claws, teeth) ~25% | ACCENT iron #3A3B45 (lantern frame) ~10% | EXTRA dusty pink #B9788A (ears inside, tail) | GLOW #7DFF8A (lantern light, eyes), only there.
+- CALLOUTS: LANTERN on the tail tip | RIB PLATES (flank) | FRONT PAW
+- FIXED STATES: mouth closed, lantern hangs centred above the back, all paws on the ground.
+- COUNTS: 4 legs, 4 claws per paw, 2 ears, 2 eyes, 2 front teeth, 1 lantern, 3 rib plates per side.
+
+PET 3 - GHOST OWL (uncommon)
+- DESIGN SOURCE: PETS row, figure 2 of 6 counted from the left.
+- SUBJECT: upright ghostly owl, body of layered pale teal feather blocks, darker grey-green face disc, two feather horns, wings half opened at the sides, the lower body and wing tips end in pointed ghost-fire blades, two dark feet with talons.
+- FACE: huge round glowing mint eyes inside a dark face disc, sharp V-shaped brow feathers, small dark curved beak.
+- PALETTE: MAIN pale teal #8FD6CF ~55% | SECOND grey green #4F7477 (face disc, back) ~25% | ACCENT ghost mint #C9FFF0 (feather tips) ~10% | EXTRA dark slate #2E4148 (beak, feet, brows) | GLOW #7DFFE0 (eyes), only there.
+- CALLOUTS: FACE DISC | WING (front side) | FOOT
+- FIXED STATES: wings half open and symmetric, standing on both feet, beak closed.
+- COUNTS: 2 wings with 6 long feathers each, 2 feather horns, 2 eyes, 2 feet with 3 talons.
+
+PET 4 - SHADOW WOLF (rare)
+- DESIGN SOURCE: PETS row, figure 1 of 6 counted from the left.
+- SUBJECT: lean crouching wolf with two branching wooden antlers, dark violet-black shaggy fur blocks, a collar of dark leaves and moss, a row of thorn spikes along the spine, green glowing cracks on the shoulders, long tail ending in thorny leaf blades.
+- FACE: narrow glowing green eyes, heavy brows angled down, snarling half-open mouth with white fangs, black nose.
+- PALETTE: MAIN shadow violet #40364F ~55% | SECOND moss green #55783A (collar, spine moss) ~25% | ACCENT bark brown #5E4634 (antlers) ~10% | EXTRA light fur #7D7190 (muzzle, chest) | GLOW #6BFF7A (eyes, cracks), only there.
+- CALLOUTS: ANTLER | MOSS COLLAR | TAIL
+- FIXED STATES: mouth half open, front body slightly lowered, all paws on the ground.
+- COUNTS: 4 legs, 4 claws per paw, 2 antlers with 4 tips each, 2 ears, 2 eyes, 4 fangs.
+
+PET 5 - CURSED TREE BEAR (epic)
+- DESIGN SOURCE: PETS row, figure 5 of 6 counted from the left.
+- SUBJECT: huge bear made of old bark blocks standing upright on two short thick legs, very big arms hanging down with root claws, broad moss-covered shoulders, two branching wooden antlers, a dark hollow in the chest with a green glowing core behind three roots, small mushrooms on the shoulders.
+- FACE: glowing green eyes in dark hollows, bark brows angled down, bear muzzle with a jagged wooden mouth, slightly open.
+- PALETTE: MAIN bark brown #6B4A32 ~55% | SECOND moss green #5C8038 (shoulders, back) ~25% | ACCENT dark wood #40302A (hollows, claws) ~10% | EXTRA pale mushroom #D9C7A0 (mushrooms, teeth) | GLOW #72FF6E (eyes, chest core), only there.
+- CALLOUTS: CHEST CORE | HAND with root claws | ANTLER
+- FIXED STATES: standing upright, both arms hanging down away from the body, mouth slightly open.
+- COUNTS: 2 arms, 2 legs, 4 claws per hand, 2 antlers with 5 tips each, 2 eyes, 4 shoulder mushrooms (2 per side).
+
+PET 6 - GHOST HORSE (legendary)
+- DESIGN SOURCE: PETS row, figure 6 of 6 counted from the left.
+- SUBJECT: tall proud ghost horse on four long legs, dark midnight-blue body blocks, bone-white armour plates on head, chest and shoulders, a mane and a long tail made of solid icy-blue ghost-fire blades, ghost-fire blades around all four hooves.
+- FACE: glowing icy-blue eyes, bone mask plate over the forehead and nose, brows angled down, closed mouth.
+- PALETTE: MAIN midnight blue #2F4270 ~55% | SECOND ghost blue #4FC3F0 (mane, tail, hoof fire) ~25% | ACCENT bone #E8E1CF (mask, armour) ~10% | EXTRA pale ice #BDEFFF (blade tips) | GLOW #8CF4FF (eyes, thin leg lines), only there.
+- CALLOUTS: MANE (from the side) | HOOF with ghost fire | CHEST ARMOUR
+- FIXED STATES: mouth closed, all four hooves on the ground, tail held away from the body.
+- COUNTS: 4 legs, 2 ears, 2 eyes, 1 bone mask, 9 mane blades, 7 tail blades.
+
+PET 7 - SKELETON STAG KING (mythic)
+- DESIGN SOURCE: the BOSS figure of image A (take the slim deer legs and the bone colour hints of PETS row, figure 3).
+- SUBJECT: giant cursed forest king, a stag on four strong legs, body of dark bark and moss, a bone-white rib cage lying over the chest and flanks like armour, enormous branching antlers of old wood with solid green ghost-fire blades at the tips, a bone skull mask as the face, thorny roots around the lower legs, short tail of moss.
+- FACE: stag skull mask with blazing green eyes, brow bones angled down, closed jaw with square bone teeth.
+- PALETTE: MAIN dark bark #54402F ~55% | SECOND bone #E6DCC3 (skull mask, ribs) ~25% | ACCENT moss green #5C8038 (back, neck mane) ~10% | EXTRA root brown #7A5B3C (antlers, leg roots) | GLOW #62FF7E (eyes, antler fire), only there.
+- CALLOUTS: ANTLER (one, from the front) | RIB CAGE (from the side) | HOOF with roots
+- FIXED STATES: mouth closed, head raised, all hooves on the ground, antler span not wider than the body length.
+- COUNTS: 4 legs, 2 antlers with 6 tips each, 12 ghost-fire blades (1 per tip), 5 ribs per side, 2 ears, 2 eyes.

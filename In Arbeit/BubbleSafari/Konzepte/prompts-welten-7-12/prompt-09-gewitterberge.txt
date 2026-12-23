@@ -1,0 +1,119 @@
+You will create a SERIES of 7 images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image write only one short line "Done: <file name> - next: <next file name>".
+When I write "next", create the next image. Never skip a pet, never put two pets into one image, never change the order.
+Each image is a character design reference sheet for a 3D game pet that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (vorlage-09-gewitterberge.png): the pet DESIGNS of the world "Thunder Mountains". Top row "PETS" = 6 pets standing side by side, bottom "BOSS" = one big pet.
+  Each pet below says which figure to use. Keep that figure's design idea, colours and mood. Ignore all loose sparks, smoke,
+  floating cubes, swirls, lightning and glow haze around the figures.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+JOB LIST:
+1. ansichten-sturmfalke.webp - PET 1, STORM FALCON
+2. ansichten-blitzigel.webp - PET 2, LIGHTNING HEDGEHOG
+3. ansichten-donnerwidder.webp - PET 3, THUNDER RAM
+4. ansichten-blitzpanther.webp - PET 4, LIGHTNING PANTHER
+5. ansichten-sturmstier.webp - PET 5, STORM BULL
+6. ansichten-donnerdrache.webp - PET 6, THUNDER DRAGON
+7. ansichten-wolkengreif.webp - PET 7, CLOUD GRIFFIN
+
+RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- FLAMES, GHOST FIRE and LIGHTNING are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- glowing cracks are thin clean lines or small squares BETWEEN the blocks, on less than 10% of the surface
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: stormy, electric, proud - blue armour, gold and lightning. Fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 7 PETS:
+
+PET 1 - STORM FALCON (common)
+- DESIGN SOURCE: PETS row, figure 1 of 6 counted from the left.
+- SUBJECT: compact falcon standing on two strong yellow legs, dark blue back and wings, red-brown chest with a cream throat, silver swept-back head feathers, wings half opened to the sides with gold edges, short fan tail.
+- FACE: sharp glowing yellow eyes under heavy silver brow feathers angled down, big hooked golden beak, closed.
+- PALETTE: MAIN storm blue #2E4796 ~55% | SECOND rust red #B5432E (chest) ~25% | ACCENT gold #FFC21A (beak, legs, wing edges) ~10% | EXTRA silver #D5DAE6 (head) | GLOW #FFE95C (eyes, one zigzag line per wing), only there.
+- CALLOUTS: WING (front side) | FOOT with talons | TAIL FAN
+- FIXED STATES: wings half open and symmetric, beak closed, both feet on the ground.
+- COUNTS: 2 wings with 7 long feathers each, 5 tail feathers, 2 legs, 3 front toes + 1 back toe per foot, 2 eyes.
+
+PET 2 - LIGHTNING HEDGEHOG (common)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: sturdy little hedgehog on four short legs, slate-blue body, back covered with thick pointed spikes in neat rows: dark blue spikes, and between them golden zigzag lightning-shaped spikes, light grey face and belly, two copper armour bands around the front legs.
+- FACE: glowing yellow eyes, thick brows angled down, dark nose, cheeky closed mouth with one fang on each side.
+- PALETTE: MAIN slate blue #3D5088 ~55% | SECOND cloud grey #C9D2E3 (face, belly) ~25% | ACCENT lightning gold #FFC933 (zigzag spikes) ~10% | EXTRA copper #B8703A (leg bands, claws) | GLOW #FFF27A (eyes, tips of the zigzag spikes), only there.
+- CALLOUTS: ZIGZAG SPIKE | BACK SPIKES (from above) | FRONT PAW with band
+- FIXED STATES: mouth closed, all feet on the ground.
+- COUNTS: 4 legs, 4 claws per foot, 2 ears, 2 eyes, 2 fangs, 7 golden zigzag spikes, 2 leg bands.
+
+PET 3 - THUNDER RAM (uncommon)
+- DESIGN SOURCE: PETS row, figure 2 of 6 counted from the left.
+- SUBJECT: strong ram on four sturdy legs, thick light grey cloud-like wool built from chunky blocks, two huge spiral horns in dark blue with golden lightning lines, golden breastplate, blue armour knees, dark hooves.
+- FACE: glowing cyan eyes, brows angled down, grey muzzle, closed stubborn mouth.
+- PALETTE: MAIN cloud grey #CDD3E0 ~55% | SECOND thunder blue #3550B0 (horns, knees) ~25% | ACCENT gold #FFC21A (breastplate, horn rims) ~10% | EXTRA slate #4B5470 (face, hooves) | GLOW #FFE95C (horn lines) and cyan #6FE8FF (eyes), only there.
+- CALLOUTS: HORN (one spiral, from the side) | BREASTPLATE | HOOF + KNEE
+- FIXED STATES: mouth closed, head level, all hooves on the ground.
+- COUNTS: 4 legs, 2 spiral horns with 1.5 turns each, 2 ears, 2 eyes.
+
+PET 4 - LIGHTNING PANTHER (rare)
+- DESIGN SOURCE: PETS row, figure 3 of 6 counted from the left.
+- SUBJECT: muscular panther in a low prowling stance, deep royal-blue body blocks, bold solid yellow lightning-bolt markings on shoulders, flanks and thighs, a short mane of dark blue spikes, long tail curving up and ending in a lightning-shaped golden tip.
+- FACE: narrow glowing yellow eyes, brows angled down, snarling open mouth with white fangs, dark nose, two rounded ears.
+- PALETTE: MAIN royal blue #2450B8 ~55% | SECOND navy #1F2F66 (mane, legs) ~25% | ACCENT lightning yellow #FFD02E (bolt markings, tail tip) ~10% | EXTRA sky blue #69B4F5 (muzzle, chest) | GLOW #FFF27A (eyes, core of the bolts), only there.
+- CALLOUTS: SHOULDER BOLT | TAIL TIP | FRONT PAW
+- FIXED STATES: mouth OPEN, body low, all paws on the ground, tail up.
+- COUNTS: 4 legs, 4 claws per paw, 2 ears, 2 eyes, 4 fangs, 3 bolt markings per side, 1 tail.
+
+PET 5 - STORM BULL (epic)
+- DESIGN SOURCE: PETS row, figure 5 of 6 counted from the left.
+- SUBJECT: massive storm bull with a huge shoulder hump, dark slate shaggy fur blocks, two big upward-curved horns with solid golden lightning blades at the tips, blue glowing armour bands around all four legs, gold nose ring, heavy hooves, short tail with a tuft.
+- FACE: glowing yellow eyes under heavy fur brows angled down, wide dark muzzle, closed mouth, angry snort look.
+- PALETTE: MAIN slate #4A4B5E ~55% | SECOND dark brown-grey #332F3B (hump mane, face) ~25% | ACCENT gold #FFC21A (horn tips, nose ring) ~10% | EXTRA electric blue #3FA9F5 (leg bands) | GLOW #FFE95C (horn blades, eyes), only there.
+- CALLOUTS: HORN with lightning blade | LEG BAND + HOOF | SHOULDER MANE
+- FIXED STATES: mouth closed, head slightly lowered, all hooves on the ground.
+- COUNTS: 4 legs, 2 horns, 2 ears, 2 eyes, 4 leg bands, 1 nose ring, 1 tail.
+
+PET 6 - THUNDER DRAGON (legendary)
+- DESIGN SOURCE: PETS row, figure 6 of 6 counted from the left (make it ONE head with ONE neck, even if image A looks like more).
+- SUBJECT: proud slim dragon standing on four legs, royal-blue scale plates, pale silver belly plates, long raised neck, two big wings raised in a V with violet-blue membranes and golden bones, a row of cyan crystal spikes along neck and back, long tail ending in a golden lightning-shaped blade.
+- FACE: glowing cyan eyes, two long swept-back cyan horns, brows angled down, open mouth with teeth, silver jaw.
+- PALETTE: MAIN royal blue #2B47B5 ~55% | SECOND silver #D9DDEA (belly, jaw) ~25% | ACCENT gold #FFC21A (wing bones, tail blade, claws) ~10% | EXTRA membrane violet #5A4FC0 (wing skin) | GLOW #7DEBFF (eyes, back crystals), only there.
+- CALLOUTS: WING (front side) | TAIL BLADE | FRONT CLAW
+- FIXED STATES: mouth OPEN, wings raised in a V, whole wingspan not wider than 1.5x the body height, all feet on the ground.
+- COUNTS: exactly 1 head, 4 legs, 2 wings with 4 bones each, 2 horns, 2 eyes, 4 claws per foot, 9 back crystals.
+
+PET 7 - CLOUD GRIFFIN (mythic)
+- DESIGN SOURCE: the BOSS figure of image A.
+- SUBJECT: majestic royal griffin on four legs, front legs with golden eagle talons, back legs with lion paws, thick white feather mane, navy-blue body with golden armour bands and shoulder plates, two huge wings raised in a V: navy feathers with blue crystal tips and golden leading edges, one bold golden lightning line on each wing, golden crown-like head crest with blue crystals, lion tail ending in blue feather blades.
+- FACE: glowing cyan eyes, golden brow plates angled down, big white-gold hooked beak, closed, royal look.
+- PALETTE: MAIN navy blue #27397E ~55% | SECOND cloud white #EEF1F8 (mane, face) ~25% | ACCENT gold #FFC21A (armour, crest, talons) ~10% | EXTRA crystal blue #3E8EF0 (feather tips, crest gems) | GLOW #8CF0FF (eyes) and yellow #FFE95C (wing lightning), only there.
+- CALLOUTS: WING (front side) | FRONT TALON + BAND | HEAD CREST
+- FIXED STATES: beak closed, wings raised in a V, whole wingspan not wider than 1.6x the body height, all feet on the ground.
+- COUNTS: 4 legs, 2 wings with 9 long feathers each, 2 eyes, 2 ear feathers, 4 leg bands, 3 crest gems, 1 tail.

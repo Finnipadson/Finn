@@ -1,0 +1,120 @@
+You will create a SERIES of 7 images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image write only one short line "Done: <file name> - next: <next file name>".
+When I write "next", create the next image. Never skip a pet, never put two pets into one image, never change the order.
+Each image is a character design reference sheet for a 3D game pet that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (vorlage-10-tiefsee.png): the pet DESIGNS of the world "Deep Sea Trench". Top row "PETS" = 6 pets standing side by side, bottom "BOSS" = one big pet.
+  Each pet below says which figure to use. Keep that figure's design idea, colours and mood. Ignore all loose sparks, smoke,
+  floating cubes, swirls, lightning and glow haze around the figures.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+JOB LIST:
+1. ansichten-stachelkugelfisch.webp - PET 1, SPIKED PUFFERFISH
+2. ansichten-leuchtkrabbe.webp - PET 2, GLOW CRAB
+3. ansichten-korallenschildkroete.webp - PET 3, CORAL TURTLE
+4. ansichten-riesenaal.webp - PET 4, GIANT EEL
+5. ansichten-panzerhai.webp - PET 5, ARMOURED SHARK
+6. ansichten-krake.webp - PET 6, KRAKEN
+7. ansichten-anglerfisch.webp - PET 7, ABYSS ANGLERFISH
+
+RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- FLAMES, GHOST FIRE and LIGHTNING are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- glowing cracks are thin clean lines or small squares BETWEEN the blocks, on less than 10% of the surface
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: deep, dark, alien - armoured sea monsters with bioluminescent dots. Fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 7 PETS:
+
+PET 1 - SPIKED PUFFERFISH (common)
+- DESIGN SOURCE: PETS row, figure 4 of 6 counted from the left.
+- SUBJECT: ball-shaped pufferfish hovering just above the ground, violet-blue upper half, pale lilac belly, thick cone spikes in neat rows all over the body, two small side fins, one dorsal fin, one small tail fin.
+- FACE: big angry glowing cyan eyes, thick brows angled down, thick pouting lips with 2 square teeth.
+- PALETTE: MAIN violet blue #4A55C8 ~55% | SECOND pale lilac #D9C9F2 (belly) ~25% | ACCENT spike pink #E07AC8 (spike tips) ~10% | EXTRA deep navy #28306E (fins, lips) | GLOW #7DF3FF (eyes, 6 small dots per side), only there.
+- CALLOUTS: SPIKES (close-up of one row) | SIDE FIN | TAIL FIN
+- FIXED STATES: inflated round body, mouth closed, hovering at the same height in all views.
+- COUNTS: 2 eyes, 2 side fins, 1 dorsal fin, 1 tail fin, 2 teeth, 6 glow dots per side.
+
+PET 2 - GLOW CRAB (common)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: wide low deep-sea crab, dark teal armoured shell with a ridge of short spikes, two big heavy claws of the same size held in front, thin jointed legs, two short eye stalks, cyan glowing dots in a curved row on the shell.
+- FACE: eyes on short stalks: glowing cyan with small dark brow plates angled down, small dark mouth with two mouth plates.
+- PALETTE: MAIN dark teal #1F6470 ~55% | SECOND deep navy #24305F (legs, shell rim) ~25% | ACCENT coral red #E8584F (claw tips, spikes) ~10% | EXTRA sand #E3CDA0 (belly, claw inside) | GLOW #7DF3FF (eyes, shell dots), only there.
+- CALLOUTS: CLAW (open, from the front) | SHELL (from above) | LEG
+- FIXED STATES: both claws half OPEN and in front of the body, all legs on the ground.
+- COUNTS: 2 claws, 6 walking legs (3 per side), 2 eye stalks, 7 shell dots, 6 shell spikes.
+
+PET 3 - CORAL TURTLE (uncommon)
+- DESIGN SOURCE: PETS row, figure 5 of 6 counted from the left.
+- SUBJECT: sturdy old sea turtle standing on four thick legs, green-teal skin blocks, brown shell with golden rim plates, a small coral reef growing on top of the shell: pink, violet and blue coral branches as solid blocks, armoured forehead.
+- FACE: calm but fierce glowing yellow eyes, heavy lids angled down, strong beak mouth, closed.
+- PALETTE: MAIN sea green #3E9C82 ~55% | SECOND shell brown #6A4B3A (shell) ~25% | ACCENT coral pink #F0609A (corals) ~10% | EXTRA gold #E2B04A (shell rim) and coral violet #8A5BD0 | GLOW #7DF3FF (tips of the blue corals), only there.
+- CALLOUTS: CORAL REEF (from the side) | SHELL RIM | FRONT FOOT
+- FIXED STATES: mouth closed, all feet on the ground.
+- COUNTS: 4 legs, 4 claws per foot, 2 eyes, 1 short tail, 7 coral branches (3 pink, 2 violet, 2 blue).
+
+PET 4 - GIANT EEL (rare)
+- DESIGN SOURCE: PETS row, figure 3 of 6 counted from the left.
+- SUBJECT: long powerful electric eel, body resting on the ground in ONE clean S-curve, neck and head raised, dark blue back plates, pale yellow-green belly, a continuous spiky fin crest along the whole back, cyan zigzag line along each side, leaf-shaped tail fin.
+- FACE: narrow glowing cyan eyes, brow fins angled down, long open jaws with 8 sharp teeth.
+- PALETTE: MAIN deep blue #24409C ~55% | SECOND pale lime #DDE6A0 (belly) ~25% | ACCENT aqua #2FB8D6 (fin crest, tail fin) ~10% | EXTRA navy #1D2856 (back plates) | GLOW #7DF3FF (eyes, side line), only there.
+- CALLOUTS: FIN CREST | SIDE LINE (body segment from the side) | TAIL FIN
+- FIXED STATES: mouth OPEN, one flat S-curve, head raised.
+- COUNTS: 1 head, 2 eyes, 8 visible teeth, 2 small side fins behind the head, 1 tail fin.
+- ASYMMETRIC: the S-curve starts to the pet's LEFT: the TOP VIEW decides, all other views must match it.
+
+PET 5 - ARMOURED SHARK (epic)
+- DESIGN SOURCE: PETS row, figure 2 of 6 counted from the left.
+- SUBJECT: stocky shark that stands on four short strong clawed fin-legs, steel-blue armour plates with rivets over head, back and shoulders, white belly, tall dorsal fin with an armour edge, strong upright tail fin, three gill slits per side.
+- FACE: small glowing cyan eyes under an armoured brow angled down, wide open jaws with two rows of white triangular teeth.
+- PALETTE: MAIN steel blue #5F7FA8 ~55% | SECOND belly white #EEF2F6 (belly, lower jaw) ~25% | ACCENT dark armour #34435F (plates) ~10% | EXTRA brass #C9A04A (rivets, claw tips) | GLOW #7DF3FF (eyes, gill slits), only there.
+- CALLOUTS: JAWS (from the front) | DORSAL FIN | FRONT FIN-LEG
+- FIXED STATES: mouth OPEN, all four fin-legs on the ground, tail fin upright.
+- COUNTS: 4 fin-legs, 3 claws per foot, 1 dorsal fin, 1 tail fin, 2 eyes, 3 gill slits per side, 10 upper and 8 lower teeth.
+
+PET 6 - KRAKEN (legendary)
+- DESIGN SOURCE: PETS row, figure 6 of 6 counted from the left.
+- SUBJECT: towering kraken with a tall armoured pointed head, deep blue plates, eight thick tentacles spread like a star and standing on their curled tips, glowing cyan suckers on the inner side of the tentacles, short crown of 5 blue crystal spikes on the head.
+- FACE: big slanted glowing cyan eyes, heavy brow plates angled down, small dark beak between the tentacles.
+- PALETTE: MAIN ocean blue #2C4FB8 ~55% | SECOND dark navy #1E2A60 (head plates, brows) ~25% | ACCENT aqua #35C4E0 (crystal crown, tentacle bands) ~10% | EXTRA pale violet #A9A0E8 (inner side of the tentacles) | GLOW #7DF3FF (eyes, suckers), only there.
+- CALLOUTS: TENTACLE TIP with suckers | CRYSTAL CROWN | TENTACLE ROOTS (from the front)
+- FIXED STATES: head upright, tentacles in the same position in every view, clear gaps between them.
+- COUNTS: exactly 8 tentacles (4 per side), 2 eyes, 5 crown spikes, 8 suckers per tentacle.
+
+PET 7 - ABYSS ANGLERFISH (mythic)
+- DESIGN SOURCE: the BOSS figure of image A.
+- SUBJECT: monstrous round anglerfish king standing on four short clawed fin-legs, gigantic mouth taking up half of the body, dark blue armour plates, a long curved rod from the forehead with a glowing cyan lantern cube hanging in front of the face, fan-shaped aqua fins with solid pointed rays on back, sides and tail, a row of glowing cyan squares along the lower jaw.
+- FACE: blazing orange-yellow slanted eyes, massive brow plates angled down, gigantic open mouth with long ivory fangs above and below, dark red inside.
+- PALETTE: MAIN abyss blue #2A3A86 ~55% | SECOND aqua #2CC6CF (fins) ~25% | ACCENT ivory #F0DDB4 (fangs, claws) ~10% | EXTRA violet #5B4BB0 (lower jaw, belly) | GLOW #7DF3FF (lantern, jaw squares) and orange #FFB52E (eyes), only there.
+- CALLOUTS: LANTERN + ROD | JAWS (from the front) | BACK FIN
+- FIXED STATES: mouth WIDE OPEN, lantern hangs centred in front of the forehead, all feet on the ground.
+- COUNTS: 4 fin-legs, 3 claws per foot, 2 eyes, 1 lantern, 10 upper and 10 lower fangs, 7 back fin rays, 5 jaw squares.

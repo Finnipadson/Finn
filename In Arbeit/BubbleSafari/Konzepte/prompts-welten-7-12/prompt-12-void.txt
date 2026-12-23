@@ -1,0 +1,119 @@
+You will create a SERIES of 7 images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image write only one short line "Done: <file name> - next: <next file name>".
+When I write "next", create the next image. Never skip a pet, never put two pets into one image, never change the order.
+Each image is a character design reference sheet for a 3D game pet that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (vorlage-12-void.png): the pet DESIGNS of the world "The Void". Top row "PETS" = 6 pets standing side by side, bottom "BOSS" = one big pet.
+  Each pet below says which figure to use. Keep that figure's design idea, colours and mood. Ignore all loose sparks, smoke,
+  floating cubes, swirls, lightning and glow haze around the figures.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+JOB LIST:
+1. ansichten-schattenkatze.webp - PET 1, SHADOW CAT
+2. ansichten-rissrochen.webp - PET 2, RIFT RAY
+3. ansichten-vielaugenspinne.webp - PET 3, MANY-EYED SPIDER
+4. ansichten-voidwurm.webp - PET 4, VOID WURM
+5. ansichten-voidhirsch.webp - PET 5, VOID STAG
+6. ansichten-sternenfresserwal.webp - PET 6, STAR-EATER WHALE
+7. ansichten-voidbehemoth.webp - PET 7, VOID BEHEMOTH
+
+RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- FLAMES, GHOST FIRE and LIGHTNING are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- glowing cracks are thin clean lines or small squares BETWEEN the blocks, on less than 10% of the surface
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: otherworldly, cosmic, powerful - dark violet stone with magenta energy. Fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 7 PETS:
+
+PET 1 - SHADOW CAT (common)
+- DESIGN SOURCE: PETS row, figure 1 of 6 counted from the left.
+- SUBJECT: sleek strong cat in a low stalking pose, dark violet fur blocks, magenta cracks on shoulders and thighs, a ridge of solid violet flame blades along the spine, long tail held up and ending in a violet flame blade, pointed ears.
+- FACE: narrow glowing magenta eyes, brows angled down, snarling mouth with 4 white fangs, small dark nose.
+- PALETTE: MAIN void violet #4B3578 ~55% | SECOND deep indigo #2F2653 (legs, mask) ~25% | ACCENT flame violet #9B4DF0 (spine and tail blades) ~10% | EXTRA pale lilac #CDB8F5 (chest, claws) | GLOW #FF6BF5 (eyes, cracks), only there.
+- CALLOUTS: SPINE BLADES | TAIL TIP | FRONT PAW
+- FIXED STATES: mouth OPEN, tail up, all paws on the ground.
+- COUNTS: 4 legs, 4 claws per paw, 2 ears, 2 eyes, 4 fangs, 7 spine blades, 1 tail.
+
+PET 2 - RIFT RAY (common)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: hovering manta ray, broad flat diamond-shaped body, wing fins curved slightly up at the tips, dark violet armour plates on top, lilac belly, one glowing zigzag crack down the middle of the back like a rift in space, long thin tail with a crystal stinger, two short horn fins at the front.
+- FACE: two slanted glowing magenta eyes on the front edge, brow plates angled down, wide thin mouth with small teeth.
+- PALETTE: MAIN void violet #4B3578 ~55% | SECOND pale lilac #BFA8EE (belly, wing edges) ~25% | ACCENT crystal purple #8B4FE3 (stinger, horn fins) ~10% | EXTRA deep indigo #2F2653 (plate shadows) | GLOW #FF6BF5 (eyes, back rift), only there.
+- CALLOUTS: BACK RIFT (from above) | WING TIP | TAIL STINGER
+- FIXED STATES: hovering flat at the same height in all views, wing tips slightly up, mouth closed.
+- COUNTS: 2 wing fins, 2 horn fins, 2 eyes, 1 tail, 1 stinger, 1 rift line.
+
+PET 3 - MANY-EYED SPIDER (uncommon)
+- DESIGN SOURCE: PETS row, figure 3 of 6 counted from the left.
+- SUBJECT: stocky void spider, round armoured body with a separate big rear part, dark violet plates, eight strong jointed legs with high knees and pointed crystal tips, a row of short crystal spikes on the rear part.
+- FACE: one big round magenta eye in the middle and 4 smaller glowing eyes around it (2 per side), brow plate angled down, two short lilac fangs.
+- PALETTE: MAIN void violet #4B3578 ~55% | SECOND deep indigo #2F2653 (legs) ~25% | ACCENT crystal purple #8B4FE3 (leg tips, spikes) ~10% | EXTRA pale lilac #CDB8F5 (fangs, eye rims) | GLOW #FF6BF5 (eyes, plate seams), only there.
+- CALLOUTS: EYES | LEG (from the side) | REAR SPIKES
+- FIXED STATES: all eight leg tips on the ground, legs evenly spread with clear gaps.
+- COUNTS: exactly 8 legs (4 per side), exactly 5 eyes (1 big, 4 small), 2 fangs, 6 rear spikes.
+
+PET 4 - VOID WURM (rare)
+- DESIGN SOURCE: PETS row, figure 2 of 6 counted from the left.
+- SUBJECT: thick armoured wurm, lower body resting on the ground in one short curve, front body raised upright, overlapping dark violet ring plates, a crown of 6 backward-pointing crystal horns around the head, lilac belly plates, pointed tail with a crystal tip.
+- FACE: two slanted glowing cyan eyes and one small magenta eye in the forehead, brow plates angled down, open jaws with 6 long fangs.
+- PALETTE: MAIN void violet #4B3578 ~55% | SECOND pale lilac #BFA8EE (belly plates) ~25% | ACCENT crystal purple #8B4FE3 (horns, tail tip) ~10% | EXTRA deep indigo #2F2653 (ring shadows) | GLOW #6FE8FF (two eyes) and #FF6BF5 (forehead eye, ring seams), only there.
+- CALLOUTS: HORN CROWN | RING PLATES (from the side) | TAIL TIP
+- FIXED STATES: mouth OPEN, front body raised, tail lying behind the body on the centre line.
+- COUNTS: 1 head, 3 eyes (2 cyan, 1 magenta), 6 horns, 6 fangs, 10 ring plates.
+
+PET 5 - VOID STAG (epic)
+- DESIGN SOURCE: PETS row, figure 5 of 6 counted from the left.
+- SUBJECT: elegant tall stag on four slim strong legs, dark violet fur blocks, a thick chest mane of indigo blades, two big antlers that turn from violet crystal into solid magenta flame blades at the tips, a line of small glowing star squares along the back, crystal hooves, short flame tail.
+- FACE: calm but dangerous glowing magenta eyes, brows angled down, closed mouth, pointed ears.
+- PALETTE: MAIN void violet #553C88 ~55% | SECOND deep indigo #2F2653 (mane, lower legs) ~25% | ACCENT crystal purple #9B4DF0 (antlers, hooves) ~10% | EXTRA pale lilac #CDB8F5 (muzzle, belly) | GLOW #FF6BF5 (eyes, antler tips, back stars), only there.
+- CALLOUTS: ANTLER (one, from the front) | CHEST MANE | HOOF
+- FIXED STATES: mouth closed, head raised, all hooves on the ground.
+- COUNTS: 4 legs, 2 antlers with 5 tips each, 2 ears, 2 eyes, 6 back stars, 1 tail.
+
+PET 6 - STAR-EATER WHALE (legendary)
+- DESIGN SOURCE: PETS row, figure 4 of 6 counted from the left (show it hovering level, not jumping).
+- SUBJECT: huge cosmic whale hovering level above the ground, back made of indigo-blue armour plates with small glowing star squares, pale lilac grooved belly, two long side fins, one small dorsal fin, broad crystal tail fluke slightly raised, magenta seams between the plates.
+- FACE: slanted glowing magenta eyes, brow plates angled down, wide slightly open mouth with a row of blunt white teeth.
+- PALETTE: MAIN cosmic indigo #3A3F96 ~55% | SECOND pale lilac #C9BEF2 (belly) ~25% | ACCENT crystal violet #8B4FE3 (fluke, fin edges) ~10% | EXTRA dark violet #35265E (back ridge) | GLOW #7FE3FF (stars) and #FF6BF5 (eyes, seams), only there.
+- CALLOUTS: TAIL FLUKE (from above) | SIDE FIN | BELLY GROOVES
+- FIXED STATES: body level, mouth slightly open, hovering at the same height in all views.
+- COUNTS: 2 side fins, 1 dorsal fin, 1 tail fluke with 2 lobes, 2 eyes, 12 upper teeth, 8 star squares per side.
+
+PET 7 - VOID BEHEMOTH (mythic)
+- DESIGN SOURCE: the BOSS figure of image A.
+- SUBJECT: colossal four-legged void beast, front body much bigger than the back, massive pillar legs of dark violet stone blocks, a round black hole in the middle of the chest framed by a bright magenta ring, two gigantic branching crystal horns, magenta energy bands around all four legs, crystal spikes on the shoulders, thick segmented tail.
+- FACE: blazing magenta slanted eyes, huge stone brows angled down, heavy closed jaw with 4 crystal fangs.
+- PALETTE: MAIN void violet #4B3578 ~55% | SECOND deep indigo #2F2653 (legs, jaw) ~25% | ACCENT crystal purple #9B4DF0 (horns, shoulder spikes, fangs) ~10% | EXTRA black #120C1F (inside of the chest hole only) | GLOW #FF6BF5 (chest ring, eyes, leg bands), only there.
+- CALLOUTS: CHEST BLACK HOLE | HORN (one, from the front) | FRONT FOOT with band
+- FIXED STATES: mouth closed with fangs visible, all feet on the ground, no floating stones, no swirl around the body.
+- COUNTS: 4 legs, 3 toes per foot, 2 horns with 5 tips each, 2 eyes, 4 fangs, 1 chest hole, 4 leg bands, 3 shoulder spikes per side, 1 tail.

@@ -1,0 +1,120 @@
+You will create a SERIES of 7 images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image write only one short line "Done: <file name> - next: <next file name>".
+When I write "next", create the next image. Never skip a pet, never put two pets into one image, never change the order.
+Each image is a character design reference sheet for a 3D game pet that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (vorlage-07-vulkan.png): the pet DESIGNS of the world "Volcano". Top row "PETS" = 6 pets standing side by side, bottom "BOSS" = one big pet.
+  Each pet below says which figure to use. Keep that figure's design idea, colours and mood. Ignore all loose sparks, smoke,
+  floating cubes, swirls, lightning and glow haze around the figures.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+JOB LIST:
+1. ansichten-lavasalamander.webp - PET 1, LAVA SALAMANDER
+2. ansichten-magmakaefer.webp - PET 2, MAGMA BEETLE
+3. ansichten-flammenschlange.webp - PET 3, FLAME SERPENT
+4. ansichten-feuerwolf.webp - PET 4, FIRE WOLF
+5. ansichten-obsidiannashorn.webp - PET 5, OBSIDIAN RHINO
+6. ansichten-phoenix.webp - PET 6, PHOENIX
+7. ansichten-vulkantitan.webp - PET 7, VOLCANO TITAN
+
+RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- FLAMES, GHOST FIRE and LIGHTNING are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- glowing cracks are thin clean lines or small squares BETWEEN the blocks, on less than 10% of the surface
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: hot, armoured, dangerous - black rock with lava inside. Fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 7 PETS:
+
+PET 1 - LAVA SALAMANDER (common)
+- DESIGN SOURCE: PETS row, figure 1 of 6 counted from the left.
+- SUBJECT: low, wide salamander on four short bent legs, body of dark basalt blocks, glowing lava cracks between the back plates, a row of 7 small flame blades along the spine from the head to the tail, wide flat head, medium long tail curving slightly up.
+- FACE: small angular glowing yellow eyes, angry brow ridge angled down to the nose, wide closed mouth with a glowing orange lip line and 2 small fangs.
+- PALETTE: MAIN basalt #3A2E35 ~55% | SECOND lava orange #F2641C (lip line, toes, belly plates) ~25% | ACCENT flame yellow #FFC21A (flame tips, claws) ~10% | EXTRA dark red #8E2A1E (side blocks) | GLOW #FFB347 (cracks, eyes), only there.
+- CALLOUTS: BACK FLAMES (three blades from the side) | FRONT FOOT | TAIL
+- FIXED STATES: mouth closed, all feet on the ground.
+- COUNTS: 4 legs, 4 toes per foot, 2 eyes, 7 spine flames, 2 fangs.
+
+PET 2 - MAGMA BEETLE (common)
+- DESIGN SOURCE: PETS row, figure 2 of 6 counted from the left.
+- SUBJECT: stocky beetle with a big high domed shell made of dark basalt plates, large lava-orange patches between the plates, clear centre seam between two shell halves, small armoured head in front, two short antennae each ending in one flame blade.
+- FACE: two round glowing orange eyes under one heavy brow plate, two short curved mandibles, grim look.
+- PALETTE: MAIN basalt #3A2E35 ~55% | SECOND lava orange #F2641C (shell patches) ~25% | ACCENT flame yellow #FFC21A (antenna flames, mandible tips) ~10% | EXTRA dark red #8E2A1E (legs) | GLOW #FFB347 (eyes, shell seam), only there.
+- CALLOUTS: SHELL (from above, both halves) | ANTENNA with flame | LEG
+- FIXED STATES: shell closed, all legs on the ground.
+- COUNTS: 6 legs (3 per side), 2 antennae, 2 mandibles, 2 eyes, 2 shell halves.
+
+PET 3 - FLAME SERPENT (uncommon)
+- DESIGN SOURCE: PETS row, figure 5 of 6 counted from the left.
+- SUBJECT: thick serpent, lower body lying in one flat coil on the ground, front body raised in a clean S, dark basalt back plates, big glowing yellow-orange belly plates running along the whole front, a short crest of 5 flame blades behind the head, pointed tail tip visible beside the coil.
+- FACE: angular yellow eyes, brows angled down, wide open mouth with 4 big fangs and a dark red inside.
+- PALETTE: MAIN basalt #3A2E35 ~55% | SECOND belly amber #F59A23 (belly plates) ~25% | ACCENT lava red #D93A1C (side diamonds on the back) ~10% | EXTRA ivory #FFF0CF (fangs) | GLOW #FFC94D (eyes, thin cracks), only there.
+- CALLOUTS: HEAD CREST | BELLY PLATES (raised neck from the front) | TAIL TIP
+- FIXED STATES: mouth OPEN, neck raised, exactly one coil.
+- COUNTS: 1 head, 2 eyes, 4 fangs, 5 crest flames, 1 coil.
+- ASYMMETRIC: the tail tip lies on the pet's LEFT: FRONT = image right, BACK = image left, SIDE = near side.
+
+PET 4 - FIRE WOLF (rare)
+- DESIGN SOURCE: PETS row, figure 3 of 6 counted from the left.
+- SUBJECT: powerful wolf standing on four legs, dark rock-like fur blocks, a huge mane of flame blades in three layers (dark red outside, orange, yellow in the middle) around neck and shoulders, flame blades along the spine, bushy tail made of flame blades held up and away from the body, lava-orange paws.
+- FACE: narrow glowing yellow eyes, heavy brows angled down, snarling open mouth with white fangs, black nose, two pointed ears with orange inside.
+- PALETTE: MAIN charred brown #43313A ~55% | SECOND flame orange #F4711F (mane, tail) ~25% | ACCENT flame yellow #FFC93C (inner mane, claws) ~10% | EXTRA deep red #B3261E (outer mane) | GLOW #FFE27A (eyes, thin leg cracks), only there.
+- CALLOUTS: MANE (from the side) | TAIL | FRONT PAW
+- FIXED STATES: mouth OPEN, tail up, all paws on the ground.
+- COUNTS: 4 legs, 4 claws per paw, 2 ears, 2 eyes, 4 big fangs, 1 tail.
+
+PET 5 - OBSIDIAN RHINO (epic)
+- DESIGN SOURCE: PETS row, figure 4 of 6 counted from the left.
+- SUBJECT: massive heavy rhino, body covered by big faceted obsidian armour plates like a knight, one huge glowing lava horn on the nose and one smaller dark horn behind it, four short thick legs with lava-orange toenails, lava seams between the shoulder, back and hip plates, short tail with a stone tip.
+- FACE: small glowing orange eyes deep under a heavy forehead plate, closed grim mouth, two small ears between the plates.
+- PALETTE: MAIN obsidian #2F2A3D ~55% | SECOND stone violet-grey #5A5068 (legs, belly) ~25% | ACCENT lava orange #F2641C (nose horn, toenails) ~10% | EXTRA light facet #8C86A6 (plate edges) | GLOW #FFB347 (seams, eyes, horn core), only there.
+- CALLOUTS: HORNS (both, from the side) | SHOULDER PLATE | FRONT FOOT
+- FIXED STATES: mouth closed, head slightly lowered, all feet on the ground.
+- COUNTS: 4 legs, 3 toenails per foot, 2 horns (1 big, 1 small), 2 ears, 2 eyes.
+
+PET 6 - PHOENIX (legendary)
+- DESIGN SOURCE: PETS row, figure 6 of 6 counted from the left.
+- SUBJECT: majestic phoenix standing on two golden legs, chest out, two big wings raised in a V beside the body (red at the shoulder, orange, yellow feather tips), a crest of 5 flame feathers on the head, a long tail of 5 flame feathers hanging down behind and curving to the ground, golden collar of small feathers.
+- FACE: sharp glowing white-yellow eyes with dark brow feathers angled down, strong curved golden beak, closed, proud look.
+- PALETTE: MAIN phoenix red #D7301F ~55% | SECOND flame orange #F98A1E (wing middle, belly) ~25% | ACCENT gold #FFC21A (beak, legs, feather tips) ~10% | EXTRA dark crimson #8A1A1F (shoulders, brows) | GLOW #FFF1A8 (eyes, tips of the tail feathers), only there.
+- CALLOUTS: WING (one wing, front side) | TAIL FEATHER | FOOT with talons
+- FIXED STATES: wings raised in a V, whole wingspan not wider than 1.4x the body height, beak closed, both feet on the ground.
+- COUNTS: 2 wings with 8 long feathers each, 5 crest feathers, 5 tail feathers, 2 legs, 3 front toes + 1 back toe per foot, 2 eyes.
+
+PET 7 - VOLCANO TITAN (mythic)
+- DESIGN SOURCE: the BOSS figure of image A.
+- SUBJECT: gigantic volcano lizard on four massive pillar legs, body of huge dark basalt blocks shaped like a mountain, a double row of glowing red-orange crystal spikes along the back with the biggest spike above the shoulders, broad lava channels running from the back down the shoulders, glowing underbelly, thick tail curving up with spikes, stone collar plates around the neck.
+- FACE: narrow blazing yellow eyes turned to the outer corners, massive brow ridge angled down, closed heavy jaw with 6 big lava-tipped fangs sticking out.
+- PALETTE: MAIN basalt #372C34 ~55% | SECOND ember stone #7A3B2C (legs, belly) ~25% | ACCENT lava orange #F2641C (back spikes, toes) ~10% | EXTRA magma red #C4281B (spike bases) | GLOW #FFC04D (lava channels, eyes), only there.
+- CALLOUTS: BACK SPIKES (from the side) | FRONT FOOT | TAIL
+- FIXED STATES: mouth closed with fangs visible, tail curved up, all feet on the ground.
+- COUNTS: 4 legs, 4 toes per foot, 2 eyes, 6 visible fangs, 2 rows of 6 back spikes.
