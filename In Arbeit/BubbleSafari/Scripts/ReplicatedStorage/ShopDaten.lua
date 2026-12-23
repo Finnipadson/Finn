@@ -17,7 +17,8 @@ S.ARTIKEL = {
 	{ key = "Glueckstrank", id = 3749906543, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Trank", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 900, zufall = true, chancen = true },
 	{ key = "Glueckstrank3", id = 3749906609, preis = 69, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Trank3", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
 	{ key = "Trainingstrank", id = 3749906616, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "TrankBlau", farbe = rgb(92, 26, 176), boost = "Training", sek = 900 },
-	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Boosts", name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBall", farbe = rgb(92, 26, 176), super = 1, zufall = true, chancen = true },
+	-- Super-Puster: nicht mehr im Shop (Gluecks-Puster ersetzt ihn). Der Eintrag bleibt fuer noch offene Belege, vorhandene kann man aufbrauchen.
+	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Alt", alt = true, name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBall", farbe = rgb(92, 26, 176), super = 1, zufall = true, chancen = true },
 	-- Gluecks-Puster: ein Wurf mit x3 Chance auf Legendaer und Mythisch (S.glueckPuster). Nicht einfach mehr Glueck: das ist in den hinteren Welten schon ausgereizt.
 	{ key = "Puster1", id = 0, preis = 15, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
 	{ key = "Puster3", id = 0, preis = 39, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },

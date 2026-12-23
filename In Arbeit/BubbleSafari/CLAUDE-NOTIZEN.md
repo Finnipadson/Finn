@@ -506,3 +506,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Pässe verschenken** geht bei Roblox nur über eigene Artikel: `PASS_GESCHENK_IDS` in `ShopDaten`, noch 0 („Bald!“). Geschenkter Pass = `d.PassGeschenkt[key]`. Hat der Beschenkte ihn schon, gibt es drei Stunden Einkommen.
 - **Test:** `TestStand` setzen, dann Attribut `TestGeschenk` = Artikel-key (beschenkt sich selbst, ganzer Weg übers Postfach).
 - **Offen:** mit zwei echten Spielern testen, 10 Artikel anlegen (4 Glücks-Puster, Schatztruhe, 5 Pass-Geschenke).
+- **Nachtrag (Wunsch von Finn):** Shop wieder zum Scrollen: alle Abschnitte untereinander, Reiter springen hin und folgen dem Scrollen (`reiterFaerben`). `CanvasPosition` zählt in echten Pixeln, also Abschnitt × `Skala.Scale`. **Super-Puster nicht mehr zu kaufen** (`alt = true` in `ShopDaten`), der Eintrag bleibt für offene Belege; vorhandene kann man noch aufbrauchen, nur dann steht er auch im Chancen-Fenster.

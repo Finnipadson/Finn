@@ -63,6 +63,9 @@ do
 		for _, e in S.nurEpisch(a) do s[e.id] = e.p end
 		for _, e in S.glueckPuster(a) do g[e.id] = e.p end
 		local SP = { { 0.29, "Jetzt (x" .. jetzt .. ")", rgb(255, 255, 255) }, { 0.465, "Mit Glück (x" .. mehr .. ")", rgb(150, 255, 120) }, { 0.64, "Glücks-Puster", rgb(120, 235, 255) }, { 0.815, "Super-Puster", rgb(255, 214, 90) } }
+		if attr("SuperPuster", 0) < 1 then -- gibt es nicht mehr zu kaufen: nur zeigen, wer noch welche hat
+			SP = { { 0.31, SP[1][2], SP[1][3] }, { 0.54, SP[2][2], SP[2][3] }, { 0.77, SP[3][2], SP[3][3] } }
+		end
 		text({ Size = UDim2.new(0.27, 0, 0, 24), Position = UDim2.fromOffset(12, 75), Text = b.name, TextXAlignment = LINKS, Parent = chancenInhalt })
 		for _, x in SP do text({ Size = UDim2.new(0.17, 0, 0, 22), Position = UDim2.new(x[1], 0, 0, 76), Text = x[2], TextColor3 = x[3], Parent = chancenInhalt }) end
 		for i, e in a do
@@ -70,6 +73,7 @@ do
 			local z = N.zeile({ Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 106 + (i - 1) * 46), Parent = chancenInhalt }, nil, 10)
 			text({ Size = UDim2.new(0.27, 0, 0, 24), Position = UDim2.fromOffset(14, 8), Text = t.name, TextColor3 = D.Seltenheit[t.selten].farbe, TextXAlignment = LINKS, Parent = z })
 			for k, w in { e.p, c[i].p, g[e.id], s[e.id] or 0 } do
+				if not SP[k] then break end
 				text({ Size = UDim2.new(0.17, 0, 0, 22), Position = UDim2.new(SP[k][1], 0, 0, 9), Text = prozent(w), TextColor3 = SP[k][3], Parent = z })
 			end
 		end
@@ -112,7 +116,7 @@ for _, x in shopFenster.Koerper:GetDescendants() do
 end
 neu("ImageLabel", { Name = "Noppen", Size = UDim2.new(1, -10, 1, -14), Position = UDim2.fromOffset(5, 5), BackgroundTransparency = 1, Image = N.KACHEL, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(38, 38), ImageTransparency = 0.5, ZIndex = 2, Parent = shopKopf }, { N.ecke(14) })
 shopKopf.Titel.Size, shopKopf.Titel.Position = UDim2.fromOffset(260, 60), UDim2.fromOffset(88, 4)
-local shopSeite = neu("Frame", { Name = "Seite", Size = UDim2.fromOffset(960, 468), Position = UDim2.fromOffset(0, 68), BackgroundTransparency = 1, Parent = shopInhalt })
+local shopSeite = neu("ScrollingFrame", { Name = "Seite", Size = UDim2.fromOffset(980, 470), Position = UDim2.fromOffset(-8, 66), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 11, ScrollBarImageColor3 = rgb(170, 110, 255), ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), Parent = shopInhalt })
 local preise = {} -- [key] = Preis laut Roblox (kann je Spieler abweichen)
 local STRAHLEN = "rbxassetid://71061019935447" -- UI/strahlen.py
 local BAND_FARBE = { Gut = rgb(40, 150, 255), Super = rgb(255, 150, 30), Best = WEISS }
@@ -165,9 +169,6 @@ local function karte(e, x, y, w, h)
 	text({ Name = "Text", Size = UDim2.new(1, r, 0, if klein then 60 else 56), Position = UDim2.fromOffset(tx, if klein then 74 else 80), Text = e.text, TextWrapped = true, TextScaled = false, TextSize = if klein then 18 else 23, ZIndex = 5, Parent = k })
 	kaufKnopf(e, k, { Size = UDim2.new(1, r, 0, if klein then 54 else 60), Position = UDim2.new(0, tx, 1, if klein then -70 else -80) })
 	if e.chancen then chancenKnopf(k, { Size = UDim2.fromOffset(112, 38), Position = UDim2.fromOffset(8, 10), Rotation = -7 }) end
-	if e.super and not beschenkt and attr("SuperPuster", 0) > 0 then
-		text({ Size = UDim2.fromOffset(150, 28), Position = UDim2.new(0, 35, 1, -40), Text = "Bereit: " .. attr("SuperPuster", 0), TextColor3 = rgb(255, 240, 130), RandDicke = 3, ZIndex = 5, Parent = k })
-	end
 end
 -- Hohe Karte (Mengen): Band, Bild, Menge, Knopf
 local function hoheKarte(e, x, y, w, h)
@@ -187,52 +188,73 @@ local function hoheKarte(e, x, y, w, h)
 end
 
 local SEITEN = { "Pässe", "Boosts", "Glück", "Geld", "Stärke" }
-local aktSeite = 1
-local reiter = {}
-local function shopZeichnen()
+local TITEL = { "Pässe", "Boosts", "Glücks-Puster", "Geld", "Stärke" }
+local reiter, abschnittY = {}, {}
+local function shopZeichnen() -- alle Abschnitte untereinander zum Scrollen; die Reiter springen hin
 	leeren(shopSeite)
-	local s, B, L, H = aktSeite, 960, 14, 468
+	local X, B, L, hB, hH = 8, 948, 14, 223, 392
 	local y = 0
 	local fuer = if beschenkt then beschenkt.DisplayName else nil
-	if s == 3 then
-		local rest = attr("GlueckPuster", 0)
-		text({ Size = UDim2.fromOffset(B, 46), Text = "Glücks-Puster", RandDicke = 4.5, Parent = shopSeite })
-		text({ Name = "Hinweis", Size = UDim2.fromOffset(B, 24), Position = UDim2.fromOffset(0, 48), Text = "x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und Mythisch pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else ""), Parent = shopSeite })
-		y = 80
-	elseif s == 5 then -- passt sich der Staerke an
-		local z = beschenkt or p
-		local kraft = D.pustkraft(z:GetAttribute("Stufe") or 1)
-		local amEnde = D.weiteBei(kraft, z:GetAttribute("Seife") or 1) >= D.TAL_ENDE - 30
-		text({ Name = "Hinweis", Size = UDim2.fromOffset(B, 28), Position = UDim2.fromOffset(0, 2), Text = (if fuer then "Pustkraft von " .. fuer else "Deine Pustkraft") .. ": " .. D.format(kraft) .. "  ·  " .. (if amEnde then "Reicht schon bis in die letzte Welt!" else "Ein Rebirth setzt sie zurück."), Parent = shopSeite })
-		y = 38
-	end
-	local liste = {}
-	for _, e in if s == 1 then S.PAESSE else S.ARTIKEL do if s == 1 or e.seite == SEITEN[s] then table.insert(liste, e) end end
-	if s <= 2 then
-		local gw, kw, h = (B - L) / 2, (B - 2 * L) / 3, (H - 8 - L) / 2
-		for i, e in liste do -- zwei je Zeile; Paesse ab dem dritten drei je Zeile
-			if s == 1 and i > 2 then karte(e, (i - 3) * (kw + L), h + L, kw, h) else karte(e, (i - 1) % 2 * (gw + L), (i - 1) // 2 * (h + L), gw, h) end
+	for s, seite in SEITEN do
+		abschnittY[s] = y
+		text({ Size = UDim2.fromOffset(B, 44), Position = UDim2.fromOffset(X, y + 2), Text = TITEL[s], RandDicke = 4.5, Parent = shopSeite })
+		y += 54
+		local hinweis
+		if s == 3 then
+			local rest = attr("GlueckPuster", 0)
+			hinweis = "x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und Mythisch pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else "")
+		elseif s == 5 then -- passt sich der Staerke an
+			local z = beschenkt or p
+			local kraft = D.pustkraft(z:GetAttribute("Stufe") or 1)
+			local amEnde = D.weiteBei(kraft, z:GetAttribute("Seife") or 1) >= D.TAL_ENDE - 30
+			hinweis = (if fuer then "Pustkraft von " .. fuer else "Deine Pustkraft") .. ": " .. D.format(kraft) .. "  ·  " .. (if amEnde then "Reicht schon bis in die letzte Welt!" else "Ein Rebirth setzt sie zurück.")
 		end
-	else
-		local w = (B - (#liste - 1) * L) / #liste
-		for i, e in liste do hoheKarte(e, (i - 1) * (w + L), y, w, H - 8 - y) end
+		if hinweis then
+			text({ Name = "Hinweis", Size = UDim2.fromOffset(B, 25), Position = UDim2.fromOffset(X, y - 4), Text = hinweis, Parent = shopSeite })
+			y += 30
+		end
+		local liste = {}
+		for _, e in if s == 1 then S.PAESSE else S.ARTIKEL do if s == 1 or e.seite == seite then table.insert(liste, e) end end
+		if s <= 2 then -- drei je Zeile; bei den Paessen stehen die ersten zwei gross darueber
+			local gross = if s == 1 then 2 else 0
+			local gw, kw = (B - L) / 2, (B - 2 * L) / 3
+			for i = 1, gross do karte(liste[i], X + (i - 1) * (gw + L), y, gw, hB) end
+			if gross > 0 then y += hB + L end
+			for i = gross + 1, #liste do karte(liste[i], X + (i - gross - 1) * (kw + L), y, kw, hB) end
+			y += hB
+		else
+			local w = (B - (#liste - 1) * L) / #liste
+			for i, e in liste do hoheKarte(e, X + (i - 1) * (w + L), y, w, hH) end
+			y += hH
+		end
+		y += 26
+	end
+	shopSeite.CanvasSize = UDim2.fromOffset(0, y - 14)
+end
+local function reiterFaerben() -- der Reiter folgt dem Scrollen
+	local pos = shopSeite.CanvasPosition.Y / shopFenster.Skala.Scale
+	local akt = 1
+	for s, y in abschnittY do if y <= pos + 150 then akt = math.max(akt, s) end end
+	for k, b in reiter do
+		b.BackgroundColor3 = if k == akt then LILA else NAVY
+		b.Strich.Visible = k == akt
 	end
 end
 local function shopAuffrischen() if shopFenster.Visible then shopZeichnen() end end
-local function shopTab(i)
-	aktSeite = i
-	for k, b in reiter do
-		b.BackgroundColor3 = if k == i then LILA else NAVY
-		b.Strich.Visible = k == i
-	end
+local function shopTab(i, sofort)
 	waehlerZeigen(false)
-	shopAuffrischen()
+	if not abschnittY[i] then return end
+	local ziel = Vector2.new(0, math.min(abschnittY[i], shopSeite.CanvasSize.Y.Offset - 470) * shopFenster.Skala.Scale)
+	if sofort then shopSeite.CanvasPosition = ziel else TweenService:Create(shopSeite, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { CanvasPosition = ziel }):Play() end
+	reiterFaerben()
 end
 for i, t in SEITEN do
 	reiter[i] = N.knopf({ Name = "Reiter" .. i, Size = UDim2.new(1 / #SEITEN, -10, 0, 56), Position = UDim2.new((i - 1) / #SEITEN, 5, 0, 0), Text = t, Parent = shopInhalt }, NAVY)
 	neu("Frame", { Name = "Strich", Size = UDim2.new(1, -16, 0, 7), Position = UDim2.new(0, 8, 1, -9), BackgroundColor3 = GELB, BorderSizePixel = 0, Visible = false, ZIndex = 5, Parent = reiter[i] }, { N.ecke(4) })
 	reiter[i].Activated:Connect(function() shopTab(i) end)
 end
+
+shopSeite:GetPropertyChangedSignal("CanvasPosition"):Connect(reiterFaerben)
 
 -- Verschenken: Spieler auf diesem Server auswaehlen, danach gelten alle Kaufknoepfe fuer ihn
 local schenkKnopf = N.knopf({ Name = "Verschenken", Size = UDim2.fromOffset(264, 54), Position = UDim2.new(1, -346, 0, 8), Text = "Verschenken", ZIndex = 5, Parent = shopKopf }, F.Orange)
@@ -291,8 +313,9 @@ task.spawn(function() -- echte Preise holen
 end)
 local function shopOeffnen(seite)
 	schenkenAn(nil) -- immer erst einmal fuer mich
-	shopTab(seite)
 	shopFenster.Visible = true
+	task.wait(0.28) -- Fenster springt auf (Skala aendert sich), erst dann ist die Scroll-Position richtig
+	shopTab(seite, true)
 end
 
 -- ===== Taegliche Belohnung =====

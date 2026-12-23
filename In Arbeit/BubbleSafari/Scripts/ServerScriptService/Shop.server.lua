@@ -227,7 +227,7 @@ local belegt, wartet = {}, {} -- [player][key]: Beleg schon da / bezahlt, aber B
 KaufStarten.OnServerEvent:Connect(function(p, key, anId)
 	local e = type(key) == "string" and S.nachKey[key]
 	local d = Spieldaten.holen(p)
-	if not e or not d then return end
+	if not e or not d or e.alt then return end
 	local function nein(t, art) Meldung:FireClient(p, t, art or "schlecht") end
 	local an = p
 	if anId ~= nil then
