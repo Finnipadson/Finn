@@ -1,0 +1,108 @@
+You will create a SERIES of 6 images for me, ONE IMAGE PER REPLY, in the exact order of the JOB LIST below.
+Create image 1 now. After each image write only one short line "Done: <file name> - next: <next file name>".
+When I write "next", create the next image. Never skip a pet, never put two pets into one image, never change the order.
+Each image is a character design reference sheet for a 3D game pet that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (tiere-uebersicht.webp): the 6 pet DESIGNS, numbered 1 to 6. Pet number = number in the image. Keep each pet's shape,
+  proportions, colours and evil mood; the text below lists the few things that must be CHANGED or FIXED.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+JOB LIST:
+1. ansichten-lebkuchenaffe.webp - PET 1, GINGERBREAD MONKEY
+2. ansichten-geschenkmimik.webp - PET 2, GIFT MIMIC
+3. ansichten-krampusziege.webp - PET 3, KRAMPUS GOAT
+4. ansichten-zuckersaebelzahn.webp - PET 4, CANDY CANE SABRETOOTH
+5. ansichten-frostmammut.webp - PET 5, CURSED FROST MAMMOTH
+6. ansichten-frostzerberus.webp - PET 6, FROST CERBERUS
+
+RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- ICE and CANDY SHARDS are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- cracks are thin clean dark lines between the blocks, not glowing
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: the dark side of winter - menacing villains, fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+THE 6 PETS:
+
+PET 1 - GINGERBREAD MONKEY (common)
+- SUBJECT: sneaky monkey walking on all fours, burnt dark-brown gingerbread blocks with thin cracks, thick white icing zigzag bands on the skull, wrists and ankles, white icing cross stitches on the shoulders and flanks, light gingerbread hands, feet, face and round ears, long tail curled up into one spiral.
+- FACE: glowing orange eyes, thick light brows angled down to the nose, wide evil grin with one row of pointed white icing teeth on top and one below.
+- PALETTE: MAIN burnt gingerbread #6B3420 ~55% | SECOND light gingerbread #C98A55 (face, ears, hands, feet) ~25% | ACCENT icing white #F7F1E6 (zigzags, stitches, teeth, 2 chest buttons) ~10% | EXTRA dark cocoa #3E1C12 (cracks, brow shadow) | GLOW #FFA51F (eyes), only there.
+- CALLOUTS: SHOULDER STITCHES | TAIL SPIRAL | HAND with icing band
+- FIXED STATES: grin with closed teeth, all four hands and feet on the ground, tail raised behind the body.
+- COUNTS: 4 legs, 5 fingers or toes each, 2 ears, 2 eyes, 1 tail with 1.5 spiral turns, 4 icing bands on the legs, 2 stitches per side, 2 chest buttons.
+
+PET 2 - GIFT MIMIC (common)
+- SUBJECT: living monster gift box on four short strong legs. The lower box is the lower jaw, the lid is the upper jaw, tilted open like a big mouth and joined to the box at the BACK edge. Dark red box with cracks, one golden ribbon band running down the middle of front, lid and back, one golden band down each side, big golden bow with two loops and torn ribbon ends on the lid.
+- FACE: the face is the opening between box and lid: black inside, two narrow glowing yellow eyes angled down to the middle, big white teeth along the lid and along the box edge, long purple tongue hanging out over the front edge to the image LEFT side in FRONT.
+- PALETTE: MAIN gift red #A8162E ~55% | SECOND dark wine #4A1024 (feet, inside edges) ~15% | ACCENT gold #E8B023 (ribbon, bow) ~20% | EXTRA purple #8A4BA8 (tongue) and bone white #F2E8D8 (teeth, claws) | GLOW #FFD21F (eyes), only there.
+- CALLOUTS: BOW (from the front) | LID HINGE (from behind) | CLAWED FOOT
+- FIXED STATES: lid open by about 30 degrees in EVERY view, tongue out, all feet on the ground.
+- ASYMMETRIC: only the tongue: FRONT = image left, 3/4 = image left, not visible in BACK.
+- COUNTS: 4 legs, 3 claws per foot, 2 eyes, 1 tongue, 6 teeth in front on the lid, 6 teeth in front on the box, 3 teeth per side on lid and box, 2 bow loops, 4 torn ribbon ends.
+
+PET 3 - KRAMPUS GOAT (uncommon)
+- CHANGE to image A: the fur is DARK CRIMSON RED instead of black, so this pet looks clearly different from the mammoth and the hound. Everything else stays.
+- SUBJECT: shaggy mountain goat on four strong legs, fur of thick pointed overlapping blocks in dark crimson, longer fur beard on chin and chest, two huge backward-curved horns with thick rings, ears sticking out sideways, heavy iron chain around the neck with one cracked golden bell hanging in the middle of the chest, short raised tail, dark split hooves.
+- FACE: narrow glowing yellow eyes, black brows angled down, dark charcoal muzzle, snarling open mouth with two upper fangs, long pointed chin beard.
+- PALETTE: MAIN dark crimson #8C1F2B ~55% | SECOND charcoal #2E2A35 (face, lower legs, beard tips) ~20% | ACCENT horn brown #8A705C (horns, hooves) ~15% | EXTRA gold #E3AC2B (bell) and iron grey #6D6F7B (chain) | GLOW #FFC83D (eyes), only there.
+- CALLOUTS: HORN (from the side) | CHAIN + BELL | HOOF
+- FIXED STATES: mouth OPEN, head level, bell hangs straight in the middle, all hooves on the ground.
+- COUNTS: 4 legs, 2 toes per hoof, 2 horns with 9 rings each, 2 ears, 2 eyes, 2 fangs, 1 bell, 1 tail.
+
+PET 4 - CANDY CANE SABRETOOTH (rare)
+- FIX compared to image A: there is a loose grey piece under the mouth. Remove it. The LOWER JAW is a clean, complete charcoal jaw joined to the head, with a white chin and 4 small teeth, between the two long sabre teeth.
+- SUBJECT: muscular sabre-toothed tiger in a low prowling stance, charcoal body with bold red and cream-white candy stripes running around body, legs and tail, heavy shoulders, cream cheek fur in pointed blocks, one row of sharp red and white candy shards along the spine, big charcoal paws with red claws, striped tail hanging low and curving slightly up at the tip.
+- FACE: glowing red eyes, cream brows angled down, red nose, red war-paint marks under the eyes, open snarling mouth, two very long straight sabre teeth with red and white candy cane spirals.
+- PALETTE: MAIN charcoal #2B2730 ~45% | SECOND cream white #EFE3D0 (stripes, cheeks) ~25% | ACCENT candy red #D3202F (stripes, claws, nose) ~20% | EXTRA pink-white #F7B7BC (light facets of the shards) | GLOW #FF3A2E (eyes), only there.
+- CALLOUTS: SABRE TEETH + LOWER JAW (from the side) | SPINE SHARDS | FRONT PAW
+- FIXED STATES: mouth OPEN, body low, all paws on the ground.
+- COUNTS: 4 legs, 4 claws per paw, 2 ears, 2 eyes, 2 sabre teeth, 7 spine shards in one row, 5 body stripes per side, 1 tail.
+
+PET 5 - CURSED FROST MAMMOTH (epic)
+- FIX compared to image A: BOTH tusks grow clearly out of the head, one on the left and one on the right of the trunk, each with a dark socket ring at its root. The broken tusk ends in a jagged edge after about half its length and does not touch the trunk or the leg.
+- SUBJECT: massive mammoth with a high shoulder hump, ragged fur of long pointed overlapping blocks in midnight blue reaching down to the knees, grey-brown cracked bone-like iron mask over forehead and cheeks, ringed trunk hanging down with the tip curled up, ice crystals growing on shoulders, back and flanks, wide feet with pale toenails.
+- FACE: glowing ice-blue eyes deep in the dark eye holes of the mask, mask edge angled down like brows, mouth hidden behind the trunk.
+- PALETTE: MAIN midnight blue #2F3654 ~55% | SECOND mask grey-brown #8D7B74 (mask, toenails) ~20% | ACCENT ice blue #8FD6F2 (tusks, crystals) ~15% | EXTRA dark plum grey #4B4456 (trunk, legs) | GLOW #55E0FF (eyes), only there.
+- CALLOUTS: BOTH TUSKS (from the front) | MASK | BACK CRYSTALS
+- FIXED STATES: trunk hanging in the middle with the tip curled forward, all feet on the ground.
+- ASYMMETRIC: whole tusk = pet's RIGHT side: FRONT = image left, 3/4 = image left. Broken tusk = pet's LEFT side: FRONT = image right, SIDE = near side.
+- COUNTS: 4 legs, 4 toenails per foot, 2 tusks (1 whole, 1 broken), 1 trunk with 10 rings, 2 small ears, 2 eyes, 6 crystals along the back, 2 crystals per flank, 1 short tail.
+
+PET 6 - FROST CERBERUS (mythic boss)
+- FIX compared to image A: the golden crown is BROKEN: the middle prong is snapped off with a jagged edge and the crown has one crack.
+- SUBJECT: giant black three-headed hound, wide chest, thick strong legs. THREE separate thick necks side by side growing out of the wide shoulders: middle head bigger, higher and further forward, the two side heads smaller and turned about 25 degrees outwards, with a clear gap between the necks so every head can move on its own. Behind the necks one mane of long sharp crystals, violet outside and turquoise towards the back. Dark chest armour with golden edges and one big ice-blue diamond crystal in the middle, dark armour cuffs with golden edges and golden spikes on all four legs, golden-edged hip plates, long segmented tail raised high and ending in one big curved ice blade.
+- FACE: all three heads: narrow glowing turquoise eyes, black brows angled down, snarling open mouth with ice-blue fangs, pointed ears.
+- PALETTE: MAIN night black #2A2734 ~50% | SECOND violet crystal #7A55D6 (outer mane) ~15% | ACCENT gold #DDA62C (crown, armour edges, spikes) ~10% | EXTRA ice turquoise #6FD8EC (fangs, claws, back crystals, tail blade) ~15% | GLOW #5FF0FF (eyes, core of the chest crystal), only there.
+- CALLOUTS: THREE NECKS + MANE (from above and behind) | BROKEN CROWN | LEG CUFF + CLAWS
+- FIXED STATES: all three mouths OPEN, tail raised, all paws on the ground.
+- COUNTS: 3 heads, 3 necks, 6 eyes, 6 ears, 4 big fangs per head, 1 crown with 5 prongs (1 of them broken) on the middle head only, 4 legs, 4 claws per paw, 4 leg cuffs with 3 spikes each, 1 chest crystal, 1 tail with 6 segments and 1 blade.
