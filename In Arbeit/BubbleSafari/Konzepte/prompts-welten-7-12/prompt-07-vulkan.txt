@@ -16,9 +16,9 @@ JOB LIST:
 2. ansichten-magmakaefer.webp - PET 2, MAGMA BEETLE
 3. ansichten-flammenschlange.webp - PET 3, FLAME SERPENT
 4. ansichten-feuerwolf.webp - PET 4, FIRE WOLF
-5. ansichten-obsidiannashorn.webp - PET 5, OBSIDIAN RHINO
-6. ansichten-phoenix.webp - PET 6, PHOENIX
-7. ansichten-vulkantitan.webp - PET 7, VOLCANO TITAN
+5. ansichten-magmaraptor.webp - PET 5, MAGMA RAPTOR
+6. ansichten-obsidiannashorn.webp - PET 6, OBSIDIAN RHINO
+7. ansichten-phoenix.webp - PET 7, PHOENIX
 
 RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
 soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
@@ -92,7 +92,16 @@ PET 4 - FIRE WOLF (rare)
 - FIXED STATES: mouth OPEN, tail up, all paws on the ground.
 - COUNTS: 4 legs, 4 claws per paw, 2 ears, 2 eyes, 4 big fangs, 1 tail.
 
-PET 5 - OBSIDIAN RHINO (epic)
+PET 5 - MAGMA RAPTOR (epic)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: fast, athletic raptor dinosaur standing upright on TWO long strong hind legs, body leaning slightly forward, long straight tail held out behind as a balance, two short arms held in front of the chest, slim body with a clear waist (NOT a bulky four-legged lizard), charred dark red-brown blocks on the back, bright ember-orange blocks on throat, chest and belly, wide yellow-orange tiger stripes across the back and tail, a tall crest of 5 flame blades swept back from the head, a small bundle of 3 flame blades at the tip of the tail, one oversized curved sickle claw on each foot.
+- FACE: long narrow snout, wide open mouth with sharp ivory teeth and a dark red inside, narrow glowing yellow eyes, brow ridge angled down to the nose, wild hunting look.
+- PALETTE: MAIN charred red-brown #6B2A26 (head, back, tail, legs) ~55% | SECOND ember orange #F4711F (throat, chest, belly) ~25% | ACCENT flame yellow #FFC93C (stripes, flame tips) ~10% | EXTRA ivory #FFF0CF (teeth, claws) | GLOW #FFE27A (eyes, thin leg cracks), only there.
+- CALLOUTS: FLAME CREST (from the side) | FOOT with sickle claw | TAIL FLAMES
+- FIXED STATES: mouth OPEN, tail straight out behind, both feet flat on the ground, arms bent and not touching the ground.
+- COUNTS: 2 legs, 3 toes per foot (one of them with the big sickle claw), 2 arms with 3 claws each, 2 eyes, 5 crest flames, 3 tail flames, 1 tail.
+
+PET 6 - OBSIDIAN RHINO (legendary)
 - DESIGN SOURCE: PETS row, figure 4 of 6 counted from the left.
 - SUBJECT: massive heavy rhino, body covered by big faceted obsidian armour plates like a knight, one huge glowing lava horn on the nose and one smaller dark horn behind it, four short thick legs with lava-orange toenails, lava seams between the shoulder, back and hip plates, short tail with a stone tip.
 - FACE: small glowing orange eyes deep under a heavy forehead plate, closed grim mouth, two small ears between the plates.
@@ -101,7 +110,7 @@ PET 5 - OBSIDIAN RHINO (epic)
 - FIXED STATES: mouth closed, head slightly lowered, all feet on the ground.
 - COUNTS: 4 legs, 3 toenails per foot, 2 horns (1 big, 1 small), 2 ears, 2 eyes.
 
-PET 6 - PHOENIX (legendary)
+PET 7 - PHOENIX (mythic)
 - DESIGN SOURCE: PETS row, figure 6 of 6 counted from the left.
 - SUBJECT: majestic phoenix standing on two golden legs, chest out, two big wings raised in a V beside the body (red at the shoulder, orange, yellow feather tips), a crest of 5 flame feathers on the head, a long tail of 5 flame feathers hanging down behind and curving to the ground, golden collar of small feathers.
 - FACE: sharp glowing white-yellow eyes with dark brow feathers angled down, strong curved golden beak, closed, proud look.
@@ -109,12 +118,3 @@ PET 6 - PHOENIX (legendary)
 - CALLOUTS: WING (one wing, front side) | TAIL FEATHER | FOOT with talons
 - FIXED STATES: wings raised in a V, whole wingspan not wider than 1.4x the body height, beak closed, both feet on the ground.
 - COUNTS: 2 wings with 8 long feathers each, 5 crest feathers, 5 tail feathers, 2 legs, 3 front toes + 1 back toe per foot, 2 eyes.
-
-PET 7 - VOLCANO TITAN (mythic)
-- DESIGN SOURCE: the BOSS figure of image A.
-- SUBJECT: gigantic volcano lizard on four massive pillar legs, body of huge dark basalt blocks shaped like a mountain, a double row of glowing red-orange crystal spikes along the back with the biggest spike above the shoulders, broad lava channels running from the back down the shoulders, glowing underbelly, thick tail curving up with spikes, stone collar plates around the neck.
-- FACE: narrow blazing yellow eyes turned to the outer corners, massive brow ridge angled down, closed heavy jaw with 6 big lava-tipped fangs sticking out.
-- PALETTE: MAIN basalt #372C34 ~55% | SECOND ember stone #7A3B2C (legs, belly) ~25% | ACCENT lava orange #F2641C (back spikes, toes) ~10% | EXTRA magma red #C4281B (spike bases) | GLOW #FFC04D (lava channels, eyes), only there.
-- CALLOUTS: BACK SPIKES (from the side) | FRONT FOOT | TAIL
-- FIXED STATES: mouth closed with fangs visible, tail curved up, all feet on the ground.
-- COUNTS: 4 legs, 4 toes per foot, 2 eyes, 6 visible fangs, 2 rows of 6 back spikes.

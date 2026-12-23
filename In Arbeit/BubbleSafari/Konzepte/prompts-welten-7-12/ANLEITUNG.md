@@ -20,9 +20,9 @@ Erzeugt von `../prompts_welten_7_12.py` (dort ändern, dann neu ausführen).
 | 2 | Magma-Käfer | Gewöhnlich | `ansichten-magmakaefer.webp` |
 | 3 | Flammenschlange | Ungewöhnlich | `ansichten-flammenschlange.webp` |
 | 4 | Feuerwolf | Selten | `ansichten-feuerwolf.webp` |
-| 5 | Obsidian-Nashorn | Episch | `ansichten-obsidiannashorn.webp` |
-| 6 | Phönix | Legendär | `ansichten-phoenix.webp` |
-| 7 | Vulkan-Titan | Mythisch | `ansichten-vulkantitan.webp` |
+| 5 | Magma-Raptor (neu) | Episch | `ansichten-magmaraptor.webp` |
+| 6 | Obsidian-Nashorn | Legendär | `ansichten-obsidiannashorn.webp` |
+| 7 | Phönix | Mythisch | `ansichten-phoenix.webp` |
 
 ## 8 · Gruselwald
 

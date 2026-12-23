@@ -1,0 +1,51 @@
+Create ONE image now: a character design reference sheet for a 3D game pet of the world "Volcano" that will be rebuilt by hand from it.
+Accuracy and consistency between the views matter more than beauty.
+
+ATTACHED IMAGES:
+- image A (vorlage-07-vulkan.png): the other pets of this world. Use it ONLY for colours, lava look and mood. The new pet is not in it.
+- image B (stil-vorbild-kristallwolf.webp): the STYLE and LAYOUT to copy exactly (block style, line weight, light, background,
+  box layout, labels, swatches). Do NOT copy the wolf itself.
+
+The new pet must be clearly different from all pets in image A: an upright two-legged runner with a readable raptor silhouette.
+
+RULES FOR THE IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
+soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
+- TOP ROW, same scale, all on ONE shared ground line, orthographic, no perspective:
+  FRONT | SIDE (the pet's LEFT side, head pointing to image LEFT, a true 90 degree profile) | BACK | 3/4 (turned to its right, ~10% larger)
+- BOTTOM ROW, 6 framed boxes: FACE (head straight from the front) | HEAD SIDE | the 3 CALLOUTS of that pet | TOP VIEW (whole pet
+  straight from above, orthographic, head pointing to the image BOTTOM, shows how far legs, wings and tail stand away from the body)
+- right of the bottom row: colour swatches MAIN / SECOND / ACCENT / EXTRA / GLOW with their hex codes
+- small text labels under each view and box
+
+STYLE (same as image B):
+- chunky blocky 3D game pet, collectible toy look, stylised 3D render, NOT pixel art, NOT voxel noise, NOT smooth
+- body, head and legs built from MANY SMALL SLIGHTLY TILTED BLOCKS of 2-3 shades of one colour, never one smooth blob and never
+  a perfect voxel grid
+- horns, claws, teeth, crystals and spikes are sharp faceted prisms with light/mid/dark facets
+- FLAMES, GHOST FIRE and LIGHTNING are SOLID faceted blades that grow out of the body, with crisp edges and an outline like the
+  crystals of image B - never transparent, never loose, never glowing haze
+- glowing cracks are thin clean lines or small squares BETWEEN the blocks, on less than 10% of the surface
+- thin dark ink outline around every part, crisp edges with a tiny bevel, flat faces, no raised studs
+- big toy proportions: head about 1/3 of the body height, strong readable silhouette, legs slightly apart and fully visible
+- mood: hot, armoured, dangerous - black rock with lava inside. Fierce and cool, but still a pet for kids: no blood, no gore, no wounds
+- only the palette colours listed for that pet; dark colours stay light enough that every single block is readable
+
+CONSISTENCY - CHECK THE IMAGE BEFORE FINISHING IT:
+1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
+2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
+3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
+4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+5. The SIDE view shows real depth and only the eyes of the near side.
+6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
+7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
+8. Same brow angle and same expression in every view. No text except view labels and swatch labels, no watermark.
+9. Highest detail, sharp edges, clean readable silhouettes, high resolution.
+
+PET - MAGMA RAPTOR (epic)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: fast, athletic raptor dinosaur standing upright on TWO long strong hind legs, body leaning slightly forward, long straight tail held out behind as a balance, two short arms held in front of the chest, slim body with a clear waist (NOT a bulky four-legged lizard), charred dark red-brown blocks on the back, bright ember-orange blocks on throat, chest and belly, wide yellow-orange tiger stripes across the back and tail, a tall crest of 5 flame blades swept back from the head, a small bundle of 3 flame blades at the tip of the tail, one oversized curved sickle claw on each foot.
+- FACE: long narrow snout, wide open mouth with sharp ivory teeth and a dark red inside, narrow glowing yellow eyes, brow ridge angled down to the nose, wild hunting look.
+- PALETTE: MAIN charred red-brown #6B2A26 (head, back, tail, legs) ~55% | SECOND ember orange #F4711F (throat, chest, belly) ~25% | ACCENT flame yellow #FFC93C (stripes, flame tips) ~10% | EXTRA ivory #FFF0CF (teeth, claws) | GLOW #FFE27A (eyes, thin leg cracks), only there.
+- CALLOUTS: FLAME CREST (from the side) | FOOT with sickle claw | TAIL FLAMES
+- FIXED STATES: mouth OPEN, tail straight out behind, both feet flat on the ground, arms bent and not touching the ground.
+- COUNTS: 2 legs, 3 toes per foot (one of them with the big sickle claw), 2 arms with 3 claws each, 2 eyes, 5 crest flames, 3 tail flames, 1 tail.

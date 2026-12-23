@@ -428,7 +428,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Tiere der Welten 7–12: Bild-Prompts (23.12.2026)
 - `Konzepte/prompts_welten_7_12.py` erzeugt `Konzepte/prompts-welten-7-12/` (je Welt `prompt-*.txt` + `vorlage-*.png`, Stil-Vorbild, `ANLEITUNG.md` mit Tabelle aller 42 Tiere, Seltenheiten und Dateinamen). 7 Tiere pro Welt, ein Blatt pro Tier (kein eigenes Detailblatt).
-- Mythisch = Boss aus `tiere-bosse-7-12.webp`. Neu dazu (Vorschlag, vom User noch nicht bestätigt): Laternen-Ratte, Blitz-Igel, Leucht-Krabbe, Tempel-Affe, Riss-Rochen; Vulkan-Titan kommt aus dem Boss-Bild.
+- Mythisch = Boss aus `tiere-bosse-7-12.webp`. Neu dazu (Vorschlag, vom User noch nicht bestätigt): Laternen-Ratte, Blitz-Igel, Leucht-Krabbe, Tempel-Affe, Riss-Rochen. **Vulkan geändert (User, 23.12.2026):** Titan raus (sah aus wie der Salamander), Phönix = mythisch/Boss, Nashorn legendär, neu Magma-Raptor episch (`prompt-07-vulkan-magmaraptor.txt`, Einzelblatt; Tierart mein Vorschlag).
 - Fertige Blätter erwartet als `Konzepte/ansichten-<tier>.webp`, danach Bau wie die ersten 42 Pets.
 
 ## Rebirth (23.12.2026)
