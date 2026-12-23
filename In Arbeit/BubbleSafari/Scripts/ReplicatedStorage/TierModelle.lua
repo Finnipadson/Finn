@@ -838,11 +838,13 @@ do
 		KT.Kristalldrache = { skala = 1.25, teile = t, partikel = { farbe = rgb(140, 220, 255), groesse = 0.4, rate = 12 }, licht = CYAN2 }
 	end
 end
--- ===== Vulkan (Welt 7): nur als Blender-Mesh; der Block gibt die Hoehe vor. Der Phoenix (Boss) ist das groesste Tier. =====
+-- ===== Vulkan (Welt 7) und Gruselwald (Welt 8): nur als Blender-Mesh; der Block gibt die Hoehe vor. Der Phoenix (Boss) ist das groesste Tier. =====
 do
 	local GLUT = rgb(255, 140, 40)
-	local function mesh(id, h, b, rate, licht)
-		KT[id] = { skala = 1, teile = { { g = V(b, h, b), cf = CFrame.new(0, h / 2, 0), f = rgb(70, 52, 74), name = "Koerper" } }, partikel = { farbe = GLUT, groesse = 0.12 + h * 0.014, rate = rate, auftrieb = 1.2 }, licht = licht and GLUT or nil }
+	local GRUEN, MINT, KUERBIS, EIS = rgb(90, 255, 110), rgb(130, 255, 225), rgb(255, 170, 50), rgb(90, 215, 255)
+	local function mesh(id, h, b, rate, licht, farbe, schwebt)
+		farbe = farbe or GLUT
+		KT[id] = { skala = 1, teile = { { g = V(b, h, b), cf = CFrame.new(0, h / 2, 0), f = rgb(70, 52, 74), name = "Koerper" } }, partikel = { farbe = farbe, groesse = 0.12 + h * 0.014, rate = rate, auftrieb = 1.2 }, licht = licht and farbe or nil, hell = if farbe == GLUT then nil else 0.5, schwebt = schwebt }
 	end
 	mesh("Lavasalamander", 3.4, 3.4, 3)
 	mesh("Magmakaefer", 4.2, 4.2, 3)
@@ -851,6 +853,14 @@ do
 	mesh("Magmaraptor", 8.6, 4.4, 6, true)
 	mesh("Obsidiannashorn", 7.8, 6, 6, true)
 	mesh("Phoenix", 15, 14, 14, true)
+	-- Gruselwald (Welt 8), Hoehe samt Schwanz, Geweih und Federhoernern; Boss = Skelett-Hirsch
+	mesh("Kuerbisfledermaus", 3.8, 5, 3, true, KUERBIS, true)
+	mesh("Laternenratte", 5.2, 5, 3, true, GRUEN)
+	mesh("Geistereule", 5.4, 5, 5, true, MINT)
+	mesh("Schattenwolf", 7.2, 6, 5, false, GRUEN)
+	mesh("Fluchbaumbaer", 9.6, 8, 6, true, GRUEN)
+	mesh("Geisterpferd", 9, 6, 9, true, EIS)
+	mesh("Skeletthirsch", 15, 10, 14, true, GRUEN)
 end
 for id, spec in KT do
 	if type(spec) == "table" and spec.teile then S[id] = spec end
@@ -1070,7 +1080,7 @@ function T.bauen(artId, groesse, material, tierId)
 		local l = Instance.new("PointLight")
 		l.Color = s.licht
 		l.Range = 12
-		l.Brightness = 1.5
+		l.Brightness = s.hell or 1.5 -- farbiges Licht faerbt sonst das ganze Tier
 		l.Parent = m:FindFirstChild("Koerper")
 	end
 	if s.schwebt then m:SetAttribute("Schwebt", true) end

@@ -1,0 +1,155 @@
+{
+ "name": "Laternenratte",
+ "height_studs": 4.0,
+ "colors": 27,
+ "tris_raw": 13070,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 5498,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 326,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 320,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 32,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2290,
+   "neon": false
+  },
+  {
+   "mesh": "Laterne_Glow",
+   "tris": 20,
+   "neon": true
+  },
+  {
+   "mesh": "Laterne",
+   "tris": 972,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 720,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 742,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 740,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 726,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 668,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.49,
+  4.77,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.318,
+    -0.671
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.502,
+    -1.124,
+    -0.109
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.502,
+    -1.124,
+    -0.109
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.9,
+    -0.653
+   ]
+  },
+  "Laterne": {
+   "parent": "Tail",
+   "pivot": [
+    -0.0,
+    0.593,
+    1.48
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.554,
+    1.19,
+    -0.872
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.556,
+    1.215,
+    -0.906
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.658,
+    -0.215,
+    -1.065
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.658,
+    -0.215,
+    -1.065
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.01,
+    1.825,
+    -0.551
+   ]
+  }
+ }
+}

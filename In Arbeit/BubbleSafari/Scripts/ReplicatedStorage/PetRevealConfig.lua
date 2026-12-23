@@ -43,12 +43,13 @@ K.PERSON = {
 	Pinguin = "verspielt", Schneeeule = "stolz", Polarfuchs = "schuechtern", Robbe = "wild", Schneeleopard = "wild", Eisrentier = "stolz", Yeti = "wild",
 	Kristallmaus = "schuechtern", Leuchtfledermaus = "magisch", Edelsteinschildkroete = "verschlafen", Kristallechse = "verspielt", Kristallwolf = "wild", Kristallmotte = "magisch", Kristalldrache = "wild",
 	Lavasalamander = "verspielt", Magmakaefer = "schuechtern", Flammenschlange = "wild", Feuerwolf = "wild", Magmaraptor = "wild", Obsidiannashorn = "stolz", Phoenix = "stolz",
+	Kuerbisfledermaus = "verspielt", Laternenratte = "schuechtern", Geistereule = "magisch", Schattenwolf = "wild", Fluchbaumbaer = "wild", Geisterpferd = "stolz", Skeletthirsch = "magisch",
 }
-K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3 } -- bleibt in der Luft, Hoehe in Koerperhoehen
+K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3, Kuerbisfledermaus = 0.3 } -- bleibt in der Luft, Hoehe in Koerperhoehen
 K.LAUT = { -- Tierlaut (PetRevealSound) und Tonhoehe
-	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
-	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn",
-	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete",
+	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
+	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer",
+	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete Geisterpferd Skeletthirsch",
 }
 do
 	local l = {}
@@ -58,6 +59,13 @@ end
 
 -- Augen: Ort (x, y, z ab der Mitte des Koerpers), breit, hoch, Blickrichtung; alles geteilt durch die Koerperhoehe. fell = Farbe der Lider. Aus den Blender-Modellen gemessen, Block-Tiere haben eigene Augenteile.
 K.AUGEN = {
+	Fluchbaumbaer = { { 0.0615, 0.1842, -0.228, 0.0824, 0.0831, 0.4966, 0.0094, -0.8679 }, { -0.0614, 0.1845, -0.2244, 0.0823, 0.0831, -0.4945, 0.0074, -0.8691 }, fell = rgb(88, 56, 38) },
+	Geistereule = { { 0.0822, 0.0851, -0.3634, 0.086, 0.086, 0.3399, 0.1261, -0.932 }, { -0.0815, 0.0837, -0.3701, 0.086, 0.086, -0.3244, 0.072, -0.9432 }, fell = rgb(44, 72, 77) },
+	Geisterpferd = { { 0.0655, 0.2582, -0.5227, 0.0809, 0.0657, 0.479, -0.1009, -0.872 }, { -0.0655, 0.2578, -0.5166, 0.0809, 0.0655, -0.4783, -0.1009, -0.8724 }, fell = rgb(244, 238, 226) },
+	Kuerbisfledermaus = { { 0.1144, -0.0183, -0.4208, 0.1485, 0.1085, 0.4415, 0.0191, -0.8971 }, { -0.1144, -0.0183, -0.4208, 0.1485, 0.1085, -0.4415, 0.019, -0.8971 }, fell = rgb(180, 73, 12) },
+	Laternenratte = { { 0.0985, -0.1473, -0.4576, 0.0991, 0.0819, 0.4746, 0.0165, -0.8801 }, { -0.0969, -0.1489, -0.4626, 0.0951, 0.081, -0.4233, -0.0244, -0.9057 }, fell = rgb(166, 152, 178) },
+	Schattenwolf = { { 0.1078, 0.0306, -0.6069, 0.1115, 0.0835, 0.4954, -0.0108, -0.8686 }, { -0.1082, 0.0304, -0.6087, 0.1109, 0.0836, -0.4877, -0.0132, -0.8729 }, fell = rgb(142, 128, 166) },
+	Skeletthirsch = { { 0.0427, 0.1143, -0.3371, 0.0591, 0.0619, 0.5754, -0.0653, -0.8153 }, { -0.0448, 0.1144, -0.3461, 0.0592, 0.0619, -0.5747, -0.0647, -0.8158 }, fell = rgb(228, 218, 202) },
 	Bluetenhirsch = { { 0.0503, 0.2076, -0.2083, 0.0391, 0.0467, 0.4127, 0.0457, -0.9097 }, { -0.051, 0.2074, -0.2108, 0.0387, 0.0465, -0.3982, 0.0347, -0.9166 }, fell = rgb(238, 154, 42) },
 	Bluetenlamm = { { 0.0893, 0.2516, -0.2656, 0.0673, 0.0836, 0.2189, 0.0759, -0.9728 }, { -0.0953, 0.2489, -0.2691, 0.0656, 0.0835, -0.1802, -0.038, -0.9829 }, fell = rgb(251, 226, 212) },
 	Blumenigel = { { 0.1168, 0.1121, -0.3419, 0.0651, 0.0831, 0.2794, 0.0214, -0.9599 }, { -0.1166, 0.1162, -0.3573, 0.0649, 0.0822, -0.2568, -0.0102, -0.9664 }, fell = rgb(246, 217, 180) },

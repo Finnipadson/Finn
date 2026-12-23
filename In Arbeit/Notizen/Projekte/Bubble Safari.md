@@ -29,7 +29,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Vulkan-Pets: Animationen und Import ins Spiel (23.12.2026, in der Tierschau zu sehen)
 - [x] Vulkan-Pets: Mutationsfarben (23.12.2026)
 - [x] 7 Gruselwald-Pets in Blender gebaut (23.12.2026)
-- [ ] Gruselwald-Pets: Animationen, Import ins Spiel, Mutationsfarben
+- [x] Gruselwald-Pets: Animationen, Import ins Spiel, Mutationsfarben (23.12.2026)
 - [ ] Welt 7 (Vulkan) öffnen, Rebirth-Preise neu rechnen
 - [x] Rebirth-System x2 bis x1024 (23.12.2026)
 - [x] 10 Robux-Artikel zum Überspringen der Rebirths anlegen

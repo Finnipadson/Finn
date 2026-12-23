@@ -32,8 +32,11 @@ local WEDELT = { Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Kris
 local EIGEN = {
 	Lavasalamander = { "liegestuetz", "liegestuetz", "liegestuetz" }, Magmakaefer = { "zangen", "zangen", "zangen" }, Flammenschlange = { "zischen", "zischen", "zischen" }, Feuerwolf = { "heulen", "heulen", "bruellen" },
 	Magmaraptor = { "bruellen", "bruellen", "pirschen", "pirschen" }, Obsidiannashorn = { "stampfen", "stampfen", "hornstoss", "hornstoss" }, Phoenix = { "schwingen", "schwingen", "schwingen" },
+	Kuerbisfledermaus = { "kichern", "kichern", "salto", "salto" }, Laternenratte = { "schwenken", "schwenken", "schwenken" }, Geistereule = { "kopfdrehen", "kopfdrehen", "kopfdrehen" }, Schattenwolf = { "heulen", "heulen", "pirschen", "schnappen", "schnappen" },
+	Fluchbaumbaer = { "trommeln", "trommeln", "schmettern", "schmettern" }, Geisterpferd = { "aufbaeumen", "aufbaeumen", "aufbaeumen", "maehneWerfen" }, Skeletthirsch = { "beschwoeren", "beschwoeren", "hornstoss", "stampfen" },
 }
 
+local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true } -- Licht flackert, bei Gesten heller
 local lider = Instance.new("Folder")
 lider.Name = "PetLider"
 lider.Parent = workspace
@@ -235,6 +238,119 @@ GESTE.schwingen = { 3.2, 4, function(u, P) -- Phoenix: vier grosse Fluegelschlae
 	P.flamm += e
 end }
 
+-- Gruselwald-Tiere
+GESTE.kichern = { 1.8, 2.6, function(u, P, g) -- der Kuerbis schuettelt sich vor Lachen
+	local e = huelle(u, 0.15)
+	local s = sin(u * pi * 16)
+	P.y += 0.035 * abs(s) * e
+	P.roll += (5 * s + 7 * g.s) * e
+	P.nick += (8 + 3 * s) * e
+	P.schlag += 9 * s * e
+	P.ohr += 10 * abs(s) * e
+	P.lid = max(P.lid, 0.5 * e)
+	P.flamm += e * (0.6 + 0.4 * s)
+end }
+GESTE.salto = { 1.5, 1.8, function(u, P) -- Rueckwaertssalto in der Luft
+	local hol = sin(pi * clamp(u / 0.28, 0, 1))
+	local x = clamp((u - 0.2) / 0.6, 0, 1)
+	P.y -= 0.07 * hol
+	P.luft += 0.42 * sin(pi * x)
+	P.nick += 360 * weich(x) - 10 * hol
+	P.flug += 16 * hol - 30 * sin(pi * x)
+	P.flamm += sin(pi * u)
+end, fest = true }
+GESTE.schwenken = { 3, 4, function(u, P, g) -- leuchtet mit der Laterne die Gegend ab
+	local e = huelle(u, 0.2)
+	local s = sin(u * pi * 4) * g.s
+	P.schw += 20 * s * e
+	P.laterne += 24 * cos(u * pi * 4) * g.s * e
+	P.kg -= 26 * s * e
+	P.kn += 7 * e
+	P.y -= 0.02 * e
+	P.roll += 2 * s * e
+	P.ohr -= 6 * e
+	P.flamm += e
+end }
+GESTE.kopfdrehen = { 3.2, 4.2, function(u, P, g) -- Eulen drehen den Kopf fast ganz nach hinten
+	local hin = weich((u - 0.06) / 0.14) * (1 - weich((u - 0.46) / 0.16))
+	local her = weich((u - 0.46) / 0.16) * (1 - weich((u - 0.84) / 0.13))
+	P.kg += (158 * hin - 115 * her) * g.s
+	P.kr += 12 * her * g.s
+	P.gier += (5 * hin - 4 * her) * g.s
+	P.y += 0.014 * (hin + her)
+	P.flamm += 0.8 * (hin + her)
+end }
+GESTE.schnappen = { 1.7, 2.3, function(u, P, g) -- ducken, dann zweimal zubeissen
+	local duck = weich(u / 0.3) * (1 - weich((u - 0.36) / 0.08))
+	local z = clamp((u - 0.36) / 0.5, 0, 1) * 2
+	local biss = if z > 0 and z < 2 then sin(pi * (z % 1)) ^ 2 else 0
+	P.y -= 0.04 * duck
+	P.vor += 0.05 * duck - 0.05 * biss
+	P.kn += -10 * duck + 9 * biss
+	P.kg += (if z < 1 then 11 else -11) * biss * g.s
+	P.maul += 8 * duck + 20 * biss
+	P.nick += -4 * duck + 4 * biss
+	P.ohr += 14 * max(duck, biss)
+end }
+GESTE.trommeln = { 2.6, 3.4, function(u, P, _, t) -- aufrichten und mit den Pranken auf die Brust trommeln
+	local e = huelle(u, 0.2)
+	local s = sin(u * pi * 14)
+	P.arme += 48 * e
+	P.innen += 30 * e
+	P.arm += 17 * s * e
+	P.nick += 7 * e
+	P.y += (0.018 + 0.008 * abs(s)) * e
+	P.kn += 14 * e
+	P.kg += 6 * s * e
+	P.maul += (12 + 2 * sin(t * 29)) * e
+	P.flamm += (0.6 + 0.5 * abs(s)) * e
+end }
+GESTE.schmettern = { 2.6, 3.2, function(u, P, _, t) -- beide Arme hoch, dann auf den Boden schlagen
+	local hoch = weich(u / 0.38) * (1 - weich((u - 0.46) / 0.08))
+	local schlag = weich((u - 0.46) / 0.08) * (1 - weich((u - 0.68) / 0.32))
+	local beben = if u > 0.53 and u < 0.72 then sin(t * 55) * (0.72 - u) / 0.19 else 0
+	P.arme += 125 * hoch + 34 * schlag
+	P.innen += 10 * hoch + 12 * schlag
+	P.nick += 9 * hoch - 13 * schlag
+	P.y += 0.02 * hoch - 0.03 * schlag + 0.008 * beben
+	P.kn += 12 * hoch + 14 * schlag
+	P.maul += 6 * hoch + 18 * schlag
+	P.flamm += 0.5 * hoch + 1.3 * schlag
+end }
+GESTE.aufbaeumen = { 2.4, 3, function(u, P, g) -- auf die Hinterbeine steigen und mit den Hufen schlagen
+	local hol = sin(pi * clamp(u / 0.2, 0, 1))
+	local e = weich((u - 0.12) / 0.2) * (1 - weich((u - 0.74) / 0.2))
+	P.y -= 0.02 * hol + 0.02 * sin(pi * clamp((u - 0.88) / 0.12, 0, 1))
+	P.nick -= 3 * hol
+	P.hoch += 33 * e
+	P.frei += e
+	P.tritt += e
+	P.takt = u * 26
+	P.kn += 8 * e
+	P.kg += 9 * sin(u * 14) * e * g.s
+	P.ohr += 12 * e
+	P.flamm += e
+end }
+GESTE.maehneWerfen = { 1.6, 2.2, function(u, P, g)
+	local e = huelle(u, 0.2)
+	P.kn += 15 * sin(u * pi * 4) * e
+	P.kr += 9 * sin(u * pi * 4 + 0.8) * e * g.s
+	P.ohr += 8 * e
+	P.schw += 14 * sin(u * pi * 5) * e
+	P.flamm += 0.6 * e
+end }
+GESTE.beschwoeren = { 3.6, 4.6, function(u, P, g, t) -- Haupt senken, dann das Geweih aufflammen lassen
+	local tief = weich(u / 0.3) * (1 - weich((u - 0.4) / 0.16))
+	local auf = weich((u - 0.4) / 0.16) * (1 - weich((u - 0.82) / 0.18))
+	P.kn += -20 * tief + 19 * auf
+	P.nick += -4 * tief + 5 * auf
+	P.y += -0.02 * tief + 0.014 * auf
+	P.kr += 1.2 * sin(t * 27) * auf
+	P.kg += 8 * sin(u * 6) * auf * g.s
+	P.ohr += 10 * auf
+	P.flamm += 0.3 * tief + 2 * auf
+end }
+
 local function neueGeste(d, t)
 	local name = d.gesten[rng:NextInteger(1, #d.gesten)]
 	if name == d.letzte then name = d.gesten[rng:NextInteger(1, #d.gesten)] end
@@ -243,7 +359,7 @@ local function neueGeste(d, t)
 	if test and table.find(d.gesten, test) then name = test end
 	d.letzte = name
 	local g = GESTE[name]
-	d.geste = { f = g[3], t0 = t, dauer = rng:NextNumber(g[1], g[2]) * d.traege, s = if rng:NextNumber() < 0.5 then 1 else -1 }
+	d.geste = { f = g[3], t0 = t, dauer = rng:NextNumber(g[1], g[2]) * d.traege, s = if rng:NextNumber() < 0.5 then 1 else -1, fest = g.fest }
 end
 
 -- ---------- Vorbereitung ----------
@@ -315,21 +431,27 @@ local function vorbereiten(m)
 	local l = { "schuetteln", "schief", "umsehen", "gaehnen", "schief", "umsehen" }
 	if vier then for _, x in { "schnuppern", "schnuppern", "strecken" } do table.insert(l, x) end
 		if d.gang == "lauf" then table.insert(l, "scharren") end
-	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" and art ~= "Magmaraptor" then table.insert(l, "picken") table.insert(l, "picken")
+	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" and art ~= "Magmaraptor" and art ~= "Fluchbaumbaer" and art ~= "Geistereule" then table.insert(l, "picken") table.insert(l, "picken")
 	else table.insert(l, "schnuppern") end
 	if gl.WingL and art ~= "Phoenix" then table.insert(l, "fluegel") table.insert(l, "fluegel") end
 	if h * skala < 7 and d.gang ~= "schlange" and not art:find("schildkroete") then table.insert(l, "freude") end
 	if SITZT[art] then table.insert(l, "sitzen") table.insert(l, "sitzen") end
 	if MAENNCHEN[art] then table.insert(l, "maennchen") table.insert(l, "maennchen") end
-	for _, x in EIGEN[art] or {} do table.insert(l, x) end
+	for _, x in EIGEN[art] or {} do
+		if x ~= "salto" or (d.schwebt and d.gehege) then table.insert(l, x) end -- Salto nur im Flug
+	end
+	if FLACKERT[art] then
+		d.licht = m:FindFirstChildWhichIsA("PointLight", true)
+		d.hell = d.licht and d.licht.Brightness
+	end
 	d.gesten = l
 	d.naechste = os.clock() + rng:NextNumber(0.5, 6)
 	-- Augen fuer das Blinzeln (gleiche Masse wie in der Enthuellung)
 	local a = K.AUGEN[art]
 	local fell = LID[m:GetAttribute("Mutation")] or (a and a.fell)
-	if a and fell and (gl.Head or gl.Face) then
+	if a and fell and (gl.Head or gl.Face or art == "Kuerbisfledermaus") then
 		local H = h - 0.5 -- h zaehlt die untere Haelfte der unsichtbaren "Wurzel" mit
-		d.augen = { fell = fell, glied = if gl.Head then "Head" else "Face" }
+		d.augen = { fell = fell, glied = if gl.Head then "Head" elseif gl.Face then "Face" else "Body" }
 		for i = 1, 2 do
 			local x = a[i]
 			d.augen[i] = { cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
@@ -376,7 +498,7 @@ local function liderSetzen(d, zu, basis, skala)
 end
 
 -- ---------- Haltung berechnen ----------
-local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm" }
+local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt" }
 
 local function haltung(d, piv, t, dt, spieler)
 	local P = d.P
@@ -432,13 +554,13 @@ local function haltung(d, piv, t, dt, spieler)
 	-- Gesten nur im Stand
 	if d.geste then
 		local u = (t - d.geste.t0) / d.geste.dauer
-		if u >= 1 or go > 0.6 then
+		if u >= 1 or (go > 0.6 and not d.geste.fest) then
 			d.geste, d.naechste = nil, t + rng:NextNumber(1.2, 5) * tr
 		else
 			local g = table.clone(P)
 			d.geste.f(u, g, d.geste, t)
-			for k, x in g do P[k] += (x - P[k]) * still end
-			if d.geste.f == GESTE.schnuppern[3] or d.geste.f == GESTE.umsehen[3] or d.geste.f == GESTE.picken[3] then
+			for k, x in g do P[k] += (x - P[k]) * (if d.geste.fest then 1 else still) end
+			if d.geste.f == GESTE.schnuppern[3] or d.geste.f == GESTE.umsehen[3] or d.geste.f == GESTE.picken[3] or d.geste.f == GESTE.kopfdrehen[3] then
 				local e = 1 - huelle(u, 0.2)
 				bg *= e
 				bn *= e
@@ -485,7 +607,7 @@ local function haltung(d, piv, t, dt, spieler)
 				P.kn += (3 + 1.5 * sin(2 * w2 + 0.6)) * go
 				P.schw += 10 * cos(w2) * go
 				P.arm -= 9 * cos(w2) * go
-			elseif d.art ~= "Yeti" then P.kz -= 0.035 * sin(2 * w2) * go P.kn -= 3 * sin(2 * w2 + 0.6) * go end -- Vogelnicken
+			elseif d.art ~= "Yeti" and d.art ~= "Fluchbaumbaer" then P.kz -= 0.035 * sin(2 * w2) * go P.kn -= 3 * sin(2 * w2 + 0.6) * go end -- Vogelnicken
 			P.arm += 15 * cos(w2) * go
 		else
 			local g = if d.gang == "krabbel" then 0.4 else 1
@@ -555,6 +677,15 @@ local function glied(d, key, g, P, t, h)
 		return W(rad(2.5 * sin(t * 0.9 + d.ph)), 0, rad(P.schw * 0.12 + z))
 	elseif key == "Tail" and d.art == "Phoenix" then -- Schleppe reicht bis zum Boden: nur nach oben
 		return W(rad(-P.nick - max(0.5, P.schwH + 2.5)), rad(P.schw * 0.5), rad(P.schw * 0.12))
+	elseif key == "Tail" and d.art == "Laternenratte" then -- die Laterne haengt ueber dem Ruecken: kaum nicken
+		return W(rad(-P.schwH * 0.25), rad(P.schw), rad(P.schw * 0.2))
+	elseif key == "Laterne" then -- haengt am Haken und pendelt nach
+		return W(rad(-P.nick + P.schwH * 0.25 + 5 * sin(t * 1.9 + d.ph) + 5 * d.go * sin(4 * pi * d.weg)), 0, rad(-P.roll - P.schw * 0.2 + P.laterne + 6 * sin(t * 1.5 + d.ph) + clamp(-d.schw.v * 0.12, -14, 14)))
+	elseif key == "Tail" and (d.art == "Schattenwolf" or d.art == "Geisterpferd") then -- Schweif reicht bis zum Boden: nur nach oben
+		return W(rad(-P.nick - P.hoch * 0.8 - max(0.5, P.schwH + 2.5)), rad(P.schw * 0.8), rad(P.schw * 0.15))
+	elseif key == "Mane" and d.art == "Geisterpferd" or key == "Maehne" and d.art == "Schattenwolf" then -- weht weich, kein Feuer
+		local s = if key == "Mane" then 2.6 * (1 + 0.8 * P.flamm + 0.6 * d.go) else 1.1
+		return W(rad(s * (sin(t * 2.3 + d.ph) - 1) * 0.6 - P.ohr * 0.12), rad(s * sin(t * 1.7 + d.ph + 1)), rad(s * 0.7 * sin(t * 2.9 + d.ph)))
 	elseif key == "Tail2" then
 		return W(rad(-P.schwH * 0.6), rad(d.schw2 * 1.1), rad(d.schw2 * 0.3))
 	elseif key == "Flamme" or key == "Maehne" then -- Feuer flackert, bei Aufregung staerker
@@ -579,7 +710,7 @@ local function glied(d, key, g, P, t, h)
 	elseif key:sub(1, 6) == "Antenn" or key:sub(1, 7) == "Fuehler" then
 		return W(rad(P.kn * 0.3 + 6 * sin(t * 1.7 + d.ph)), 0, rad(seite * 6 * math.noise(t * 0.8, d.ph + seite) * 2 - P.kg * 0.15))
 	elseif key:sub(1, 3) == "Arm" then -- Yeti-Arme schwingen gegen die Beine, Skorpion-Scheren greifen
-		return W(rad(P.arm * -seite + 2.5 * sin(t * 1.1 + d.ph + seite)), rad(seite * 6 * math.noise(t * 0.5, d.ph + seite * 3)), 0)
+		return W(rad(P.arm * -seite + P.arme + 2.5 * sin(t * 1.1 + d.ph + seite)), rad(seite * 6 * math.noise(t * 0.5, d.ph + seite * 3)), rad(-seite * P.innen))
 	elseif key:sub(1, 5) == "Lampe" then
 		return W(rad(-P.nick * 1.5 + 7 * sin(t * 1.5 + d.ph)), 0, rad(-P.roll * 1.5 + 6 * sin(t * 1.2 + d.ph + seite)))
 	elseif key == "Cape" then
@@ -616,6 +747,9 @@ local function bein(d, g, P, B, h)
 	if P.pfote ~= 0 and g.vorn and g.seite == P.pfote then ziel += V(0, 0.3 * g.lang * P.pfoteY, 0.4 * g.lang * P.pfoteZ) end
 	ziel += V(0, P.luft * h, P.vor * h * (if d.gang == "huepf" then go else 0))
 	if g.vorn and P.frei > 0 then ziel = ziel:Lerp(B * fuss, P.frei) end
+	if g.vorn and P.tritt > 0 then -- Vorderhufe schlagen in der Luft
+		ziel = ziel:Lerp(B * (fuss + V(0, g.lang * (0.34 + 0.14 * sin(P.takt + g.seite * 1.5)), -g.lang * (0.42 + 0.2 * cos(P.takt + g.seite * 1.5)))), P.tritt)
+	end
 	local huefte = B * g.dp
 	local alt, neu = fuss - g.dp, ziel - huefte
 	if neu.Magnitude < 0.05 then return B end
@@ -653,6 +787,7 @@ RunService.RenderStepped:Connect(function(dtBild)
 		local skala = m:GetScale()
 		d.skala = skala
 		local P = haltung(d, piv, t, max(dt, 1 / 240), if spieler and (spieler - piv.Position).Magnitude < 40 then spieler else nil)
+		if d.licht then d.licht.Brightness = d.hell * max(0.2, 0.9 + 0.5 * math.noise(t * 2.6, d.ph) + 1.3 * P.flamm) end
 		local h = d.h
 		-- Rumpf (alles im Modellraum bei Skala 1)
 		local b = d.glieder.Body

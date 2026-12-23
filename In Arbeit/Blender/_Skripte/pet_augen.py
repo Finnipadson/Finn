@@ -2,7 +2,7 @@
 Headless: blender -b <pet>.blend --python pet_augen.py -- <Name> ; Ausgabe "AUGE <Name> <Lua-Zeile>" -> pet_augen_lua.sh traegt sie in PetRevealConfig.lua ein."""
 import bpy, sys
 from mathutils import Vector
-NAME = sys.argv[sys.argv.index("--") + 1]; F, lo, hi = [], [1e9] * 3, [-1e9] * 3
+NAME = sys.argv[sys.argv.index("--") + 1]; F, lo, hi = [], [1e9] * 3, [-1e9] * 3; KOPF = "Body" if NAME == "Kuerbisfledermaus" else "Head"  # Kuerbis: Gesicht sitzt auf dem Koerper
 srgb = lambda c: 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
 BK = {o.name for c in bpy.data.collections if c.name == "BK_" + NAME for o in c.all_objects}  # nur die Figur (Vulkan-Dateien enthalten noch die Buehne)
 for o in bpy.data.objects:
@@ -11,13 +11,13 @@ for o in bpy.data.objects:
     for v in o.data.vertices:
         w = W @ v.co
         for i in range(3): lo[i] = min(lo[i], w[i]); hi[i] = max(hi[i], w[i])
-    if teil != "Head": continue
+    if teil != KOPF: continue
     for p in o.data.polygons:
         m = o.data.materials[p.material_index]; F.append((m.name.split("_", 1)[-1].split(".")[0], [W @ o.data.vertices[i].co for i in p.vertices], (W.to_3x3() @ p.normal).normalized(), p.area, tuple(srgb(c) for c in tuple(m["bk_color"])[:3]) if m.get("bk_color") is not None else None))
 H = hi[2] - lo[2]; mid = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); da = {f[0] for f in F}
-key = next((k for k in ("eyew", "yel", "weissa", "glow", "glo", "iris", "weiss", "lv_l", "rimm") if k in da), None); aus = []; farben = {}
+key = next((k for k in ("eyew", "yel", "weissa", "glow", "glo", "iris", "weiss", "lv_l", "rimm", "gl_l") if k in da), None); aus = []; farben = {}
 for s in (1, -1):
-    E = [f for f in F if f[0] == key and all(v.x * s > .02 for v in f[1])]; vorn = [f for f in E if f[2].y < -.35]
+    E = [f for f in F if f[0] == key and all(v.x * s > .02 for v in f[1]) and (KOPF == "Head" or min(v.z for v in f[1]) > lo[2] + .42 * H)]; vorn = [f for f in E if f[2].y < -.35]
     if not vorn: vorn = E
     if key in ("lv_l", "weiss"):  # Vulkan-Augen: gleiche Farbe wie Lavarisse -> nur das hoechste zusammenhaengende Stueck
         oben = max(vorn, key=lambda f: max(v.z for v in f[1])); teil = [oben]; rest = [f for f in E if f is not oben]; neu = True

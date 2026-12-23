@@ -1,0 +1,111 @@
+{
+ "name": "Kuerbisfledermaus",
+ "height_studs": 4.0,
+ "colors": 18,
+ "tris_raw": 5373,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 260,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 2056,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 127,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 126,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 230,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 230,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1120,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1116,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  5.84,
+  3.7,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.583,
+    -0.261
+   ]
+  },
+  "EarL": {
+   "parent": "Body",
+   "pivot": [
+    0.41,
+    -1.044,
+    0.515
+   ]
+  },
+  "EarR": {
+   "parent": "Body",
+   "pivot": [
+    -0.41,
+    -1.044,
+    0.515
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.493,
+    -0.547,
+    -1.148
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.493,
+    -0.547,
+    -1.148
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.721,
+    -0.06,
+    0.254
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.721,
+    -0.06,
+    0.254
+   ]
+  }
+ }
+}

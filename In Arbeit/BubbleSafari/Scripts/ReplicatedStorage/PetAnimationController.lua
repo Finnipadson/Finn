@@ -124,7 +124,7 @@ function A.neu(modell, art)
 	self.halter.Name = "Augen"
 	local liste = {}
 	local daten = K.AUGEN[art]
-	local kopf = if g.Head then "Head" elseif g.Face then "Face" else ""
+	local kopf = if g.Head then "Head" elseif g.Face then "Face" elseif art == "Kuerbisfledermaus" then "Body" else ""
 	if daten then
 		local h, mitte = self.H + (if daten.w then 0.5 else 0), 0
 		mitte = if daten.w then h / 2 - 0.0 else lo.Y + self.H / 2
@@ -229,6 +229,9 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(rad(-8 + 13 * sin(self.schwanz * 0.8) * (0.4 + P.schw) + d.schwN), rad(8 * sin(self.schwanz * 0.5)), 0)
 	elseif key == "Tail" and self.art == "Rosenpfau" then -- Pfauenrad: nur leicht neigen
 		return CFrame.Angles(rad(-6 * P.schwH + 0.4 * d.schwN), 0, rad(3 * sin(self.schwanz * 0.5) * (0.4 + P.schw)))
+	elseif key == "Tail" and (self.art == "Laternenratte" or self.art == "Schattenwolf" or self.art == "Geisterpferd") then -- Laterne haengt ueber dem Ruecken, Schweif reicht bis zum Boden: kaum nicken
+		local w, n = (5 + 14 * P.schw) * sin(self.schwanz - 0.75), (-P.schwH * 26 + d.schwN) * 0.3
+		return CFrame.Angles(rad(if self.art == "Laternenratte" then n else min(n, 0)), rad(w + d.schwG * 0.6), rad(w * 0.2))
 	elseif key:sub(1, 4) == "Tail" then
 		local nr = tonumber(key:sub(5)) or 1
 		local kette = self.g.Tail2 ~= nil
@@ -246,17 +249,17 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(rad(8 * cos(f) * P.schlag), rad(-s * weit * falt), rad(s * ((2 + 30 * P.schlag) * sin(f) + 10 * P.flug * P.schlag + d.flug - 6 * falt)))
 	elseif key:sub(1, 5) == "Zange" then -- vorne offen + zuschnappen
 		return CFrame.Angles(0, rad(-s * (4 + 4 * sin(t * 2.1) + 26 * P.maul)), 0)
-	elseif key == "Flamme" or key == "Maehne" then -- Feuer flackert
+	elseif key == "Flamme" or (key == "Maehne" and self.art ~= "Schattenwolf") then -- Feuer flackert
 		return CFrame.Angles(rad(2.5 * sin(t * 9.1) + d.lose * 0.3), rad(2.5 * sin(t * 6.7 + 1) + d.schwG * 0.4), rad(2.5 * sin(t * 11.3)))
 	elseif key:sub(1, 6) == "Antenn" or key:sub(1, 7) == "Fuehler" then
 		return CFrame.Angles(rad(5 * sin(t * 2.3 + s) + d.ohr * 0.8), 0, rad(s * (4 * sin(t * 1.7) + 6 * P.ohr)))
 	elseif key:sub(1, 3) == "Arm" then
 		return CFrame.Angles(rad(3 * sin(t * 1.4 + s) - 12 * P.schlag), rad(s * 3 * sin(t * 1.1)), 0)
-	elseif key:sub(1, 5) == "Lampe" then
+	elseif key:sub(1, 5) == "Lampe" or key == "Laterne" then
 		return CFrame.Angles(rad(6 * sin(t * 1.9) + d.lose * 0.5), 0, rad(6 * sin(t * 1.5 + s) + d.schwG * 0.4))
 	elseif key:sub(1, 7) == "Flipper" then
 		return CFrame.Angles(rad((P.b[key] or 0) * 0.5), 0, rad(s * (5 * sin(t * 1.6) + 26 * P.schlag * sin(self.fluegel) + 0.7 * d.flug)))
-	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" then -- lose Teile wackeln nach
+	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Maehne" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" then -- lose Teile wackeln nach
 		return CFrame.new(0, -d.lose * self.H * 0.0011, 0) * CFrame.Angles(rad(d.lose * 0.22), 0, rad(d.schwG * 0.12))
 	end
 	return nil

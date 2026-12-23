@@ -74,7 +74,7 @@ D.TierListe = {
 	{ id = "Kristallmotte", name = "Kristallmotte", biom = "Kristall", selten = "Legendaer" },
 	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Mythisch" },
 }
--- Welt 7 (Vulkan), noch nicht fuer Spieler offen: zaehlt weder im Index noch beim Fangen, steht aber in der Tierschau und im Enthuellungs-Test.
+-- Welt 7 (Vulkan) und 8 (Gruselwald), noch nicht fuer Spieler offen: zaehlt weder im Index noch beim Fangen, steht aber in der Tierschau und im Enthuellungs-Test.
 -- Zum Oeffnen: Zeilen in D.TierListe verschieben und das Biom in D.Biome eintragen.
 D.TierListeKommend = {
 	{ id = "Lavasalamander", name = "Lava-Salamander", biom = "Vulkan", selten = "Gewoehnlich" },
@@ -84,6 +84,14 @@ D.TierListeKommend = {
 	{ id = "Magmaraptor", name = "Magma-Raptor", biom = "Vulkan", selten = "Episch" },
 	{ id = "Obsidiannashorn", name = "Obsidian-Nashorn", biom = "Vulkan", selten = "Legendaer" },
 	{ id = "Phoenix", name = "Phönix", biom = "Vulkan", selten = "Mythisch" },
+	-- Welt 8 (Gruselwald)
+	{ id = "Kuerbisfledermaus", name = "Kürbis-Fledermaus", biom = "Gruselwald", selten = "Gewoehnlich" },
+	{ id = "Laternenratte", name = "Laternen-Ratte", biom = "Gruselwald", selten = "Gewoehnlich" },
+	{ id = "Geistereule", name = "Geister-Eule", biom = "Gruselwald", selten = "Ungewoehnlich" },
+	{ id = "Schattenwolf", name = "Schattenwolf", biom = "Gruselwald", selten = "Selten" },
+	{ id = "Fluchbaumbaer", name = "Fluch-Baumbär", biom = "Gruselwald", selten = "Episch" },
+	{ id = "Geisterpferd", name = "Geisterpferd", biom = "Gruselwald", selten = "Legendaer" },
+	{ id = "Skeletthirsch", name = "Skelett-Hirsch", biom = "Gruselwald", selten = "Mythisch" },
 }
 D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end

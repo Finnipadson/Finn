@@ -1,0 +1,176 @@
+{
+ "name": "Fluchbaumbaer",
+ "height_studs": 4.0,
+ "colors": 34,
+ "tris_raw": 18797,
+ "parts": [
+  {
+   "mesh": "ArmL",
+   "tris": 1876,
+   "neon": false
+  },
+  {
+   "mesh": "ArmR",
+   "tris": 1873,
+   "neon": false
+  },
+  {
+   "mesh": "Body",
+   "tris": 3699,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 88,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 88,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihL",
+   "tris": 866,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihR",
+   "tris": 864,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 26,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1924,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 139,
+   "neon": false
+  },
+  {
+   "mesh": "Kristall_Glow",
+   "tris": 24,
+   "neon": true
+  },
+  {
+   "mesh": "LegL",
+   "tris": 1506,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 1500,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.65,
+  2.59,
+  4.0
+ ],
+ "joints": {
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.836,
+    0.212,
+    0.242
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -0.836,
+    0.212,
+    0.242
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.288,
+    -0.788
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.405,
+    -0.384,
+    0.754
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.405,
+    -0.384,
+    0.754
+   ]
+  },
+  "GeweihL": {
+   "parent": "Head",
+   "pivot": [
+    0.205,
+    -0.541,
+    0.983
+   ]
+  },
+  "GeweihR": {
+   "parent": "Head",
+   "pivot": [
+    -0.205,
+    -0.541,
+    0.983
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.279,
+    0.389
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -0.812,
+    0.231
+   ]
+  },
+  "Kristall": {
+   "parent": "Body",
+   "pivot": [
+    0.036,
+    -0.526,
+    -0.382
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.355,
+    0.359,
+    -1.04
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.355,
+    0.359,
+    -1.04
+   ]
+  }
+ }
+}

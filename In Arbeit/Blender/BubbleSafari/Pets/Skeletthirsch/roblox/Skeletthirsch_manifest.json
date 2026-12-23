@@ -1,0 +1,173 @@
+{
+ "name": "Skeletthirsch",
+ "height_studs": 4.0,
+ "colors": 28,
+ "tris_raw": 18700,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 5374,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 111,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 111,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihL_Glow",
+   "tris": 315,
+   "neon": true
+  },
+  {
+   "mesh": "GeweihL",
+   "tris": 684,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihR_Glow",
+   "tris": 315,
+   "neon": true
+  },
+  {
+   "mesh": "GeweihR",
+   "tris": 686,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 32,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2622,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1653,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1660,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1826,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1842,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 768,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.71,
+  3.22,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.004,
+    -0.056,
+    -0.461
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.248,
+    -0.918,
+    0.533
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.239,
+    -0.918,
+    0.533
+   ]
+  },
+  "GeweihL": {
+   "parent": "Head",
+   "pivot": [
+    0.153,
+    -1.084,
+    0.679
+   ]
+  },
+  "GeweihR": {
+   "parent": "Head",
+   "pivot": [
+    -0.144,
+    -1.084,
+    0.679
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.004,
+    -0.852,
+    0.497
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.418,
+    0.749,
+    -0.516
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.409,
+    0.751,
+    -0.518
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.419,
+    -0.577,
+    -0.582
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.41,
+    -0.577,
+    -0.582
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.004,
+    1.06,
+    -0.163
+   ]
+  }
+ }
+}

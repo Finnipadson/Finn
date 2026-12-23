@@ -1,0 +1,199 @@
+{
+ "name": "Schattenwolf",
+ "height_studs": 4.0,
+ "colors": 32,
+ "tris_raw": 14755,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3509,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 127,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 127,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihL",
+   "tris": 488,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihR",
+   "tris": 492,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 32,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2172,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 226,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1014,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1094,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1064,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 168,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 924,
+   "neon": false
+  },
+  {
+   "mesh": "Maehne",
+   "tris": 2204,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 866,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.59,
+  5.84,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.001,
+    -0.14,
+    -0.341
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.526,
+    -1.632,
+    0.366
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.524,
+    -1.632,
+    0.366
+   ]
+  },
+  "GeweihL": {
+   "parent": "Head",
+   "pivot": [
+    0.277,
+    -1.916,
+    0.598
+   ]
+  },
+  "GeweihR": {
+   "parent": "Head",
+   "pivot": [
+    -0.275,
+    -1.916,
+    0.598
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -1.452,
+    0.04
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.001,
+    -1.983,
+    -0.301
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.483,
+    0.813,
+    -0.451
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.481,
+    0.784,
+    -0.449
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.6,
+    -0.575,
+    -0.372
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.598,
+    -0.566,
+    -0.373
+   ]
+  },
+  "Maehne": {
+   "parent": "Head",
+   "pivot": [
+    0.001,
+    -1.44,
+    0.018
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    1.406,
+    -0.465
+   ]
+  }
+ }
+}

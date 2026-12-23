@@ -50,6 +50,7 @@ end
 -- Biome in Reihenfolge, Tiere je Biom; dahinter die Tiere, deren Welt noch nicht offen ist
 local BIOME = table.clone(D.Biome)
 table.insert(BIOME, { id = "Vulkan", name = "Vulkan (kommt)" })
+table.insert(BIOME, { id = "Gruselwald", name = "Gruselwald (kommt)" })
 local reihen = {}
 for _, b in BIOME do reihen[b.id] = {} end
 for _, liste in { D.TierListe, D.TierListeKommend } do
@@ -77,7 +78,7 @@ for _, r in {
 	teil("Rand", r[1], CFrame.new(mitte + r[2]), rgb(160, 105, 62), Enum.Material.WoodPlanks)
 end
 
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75) }
 
 -- Schilder und Streifen aller Bereiche (stehen immer)
 for m = 1, BEREICHE do

@@ -457,6 +457,13 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Offen: Welt 7 öffnen, `D.REBIRTH`-Preise neu rechnen.
 
 ## Gruselwald-Pets (23.12.2026)
-- 7 Modelle in Blender fertig, noch NICHT im Spiel (Gelenke, Animationen, Import, Mutationsfarben offen). Vorlagen `Konzepte/ansichten-*.webp`, Boss = Skelett-Hirsch.
+- 7 Modelle in Blender gebaut (Vorlagen `Konzepte/ansichten-*.webp`), seit 23.12.2026 mit Bewegung und Mutationsfarben im Spiel (Place-Version 217, nicht veröffentlicht), aber noch nicht fangbar. Reihenfolge: Kürbis-Fledermaus, Laternen-Ratte (gewöhnlich), Geister-Eule (ungewöhnlich), Schattenwolf (selten), Fluch-Baumbär (episch), Geisterpferd (legendär), Skelett-Hirsch (mythisch/Boss).
 - Umriss vorne/hinten/Seite in %: Kürbis-Fledermaus 91/92/90, Laternen-Ratte 89/88/93, Geister-Eule 90/90/90, Schattenwolf 83/86/90, Fluch-Baumbär 92/92/93, Geisterpferd 86/89/91, Skelett-Hirsch 89/89/91.
 - Unter 90: Bei Wolf, Pferd und Ratte widersprechen sich Vorder- und Rückansicht der Vorlage (Schweif hinten bis zum Boden, vorne nicht gezeichnet; Rattenschwanz vorne gebogen, hinten gerade). Beim Hirsch passt die Vorlage, dort fehlt noch 1 Punkt.
+- Daten in `D.TierListeKommend`, Größen und Lichtfarbe in `TierModelle.lua` (`mesh(...)`), Tierschau-Reihe „Gruselwald (kommt)“.
+- Eigene Gesten (`EIGEN` in PetIdle): kichern, salto (nur im Flug), schwenken (Laterne), kopfdrehen, schnappen, trommeln, schmettern, aufbaeumen, maehneWerfen, beschwoeren. Neue Haltungswerte: `laterne`, `arme`, `innen`, `tritt`, `takt`. `fest = true` an einer Geste = läuft zu Ende, auch wenn das Tier losgeht.
+- Farbiges PointLight mit Helligkeit 1,5 färbt das ganze Tier ein → `hell = 0.5`; `FLACKERT` in PetIdle lässt es flackern und bei Gesten (`P.flamm`) aufleuchten.
+- Kürbis: Gesicht sitzt auf `Body`, nicht `Head` → Sonderfall in PetIdle, PetAnimationController und `pet_augen.py`.
+- `MutationsVorlagen.lua`: Attribut `Log` erscheint erst nach der ersten Vorlage und kann bei Upload-Limit noch leer sein. Fertig ist es erst, wenn alle Kinder da sind (jetzt 56). NICHT vorher speichern oder das Spiel starten, sonst bleiben Regenbogen-Tiere normal gefärbt.
+- Zweimal derselbe Wert in `RevealTest` startet keinen zweiten Test (Attribut ändert sich nicht).
+- Bilder: `UI/mutationen_gruselwald.jpg`, `UI/gruselwald_bewegung.mp4`.

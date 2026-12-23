@@ -1,0 +1,175 @@
+{
+ "name": "Geisterpferd",
+ "height_studs": 4.0,
+ "colors": 27,
+ "tris_raw": 14808,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 118,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 3306,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 118,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 118,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 32,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1630,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 146,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1356,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 146,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1413,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 244,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1409,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 240,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1406,
+   "neon": false
+  },
+  {
+   "mesh": "Mane",
+   "tris": 1150,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 349,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  1.8,
+  4.92,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    -0.228,
+    -0.193
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.288,
+    -1.814,
+    1.284
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.288,
+    -1.814,
+    1.284
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.435,
+    0.981
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.448,
+    0.411,
+    -0.108
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.447,
+    0.415,
+    -0.112
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.474,
+    -1.092,
+    -0.101
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.474,
+    -1.092,
+    -0.101
+   ]
+  },
+  "Mane": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.391,
+    1.18
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.763,
+    0.16
+   ]
+  }
+ }
+}
