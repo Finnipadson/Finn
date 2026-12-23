@@ -15,6 +15,13 @@ local WELTEN = {
 }
 local PILZ = { von = 600, bis = 1400, ordner = "Pilzwald", himmel = { seite = "89828502206763", vorn = "77312150828376", oben = "92363973605757", unten = "100984770109328" }, licht = rgb(150, 172, 205), satt = -0.05, hell = 2.1, luft = rgb(96, 150, 178), dichte = 0.24, teile = { FUNKE, rgb(150, 255, 215), 26, 0.55, V(1, 2.2, 0), 4 } }
 table.insert(WELTEN, PILZ)
+for _, w in { -- weitere aufgewertete Welten; ohne himmel bleibt der Tageshimmel
+	{ von = 25, bis = 600, ordner = "Wiese", himmel = { seite = "140151970124231", vorn = "103804590148735", oben = "129881079569587", unten = "98365758682850" }, licht = rgb(150, 152, 148), satt = 0.06, hell = 2.4, luft = rgb(150, 205, 250), dichte = 0.12, teile = { FUNKE, rgb(255, 240, 150), 18, 0.45, V(2, 1.5, 0), 5 } },
+	{ von = 1400, bis = 2400, ordner = "Sumpf", himmel = { seite = "123013521455483", vorn = "130422018892580", oben = "109667182140813", unten = "105214200812530" }, licht = rgb(164, 176, 150), satt = -0.12, hell = 2.3, luft = rgb(172, 194, 130), dichte = 0.34, teile = { FUNKE, rgb(222, 255, 90), 30, 0.8, V(0.8, 1.2, 0), 6 } },
+	{ von = 2400, bis = 3600, ordner = "Wueste", himmel = { seite = "87134178248275", vorn = "116273639659858", oben = "85123802893336", unten = "128456196527176" }, licht = rgb(184, 154, 156), satt = -0.18, hell = 2.4, luft = rgb(255, 180, 132), dichte = 0.2, teile = { FUNKE, rgb(255, 224, 160), 40, 0.4, V(20, 1, 0), 2 } },
+	{ von = 3600, bis = 5000, ordner = "Schnee", himmel = { seite = "74879289957009", vorn = "127030920347399", oben = "114555126984407", unten = "132649011207690" }, licht = rgb(144, 164, 214), satt = 0, hell = 2.0, luft = rgb(112, 164, 214), dichte = 0.2, teile = { FUNKE, rgb(255, 255, 255), 110, 0.6, V(2, -13, 0), 2 } },
+	{ von = 5000, bis = 6600, ordner = "Kristall", satt = 0, teile = { FUNKE, rgb(170, 240, 255), 34, 0.6, V(0, 2, 0), 5 } },
+} do table.insert(WELTEN, w) end
 local tag = Lighting:FindFirstChildOfClass("Sky")
 local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 local sonne = Lighting:FindFirstChildOfClass("SunRaysEffect")
@@ -23,19 +30,22 @@ blende.Name, blende.Parent = "WeltBlende", Lighting
 local huelle = Instance.new("Part") -- Teilchen entstehen vor der Kamera
 huelle.Name, huelle.Anchored, huelle.CanCollide, huelle.CanQuery, huelle.CanTouch, huelle.CastShadow, huelle.Transparency, huelle.Size = "WeltTeilchen", true, false, false, false, false, 1, V(90, 44, 90)
 for _, w in WELTEN do
-	local s, h = Instance.new("Sky"), w.himmel
-	s.Name = "WeltHimmel"
-	s.SkyboxLf, s.SkyboxRt, s.SkyboxFt = "rbxassetid://" .. h.seite, "rbxassetid://" .. h.seite, "rbxassetid://" .. h.seite
-	s.SkyboxBk, s.SkyboxUp, s.SkyboxDn = "rbxassetid://" .. h.vorn, "rbxassetid://" .. h.oben, "rbxassetid://" .. h.unten -- Bk liegt in Flugrichtung (+Z)
-	s.CelestialBodiesShown, s.StarCount = false, 0
-	w.sky = s
+	local h = w.himmel
+	if h then
+		local s = Instance.new("Sky")
+		s.Name = "WeltHimmel"
+		s.SkyboxLf, s.SkyboxRt, s.SkyboxFt = "rbxassetid://" .. h.seite, "rbxassetid://" .. h.seite, "rbxassetid://" .. h.seite
+		s.SkyboxBk, s.SkyboxUp, s.SkyboxDn = "rbxassetid://" .. h.vorn, "rbxassetid://" .. h.oben, "rbxassetid://" .. h.unten -- Bk liegt in Flugrichtung (+Z)
+		s.CelestialBodiesShown, s.StarCount = false, 0
+		w.sky = s
+	end
 	local t = w.teile
 	local e = Instance.new("ParticleEmitter")
 	e.Texture, e.Color, e.Rate, e.Enabled = t[1], ColorSequence.new(t[2]), t[3], false
 	e.Size = if t[7] then NumberSequence.new(t[4]) else NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, t[4]), NumberSequenceKeypoint.new(1, 0) })
 	e.LightEmission, e.LightInfluence, e.Speed, e.Lifetime = 0.8, 0, NumberRange.new(0), if t[7] then NumberRange.new(0.6, 0.9) else NumberRange.new(2.5, 4.5)
 	e.Acceleration, e.Speed, e.SpreadAngle = V(), NumberRange.new(t[5].Magnitude * 0.7, t[5].Magnitude * 1.2), Vector2.new(t[6] * 8, t[6] * 8)
-	e.EmissionDirection = if t[7] then Enum.NormalId.Bottom elseif math.abs(t[5].X) > t[5].Y then Enum.NormalId.Right else Enum.NormalId.Top
+	e.EmissionDirection = if t[7] then Enum.NormalId.Bottom elseif t[5].Y < -3 then Enum.NormalId.Bottom elseif math.abs(t[5].X) > t[5].Y then Enum.NormalId.Right else Enum.NormalId.Top
 	if t[7] then e.Squash = NumberSequence.new(2.4) end
 	e.Parent = huelle
 	w.sender = e
@@ -53,15 +63,13 @@ local function wechsel(nr, sprung)
 	local w = WELTEN[nr]
 	for _, tw in laufend do tw:Cancel() end -- sonst faerbt ein alter Uebergang nach
 	table.clear(laufend)
-	for i, q in WELTEN do q.sender.Enabled = i == nr if i ~= nr then q.sky.Parent = nil end end
+	for i, q in WELTEN do q.sender.Enabled = i == nr if i ~= nr and q.sky then q.sky.Parent = nil end end
+	huelle.Parent = if w then cam else nil
+	if w and not w.sky then w = nil end -- nur Teilchen, sonst normaler Tag
 	if w then
 		if tag then tag.Parent = nil end
 		w.sky.Parent = Lighting
-		huelle.Parent = cam
-	else
-		if tag then tag.Parent = Lighting end
-		huelle.Parent = nil
-	end
+	elseif tag then tag.Parent = Lighting end
 	if sonne then sonne.Enabled = not w end
 	local zeit = TweenInfo.new(if sprung then 0 else 0.7)
 	fahre(Lighting, zeit, { OutdoorAmbient = if w then w.licht else alt[1], Brightness = if w then w.hell else alt[2] })
@@ -75,7 +83,7 @@ end
 -- ===== Inseln schweben, Quallen steigen, Blitze zucken =====
 local dinge, letzteZ = {}, 0
 local function neu(m)
-	local d = { art = m:GetAttribute("Bewegt"), teile = {}, ab = {}, ziel = {}, takt = math.random() * 6 }
+	local d = { art = m:GetAttribute("Bewegt"), nabe = m:GetAttribute("Nabe"), teile = {}, ab = {}, ziel = {}, takt = math.random() * 6 }
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(d.teile, p) table.insert(d.ab, p.CFrame) end end
 	if d.teile[1] then d.ort = d.teile[1].Position dinge[m] = d end
 end
@@ -89,8 +97,7 @@ RunService:BindToRenderStep("WeltStimmung", Enum.RenderPriority.Last.Value + 10,
 	if nr > 0 and WELTEN[nr].ordner and not (workspace.Map:FindFirstChild("WeltPlus") and workspace.Map.WeltPlus:FindFirstChild(WELTEN[nr].ordner)) then nr = 0 end -- Aufwertung ausgebaut: alter Himmel
 	if nr ~= jetzt then wechsel(nr, math.abs(ort.Z - letzteZ) > 150) end
 	letzteZ = ort.Z
-	if nr == 0 then return end
-	huelle.CFrame = CFrame.new(ort + cam.CFrame.LookVector * V(1, 0, 1) * 42)
+	if nr > 0 then huelle.CFrame = CFrame.new(ort + cam.CFrame.LookVector * V(1, 0, 1) * 42) end
 	local t = os.clock()
 	local hell = false
 	for _, d in dinge do
@@ -99,6 +106,16 @@ RunService:BindToRenderStep("WeltStimmung", Enum.RenderPriority.Last.Value + 10,
 				local an = (t + d.takt) % 3.4 < 0.28 and (t * 17) % 1 < 0.7
 				for _, p in d.teile do p.Transparency = if an then 0 else 1 end
 				hell = hell or (an and nr == 3)
+			elseif d.art == "Muehle" then
+				local dreh = d.nabe * CFrame.Angles(0, 0, t * 0.7) * d.nabe:Inverse()
+				for i, a in d.ab do d.ziel[i] = dreh * a end
+				workspace:BulkMoveTo(d.teile, d.ziel, Enum.BulkMoveMode.FireCFrameChanged)
+			elseif d.art == "Falter" then -- flattert im Kreis
+				local w = t * 0.7 + d.takt
+				local koerper = CFrame.new(d.ort + V(math.cos(w) * 7, math.sin(t * 1.9 + d.takt) * 2, math.sin(w) * 7)) * CFrame.Angles(0, -w, 0)
+				local schlag = math.sin(t * 9 + d.takt) * 0.8 + 0.25
+				for i, a in d.ab do d.ziel[i] = koerper * CFrame.Angles(0, 0, if i == 1 then schlag else math.pi - schlag) * d.nabe:Inverse() * a end
+				workspace:BulkMoveTo(d.teile, d.ziel, Enum.BulkMoveMode.FireCFrameChanged)
 			else
 				local hub = if d.art == "Qualle" then CFrame.new(0, math.sin(t * 0.9 + d.takt) * 6, 0) else CFrame.new(0, math.sin(t * 0.5 + d.takt) * 2.5, 0)
 				for i, a in d.ab do d.ziel[i] = hub * a end
@@ -111,6 +128,6 @@ end)
 -- Himmelsbilder in Ruhe vorladen, damit am Tor nichts nachlaedt
 task.delay(12, function()
 	local l = {}
-	for _, w in WELTEN do table.insert(l, w.sky) end
+	for _, w in WELTEN do if w.sky then table.insert(l, w.sky) end end
 	pcall(function() game:GetService("ContentProvider"):PreloadAsync(l) end)
 end)

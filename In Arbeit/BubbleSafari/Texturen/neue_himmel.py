@@ -74,7 +74,61 @@ def pilz(b, v):                                                              # P
                 for _ in range(6): px, py = q.uniform(-.7, .7) * R, y0 - q.uniform(.08, .38) * R; b[(np.abs(dx - px) < 1.6) & (np.abs(yy - py) < 1.1)] = c(punkt)
         b[yy > fuss + 6 * np.sin(xx / N * 6.2832 * 3 + gr) - 6] = c(farbe)
     b[yy > 176] = c("123048")
-W = dict(pilz=("1c2660 26367a 34508e 447a9e 5aaaa8 8cdcb0 123048", pilz), vulkan=("4a1420 64181e 8a241c b83a1c e8621e ff8a2a ffa83c", vulkan), grusel=("170e2c 1f1238 2c1a4c 3c2464 4e3078 5c3a80", grusel), gewitter=("131a34 1a2444 243258 32446e 46608e 5a7aa8", gewitter),
+def dunst(b, y0, hoehe, farbe, st):                                           # weicher Nebelstreifen in Stufen
+    a = np.clip(1 - np.abs(yy - y0 + rausch(6, 9, int(y0)) * 7) / hoehe, 0, 1); a = np.floor(a * 4 + korn * .25) / 4 * st; b[:] = b * (1 - np.clip(a, 0, 1)[..., None]) + c(farbe) * np.clip(a, 0, 1)[..., None]
+def berge(b, fuss, hoch, seed, farbe, kappe=None, zacken=5):                  # Bergkette, laengs nahtlos
+    k = np.abs(rausch(zacken, 1, seed))[0] * hoch * 1.6 + np.abs(rausch(zacken * 3, 1, seed + 1))[0] * hoch * .45; k = np.round(k / 2) * 2; g = fuss - k
+    m = yy > g; b[m] = c(farbe)
+    if kappe: b[m & (yy < g + k * .34 + rausch(32, 40, seed + 2) * 5) & (k > hoch * .35)] = c(kappe)
+def wiese(b, v):                                                              # heller Tag, dicke Wolken, Regenbogen, Huegel
+    if v:
+        d = np.hypot(xx - 128, yy - 160)
+        for i, f in enumerate("ff6a6a ffa850 ffe860 78e070 58b8ff b088ff".split()): m = (d < 118 - i * 4) & (d >= 114 - i * 4); b[m] = b[m] * .35 + c(f) * .65
+    q = np.random.default_rng(82)
+    for i in range(7):
+        x0, y0, g = (i + q.uniform(.1, .9)) * N / 7, q.uniform(50, 112), q.uniform(9, 17)
+        if v and abs(x0 - 128) < 26: y0 = 40
+        for f, o in (("b8dcf8", 3), ("e8f6ff", 1), ("ffffff", -1)):
+            m = np.zeros((N, N), bool)
+            for k, (a, r) in enumerate(((-1.5, .5), (-.7, .85), (.2, 1.1), (1.1, .75), (1.8, .45))): m |= np.hypot((xx - x0 - a * g + N / 2) % N - N / 2, yy - y0 - o + r * g * .3) < r * g
+            b[m & (yy < y0 + o + g * .3)] = c(f)
+    berge(b, 152, 20, 83, "7cd0a8"); berge(b, 160, 16, 86, "5cc478"); berge(b, 172, 14, 89, "44b050"); b[yy > 178] = c("3aa048")
+def sumpf(b, v):                                                              # dunstiger Morgen, blasse Sonne, Mangroven
+    if v:
+        for r, f in ((44, "b4c888"), (36, "ccd894"), (29, "e6e8a4"), (24, "fbf8cc")): scheibe(b, 128, 74, r, f)
+    wolken(b, 92, "6a9c80 84b08a", 60, -.2); q = np.random.default_rng(93)
+    for farbe, fuss, n, h in (("76a07c", 142, 13, 40), ("4c7c68", 150, 9, 56), ("2c5650", 162, 6, 78)):
+        for i in range(n):
+            x0, H = (i + q.uniform(.1, .9)) * N / n, h * q.uniform(.7, 1.1)
+            if v and h > 50 and abs(x0 - 128) < 40: H *= .5
+            dx = (xx - x0 + N / 2) % N - N / 2; y0 = fuss - H; r = H * .34
+            b[(np.abs(dx) < H * .035 + np.clip(yy - fuss + 10, 0, 20) * .4) & (yy > y0) & (yy < 200)] = c(farbe)
+            krone = np.zeros((N, N), bool)
+            for a, s in ((-.8, .55), (0, .8), (.8, .6)): krone |= ((dx - a * r) / (r * s * 1.25)) ** 2 + ((yy - y0 + s * 5) / (r * s * .6)) ** 2 < 1
+            b[krone] = c(farbe); lang = np.abs(rausch(64, 1, 94 + n))[0] * H * .5
+            b[(np.abs(dx) < r * 1.35) & (yy > y0 - 3) & (yy < y0 + lang) & (xx.astype(int) % 3 == 0)] = c(farbe)
+        b[yy > fuss + 3 * np.sin(xx / N * 6.2832 * 4 + h)] = c(farbe); dunst(b, fuss - 4, 14, "d8dca0", .55)
+    b[yy > 178] = c("2c5650")
+def wueste(b, v):                                                             # Abendsonne, Pyramiden, Duenen
+    if v:
+        for r, f in ((52, "f8a078"), (43, "ffb87c"), (35, "ffd48c"), (30, "fff0b8")): scheibe(b, 128, 92, r, f)
+    wolken(b, 102, "c87cb0 f098a0 ffc0a0", 58, -.1)
+    for x0, h, f, g in ((38, 40, "c87858", "a85c50"), (74, 24, "c87858", "a85c50"), (206, 48, "c87858", "a85c50"), (238, 22, "c87858", "a85c50")) if v else ((70, 34, "c87858", "a85c50"), (190, 26, "c87858", "a85c50")):
+        y = np.floor(yy / 3) * 3; m = (np.abs(xx - x0) < (y - (140 - h)) * 1.05) & (yy < 150); b[m] = c(f); b[m & (xx > x0)] = c(g)
+    for i, (fuss, f) in enumerate((("142", "e89c60"), ("152", "d88450"), ("164", "c87044"))):
+        w = int(fuss) + 6 * np.sin(xx / N * 6.2832 * (2 + i) + i * 2) + 3 * np.sin(xx / N * 6.2832 * (5 + i)); b[yy > w] = c(f); b[(yy > w) & (yy < w + 2)] = c("ffcc88")
+    b[yy > 180] = c("c87044")
+def schnee(b, v):                                                             # Polarlicht ueber Schneebergen
+    sterne(b, 130, 111, "ffffff c8e8ff fff0c8")
+    for k, (y0, f, g) in enumerate(((44, "2cd49c", "98ffd0"), (66, "28b4d0", "88f0ff"), (84, "8858e0", "d0a0ff"))):
+        w = y0 + 11 * np.sin(xx / N * 6.2832 * 2 + k * 1.7) + 5 * np.sin(xx / N * 6.2832 * 5 + k); l = 26 + 16 * np.abs(rausch(32, 1, 113 + k))[0]; a = np.where((yy < w) & (yy > w - l), 1 - (w - yy) / l, 0)
+        a = np.floor(a * 5 + korn * .2) / 5 * .85 * np.clip(yy / 12, 0, 1); b[:] = b * (1 - np.clip(a, 0, 1)[..., None]) + c(f) * np.clip(a, 0, 1)[..., None]; b[(yy < w) & (yy > w - 3)] = c(g)
+    if v:
+        for r, f in ((21, "4c7cb4"), (17, "a8d0ec"), (15, "f4fbff")): scheibe(b, 168, 40, r, f)
+        for x, y, r in ((163, 36, 3), (172, 45, 3)): scheibe(b, x, y, r, "d4e6f4")
+    berge(b, 150, 34, 116, "4c78b0", "d0e8fa", 6); berge(b, 160, 26, 122, "7ca4d4", "f0f8ff", 7); berge(b, 172, 14, 128, "b4d0ec", "ffffff", 8); b[yy > 176] = c("d4e6f6")
+W = dict(wiese=("2c88f0 3c9cf8 54b0ff 74c4ff 9cd8ff c8ecff 3aa048", wiese), sumpf=("3c7470 4c8878 68a080 90b888 b8cc90 dce0a4 2c5650", sumpf), wueste=("4c50a8 7860b8 a86cb4 dc80a0 f8a080 ffc488 c87044", wueste), schnee=("0e1c4c 142a64 1e3e80 2c5a9c 4480b8 78b4d8 d4e6f6", schnee),
+    pilz=("1c2660 26367a 34508e 447a9e 5aaaa8 8cdcb0 123048", pilz), vulkan=("4a1420 64181e 8a241c b83a1c e8621e ff8a2a ffa83c", vulkan), grusel=("170e2c 1f1238 2c1a4c 3c2464 4e3078 5c3a80", grusel), gewitter=("131a34 1a2444 243258 32446e 46608e 5a7aa8", gewitter),
     tiefsee=("2fa8c4 2494b8 1c7ea8 176894 12527c 0f4068", tiefsee), ruinen=("8a241a a8301a c84420 e25e26 f27e30 ffa044", ruinen), void=("07030f 0b0518 10081f 170b2c 1f0f3a", void))
 for name, (farben, fn) in W.items():
     b0 = verlauf(farben, 70); p = farben.split(); bilder = {}

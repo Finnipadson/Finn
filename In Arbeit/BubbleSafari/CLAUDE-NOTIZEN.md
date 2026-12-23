@@ -408,3 +408,12 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Geprüft: aus/an gleicher Fingerabdruck, Flüge und Enthüllung im Wald, ~60 fps, 0 Fehler. Lampen danach noch von 2,4 auf 1,2 gedimmt (nicht neu fotografiert).
 - Falle Größe: Hingucker auf der Hochebene brauchen Fuß-Radius < |x| − 82, sonst hängen sie über die Schlucht (Vulkan-Fehler). `setze` in `NeueWelten.lua` nimmt auch Vector3 (Breite, Höhe, Tiefe).
 - Falle Textur: frisch hochgeladene FBX-Texturen sind erst nach der Freigabe sichtbar (vorher grau); die laufende Sitzung merkt sich den Fehlschlag, also neu starten.
+
+### Alle alten Welten aufgewertet (23.12.2026, eingesetzt)
+- User fand die Pilzwald-Probe „perfekt“, danach gleiche Behandlung für Wiese (Regenbogen, Windmühlen drehen sich, Ballons, Baumhaus, Riesentulpen, Schmetterlinge), Sumpf (Tempel, Froschgötze, Hexenhütte, Weiden, Wurzelbögen), Wüste (Abendsonne, Sphinx, Pyramiden, Obelisk, Tempel, Felsbögen), Schnee (Polarlicht, Schneefall, Eisschloss, Lichtertannen, Schneemänner, Hütten, Eisbrücken), Kristall (Tageshimmel bleibt; Riesenkristalle, Geoden, Kristallbäume, schwebende Kristalle, Bögen).
+- Modelle: `Blender/_Skripte/voxel_alte_welten.py` (läuft über `voxel_neue_welten.py -- <aus> <welt>`). Himmel: `neue_himmel.py`.
+- `WeltPlus.lua`: `folge` stellt Hingucker im Wechsel links/rechts auf, rückt sie über die Modellbreite selbst weit genug von der Kante weg und räumt alte Bäume samt anhängender Teile ins Lager (622 Teile). `sperre` = alte Wahrzeichen. Laufende Teile tragen Tag `NeueWeltBewegt` mit `Bewegt` = Muehle/Falter/Insel.
+- Geprüft: aus/an gleicher Fingerabdruck, Flug bis z 6475 mit 60 fps (max 26 ms), 0 Fehler, Enthüllung im Schnee lesbar, danach wieder Tageslicht. Offen: Handy, zwei Spieler.
+- Falle Neon: helles Gelb wird im Spiel zitronengelb, Hellblau fast weiß. Neon-Farben kräftiger und dunkler wählen (Feuer 255,84,16).
+- Falle Testbild: `execute_luau` setzt am Ende die Kamera kurz zurück, dadurch löst der Torblitz neu aus. Vor dem Foto einen zweiten Aufruf mit 3 s Warten machen.
+- Offen: alte Welten kürzen (hat der User für später vorgeschlagen).

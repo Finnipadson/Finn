@@ -26,7 +26,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Phase 4 – Korallenriff, Wolkenreich, Event „Schaumparty“
 - [x] Landschaft der Welten 7–12 gebaut: Vulkan, Gruselwald, Gewitterberge, Tiefsee-Graben, Ruinen, Void (23.12.2026, noch gesperrt)
 - [x] Pilzwald aufgewertet: Mondnacht, Riesenpilze, Pilzhäuser, Hängebrücken (Probe, 23.12.2026)
-- [ ] Übrige alte Welten aufwerten: Wiese, Sumpf, Wüste, Schnee, Kristallhöhle
+- [x] Alle alten Welten aufgewertet: Wiese, Sumpf, Wüste, Schnee, Kristallhöhle (23.12.2026)
+- [ ] Alte Welten etwas kürzen
 - [ ] Welten 7–12 freischalten: Tiere, Glücks- und Geldwerte; danach alte Welten kürzen
 - [ ] Phase 5 – Veröffentlichen
 - [x] Mutationen Gold x2 bis Regenbogen x10 für alle 42 Tiere (22.12.2026, im Place gespeichert, noch nicht veröffentlicht)

@@ -5,6 +5,11 @@ AUS, WELT = sys.argv[sys.argv.index("--") + 1:][:2]
 NAME = "welt_" + WELT
 MIX = {  # "pilz" = Aufwertung der alten Welt 2 (WeltPlus.lua)
     "pilz": dict(st="e8dcc4 f4ead6 d8c8ac", li="8a3cdc a052f0 7428c4", tk="1c9cb8 28b8cc 147c9c", ro="d8202c f03840 b81424", we="fff4e0 f4e4c8", ho="7a4a28 905830" , dk="3a2418 4a3020", mo="2c8c5c 3aa46c", fe="ffd860 ffe888", gs="2a8a50 38a464", br="2a1c1a 3a2620", G="6cffd8"),
+    "wiese": dict(st="f6ecd4 fff8e8 e8d8ba", ro="d83a34 f0504a c02c2c", ho="8a5a30 a06c3c 744a26", br="4a3020 5a3c28", gs="2ea83c 44c04c 24903a", pk="ff6aa8 ff8ac0", pk2="d83c80 e44c8c", ge="ffd030 ffe060", bl="3aa0f4 5cb8ff", vi="9a5cf0 b27cff", vi2="7038c8 7c44d4", or2="d8641c e07024", gr="58cc50 70dc64", we="ffffff f4f6ff", sf="8a8a98 a0a0ae 76768a", G="fff0a0", **{"or": "ff8a2c ffa048"}),
+    "sumpf": dict(st="667e6e 748e7c 566c5e", st2="a08a64 b09a72", dk="24342e 2e403a", mo="5a9a3c 72b048 488230", ho="6a4a34 7c5a40 583c2a", gr="9ab87a b0cc8c", ro="7a4a94 905cac 683c80", br="2a1c18 382620", G="d8ff5a"),
+    "wueste": dict(st="e8c078 f4d090 d8ac64", dk="8a5430 9c6238", ro="c8683a d87a48 b4562e", go="f0b020 ffc838", tu="1c9cb0 28b4c4", kk="3a9a48 4cb058", pk="ff5ca0 ff7cb8", we="fff0d0 ffe8c0", br="3a2418 4a3020", G="ffe070"),
+    "schnee": dict(st="9cd4f4 b8e4ff 80c0ec", we="f4faff ffffff e4f0fc", bl="3a78c8 4a8cdc 2c64b0", ho="7a4e30 8c5c3a", gs="1c7a54 289064 146448", ro="e03a40 f85058", go="f0b020 ffc838", br="2c2430 3a3040", sf="7c8498 9098ac", G="ffd878", **{"or": "ff8a2c ffa048"}),
+    "kristall": dict(st="3a2c7c 46368e 2e2268", cy="28c8f0 5ce0ff 1ca8dc", pi="ff4ab0 ff7ccc e02c94", vi="9a4cff b47cff 7c30e0", we="e8f0ff ffffff", br="1c1448 281c5c", G="a0f8ff"),
     # Label -> Farben (Muster in 2x2-Feldern)
     "vulkan": dict(st="332b35 3e3440 2a232c 4a3e4a", dk="1d181f 262028", kn="d8c4a4 e6d6ba c4ac88", kr="c81e2e e8323e a01424", ho="3a241c 4a3026", me="4a4450 5a5462", br="1e1418 2a1c20", G="ff7a1c"),
     "grusel": dict(st="4a4458 565066 3c364a 625a74", dk="221a2c 2c2238", ho="4a3426 5a4030 3a281e", mo="44592f 567038", kn="c8c0b0 b0a898", ku="d8701c f08a28 b85814", me="38343e 48444e", br="2a1c1a 382622", da="33284a 40325a", G="7cff4a"),
@@ -142,6 +147,8 @@ if WELT == "vulkan":
         if k[2] < 30 and all((k[0] + a, k[1] + b, k[2] + e) in Z for a, b, e in NB): Z[k] = "st"
     [Z.__setitem__((x, y, z), "st") for x in range(-9, 9) for y in range(-9, 9) for z in range(34, 36) if 5.6 < math.hypot(x + .5, y + .5) < 7.6 and (x, y, 33) in Z and hsh(x // 2, y // 2, 5) > .25]
     zyl(Z, 0, 0, 5.6, 34, 35, "G"); T["Vulkan"] = Z
+elif WELT in ("wiese", "sumpf", "wueste", "schnee", "kristall"):
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voxel_alte_welten.py"), encoding="utf-8").read())
 elif WELT == "pilz":
     def hut(Z, cx, cy, z0, r, h, lab, punkte, seed):                          # Kappe: Kuppel, Punkte, leuchtende Lamellen darunter
         q = random.Random(seed); pk = [(q.uniform(0, 6.28), q.uniform(.15, .95), q.uniform(1.4, 1 + r * .16)) for _ in range(punkte)]
