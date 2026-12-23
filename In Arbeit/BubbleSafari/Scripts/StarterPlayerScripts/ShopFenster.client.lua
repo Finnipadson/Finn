@@ -223,7 +223,7 @@ local function eventBauen(ev)
 		end
 		local pille = neu("Frame", { Name = "Verdienst", Size = UDim2.fromOffset(w - 8, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 0), BackgroundColor3 = if bunt then WEISS else rgb(20, 16, 40), ZIndex = 4, Parent = r }, { N.ecke(12), N.rand(3) })
 		if bunt then neu("UIGradient", { Color = REGENBOGEN, Parent = pille }) end
-		U.icon("Geld1", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(4, 0), ZIndex = 5, Parent = pille })
+		U.icon("Geld1x", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(0, -4), ZIndex = 5, Parent = pille })
 		text({ Size = UDim2.new(1, -38, 0, 22), Position = UDim2.fromOffset(33, 3), Text = math.floor(t.anteil * 100 + 0.5) .. "%", ZIndex = 5, Parent = pille })
 		text({ Name = "Chance", Size = UDim2.new(1, -14, 0, 28), Position = UDim2.new(0, 7, 1, -36), Text = math.floor(t.chance * 100 + 0.5) .. "%", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if i >= 5 then rgb(255, 206, 40) else WEISS, RandDicke = 3.5, ZIndex = 5, Parent = r })
 	end

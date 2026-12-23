@@ -29,4 +29,4 @@ x2 Geld, x2 Glück, x2 Stärke (Pässe), 3 Geldpakete, 3 Stärke-Pakete, Tränke
 Erst 4 + 2 (keine Bilder nötig), dann 1, zuletzt 3.
 
 ## Stand 23.12.2026
-Gebaut: Scroll-Shop mit Bändern, Glücks-Puster (geändert: x3 Chance auf Legendär/Mythisch statt x10 Glück), Schatztruhe. Offen: Icons und Feinschliff, Robux-Artikel anlegen, Winterkugel, Mutations-Pass.
+Gebaut: Scroll-Shop mit Bändern, Glücks-Puster (geändert: x3 Chance auf Legendär/Mythisch statt x10 Glück), Schatztruhe. Winterkugel mit 6 Tieren eingebaut (23.12.2026). Offen: Robux-Artikel für die Winterkugel, Mutations-Pass.

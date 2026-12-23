@@ -34,7 +34,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Welten 7–9 (Vulkan, Gruselwald, Gewitterberge) geöffnet, Rebirth-Preise neu gerechnet (23.12.2026)
 - [ ] Tiere für Welt 10–12, dann öffnen
 - [x] Nach dem Fang vor dem eigenen Gehege, Tier in der Hand (23.12.2026)
-- [ ] Shop-Ausbau: neuer Look, Glücks-Puster, Schatztruhe, Verschenken gebaut (23.12.2026); Artikel angelegt; offen: Test zu zweit, Handy, Winterkugel (`Konzepte/shop-erweiterung-plan.md`)
+- [ ] Shop-Ausbau: neuer Look, Glücks-Puster, Schatztruhe, Verschenken gebaut (23.12.2026); Artikel angelegt; Winterkugel mit 6 Tieren eingebaut (Robux-Artikel dafür fehlen noch); offen: Test zu zweit, Handy (`Konzepte/shop-erweiterung-plan.md`)
 - [x] Rebirth-System x2 bis x1024 (23.12.2026)
 - [x] 10 Robux-Artikel zum Überspringen der Rebirths anlegen
 - [ ] Tiere der Welten 7–12 (42 Stück): Bild-Prompts fertig (23.12.2026), Bilder fehlen noch

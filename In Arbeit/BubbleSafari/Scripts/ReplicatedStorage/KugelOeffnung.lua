@@ -23,7 +23,7 @@ function M.neu(ev)
 	s.flocken = {}
 	for i = 1, 26 do
 		local g = 5 + (i * 7) % 9
-		s.flocken[i] = { neu("Frame", { Size = UDim2.fromOffset(g, g), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2, Parent = s.gui }, { N.ecke(9) }), (i * 0.618) % 1, (i * 0.377) % 1, 0.1 + g * 0.012 }
+		s.flocken[i] = { neu("Frame", { Size = UDim2.fromOffset(g, g), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2, Parent = s.gui }, { N.ecke(9) }), (i * 0.7549) % 1, (i * 0.5698) % 1, 0.1 + g * 0.012 }
 	end
 	s.kugel = neu("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.72), Position = UDim2.fromScale(0.5, -0.5), BackgroundTransparency = 1, Image = ev.bild.Kugel, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = s.gui })
 	s.offen = neu("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.72), Position = UDim2.fromScale(0.5, 0.6), BackgroundTransparency = 1, Image = ev.bild.KugelOffen, ScaleType = Enum.ScaleType.Fit, Visible = false, ZIndex = 3, Parent = s.gui })
