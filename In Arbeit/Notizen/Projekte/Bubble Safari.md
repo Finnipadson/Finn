@@ -26,7 +26,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Phase 4 – Korallenriff, Wolkenreich, Event „Schaumparty“
 - [x] Landschaft der Welten 7–12 gebaut: Vulkan, Gruselwald, Gewitterberge, Tiefsee-Graben, Ruinen, Void (23.12.2026, noch gesperrt)
 - [x] 7 Vulkan-Pets in Blender gebaut (23.12.2026)
-- [ ] Vulkan-Pets: Animationen und Import ins Spiel
+- [x] Vulkan-Pets: Animationen und Import ins Spiel (23.12.2026, in der Tierschau zu sehen)
+- [ ] Vulkan-Pets: Mutationsfarben, dann Welt 7 öffnen
 - [x] Rebirth-System x2 bis x1024 (23.12.2026)
 - [x] 10 Robux-Artikel zum Überspringen der Rebirths anlegen
 - [ ] Tiere der Welten 7–12 (42 Stück): Bild-Prompts fertig (23.12.2026), Bilder fehlen noch

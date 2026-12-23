@@ -47,18 +47,22 @@ local function text(part, t, farbe, seite, groesse)
 	l.Parent = sg
 end
 
--- Biome in Reihenfolge, Tiere je Biom
+-- Biome in Reihenfolge, Tiere je Biom; dahinter die Tiere, deren Welt noch nicht offen ist (nur normale Farben)
+local BIOME = table.clone(D.Biome)
+table.insert(BIOME, { id = "Vulkan", name = "Vulkan (kommt)", kommt = true })
 local reihen = {}
-for _, b in D.Biome do reihen[b.id] = {} end
-for _, t in D.TierListe do
-	if reihen[t.biom] then table.insert(reihen[t.biom], t) end
+for _, b in BIOME do reihen[b.id] = {} end
+for _, liste in { D.TierListe, D.TierListeKommend } do
+	for _, t in liste do
+		if reihen[t.biom] then table.insert(reihen[t.biom], t) end
+	end
 end
 local maxProReihe = 0
-for _, b in D.Biome do maxProReihe = math.max(maxProReihe, #reihen[b.id]) end
+for _, b in BIOME do maxProReihe = math.max(maxProReihe, #reihen[b.id]) end
 
 local breite = maxProReihe * ABSTAND + 30
 local VORNE = 50 -- Platz vor der ersten Reihe (Ankunft + Rueckweg-Feld)
-local tiefe = #D.Biome * REIHE + VORNE + 14
+local tiefe = #BIOME * REIHE + VORNE + 14
 local BEREICHE = #D.Materialien -- 1 = normale Tiere, danach Gold .. Regenbogen
 local function bereichX(m) return SCHAU_POS.X + (m - 1) * breite end
 local gesamt = BEREICHE * breite
@@ -73,7 +77,7 @@ for _, r in {
 	teil("Rand", r[1], CFrame.new(mitte + r[2]), rgb(160, 105, 62), Enum.Material.WoodPlanks)
 end
 
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40) }
 
 -- Schilder und Streifen aller Bereiche (stehen immer)
 for m = 1, BEREICHE do
@@ -84,7 +88,8 @@ for m = 1, BEREICHE do
 		text(tafel, string.upper(mat.name) .. "  x" .. mat.mult, mat.farbe, Enum.NormalId.Front, 10)
 		for _, sx in { -1, 1 } do teil("Pfosten", Vector3.new(1.2, 20, 1.2), CFrame.new(mitteX + sx * 20, 10, tafel.Position.Z), rgb(95, 60, 35), Enum.Material.Wood) end
 	end
-	for i, b in ipairs(D.Biome) do
+	for i, b in ipairs(BIOME) do
+		if m > 1 and b.kommt then continue end
 		local z = SCHAU_POS.Z + (i - 1) * REIHE
 		-- Biom-Schild links an der Reihe
 		local schild = teil("BiomSchild", Vector3.new(12, 4, 1), CFrame.new(mitteX + breite / 2 - 8, 4, z - 6), BIOM_FARBE[b.id] or rgb(200, 200, 200))
@@ -97,7 +102,8 @@ end
 -- Reihen: vorne (kleines z) = Biom 1; Tiere schauen nach -Z (zum Eingang)
 local function tiereBauen(material, ziel)
 local mitteX, mat = bereichX(material), D.Materialien[material]
-for i, b in ipairs(D.Biome) do
+for i, b in ipairs(BIOME) do
+	if material > 1 and b.kommt then continue end
 	local z = SCHAU_POS.Z + (i - 1) * REIHE
 	local x0 = mitteX + (#reihen[b.id] - 1) * ABSTAND / 2 -- Blick +Z: +X ist links -> Gewoehnlich links
 	for k, t in ipairs(reihen[b.id]) do

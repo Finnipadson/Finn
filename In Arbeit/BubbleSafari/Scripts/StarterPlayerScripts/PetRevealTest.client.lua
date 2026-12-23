@@ -6,6 +6,8 @@ local Players, RS = game:GetService("Players"), game:GetService("ReplicatedStora
 local function hol(n) return require(RS:WaitForChild(n)) end
 local Reveal, K, D, N = hol("PetRevealController"), hol("PetRevealConfig"), hol("Daten"), hol("NeuUI")
 local FlugRegler, FlugDaten = hol("FlugRegler"), hol("FlugDaten")
+local LISTE = table.clone(D.TierListe) -- samt der Tiere, deren Welt noch nicht offen ist
+for _, t in D.TierListeKommend do table.insert(LISTE, t) end
 local spieler, cam = Players.LocalPlayer, workspace.CurrentCamera
 local neu, text = N.neu, N.text
 local SELTEN = { "Gewoehnlich", "Ungewoehnlich", "Selten", "Episch", "Legendaer", "Mythisch" }
@@ -61,7 +63,7 @@ local function starten(weite)
 	T.belegen(true)
 	repeat
 		rahmen = {}
-		local art, g = D.TierListe[wahl.tier], GROESSE[wahl.groesse]
+		local art, g = LISTE[wahl.tier], GROESSE[wahl.groesse]
 		local w = weite or 900
 		local res = { art = art.id, name = art.name, selten = SELTEN[wahl.selten], groesse = g[2], material = spieler:GetAttribute("TestMutation") or 1, tierId = idFuer(g[3]), chance = 10 ^ wahl.selten, neu = wahl.selten % 2 == 0, zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = w, drift = 6, dauer = D.flugDauer(w) }
 		res.einkommen = D.einkommen(res)
@@ -140,14 +142,14 @@ local function knopf(name, farbe, fn, x, breit)
 	k.Activated:Connect(function() fn(k) end)
 	return k
 end
-zeile("Tier", "tier", #D.TierListe, function(i) return D.TierListe[i].name end)
+zeile("Tier", "tier", #LISTE, function(i) return LISTE[i].name end)
 zeile("Seltenheit", "selten", 6, function(i) return D.Seltenheit[SELTEN[i]].name end)
 zeile("Größe", "groesse", 5, function(i) return GROESSE[i][1] end)
 zeile("Art", "person", 6, function(i) return if i == 0 then "wie das Tier" else K.PERSONEN[i] end, 0)
 zeile("Zeitlupe", "lupe", 3, function(i) return "x" .. LUPE[i] end)
 knopf("Zufälliges Tier", N.FARBE.Orange, function()
 	local r = Random.new()
-	wahl.tier, wahl.selten, wahl.groesse = r:NextInteger(1, #D.TierListe), r:NextInteger(1, 6), r:NextInteger(1, 5)
+	wahl.tier, wahl.selten, wahl.groesse = r:NextInteger(1, #LISTE), r:NextInteger(1, 6), r:NextInteger(1, 5)
 	for _, f in zeilen do f() end
 end)
 y += 34
@@ -166,7 +168,7 @@ knopf("Stopp", N.FARBE.Rot, function() if laeuft then Reveal.abbruch = true end 
 spieler:GetAttributeChangedSignal("RevealTest"):Connect(function()
 	local w = string.split(spieler:GetAttribute("RevealTest") or "", " ")
 	if #w < 3 then return end
-	for i, a in D.TierListe do if a.id == w[1] then wahl.tier = i end end
+	for i, a in LISTE do if a.id == w[1] then wahl.tier = i end end
 	wahl.selten, wahl.person = table.find(SELTEN, w[2]) or 1, table.find(K.PERSONEN, w[4]) or 0
 	for i, g in GROESSE do if g[1] == w[3] then wahl.groesse = i end end
 	wahl.folge, wahl.schnell = w[6] == "folge", w[6] == "schnell"

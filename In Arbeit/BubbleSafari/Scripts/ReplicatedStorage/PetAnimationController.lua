@@ -113,6 +113,7 @@ function A.neu(modell, art)
 			bl = max(bl, j.lang)
 			-- Diagonalgang: vorn links mit hinten rechts
 			j.phase = if key:find("FL") or key:find("BR") or key == "LegL" or key == "FootL" then 0 else 0.5
+			if g.LegML then j.phase = if key == "LegFL" or key == "LegMR" or key == "LegBL" then 0 else 0.5 end -- 6 Beine: Dreibeingang
 			j.vorn = key:find("^LegF") ~= nil
 		end
 	end
@@ -243,7 +244,11 @@ local function drehung(self, key, j, P, d)
 		local falt = (1 - P.flug)
 		local weit = if self.art == "Kristallmotte" then 34 elseif self.beinlang > 0 and self.W < self.H * 1.1 then 16 else 46
 		return CFrame.Angles(rad(8 * cos(f) * P.schlag), rad(-s * weit * falt), rad(s * ((2 + 30 * P.schlag) * sin(f) + 10 * P.flug * P.schlag + d.flug - 6 * falt)))
-	elseif key:sub(1, 6) == "Antenn" then
+	elseif key:sub(1, 5) == "Zange" then -- vorne offen + zuschnappen
+		return CFrame.Angles(0, rad(-s * (4 + 4 * sin(t * 2.1) + 26 * P.maul)), 0)
+	elseif key == "Flamme" or key == "Maehne" then -- Feuer flackert
+		return CFrame.Angles(rad(2.5 * sin(t * 9.1) + d.lose * 0.3), rad(2.5 * sin(t * 6.7 + 1) + d.schwG * 0.4), rad(2.5 * sin(t * 11.3)))
+	elseif key:sub(1, 6) == "Antenn" or key:sub(1, 7) == "Fuehler" then
 		return CFrame.Angles(rad(5 * sin(t * 2.3 + s) + d.ohr * 0.8), 0, rad(s * (4 * sin(t * 1.7) + 6 * P.ohr)))
 	elseif key:sub(1, 3) == "Arm" then
 		return CFrame.Angles(rad(3 * sin(t * 1.4 + s) - 12 * P.schlag), rad(s * 3 * sin(t * 1.1)), 0)

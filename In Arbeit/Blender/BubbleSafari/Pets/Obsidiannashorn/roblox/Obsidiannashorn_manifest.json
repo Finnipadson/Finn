@@ -1,0 +1,142 @@
+{
+ "name": "Obsidiannashorn",
+ "height_studs": 4.0,
+ "colors": 21,
+ "tris_raw": 10865,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 1813,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 2195,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 64,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 64,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 64,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1266,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1358,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1292,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1262,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1356,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 110,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.11,
+  7.11,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.169,
+    -0.227
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.613,
+    -1.664,
+    0.753
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.612,
+    -1.634,
+    0.763
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.323,
+    0.205
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.794,
+    1.441,
+    -0.045
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.793,
+    1.552,
+    -0.08
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.823,
+    -0.842,
+    -0.253
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.821,
+    -0.756,
+    -0.224
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.227,
+    0.412
+   ]
+  }
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "name": "Flammenschlange",
+ "height_studs": 4.0,
+ "colors": 33,
+ "tris_raw": 9756,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 786,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 3330,
+   "neon": false
+  },
+  {
+   "mesh": "Flamme",
+   "tris": 76,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 28,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2407,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 536,
+   "neon": false
+  },
+  {
+   "mesh": "Neck_Glow",
+   "tris": 200,
+   "neon": true
+  },
+  {
+   "mesh": "Neck",
+   "tris": 2372,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.81,
+  3.63,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.043,
+    0.289,
+    -1.547
+   ]
+  },
+  "Flamme": {
+   "parent": "Body",
+   "pivot": [
+    0.923,
+    1.183,
+    -1.249
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.022,
+    -0.23,
+    0.811
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.025,
+    -0.696,
+    0.551
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    -0.09,
+    -0.138,
+    -1.074
+   ]
+  }
+ }
+}

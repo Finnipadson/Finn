@@ -1,0 +1,183 @@
+{
+ "name": "Feuerwolf",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 17184,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 2967,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 127,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 127,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 20,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1440,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 280,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 156,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1390,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 158,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1362,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 193,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1372,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 193,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1408,
+   "neon": false
+  },
+  {
+   "mesh": "Maehne",
+   "tris": 4544,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1396,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.72,
+  5.88,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.002,
+    0.08,
+    -0.334
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.463,
+    -1.883,
+    0.879
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.459,
+    -1.889,
+    0.871
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    -1.503,
+    0.359
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.002,
+    -1.98,
+    -0.0
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.626,
+    0.805,
+    -0.195
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.625,
+    0.822,
+    -0.161
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.66,
+    -0.669,
+    -0.289
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.655,
+    -0.762,
+    -0.303
+   ]
+  },
+  "Maehne": {
+   "parent": "Head",
+   "pivot": [
+    0.002,
+    -1.51,
+    0.232
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    1.463,
+    -0.001
+   ]
+  }
+ }
+}

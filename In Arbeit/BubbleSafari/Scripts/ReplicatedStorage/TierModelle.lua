@@ -838,6 +838,20 @@ do
 		KT.Kristalldrache = { skala = 1.25, teile = t, partikel = { farbe = rgb(140, 220, 255), groesse = 0.4, rate = 12 }, licht = CYAN2 }
 	end
 end
+-- ===== Vulkan (Welt 7): nur als Blender-Mesh; der Block gibt die Hoehe vor. Der Phoenix (Boss) ist das groesste Tier. =====
+do
+	local GLUT = rgb(255, 140, 40)
+	local function mesh(id, h, b, rate, licht)
+		KT[id] = { skala = 1, teile = { { g = V(b, h, b), cf = CFrame.new(0, h / 2, 0), f = rgb(70, 52, 74), name = "Koerper" } }, partikel = { farbe = GLUT, groesse = 0.12 + h * 0.014, rate = rate, auftrieb = 1.2 }, licht = licht and GLUT or nil }
+	end
+	mesh("Lavasalamander", 3.4, 3.4, 3)
+	mesh("Magmakaefer", 4.2, 4.2, 3)
+	mesh("Flammenschlange", 6.4, 4.5, 4)
+	mesh("Feuerwolf", 6.8, 4.6, 7)
+	mesh("Magmaraptor", 8.6, 4.4, 6, true)
+	mesh("Obsidiannashorn", 7.8, 6, 6, true)
+	mesh("Phoenix", 15, 14, 14, true)
+end
 for id, spec in KT do
 	if type(spec) == "table" and spec.teile then S[id] = spec end
 end

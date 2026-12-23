@@ -74,8 +74,20 @@ D.TierListe = {
 	{ id = "Kristallmotte", name = "Kristallmotte", biom = "Kristall", selten = "Legendaer" },
 	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Mythisch" },
 }
+-- Welt 7 (Vulkan), noch nicht fuer Spieler offen: zaehlt weder im Index noch beim Fangen, steht aber in der Tierschau und im Enthuellungs-Test.
+-- Zum Oeffnen: Zeilen in D.TierListe verschieben und das Biom in D.Biome eintragen.
+D.TierListeKommend = {
+	{ id = "Lavasalamander", name = "Lava-Salamander", biom = "Vulkan", selten = "Gewoehnlich" },
+	{ id = "Magmakaefer", name = "Magma-Käfer", biom = "Vulkan", selten = "Gewoehnlich" },
+	{ id = "Flammenschlange", name = "Flammenschlange", biom = "Vulkan", selten = "Ungewoehnlich" },
+	{ id = "Feuerwolf", name = "Feuerwolf", biom = "Vulkan", selten = "Selten" },
+	{ id = "Magmaraptor", name = "Magma-Raptor", biom = "Vulkan", selten = "Episch" },
+	{ id = "Obsidiannashorn", name = "Obsidian-Nashorn", biom = "Vulkan", selten = "Legendaer" },
+	{ id = "Phoenix", name = "Phönix", biom = "Vulkan", selten = "Mythisch" },
+}
 D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end
+for _, t in D.TierListeKommend do D.Tiere[t.id] = t end
 
 D.Seifen = {
 	-- Reihenfolge nie aendern (SeifenBesitz/Seife speichern den Index). icon = Flasche im UI-Atlas (Seife1..15)

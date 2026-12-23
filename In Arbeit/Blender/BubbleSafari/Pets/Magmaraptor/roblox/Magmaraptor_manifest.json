@@ -1,0 +1,160 @@
+{
+ "name": "Magmaraptor",
+ "height_studs": 4.0,
+ "colors": 34,
+ "tris_raw": 10167,
+ "parts": [
+  {
+   "mesh": "ArmL",
+   "tris": 524,
+   "neon": false
+  },
+  {
+   "mesh": "ArmR",
+   "tris": 518,
+   "neon": false
+  },
+  {
+   "mesh": "Body",
+   "tris": 1474,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 30,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2084,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 402,
+   "neon": false
+  },
+  {
+   "mesh": "LegL_Glow",
+   "tris": 206,
+   "neon": true
+  },
+  {
+   "mesh": "LegL",
+   "tris": 1028,
+   "neon": false
+  },
+  {
+   "mesh": "LegR_Glow",
+   "tris": 138,
+   "neon": true
+  },
+  {
+   "mesh": "LegR",
+   "tris": 985,
+   "neon": false
+  },
+  {
+   "mesh": "Neck",
+   "tris": 1036,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1390,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 348,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.02,
+  5.55,
+  4.0
+ ],
+ "joints": {
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.334,
+    -1.24,
+    -0.071
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -0.33,
+    -1.275,
+    -0.075
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.002,
+    -0.444,
+    -0.412
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.002,
+    -1.503,
+    0.731
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.001,
+    -1.83,
+    0.577
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.337,
+    -0.644,
+    -0.485
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.335,
+    -0.73,
+    -0.452
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    -1.336,
+    0.053
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    0.223,
+    -0.262
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.002,
+    1.716,
+    -0.041
+   ]
+  }
+ }
+}

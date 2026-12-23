@@ -1,0 +1,149 @@
+{
+ "name": "Lavasalamander",
+ "height_studs": 4.0,
+ "colors": 32,
+ "tris_raw": 17600,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 461,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 6236,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 436,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2567,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 396,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 38,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1114,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 26,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1074,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 6,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1178,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1132,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 214,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 2606,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.01,
+  8.02,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.019,
+    -0.28
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.78,
+    0.067
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.001,
+    -1.696,
+    -0.773
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.814,
+    1.058,
+    -0.201
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.812,
+    1.103,
+    -0.241
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.987,
+    -1.41,
+    -0.118
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.989,
+    -1.271,
+    -0.09
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.903,
+    -0.438
+   ]
+  }
+ }
+}

@@ -42,11 +42,12 @@ K.PERSON = {
 	Fennek = "verspielt", Kamel = "verschlafen", Chamaeleon = "schuechtern", Wuestenschildkroete = "stolz", Karakal = "wild", Panzerskorpion = "wild", Sphinxkatze = "stolz",
 	Pinguin = "verspielt", Schneeeule = "stolz", Polarfuchs = "schuechtern", Robbe = "wild", Schneeleopard = "wild", Eisrentier = "stolz", Yeti = "wild",
 	Kristallmaus = "schuechtern", Leuchtfledermaus = "magisch", Edelsteinschildkroete = "verschlafen", Kristallechse = "verspielt", Kristallwolf = "wild", Kristallmotte = "magisch", Kristalldrache = "wild",
+	Lavasalamander = "verspielt", Magmakaefer = "schuechtern", Flammenschlange = "wild", Feuerwolf = "wild", Magmaraptor = "wild", Obsidiannashorn = "stolz", Phoenix = "stolz",
 }
 K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3 } -- bleibt in der Luft, Hoehe in Koerperhoehen
 K.LAUT = { -- Tierlaut (PetRevealSound) und Tonhoehe
-	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
-	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze",
+	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
+	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn",
 	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete",
 }
 do
@@ -99,6 +100,13 @@ K.AUGEN = {
 	Wuestenschildkroete = { { 0.0978, 0.1476, -0.4553, 0.0685, 0.1, 0.3715, 0.151, -0.9161 }, { -0.0955, 0.1492, -0.4689, 0.0682, 0.0988, -0.3211, 0.1207, -0.9393 }, fell = rgb(246, 216, 174) },
 	Wurzelgeistelch = { { 0.0818, 0.2359, -0.2637, 0.0876, 0.0415, 0.2864, 0.0315, -0.9576 }, { -0.0639, 0.235, -0.26, 0.0872, 0.0418, -0.2845, 0.0257, -0.9583 }, fell = rgb(149, 91, 48) },
 	Yeti = { { 0.0644, 0.2914, -0.3645, 0.0413, 0.0264, 0.3575, -0.0442, -0.9329 }, { -0.0504, 0.2915, -0.3645, 0.0413, 0.0264, -0.3575, -0.0442, -0.9329 }, fell = rgb(99, 118, 190) },
+	Feuerwolf = { { 0.0959, 0.1269, -0.5659, 0.0758, 0.0642, 0.5698, 0.0437, -0.8206 }, { -0.0965, 0.1275, -0.5763, 0.0729, 0.0644, -0.527, 0.0296, -0.8493 }, fell = rgb(134, 96, 112) },
+	Flammenschlange = { { 0.1008, 0.2288, -0.3644, 0.07, 0.0565, 0.6344, 0.0632, -0.7704 }, { -0.0852, 0.2315, -0.3382, 0.0685, 0.0576, -0.6252, 0.0848, -0.7758 }, fell = rgb(102, 83, 108) },
+	Lavasalamander = { { 0.1567, -0.0405, -0.9023, 0.1115, 0.0964, 0.5443, 0.0246, -0.8385 }, { -0.1568, -0.0381, -0.9112, 0.1127, 0.0974, -0.5592, 0.023, -0.8287 }, fell = rgb(102, 83, 108) },
+	Magmakaefer = { { 0.1229, -0.1798, -0.6078, 0.0928, 0.0938, 0.593, 0.0503, -0.8036 }, { -0.1226, -0.1781, -0.6145, 0.0911, 0.0949, -0.5822, 0.0382, -0.8122 }, fell = rgb(76, 59, 82) },
+	Magmaraptor = { { 0.0646, 0.2399, -0.5697, 0.0564, 0.054, 0.6828, 0.0451, -0.7292 }, { -0.0654, 0.2406, -0.585, 0.0557, 0.0543, -0.671, 0.0478, -0.74 }, fell = rgb(124, 50, 60) },
+	Obsidiannashorn = { { 0.1373, -0.0035, -0.6085, 0.0877, 0.0835, 0.5969, -0.027, -0.8019 }, { -0.1375, -0.0012, -0.629, 0.0873, 0.0817, -0.5946, -0.0297, -0.8035 }, fell = rgb(95, 83, 126) },
+	Phoenix = { { 0.0572, 0.1815, -0.3933, 0.0597, 0.0462, 0.6148, 0.0555, -0.7867 }, { -0.0549, 0.1815, -0.3938, 0.0594, 0.0462, -0.6113, 0.0539, -0.7895 }, fell = rgb(226, 42, 30) },
 }
 
 return K

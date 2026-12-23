@@ -4,8 +4,9 @@ import bpy, sys
 from mathutils import Vector
 NAME = sys.argv[sys.argv.index("--") + 1]; F, lo, hi = [], [1e9] * 3, [-1e9] * 3
 srgb = lambda c: 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055
+BK = {o.name for c in bpy.data.collections if c.name == "BK_" + NAME for o in c.all_objects}  # nur die Figur (Vulkan-Dateien enthalten noch die Buehne)
 for o in bpy.data.objects:
-    if o.type != "MESH" or o.hide_render or "Pedestal" in o.name or "Plate" in o.name: continue
+    if o.type != "MESH" or o.hide_render or "Pedestal" in o.name or "Plate" in o.name or (BK and o.name not in BK): continue
     W = o.matrix_world; teil = o.name.split("_")[1] if "_" in o.name else ""
     for v in o.data.vertices:
         w = W @ v.co
@@ -14,11 +15,18 @@ for o in bpy.data.objects:
     for p in o.data.polygons:
         m = o.data.materials[p.material_index]; F.append((m.name.split("_", 1)[-1].split(".")[0], [W @ o.data.vertices[i].co for i in p.vertices], (W.to_3x3() @ p.normal).normalized(), p.area, tuple(srgb(c) for c in tuple(m["bk_color"])[:3]) if m.get("bk_color") is not None else None))
 H = hi[2] - lo[2]; mid = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); da = {f[0] for f in F}
-key = next((k for k in ("eyew", "yel", "weissa", "glow", "glo", "iris", "rimm") if k in da), None); aus = []; farben = {}
+key = next((k for k in ("eyew", "yel", "weissa", "glow", "glo", "iris", "weiss", "lv_l", "rimm") if k in da), None); aus = []; farben = {}
 for s in (1, -1):
     E = [f for f in F if f[0] == key and all(v.x * s > .02 for v in f[1])]; vorn = [f for f in E if f[2].y < -.35]
     if not vorn: vorn = E
-    n = sum((f[2] * f[3] for f in vorn), Vector()).normalized(); n.z = max(-.1, min(.15, n.z)); n.normalize(); r = Vector((0, 0, 1)).cross(n).normalized(); u = n.cross(r); P = [v for f in vorn for v in f[1]]
+    if key in ("lv_l", "weiss"):  # Vulkan-Augen: gleiche Farbe wie Lavarisse -> nur das hoechste zusammenhaengende Stueck
+        oben = max(vorn, key=lambda f: max(v.z for v in f[1])); teil = [oben]; rest = [f for f in E if f is not oben]; neu = True
+        while neu:
+            neu = [f for f in rest if any((a - b).length < 1e-4 for g in teil for a in g[1] for b in f[1])]; teil += neu; rest = [f for f in rest if f not in neu]
+        vorn = [f for f in teil if f[2].y < -.2]
+    n = sum((f[2] * f[3] for f in vorn), Vector()).normalized(); n.z = max(-.1, min(.15, n.z)); n.normalize()
+    if key in ("lv_l", "weiss"): n = max(vorn, key=lambda f: f[3])[2].copy()  # schraeg liegende Augen: Lid genau auf die groesste Flaeche legen
+    r = Vector((0, 0, 1)).cross(n).normalized(); u = n.cross(r); P = [v for f in vorn for v in f[1]]
     R, U, N = [sorted(v.dot(a) for v in P) for a in (r, u, n)]; c = r * (R[0] + R[-1]) / 2 + u * (U[0] + U[-1]) / 2 + n * N[-1]; b, h = (R[-1] - R[0]) / H, (U[-1] - U[0]) / H; q = (c - mid) / H
     aus.append("{ %s }" % ", ".join(f"{round(x, 4):g}" for x in (-q.x, q.z, q.y, b, h, -n.x, n.z, n.y)))
     for f in F:

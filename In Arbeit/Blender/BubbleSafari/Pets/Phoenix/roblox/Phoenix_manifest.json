@@ -1,0 +1,106 @@
+{
+ "name": "Phoenix",
+ "height_studs": 4.0,
+ "colors": 24,
+ "tris_raw": 12686,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3948,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2344,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 832,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 834,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 888,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1890,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1950,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.79,
+  3.72,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.005,
+    -0.686,
+    -0.579
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.005,
+    -1.052,
+    0.45
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.353,
+    -0.589,
+    -0.973
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.362,
+    -0.589,
+    -0.976
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.005,
+    -0.242,
+    -0.631
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.247,
+    -0.756,
+    -0.183
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.256,
+    -0.762,
+    -0.181
+   ]
+  }
+ }
+}
