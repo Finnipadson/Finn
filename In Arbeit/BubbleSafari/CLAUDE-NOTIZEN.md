@@ -435,7 +435,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Regeln (User):** 10 Rebirths, x2 bis x1024 Geld (Gesamtwert, nicht multipliziert). Nur Geld + Stärke (Stufe/XP) fangen neu an; Tiere, Seifen, Gerät, Plätze, Index bleiben. Überspringen mit Robux, jedes Mal teurer; beim Kauf bleiben auch Geld + Stärke.
 - **Daten:** `D.REBIRTH` in `Daten.lua` (mult, preis, robux, farbe), Spielstand-Feld `Rebirth`, Attribut `Rebirth`. `S.geldFaktor` = Rebirth x Pass „x2 Geld“.
 - **Preise** 150M, 10B, 100B, 400B, 2T, 6T, 20T, 50T, 150T, 400T aus Simulation (60 Läufe, ca. 13 h gut gespielt). Neu rechnen, sobald die Welten 7–12 Tiere/Einkommen haben.
-- **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (**noch 0 = Knopf zeigt „Bald!“, Artikel müssen angelegt werden**).
+- **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (am 23.12.2026 per Open Cloud angelegt, Bilder `UI/kauf/Rebirth*.png` aus `UI/rebirth_kaufbilder.py`).
 - **Dateien:** Server.server.lua (Remote `Rebirth`, Schild über dem Kopf), Shop.server.lua (Kauf), `RebirthFenster.client.lua` (Knopf, Fenster, Feier; hört auf `RebirthFertig`).
 - **Test:** erst `TestStand` setzen (Speichern aus), dann Server-Attribute `DevGeld`, `DevRebirth`, `TestKauf` = "Rebirth1" … "Rebirth10".
 - Vorschlag Welten 7–12 per Rebirth freischalten: vom User noch nicht beantwortet, nicht gebaut.

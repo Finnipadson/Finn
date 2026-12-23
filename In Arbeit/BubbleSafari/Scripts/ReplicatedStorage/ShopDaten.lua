@@ -24,7 +24,7 @@ S.ARTIKEL = {
 	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, zufall = true },
 }
 -- Rebirth ueberspringen: je Stufe ein eigener Artikel (Roblox kennt nur feste Preise). Reihenfolge = Rebirth 1..10
-local REBIRTH_IDS = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+local REBIRTH_IDS = { 3750525951, 3750526086, 3750526096, 3750526111, 3750526130, 3750526150, 3750526173, 3750526191, 3750526204, 3750526222 }
 for i, r in D.REBIRTH do
 	table.insert(S.ARTIKEL, { key = "Rebirth" .. i, id = REBIRTH_IDS[i], preis = r.robux, seite = "Rebirth", name = "Rebirth " .. i, rebirth = i })
 end

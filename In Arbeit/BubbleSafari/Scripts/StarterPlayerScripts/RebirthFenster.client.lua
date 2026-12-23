@@ -58,7 +58,7 @@ local balkenText = text({ Size = UDim2.new(1, -20, 0.66, 0), Position = UDim2.ne
 local los = N.knopf({ Name = "Los", Size = UDim2.fromOffset(402, 78), Position = UDim2.fromOffset(0, 380), Text = "Rebirth!", Parent = inhalt }, F.Grau)
 local skip = N.knopf({ Name = "Skip", Size = UDim2.fromOffset(402, 78), Position = UDim2.fromOffset(418, 380), Text = "", Parent = inhalt }, F.Blau)
 local losInfo = text({ Size = UDim2.fromOffset(402, 26), Position = UDim2.fromOffset(0, 468), TextColor3 = N.MATT, TextXAlignment = MITTE, Parent = inhalt })
-local skipInfo = text({ Size = UDim2.fromOffset(402, 26), Position = UDim2.fromOffset(418, 468), Text = "Geld und Stärke bleiben!", TextColor3 = GELB, TextXAlignment = MITTE, Parent = inhalt })
+local skipInfo = text({ Size = UDim2.fromOffset(402, 26), Position = UDim2.fromOffset(418, 468), Text = "Du verlierst gar nichts!", TextColor3 = GELB, TextXAlignment = MITTE, Parent = inhalt })
 
 local preise = {} -- [Rebirth] = Preis laut Roblox
 local sicherBis = 0 -- zweiter Klick bestaetigt
