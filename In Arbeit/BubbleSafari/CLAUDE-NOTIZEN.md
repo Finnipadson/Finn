@@ -467,7 +467,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Gewitterberge-Pets (23.12.2026)
 - 7 Modelle (Welt 9) mit Bewegung und Mutationsfarben im Spiel (nicht veröffentlicht), noch nicht fangbar: Sturmfalke, Blitz-Igel (gewöhnlich), Donner-Widder (ungewöhnlich), Blitz-Panther (selten), Sturm-Stier (episch), Donnerdrache mit zwei Köpfen (legendär), Wolken-Greif (mythisch/Boss).
-- Umriss vorne/hinten/Seite in %: Falke 90/88/91, Igel 89/90/95, Widder 94/95/96, Panther 93/90/93, Stier 94/93/95, Drache 84/85/87, Greif 88/89/90. Unter 90, weil sich Vorder- und Rückansicht der Vorlage widersprechen (Drache: nur 81 % gleich).
+- Umriss vorne/hinten/Seite in %: Falke 90/88/91, Igel 89/90/95, Widder 94/95/96, Panther 93/90/93, Stier 94/93/95, Drache 84/86/88, Greif 88/89/90. Unter 90, weil sich Vorder- und Rückansicht der Vorlage widersprechen (Drache: nur 81 % gleich).
+- **Flughaut:** `membran` in `Pets/_gewitter.py` = ein geschlossenes Stück über alle Finger. Die alte `flughaut` (`_grusel.py`) besteht aus Einzelplatten, die die Passform auseinanderzieht (Löcher). Finger mit `horn_haut` bauen, dann verformen sie sich mit.
 - Eigene Gesten: sturzflug, spaehen, aufladen (`P.stachel`), rammen, anspringen, hoernerschwung, doppelbruellen, zanken, thronen.
 - **Zwei Köpfe:** beim Export heißen `HeadL/JawL/HeadR/JawR` jetzt `Head/Jaw/Head2/Jaw2`. PetIdle hat dafür eigene Werte (`kg2, kn2, kr2, maul2`); `P.solo = 1` in einer Geste = Kopf 2 macht sie nicht nach. `K.AUGEN` hat dann 4 Augen (1–2 Head, 3–4 Head2).
 - **TexturePack-Sperre:** Die genannte Uhrzeit ist immer „jetzt“. Alle 13 s neu versuchen hielt die Sperre über 20 min am Leben, nach einigen Minuten Ruhe ging es sofort. `MutationsVorlagen.lua` wartet jetzt immer länger und prüft über `SerializationService`, ob `TexturePackContent` eine Id hat (Attribut `Stopp` bricht ab).

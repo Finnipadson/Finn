@@ -2,11 +2,11 @@
  "name": "Donnerdrache",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 15776,
+ "tris_raw": 15076,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2874,
+   "tris": 2812,
    "neon": false
   },
   {
@@ -16,7 +16,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 2414,
+   "tris": 2432,
    "neon": false
   },
   {
@@ -26,47 +26,47 @@
   },
   {
    "mesh": "Head2",
-   "tris": 2394,
+   "tris": 2436,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 390,
+   "tris": 386,
    "neon": false
   },
   {
    "mesh": "Jaw2",
-   "tris": 390,
+   "tris": 392,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 888,
+   "tris": 884,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 800,
+   "tris": 802,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 230,
+   "tris": 236,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1076,
+   "tris": 1104,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 224,
+   "tris": 234,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1068,
+   "tris": 1074,
    "neon": false
   },
   {
@@ -76,12 +76,12 @@
   },
   {
    "mesh": "WingL",
-   "tris": 936,
+   "tris": 566,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 938,
+   "tris": 564,
    "neon": false
   }
  ],
@@ -95,47 +95,47 @@
    "parent": null,
    "pivot": [
     -0.0,
-    -0.544,
-    -0.795
+    -0.309,
+    -0.765
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.365,
-    -1.102,
-    0.033
+    0.376,
+    -1.096,
+    0.083
    ]
   },
   "Head2": {
    "parent": "Body",
    "pivot": [
-    -0.365,
-    -1.098,
-    0.035
+    -0.375,
+    -1.095,
+    0.081
    ]
   },
   "Jaw": {
    "parent": "Head",
    "pivot": [
-    0.69,
-    -1.528,
-    1.135
+    0.694,
+    -1.541,
+    1.138
    ]
   },
   "Jaw2": {
    "parent": "Head2",
    "pivot": [
-    -0.69,
-    -1.528,
-    1.135
+    -0.694,
+    -1.541,
+    1.138
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
     0.497,
-    0.363,
+    0.371,
     -1.104
    ]
   },
@@ -143,24 +143,24 @@
    "parent": "Body",
    "pivot": [
     -0.499,
-    0.354,
-    -1.088
+    0.365,
+    -1.087
    ]
   },
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    0.707,
-    -0.883,
-    -0.623
+    0.727,
+    -0.788,
+    -0.638
    ]
   },
   "LegFR": {
    "parent": "Body",
    "pivot": [
-    -0.707,
-    -0.871,
-    -0.625
+    -0.727,
+    -0.79,
+    -0.641
    ]
   },
   "Tail": {
@@ -174,17 +174,17 @@
   "WingL": {
    "parent": "Body",
    "pivot": [
-    0.829,
-    -0.961,
-    -0.184
+    0.906,
+    -0.799,
+    -0.255
    ]
   },
   "WingR": {
    "parent": "Body",
    "pivot": [
-    -0.829,
-    -0.961,
-    -0.184
+    -0.906,
+    -0.799,
+    -0.255
    ]
   }
  }

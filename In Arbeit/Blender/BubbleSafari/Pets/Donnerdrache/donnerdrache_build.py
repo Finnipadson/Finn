@@ -4,7 +4,7 @@ import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from _gewitter import *
 start()
-COL = dict(FARBEN, **GOLDF); COL.update(bl="#2D46BC", bl_l="#4260DA", bl_d="#213288", bl_h="#5E82EE", bl_n="#1A2464", we="#C6CADC", we_l="#E8EAF4", we_d="#9498B6", ha="#4FAAF0", ha_l="#7CC6FA", ha_d="#3484D2", gl="#4FDCFF", gl_l="#8CF2FF", gl_d="#1E90C8", la_l="#2FC4FF", lv_l="#9CF4FF", eye="#0E3A5A")
+COL = dict(FARBEN, **GOLDF); COL.update(bl="#2D46BC", bl_l="#4260DA", bl_d="#213288", bl_h="#5E82EE", bl_n="#1A2464", we="#C6CADC", we_l="#E8EAF4", we_d="#9498B6", ha="#5AA6EE", ha_l="#69B4F5", ha_d="#4490DC", gl="#4FDCFF", gl_l="#8CF2FF", gl_d="#1E90C8", la_l="#2FC4FF", lv_l="#9CF4FF", eye="#0E3A5A")
 FUR = ("bl", "bl_l", "bl_d", "bl_n"); AZ = 88; bl = pk.ton(("bl", 5), ("bl_l", 3), ("bl_d", 2)); KR = (("go", "go_d"), ("go_l", "go"), ("go_h", "go_l"))
 W1 = (("we_d", "we_d"), ("we", "we_d"), ("we_l", "we"), ("we_l", "we"))
 BT = pk.dicht(((-104, 66, 112, 27), (-86, 56, 116, 38), (-50, 56, 114, 45), (-20, 56, 105, 42), (12, 56, 93, 38), (42, 54, 83, 30), (56, 50, 75, 25)), 16); BS = pk.dicht(((38, 48, 85, 28), (62, 46, 74, 22), (82, 48, 68, 16), (96, 54, 66, 12)), 14)
@@ -52,11 +52,11 @@ def _heads(): _hals(1); _hals(-1)
 def _wings():
     for s in (1, -1):
         q, d = part(f"Wing{LR(s)}", (s * 42, -56, 124), "Body"); WX, WZ, WY = (float(os.environ.get(k, 0)) for k in ('WX', 'WZ', 'WY')); S = lambda P_: [V((s * (a + WX), b + WY, c + WZ)) for a, b, c in P_]
-        J = (91, -8, 191); F1 = S((J, (118, 32, 181), (134, 66, 163), (145, 88, 133))); F2 = S((J, (105, 16, 166), (117, 32, 137), (122, 34, 107))); F3 = S((J, (91, -4, 160), (93, -8, 130), (93, -14, 98))); AR = S((J, (77, -30, 147), (62, -46, 122), (62, -50, 107)))
-        fl = ("ha_d", "ha", "ha", "ha_l", "ha_l"); flughaut(q, F1, F2, .24, 5, 4, fl, 1.8); flughaut(q, F2, F3, .22, 5, 4, fl, 1.8); flughaut(q, F3, AR, .14, 5, 4, fl, 1.8)
+        J = (91, -8, 191); F1 = S((J, (118, 32, 181), (134, 66, 163), (145, 88, 133))); F2 = S((J, (105, 16, 166), (117, 32, 137), (122, 34, 107))); F3 = S((J, (91, -4, 160), (93, -8, 130), (93, -14, 98))); AR = S((J, (75, -33, 148), (60, -46, 134), (46, -57, 122)))
+        membran(q, [F1, F2, F3, AR], (.24, .22, .2), 6, 4, 1.8, lambda i, j: "ha_d" if i == 0 else "ha_l" if j % 4 in (1, 2) else "ha")
         G = (("go_d", "go"), ("go", "go_l"), ("go_l", "go_h"))
-        for F_, r in ((F1, (8, 7.4, 6, 1)), (F2, (6, 5.4, 4.6, 1)), (F3, (5.6, 5, 4.4, 1))): horn(q, [(*p, a) for p, a in zip(pk.bp.resample(F_, 4) if False else F_, r)], G, 6)
-        beinkette(q, [(s * (x + WX), y + WY, z + WZ, r, r) for x, y, z, r in ((46, -58, 122, 6), (75, -33, 146, 6), (91, -9, 190, 7))], ("go", "go_l"), (0, 1, 0)); kissen(q, (s * (91 + WX), -8 + WY, 190 + WZ), (11, 11, 10), "go_l", (s * .7, -.7, 0), ch=.3)
+        for F_, r in ((F1, (8, 7.4, 6, 1)), (F2, (6, 5.4, 4.6, 1)), (F3, (5.6, 5, 4.4, 1))): horn_haut(q, [(*p, a) for p, a in zip(pk.bp.resample(F_, 4) if False else F_, r)], G, 6)
+        beinkette_haut(q, [(s * (x + WX), y + WY, z + WZ, r, r) for x, y, z, r in ((46, -58, 122, 6), (75, -33, 146, 6), (91, -9, 190, 7))], ("go", "go_l"), (0, 1, 0)); kissen(q, (s * (91 + WX), -8 + WY, 190 + WZ), (11, 11, 10), "go_l", (s * .7, -.7, 0), ch=.3)
 TF = [((y - 80) / 60, (z - 85.2) / 60) for y, z in ((88, 50), (115, 63), (102, 70), (128, 84), (117, 92), (140, 121), (82, 97), (95, 92), (80, 72), (91, 68))]
 def _tail():
     q, d = part("Tail", (0, 42, 64), "Body"); pk.ybody(q, BS, bl, n=14, ex=.7, front="bl_d", back="bl_d")

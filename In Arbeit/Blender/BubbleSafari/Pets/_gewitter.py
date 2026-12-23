@@ -72,3 +72,23 @@ def rumpfschuppe(q, T, y, a0, a1, w, d, keys, s=1, dy=8, e0=-2, e1=7, ex=.68, fo
     for t, k in form:
         yy = max(T[0][0], min(T[-1][0], y + dy * t)); A = pk.ysurf(T, yy, a0 + (a1 - a0) * t, e0 + (e1 - e0) * t ** .6, ex)[0]; P_.append((s * A[0], A[1], A[2], w * k))
     klinge(q, P_, d / w, (0, 1, 0), keys)
+def _membran(q, LIN, tief, rows, cols, dick, farbe, ende=.98, start=.03, bauch=3):
+    """Flughaut als EIN geschlossenes Stueck ueber alle Fingerlinien LIN (px): gemeinsame Punkte, darum keine Luecken nach der Passform. tief = Bogen der Unterkante je Feld."""
+    nv = cols * (len(LIN) - 1)
+    def F(i, j):
+        k = min(j // cols, len(LIN) - 2); v = j / cols - k; b = math.sin(math.pi * v) if 0 < v < 1 else 0; t = start + (ende - tief[k] * b ** .8 - start) * i / rows
+        return weg(LIN[k], t).lerp(weg(LIN[k + 1], t), v) + V((0, bauch * b * i / rows, 0))
+    P = [[F(i, j) for j in range(nv + 1)] for i in range(rows + 1)]; N = []
+    for i in range(rows + 1):
+        N.append([])
+        for j in range(nv + 1): a, b = P[min(i + 1, rows)][j] - P[max(i - 1, 0)][j], P[i][min(j + 1, nv)] - P[i][max(j - 1, 0)]; n = a.cross(b); N[-1].append(n.normalized() if n.length > 1e-6 else V((0, 1, 0)))
+    ob, un = [[[p3(*(p + n * dick * s)) for p, n in zip(a, b)] for a, b in zip(P, N)] for s in (1, -1)]; T = lambda *c: pk.bp._tf(q, c)
+    for i in range(rows):
+        for j in range(nv):
+            for tri in (((i, j), (i, j + 1), (i + 1, j + 1)), ((i, j), (i + 1, j + 1), (i + 1, j))):
+                A, B = T(*(ob[a][b] for a, b in tri)), T(*(un[a][b] for a, b in tri)); m = sum(A + B, V()) / 6
+                for S in (A, B): pk.bp._face(q, list(S), M[farbe(i, j)], m)
+    m = T(p3(*(sum((p for r in P for p in r), V()) / ((rows + 1) * (nv + 1)))))[0]
+    rand = [(0, j) for j in range(nv + 1)] + [(i, nv) for i in range(1, rows + 1)] + [(rows, j) for j in range(nv - 1, -1, -1)] + [(i, 0) for i in range(rows - 1, -1, -1)]
+    for a, b in zip(rand, rand[1:]): pk.bp._face(q, T(ob[a[0]][a[1]], ob[b[0]][b[1]], un[b[0]][b[1]], un[a[0]][a[1]]), M[farbe(min(a[0], rows - 1), min(a[1], nv - 1))], m)
+membran = pk._als_haut(_membran); horn_haut = pk._als_haut(horn); beinkette_haut = pk._als_haut(beinkette)   # alles Haut: Finger und Flughaut verformen sich gemeinsam
