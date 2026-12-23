@@ -1,31 +1,34 @@
-Create ONE design overview sheet with 6 limited winter event pets for my Roblox game "Bubble Safari"
+Create ONE design overview sheet with 6 limited EVIL winter event pets for my Roblox game "Bubble Safari"
 (kids blow soap bubbles that catch blocky animals). Landscape 16:9, clean very light grey background, soft even light.
+Theme: "the dark side of winter" - every pet is a villain: menacing, cool and powerful, never cute, never smiling kindly.
 
 LAYOUT: 2 rows with 3 pets each, 3/4 front view, all looking to the image left, clear gaps, all fully visible.
-The pets get bigger and more impressive from 1 to 6.
+The pets get bigger, darker and more impressive from 1 to 6.
 
-1. GINGERBREAD DACHSHUND (common): long low dog with short legs and floppy ears, warm gingerbread brown, white icing
-   zigzag lines on the back and paws, three candy buttons (red, green, yellow) along the side, small red scarf
-2. COCOA HAMSTER (common): round chubby cream and cocoa-brown hamster with full cheeks, wearing a big white marshmallow
-   as a hat, chocolate drips running down the back, tiny pink paws
-3. GIFT PANDA (uncommon): sitting-strong panda on four legs, white and dark navy instead of black, a wide red ribbon
-   around the body with a big golden bow on the back, small golden bell under the chin
-4. CANDY CANE TIGER (rare): muscular white tiger with candy red stripes and a few mint green ones, tail curled like a
-   candy cane, two large sabre teeth striped like candy canes, mint green eyes
-5. FROST MAMMOTH (epic): massive mammoth with long shaggy deep-blue fur in overlapping block rows, two huge curved tusks
-   of clear ice, icicles hanging from the belly fur, golden forehead plate with a snowflake, glowing ice-blue eyes
-6. NORTH STAR LION (mythic): majestic night-blue lion king, giant mane of sharp ice crystals fading from turquoise over
-   green to violet like northern lights, golden crown with one large glowing star, golden chest armour with a star gem,
-   golden claws, long tail ending in a big shining star
+1. GINGERBREAD MONKEY (common): sneaky hunched monkey on all fours, burnt dark-brown gingerbread with cracks, jagged
+   white icing lines like stitches, wide evil grin with pointed icing teeth, long curled tail, glowing orange eyes
+2. GIFT MIMIC (common): living monster gift box on four short clawed legs, dark red box with torn golden ribbon, the lid
+   is the upper jaw with big sharp teeth, long purple tongue, two glowing yellow eyes in the dark gap under the lid
+3. KRAMPUS GOAT (uncommon): black shaggy goat with two huge curved ringed horns, red inner ears, broken iron chain and
+   one rusty golden bell around the neck, dark hooves, glowing red eyes, snarling mouth
+4. CANDY CANE SABRETOOTH (rare): muscular black sabre-toothed tiger with blood-red and white candy stripes, two very long
+   striped sabre teeth, sharp candy shards along the spine, red claws, glowing red eyes
+5. CURSED FROST MAMMOTH (epic): massive mammoth with ragged black-blue fur in overlapping block rows, two huge jagged ice
+   tusks (one broken), ice spikes on back and shoulders, cracked dark iron skull mask, glowing ice-blue eyes
+6. FROST CERBERUS (mythic boss): giant three-headed black hound, all heads snarling with ice fangs, the middle head
+   bigger with a broken golden ice crown, mane of long sharp ice crystals in turquoise and violet, dark spiked armour with
+   gold edges, a glowing ice-blue crystal in the chest, huge claws, tail of ice blades
 
 STYLE:
 - chunky blocky 3D game pets, collectible toy look; bodies built from many small slightly tilted blocks in 2-3 shades
-- horns, tusks, claws and crystals are sharp faceted prisms; thin dark outline around every part, flat faces, crisp edges
+- horns, tusks, teeth, claws and crystals are sharp faceted prisms; thin dark outline around every part, flat faces
+- evil faces: angled brows pointing down to the nose, small narrow glowing eyes, visible fangs, low threatening stance
 - big heads (about 1/3 of the height), strong readable silhouettes that are clearly different from each other
-- pets 1 to 3 cute and friendly, pet 4 cool, pets 5 and 6 powerful and epic; for kids: no blood, no weapons
+- dark main colours, but light edges and bright accents, so every part is still easy to see
+- cartoon villain, exciting for kids: no blood, no gore, no wounds, no weapons, no skulls of people
 - original characters, no Santa, no characters or logos from other games
 
 RULES:
 - all pets stand on their four feet, no pedestals, no scenery
-- no loose snowflakes, sparks, mist or glow around the pets
+- glow only in the eyes and crystals; no smoke, mist, sparks or loose snowflakes around the pets
 - nothing cut off, nothing overlaps, only a small number 1 to 6 under each pet, no other text, no watermark
