@@ -1,7 +1,7 @@
 -- Bubble Safari: Tierschau (Test-/Vorschau-Plattform neben der Karte)
 -- Baut beim Serverstart eine Plattform bei SCHAU_POS mit ALLEN Tieren aus Daten.TierListe (je Biom eine Reihe),
 -- gebaut mit TierModelle -> zeigt immer den aktuellen Stand der Modelle.
--- Links daneben (+X, rechts steht Workspace.Probe) je Mutation ein eigener Bereich mit allen Tieren. Die mutierten Tiere (252) stehen nur, solange jemand in der Tierschau ist.
+-- Links daneben (+X, rechts steht Workspace.Probe) je Mutation ein eigener Bereich mit allen Tieren. Die mutierten Tiere (294) stehen nur, solange jemand in der Tierschau ist.
 -- Hin: Teleport-Feld im Kessel (links neben dem Spawn), zurueck: Feld auf der Plattform.
 local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -47,9 +47,9 @@ local function text(part, t, farbe, seite, groesse)
 	l.Parent = sg
 end
 
--- Biome in Reihenfolge, Tiere je Biom; dahinter die Tiere, deren Welt noch nicht offen ist (nur normale Farben)
+-- Biome in Reihenfolge, Tiere je Biom; dahinter die Tiere, deren Welt noch nicht offen ist
 local BIOME = table.clone(D.Biome)
-table.insert(BIOME, { id = "Vulkan", name = "Vulkan (kommt)", kommt = true })
+table.insert(BIOME, { id = "Vulkan", name = "Vulkan (kommt)" })
 local reihen = {}
 for _, b in BIOME do reihen[b.id] = {} end
 for _, liste in { D.TierListe, D.TierListeKommend } do
@@ -84,12 +84,11 @@ for m = 1, BEREICHE do
 	local mitteX, mat = bereichX(m), D.Materialien[m]
 	if m > 1 then
 		teil("Trennlinie", Vector3.new(1.5, 0.3, tiefe), CFrame.new(mitteX - breite / 2, 0.15, mitte.Z), mat.farbe, Enum.Material.Neon)
-		local tafel = teil("MutationsSchild", Vector3.new(44, 9, 1), CFrame.new(mitteX, 24, SCHAU_POS.Z + #D.Biome * REIHE - 6), rgb(58, 62, 96)) -- hinter der letzten Reihe, ueber den Tieren
+		local tafel = teil("MutationsSchild", Vector3.new(44, 9, 1), CFrame.new(mitteX, 24, SCHAU_POS.Z + #BIOME * REIHE - 6), rgb(58, 62, 96)) -- hinter der letzten Reihe, ueber den Tieren
 		text(tafel, string.upper(mat.name) .. "  x" .. mat.mult, mat.farbe, Enum.NormalId.Front, 10)
 		for _, sx in { -1, 1 } do teil("Pfosten", Vector3.new(1.2, 20, 1.2), CFrame.new(mitteX + sx * 20, 10, tafel.Position.Z), rgb(95, 60, 35), Enum.Material.Wood) end
 	end
 	for i, b in ipairs(BIOME) do
-		if m > 1 and b.kommt then continue end
 		local z = SCHAU_POS.Z + (i - 1) * REIHE
 		-- Biom-Schild links an der Reihe
 		local schild = teil("BiomSchild", Vector3.new(12, 4, 1), CFrame.new(mitteX + breite / 2 - 8, 4, z - 6), BIOM_FARBE[b.id] or rgb(200, 200, 200))
@@ -103,7 +102,6 @@ end
 local function tiereBauen(material, ziel)
 local mitteX, mat = bereichX(material), D.Materialien[material]
 for i, b in ipairs(BIOME) do
-	if material > 1 and b.kommt then continue end
 	local z = SCHAU_POS.Z + (i - 1) * REIHE
 	local x0 = mitteX + (#reihen[b.id] - 1) * ABSTAND / 2 -- Blick +Z: +X ist links -> Gewoehnlich links
 	for k, t in ipairs(reihen[b.id]) do

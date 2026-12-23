@@ -447,8 +447,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Vulkan-Pets (23.12.2026)
 - Alle 7 Modelle in Blender gebaut (Details: `Blender/README.md`), seit 23.12.2026 mit Bewegung im Spiel (Place-Version 209, nicht veröffentlicht), aber noch nicht fangbar. Reihenfolge: Lava-Salamander, Magma-Käfer (gewöhnlich), Flammenschlange (ungewöhnlich), Feuerwolf (selten), Magma-Raptor (episch), Obsidian-Nashorn (legendär), Phönix (mythisch/Boss, beim Import am größten).
-- Daten stehen in `D.TierListeKommend` (Daten.lua): zählt nicht für Fangen und Index, erscheint in der Tierschau (Reihe „Vulkan (kommt)“) und im Tier-Test. Zum Öffnen Zeilen in `D.TierListe` verschieben + Biom in `D.Biome`. Größe je Tier: `mesh(...)` in TierModelle.lua.
+- Daten stehen in `D.TierListeKommend` (Daten.lua): zählt nicht für Fangen und Index, erscheint in der Tierschau (Reihe „Vulkan (kommt)“, auch in allen Mutations-Bereichen) und im Tier-Test. Zum Öffnen Zeilen in `D.TierListe` verschieben + Biom in `D.Biome`. Größe je Tier: `mesh(...)` in TierModelle.lua.
 - Bewegung (`PetIdle.client.lua`): Tabelle `EIGEN` = eigene Gesten je Art (liegestuetz, zangen, zischen, heulen, bruellen, pirschen, stampfen, hornstoss, schwingen). Neue Gelenknamen: `Zange*`, `Fuehler*`, `Flamme`, `Maehne`, `Tail2`, `LegM*` (6 Beine, Dreibeingang). Test in Studio: `workspace.TestGeste = "eigen"`.
 - Lider-Fehler behoben (betraf ALLE Tiere): `GetExtentsSize` zählt die unsichtbare `Wurzel` mit (0,5 zu hoch) → in PetIdle `h - 0.5`. `pet_augen.py` misst nur noch die Figur (Vulkan-Dateien enthalten die Bühne) und kennt `lv_l`/`weiss`.
 - Testvideo aufnehmen: Spielfigur in die Nähe der Kamera setzen, sonst bleibt das Bild leer; Kamera per `BindToRenderStep(…, 3000)` halten; ffmpeg mit `-map 0:v:0` (Aufnahmen enthalten ein zweites Vorschaubild).
-- Offen: Rückmeldung des Users, Mutationsfarben (6 Paletten je Tier), Welt 7 öffnen, `D.REBIRTH`-Preise neu rechnen.
+- Mutationsfarben für alle 7 eingebaut (Place-Version 213, 294 Bilder/49 Vorlagen insgesamt), Bild: `UI/mutationen_vulkan.jpg`.
+- Hochladen aus Luau: `CreatePlatformContentAsync` gibt `(ok, Content)` über pcall zurück, die ID steht in `content.Uri` (kein zweiter Rückgabewert). Paletten 6 gleichzeitig je Tier = wenige Sekunden.
+- `MutationProbe.lua` im Edit-Modus: `require` merkt sich alte Fassungen → TierModelle, Daten, Mutation, MutationsBilder + `TierMeshes` als Klone in einen Hilfsordner legen und dort laden (danach löschen).
+- Offen: Welt 7 öffnen, `D.REBIRTH`-Preise neu rechnen.
