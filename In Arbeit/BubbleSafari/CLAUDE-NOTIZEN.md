@@ -495,7 +495,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Bänder** (`band` in `ShopDaten`): „Best“ nur für das Paket mit der größten Menge je Robux; bei Preisänderungen nachrechnen.
 - **Glücks-Puster:** Legendär und Mythisch x3 für einen Wurf (`S.glueckPuster`), nicht x10 Glück wie im ersten Plan: Glück ist in den hinteren Welten ausgereizt und hätte dort nichts gebracht. Zähler `d.GlueckPuster`, Pause `d.GlueckPusterAus` (Pille oben rechts antippen). Nie beim ersten Fang; ein Super-Puster wird immer zuerst verbraucht.
 - **Schatztruhe:** 7 Stunden Einkommen, mindestens 200.000.
-- Puster1/3/10/25 und GeldTruhe haben noch `id = 0` („Bald!“): Artikel bei Roblox fehlen.
+- Puster1/3/10/25, GeldTruhe und die 5 Pass-Geschenke sind seit 23.12.2026 als Artikel bei Roblox angelegt (Bilder: `UI/kauf_bilder2.py`). Alle 30 Preise mit Roblox verglichen.
 - Prompts für Design, Icons und Winterkugel: `Konzepte/prompts-shop/`.
 
 ## Shop-Look nach Finns Bildern + Verschenken (23.12.2026, ersetzt die Scroll-Liste von oben)
@@ -503,7 +503,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Fenster:** wieder eine Seite pro Reiter (`shopZeichnen`), `grund` (Strahlen vom Icon aus per ImageRect, Funken), `karte`, `hoheKarte`. Farben je Karte in `ShopDaten`. Bänder überall gleich: Blau / Orange / Regenbogen.
 - **Verschenken:** Knopf in der Kopfzeile → Spielerauswahl (`waehlerZeigen`) → alle Kaufknöpfe gelten für `beschenkt`. Man selbst steht nur in Studio in der Liste (zum Testen). Mengen richten sich nach dem Beschenkten.
 - **Ablauf Server:** `KaufStarten(key, anId)` → `d.GeschenkAn[key]` wird gespeichert, bevor der Dialog aufgeht → Beleg → Brief ins Postfach (DataStore `BubbleSafariGeschenke_v1`, Schlüssel `Geschenke_<UserId>`) → `abholen` beim Beschenkten, sofort oder beim nächsten Beitritt. Doppelt geht nicht: `"G" .. PurchaseId` steht in `d.Kaeufe`.
-- **Pässe verschenken** geht bei Roblox nur über eigene Artikel: `PASS_GESCHENK_IDS` in `ShopDaten`, noch 0 („Bald!“). Geschenkter Pass = `d.PassGeschenkt[key]`. Hat der Beschenkte ihn schon, gibt es drei Stunden Einkommen.
+- **Pässe verschenken** geht bei Roblox nur über eigene Artikel: `PASS_GESCHENK_IDS` in `ShopDaten`. Geschenkter Pass = `d.PassGeschenkt[key]`. Hat der Beschenkte ihn schon, gibt es drei Stunden Einkommen.
 - **Test:** `TestStand` setzen, dann Attribut `TestGeschenk` = Artikel-key (beschenkt sich selbst, ganzer Weg übers Postfach).
-- **Offen:** mit zwei echten Spielern testen, 10 Artikel anlegen (4 Glücks-Puster, Schatztruhe, 5 Pass-Geschenke).
+- **Offen:** mit zwei echten Spielern testen, Shop auf dem Handy ansehen.
 - **Nachtrag (Wunsch von Finn):** Shop wieder zum Scrollen: alle Abschnitte untereinander, Reiter springen hin und folgen dem Scrollen (`reiterFaerben`). `CanvasPosition` zählt in echten Pixeln, also Abschnitt × `Skala.Scale`. **Super-Puster nicht mehr zu kaufen** (`alt = true` in `ShopDaten`), der Eintrag bleibt für offene Belege; vorhandene kann man noch aufbrauchen, nur dann steht er auch im Chancen-Fenster.

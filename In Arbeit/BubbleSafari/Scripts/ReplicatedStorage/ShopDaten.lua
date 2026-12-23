@@ -20,15 +20,15 @@ S.ARTIKEL = {
 	-- Super-Puster: nicht mehr im Shop (Gluecks-Puster ersetzt ihn). Der Eintrag bleibt fuer noch offene Belege, vorhandene kann man aufbrauchen.
 	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Alt", alt = true, name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBall", farbe = rgb(92, 26, 176), super = 1, zufall = true, chancen = true },
 	-- Gluecks-Puster: ein Wurf mit x3 Chance auf Legendaer und Mythisch (S.glueckPuster). Nicht einfach mehr Glueck: das ist in den hinteren Welten schon ausgereizt.
-	{ key = "Puster1", id = 0, preis = 15, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
-	{ key = "Puster3", id = 0, preis = 39, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },
-	{ key = "Puster10", id = 0, preis = 119, seite = "Glück", name = "10 Würfe", icon = "Puster10", farbe = rgb(0, 190, 200), puster = 10, band = "Super", zufall = true, chancen = true },
-	{ key = "Puster25", id = 0, preis = 269, seite = "Glück", name = "25 Würfe", icon = "Puster25", farbe = rgb(140, 30, 240), puster = 25, band = "Best", zufall = true, chancen = true },
+	{ key = "Puster1", id = 3750674122, preis = 15, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
+	{ key = "Puster3", id = 3750674140, preis = 39, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },
+	{ key = "Puster10", id = 3750674162, preis = 119, seite = "Glück", name = "10 Würfe", icon = "Puster10", farbe = rgb(0, 190, 200), puster = 10, band = "Super", zufall = true, chancen = true },
+	{ key = "Puster25", id = 3750674179, preis = 269, seite = "Glück", name = "25 Würfe", icon = "Puster25", farbe = rgb(140, 30, 240), puster = 25, band = "Best", zufall = true, chancen = true },
 	-- Geldpakete: Menge = Einkommen * sek, mindestens min. Geld kauft Seifen mit Glueck -> gilt mit als bezahlter Zufall.
 	{ key = "GeldKlein", id = 3749906626, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1x", farbe = rgb(70, 200, 40), sek = 600, min = 2500, zufall = true },
 	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2x", farbe = rgb(0, 170, 90), sek = 2700, min = 15000, band = "Gut", zufall = true },
 	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3x", farbe = rgb(246, 176, 10), sek = 10800, min = 75000, band = "Super", zufall = true },
-	{ key = "GeldTruhe", id = 0, preis = 399, seite = "Geld", name = "Schatztruhe", icon = "Geld4x", farbe = rgb(250, 104, 10), sek = 25200, min = 200000, band = "Best", zufall = true },
+	{ key = "GeldTruhe", id = 3750674190, preis = 399, seite = "Geld", name = "Schatztruhe", icon = "Geld4x", farbe = rgb(250, 104, 10), sek = 25200, min = 200000, band = "Best", zufall = true },
 	-- Staerke: waechst mit. anteil = Teil der jetzigen Pustkraft, mindest = wenigstens so viel (fuer den Anfang). Groessere Pakete geben je Robux mehr.
 	{ key = "StaerkeKlein", id = 3750621363, preis = 39, seite = "Stärke", name = "Kleiner Schub", icon = "Hantel1", farbe = rgb(20, 110, 246), anteil = 0.1, mindest = 10 },
 	{ key = "StaerkeMittel", id = 3750621380, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Hantel2", farbe = rgb(124, 26, 236), anteil = 0.5, mindest = 40, band = "Gut" },
@@ -40,7 +40,7 @@ for i, r in D.REBIRTH do
 	table.insert(S.ARTIKEL, { key = "Rebirth" .. i, id = REBIRTH_IDS[i], preis = r.robux, seite = "Rebirth", name = "Rebirth " .. i, rebirth = i })
 end
 -- Paesse verschenken: geht bei Roblox nur ueber eigene Artikel (gleicher Preis). key = "Geschenk" .. Pass-key
-local PASS_GESCHENK_IDS = { Geld = 0, Glueck = 0, Staerke = 0, Rucksack = 0, AutoTraining = 0 }
+local PASS_GESCHENK_IDS = { Geld = 3750674208, Glueck = 3750674232, Staerke = 3750674244, Rucksack = 3750674262, AutoTraining = 3750674279 }
 for _, e in S.PAESSE do
 	table.insert(S.ARTIKEL, { key = "Geschenk" .. e.key, id = PASS_GESCHENK_IDS[e.key], preis = e.preis, seite = "Geschenk", name = e.name, pass = e.key, nurGeschenk = true, zufall = e.zufall })
 end
