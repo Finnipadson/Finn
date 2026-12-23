@@ -181,6 +181,9 @@ end
 -- Gehege-Rahmen relativ zur Grundstuecks-Mitte (cx, cz): Map.lua und Server bauen damit gleich.
 -- Mitte X = Torbogen (cx + 8), 48 breit, Zaun vorne 34 Studs vor der Mitte, Tor 10 breit.
 D.GEHEGE = { versatz = 8, breite = 48, vorne = 34, tor = 10 }
+function D.vorGehege(boden) -- Bodenpunkt auf dem Weg vor dem Tor (boden = Position von Grundstueck.Boden)
+	return Vector3.new(boden.X + D.GEHEGE.versatz, 0.3, boden.Z + D.GEHEGE.vorne + 16)
+end
 function D.gehegeRahmen(cx, cz, plaetze)
 	local G = D.GEHEGE
 	local mx = cx + G.versatz

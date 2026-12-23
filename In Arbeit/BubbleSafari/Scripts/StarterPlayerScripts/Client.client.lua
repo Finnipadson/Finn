@@ -852,9 +852,13 @@ local function kameraZurueck()
 	local hum = spieler.Character and spieler.Character:FindFirstChildOfClass("Humanoid")
 	if hum then cam.CameraSubject = hum end
 	cam.FieldOfView = 70
-	-- Kamera hinter die Figur setzen, Blick Richtung Schlucht
+	-- Kamera hinter die Figur setzen, Blick in ihre Richtung (Linie: Schlucht, nach dem Fang: Gehege)
 	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
-	if hrp then cam.CFrame = CFrame.lookAt(hrp.Position + Vector3.new(0, 6, -13), hrp.Position + Vector3.new(0, 2, 10)) end
+	if hrp then
+		local v = hrp.CFrame.LookVector
+		v = Vector3.new(v.X, 0, v.Z).Unit
+		cam.CFrame = CFrame.lookAt(hrp.Position - v * 13 + Vector3.new(0, 6, 0), hrp.Position + v * 10 + Vector3.new(0, 2, 0))
+	end
 	farbKorrektur.TintColor = rgb(255, 255, 255)
 end
 
@@ -874,6 +878,7 @@ end
 -- ===== Die ganze Sequenz: Flug -> Enthuellung =====
 local Enthuellung = require(RS:WaitForChild("PetRevealController"))
 local enthVor -- vorbereitete Enthuellung, solange die Blase fliegt
+local nachFang -- (res) nach der Enthuellung: vor das eigene Gehege, Tier in der Hand
 local function sequenz(res, startPos, blase, innen, regler)
 	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
 	local D_BLASE = if res.spezial then require(RS[SPEZIAL[res.spezial].modul]).GROESSE else 7
@@ -932,7 +937,7 @@ local function sequenz(res, startPos, blase, innen, regler)
 	-- 3) Enthuellung: ab hier fuehrt PetRevealController (Tier, Kamera, Licht, Ton, Anzeige) und gibt am Ende alles zurueck
 	local vor = enthVor
 	enthVor = nil
-	return Enthuellung.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = D_BLASE, cam = cam, zurueck = kameraZurueck, krone = episch and kroneBauen or nil,
+	return Enthuellung.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = D_BLASE, cam = cam, zurueck = function() nachFang(res) end, krone = episch and kroneBauen or nil,
 		schnell = status.Einstellungen and status.Einstellungen.Schnell,
 		anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end })
 end
@@ -1054,6 +1059,19 @@ local function kreisVerlassen(wegschicken)
 			hrp.CFrame = CFrame.lookAt(ort, ort - Vector3.zAxis)
 		end
 	end
+end
+function nachFang(res)
+	if res.vorGehege then return end -- nur einmal je Fang
+	res.vorGehege = true
+	kreisVerlassen(false)
+	local g, char = meinGrundstueck(), spieler.Character
+	local hrp, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+	if not g or not hrp or not hum or hum.Health <= 0 then return end
+	local ort = D.vorGehege(g.Boden.Position) + Vector3.new(0, hum.HipHeight + hrp.Size.Y / 2, 0)
+	hrp.CFrame = CFrame.lookAt(ort, ort - Vector3.zAxis) -- Blick durchs Tor
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	kameraZurueck()
+	R.Halten:FireServer(res.tierId)
 end
 raus.Activated:Connect(function() if not pustetGerade then kreisVerlassen(true) end end)
 spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; if pustFigur then pustFigur:weg() pustFigur = nil end; pustLeiste.Visible, raus.Visible = false, false end)
@@ -1390,6 +1408,7 @@ local function pusten()
 		warn("Sequenz-Fehler:", err)
 		seqOrdner:ClearAllChildren()
 		if enthVor then enthVor:weg() enthVor = nil end
+		nachFang(res)
 		kameraZurueck()
 		flugHUD.Visible = false
 		zonenFrame.Visible = false

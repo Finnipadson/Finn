@@ -42,14 +42,14 @@ def baue_deck():
     for i in range(3):
         box(Z, -12, 12, -24 - (i + 1) * 3, -24 - i * 3, 0, T - 1 - i * 1 - (1 if i == 2 else 0), "stufe")
     # Gelaender: Pfosten alle 4 Studs + 2 Latten; nur neben der Treppe und an den Seiten
-    def gelaender_x(y, x0, x1):
-        for x in range(x0, x1 + 1, 8): box(Z, x, x + 2, y, y + 2, T, T + 8, "pfosten")
+    def gelaender_x(y, x0, x1, pfosten):
+        for x in pfosten: box(Z, x, x + 2, y, y + 2, T, T + 8, "pfosten")
         for zl in (T + 3, T + 6): box(Z, x0, x1 + 2, y, y + 2, zl, zl + 1, "latte")
     def gelaender_y(Z, x, y0, y1):
         for y in range(y0, y1 + 1, 8): box(Z, x, x + 2, y, y + 2, T, T + 8, "pfosten")
         for zl in (T + 3, T + 6): box(Z, x, x + 2, y0, y1 + 2, zl, zl + 1, "latte")
     gelaender_y(Z, -28, -24, 20); gelaender_y(S, 26, -24, 20)
-    gelaender_x(-24, -28, -14); gelaender_x(-24, 12, 26)
+    gelaender_x(-24, -28, -14, (-28, -20, -14)); gelaender_x(-24, 12, 26, (12, 18, 26))  # gespiegelt, Pfosten auch direkt an der Treppe
     # vorne (Schlucht-Seite) offen: dort liegt die Pustlinie (Teil in Roblox)
     # Laternen auf den vorderen Ecksaeulen + hinteren
     for cx, cy in ((-26, -22), (26, -22), (-26, 22), (26, 22)):

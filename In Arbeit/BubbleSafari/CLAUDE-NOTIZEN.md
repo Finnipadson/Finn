@@ -483,3 +483,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Weitere Welt öffnen (Checkliste):** Tiere in `D.TierListe`, `D.Biome`, `D.TAL_ENDE`, `D.IndexBelohnung`, `D.REBIRTH`; Symbol in `UI/biom_icons.py` + `UIStil` (Atlas 4, Asset 92795746369767) + `U.BIOM_ICON`; `BIOM_FARBE` in Client und Tierschau. Index-Reiter und Chancen-Knöpfe teilen sich die Breite selbst; bei mehr als 9 werden die Namen im Index sehr klein. Die Biom-Liste im Flug zeigt höchstens 6.
 - `grosserText` ersetzt jetzt den vorigen Text (bei schnellem Flug lagen zwei Weltnamen übereinander).
 - Geprüft: echte Würfe mit Landung und Enthüllung in allen drei Welten, 60 fps, 0 Fehler, Index, Regler, Chancen, Tierschau (Schilder). Nicht geprüft: Handy, zwei Spieler, Belohnung für volle Seite im Index.
+
+## Nach dem Fang vor das Gehege (23.12.2026, Place-Version 235, nicht veröffentlicht)
+- `nachFang(res)` in Client.client.lua läuft beim Ende der Enthüllung (Rückruf `zurueck`, auch nach Fehler): Pustelinie verlassen, Figur auf `D.vorGehege(Boden.Position)` (16 Studs vor dem Tor, Blick aufs Gehege), `Halten` mit dem neuen Tier. `kameraZurueck` stellt die Kamera jetzt hinter die Blickrichtung der Figur.
+- Wurfdeck: an der Treppe links fehlte im Modell der Pfosten. `voxel_wurfdeck.py` baut beide Seiten gespiegelt, Asset 71315199541540; altes Teil liegt in `ServerStorage.WurfplatzAlt.Deck_Haupt_ohnePfosten`. Unsichtbare Geländer reichen bis x ±6,5.
+- Geprüft: 3 echte Würfe (Drache RIESIG, Igel normal, zweiter Wurf direkt danach), 0 Fehler. RIESIGE Tiere (ca. 30 Studs) ragen durch den Torbogen. Nicht geprüft: Handy, zwei Spieler, Gehege 2–4 (dort nur freie Fläche gemessen).
+- Shop-Ausbau und Event: `Konzepte/shop-erweiterung-plan.md` (nur Plan).

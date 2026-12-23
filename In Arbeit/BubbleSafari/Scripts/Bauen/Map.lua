@@ -1263,8 +1263,8 @@ local function gelaender(a, b)
 end
 gelaender(V(-13.5, 2.6, -23.5), V(-13.5, 2.6, -0.5))
 gelaender(V(13.5, 2.6, -23.5), V(13.5, 2.6, -0.5))
-gelaender(V(-13.5, 2.6, -23.5), V(-7.5, 2.6, -23.5))
-gelaender(V(7.5, 2.6, -23.5), V(13.5, 2.6, -23.5))
+gelaender(V(-13.5, 2.6, -23.5), V(-6.5, 2.6, -23.5))
+gelaender(V(6.5, 2.6, -23.5), V(13.5, 2.6, -23.5))
 if VOXEL_DECK then
 	-- Voxel-Deck aus Blender (Vorlage: Plattform-Mitte am Boden, Treppe Richtung -Z)
 	local vd = VOXEL_DECK:Clone()
