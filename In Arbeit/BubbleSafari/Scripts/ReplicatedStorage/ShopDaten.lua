@@ -23,9 +23,9 @@ S.ARTIKEL = {
 	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2", farbe = rgb(38, 170, 110), sek = 2700, min = 15000, zufall = true },
 	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, zufall = true },
 	-- Staerke: waechst mit. anteil = Teil der jetzigen Pustkraft, mindest = wenigstens so viel (fuer den Anfang). Groessere Pakete geben je Robux mehr.
-	{ key = "StaerkeKlein", id = 0, preis = 39, seite = "Stärke", name = "Kleiner Schub", icon = "Staerke", farbe = rgb(48, 140, 240), anteil = 0.1, mindest = 10 },
-	{ key = "StaerkeMittel", id = 0, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Staerke", farbe = rgb(150, 84, 236), anteil = 0.5, mindest = 40 },
-	{ key = "StaerkeGross", id = 0, preis = 249, seite = "Stärke", name = "Mega-Schub", icon = "Staerke", farbe = rgb(240, 90, 60), anteil = 1.5, mindest = 100 },
+	{ key = "StaerkeKlein", id = 3750621363, preis = 39, seite = "Stärke", name = "Kleiner Schub", icon = "Staerke", farbe = rgb(48, 140, 240), anteil = 0.1, mindest = 10 },
+	{ key = "StaerkeMittel", id = 3750621380, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Staerke", farbe = rgb(150, 84, 236), anteil = 0.5, mindest = 40 },
+	{ key = "StaerkeGross", id = 3750621400, preis = 249, seite = "Stärke", name = "Mega-Schub", icon = "Staerke", farbe = rgb(240, 90, 60), anteil = 1.5, mindest = 100 },
 }
 -- Rebirth ueberspringen: je Stufe ein eigener Artikel (Roblox kennt nur feste Preise). Reihenfolge = Rebirth 1..10
 local REBIRTH_IDS = { 3750525951, 3750526086, 3750526096, 3750526111, 3750526130, 3750526150, 3750526173, 3750526191, 3750526204, 3750526222 }
