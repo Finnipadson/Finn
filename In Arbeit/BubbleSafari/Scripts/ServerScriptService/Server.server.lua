@@ -1144,6 +1144,7 @@ do
 		local d = Spieldaten.holen(p)
 		if not d then return end
 		for _, b in D.Biome do indexPruefen(p, d, b.id) end
+		if d.Stufe >= 3 then tutorialWeiter(p, d, 1, 2) end -- Staerke gekauft statt trainiert
 		einkommenNeu(p)
 		attributeSetzen(p)
 		statusSenden(p)

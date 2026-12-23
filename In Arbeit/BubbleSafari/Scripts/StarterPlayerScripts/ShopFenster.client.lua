@@ -110,12 +110,12 @@ local function karte(e, x, y, w, h)
 	local k = N.flaeche({ Name = e.key, Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y), Parent = shopSeite }, e.farbe, 18, 4)
 	k.Innen.Glanz.Size = UDim2.new(1, -10, 0.24, 0)
 	neu("ImageLabel", { Size = UDim2.new(1, -6, 1, -8), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, Image = N.KACHEL, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(38, 38), ImageTransparency = 0.45, ZIndex = 1, Parent = k }, { N.ecke(16) })
-	local hoch = e.seite == "Geld" -- hohe Karten: Icon in der Mitte
+	local hoch = e.min ~= nil or e.anteil ~= nil -- hohe Karten: Icon in der Mitte
 	local g = if hoch then 210 else math.min(h - 74, math.floor(w * 0.4))
 	text({ Size = UDim2.new(1, if e.chancen then -140 else -28, 0, 40), Position = UDim2.fromOffset(14, 10), Text = e.name, RandDicke = 3.5, TextXAlignment = if hoch then Enum.TextXAlignment.Center else LINKS, ZIndex = 4, Parent = k })
 	U.icon(e.icon, { Size = UDim2.fromOffset(g, g), Position = if hoch then UDim2.new(0.5, -g / 2, 0, 74) else UDim2.fromOffset(8, 58), Rotation = -4, ZIndex = 3, Parent = k })
 	local tx = if hoch then 14 else g + 20
-	local beschreibung = if e.min then "$" .. D.format(S.geldMenge(e, attr("Einkommen", 0))) else e.text
+	local beschreibung = if e.min then "$" .. D.format(S.geldMenge(e, attr("Einkommen", 0))) elseif e.anteil then "+" .. D.format(select(2, S.staerkePaket(e, attr("Stufe", 1)))) .. " Kraft" else e.text
 	text({ Name = "Text", Size = UDim2.new(1, -tx - 14, 0, if hoch then 54 else h - 142), Position = if hoch then UDim2.new(0, tx, 1, -136) else UDim2.fromOffset(tx, 56), Text = beschreibung, TextWrapped = true, TextScaled = hoch, TextSize = if w > 400 then 28 else 22, TextColor3 = if hoch then rgb(255, 240, 130) else nil, RandDicke = if hoch then 3.5 else 2.5, TextXAlignment = if hoch then Enum.TextXAlignment.Center else LINKS, ZIndex = 4, Parent = k })
 	local kp = { Name = "Kaufen", Size = UDim2.new(1, -tx - 14, 0, 58), Position = UDim2.new(0, tx, 1, -76), ZIndex = 4, Parent = k }
 	if hat then
@@ -135,7 +135,7 @@ local function karte(e, x, y, w, h)
 	end
 end
 
-local SEITEN = { "Pässe", "Boosts", "Geld" }
+local SEITEN = { "Pässe", "Boosts", "Geld", "Stärke" }
 shopZeichnen = function()
 	leeren(shopSeite)
 	local B, H, L = 960, 466, 14
@@ -153,8 +153,13 @@ shopZeichnen = function()
 				karte(e, (i - 1) % 2 * (w + L), (i - 1) // 2 * (h + L), w, h)
 			else
 				local w = (B - 2 * L) / 3
-				karte(e, (i - 1) * (w + L), 0, w, H)
+				karte(e, (i - 1) * (w + L), 0, w, if aktSeite == 4 then H - 40 else H)
 			end
+		end
+		if aktSeite == 4 then -- passt sich der eigenen Staerke an
+			local kraft = D.pustkraft(attr("Stufe", 1))
+			local amEnde = D.weiteBei(kraft, attr("Seife", 1)) >= D.TAL_ENDE - 30
+			text({ Name = "Hinweis", Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(10, H - 30), Text = "Deine Pustkraft: " .. D.format(kraft) .. "  ·  " .. (if amEnde then "Du kommst schon bis in die letzte Welt!" else "Ein Rebirth setzt sie zurück."), TextColor3 = if amEnde then rgb(255, 214, 90) else nil, Parent = shopSeite })
 		end
 	end
 end
@@ -165,7 +170,7 @@ end)
 local function shopAuffrischen() if shopFenster.Visible then shopZeichnen() end end
 shopFenster:GetPropertyChangedSignal("Visible"):Connect(shopAuffrischen)
 do
-	local a = { "ZufallGesperrt", "SuperPuster", "Einkommen" }
+	local a = { "ZufallGesperrt", "SuperPuster", "Einkommen", "Stufe", "Seife" }
 	for _, e in S.PAESSE do table.insert(a, "Pass_" .. e.key) end
 	bei(a, shopAuffrischen)
 end

@@ -279,6 +279,9 @@ function D.pustkraft(stufe)
 	local s = stufe - 1
 	return 10 + 2 * s + 0.05 * s * s
 end
+function D.stufeFuer(kraft) -- Umkehrung von D.pustkraft: kleinste Stufe mit mindestens dieser Kraft
+	return math.max(1, math.ceil((math.sqrt(4 + 0.2 * math.max(0, kraft - 10)) - 2) / 0.1 - 1e-6) + 1)
+end
 
 function D.xpBedarf(stufe)
 	return stufe * stufe + 5 * stufe

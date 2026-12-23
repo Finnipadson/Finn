@@ -22,6 +22,10 @@ S.ARTIKEL = {
 	{ key = "GeldKlein", id = 3749906626, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1", farbe = rgb(88, 186, 74), sek = 600, min = 2500, zufall = true },
 	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2", farbe = rgb(38, 170, 110), sek = 2700, min = 15000, zufall = true },
 	{ key = "GeldGross", id = 3749906651, preis = 199, seite = "Geld", name = "Berg", icon = "Geld3", farbe = rgb(240, 160, 36), sek = 10800, min = 75000, zufall = true },
+	-- Staerke: waechst mit. anteil = Teil der jetzigen Pustkraft, mindest = wenigstens so viel (fuer den Anfang). Groessere Pakete geben je Robux mehr.
+	{ key = "StaerkeKlein", id = 0, preis = 25, seite = "Stärke", name = "Kleiner Schub", icon = "Staerke", farbe = rgb(48, 140, 240), anteil = 0.1, mindest = 10 },
+	{ key = "StaerkeMittel", id = 0, preis = 79, seite = "Stärke", name = "Großer Schub", icon = "Staerke", farbe = rgb(150, 84, 236), anteil = 0.5, mindest = 40 },
+	{ key = "StaerkeGross", id = 0, preis = 149, seite = "Stärke", name = "Mega-Schub", icon = "Staerke", farbe = rgb(240, 90, 60), anteil = 1.5, mindest = 100 },
 }
 -- Rebirth ueberspringen: je Stufe ein eigener Artikel (Roblox kennt nur feste Preise). Reihenfolge = Rebirth 1..10
 local REBIRTH_IDS = { 3750525951, 3750526086, 3750526096, 3750526111, 3750526130, 3750526150, 3750526173, 3750526191, 3750526204, 3750526222 }
@@ -45,6 +49,12 @@ S.TAGE = {
 }
 function S.heute() return math.floor(os.time() / 86400) end -- Tageswechsel um 0 Uhr UTC
 function S.geldMenge(e, einkommen) return math.floor(math.max(e.min or 0, (einkommen or 0) * (e.sek or e.geld or 0))) end
+-- Staerke-Paket: gibt neue Stufe, Plus an Pustkraft zurueck (ganze Stufen, aufgerundet). angebot = Plus, das beim Klick im Shop stand
+function S.staerkePaket(e, stufe, angebot)
+	local jetzt = D.pustkraft(stufe)
+	local neu = math.max(stufe + 1, D.stufeFuer(jetzt + math.max(e.mindest, jetzt * e.anteil, angebot or 0)))
+	return neu, D.pustkraft(neu) - jetzt
+end
 -- Tag 7: episches Tier aus dem weitesten Biom, das der Spieler erreicht
 function S.tag7Tier(stufe, seife)
 	local b = D.biomBei(D.landeWeite(D.pustkraft(stufe or 1), seife or 1))

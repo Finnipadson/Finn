@@ -18,13 +18,13 @@ local function remote(name)
 	return r
 end
 local KaufStarten, TagHolen, TagErhalten, Meldung = remote("KaufStarten"), remote("TagHolen"), remote("TagErhalten"), remote("Meldung")
-local RebirthFertig = remote("RebirthFertig")
+local RebirthFertig, StufeAuf = remote("RebirthFertig"), remote("StufeAuf")
 local geaendert = SSS:FindFirstChild("DatenGeaendert") or Instance.new("BindableEvent") -- Server.server.lua rechnet neu und schickt den Status
 geaendert.Name = "DatenGeaendert"
 geaendert.Parent = SSS
 
 local frisch = {} -- [player][key] = Kaufzeit: kurz nach dem Kauf kann die Abfrage noch "nein" sagen
-local angebot = {} -- [player][key] = Geldmenge, die beim Klick im Shop stand
+local angebot = {} -- [player][key] = Geldmenge oder Pustkraft-Plus, das beim Klick im Shop stand
 
 local function attribute(p, d)
 	p:SetAttribute("BoostGlueck", d.Boosts.Glueck or 0)
@@ -111,8 +111,10 @@ KaufStarten.OnServerEvent:Connect(function(p, key)
 		if S.hat(p, key) then return end
 		MPS:PromptGamePassPurchase(p, e.id)
 	else
-		if e.min then
-			angebot[p] = angebot[p] or {}
+		angebot[p] = angebot[p] or {}
+		if e.anteil then
+			angebot[p][key] = select(2, S.staerkePaket(e, Spieldaten.holen(p).Stufe))
+		elseif e.min then
 			angebot[p][key] = S.geldMenge(e, p:GetAttribute("Einkommen"))
 		end
 		MPS:PromptProductPurchase(p, e.id)
@@ -132,11 +134,17 @@ local function gutschreiben(p, d, e)
 		RebirthFertig:FireAllClients(p, d.Rebirth)
 	elseif e.rebirth then -- schon alle 10 (kaum moeglich): dafuer eine Stunde Einkommen
 		d.Geld += math.floor((p:GetAttribute("Einkommen") or 0) * 3600)
+	elseif e.anteil then -- Staerke: nie weniger als beim Klick angezeigt; angefangene XP bleiben
+		local plus
+		d.Stufe, plus = S.staerkePaket(e, d.Stufe, angebot[p] and angebot[p][e.key])
+		StufeAuf:FireClient(p, d.Stufe, plus)
+		Meldung:FireClient(p, "+" .. D.format(plus) .. " Pustkraft!", "gut")
 	else
 		local menge = math.max(S.geldMenge(e, p:GetAttribute("Einkommen")), angebot[p] and angebot[p][e.key] or 0)
 		d.Geld += menge
 		Meldung:FireClient(p, "+$" .. D.format(menge), "gut")
 	end
+	if angebot[p] then angebot[p][e.key] = nil end
 	attribute(p, d)
 	geaendert:Fire(p)
 end
