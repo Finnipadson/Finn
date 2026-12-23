@@ -1064,6 +1064,10 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 		d.SuperPuster -= 1
 		p:SetAttribute("SuperPuster", d.SuperPuster)
 		liste = S.nurEpisch(liste)
+	elseif d.ErsterFang and d.GlueckPuster > 0 and not d.GlueckPusterAus then -- nie beide in einem Wurf
+		d.GlueckPuster -= 1
+		p:SetAttribute("GlueckPuster", d.GlueckPuster)
+		liste = S.glueckPuster(liste)
 	end
 	local wahl
 	if not d.ErsterFang then

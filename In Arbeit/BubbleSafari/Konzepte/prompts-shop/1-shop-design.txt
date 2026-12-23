@@ -1,0 +1,34 @@
+Create ONE high-resolution UI design mockup for the Robux shop window of my Roblox game "Bubble Safari"
+(kids blow soap bubbles that catch blocky animals). Portrait image, 2:3, straight front view, no perspective,
+no device frame, no hands, no background scenery (plain dark blue-grey behind the window).
+
+ATTACHED IMAGE: my current icons. Match their look: thick dark navy outline (#1a1426), bright glossy gradients, rounded shapes.
+
+STYLE OF THE WHOLE UI:
+- chunky, playful, premium Roblox simulator look; big rounded corners; every card has a thick dark outline (#1a1426)
+  and a thin light inner edge
+- saturated colour gradients on the cards, a faint pattern of small square studs, one soft diagonal shine stripe
+- soft light rays behind each product picture, slightly fading to the edges
+- soap bubbles as the only decoration (few, small, at the window edges)
+- rounded bold white lettering with a thick dark outline
+- buy buttons: glossy bright green pills with a white hexagon coin symbol and a number
+
+LAYOUT FROM TOP TO BOTTOM (one tall scrolling window):
+1. Red title bar with a shopping basket picture overlapping the left corner, title "SHOP", red square close button on the right
+2. Wide EVENT BANNER: snowy blue winter night, big snow globe on the left, title "WINTERKUGEL", six small square picture
+   frames in a row that get bigger from left to right (last frame with a rainbow edge), percent numbers below them,
+   a small clock with a countdown in the top right corner, three green buy buttons at the bottom
+3. Section title pill "PÄSSE", below it 2 large cards (green: money, purple: clover), below them 3 smaller cards
+   (blue: dumbbell, orange: backpack, turquoise: automatic training)
+4. Section title pill "BOOSTS", below it 4 cards in a 2 x 2 grid (green potion, three potions, blue potion, golden bubble)
+5. Section title pill "GLÜCKS-PUSTER", below it 4 tall cards in one row (bubble wand with clover: 1, 3, 10, 25 pieces)
+6. Section title pill "GELD", below it 4 tall green cards in one row (bundle, stack, sack, treasure chest)
+7. Section title pill "STÄRKE", below it 3 tall red cards in one row (small, large, mega dumbbell)
+- tall cards from top to bottom: ribbon, picture on light rays, dark strip with the amount, green buy button
+- ribbons: no ribbon on the first card, blue "GUTER WERT", orange "SUPER WERT", rainbow "BESTER WERT" on the last card
+- section title pills are dark blue with a thin line running to the left and to the right
+
+RULES:
+- all cards of one row have the same size and the same spacing, nothing overlaps, nothing is cut off
+- spell the words exactly as written above; every other text is only a number
+- original design: no Roblox logo, no logos or characters from other games, no watermark

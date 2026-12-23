@@ -1,0 +1,22 @@
+Create ONE icon sheet for my Roblox game "Bubble Safari" (kids blow soap bubbles that catch blocky animals).
+Icons 1-4 show the SAME object in growing amounts, icons 5-8 the same banknotes in growing amounts, icons 9-11 the same dumbbell getting stronger.
+
+THE LUCKY WAND (icons 1-4): a golden bubble wand with a short handle; its ring holds a shiny soap bubble with a green four-leaf clover inside.
+
+ICONS, left to right, top to bottom:
+Row 1: (1) one lucky wand | (2) three lucky wands as a fan | (3) a bundle of lucky wands tied with a yellow ribbon | (4) a golden bucket overflowing with lucky wands
+Row 2: (5) one bundle of green banknotes with a yellow band | (6) four bundles of banknotes | (7) yellow cloth sack full of banknotes, two bundles in front | (8) open golden treasure chest full of banknotes, three bundles in front
+Row 3: (9) small blue dumbbell | (10) large purple dumbbell with a small lightning bolt | (11) huge red barbell with gold plates and two lightning bolts | (12) red gift box with a golden bow
+
+STYLE (identical for all 12 icons, match the attached image of my current icons):
+- glossy cartoon game icon, chunky and simple, readable at 60 pixels
+- thick even dark navy outline (#1a1426) around the whole silhouette and thinner around inner parts
+- bright saturated gradients, light from the top left, one or two crisp white highlights
+- straight front or slight 3/4 view, no background shape, no rays, no ground shadow, no glow haze
+
+SHEET RULES:
+- exactly 12 icons in a grid of 4 columns x 3 rows, landscape 4:3, all cells the same size
+- each icon centred in its cell, filling about 75% of it, wide empty gaps between the icons, nothing touches or overlaps
+- background: ONE flat solid magenta #FF00FF everywhere, no gradient, no grid lines; do not use magenta or pink in the icons
+- NO text, NO numbers, NO labels, NO watermark (the game writes the numbers itself)
+- original designs, no logos

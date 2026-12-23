@@ -489,3 +489,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Wurfdeck: an der Treppe links fehlte im Modell der Pfosten. `voxel_wurfdeck.py` baut beide Seiten gespiegelt, Asset 71315199541540; altes Teil liegt in `ServerStorage.WurfplatzAlt.Deck_Haupt_ohnePfosten`. Unsichtbare Geländer reichen bis x ±6,5.
 - Geprüft: 3 echte Würfe (Drache RIESIG, Igel normal, zweiter Wurf direkt danach), 0 Fehler. RIESIGE Tiere (ca. 30 Studs) ragen durch den Torbogen. Nicht geprüft: Handy, zwei Spieler, Gehege 2–4 (dort nur freie Fläche gemessen).
 - Shop-Ausbau und Event: `Konzepte/shop-erweiterung-plan.md` (nur Plan).
+
+## Shop zum Scrollen, Glücks-Puster, Schatztruhe (23.12.2026)
+- **Shop:** alle Abschnitte untereinander in einer Liste, Reiter springen zum Abschnitt (`shopZeichnen`, `springen` in `ShopFenster`). `karte` = breite Karte (Pässe, Boosts), `hoheKarte` = Mengen (Band, Strahlen, Menge, Knopf). Strahlenbild `71061019935447` aus `UI/strahlen.py`. Icons sind noch die alten, neue kommen von Finn.
+- **Bänder** (`band` in `ShopDaten`): „Best“ nur für das Paket mit der größten Menge je Robux; bei Preisänderungen nachrechnen.
+- **Glücks-Puster:** Legendär und Mythisch x3 für einen Wurf (`S.glueckPuster`), nicht x10 Glück wie im ersten Plan: Glück ist in den hinteren Welten ausgereizt und hätte dort nichts gebracht. Zähler `d.GlueckPuster`, Pause `d.GlueckPusterAus` (Pille oben rechts antippen). Nie beim ersten Fang; ein Super-Puster wird immer zuerst verbraucht.
+- **Schatztruhe:** 7 Stunden Einkommen, mindestens 200.000.
+- Puster1/3/10/25 und GeldTruhe haben noch `id = 0` („Bald!“): Artikel bei Roblox fehlen.
+- Prompts für Design, Icons und Winterkugel: `Konzepte/prompts-shop/`.

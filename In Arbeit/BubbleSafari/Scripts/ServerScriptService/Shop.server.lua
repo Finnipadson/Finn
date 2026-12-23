@@ -30,6 +30,8 @@ local function attribute(p, d)
 	p:SetAttribute("BoostGlueck", d.Boosts.Glueck or 0)
 	p:SetAttribute("BoostTraining", d.Boosts.Training or 0)
 	p:SetAttribute("SuperPuster", d.SuperPuster)
+	p:SetAttribute("GlueckPuster", d.GlueckPuster)
+	p:SetAttribute("GlueckPusterAus", d.GlueckPusterAus)
 	p:SetAttribute("TagNr", d.Taeglich.Tag)
 	p:SetAttribute("TagBereit", S.heute() > d.Taeglich.Zuletzt)
 end
@@ -128,6 +130,10 @@ local function gutschreiben(p, d, e)
 	elseif e.super then
 		d.SuperPuster += e.super
 		Meldung:FireClient(p, "Super-Puster bereit! Geh zum Wurfplatz.", "gut")
+	elseif e.puster then
+		d.GlueckPuster += e.puster
+		d.GlueckPusterAus = false
+		Meldung:FireClient(p, "+" .. e.puster .. " Glücks-Puster! Geh zum Wurfplatz.", "gut")
 	elseif e.rebirth and d.Rebirth < #D.REBIRTH then -- gekauft: Geld und Staerke bleiben. Zaehlt immer +1, auch wenn der Spieler inzwischen selbst weiter ist
 		d.Rebirth += 1
 		p:SetAttribute("Rebirth", d.Rebirth)
@@ -148,6 +154,13 @@ local function gutschreiben(p, d, e)
 	attribute(p, d)
 	geaendert:Fire(p)
 end
+
+remote("PusterSchalten").OnServerEvent:Connect(function(p) -- Gluecks-Puster pausieren / weiter
+	local d = Spieldaten.holen(p)
+	if not d or d.GlueckPuster < 1 then return end
+	d.GlueckPusterAus = not d.GlueckPusterAus
+	attribute(p, d)
+end)
 
 local nachId = {}
 for _, e in S.ARTIKEL do if e.id > 0 then nachId[e.id] = e end end

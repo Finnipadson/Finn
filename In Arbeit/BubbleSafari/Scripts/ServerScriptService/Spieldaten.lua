@@ -28,6 +28,8 @@ local STANDARD = {
 	KraftWahl = -1, -- Pustkraft-Regler: -1 = MAX
 	Boosts = { Glueck = 0, Training = 0 }, -- Restzeit in Sekunden, laeuft nur beim Spielen
 	SuperPuster = 0,
+	GlueckPuster = 0, -- uebrige Wuerfe mit x3 Chance auf Legendaer/Mythisch
+	GlueckPusterAus = false, -- vom Spieler pausiert
 	Taeglich = { Tag = 0, Zuletzt = 0 }, -- zuletzt geholter Tag 1..7, Tagnummer (UTC)
 	Kaeufe = {}, -- letzte PurchaseIds (nicht doppelt gutschreiben)
 }

@@ -1,0 +1,19 @@
+Create ONE icon sheet for my Roblox game "Bubble Safari" (kids blow soap bubbles that catch blocky animals).
+
+ICONS, left to right, top to bottom:
+Row 1: (1) thick stack of green banknotes with a yellow paper band | (2) big green four-leaf clover | (3) blue dumbbell with silver bar | (4) brown adventure backpack with a green plus sign in front
+Row 2: (5) blue dumbbell inside two light-blue circling arrows | (6) crystal paw print split into gold, ice blue and purple facets | (7) round glass potion bottle with bright green liquid and a small clover on the glass | (8) three of the same green potion bottles as a tight group
+Row 3: (9) round glass potion bottle with blue liquid and a lightning bolt on the glass | (10) golden soap bubble with a white star inside and two tiny bubbles | (11) red shopping basket | (12) blue round button with three white rising bars
+
+STYLE (identical for all 12 icons, match the attached image of my current icons):
+- glossy cartoon game icon, chunky and simple, readable at 60 pixels
+- thick even dark navy outline (#1a1426) around the whole silhouette and thinner around inner parts
+- bright saturated gradients, light from the top left, one or two crisp white highlights
+- straight front or slight 3/4 view, no background shape, no rays, no ground shadow, no glow haze
+
+SHEET RULES:
+- exactly 12 icons in a grid of 4 columns x 3 rows, landscape 4:3, all cells the same size
+- each icon centred in its cell, filling about 75% of it, wide empty gaps between the icons, nothing touches or overlaps
+- background: ONE flat solid magenta #FF00FF everywhere, no gradient, no grid lines; do not use magenta or pink in the icons
+- NO text, NO numbers, NO labels, NO watermark (the game writes the numbers itself)
+- original designs, no logos
