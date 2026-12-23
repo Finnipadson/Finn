@@ -56,6 +56,13 @@ for _, liste in { D.TierListe, D.TierListeKommend } do
 		if reihen[t.biom] then table.insert(reihen[t.biom], t) end
 	end
 end
+for _, t in D.EventTiere do -- Event-Tiere: eigene Reihe, ohne Mutationen
+	if not reihen[t.event] then
+		reihen[t.event] = {}
+		table.insert(BIOME, { id = t.event, name = t.event, event = true })
+	end
+	table.insert(reihen[t.event], t)
+end
 local maxProReihe = 0
 for _, b in BIOME do maxProReihe = math.max(maxProReihe, #reihen[b.id]) end
 
@@ -76,7 +83,7 @@ for _, r in {
 	teil("Rand", r[1], CFrame.new(mitte + r[2]), rgb(160, 105, 62), Enum.Material.WoodPlanks)
 end
 
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Winterkugel = rgb(70, 160, 255) }
 
 -- Schilder und Streifen aller Bereiche (stehen immer)
 for m = 1, BEREICHE do
@@ -88,6 +95,7 @@ for m = 1, BEREICHE do
 		for _, sx in { -1, 1 } do teil("Pfosten", Vector3.new(1.2, 20, 1.2), CFrame.new(mitteX + sx * 20, 10, tafel.Position.Z), rgb(95, 60, 35), Enum.Material.Wood) end
 	end
 	for i, b in ipairs(BIOME) do
+		if b.event and m > 1 then continue end
 		local z = SCHAU_POS.Z + (i - 1) * REIHE
 		-- Biom-Schild links an der Reihe
 		local schild = teil("BiomSchild", Vector3.new(12, 4, 1), CFrame.new(mitteX + breite / 2 - 8, 4, z - 6), BIOM_FARBE[b.id] or rgb(200, 200, 200))
@@ -101,6 +109,7 @@ end
 local function tiereBauen(material, ziel)
 local mitteX, mat = bereichX(material), D.Materialien[material]
 for i, b in ipairs(BIOME) do
+	if b.event and material > 1 then continue end
 	local z = SCHAU_POS.Z + (i - 1) * REIHE
 	local x0 = mitteX + (#reihen[b.id] - 1) * ABSTAND / 2 -- Blick +Z: +X ist links -> Gewoehnlich links
 	for k, t in ipairs(reihen[b.id]) do

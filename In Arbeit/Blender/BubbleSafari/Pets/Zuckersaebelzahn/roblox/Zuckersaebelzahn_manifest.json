@@ -1,0 +1,150 @@
+{
+ "name": "Zuckersaebelzahn",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 14830,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 6041,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 120,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 96,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 3586,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 464,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 788,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 784,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 824,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 818,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1154,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.23,
+  6.53,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.186,
+    0.047
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.71,
+    -1.777,
+    1.052
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.71,
+    -1.777,
+    1.052
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.328,
+    0.465
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.374,
+    -0.203
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.732,
+    1.461,
+    -0.342
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.731,
+    1.463,
+    -0.346
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.823,
+    -0.081,
+    -0.319
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.827,
+    -0.076,
+    -0.314
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.794,
+    0.036
+   ]
+  }
+ }
+}

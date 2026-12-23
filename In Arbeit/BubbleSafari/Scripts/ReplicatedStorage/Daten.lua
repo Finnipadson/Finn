@@ -108,6 +108,18 @@ D.TierListeKommend = {}
 D.Tiere = {}
 for _, t in D.TierListe do D.Tiere[t.id] = t end
 for _, t in D.TierListeKommend do D.Tiere[t.id] = t end
+-- Event-Tiere: nur aus Event-Kugeln (S.EVENTS), nie beim Pusten, nicht im Index, ohne Mutation und Groesse. chance = Anteil je Kugel (Summe 1).
+-- anteil = Verdienst als Anteil vom besten normalen Tier des Spielers (D.eventWerte), waechst also mit. Hoechstens D.EVENT_MAX im Gehege.
+D.EVENT_MAX = 3
+D.EventTiere = {
+	{ id = "Lebkuchenaffe", name = "Lebkuchen-Affe", event = "Winterkugel", selten = "Gewoehnlich", chance = 0.40, anteil = 0.5 },
+	{ id = "Geschenkmimik", name = "Geschenk-Mimik", event = "Winterkugel", selten = "Ungewoehnlich", chance = 0.27, anteil = 0.75 },
+	{ id = "Krampusziege", name = "Krampus-Ziege", event = "Winterkugel", selten = "Selten", chance = 0.18, anteil = 1 },
+	{ id = "Zuckersaebelzahn", name = "Zucker-Säbelzahn", event = "Winterkugel", selten = "Episch", chance = 0.10, anteil = 1.5 },
+	{ id = "Frostmammut", name = "Frost-Mammut", event = "Winterkugel", selten = "Legendaer", chance = 0.04, anteil = 2 },
+	{ id = "Frostzerberus", name = "Frost-Zerberus", event = "Winterkugel", selten = "Mythisch", chance = 0.01, anteil = 3 },
+}
+for _, t in D.EventTiere do D.Tiere[t.id] = t end
 
 D.Seifen = {
 	-- Reihenfolge nie aendern (SeifenBesitz/Seife speichern den Index). icon = Flasche im UI-Atlas (Seife1..15)
@@ -366,9 +378,27 @@ end
 function D.einkommen(tier)
 	local art = D.Tiere[tier.art]
 	if not art then return 0 end
+	if art.event then return tier.wert or 0 end -- vom Server gesetzt
 	local biom = 1
 	for _, b in D.Biome do if b.id == art.biom then biom = b.basis end end
 	return biom * D.Seltenheit[art.selten].mult * D.Groessen[tier.groesse or 1].mult * D.Materialien[tier.material or 1].mult
+end
+
+-- Verdienst aller Event-Tiere eines Spielers neu setzen (tier.wert); nur Server
+function D.eventWerte(tiere)
+	local bestes = 1
+	for _, t in tiere do
+		local art = D.Tiere[t.art]
+		if art and not art.event then bestes = math.max(bestes, D.einkommen(t)) end
+	end
+	for _, t in tiere do
+		local art = D.Tiere[t.art]
+		if art and art.event then t.wert = bestes * art.anteil end
+	end
+end
+function D.istEvent(tier)
+	local art = D.Tiere[tier.art]
+	return art ~= nil and art.event ~= nil
 end
 
 function D.verkaufspreis(tier)

@@ -8,6 +8,7 @@ local Reveal, K, D, N = hol("PetRevealController"), hol("PetRevealConfig"), hol(
 local FlugRegler, FlugDaten = hol("FlugRegler"), hol("FlugDaten")
 local LISTE = table.clone(D.TierListe) -- samt der Tiere, deren Welt noch nicht offen ist
 for _, t in D.TierListeKommend do table.insert(LISTE, t) end
+for _, t in D.EventTiere do table.insert(LISTE, t) end
 local spieler, cam = Players.LocalPlayer, workspace.CurrentCamera
 local neu, text = N.neu, N.text
 local SELTEN = { "Gewoehnlich", "Ungewoehnlich", "Selten", "Episch", "Legendaer", "Mythisch" }

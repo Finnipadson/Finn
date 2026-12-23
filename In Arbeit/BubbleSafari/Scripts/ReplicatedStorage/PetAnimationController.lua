@@ -124,13 +124,13 @@ function A.neu(modell, art)
 	self.halter.Name = "Augen"
 	local liste = {}
 	local daten = K.AUGEN[art]
-	local kopf = if g.Head then "Head" elseif g.Face then "Face" elseif art == "Kuerbisfledermaus" then "Body" else ""
+	local kopf = if art == "Geschenkmimik" then "Body" elseif g.Head then "Head" elseif g.Face then "Face" elseif art == "Kuerbisfledermaus" then "Body" else ""
 	if daten then
 		local h, mitte = self.H + (if daten.w then 0.5 else 0), 0
 		mitte = if daten.w then h / 2 - 0.0 else lo.Y + self.H / 2
 		for i, a in ipairs(daten) do
 			local n = V(a[6], a[7], a[8]).Unit
-			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if i > 2 then "Head2" else nil })
+			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if g.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil })
 		end
 	else
 		for _, e in self.teile do
@@ -220,6 +220,22 @@ local function drehung(self, key, j, P, d)
 		local zwei = key == "Head2"
 		local eigen = if zwei then sin(t * 1.7 + 2) else sin(t * 1.4)
 		return CFrame.Angles(rad(d.kopfN * 0.6 + 2.5 * eigen), rad(d.kopfG * 0.5 - s * (3 + 3 * eigen)), rad(P.kr * (if zwei then -0.5 else 0.6)))
+	elseif key == "Head" and self.art == "Geschenkmimik" then -- Deckel klappt am Scharnier hinten: zu, wenn das Maul zu ist
+		return CFrame.Angles(rad(-9 + 24 * P.maul + 2 * sin(t * 1.9)), 0, 0)
+	elseif key == "Zunge" then
+		return CFrame.Angles(rad(-6 + 16 * P.maul + 3 * sin(t * 2.3)), rad(9 * sin(t * 1.7) + d.schwG * 0.3), 0)
+	elseif key == "HeadL" or key == "HeadR" then -- aeussere Koepfe des Zerberus
+		local eigen = sin(t * (if key == "HeadL" then 1.6 else 1.3) + s)
+		return CFrame.Angles(rad(d.kopfN * 0.6 + 2.4 * eigen), rad(d.kopfG * 0.3 - s * (3 + 3 * eigen)), rad(P.kr * 0.3))
+	elseif key == "JawL" or key == "JawR" then
+		self.maul2 = (self.maul2 or 0) + (P.maul - (self.maul2 or 0)) * 0.1
+		return CFrame.Angles(rad(-24 * self.maul2 - 2 - 2 * sin(t * 2.2 + s)), 0, 0)
+	elseif key == "Glocke" then
+		return CFrame.Angles(rad(4 * sin(t * 2.1) + d.lose * 0.5), 0, rad(6 * sin(t * 1.8) + d.schwG * 0.5))
+	elseif key == "Ruessel" then
+		return CFrame.Angles(rad(4 * sin(t * 1.3) + 46 * P.maul + d.schwN * 0.3), 0, rad(5 * sin(t * 1.1) + d.schwG * 0.4))
+	elseif key == "Ruessel2" then
+		return CFrame.Angles(rad(7 * sin(t * 1.3 - 0.8) - 24 * P.maul), 0, rad(5 * sin(t * 1.1 - 0.6)))
 	elseif key == "Jaw2" then -- der zweite Kopf bruellt einen Moment spaeter
 		self.maul2 = (self.maul2 or 0) + (P.maul - (self.maul2 or 0)) * 0.16
 		return CFrame.Angles(rad(-32 * self.maul2 - 2 - 2 * sin(t * 2.2 + 1)), 0, 0)

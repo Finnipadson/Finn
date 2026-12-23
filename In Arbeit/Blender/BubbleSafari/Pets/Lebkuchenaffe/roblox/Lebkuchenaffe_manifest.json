@@ -1,0 +1,137 @@
+{
+ "name": "Lebkuchenaffe",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 18191,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 2682,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 108,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 108,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 84,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 5667,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1626,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1610,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 2092,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 2017,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 2164,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.02,
+  5.09,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.003,
+    -0.004,
+    -0.46
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.741,
+    -1.401,
+    0.465
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.736,
+    -1.401,
+    0.465
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    -0.965,
+    -0.046
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.508,
+    0.942,
+    -0.602
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.503,
+    0.942,
+    -0.602
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.387,
+    -0.293,
+    -0.168
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.381,
+    -0.271,
+    -0.169
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.003,
+    1.131,
+    -0.106
+   ]
+  }
+ }
+}

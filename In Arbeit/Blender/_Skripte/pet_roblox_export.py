@@ -29,6 +29,7 @@ for o in src:
 bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
 GLIEDER = "--glieder" in argv
 ZWEI = {"HeadL": "Head", "JawL": "Jaw", "HeadR": "Head2", "JawR": "Jaw2"}      # Zweikopf-Tiere: Skripte im Spiel erwarten Head/Jaw, der zweite Kopf heisst Head2/Jaw2
+if any(o.name.split("_")[1:2] == ["Head"] for o in src): ZWEI = {}                 # drei Koepfe (Frost-Zerberus): Head, HeadL, HeadR bleiben, wie sie heissen
 key_of = lambda o: (lambda k: ZWEI.get(k, k))(o.name.split("_")[1]) if o.name.count("_") >= 1 else None   # <Pet>_<Teil>[_Trim|_Print]
 joints = {}
 for o in src:

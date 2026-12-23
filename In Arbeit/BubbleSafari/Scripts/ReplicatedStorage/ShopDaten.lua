@@ -44,6 +44,25 @@ local PASS_GESCHENK_IDS = { Geld = 3750674208, Glueck = 3750674232, Staerke = 37
 for _, e in S.PAESSE do
 	table.insert(S.ARTIKEL, { key = "Geschenk" .. e.key, id = PASS_GESCHENK_IDS[e.key], preis = e.preis, seite = "Geschenk", name = e.name, pass = e.key, nurGeschenk = true, zufall = e.zufall })
 end
+-- Events: Kugeln mit eigenen Tieren (D.EventTiere). Neues Event = Eintrag hier + Tiere + Bilder. Nach ende: kein Kauf, keine Gratis-Kugel; Tiere und ungeoeffnete Kugeln bleiben.
+S.EVENTS = {
+	{ id = "Winterkugel", name = "WINTERKUGEL", ort = "Schnee", ende = DateTime.fromUniversalTime(2027, 1, 17, 23).UnixTimestamp, -- 18.01.2027, 0 Uhr deutsche Zeit
+		bild = { Banner = "rbxassetid://75271284920690", Kugel = "rbxassetid://115132814470494", KugelOffen = "rbxassetid://79458159358992", Wecker = "rbxassetid://78551220172738", Rahmen = "rbxassetid://125003085093123", RahmenBunt = "rbxassetid://126728976975701" },
+		pakete = { { 50, 2499, 0 }, { 10, 599, 0 }, { 3, 199, 0 }, { 1, 79, 0 } } }, -- Kugeln, Robux, Artikel-Id
+}
+S.eventNach = {}
+for _, ev in S.EVENTS do
+	S.eventNach[ev.id] = ev
+	for _, k in ev.pakete do
+		table.insert(S.ARTIKEL, { key = ev.id .. k[1], id = k[3], preis = k[2], seite = "Event", name = k[1] .. (if k[1] == 1 then " Kugel" else " Kugeln"), icon = "Geschenk", event = ev.id, kugeln = k[1], zufall = true })
+	end
+end
+function S.eventRest(ev) return ev.ende - workspace:GetServerTimeNow() end -- Sekunden, <= 0 = vorbei
+function S.eventTiere(ev)
+	local l = {}
+	for _, t in D.EventTiere do if t.event == ev.id then table.insert(l, t) end end
+	return l
+end
 -- Baender auf den Karten (band): "Best" = am meisten je Robux in der Reihe; bei neuen Preisen nachrechnen
 S.BAND = { Gut = "Guter Wert", Super = "Super Wert", Best = "Bester Wert" }
 S.nachKey = {}

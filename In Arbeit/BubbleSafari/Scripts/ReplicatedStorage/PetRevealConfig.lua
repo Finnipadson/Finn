@@ -45,11 +45,12 @@ K.PERSON = {
 	Lavasalamander = "verspielt", Magmakaefer = "schuechtern", Flammenschlange = "wild", Feuerwolf = "wild", Magmaraptor = "wild", Obsidiannashorn = "stolz", Phoenix = "stolz",
 	Kuerbisfledermaus = "verspielt", Laternenratte = "schuechtern", Geistereule = "magisch", Schattenwolf = "wild", Fluchbaumbaer = "wild", Geisterpferd = "stolz", Skeletthirsch = "magisch",
 	Sturmfalke = "stolz", Blitzigel = "schuechtern", Donnerwidder = "stolz", Blitzpanther = "wild", Sturmstier = "wild", Donnerdrache = "wild", Wolkengreif = "stolz",
+	Lebkuchenaffe = "verspielt", Geschenkmimik = "wild", Krampusziege = "wild", Zuckersaebelzahn = "wild", Frostmammut = "stolz", Frostzerberus = "wild",
 }
 K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3, Kuerbisfledermaus = 0.3 } -- bleibt in der Luft, Hoehe in Koerperhoehen
 K.LAUT = { -- Tierlaut (PetRevealSound) und Tonhoehe
-	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte Blitzigel", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
-	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule Sturmfalke Wolkengreif", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer Donnerwidder Blitzpanther Sturmstier Donnerdrache",
+	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte Blitzigel Lebkuchenaffe", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
+	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule Sturmfalke Wolkengreif", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer Donnerwidder Blitzpanther Sturmstier Donnerdrache Geschenkmimik Krampusziege Zuckersaebelzahn Frostmammut Frostzerberus",
 	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete Geisterpferd Skeletthirsch",
 }
 do
@@ -59,7 +60,13 @@ do
 end
 
 -- Augen: Ort (x, y, z ab der Mitte des Koerpers), breit, hoch, Blickrichtung; alles geteilt durch die Koerperhoehe. fell = Farbe der Lider. Aus den Blender-Modellen gemessen, Block-Tiere haben eigene Augenteile.
-K.AUGEN = { -- vier Augen = zwei Koepfe: 1 und 2 an Head, 3 und 4 an Head2
+K.AUGEN = { -- vier Augen = zwei Koepfe: 1 und 2 an Head, 3 und 4 an Head2 (Zerberus: 3/4 HeadL, 5/6 HeadR)
+	Lebkuchenaffe = { { 0.0956, 0.0834, -0.5613, 0.1224, 0.1047, 0.393, -0.0177, -0.9194 }, { -0.0968, 0.0834, -0.5675, 0.1225, 0.1047, -0.393, -0.0153, -0.9194 }, fell = rgb(222, 154, 94) },
+	Geschenkmimik = { { 0.1171, 0.0305, -0.1485, 0.1221, 0.0702, 0.5638, -0.094, -0.8205 }, { -0.1171, 0.0305, -0.1485, 0.122, 0.0702, -0.5639, -0.094, -0.8205 }, fell = rgb(30, 12, 20) },
+	Krampusziege = { { 0.0888, 0.102, -0.4757, 0.1016, 0.0824, 0.4423, -0.0256, -0.8965 }, { -0.0887, 0.102, -0.476, 0.1014, 0.0825, -0.4406, -0.0269, -0.8973 }, fell = rgb(62, 57, 73) },
+	Zuckersaebelzahn = { { 0.131, 0.1371, -0.6587, 0.1399, 0.1048, 0.4775, -0.0273, -0.8782 }, { -0.131, 0.1374, -0.681, 0.1404, 0.1044, -0.4824, -0.0253, -0.8756 }, fell = rgb(55, 50, 63) },
+	Frostmammut = { { 0.0873, 0.1732, -0.4022, 0.0821, 0.0666, 0.3961, 0.0836, -0.9144 }, { -0.1452, 0.1698, -0.4021, 0.0823, 0.0659, -0.4006, 0.0849, -0.9123 }, fell = rgb(168, 147, 140) },
+	Frostzerberus = { { 0.093, 0.2477, -0.4985, 0.1013, 0.0797, 0.475, -0.038, -0.8792 }, { -0.0935, 0.2477, -0.498, 0.1013, 0.0797, -0.476, -0.0382, -0.8786 }, { -0.314, 0.1321, -0.5236, 0.0758, 0.0628, -0.3051, -0.0272, -0.9519 }, { -0.3768, 0.1462, -0.3681, 0.0919, 0.062, -0.9717, -0.0339, -0.2339 }, { 0.3768, 0.1462, -0.3681, 0.0918, 0.062, 0.9717, -0.0339, -0.2338 }, { 0.314, 0.1321, -0.5236, 0.0758, 0.0628, 0.3049, -0.0272, -0.952 }, fell = rgb(59, 54, 72) },
 	Sturmfalke = { { 0.0809, 0.2515, -0.4111, 0.0934, 0.0708, 0.3941, -0.0495, -0.9177 }, { -0.0809, 0.2517, -0.4087, 0.0933, 0.0708, -0.3933, -0.0504, -0.918 }, fell = rgb(133, 135, 162) },
 	Blitzigel = { { 0.1424, -0.0151, -0.5187, 0.1176, 0.0697, 0.5215, 0.0652, -0.8508 }, { -0.1434, -0.0156, -0.519, 0.1169, 0.0697, -0.5159, 0.0582, -0.8546 }, fell = rgb(85, 104, 184) },
 	Donnerwidder = { { 0.0846, 0.1583, -0.4208, 0.0813, 0.0687, 0.3591, -0.0367, -0.9326 }, { -0.0847, 0.1585, -0.4212, 0.0813, 0.0686, -0.3585, -0.0359, -0.9328 }, fell = rgb(218, 218, 234) },

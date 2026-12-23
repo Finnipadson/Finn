@@ -386,8 +386,16 @@ local function einkommenNeu(p)
 	if not d then return end
 	p:SetAttribute("Rebirth", d.Rebirth) -- vor S.geldFaktor
 	local e = 0
+	D.eventWerte(d.Tiere) -- Event-Tiere verdienen einen Anteil vom besten normalen Tier
 	for _, t in d.Tiere do
-		if t.gehege then e += D.einkommen(t) end
+		if not t.gehege then continue end
+		local ek = D.einkommen(t)
+		e += ek
+		local m = D.istEvent(t) and plotVon[p] and gehegeOrdner(plotVon[p]):FindFirstChild(tostring(t.id))
+		if m and m:GetAttribute("Einkommen") ~= ek then
+			m:SetAttribute("Einkommen", ek)
+			m.PrimaryPart.Schild.Ek.Text = "$" .. D.format(ek) .. "/s"
+		end
 	end
 	e *= S.geldFaktor(p) -- Rebirth und Pass x2 Geld
 	einkommen[p] = e
@@ -710,6 +718,14 @@ R.TierAktion.OnServerEvent:Connect(function(p, id, aktion)
 			meldung(p, "Gehege voll! (" .. d.Plaetze .. "/" .. d.Plaetze .. ")", "schlecht")
 			return
 		end
+		if D.istEvent(t) then
+			local n = 0
+			for _, x in d.Tiere do if x.gehege and D.istEvent(x) then n += 1 end end
+			if n >= D.EVENT_MAX then
+				meldung(p, "Höchstens " .. D.EVENT_MAX .. " Event-Tiere passen ins Gehege.", "schlecht")
+				return
+			end
+		end
 		t.gehege = true
 		tierAufstellen(g, t)
 		if d.Tutorial == 3 then
@@ -774,8 +790,14 @@ R.BesteAufstellen.OnServerEvent:Connect(function(p)
 	if not d or not g then return end
 	local sortiert = table.clone(d.Tiere)
 	table.sort(sortiert, function(a, b) return D.einkommen(a) > D.einkommen(b) end)
-	for i, t in sortiert do
-		local soll = i <= d.Plaetze
+	local belegt, events = 0, 0
+	for _, t in sortiert do
+		local ev = D.istEvent(t)
+		local soll = belegt < d.Plaetze and not (ev and events >= D.EVENT_MAX)
+		if soll then
+			belegt += 1
+			if ev then events += 1 end
+		end
 		if soll and not t.gehege then
 			t.gehege = true
 			tierAufstellen(g, t)

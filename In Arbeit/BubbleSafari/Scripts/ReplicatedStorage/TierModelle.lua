@@ -870,6 +870,14 @@ do
 	mesh("Sturmstier", 8.2, 5.6, 6, true, STROM)
 	mesh("Donnerdrache", 11, 11, 9, true, STROM)
 	mesh("Wolkengreif", 15, 14, 14, true, GOLD)
+	-- Winterkugel (Event, nur aus der Kugel)
+	local SCHNEE, ROT, FROST = rgb(235, 245, 255), rgb(255, 80, 70), rgb(95, 230, 255)
+	mesh("Lebkuchenaffe", 5, 5, 3, false, SCHNEE)
+	mesh("Geschenkmimik", 5.4, 5, 3, false, GOLD)
+	mesh("Krampusziege", 7.4, 5, 4, true, ROT)
+	mesh("Zuckersaebelzahn", 7, 5.4, 5, true, ROT)
+	mesh("Frostmammut", 11, 8, 8, true, FROST)
+	mesh("Frostzerberus", 14, 11, 13, true, FROST)
 end
 for id, spec in KT do
 	if type(spec) == "table" and spec.teile then S[id] = spec end

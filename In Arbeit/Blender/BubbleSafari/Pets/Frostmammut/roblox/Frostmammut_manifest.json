@@ -1,0 +1,176 @@
+{
+ "name": "Frostmammut",
+ "height_studs": 4.0,
+ "colors": 30,
+ "tris_raw": 18824,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 6318,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 126,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 126,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 96,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 3022,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1600,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1530,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1616,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1634,
+   "neon": false
+  },
+  {
+   "mesh": "Ruessel",
+   "tris": 524,
+   "neon": false
+  },
+  {
+   "mesh": "Ruessel2",
+   "tris": 668,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 354,
+   "neon": false
+  },
+  {
+   "mesh": "Zahn",
+   "tris": 792,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.0,
+  5.3,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.071,
+    0.624,
+    -0.273
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.802,
+    -0.64,
+    0.995
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.52,
+    -0.64,
+    0.995
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.114,
+    -0.636,
+    0.716
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.886,
+    1.664,
+    -0.442
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.647,
+    1.66,
+    -0.442
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.881,
+    -0.136,
+    -0.49
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.642,
+    -0.139,
+    -0.493
+   ]
+  },
+  "Ruessel": {
+   "parent": "Head",
+   "pivot": [
+    0.114,
+    -1.476,
+    0.158
+   ]
+  },
+  "Ruessel2": {
+   "parent": "Ruessel",
+   "pivot": [
+    0.083,
+    -1.783,
+    -1.247
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.078,
+    2.107,
+    -0.303
+   ]
+  },
+  "Zahn": {
+   "parent": "Head",
+   "pivot": [
+    0.131,
+    -1.261,
+    0.156
+   ]
+  }
+ }
+}

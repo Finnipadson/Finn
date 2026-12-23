@@ -1,0 +1,189 @@
+{
+ "name": "Krampusziege",
+ "height_studs": 4.0,
+ "colors": 43,
+ "tris_raw": 18465,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 7118,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 145,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 145,
+   "neon": false
+  },
+  {
+   "mesh": "Glocke",
+   "tris": 322,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 40,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2722,
+   "neon": false
+  },
+  {
+   "mesh": "HornL",
+   "tris": 976,
+   "neon": false
+  },
+  {
+   "mesh": "HornR",
+   "tris": 976,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 804,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1244,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 936,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1214,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1176,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 332,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.64,
+  4.53,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.407,
+    -0.438
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.563,
+    -1.258,
+    0.664
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.563,
+    -1.258,
+    0.664
+   ]
+  },
+  "Glocke": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.273,
+    -0.955
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.007,
+    0.226
+   ]
+  },
+  "HornL": {
+   "parent": "Head",
+   "pivot": [
+    0.275,
+    -1.427,
+    0.946
+   ]
+  },
+  "HornR": {
+   "parent": "Head",
+   "pivot": [
+    -0.275,
+    -1.427,
+    0.946
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    -1.632,
+    -0.104
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.603,
+    1.217,
+    -0.788
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.602,
+    1.116,
+    -0.78
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.66,
+    -0.339,
+    -0.867
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.659,
+    -0.335,
+    -0.873
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.588,
+    -0.099
+   ]
+  }
+ }
+}

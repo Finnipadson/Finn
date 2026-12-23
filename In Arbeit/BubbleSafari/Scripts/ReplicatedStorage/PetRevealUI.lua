@@ -62,7 +62,7 @@ function M.neu(c, res)
 	s.geld = wert(te, 0, 190, "Verdienst", Color3.fromRGB(130, 255, 140))
 	s.chance = wert(te + 0.24, 205, 190, "Chance", st.farbe:Lerp(WEISS, 0.3))
 	s.verdienst, s.eins = res.einkommen or 0, res.chance or 1
-	s.tg, s.te = tg, te
+	s.tg, s.te, s.prozent = tg, te, res.prozent
 	-- Zusatz: GROSS! / RIESIG! und NEU!
 	local gn = D.Groessen[res.groesse or 1].name
 	if gn ~= "" then
@@ -138,7 +138,7 @@ function M:bild(dt, tk, tau, weg)
 			end
 		end
 		local n = math.floor(self.eins ^ lauf(self.te + 0.3, 0.7) + 0.5)
-		local ch = "1 in " .. D.format(math.max(1, n))
+		local ch = self.prozent or "1 in " .. D.format(math.max(1, n)) -- Event-Kugeln: feste Prozent
 		if self.chance.Text ~= ch then self.chance.Text = ch end
 		for _, f in self.funken do
 			local z = math.max(0, math.sin(t * 1.6 + f.p)) * math.clamp(tk - 0.3, 0, 1) * da

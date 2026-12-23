@@ -1471,6 +1471,73 @@ local function pusten()
 	if tierFenster.Visible then tierFensterZeichnen() end
 	pustetGerade = false
 end
+-- ===== Event-Kugel oeffnen (Knopf im Shop): Vorspiel, dann dieselbe Enthuellung wie beim Pusten, im Biom des Events =====
+neu("BindableFunction", { Name = "KugelOeffnen", Parent = gui }).OnInvoke = function(id)
+	if pustetGerade then return false end
+	pustetGerade = true
+	local ev = require(RS.ShopDaten).eventNach[id]
+	local maxId = 0
+	for _, t in status.Tiere do maxId = math.max(maxId, t.id) end
+	versteckAb = maxId + 1
+	local ok, res = pcall(function() return RS.Remotes:WaitForChild("KugelOeffnen"):InvokeServer(id) end)
+	if not ok or not res or res.fehler then
+		meldung(if ok and res then res.fehler else "Fehler beim Öffnen", "schlecht")
+		versteckAb = math.huge
+		pustetGerade = false
+		return false
+	end
+	if steuerung then steuerung:Disable() end
+	local vorspiel
+	local function zurueck()
+		kameraZurueck()
+		R.Halten:FireServer(res.tierId)
+	end
+	local gut, err = pcall(function()
+		vorspiel = require(RS:WaitForChild("KugelOeffnung")).neu(ev)
+		local z = 900
+		for _, b in D.Biome do if b.id == ev.ort then z = (b.von + b.bis) / 2 end end
+		local gr = 7
+		local ziel = Vector3.new(0, gr / 2, z)
+		enthVor = Enthuellung.vorbereiten({ res = res, ziel = ziel }) -- Tier laedt, waehrend die Kugel wackelt
+		vorspiel:spielen()
+		-- letztes Stueck: Blase mit Schnee darin schwebt herab
+		local blase, innen = blaseBauen(rgb(170, 225, 255))
+		neu("ParticleEmitter", { Rate = 26, Lifetime = NumberRange.new(1.2, 2), Speed = NumberRange.new(0.4, 1.2), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -1.2, 0), LockedToPart = true, Size = NumberSequence.new(0.16), LightEmission = 0.4, Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Parent = innen })
+		local von = ziel + Vector3.new(0, 9, -34)
+		blaseSetzen(blase, innen, von, gr)
+		cam.CameraType = Enum.CameraType.Scriptable
+		local regler = FlugRegler.neu({ art = "normal", blase = blase, innen = innen, lauf = { start = os.clock(), lade = 0.55 }, ab = 0, los = 0, eigen = true, groesse = gr })
+		vorspiel:aufblenden()
+		local ab = FlugRegler.zeit()
+		while true do
+			local x = math.min(1, (FlugRegler.zeit() - ab) / 0.8)
+			local pos = von:Lerp(ziel, 1 - (1 - x) ^ 1.6) + Vector3.new(0, 6 * x * (1 - x), 0)
+			blaseSetzen(blase, innen, pos, gr)
+			cam.CFrame = CFrame.lookAt(pos + Vector3.new(-3, 6, -20), pos + Vector3.new(0, 0, 4))
+			cam.FieldOfView = 70
+			enthVor:flugBild(cam)
+			if x >= 1 then break end
+			RunService.RenderStepped:Wait()
+		end
+		regler:landen()
+		local vor = enthVor
+		enthVor = nil
+		Enthuellung.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = gr, cam = cam, zurueck = zurueck, schnell = status.Einstellungen and status.Einstellungen.Schnell })
+	end)
+	if not gut then
+		warn("Kugel-Fehler:", err)
+		seqOrdner:ClearAllChildren()
+		if vorspiel then vorspiel:weg() end
+		if enthVor then enthVor:weg() enthVor = nil end
+		zurueck()
+	end
+	if steuerung and not imKreis then steuerung:Enable() end
+	versteckAb = math.huge
+	rucksackZeichnen()
+	if tierFenster.Visible then tierFensterZeichnen() end
+	pustetGerade = false
+	return true
+end
 UIS.InputBegan:Connect(function(i, verarbeitet)
 	if verarbeitet or not imKreis or pustetGerade then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch

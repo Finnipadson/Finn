@@ -1,0 +1,111 @@
+{
+ "name": "Geschenkmimik",
+ "height_studs": 4.0,
+ "colors": 19,
+ "tris_raw": 6669,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 64,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 1457,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 2212,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 234,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 232,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 508,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 496,
+   "neon": false
+  },
+  {
+   "mesh": "Zunge",
+   "tris": 1341,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.88,
+  3.84,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.136,
+    -0.671
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.451,
+    -0.129
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.742,
+    1.152,
+    -1.073
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.742,
+    1.152,
+    -1.073
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.877,
+    -0.663,
+    -1.19
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.877,
+    -0.464,
+    -1.179
+   ]
+  },
+  "Zunge": {
+   "parent": "Body",
+   "pivot": [
+    0.078,
+    -0.485,
+    -0.265
+   ]
+  }
+ }
+}

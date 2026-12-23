@@ -36,9 +36,11 @@ local EIGEN = {
 	Fluchbaumbaer = { "trommeln", "trommeln", "schmettern", "schmettern" }, Geisterpferd = { "aufbaeumen", "aufbaeumen", "aufbaeumen", "maehneWerfen" }, Skeletthirsch = { "beschwoeren", "beschwoeren", "hornstoss", "stampfen" },
 	Sturmfalke = { "sturzflug", "sturzflug", "spaehen", "spaehen" }, Blitzigel = { "aufladen", "aufladen", "aufladen" }, Donnerwidder = { "rammen", "rammen", "rammen", "stampfen" }, Blitzpanther = { "anspringen", "anspringen", "pirschen", "bruellen" },
 	Sturmstier = { "hoernerschwung", "hoernerschwung", "stampfen", "stampfen", "hornstoss" }, Donnerdrache = { "doppelbruellen", "doppelbruellen", "zanken", "zanken", "zanken" }, Wolkengreif = { "thronen", "thronen", "schwingen", "spaehen" },
+	Lebkuchenaffe = { "affentanz", "affentanz", "brusttrommeln", "brusttrommeln" }, Geschenkmimik = { "zuschnappen", "zuschnappen", "schlecken", "schlecken", "verstecken", "verstecken" }, Krampusziege = { "glockenschlag", "glockenschlag", "rammen", "aufbaeumen" },
+	Zuckersaebelzahn = { "anspringen", "anspringen", "pirschen", "bruellen", "bruellen" }, Frostmammut = { "troeten", "troeten", "troeten", "hoernerschwung", "stampfen" }, Frostzerberus = { "dreibruellen", "dreibruellen", "dreizank", "dreizank", "stampfen" },
 }
 
-local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true } -- Licht flackert, bei Gesten heller
+local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true, Krampusziege = true, Zuckersaebelzahn = true, Frostmammut = true, Frostzerberus = true } -- Licht flackert, bei Gesten heller
 local lider = Instance.new("Folder")
 lider.Name = "PetLider"
 lider.Parent = workspace
@@ -493,6 +495,121 @@ GESTE.thronen = { 3.4, 4.2, function(u, P, g, t) -- der Greif steigt auf, breite
 	P.flamm += 1.6 * e
 end, fest = true }
 
+-- Winterkugel-Tiere
+GESTE.affentanz = { 2.2, 3, function(u, P, g) -- huepft frech von einer Seite auf die andere
+	local e = huelle(u, 0.14)
+	local s = sin(u * pi * 6) * g.s
+	P.roll += 7 * s * e
+	P.seit -= 0.05 * s * e
+	P.luft += 0.08 * abs(cos(u * pi * 6)) * e
+	P.kr -= 14 * s * e
+	P.kn += 6 * e
+	P.schw += 22 * s * e
+	P.ohr += 9 * abs(s) * e
+end }
+GESTE.brusttrommeln = { 2.4, 3, function(u, P, g) -- stellt sich auf und trommelt mit den Vorderpfoten
+	local e = weich(u / 0.2) * (1 - weich((u - 0.78) / 0.2))
+	P.hoch += 30 * e
+	P.frei += e
+	P.tritt += 0.75 * e
+	P.takt = u * 44
+	P.kn += 14 * e
+	P.kg += 12 * sin(u * 15) * e * g.s
+	P.y += 0.01 * abs(sin(u * 44)) * e
+	P.schwH += 8 * e
+	P.ohr += 8 * e
+end, fest = true }
+GESTE.zuschnappen = { 1.9, 2.4, function(u, P) -- Deckel weit auf, dann dreimal zuklappen
+	local hol = weich(u / 0.28) * (1 - weich((u - 0.32) / 0.06))
+	local z = clamp((u - 0.32) / 0.54, 0, 1) * 3
+	local biss = if z > 0 and z < 3 then abs(sin(pi * z)) ^ 0.7 else 0
+	P.deckel += 11 * hol - 13 * biss
+	P.zunge += 10 * hol - 12 * biss
+	P.vor += 0.03 * hol - 0.045 * biss
+	P.nick += 5 * hol - 5 * biss
+	P.luft += 0.035 * biss
+end, fest = true }
+GESTE.schlecken = { 2.6, 3.4, function(u, P, g) -- die Zunge faehrt gierig hin und her
+	local e = huelle(u, 0.18)
+	P.zungeG += 30 * sin(u * pi * 6) * e * g.s
+	P.zunge += (9 + 9 * sin(u * pi * 12)) * e
+	P.deckel += 5 * e
+	P.gier += 5 * sin(u * pi * 6 - 0.6) * e * g.s
+	P.nick -= 3 * e
+end }
+GESTE.verstecken = { 3.2, 4.2, function(u, P, _, t) -- tut so, als waere es ein Geschenk, und springt dann auf
+	local still = weich(u / 0.16) * (1 - weich((u - 0.62) / 0.05))
+	local auf = weich((u - 0.62) / 0.05) * (1 - weich((u - 0.8) / 0.2))
+	P.deckel += -13 * still + 14 * auf + 0.8 * sin(t * 24) * fenster(u, 0.36, 0.62, 0.06)
+	P.zunge += -12 * still + 14 * auf
+	P.y -= 0.03 * still
+	P.lid = max(P.lid, still * (if u > 0.34 and u < 0.5 then 0.3 else 1))
+	P.luft += 0.16 * sin(pi * clamp((u - 0.62) / 0.18, 0, 1))
+	P.nick += 7 * auf
+end, fest = true }
+GESTE.glockenschlag = { 2.4, 3.2, function(u, P, g) -- schuettelt den Hals, bis die Glocke laeutet
+	local e = huelle(u, 0.15)
+	local s = sin(u * pi * 10) * g.s
+	P.kr += 9 * s * e
+	P.kg += 8 * s * e
+	P.roll += 3 * s * e
+	P.glocke += 34 * sin(u * pi * 10 - 1.1) * g.s * e
+	P.kn += 6 * e
+	P.maul += 8 * e
+	P.ohr += 9 * e
+	P.flamm += 0.8 * abs(s) * e
+end }
+GESTE.troeten = { 3, 3.8, function(u, P, g, t) -- Ruessel hoch und laut troeten
+	local hol = sin(pi * clamp(u / 0.26, 0, 1))
+	local e = weich((u - 0.16) / 0.16) * (1 - weich((u - 0.78) / 0.2))
+	P.kn += -8 * hol + 15 * e + 1.1 * sin(t * 33) * e
+	P.ruessel += -10 * hol + 62 * e
+	P.ruessel2 += 24 * hol - 34 * e
+	P.ruesselG += 7 * sin(u * 16) * e * g.s
+	P.nick += -2 * hol + 6 * e
+	P.y -= 0.018 * hol
+	P.ohr += 20 * e * (0.7 + 0.3 * sin(u * 40))
+	P.schwH += 14 * e
+	P.flamm += 1.4 * e
+end, fest = true }
+GESTE.dreibruellen = { 4, 4.8, function(u, P, _, t) -- links, rechts, Mitte, dann alle drei
+	local l, r, m = fenster(u, 0.02, 0.28, 0.07), fenster(u, 0.18, 0.44, 0.07), fenster(u, 0.36, 0.62, 0.07)
+	local z, hol = fenster(u, 0.7, 1, 0.08), fenster(u, 0.6, 0.74, 0.06)
+	local zit = 1.3 * sin(t * 31)
+	P.solo = 1
+	P.knL += (12 + zit) * (l + z) - 8 * hol
+	P.knR += (12 - zit) * (r + z) - 8 * hol
+	P.kn += (12 + zit) * (m + z) - 8 * hol
+	P.kgL += 10 * (l + z)
+	P.kgR -= 10 * (r + z)
+	P.maulL += 15 * (l + z)
+	P.maulR += 15 * (r + z)
+	P.maul += 15 * (m + z)
+	P.nick += 5 * z - 3 * hol
+	P.y -= 0.02 * hol
+	P.schwH += 9 * z
+	P.flamm += 0.6 * (l + r + m) + 1.9 * z
+end, fest = true }
+GESTE.dreizank = { 3.2, 4, function(u, P) -- die aeusseren Koepfe schnappen nach der Mitte, die wehrt sich
+	local e = huelle(u, 0.14)
+	local z = clamp((u - 0.18) / 0.64, 0, 1) * 4
+	local n = math.floor(z)
+	local biss = if z > 0 and z < 4 then sin(pi * (z % 1)) ^ 2 else 0
+	local a, b = if n % 2 == 0 then biss else 0, if n % 2 == 1 then biss else 0
+	P.solo = 1
+	P.kgL -= 9 * a * e
+	P.kgR += 9 * b * e
+	P.knL += (3 - 6 * a) * e
+	P.knR += (3 - 6 * b) * e
+	P.maulL += (4 + 14 * a) * e
+	P.maulR += (4 + 14 * b) * e
+	P.kg += (8 * a - 8 * b) * e
+	P.kn += 6 * biss * e
+	P.maul += 8 * biss * e
+	P.roll += 1.6 * (a - b) * e
+	P.flamm += 0.8 * biss
+end }
+
 local function neueGeste(d, t)
 	local name = d.gesten[rng:NextInteger(1, #d.gesten)]
 	if name == d.letzte then name = d.gesten[rng:NextInteger(1, #d.gesten)] end
@@ -593,9 +710,9 @@ local function vorbereiten(m)
 	local fell = LID[m:GetAttribute("Mutation")] or (a and a.fell)
 	if a and fell and (gl.Head or gl.Face or art == "Kuerbisfledermaus") then
 		local H = h - 0.5 -- h zaehlt die untere Haelfte der unsichtbaren "Wurzel" mit
-		d.augen = { fell = fell, glied = if gl.Head then "Head" elseif gl.Face then "Face" else "Body" }
-		for i, x in ipairs(a) do -- 3 und 4 = zweiter Kopf
-			d.augen[i] = { zwei = i > 2, cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
+		d.augen = { fell = fell, glied = if art == "Geschenkmimik" then "Body" elseif gl.Head then "Head" elseif gl.Face then "Face" else "Body" }
+		for i, x in ipairs(a) do -- 3 und 4 = zweiter Kopf, beim Zerberus 3/4 links und 5/6 rechts
+			d.augen[i] = { glied = if gl.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil, cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
 		end
 	end
 	daten[m] = d
@@ -607,7 +724,7 @@ local function vorbereiten(m)
 end
 
 -- ---------- Lider ----------
-local function liderSetzen(d, zu, basis, skala, basis2)
+local function liderSetzen(d, zu, basis, skala, andere)
 	local an = zu > 0.04
 	if not an and not d.liderAn then return end
 	if not d.ordner then
@@ -626,7 +743,7 @@ local function liderSetzen(d, zu, basis, skala, basis2)
 	d.liderAn = an
 	for i = 1, #d.augen do
 		local a = d.augen[i]
-		local basis = if a.zwei then basis2 else basis
+		local basis = if a.glied then andere(a.glied) else basis
 		local tr = if an then 0 else 1
 		a.lid.Transparency, a.strich.Transparency = tr, tr
 		if an then
@@ -640,7 +757,7 @@ local function liderSetzen(d, zu, basis, skala, basis2)
 end
 
 -- ---------- Haltung berechnen ----------
-local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2" }
+local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2", "deckel", "zunge", "zungeG", "glocke", "ruessel", "ruessel2", "ruesselG", "knL", "knR", "kgL", "kgR", "maulL", "maulR" }
 
 local function haltung(d, piv, t, dt, spieler)
 	local P = d.P
@@ -794,6 +911,19 @@ local function haltung(d, piv, t, dt, spieler)
 		bg *= mit
 		bn *= mit
 	end
+	if d.glieder.HeadL then -- Zerberus: die aeusseren Koepfe schauen fuer sich
+		local mit = 1 - P.solo
+		for _, x in { "L", "R" } do
+			local f = d[x]
+			if not f then f = { t = 0, g = 0, n = 0, fg = neueFeder(), fn = neueFeder() } d[x] = f end
+			if t > f.t then f.t, f.g, f.n = t + rng:NextNumber(1, 4) * tr, rng:NextNumber(-6, 20) * (if x == "L" then 1 else -1), rng:NextNumber(-7, 9) end
+			P["kg" .. x] += 0.25 * P.kg * mit + feder(f.fg, f.g * mit, k, c, dt)
+			P["kn" .. x] += 0.7 * P.kn * mit + feder(f.fn, f.n * mit, k, c, dt)
+			P["maul" .. x] += 0.8 * P.maul * mit
+		end
+		bg *= 0.35 * mit
+		bn *= mit
+	end
 	P.kg += feder(d.kg, bg, k, c, dt)
 	P.kn += feder(d.kn, bn, k, c, dt)
 	P.kr += feder(d.kr, -bg * 0.12 + 4 * math.noise(t * 0.3, d.ph + 40), k, c, dt)
@@ -826,6 +956,25 @@ local function glied(d, key, g, P, t, h)
 		local kn = if zwei then P.kn2 else P.kn
 		local eigen = sin(t * (if zwei then 1.05 else 0.85) + d.ph)
 		return W(0, rad(mitte + (if zwei then -halb else halb) - P.gier * 0.4), 0) * W(rad(kn * 0.7 + 1.8 * eigen - P.nick * 0.6 - P.hoch * 0.6), 0, rad((if zwei then P.kr2 else P.kr) * 0.7 - P.roll * 0.5 + 1.2 * eigen))
+	elseif key == "HeadL" or key == "HeadR" then
+		local x = key:sub(5)
+		local eigen = sin(t * (if x == "L" then 1.05 else 0.83) + d.ph)
+		local kg = if x == "L" then clamp(P.kgL, -9, 26) else clamp(P.kgR, -26, 9)
+		return W(0, rad(kg - P.gier * 0.4), 0) * W(rad(P["kn" .. x] * 0.75 + 1.6 * eigen - P.nick * 0.5), 0, rad(P.kr * 0.4 - P.roll * 0.5 + 1.2 * eigen))
+	elseif key == "Head" and d.glieder.HeadL then -- mittlerer Kopf hat wenig Platz zur Seite
+		return W(0, rad(clamp(P.kg, -13, 13) - P.gier * 0.4), 0) * W(rad(P.kn * 0.8 + 1.3 * sin(t * 0.95 + d.ph) - P.nick * 0.6 - P.hoch * 0.6), 0, rad(P.kr * 0.5 - P.roll * 0.5))
+	elseif key == "JawL" or key == "JawR" then
+		return W(rad(-P["maul" .. key:sub(4)] - 1.5 - 1.5 * sin(t * 1.7 / d.traege + d.ph + (if key == "JawL" then 1 else 3))), 0, 0)
+	elseif key == "Head" and d.art == "Geschenkmimik" then -- der Deckel: klappt am Scharnier hinten
+		return W(rad(clamp(P.deckel + 0.25 * P.kn + 2.2 * sin(t * 1.9 / d.traege + d.ph), -14, 15)), 0, rad(0.2 * P.kr))
+	elseif key == "Zunge" then
+		return W(0, rad(P.zungeG + 0.3 * P.kg + 5 * sin(t * 1.3 + d.ph)), 0) * W(rad(P.zunge + 3.5 * sin(t * 2.1 + d.ph)), 0, 0)
+	elseif key == "Glocke" then -- pendelt am Kettenring nach
+		return W(rad(-P.nick + 3 * sin(t * 1.7 + d.ph) + 7 * d.go * sin(4 * pi * d.weg)), 0, rad(-P.roll + P.glocke + 4 * sin(t * 1.4 + d.ph) + clamp(-d.kg.v * 0.1, -14, 14)))
+	elseif key == "Ruessel" then
+		return W(rad(P.ruessel - P.kn * 0.5 + 4 * sin(t * 0.9 + d.ph)), rad(P.ruesselG), rad(5 * sin(t * 0.7 + d.ph + 1) + P.schw * 0.25))
+	elseif key == "Ruessel2" then
+		return W(rad(P.ruessel2 + 7 * sin(t * 0.9 + d.ph - 0.8)), 0, rad(6 * sin(t * 0.7 + d.ph)))
 	elseif key == "Jaw2" then
 		return W(rad(-P.maul2 - 1.5 - 1.5 * sin(t * 1.8 / d.traege + d.ph + 2)), 0, 0)
 	elseif key == "Stacheln" then -- Blitz-Igel: straeuben sich
@@ -993,8 +1142,10 @@ RunService.RenderStepped:Connect(function(dtBild)
 		end
 		if d.augen and (fern < WEITE_AUGEN or d.liderAn) then
 			local j = gelenk(d.augen.glied)
-			local j2 = if d.glieder.Head2 then gelenk("Head2") else j
-			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala) * j.Rotation, skala, piv * CF(j2.Position * skala) * j2.Rotation)
+			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala) * j.Rotation, skala, function(key)
+				local j2 = gelenk(key)
+				return piv * CF(j2.Position * skala) * j2.Rotation
+			end)
 		end
 	end
 	if #teile > 0 then

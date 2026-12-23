@@ -122,7 +122,7 @@ local STRAHLEN = "rbxassetid://71061019935447" -- UI/strahlen.py
 local BAND_FARBE = { Gut = rgb(40, 150, 255), Super = rgb(255, 150, 30), Best = WEISS }
 local REGENBOGEN = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 70, 170)), ColorSequenceKeypoint.new(0.25, rgb(255, 170, 40)), ColorSequenceKeypoint.new(0.5, rgb(80, 220, 70)), ColorSequenceKeypoint.new(0.75, rgb(40, 160, 255)), ColorSequenceKeypoint.new(1, rgb(180, 80, 255)) })
 local beschenkt = nil -- Player, fuer den gerade eingekauft wird (nil = fuer mich)
-local waehlerZeigen
+local waehlerZeigen, shopOeffnen
 
 local function kaufKnopf(e, k, props)
 	props.Name, props.ZIndex, props.Parent = "Kaufen", 6, k
@@ -139,6 +139,7 @@ local function kaufKnopf(e, k, props)
 	local b = N.knopf(props, if zu then F.Grau elseif beschenkt then F.Orange else rgb(84, 214, 20))
 	if beschenkt and not zu then N.knopfIcon(b, "Geschenk2", props.Size.Y.Offset - 12) end
 	b.Activated:Connect(function() KaufStarten:FireServer(e.key, if beschenkt then beschenkt.UserId else nil) end)
+	return b, zu
 end
 local function chancenKnopf(k, props)
 	props.Name, props.Text, props.ZIndex, props.Parent = "Chancen", "Chancen", 7, k
@@ -187,13 +188,95 @@ local function hoheKarte(e, x, y, w, h)
 	kaufKnopf(e, k, { Size = UDim2.new(1, -28, 0, 62), Position = UDim2.new(0, 14, 1, -80) })
 end
 
+-- ===== Event-Banner ganz oben (Look: Konzepte/winterkugel/banner.webp). Bild und Tiere werden nur einmal gebaut, Knoepfe und Zaehler bei jedem Zeichnen =====
+local events = {} -- { ev, box, unten, uhr, gratis }
+local function eventDauer(r)
+	if r >= 172800 then return "Endet in " .. r // 86400 .. " Tagen" end
+	if r >= 86400 then return "Endet in 1 Tag" end
+	return string.format("Endet in %d:%02d:%02d", r // 3600, r % 3600 // 60, r % 60)
+end
+local function eventBauen(ev)
+	local box = neu("Frame", { Name = ev.id, Size = UDim2.fromOffset(948, 474), BackgroundTransparency = 1 })
+	neu("ImageLabel", { Name = "Banner", Size = UDim2.fromOffset(948, 310), BackgroundTransparency = 1, Image = ev.bild.Banner, Parent = box })
+	local kugel = neu("ImageLabel", { Name = "Kugel", Size = UDim2.fromOffset(220, 202), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(130, 292), BackgroundTransparency = 1, Image = ev.bild.Kugel, ZIndex = 3, Rotation = -2, Parent = box })
+	TweenService:Create(kugel, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 2 }):Play()
+	local titel = text({ Name = "Titel", Size = UDim2.fromOffset(330, 60), Position = UDim2.fromOffset(244, 48), Text = ev.name, RandDicke = 5, ZIndex = 4, Parent = box })
+	neu("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 226, 70), rgb(255, 146, 20)), Parent = titel })
+	neu("ImageLabel", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(588, 44), BackgroundTransparency = 1, Image = ev.bild.Wecker, ZIndex = 4, Parent = box })
+	local uhr = text({ Name = "Uhr", Size = UDim2.fromOffset(152, 28), Position = UDim2.fromOffset(638, 53), Text = "", TextXAlignment = LINKS, RandDicke = 3, ZIndex = 4, Parent = box })
+	local breiten, x = { 90, 97, 105, 114, 124, 142 }, 250
+	for i, t in S.eventTiere(ev) do
+		local w, bunt = breiten[i], i == #breiten
+		local h = math.floor(w * (if bunt then 280 / 244 else 280 / 231))
+		local r = neu("ImageLabel", { Name = t.id, Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, 274 - h), BackgroundTransparency = 1, Image = if bunt then ev.bild.RahmenBunt else ev.bild.Rahmen, ZIndex = 3, Parent = box })
+		x += w + 2
+		local vp = neu("ViewportFrame", { Size = UDim2.new(1, -10, 1, -20), Position = UDim2.fromOffset(5, 8), BackgroundTransparency = 1, Ambient = rgb(200, 200, 205), LightColor = WEISS, ZIndex = 2, Parent = r })
+		local m = TM.bauen(t.id, 1, 1)
+		if m then
+			m:PivotTo(CFrame.Angles(0, math.rad(-32), 0))
+			m.Parent = vp
+			local e = m:GetExtentsSize()
+			local c = neu("Camera", { FieldOfView = 30, Parent = vp })
+			local dist = math.max(e.X, e.Y, e.Z) * 1.95
+			c.CFrame = CFrame.lookAt(Vector3.new(0, e.Y * 0.75, -dist), Vector3.new(0, e.Y * 0.46, 0))
+			vp.CurrentCamera = c
+		end
+		local pille = neu("Frame", { Name = "Verdienst", Size = UDim2.fromOffset(w - 8, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 0), BackgroundColor3 = if bunt then WEISS else rgb(20, 16, 40), ZIndex = 4, Parent = r }, { N.ecke(12), N.rand(3) })
+		if bunt then neu("UIGradient", { Color = REGENBOGEN, Parent = pille }) end
+		U.icon("Geld1", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(4, 0), ZIndex = 5, Parent = pille })
+		text({ Size = UDim2.new(1, -38, 0, 22), Position = UDim2.fromOffset(33, 3), Text = math.floor(t.anteil * 100 + 0.5) .. "%", ZIndex = 5, Parent = pille })
+		text({ Name = "Chance", Size = UDim2.new(1, -14, 0, 28), Position = UDim2.new(0, 7, 1, -36), Text = math.floor(t.chance * 100 + 0.5) .. "%", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = if i >= 5 then rgb(255, 206, 40) else WEISS, RandDicke = 3.5, ZIndex = 5, Parent = r })
+	end
+	text({ Size = UDim2.fromOffset(676, 20), Position = UDim2.fromOffset(250, 279), Text = "Oben: Verdienst, gemessen an deinem besten normalen Tier  ·  Unten: Chance je Kugel", ZIndex = 4, RandDicke = 2, Parent = box })
+	return { ev = ev, box = box, uhr = uhr, unten = neu("Frame", { Name = "Unten", Size = UDim2.fromOffset(948, 156), Position = UDim2.fromOffset(0, 318), BackgroundTransparency = 1, Parent = box }) }
+end
+local function eventZeichnen(z)
+	local ev, u = z.ev, z.unten
+	leeren(u)
+	z.gratis = nil
+	local rest, hat = S.eventRest(ev), attr("Kugel_" .. ev.id, 0)
+	z.uhr.Text = if rest > 0 then eventDauer(rest) else "Vorbei"
+	for i, k in ev.pakete do
+		local e = S.nachKey[ev.id .. k[1]]
+		local b, zu = kaufKnopf(e, u, { Size = UDim2.fromOffset(228, 80), Position = UDim2.fromOffset((i - 1) * 240, 0) })
+		b.Name = e.key
+		if rest <= 0 then b.Text, b.BackgroundColor3 = "Vorbei", F.Grau end
+		if i == 1 and rest > 0 and not zu then b.Bild.Innen.UIGradient.Color, b.Bild.Innen.UIGradient.Rotation = REGENBOGEN, 0 end
+		local l = b.Beschriftung
+		l.Size, l.Position = UDim2.new(1, l.Size.X.Offset, 0, 36), UDim2.new(0, l.Position.X.Offset, 0, 5)
+		text({ Name = "Menge", Size = UDim2.new(1, l.Size.X.Offset, 0, 26), Position = UDim2.new(0, l.Position.X.Offset, 0, 43), Text = e.name, RandDicke = 3, ZIndex = 5, Parent = b })
+	end
+	local reihe = N.zeile({ Name = "Meine", Size = UDim2.fromOffset(948, 62), Position = UDim2.fromOffset(0, 92), Parent = u }, rgb(30, 74, 170), 16)
+	neu("ImageLabel", { Size = UDim2.fromOffset(58, 54), Position = UDim2.fromOffset(10, 4), BackgroundTransparency = 1, Image = ev.bild.Kugel, ZIndex = 3, Parent = reihe })
+	text({ Size = UDim2.fromOffset(290, 34), Position = UDim2.fromOffset(78, 14), Text = "Deine Kugeln: " .. hat, TextXAlignment = LINKS, RandDicke = 3, ZIndex = 3, Parent = reihe })
+	local auf = N.knopf({ Name = "Oeffnen", Size = UDim2.fromOffset(250, 52), Position = UDim2.fromOffset(384, 5), Text = "Öffnen!", ZIndex = 4, Parent = reihe }, if hat > 0 then F.Orange else F.Grau)
+	auf.Activated:Connect(function()
+		if attr("Kugel_" .. ev.id, 0) < 1 or not shopFenster.Visible then return end
+		shopFenster.Visible = false
+		if haupt.KugelOeffnen:Invoke(ev.id) and attr("Kugel_" .. ev.id, 0) > 0 and not N.istOffen() then shopOeffnen(0) end -- noch welche da: gleich weiter
+	end)
+	if rest > 0 then
+		local bereit = attr("KugelGratis_" .. ev.id, false)
+		local g = N.knopf({ Name = "Gratis", Size = UDim2.fromOffset(290, 52), Position = UDim2.fromOffset(648, 5), Text = if bereit then "Gratis-Kugel holen" else "Gratis in …", ZIndex = 4, Parent = reihe }, if bereit then F.Gruen else F.Grau)
+		if bereit then g.Activated:Connect(function() Remotes.KugelGratis:FireServer(ev.id) end) else z.gratis = g.Beschriftung end
+	end
+end
+
 local SEITEN = { "Pässe", "Boosts", "Glück", "Geld", "Stärke" }
 local TITEL = { "Pässe", "Boosts", "Glücks-Puster", "Geld", "Stärke" }
 local reiter, abschnittY = {}, {}
 local function shopZeichnen() -- alle Abschnitte untereinander zum Scrollen; die Reiter springen hin
+	for _, z in events do z.box.Parent = nil end -- behalten, nicht neu bauen
 	leeren(shopSeite)
 	local X, B, L, hB, hH = 8, 948, 14, 223, 392
 	local y = 0
+	for i, ev in S.EVENTS do
+		if S.eventRest(ev) <= 0 and attr("Kugel_" .. ev.id, 0) < 1 then continue end
+		events[i] = events[i] or eventBauen(ev)
+		events[i].box.Position, events[i].box.Parent = UDim2.fromOffset(X, y), shopSeite
+		eventZeichnen(events[i])
+		y += 474 + 20
+	end
 	local fuer = if beschenkt then beschenkt.DisplayName else nil
 	for s, seite in SEITEN do
 		abschnittY[s] = y
@@ -243,8 +326,8 @@ end
 local function shopAuffrischen() if shopFenster.Visible then shopZeichnen() end end
 local function shopTab(i, sofort)
 	waehlerZeigen(false)
-	if not abschnittY[i] then return end
-	local ziel = Vector2.new(0, math.min(abschnittY[i], shopSeite.CanvasSize.Y.Offset - 470) * shopFenster.Skala.Scale)
+	if i > 0 and not abschnittY[i] then return end -- 0 = ganz oben, beim Event
+	local ziel = Vector2.new(0, math.min(abschnittY[i] or 0, shopSeite.CanvasSize.Y.Offset - 470) * shopFenster.Skala.Scale)
 	if sofort then shopSeite.CanvasPosition = ziel else TweenService:Create(shopSeite, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { CanvasPosition = ziel }):Play() end
 	reiterFaerben()
 end
@@ -299,6 +382,7 @@ shopFenster:GetPropertyChangedSignal("Visible"):Connect(shopAuffrischen)
 do
 	local a = { "ZufallGesperrt", "SuperPuster", "GlueckPuster", "Einkommen", "Stufe", "Seife" }
 	for _, e in S.PAESSE do table.insert(a, "Pass_" .. e.key) end
+	for _, ev in S.EVENTS do table.insert(a, "Kugel_" .. ev.id) table.insert(a, "KugelGratis_" .. ev.id) end
 	bei(a, shopAuffrischen)
 end
 task.spawn(function() -- echte Preise holen
@@ -311,7 +395,7 @@ task.spawn(function() -- echte Preise holen
 	end
 	shopAuffrischen()
 end)
-local function shopOeffnen(seite)
+function shopOeffnen(seite)
 	schenkenAn(nil) -- immer erst einmal fuer mich
 	shopFenster.Visible = true
 	task.wait(0.28) -- Fenster springt auf (Skala aendert sich), erst dann ist die Scroll-Position richtig
@@ -375,8 +459,17 @@ local tagKnopf = N.hudKnopf({ Name = "Belohnung", Size = UDim2.fromOffset(188, 6
 tagKnopf.Activated:Connect(function() tagFenster.Visible = not tagFenster.Visible end)
 local shopKnopf = N.hudKnopf({ Name = "Shop", Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4, 82), Parent = leiste }, F.Rot, "Tasche2", "Shop")
 shopKnopf.Activated:Connect(function()
-	if shopFenster.Visible then shopFenster.Visible = false else shopOeffnen(1) end
+	if shopFenster.Visible then shopFenster.Visible = false else shopOeffnen(0) end
 end)
+do -- "!" am Shop, solange eine Gratis-Kugel wartet
+	local function zeigen()
+		local an = false
+		for _, ev in S.EVENTS do an = an or attr("KugelGratis_" .. ev.id, false) end
+		N.abzeichen(shopKnopf, if an then "!" else nil)
+	end
+	for _, ev in S.EVENTS do bei({ "KugelGratis_" .. ev.id }, zeigen) end
+	zeigen()
+end
 haupt:WaitForChild("HudLinks"):WaitForChild("GeldPlus").Activated:Connect(function() shopOeffnen(4) end)
 local function abzeichen() N.abzeichen(tagKnopf, if attr("TagBereit", false) then "!" else nil) end
 bei({ "TagBereit" }, abzeichen)
@@ -430,6 +523,16 @@ do
 end
 task.spawn(function() -- Countdown bis zur naechsten Belohnung
 	while true do
+		if shopFenster.Visible then
+			for _, z in events do
+				local e = S.eventRest(z.ev)
+				if e > 0 then z.uhr.Text = eventDauer(e) end
+				if z.gratis and z.gratis.Parent then
+					local r = 86400 - workspace:GetServerTimeNow() % 86400
+					z.gratis.Text = string.format("Gratis in %d:%02d:%02d", r // 3600, r % 3600 // 60, r % 60)
+				end
+			end
+		end
 		if tagUhr and tagUhr.Parent and tagFenster.Visible then
 			local r = 86400 - workspace:GetServerTimeNow() % 86400
 			tagUhr.Text = string.format("in %d:%02d:%02d", r // 3600, r % 3600 // 60, r % 60)

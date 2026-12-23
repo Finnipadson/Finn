@@ -34,6 +34,10 @@ local function attribute(p, d)
 	p:SetAttribute("SuperPuster", d.SuperPuster)
 	p:SetAttribute("GlueckPuster", d.GlueckPuster)
 	p:SetAttribute("GlueckPusterAus", d.GlueckPusterAus)
+	for _, ev in S.EVENTS do
+		p:SetAttribute("Kugel_" .. ev.id, d.Kugeln[ev.id] or 0)
+		p:SetAttribute("KugelGratis_" .. ev.id, S.eventRest(ev) > 0 and S.heute() > (d.KugelTag[ev.id] or 0))
+	end
 	p:SetAttribute("TagNr", d.Taeglich.Tag)
 	p:SetAttribute("TagBereit", S.heute() > d.Taeglich.Zuletzt)
 end
@@ -78,6 +82,9 @@ local function gutschreiben(p, d, e, menge, schonDa)
 	if e.boost then
 		d.Boosts[e.boost] = (d.Boosts[e.boost] or 0) + e.sek
 		was = e.name .. ": +" .. e.sek // 60 .. " Minuten!"
+	elseif e.kugeln then
+		d.Kugeln[e.event] = (d.Kugeln[e.event] or 0) + e.kugeln
+		was = "+" .. e.name .. "! Im Shop kannst du sie öffnen."
 	elseif e.super then
 		d.SuperPuster += e.super
 		was = "Super-Puster bereit! Geh zum Wurfplatz."
@@ -243,6 +250,7 @@ KaufStarten.OnServerEvent:Connect(function(p, key, anId)
 	if e.zufall and (p:GetAttribute("ZufallGesperrt") ~= false or an:GetAttribute("ZufallGesperrt") ~= false) then
 		return nein(if an == p then "In deiner Region nicht verfügbar." else "Das kannst du " .. an.DisplayName .. " nicht schenken.")
 	end
+	if e.event and S.eventRest(S.eventNach[e.event]) <= 0 then return nein("Das Event ist vorbei.") end
 	if e.id == 0 then return nein("Bald verfügbar!", "info") end
 	if e.rebirth and e.rebirth ~= d.Rebirth + 1 then return end -- immer nur der naechste
 	if not Spieldaten.istSpeicherbar(p) then return nein("Speichern geht gerade nicht, bitte kauf später.") end
@@ -349,6 +357,52 @@ TagHolen.OnServerEvent:Connect(function(p)
 	TagErhalten:FireClient(p, nr, text)
 	Spieldaten.speichern(p, false)
 end)
+
+-- ===== Event-Kugeln: Gratis-Kugel am Tag, oeffnen =====
+remote("KugelGratis").OnServerEvent:Connect(function(p, id)
+	local d, ev = Spieldaten.holen(p), type(id) == "string" and S.eventNach[id]
+	if not d or not ev or S.eventRest(ev) <= 0 or S.heute() <= (d.KugelTag[id] or 0) then return end
+	d.KugelTag[id] = S.heute()
+	d.Kugeln[id] = (d.Kugeln[id] or 0) + 1
+	attribute(p, d)
+	Meldung:FireClient(p, "+1 Gratis-Kugel! Morgen gibt es die nächste.", "gut")
+end)
+local oeffnen = Remotes:FindFirstChild("KugelOeffnen") or Instance.new("RemoteFunction")
+oeffnen.Name = "KugelOeffnen"
+oeffnen.Parent = Remotes
+local rng, letzte = Random.new(), {}
+Players.PlayerRemoving:Connect(function(p) letzte[p] = nil end)
+oeffnen.OnServerInvoke = function(p, id)
+	local d, ev = Spieldaten.holen(p), type(id) == "string" and S.eventNach[id]
+	if not d or not ev then return { fehler = "Noch nicht bereit." } end
+	if os.clock() - (letzte[p] or -9) < 1.5 then return { fehler = "Nicht so schnell!" } end
+	if (d.Kugeln[id] or 0) < 1 then return { fehler = "Du hast keine Kugel." } end
+	local voll = 0
+	for _, x in d.Tiere do if not x.gehege then voll += 1 end end
+	if voll >= S.rucksack(p) then return { fehler = "Rucksack voll! Mach erst einen Platz frei." } end
+	letzte[p] = os.clock()
+	local liste = S.eventTiere(ev)
+	local art, r = liste[1], rng:NextNumber()
+	for _, t in liste do
+		r -= t.chance
+		if r < 0 then art = t break end
+	end
+	if RunService:IsStudio() then -- Test-Schalter wie beim Pusten
+		local ta = D.Tiere[p:GetAttribute("TestArt") or ""]
+		if ta and ta.event == id then art = ta end
+	end
+	d.Kugeln[id] -= 1
+	local tier = { id = d.NaechsteId, art = art.id, groesse = 1, material = 1, gehege = false }
+	d.NaechsteId += 1
+	table.insert(d.Tiere, tier)
+	D.eventWerte(d.Tiere)
+	local neu = not d.Index[art.id]
+	d.Index[art.id] = true
+	attribute(p, d)
+	geaendert:Fire(p)
+	return { ok = true, art = art.id, name = art.name, selten = art.selten, groesse = 1, material = 1, tierId = tier.id, neu = neu,
+		einkommen = D.einkommen(tier), chance = 1 / art.chance, prozent = math.floor(art.chance * 100 + 0.5) .. " %" }
+end
 
 -- ===== Sekundentakt: Boosts laufen nur, solange man spielt =====
 task.spawn(function()
