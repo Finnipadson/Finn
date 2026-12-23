@@ -666,7 +666,7 @@ local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), S
 
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
 do
-	local B, H = 460, 196
+	local B, H = 460, 208
 	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -math.floor(190 * gui.HudLinks.Skala.Scale) - 12), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
 	N.zeile({ Size = UDim2.fromScale(1, 1), ZIndex = 1, Active = true, Parent = panel }, N.KOERPER, 18)
 	N.flaeche({ Size = UDim2.new(1, 12, 0, 50), Position = UDim2.fromOffset(-6, -14), ZIndex = 2, Parent = panel }, N.FARBE.Blau, 14, 4)
@@ -682,13 +682,12 @@ do
 	})
 	local marken = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 28, Parent = spur })
 	local griff = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), ZIndex = 30, Parent = spur })
-	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(36, 110), Text = "MIN", TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
-	text({ Size = UDim2.fromOffset(50, 18), Position = UDim2.new(1, -86, 0, 110), Text = "MAX", TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 26, Parent = panel })
+	local symbole = neu("Frame", { Name = "Symbole", Size = UDim2.fromOffset(B - 72, 34), Position = UDim2.fromOffset(36, 110), BackgroundTransparency = 1, ZIndex = 26, Parent = panel }) -- Welten unter der Schiene, Klick = dorthin
 
 	-- Zeile unten: wo die Blase landet + MAX-Knopf
-	local biomIcon = U.icon("Wiese", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(26, 136), ZIndex = 26, Parent = panel })
-	local landet = text({ Size = UDim2.fromOffset(B - 200, 28), Position = UDim2.fromOffset(70, 141), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
-	local maxKnopf = knopf({ Size = UDim2.fromOffset(96, 46), Position = UDim2.new(1, -118, 0, 132), Text = "MAX", ZIndex = 26, Parent = panel }, rgb(90, 200, 110))
+	local biomIcon = U.icon("Wiese", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(26, 154), ZIndex = 26, Parent = panel })
+	local landet = text({ Size = UDim2.fromOffset(B - 200, 28), Position = UDim2.fromOffset(70, 159), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
+	local maxKnopf = knopf({ Size = UDim2.fromOffset(96, 46), Position = UDim2.new(1, -118, 0, 150), Text = "MAX", ZIndex = 26, Parent = panel }, rgb(90, 200, 110))
 
 	local function maxKraft() return math.max(1, math.floor(spieler:GetAttribute("Pustkraft") or 10)) end
 	local function seifeWeite() return (D.Seifen[spieler:GetAttribute("Seife") or 1] or D.Seifen[1]).weite end
@@ -698,22 +697,60 @@ do
 	end
 	local function hex(c) return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5)) end
 
-	local function markenZeichnen()
-		marken:ClearAllChildren()
-		local max = maxKraft()
+	-- Jede erreichbare Welt bekommt gleich viel Platz auf der Schiene (sonst kleben bei viel Kraft alle links).
+	-- starts[i] = kleinste Kraft fuer Welt i, ende = ab hier fliegt die Blase nicht mehr weiter
+	local starts, ende, weltKnopf = { 0 }, 1, {}
+	local function rechnen()
+		local jeKraft = 10 * seifeWeite()
+		starts = { 0 }
 		for i = 2, #D.Biome do
-			local b = D.Biome[i]
-			local k = b.von / (10 * seifeWeite()) -- ab dieser Kraft landet die Blase in Biom b
-			if k < max then
-				neu("Frame", { Size = UDim2.fromOffset(5, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(k / max, 0.5), BackgroundColor3 = BIOM_FARBE[b.id] or rgb(255, 255, 255), ZIndex = 29, Parent = marken }, { ecke(2), rand(1.5, rgb(40, 40, 70)) })
+			local k = math.ceil(D.Biome[i].von / jeKraft)
+			if k > maxKraft() then break end
+			starts[i] = k
+		end
+		ende = math.max(starts[#starts] + 1, math.min(maxKraft(), math.ceil((D.TAL_ENDE - 30) / jeKraft)))
+	end
+	local function platzVon(k) -- Kraft -> Stelle 0..1
+		if k >= maxKraft() then return 1 end
+		local n = #starts
+		for i = n, 1, -1 do
+			if k >= starts[i] then
+				return (i - 1 + math.clamp((k - starts[i]) / ((starts[i + 1] or ende) - starts[i]), 0, 1)) / n
 			end
+		end
+		return 0
+	end
+	local function kraftBei(a) -- Stelle 0..1 -> Kraft
+		if a >= 0.985 then return maxKraft() end
+		local n = #starts
+		local i = math.clamp(math.floor(a * n) + 1, 1, n)
+		local bis = starts[i + 1] or ende
+		local k = math.floor(starts[i] + (a * n - i + 1) * (bis - starts[i]) + 0.5)
+		return math.clamp(k, starts[i], math.min(maxKraft(), math.max(starts[i], bis - 1)))
+	end
+
+	local springe -- (Welt-Nummer), siehe unten
+	local function markenZeichnen()
+		rechnen()
+		marken:ClearAllChildren()
+		symbole:ClearAllChildren()
+		weltKnopf = {}
+		local n = #starts
+		for i = 1, n do
+			local b = D.Biome[i]
+			if i > 1 then
+				neu("Frame", { Size = UDim2.new(0, 3, 1, -8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((i - 1) / n, 0.5), BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 28, Parent = marken })
+			end
+			local kn = neu("TextButton", { Name = b.id, Size = UDim2.new(1 / n, 0, 1, 0), Position = UDim2.fromScale((i - 1) / n, 0), BackgroundTransparency = 1, Text = "", ZIndex = 27, Parent = symbole })
+			weltKnopf[i] = U.icon(U.BIOM_ICON[b.id] or "Wiese", { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 28, Parent = kn })
+			kn.Activated:Connect(function() springe(i) end)
 		end
 	end
 
 	local function zeigen(k)
 		local max = maxKraft()
 		k = math.clamp(k, 0, max)
-		local a = k / max
+		local a = platzVon(k)
 		fuellung.Size = UDim2.fromScale(math.max(a, 0.001), 1)
 		fuellung.Visible = a > 0.02
 		griff.Position = UDim2.fromScale(a, 0.5)
@@ -725,12 +762,17 @@ do
 		local b = D.biomBei(D.landeWeite(k, spieler:GetAttribute("Seife") or 1))
 		landet.Text = 'Landet in: <font color="' .. hex((BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(255, 255, 255), 0.3)) .. '">' .. b.name .. "</font>"
 		U.setzeBild(biomIcon, "I_" .. (U.BIOM_ICON[b.id] or "Wiese"))
+		for i, bild in weltKnopf do -- Zielwelt gross, die anderen blasser
+			local an = D.Biome[i].id == b.id
+			bild.Size = if an then UDim2.fromOffset(38, 38) else UDim2.fromOffset(28, 28)
+			bild.ImageTransparency = if an then 0 else 0.35
+		end
 	end
 
 	local ziehen, wert = false, nil
 	local function ausX(x)
 		local a = math.clamp((x - spur.AbsolutePosition.X) / spur.AbsoluteSize.X, 0, 1)
-		return math.floor(a * maxKraft() + 0.5)
+		return kraftBei(a)
 	end
 	local function senden(k)
 		R.KraftSetzen:FireServer(if k >= maxKraft() then -1 else k)
@@ -754,6 +796,11 @@ do
 			senden(wert)
 		end
 	end)
+	springe = function(i)
+		wert = kraftBei((i - 0.5) / #starts) -- Mitte der Welt
+		zeigen(wert)
+		senden(wert)
+	end
 	maxKnopf.Activated:Connect(function()
 		wert = maxKraft()
 		zeigen(wert)
@@ -770,7 +817,11 @@ do
 	zu.Activated:Connect(function() panel.Visible = false end)
 	kraftKnopf.Activated:Connect(function()
 		panel.Visible = not panel.Visible
-		if panel.Visible then auffrischen() end
+		if panel.Visible then -- rechts neben den Menue-Knoepfen, damit Rebirth frei bleibt
+			local l = gui.SeitenLeiste
+			panel.Position = UDim2.new(0, l.AbsolutePosition.X - gui.AbsolutePosition.X + l.AbsoluteSize.X + 24, panel.Position.Y.Scale, panel.Position.Y.Offset)
+			auffrischen()
+		end
 	end)
 	auffrischen()
 end
