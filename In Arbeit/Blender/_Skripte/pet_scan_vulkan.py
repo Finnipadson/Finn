@@ -13,7 +13,14 @@ B = {  # Spaltengrenzen front/side/back/q34 (Originalpixel), Boden (Zeile unter 
  "kuerbisfledermaus": ((0, 457, 771, 1223, 1672), 418, (1166, 540, 1430, 856)), "laternenratte": ((0, 322, 865, 1187, 1668), 444, (1188, 538, 1426, 858)),
  "geistereule": ((0, 422, 790, 1212, 1668), 436, (1163, 538, 1427, 858)), "schattenwolf": ((0, 320, 897, 1180, 1672), 436, (1193, 536, 1422, 859)),
  "fluchbaumbaer": ((0, 424, 774, 1228, 1668), 455, (1194, 540, 1433, 859)), "geisterpferd": ((0, 308, 882, 1168, 1672), 434, (1187, 538, 1427, 857)),
- "skeletthirsch": ((0, 362, 803, 1190, 1668), 472, (1218, 563, 1428, 857))}
+ "skeletthirsch": ((0, 362, 803, 1190, 1668), 472, (1218, 563, 1428, 857)),
+ # Gewitterberge (Welt 9); Paare (x0, x1) je Ansicht, wenn sich Fluegelspitzen ueberschneiden
+ "sturmfalke": ((0, 411, 807, 1248, 1668), 436, (1148, 536, 1425, 857)), "blitzigel": ((0, 365, 848, 1208, 1668), 424, (1172, 536, 1425, 856)),
+ "donnerwidder": ((0, 386, 830, 1220, 1668), 428, (1182, 538, 1424, 853)), "blitzpanther": ((0, 314, 869, 1182, 1670), 436, (1195, 538, 1425, 857)),
+ "sturmstier": ((0, 333, 848, 1167, 1670), 431, (1195, 539, 1428, 857)), "donnerdrache": (((0, 432), (413, 829), (814, 1219), (1216, 1668)), 443, (1192, 531, 1431, 855)),
+ "wolkengreif": (((0, 423), (423, 852), (828, 1230), (1221, 1668)), 428, (1198, 531, 1440, 838))}
+WEISS = {"donnerwidder", "wolkengreif"}                                             # weisses Fell: nur ganz reiner Hintergrund gilt als Luecke
+WEG = {"wolkengreif": (("back", 820, 230, 852, 340), ("back", 1215, 290, 1232, 428), ("side", 829, 60, 852, 210))}   # Stuecke der Nachbaransicht
 def label(m):
     """4er-Nachbarschaft ueber Zeilenlaeufe (schnell, ohne scipy)."""
     el = [0]; L = np.zeros(m.shape, np.int32); alt = []
@@ -42,10 +49,13 @@ def maske(c, loch):
         if bg < (15 if GRUSEL else 7): m[q] = False                                                       # echte Luecke (Tageslicht), keine Zaehne
     L = label(m); g = np.bincount(L.ravel()); return m & np.isin(L, np.nonzero(g > 1500)[0])
 for t in sys.argv[1:] or B:
-    GRUSEL = list(B).index(t) > 6
+    GRUSEL = list(B).index(t) > 6 and t not in WEISS
     sp, bod, top = B[t]; a = np.asarray(Image.open(os.path.join(KON, f"ansichten-{t}.webp")).convert("RGB")); D, dbg = {"bg": np.array([245, 246, 251]) / 255}, []
-    for v, (x0, y0, x1, y1) in zip(("front", "side", "back", "q34", "top"), [(sp[i], 0, sp[i + 1], bod) for i in range(4)] + [top]):
-        c = a[y0:y1, x0:x1]; m = maske(c, 90); ys, xs = np.nonzero(m); Y0, Y1, X0, X1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    for v, (x0, y0, x1, y1) in zip(("front", "side", "back", "q34", "top"), [(sp[i], 0, sp[i + 1], bod) if len(sp) == 5 else (sp[i][0], 0, sp[i][1], bod) for i in range(4)] + [top]):
+        c = a[y0:y1, x0:x1].copy()
+        for w_, i0, j0, i1, j1 in WEG.get(t, ()):
+            if w_ == v: c[j0:j1, max(0, i0 - x0):max(0, i1 - x0)] = (245, 246, 251)
+        m = maske(c, 90); ys, xs = np.nonzero(m); Y0, Y1, X0, X1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         rand = [k for k, z in (("links", X0 == 0), ("rechts", X1 == x1 - x0), ("oben", Y0 == 0)) if z]
         w, h = round((X1 - X0) * SC), round((Y1 - Y0) * SC); r = klein(c[Y0:Y1, X0:X1], w, h); k = klein((m[Y0:Y1, X0:X1] * 255).astype(np.uint8), w, h) > 127
         bx = [round((x0 + X0) * SC), round((y0 + Y0) * SC)]; D[f"0_{v}_rgb"] = r.astype(np.float32) / 255; D[f"0_{v}_m"] = k; D[f"0_{v}_box"] = np.array(bx + [bx[0] + w, bx[1] + h]); print(t, v, w, "x", h, "RAND" if rand else "", *rand)
