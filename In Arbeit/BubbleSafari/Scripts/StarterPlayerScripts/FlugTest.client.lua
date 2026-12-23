@@ -131,7 +131,7 @@ for _, a in ARTEN do
 end
 knopf("NEUE WELTEN ANSEHEN", 234, 8, N.FARBE.Gruen, function() -- Rundflug durch die Welten 7-12 (dort gibt es noch keine Tiere)
 	if laeuft then abbruch = true return end
-	wahl.art, testWeite, testStart, testDauer = "normal", 12560, Vector3.new(0, 9, 6500), 70
+	wahl.art, testWeite, testStart, testDauer = "normal", 12560 - D.VERSATZ, Vector3.new(0, 9, 6500 - D.VERSATZ), 70
 	starten(false)
 	testWeite, testStart, testDauer = nil, nil, nil
 end)

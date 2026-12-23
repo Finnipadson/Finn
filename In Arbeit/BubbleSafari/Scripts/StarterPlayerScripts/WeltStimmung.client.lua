@@ -22,6 +22,12 @@ for _, w in { -- weitere aufgewertete Welten; ohne himmel bleibt der Tageshimmel
 	{ von = 3600, bis = 5000, ordner = "Schnee", himmel = { seite = "74879289957009", vorn = "127030920347399", oben = "114555126984407", unten = "132649011207690" }, licht = rgb(144, 164, 214), satt = 0, hell = 2.0, luft = rgb(112, 164, 214), dichte = 0.2, teile = { FUNKE, rgb(255, 255, 255), 110, 0.6, V(2, -13, 0), 2 } },
 	{ von = 5000, bis = 6600, ordner = "Kristall", satt = 0, teile = { FUNKE, rgb(170, 240, 255), 34, 0.6, V(0, 2, 0), 5 } },
 } do table.insert(WELTEN, w) end
+local D = require(game:GetService("ReplicatedStorage"):WaitForChild("Daten"))
+for _, w in WELTEN do -- Laengen kommen aus Daten (Welten koennen gekuerzt sein); die Zahlen oben gelten fuer die langen Welten
+	if w.ordner then
+		for _, b in D.Biome do if b.id == w.ordner then w.von, w.bis = math.max(b.von, 25), b.bis end end
+	else w.von, w.bis = w.von - D.VERSATZ, w.bis - D.VERSATZ end
+end
 local tag = Lighting:FindFirstChildOfClass("Sky")
 local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 local sonne = Lighting:FindFirstChildOfClass("SunRaysEffect")

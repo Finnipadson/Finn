@@ -2,6 +2,7 @@
 -- Alte Teile tragen SeitenFassung = "alt", Unbenutztes liegt in ServerStorage.SeitenLager (nicht loeschen). Tropfen wechseln nur die Farbe.
 local ziel = ...
 assert(ziel == "alt" or ziel == "gemalt", "alt oder gemalt angeben")
+assert(workspace.Map:GetAttribute("Laengen") ~= "kurz", "erst WeltenKuerzen auf lang stellen")
 local SS, Map = game:GetService("ServerStorage"), workspace.Map
 assert(ziel == "alt" or Map:GetAttribute("Wiese") ~= "neu", "gemalte Seiten passen nicht zur Bauernhof-Wiese: erst WieseWechsel auf boden oder alt")
 local lager = SS.SeitenLager

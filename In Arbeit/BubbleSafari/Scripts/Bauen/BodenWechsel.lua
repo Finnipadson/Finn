@@ -2,6 +2,7 @@
 -- (Blumenwiese: WieseWechsel.lua.) Attribut BodenFassung = "alt"/"gemalt", BodenHeim = Ordner unter Map.Tal. Unbenutztes liegt in ServerStorage.BodenLager.
 local ziel = ...
 assert(ziel == "alt" or ziel == "gemalt", "alt oder gemalt angeben")
+assert(workspace.Map:GetAttribute("Laengen") ~= "kurz", "erst WeltenKuerzen auf lang stellen")
 local SS, Tal = game:GetService("ServerStorage"), workspace.Map.Tal
 local lager = SS:FindFirstChild("BodenLager") or Instance.new("Folder")
 lager.Name, lager.Parent = "BodenLager", SS

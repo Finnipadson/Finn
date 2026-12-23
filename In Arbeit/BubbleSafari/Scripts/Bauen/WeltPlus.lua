@@ -36,6 +36,14 @@ local WELTEN = {
 		folge = { { "RieseC", 4.6, 20, 0.9, rgb(90, 220, 255) }, { "Geode", 4.2, 38, 0.8, rgb(255, 130, 210) }, { "Kristallbaum", 4.4, 0, 0.6, rgb(170, 140, 255) }, { "RieseP", 4.8, 60, 0.9, rgb(255, 120, 200) }, { "RieseV", 4.4, 100, 0.9, rgb(180, 120, 255) } },
 		bruecken = { { 5250, 80, 4.1 }, { 5700, 80, 4.1 }, { 6150, 80, 4.1 } }, schwebt = { { "Schwebe", -84, 128, 5130, 2.4 }, { "Schwebe", 86, 134, 5400, 2.6 }, { "Schwebe", -84, 130, 5600, 2.4 }, { "Schwebe", 84, 126, 5930, 2.6 }, { "Schwebe", -86, 134, 6280, 2.4 } }, klein = { "KlusterC", "KlusterP" }, dichte = { 32, 42 } },
 }
+if Map:GetAttribute("Laengen") == "kurz" then -- gekuerzte Welten (WeltenKuerzen.lua): eigene Bereiche, Bruecken und Wahrzeichen
+	local KURZ = {
+		Wueste = { von = 2400, bis = 3400, bruecken = { { 2700, 80, 4.1 }, { 3190, 80, 4.1 } } },
+		Schnee = { von = 3400, bis = 4400, sperre = { { -1, 3900 } }, bruecken = { { 3640, 81, 4.1 }, { 4120, 81, 4.1 } } },
+		Kristall = { von = 4400, bis = 5400, sperre = { { 1, 4800 } }, bruecken = { { 4640, 80, 4.1 }, { 5130, 80, 4.1 } }, schwebt = { { "Schwebe", -84, 128, 4530, 2.4 }, { "Schwebe", 86, 134, 4720, 2.6 }, { "Schwebe", -84, 130, 5010, 2.4 }, { "Schwebe", 84, 126, 5250, 2.6 } } },
+	}
+	for _, w in WELTEN do for k, v in KURZ[w.ort] or {} do w[k] = v end end
+end
 local CS = game:GetService("CollectionService")
 local vorlagen = SS:FindFirstChild("BS_Welten") or Instance.new("Folder")
 vorlagen.Name, vorlagen.Parent = "BS_Welten", SS

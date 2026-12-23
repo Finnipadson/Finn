@@ -2,7 +2,9 @@
 -- Werte = Startwerte aus bubblesafari-plan.md; Aenderungen dort nachtragen.
 local D = {}
 
-D.TAL_ENDE = 6600 -- Tal endet nach der Kristallhoehle (Biom 6)
+local KURZ = script:GetAttribute("Kurz") == true -- gesetzt von Bauen/WeltenKuerzen.lua: Wueste, Schnee, Kristall je 1000 lang statt 1200/1400/1600
+D.TAL_ENDE = if KURZ then 5400 else 6600 -- Tal endet nach der Kristallhoehle (Biom 6)
+D.VERSATZ = 6600 - D.TAL_ENDE -- so weit sind die Welten 7-12 nach vorn gerueckt
 D.RUCKSACK = 10
 D.START_PLAETZE = 6
 D.WDH_ZEIT = 0.8 -- Sekunden pro Pusten ins Trainingsgeraet
@@ -11,9 +13,9 @@ D.Biome = {
 	{ id = "Wiese", name = "Blumenwiese", von = 0, bis = 600, gVon = 1, gBis = 2, basis = 1 },
 	{ id = "Pilzwald", name = "Pilzwald", von = 600, bis = 1400, gVon = 2, gBis = 4, basis = 6 },
 	{ id = "Sumpf", name = "Sumpf", von = 1400, bis = 2400, gVon = 4, gBis = 7, basis = 40 },
-	{ id = "Wueste", name = "Wüstenoase", von = 2400, bis = 3600, gVon = 7, gBis = 11, basis = 250 },
-	{ id = "Schnee", name = "Schneegipfel", von = 3600, bis = 5000, gVon = 11, gBis = 16, basis = 1600 },
-	{ id = "Kristall", name = "Kristallhöhle", von = 5000, bis = 6600, gVon = 16, gBis = 22, basis = 10000 },
+	{ id = "Wueste", name = "Wüstenoase", von = 2400, bis = if KURZ then 3400 else 3600, gVon = 7, gBis = 11, basis = 250 },
+	{ id = "Schnee", name = "Schneegipfel", von = if KURZ then 3400 else 3600, bis = if KURZ then 4400 else 5000, gVon = 11, gBis = 16, basis = 1600 },
+	{ id = "Kristall", name = "Kristallhöhle", von = if KURZ then 4400 else 5000, bis = D.TAL_ENDE, gVon = 16, gBis = 22, basis = 10000 },
 }
 
 D.Seltenheit = {

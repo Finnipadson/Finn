@@ -17,6 +17,7 @@ local BILDER = {
 } -- ab z 600, je 100
 local WIESE6 = "rbxassetid://81675482548990" -- letztes Bild der Wiese (blendet in den Pilzwald)
 local PILZWASSER = string.split("f00000,f00000,f00000,fc0000,7c0000,7c0000,780000,780000,780000,780000,780000,700000,700000,700000,e00000,e00000,e00000,e00000,c00000,e00000,e00000,e00000,600000,700000,700000,300000,300000,300000,380000,300000,700000,700060,7000f0,700070,f00000,f00000,f00000,f00000,ff0000,ff0000,7e0000,780000,7c0000,3c0000,3e0000,1e0000,1e0000,f0000,f0060,f0060,70000,78000,78000,7f020,7f870,7f860,ffc00,1ff800,1ff800,3ffc00,3ffc00,3ffc00,3ffc00,1ffc00,1ff800,1fe000,1fe000,fc000,f8000,20000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,c0000,c0000,c0000,0,0,0,0,0,40,e0,e0,0,0,0,0,0,0,0,0,0,0,0,0", ",") -- 4er-Raster ab z 600, Bit = Spalte ab x -50
+assert(workspace.Map:GetAttribute("Laengen") ~= "kurz", "erst WeltenKuerzen auf lang stellen")
 local SS, Tal = game:GetService("ServerStorage"), workspace.Map.Tal
 assert((workspace.Map:GetAttribute("Boeden") or "alt") == "alt", "erst BodenWechsel auf alt, sonst fehlen die alten Teile")
 local lager = SS:FindFirstChild("BodenLager") or Instance.new("Folder")

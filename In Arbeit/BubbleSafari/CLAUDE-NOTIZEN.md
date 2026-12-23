@@ -416,4 +416,12 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Geprüft: aus/an gleicher Fingerabdruck, Flug bis z 6475 mit 60 fps (max 26 ms), 0 Fehler, Enthüllung im Schnee lesbar, danach wieder Tageslicht. Offen: Handy, zwei Spieler.
 - Falle Neon: helles Gelb wird im Spiel zitronengelb, Hellblau fast weiß. Neon-Farben kräftiger und dunkler wählen (Feuer 255,84,16).
 - Falle Testbild: `execute_luau` setzt am Ende die Kamera kurz zurück, dadurch löst der Torblitz neu aus. Vor dem Foto einen zweiten Aufruf mit 3 s Warten machen.
-- Offen: alte Welten kürzen (hat der User für später vorgeschlagen).
+- Kürzen: erledigt, siehe nächster Abschnitt.
+
+## Wüste, Schnee, Kristallhöhle auf je 1000 gekürzt (23.12.2026, Place-Version 201, eingesetzt)
+- **Neue z-Werte:** Wüste 2400–3400, Schnee 3400–4400, Kristall 4400–5400 (Boden bis 5420, Wände bis 5460), `D.TAL_ENDE` 5400. Welten 7–12 sind 1200 nach vorn gerückt: Vulkan 5420, Grusel 6420, Gewitter 7420, Tiefsee 8420, Ruinen 9420, Void 10420–11420. **Ältere z-Angaben in dieser Datei meinen die langen Welten.**
+- Umschalten: `WeltPlus("aus")` → `Bauen/WeltenKuerzen.lua` mit `"kurz"`/`"lang"` → `WeltPlus("an")`. Herausgenommenes liegt in `ServerStorage.KuerzLager` (nicht löschen). `Map`-Attribut `Laengen` und Attribut `Kurz` an `ReplicatedStorage.Daten` steuern `Daten`, `WeltStimmung`, `FlugTest`, `WeltPlus`, `NeueWelten`. `BodenWechsel`, `SeitenWechsel`, `WeltenBoden`, `WeltenSeiten` brechen im kurzen Zustand ab: erst auf `"lang"`.
+- Herausgeschnitten (alte Zählung, Beginn/Länge): 3256/200, 3658/200, 4448/200, 5232/400, 6142/200. `Texturen/welten_kuerzen.py` sucht die Stellen, an denen Boden und beide Wände am besten zusammenpassen, und legt eine pixelgenaue Naht. Nur 15 Bilder sind neu (`Texturen/kurz/`), weil alle Schnitte Vielfache von 200 sind.
+- Wird das Bildskript mit anderen Schnitten neu gestartet, müssen `SCHNITT` und die Bildlisten in `WeltenKuerzen.lua` mit.
+- Geprüft: kurz → lang auf jedes Teil genau gleich (29.590), Boden ohne Lücke bis 11420, Flug bis z 5345 mit 60 fps (max 25 ms), Himmel wechselt an jedem Tor, Enthüllung in der Kristallhöhle, Weltgrenzen auf dem Server, 0 Fehler. Nicht geprüft: Handy, zwei Spieler, Rundflug-Knopf „NEUE WELTEN ANSEHEN“ (nur Startwerte angepasst, Himmel dort geprüft).
+- Balance: Schnee wird ab 3400 statt 3600 erreicht, Kristall ab 4400 statt 5000. Preise und Verdienst nicht angepasst.
