@@ -844,7 +844,7 @@ R.Halten.OnServerEvent:Connect(function(p, id)
 	handAnbauen(p)
 end)
 
-local EINSTELLUNGEN = { Schnell = true, KameraRuhig = true, WenigBlitz = true }
+local EINSTELLUNGEN = { Schnell = true, KameraRuhig = true, WenigBlitz = true, TiereAus = true }
 R.Einstellung.OnServerEvent:Connect(function(p, schluessel, wert)
 	local d = Spieldaten.holen(p)
 	if not d or typeof(schluessel) ~= "string" or not EINSTELLUNGEN[schluessel] or typeof(wert) ~= "boolean" then return end

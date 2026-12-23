@@ -514,7 +514,10 @@ RunService.RenderStepped:Connect(function(dtBild)
 		if not m:IsA("Model") or not m:IsDescendantOf(workspace) then continue end
 		local piv = m:GetPivot()
 		local fern = (piv.Position - kp).Magnitude
-		if fern > WEITE then continue end
+		if fern > WEITE then
+			if daten[m] and daten[m].liderAn then liderSetzen(daten[m], 0) end -- sonst bleiben halb geschlossene Lider stehen
+			continue
+		end
 		local d = daten[m] or vorbereiten(m)
 		if not d then continue end
 		d.rest += dtBild

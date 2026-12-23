@@ -1502,7 +1502,7 @@ do
 end
 
 -- ===== Fenster: Einstellungen =====
-local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 462)
+local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 578)
 local optZeichnen
 do
 	local schalter = {}
@@ -1510,6 +1510,7 @@ do
 		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kurze Fassung bei gewöhnlichen und ungewöhnlichen Tieren, die du schon kennst." },
 		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei Seifenblasen und Enthüllungen." },
 		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und Flackern bei Seifenblasen und Enthüllungen." },
+		{ "TiereAus", "Pfote", "Meine Tiere ausblenden", "Nur du siehst sie nicht mehr. Sie bleiben im Gehege und verdienen weiter Geld." },
 	} do
 		local z = N.zeile({ Name = o[1], Size = UDim2.new(1, 0, 0, 104), Position = UDim2.fromOffset(0, (i - 1) * 116), Parent = optInhalt })
 		U.icon(o[2], { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(14, 20), Parent = z })
@@ -1640,10 +1641,14 @@ local wandern = {} -- [model] = Zustand
 RunService.Heartbeat:Connect(function(dt)
 	local kp = cam.CFrame.Position
 	local zeit = os.clock()
+	local meins = meinGrundstueck()
+	local tiereAus = spieler:GetAttribute("TiereAus") == true
 	for _, g in Grund:GetChildren() do
 		local ordner = g:FindFirstChild("GehegeTiere")
 		local fl = g:FindFirstChild("GehegeFlaeche")
-		if not ordner or not fl or (fl.Position - kp).Magnitude > 260 then continue end
+		if not ordner or not fl then continue end
+		local fern, aus = (fl.Position - kp).Magnitude > 260, g == meins and tiereAus
+		if fern and g ~= meins then continue end
 		for _, m in ordner:GetChildren() do
 			if not m:IsA("Model") or not m.PrimaryPart then continue end
 			local w = wandern[m]
@@ -1656,6 +1661,16 @@ RunService.Heartbeat:Connect(function(dt)
 				wandern[m] = w
 				m.Destroying:Once(function() wandern[m] = nil end)
 			end
+			-- Einstellung "Meine Tiere ausblenden": nur lokal weit nach oben, Schild und Animation fallen dort von selbst weg
+			if aus then
+				if not w.versteckt then
+					w.versteckt = true
+					m:PivotTo(CFrame.new(w.pos + Vector3.new(0, 3000, 0)))
+				end
+				continue
+			end
+			if fern and not w.versteckt then continue end
+			w.versteckt = nil
 			local hop = 0
 			if w.warte > 0 then
 				w.warte -= dt

@@ -22,7 +22,7 @@ local STANDARD = {
 	NaechsteId = 1,
 	ErsterFang = false,
 	Tutorial = 1, -- 1 Blasebalg, 2 Pusten, 3 Gehege, 4 fertig
-	Einstellungen = { Schnell = false, KameraRuhig = false, WenigBlitz = false },
+	Einstellungen = { Schnell = false, KameraRuhig = false, WenigBlitz = false, TiereAus = false },
 	IndexBelohnt = {},
 	IndexMutationen = {}, -- [art] = { ["5"] = true }: gefangene Mutationen (Nummer aus D.Materialien als Text), nur zum Sammeln
 	KraftWahl = -1, -- Pustkraft-Regler: -1 = MAX
