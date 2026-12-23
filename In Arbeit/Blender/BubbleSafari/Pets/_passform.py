@@ -49,7 +49,7 @@ def _bloecke(A, B, L, lam=50.0, smax=1.2, dreh=0.3, scher=0.07):
     X = np.clip(sy, -scher, scher) * (1 - np.eye(3)) + np.einsum("ki,ij->kij", D, np.eye(3)) + np.clip(an, -dreh, dreh)
     return np.einsum("ki,kij->kj", a, X[L]) + cb[L]
 def iou(a, b): return (a & b).sum() / max((a | b).sum(), 1)
-def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34.0, sym=True, step=0.8, maxmove=None, views=("front", "side"), keep=None, starr=0.35, frei=("Body", "Cape", "Laub"), smax=1.16, grob=(), weich=False, fein=11.0, fein_s=(16, 14, 12, 11, 10), runden=4, mix=0.0):
+def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11, 10), far=34.0, sym=True, step=0.8, maxmove=None, views=("front", "side"), keep=None, starr=0.35, frei=("Body", "Cape", "Laub"), smax=1.16, grob=(), weich=False, fein=11.0, fein_s=(16, 14, 12, 11, 10), runden=4, mix=0.0, paare=False):
     """grob = Teile (Geweih, Krallen), die nur grossraeumig mitgehen; keep = Liste von (Teil, Faktor): diese Teile nur anteilig verformen (z. B. Gesicht)."""
     bpy.context.view_layer.update(); objs = _objs(name); P = []
     for o in objs:
@@ -129,6 +129,18 @@ def fit(name, sheet, side_az=90, front_az=0, sigmas=(46, 34, 26, 20, 16, 13, 11,
             for i in I: bestQ[n0 + i] = bestQ[n0 + i] * (1 - starr) + ((P_start[n0 + i] - ca) @ X + cb) * starr
         bestQ[:n0] = fest(bestQ[:n0]); Q = bestQ.copy()
     rend = {v: iou(k["m"], _sil(proj(bestQ[:n0], v), T, k["lo"], k["m"].shape)) for v, k in K.items()}
+    if paare:                                                                   # linke/rechte Teile (Ohren, Fluegel, Geweih) spiegelgleich halten: Verschiebung mitteln
+        ix = {o.name: i for i, o in enumerate(objs)}
+        for nm, i in ix.items():
+            b = nm[len(name) + 1:].split("_")[0]
+            if not b.endswith("L"): continue
+            j = ix.get(nm.replace(f"_{b}", f"_{b[:-1]}R", 1))
+            if j is None or ct[i + 1] - ct[i] != ct[j + 1] - ct[j] or ct[i + 1] == ct[i]: continue
+            S_ = np.array([-1.0, 1, 1]); a = np.arange(ct[i], ct[i + 1]); q = P_ur[a] * S_; w = P_ur[ct[j]:ct[j + 1]]; m = [np.linalg.norm(q[k:k + 500, None] - w[None], axis=2) for k in range(0, len(q), 500)]; dd = np.concatenate([x.min(1) for x in m]); c = ct[j] + np.concatenate([x.argmin(1) for x in m])
+            if (dd > 1.5).mean() > .02: print("PAAR ungleich:", nm); continue
+            print("PASSFORM Paar", b)
+            D = (bestQ[a] - P_ur[a] + (bestQ[c] - P_ur[c]) * S_) / 2; bestQ[a] = P_ur[a] + D; back = np.concatenate([np.linalg.norm(w[k:k + 500, None] - q[None], axis=2).argmin(1) for k in range(0, len(w), 500)]); cc = np.arange(ct[j], ct[j + 1]); bestQ[cc] = P_ur[cc] + D[back] * S_
+            D = (bestQ[n0 + i] - piv[i] + (bestQ[n0 + j] - piv[j]) * S_) / 2; bestQ[n0 + i] = piv[i] + D; bestQ[n0 + j] = piv[j] + D * S_
     P1, piv1 = bestQ[:n0], bestQ[n0:]; zmin = P1[:, 2].min(); P1[:, 2] -= zmin - P0[:, 2].min(); piv1[:, 2] -= zmin - P0[:, 2].min()
     mv = np.linalg.norm(P1 - P0, axis=1); print(f"PASSFORM {name} " + "  ".join(f"{v} {hist[0][v]:.0%} -> {max(hist, key=lambda r: sum(r.values()) + min(r.values()))[v]:.0%} (Ende {rend[v]:.0%})" for v in K) + f"  Weg mittel {mv.mean():.1f} px, max {mv.max():.0f} px")
     order = sorted(range(len(objs)), key=lambda i: len(_chain(objs[i]))); idx = {o.name: i for i, o in enumerate(objs)}

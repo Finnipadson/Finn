@@ -455,3 +455,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Hochladen aus Luau: `CreatePlatformContentAsync` gibt `(ok, Content)` über pcall zurück, die ID steht in `content.Uri` (kein zweiter Rückgabewert). Paletten 6 gleichzeitig je Tier = wenige Sekunden.
 - `MutationProbe.lua` im Edit-Modus: `require` merkt sich alte Fassungen → TierModelle, Daten, Mutation, MutationsBilder + `TierMeshes` als Klone in einen Hilfsordner legen und dort laden (danach löschen).
 - Offen: Welt 7 öffnen, `D.REBIRTH`-Preise neu rechnen.
+
+## Gruselwald-Pets (23.12.2026)
+- 7 Modelle in Blender fertig, noch NICHT im Spiel (Gelenke, Animationen, Import, Mutationsfarben offen). Vorlagen `Konzepte/ansichten-*.webp`, Boss = Skelett-Hirsch.
+- Umriss vorne/hinten/Seite in %: Kürbis-Fledermaus 91/92/90, Laternen-Ratte 89/88/93, Geister-Eule 90/90/90, Schattenwolf 83/86/90, Fluch-Baumbär 92/92/93, Geisterpferd 86/89/91, Skelett-Hirsch 89/89/91.
+- Unter 90: Bei Wolf, Pferd und Ratte widersprechen sich Vorder- und Rückansicht der Vorlage (Schweif hinten bis zum Boden, vorne nicht gezeichnet; Rattenschwanz vorne gebogen, hinten gerade). Beim Hirsch passt die Vorlage, dort fehlt noch 1 Punkt.

@@ -167,6 +167,12 @@ Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es ze
 - Ersetzt `voxel_training.py` (alter Riesen-Blasebalg).
 
 **Vulkan-Pets, Welt 7 (23.12.2026):** `BubbleSafari/Pets/{Lavasalamander,Magmakaefer,Flammenschlange,Feuerwolf,Magmaraptor,Obsidiannashorn,Phoenix}`, Baukasten `Pets/_vulkan.py`, Masken `_Skripte/pet_scan_vulkan.py`, Übersicht `_Skripte/pet_vulkan_uebersicht.py`.
+
+**Gruselwald-Pets, Welt 8 (23.12.2026):** `BubbleSafari/Pets/{Kuerbisfledermaus,Laternenratte,Geistereule,Schattenwolf,Fluchbaumbaer,Geisterpferd,Skeletthirsch}`, Baukasten `Pets/_grusel.py` (klinge, schuppe/schuppenring, tafel, drehteil, kachel, flughaut, krallen), Übersicht `_Skripte/pet_grusel_uebersicht.py`.
+- Werkzeuge: `pet_grid.py` (Vorlage mit Koordinatengitter), `pet_diff.py` (rot fehlt, blau zu viel), `pet_blatt.py` (Kontrollblatt), `pet_vorlage_passt.py` (wie gut FRONT und BACK der Vorlage zueinander passen).
+- Obergrenze: Passen FRONT und BACK nur zu x % zusammen, können beide Ansichten im Schnitt höchstens (100 + x) / 2 % erreichen (Wolf 76 -> 88, Pferd 80 -> 90, Ratte 84 -> 92).
+- `_petkit._reg_fein`: feinere Überlagerung beim Messen seit 23.12. (rund +0,3 bis 2 Punkte); ältere Werte sind mit der groben Suche gemessen.
+- `passform=dict(paare=True)` hält linke/rechte Teile gleich; `keep=[(Teil, Faktor)]`: kleiner Faktor = Teil bleibt wie gebaut. `PASSFORM=0` zeigt die rohe Form. `blick(..., vor=4.5)` hebt Augen vor das Fell. `OHNE=tail` misst ohne Schweif.
 - Umriss vorne/hinten/Seite: Salamander 94/92/94, Käfer 91/90/92, Schlange 94/93/91, Wolf 91/90/91, Raptor 90/90/92, Nashorn 95/94/95, Phönix 90/89/91.
 - Widersprechen sich FRONT und BACK auf dem Blatt (Wolf, Raptor 88 %, Phönix 86 % Deckung): `passform=dict(mix=.4-.65)` zielt auf den Mittelweg.
 - Glutlinien über Platten: `naht()` / `band()` statt `riss()`, sonst werden sie halb verdeckt. Leuchtfarben immer mit `gluehen()`.

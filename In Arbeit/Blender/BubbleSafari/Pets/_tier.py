@@ -33,10 +33,10 @@ def bein(s, vorn, P_, mat, fuss, eltern="Body", piv=None, ex=.68, top=None, kiss
 def _fuss(q, s, xy, fuss, kissen):
     n, w, L, h, keys, kr, kl = (tuple(fuss) + (None, 6))[:7] if len(fuss) < 7 else fuss; x, y, ry = xy; W = n * w * .56
     pk._pillow0(q, (s * x, y, h / 2), (W, ry + 1, h / 2), M[kissen or keys[-1]], ch=.2, taper=.94); pk.zehen(q, s * x, y - ry + 5, h / 2 + .5, n, w, L, h, keys, kr, kl, .06)
-def blick(q, s, x, z, w, h, sl=3.0, seit=.55, cols=("rimm", "yel", "eye", "shine"), braue="brow", bt=7, bd=6, pup=(-.74, .16), hoch=0, glanz=True, y=None, rand=1.6, nz=0.05, yel2=None, offen=1.0):
+def blick(q, s, x, z, w, h, sl=3.0, seit=.55, cols=("rimm", "yel", "eye", "shine"), braue="brow", bt=7, bd=6, pup=(-.74, .16), hoch=0, glanz=True, y=None, rand=1.6, nz=0.05, yel2=None, offen=1.0, vor=0.0):
     """Strenges Auge auf der Kopfkante: Trapez, innen tiefer als aussen, Pupille zur Nase hin, Braue als schraeger Block darueber.
     x, z Mitte (Front), w/h halbe Masse, sl = Schraege, seit = Drehung zur Seite."""
-    n = V((s * seit, -1, nz)).normalized(); r = pk.auf(q, "front", s * x, z); Y = y if y is not None else r[0][1]; C = V((s * x, Y, z)); a_ = V((s, 0, 0)); a_ = (a_ - n * a_.dot(n)).normalized(); u = n.cross(a_); u = u if u.z > 0 else -u
+    n = V((s * seit, -1, nz)).normalized(); r = pk.auf(q, "front", s * x, z); Y = y if y is not None else r[0][1]; C = V((s * x, Y, z)) + n * vor; a_ = V((s, 0, 0)); a_ = (a_ - n * a_.dot(n)).normalized(); u = n.cross(a_); u = u if u.z > 0 else -u
     E = lambda a, b, e: p3(*(C + a_ * a + u * b + n * e))
     def pl(P_, e0, e1, key, k=.94): c = V((sum(p[0] for p in P_) / len(P_), sum(p[1] for p in P_) / len(P_), 0)); pk.bp.loft(q, [[E(a, b, e0) for a, b in P_], [E(c.x + (a - c.x) * k, c.y + (b - c.y) * k, e1) for a, b in P_]], M[key])
     R = rand; top = lambda a: h * offen + sl * a / w

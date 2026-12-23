@@ -8,7 +8,12 @@ B = {  # Spaltengrenzen front/side/back/q34 (Originalpixel), Boden (Zeile unter 
  "lavasalamander": ((5, 340, 886, 1204, 1668), 402, (1181, 540, 1432, 854)), "magmakaefer": ((0, 340, 830, 1200, 1668), 402, (1155, 532, 1425, 852)),
  "flammenschlange": ((10, 380, 830, 1230, 1660), 438, (1170, 540, 1427, 856)), "feuerwolf": ((0, 315, 892, 1206, 1670), 438, (1192, 538, 1426, 858)),
  "magmaraptor": ((40, 310, 900, 1160, 1670), 434, (1202, 536, 1422, 858)), "obsidiannashorn": ((5, 307, 906, 1196, 1668), 418, (1184, 536, 1422, 858)),
- "phoenix": ((0, 385, 798, 1202, 1670), 438, (1163, 536, 1426, 858))}
+ "phoenix": ((0, 385, 798, 1202, 1670), 438, (1163, 536, 1426, 858)),
+ # Gruselwald (Welt 8)
+ "kuerbisfledermaus": ((0, 457, 771, 1223, 1672), 418, (1166, 540, 1430, 856)), "laternenratte": ((0, 322, 865, 1187, 1668), 444, (1188, 538, 1426, 858)),
+ "geistereule": ((0, 422, 790, 1212, 1668), 436, (1163, 538, 1427, 858)), "schattenwolf": ((0, 320, 897, 1180, 1672), 436, (1193, 536, 1422, 859)),
+ "fluchbaumbaer": ((0, 424, 774, 1228, 1668), 455, (1194, 540, 1433, 859)), "geisterpferd": ((0, 308, 882, 1168, 1672), 434, (1187, 538, 1427, 857)),
+ "skeletthirsch": ((0, 362, 803, 1190, 1668), 472, (1218, 563, 1428, 857))}
 def label(m):
     """4er-Nachbarschaft ueber Zeilenlaeufe (schnell, ohne scipy)."""
     el = [0]; L = np.zeros(m.shape, np.int32); alt = []
@@ -34,14 +39,15 @@ def maske(c, loch):
     for i in range(n):
         if i in rand or area[i] < loch or i == L.flat[np.argmin(frei)]: continue
         q = L == i; bg = np.median(np.abs(c[q] - np.array([245, 246, 251])).max(1))
-        if bg < 7: m[q] = False                                                       # echte Luecke (Tageslicht), keine Zaehne
+        if bg < (15 if GRUSEL else 7): m[q] = False                                                       # echte Luecke (Tageslicht), keine Zaehne
     L = label(m); g = np.bincount(L.ravel()); return m & np.isin(L, np.nonzero(g > 1500)[0])
 for t in sys.argv[1:] or B:
+    GRUSEL = list(B).index(t) > 6
     sp, bod, top = B[t]; a = np.asarray(Image.open(os.path.join(KON, f"ansichten-{t}.webp")).convert("RGB")); D, dbg = {"bg": np.array([245, 246, 251]) / 255}, []
     for v, (x0, y0, x1, y1) in zip(("front", "side", "back", "q34", "top"), [(sp[i], 0, sp[i + 1], bod) for i in range(4)] + [top]):
         c = a[y0:y1, x0:x1]; m = maske(c, 90); ys, xs = np.nonzero(m); Y0, Y1, X0, X1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         rand = [k for k, z in (("links", X0 == 0), ("rechts", X1 == x1 - x0), ("oben", Y0 == 0)) if z]
         w, h = round((X1 - X0) * SC), round((Y1 - Y0) * SC); r = klein(c[Y0:Y1, X0:X1], w, h); k = klein((m[Y0:Y1, X0:X1] * 255).astype(np.uint8), w, h) > 127
         bx = [round((x0 + X0) * SC), round((y0 + Y0) * SC)]; D[f"0_{v}_rgb"] = r.astype(np.float32) / 255; D[f"0_{v}_m"] = k; D[f"0_{v}_box"] = np.array(bx + [bx[0] + w, bx[1] + h]); print(t, v, w, "x", h, "RAND" if rand else "", *rand)
-        g = r.copy(); g[~k] = (g[~k] * .3 + np.array([255, 0, 255]) * .7).astype(np.uint8); dbg.append(np.pad(g, ((max(0, 305 - h), 0), (4, 4), (0, 0)), constant_values=255))
+        g = r.copy(); g[~k] = (g[~k] * .3 + np.array([255, 0, 255]) * .7).astype(np.uint8); dbg.append(np.pad(g, ((max(0, 330 - h), 0), (4, 4), (0, 0)), constant_values=255))
     np.savez_compressed(os.path.join(AUS, f"{t}.npz"), **D); Image.fromarray(np.concatenate(dbg, 1)).save(os.path.join(AUS, f"{t}_debug.png"))

@@ -810,3 +810,19 @@ def toes(d, x, y, z0, z1, gaps=(-5, 5), n=(0, -1, 0)):
     m = q.mats[f.material_index] if hasattr(q, "mats") else M["ink"]; g = sorted(gaps); w = (g[1] - g[0]) if len(g) > 1 else 12; E = [g[0] - w] + list(g) + [g[-1] + w]; h = max(5.0, (z1 - z0) / 2 + 1.5); N = V(n).normalized()
     for a, b in zip(E, E[1:]): _pillow0(q, (x + (a + b) / 2, y + 1.5 * -N.y * -1 + 1.0, max(h + 0.5, (z0 + z1) / 2)), ((b - a) * 0.45, 7.5, h), nuance(m, random.random() * 0.45 + 0.55), n, (0, 0, 1), 0.2, 0.86)
     _pillow0(q, (x, y + 5, max(h, (z0 + z1) / 2) - 0.5), ((E[-1] - E[0]) / 2 * 0.86, 6, h * 0.82), M["ink"], n, (0, 0, 1), 0.1, 0.95)
+
+# ---------------------------------------------------------------- Messung: Auflage fein suchen (grob: 5 % Groesse / 3 % Versatz), alter Wert wird mit ausgegeben
+_reg0 = ct._register
+def _reg_fein(a, mm):
+    import numpy as np
+    g = _reg0(a, mm); H, W = a.shape; x0, y0, x1, y1 = ct._bbox(mm); m = mm[y0:y1, x0:x1]; ca = np.argwhere(a).mean(0); best = g; dx0, dy0 = g[3][0] * W, g[3][1] * H; n = a.sum()
+    for sc in g[2] + np.arange(-4, 5) * .0125:
+        h = max(1, round(H * sc)); w = max(1, round(h * m.shape[1] / m.shape[0])); r = ct._resize(m, h, w); cm = np.argwhere(r).mean(0); tot = r.sum()
+        for dy in range(-6, 7):
+            for dx in range(-6, 7):
+                oy = int(round(ca[0] - cm[0] + dy0 + dy)); ox = int(round(ca[1] - cm[1] + dx0 + dx)); ys, xs = max(oy, 0), max(ox, 0); ye, xe = min(oy + h, H), min(ox + w, W)
+                if ye <= ys or xe <= xs: continue
+                i = (a[ys:ye, xs:xe] & r[ys - oy:ye - oy, xs - ox:xe - ox]).sum(); v = i / (n + tot - i)
+                if v > best[0]: b = np.zeros_like(a); b[ys:ye, xs:xe] = r[ys - oy:ye - oy, xs - ox:xe - ox]; best = (v, b, sc, ((dx0 + dx) / W, (dy0 + dy) / H))
+    print(f"SCORE grob {g[0]:.1%} -> fein {best[0]:.1%}"); return best
+ct._register = _reg_fein
