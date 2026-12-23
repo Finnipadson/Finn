@@ -5,11 +5,11 @@ GOLDF = dict(gl_d="#E09A10", go="#F7B416", go_l="#FFD43A", go_d="#D08A10", go_h=
 G1 = (("go", "go_d"), ("go_l", "go"), ("go_l", "go"), ("go_h", "go_l")); G2 = (("go_d", "go_d"), ("go", "go_d"), ("go_l", "go"), ("go_l", "go"))
 BLITZ = ((0, 0), (.649, .171), (.647, .019), (1, 0), (.49, -.228), (.515, -.08))
 @_gr
-def blitz(q, a, b, ref, dick=8, br=1.0, keys=("go_d", "go", "go_l", "go_h", "go", "go_l"), sp=1, form=BLITZ, rand=.35):
+def blitz(q, a, b, ref, dick=8, br=1.0, keys=("go_d", "go", "go_l", "go_h", "go", "go_l"), sp=1, form=BLITZ, rand=.35, kante="go_d"):
     """Massiver Blitz-Zacken a -> b (px), Breite in Richtung ref, beidseitig zur Mitte gewoelbt; sp = -1 spiegelt."""
     A, B = V(a), V(b); u = B - A; L = u.length; u = u.normalized(); s = V(ref); s = (s - u * s.dot(u)).normalized(); n = u.cross(s); c = (.57, -.02)
     P = lambda k, e: [p3(*(A + u * (L * (c[0] + (x - c[0]) * k)) + s * (L * br * sp * (c[1] + (y - c[1]) * k)) + n * e)) for x, y in form]
-    schal(q, [P(.04, -dick), P(1, -dick * rand), P(1, dick * rand), P(.04, dick)], lambda i, j: keys[j] if i != 1 else "go_d")
+    schal(q, [P(.04, -dick), P(1, -dick * rand), P(1, dick * rand), P(.04, dick)], lambda i, j: keys[j] if i != 1 else kante)
 def zacken(q, P_, n, w, th, key, key2=None):
     """Leuchtendes Zickzack durch P_ (px), Dicke beidseitig der Flaeche mit Normale n."""
     N = V(n).normalized()

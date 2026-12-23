@@ -1,6 +1,7 @@
 """Bausteine der Winterkugel-Pets auf _gewitter/_grusel/_vulkan/_tier/_petkit: Zuckerguss, Stiche, Ohrmuscheln, Baender. Koordinaten = px der Vorlage, Kopf zeigt nach -y."""
 from _gewitter import *
 from _tier import _gr
+from mathutils import Matrix
 @pk._als_haut
 def guss(q, P_, w, th, key="gu", unten="gu_d"):
     """Runder Zuckerguss-Strang durch P_ = [(Punkt px, Normale)], Breite w, Dicke th; geht mit der Passform mit."""
@@ -83,3 +84,27 @@ def glied(q, a, b, n, w, th, key):
     O = [(L, h - c), (L - c, h), (-L + c, h), (-L, h - c), (-L, -h + c), (-L + c, -h), (L - c, -h), (L, -h + c)]; k = lambda x, y: (x * (1 - 2 * th / 2 / L), y * (1 - 2 * th / 2 / h)); R = []
     for x, y in O + O[:1]: i_ = (math.copysign(max(abs(x) - th, 0), x), math.copysign(max(abs(y) - th, 0), y)); R.append([p3(*(M_ + u * p + s * r + N * e)) for (p, r), e in (((x, y), -th / 2), ((x, y), th / 2), (i_, th / 2), (i_, -th / 2))])
     with grp(q): schal(q, R, lambda i, j: key[0] if j == 1 else key[1] if j == 0 else key[2])
+def zuckerstange(q, P_, keys=("ro", "cr_l"), n=12, dreh=26, je=3):
+    """Gedrehte Zuckerstange entlang P_ = [(x, y, z, r)]: die Ringe drehen sich mit, dadurch laufen die Streifen als saubere Spirale."""
+    Q = glatt(P_, 3); C = [V(p[:3]) for p in Q]; s0 = V((1, 0, 0)); R = []
+    for i, c in enumerate(C):
+        t = (C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]).normalized(); s0 = (s0 - t * s0.dot(t)).normalized(); w = t.cross(s0); a0 = math.radians(dreh * i); R.append([p3(*(c + s0 * (math.cos(a) * Q[i][3]) + w * (math.sin(a) * Q[i][3]))) for a in [a0 + 2 * math.pi * k / n for k in range(n)]])
+    with grp(q): schal(q, R, lambda i, j: keys[(j // je) % 2])
+def streifen(q, H, view, P_, key, h=2.2):
+    """Fellstreifen: glatte Bahn [(u, z, breite)] auf der Huelle H."""
+    bahn(q, H, view, glatt(P_, 2), 16, h, key)
+def zucker_kristall(q, a, b, w, d, ref=(1, 0, 0), keys=(("ro_d", "ro"), ("ro", "ro_l"), ("ro_l", "pi"), ("pi", "we"))):
+    flamme(q, a, b, w, d, ref=ref, waist=.5, voll=.72, keys=keys)
+@pk._als_haut
+def fellstreif(q, T, s, P_, key, h=3.2, ex=.74, bis=None):
+    """Fellstreifen auf einem ybody (Tabelle T): P_ = [(y, z, breite)] an der Flanke s; bis = y-Wert, bei dem der Streifen oben ueber den Ruecken laeuft."""
+    def w_(y, z): zb, zt = pk.lerp(T, y)[:2]; v = max(-.999, min(.999, (z - (zb + zt) / 2) / ((zt - zb) / 2))); return math.degrees(math.asin(math.copysign(abs(v) ** (1 / ex), v)))
+    Q = [(y, w_(y, z), w) for y, z, w in P_]
+    if bis is not None: Q = [(bis, 90, P_[0][2])] + Q
+    Q = glatt(Q, 4); R = []
+    pt = lambda y, a, e: V((lambda A: (s * A[0], A[1], A[2]))(pk.ysurf(T, max(T[0][0], min(T[-1][0], y)), max(-88, min(92, a)), e, ex)[0]))
+    for i, (y, a, w) in enumerate(Q):
+        c = pt(y, a, 0); t = (pt(*Q[min(i + 1, len(Q) - 1)][:2], 0) - pt(*Q[max(i - 1, 0)][:2], 0)); dy, dn = t.y, math.hypot(t.x, t.z); L = max(math.hypot(dy, dn), 1e-4); cy, cn = dn / L, -dy / L     # Querrichtung in (y, Umfang)
+        um = max((pt(y, a + 2, 0) - pt(y, a - 2, 0)).length / 4, .2); sg = 1 if a < 90 else 1; k = lambda f, e: p3(*pt(y + cy * w / 2 * f, a + (cn * w / 2 * f) / um * (-1 if pt(y, a + 2, 0).z < pt(y, a - 2, 0).z else 1) * (1 if (pt(*Q[min(i + 1, len(Q) - 1)][:2], 0) - pt(*Q[max(i - 1, 0)][:2], 0)).z <= 0 else 1) * -1, e))
+        R.append([k(-1, -3), k(-.97, h * .7), k(-.5, h), k(.5, h), k(.97, h * .7), k(1, -3)])
+    schal(q, R, lambda i, j: key[1] if j in (0, 4) else key[0])
