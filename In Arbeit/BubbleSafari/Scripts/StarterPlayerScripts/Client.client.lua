@@ -1130,6 +1130,7 @@ spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; if p
 local function inKreisGleiten(hrp, hum)
 	local linie = platte()
 	if not linie then return end
+	zeigerWert, zeigerRichtung = 0, 1 -- vor dem Einblenden, sonst springt der Zeiger
 	imKreis = true
 	R.PustKreis:FireServer(true) -- Server: Tier aus der Hand, Mitspieler sehen die Wartepose
 	if pustFigur then pustFigur:weg() end
@@ -1150,7 +1151,6 @@ local function inKreisGleiten(hrp, hum)
 		RunService.RenderStepped:Wait()
 	end
 	hrp.CFrame = ziel
-	zeigerWert, zeigerRichtung = 0, 1
 end
 
 local seiteWeg = false -- Gelaender + Laternen auf der Kameraseite sind beim Aufpusten ausgeblendet (nur fuer einen selbst)

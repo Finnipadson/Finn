@@ -523,3 +523,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Studio-Falle: Nach vielen Stunden blieb die 3D-Ansicht schwarz, auch beim Bearbeiten ohne laufendes Spiel. Kein Fehler im Spiel (alle Positionen gültig) → speichern und Studio neu starten.
 - **Nachbesserung Finn (23.12.2026):** Frost-Mammut hat zwei ganze Stoßzähne (Vorlage: einer abgebrochen). Frost-Zerberus: Seitenköpfe stehen frei nach vorn auf sichtbaren Hälsen. Ursache vorher: die Passform zog die Köpfe auf den Umriss und verzerrte sie, jetzt Faktor 0 für HeadL/HeadR/Jaw*/Ear*. Umriss dadurch vorne 86 %, Seite 94 %, hinten 82 % (bewusst, sieht besser aus). Neue Assets 86242819055390 und 131457515713392.
 - Falle: `pet_roblox_export.py` braucht volle Pfade, sonst bricht er nach der Palette ab und die alte FBX bleibt liegen.
+
+## Stab-Zittern + Zeigersprung (24.12.2026)
+- `PusteFigur:schritt`: Überblendung `w` pendelte bei 1 (Bedingung `soll > w`), dadurch zitterte der Arm samt Stab alle 3 Bilder. Jetzt `soll > 0`. Merken: Überblendwerte nie mit „größer als Istwert, sonst zurück“ rechnen.
+- `inKreisGleiten`: Zeiger wird vor dem Einblenden auf 0 gesetzt, nicht erst nach dem Gleiten.

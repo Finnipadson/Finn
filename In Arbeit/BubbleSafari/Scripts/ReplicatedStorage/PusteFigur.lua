@@ -420,7 +420,7 @@ end
 
 function P:schritt(dt)
 	if not self.hrp.Parent or not self.char.Parent then self:weg() return end
-	local ein = if self.soll > self.w then dt / 0.25 else -dt / 0.2
+	local ein = if self.soll > 0 then dt / 0.25 else -dt / 0.2
 	self.w = math.clamp(self.w + ein, 0, 1)
 	if self.soll == 0 and self.w <= 0 then self:weg() return end
 	local jetzt = os.clock()
