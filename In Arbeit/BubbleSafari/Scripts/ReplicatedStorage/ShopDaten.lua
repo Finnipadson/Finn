@@ -48,7 +48,7 @@ end
 S.EVENTS = {
 	{ id = "Winterkugel", name = "WINTERKUGEL", ort = "Schnee", ende = DateTime.fromUniversalTime(2027, 1, 17, 23).UnixTimestamp, -- 18.01.2027, 0 Uhr deutsche Zeit
 		bild = { Banner = "rbxassetid://75271284920690", Kugel = "rbxassetid://115132814470494", KugelOffen = "rbxassetid://79458159358992", Wecker = "rbxassetid://78551220172738", Rahmen = "rbxassetid://125003085093123", RahmenBunt = "rbxassetid://126728976975701" },
-		pakete = { { 50, 2499, 0 }, { 10, 599, 0 }, { 3, 199, 0 }, { 1, 79, 0 } } }, -- Kugeln, Robux, Artikel-Id
+		pakete = { { 50, 2999, 0 }, { 10, 749, 0 }, { 3, 249, 0 }, { 1, 99, 0 } } }, -- Kugeln, Robux, Artikel-Id
 }
 S.eventNach = {}
 for _, ev in S.EVENTS do

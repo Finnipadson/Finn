@@ -9,7 +9,7 @@ x2 Geld, x2 Glück, x2 Stärke (Pässe), 3 Geldpakete, 3 Stärke-Pakete, Tränke
 - Schneekugel, passt zu den Blasen. Öffnen = vorhandene Enthüllung (PetRevealController), Kugel statt Blase.
 - 6 eigene Tiere, nur im Event. Chancen 40 / 27 / 18 / 10 / 4 / 1 %.
 - Verdienst = Anteil vom besten normalen Tier des Spielers: 50 / 75 / 100 / 150 / 200 / 300 %. Wächst also mit und bleibt nützlich. Nicht 1.000 % wie im Vorbild: das hebelt die Rebirth-Preise aus. Höchstens 3 Event-Tiere zählen gleichzeitig im Gehege. Vor dem Bau mit `Werkzeuge/rebirth_simulation.py` prüfen.
-- Preise: 1 = 79, 3 = 199, 10 = 599 Robux. Dazu jeden Tag 1 Kugel gratis.
+- Preise: 1 = 99, 3 = 249, 10 = 749, 50 = 2999 Robux (24.12.2026 erhöht). Dazu jeden Tag 1 Kugel gratis.
 - Endzeit fest auf dem Server, Anzeige „Endet in …“. Danach kein Kauf mehr, Tiere und ungeöffnete Kugeln bleiben.
 - Pflicht: Chancen vor dem Kauf; bei `ArePaidRandomItemsRestricted` Kauf aus, Gratis-Kugel bleibt; Server prüft; Fragebogen zur Altersfreigabe bei Roblox anpassen (User).
 - System allgemein bauen (Liste `S.EVENTS`), damit Ostern/Halloween nur neue Tiere und Bilder brauchen.
