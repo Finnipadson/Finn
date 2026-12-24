@@ -549,3 +549,14 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Test „ab Welt 3 aus“ (Tal, WeltPlus, NeueWelten) + kein Schatten bei Teilen < 7 Studs (18.437 Stück): Start 2,1 Mio / 478, Schatten 1,6 Mio / 299, GPU 2,9 ms, CPU 6,2 ms. Bild vorher/nachher fast gleich (nur der winzige Fleck in der Tormitte fehlt).
 - `workspace.Probe` (5.520 Teile) und `Tierschau` (1.204) liegen bei allen Spielern im Speicher, kosten am Start aber kaum Zeichenzeit. Skripte und Effekte (Bloom, SunRays, Tiefenunschärfe) einzeln aus: kaum messbar.
 - Fallen: Erst ~2 min nach dem Start messen (Meshes laden nach). Schläft der Bildschirm, zeichnet Studio nicht: 0 Bilder, `RenderStepped` steht, Skripte hängen.
+
+## FPS-Umbau: Fernsicht, sparsame Bäume, weniger Schatten (24.12.2026)
+- User-Entscheid: Welten bleiben **sichtbar**, Schatten beim Kleinkram weg, Modelle sparsamer. Hohl waren die Modelle schon (versteckte Flächen ~0 %).
+- `Blender/_Skripte/voxel_sparen.py -- <ziel.fbx> <genau|fern1|fern2> <quellen…>`: `genau` = gleiche Form/Farben, Nachbarflächen verschmolzen (Bäume/Deko 20–40 % weniger; Welt-Modelle waren schon verschmolzen). `fern1` = 2–3× gröbere Blöcke (1/3 der Dreiecke), `fern2` = 4–6× (1/10). Quellen für fern: alle `welt_*.fbx`, `voxelbaum_wiese_*_grob`, `deko_*`, `biomboden`.
+- Assets: genau 130882969074658, fern1 88143565804596, fern2 109184048245343. Einbau in Edit: `Scripts/Bauen/Sparsam.lua` (tauscht, legt `ReplicatedStorage.FernMeshes` F0/F1/F2 an, Schatten aus). **Neue Welt-Modelle oder Bäume → fern-FBX neu bauen + Skript neu laufen lassen**, sonst bleiben sie einfach in voller Auflösung.
+- `StarterPlayerScripts/Fernsicht.client.lua`: hängt lokal feste Deko ohne Kollision aus Tal/Gelaende/WeltPlus/NeueWelten in `Map.Fernsicht.Streifen<nr>` (200 Studs) um und tauscht ganze Streifen: < 900 Original, < 2200 mittel, sonst grob. Teile mit `NeueWeltBewegt`/`WeltDreh` bleiben unberührt. Skripte dürfen lokal nicht mehr auf Pfade dieser Deko bauen.
+- Schatten aus: Teile < 7 Studs, in der Landschaft Meshes < 25 Studs (Bäume, Pflanzen). Läden, Figuren, große Wahrzeichen behalten sie.
+- Messung (PC, 2 min geladen) vorher → nachher: Start 6,38 → 2,3 Mio Dreiecke, Schatten 3,2–3,4 → 1,9 Mio; Bahn 6,07 → 2,1; Pilz 5,2 → 1,7; Schnee 3,0 → 0,8; Vulkan 2,0 → 0,6. Immer 60 B/s, Fahrt mit 400 Studs/s ohne Bild über 25 ms. GPU/CPU-Zeit am PC nur wenig besser (4,8 → 4,2 / 8,1 → 7,6 ms). Handy nicht gemessen.
+- **Fallen:** `MeshPart:ApplyMesh` im laufenden Spiel ruckelt extrem (schon 4 je Bild → 6 B/s) → ganze Ordner per Parent tauschen. `ApplyMesh` übernimmt auch die (leere) Textur der Vorlage → TextureID danach zurücksetzen.
+- `PetIdle`: `liderSetzen(d, 0)` ohne `andere` stürzte bei Tieren mit Augen an Extra-Köpfen ab (Zeile 746), behoben.
+- Rückweg: Place-Version 253.

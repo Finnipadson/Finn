@@ -743,7 +743,7 @@ local function liderSetzen(d, zu, basis, skala, andere)
 	d.liderAn = an
 	for i = 1, #d.augen do
 		local a = d.augen[i]
-		local basis = if a.glied then andere(a.glied) else basis
+		local basis = if an and a.glied then andere(a.glied) else basis
 		local tr = if an then 0 else 1
 		a.lid.Transparency, a.strich.Transparency = tr, tr
 		if an then

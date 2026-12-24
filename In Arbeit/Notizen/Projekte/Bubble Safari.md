@@ -73,6 +73,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Höchstens zwei Designs je Welt mit weichen Übergängen
 - [ ] Gemalte Böden und Seiten im Spiel beurteilen
 - [x] Leeres Bild beim schnellen Flug geklärt: kam nur vom Screenshot-Werkzeug
+- [x] FPS-Umbau: ferne Welten sichtbar, aber mit groben Modellen, sparsame Bäume, weniger Schatten (6,4 → 2,3 Mio Dreiecke am Start); Handy-Test offen
 - [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [ ] In Game Settings max. 4 Spieler einstellen
