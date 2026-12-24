@@ -560,3 +560,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Fallen:** `MeshPart:ApplyMesh` im laufenden Spiel ruckelt extrem (schon 4 je Bild → 6 B/s) → ganze Ordner per Parent tauschen. `ApplyMesh` übernimmt auch die (leere) Textur der Vorlage → TextureID danach zurücksetzen.
 - `PetIdle`: `liderSetzen(d, 0)` ohne `andere` stürzte bei Tieren mit Augen an Extra-Köpfen ab (Zeile 746), behoben.
 - Rückweg: Place-Version 253.
+- **Kleine einfache Blöcke zusammenfassen lohnt nicht (gemessen):** alle 4.692 Tropfen + 10.842 Mini-Deko-Teile in `Map.Tal` testweise ganz entfernt → Draw Calls unverändert (927), Dreiecke Start 2,2 → 2,1 Mio, CPU/GPU nur ~0,3–0,5 ms. Roblox bündelt einfache Parts selbst; eigene Meshes daraus gäben eher mehr Draw Calls. Wände/Boden sind schon große Einzelblöcke mit Textur (200 Studs).
