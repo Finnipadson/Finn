@@ -1003,7 +1003,7 @@ task.spawn(function()
 	local pm = ps and ps:WaitForChild("PlayerModule", 5)
 	if pm then pcall(function() steuerung = require(pm):GetControls() end) end
 end)
-local gespeichertTempo = 16
+local gespeichertTempo = 26
 
 local imKreis, mussRaus = false, false
 local pustFigur -- eigene Figur im Kreis: Wartepose + Stab (PusteFigur)
