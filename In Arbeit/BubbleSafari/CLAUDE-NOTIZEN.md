@@ -527,3 +527,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Stab-Zittern + Zeigersprung (24.12.2026)
 - `PusteFigur:schritt`: Überblendung `w` pendelte bei 1 (Bedingung `soll > w`), dadurch zitterte der Arm samt Stab alle 3 Bilder. Jetzt `soll > 0`. Merken: Überblendwerte nie mit „größer als Istwert, sonst zurück“ rechnen.
 - `inKreisGleiten`: Zeiger wird vor dem Einblenden auf 0 gesetzt, nicht erst nach dem Gleiten.
+
+- **Preise erhöht (24.12.2026, Wunsch Finn):** Glücks-Puster 25/65/199/449, Glückstrank 59, 3 Tränke 149 Robux; bei Roblox und in `ShopDaten.lua`, verglichen.

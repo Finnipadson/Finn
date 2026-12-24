@@ -14,16 +14,16 @@ S.PAESSE = {
 	{ key = "AutoTraining", id = 2132754758, preis = 149, name = "Auto-Training", text = "Trainiert überall, mit halbem Tempo.", icon = "PAuto", farbe = rgb(0, 176, 200) },
 }
 S.ARTIKEL = {
-	{ key = "Glueckstrank", id = 3749906543, preis = 29, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Trank", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 900, zufall = true, chancen = true },
-	{ key = "Glueckstrank3", id = 3749906609, preis = 69, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Trank3", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
+	{ key = "Glueckstrank", id = 3749906543, preis = 59, seite = "Boosts", name = "Glückstrank", text = "x2 Glück für 15 Minuten.", icon = "Trank", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 900, zufall = true, chancen = true },
+	{ key = "Glueckstrank3", id = 3749906609, preis = 149, seite = "Boosts", name = "3 Glückstränke", text = "x2 Glück für 45 Minuten.", icon = "Trank3", farbe = rgb(92, 26, 176), boost = "Glueck", sek = 2700, zufall = true, chancen = true },
 	{ key = "Trainingstrank", id = 3749906616, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "TrankBlau", farbe = rgb(92, 26, 176), boost = "Training", sek = 900 },
 	-- Super-Puster: nicht mehr im Shop (Gluecks-Puster ersetzt ihn). Der Eintrag bleibt fuer noch offene Belege, vorhandene kann man aufbrauchen.
 	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Alt", alt = true, name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBall", farbe = rgb(92, 26, 176), super = 1, zufall = true, chancen = true },
 	-- Gluecks-Puster: ein Wurf mit x3 Chance auf Legendaer und Mythisch (S.glueckPuster). Nicht einfach mehr Glueck: das ist in den hinteren Welten schon ausgereizt.
-	{ key = "Puster1", id = 3750674122, preis = 15, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
-	{ key = "Puster3", id = 3750674140, preis = 39, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },
-	{ key = "Puster10", id = 3750674162, preis = 119, seite = "Glück", name = "10 Würfe", icon = "Puster10", farbe = rgb(0, 190, 200), puster = 10, band = "Super", zufall = true, chancen = true },
-	{ key = "Puster25", id = 3750674179, preis = 269, seite = "Glück", name = "25 Würfe", icon = "Puster25", farbe = rgb(140, 30, 240), puster = 25, band = "Best", zufall = true, chancen = true },
+	{ key = "Puster1", id = 3750674122, preis = 25, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
+	{ key = "Puster3", id = 3750674140, preis = 65, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },
+	{ key = "Puster10", id = 3750674162, preis = 199, seite = "Glück", name = "10 Würfe", icon = "Puster10", farbe = rgb(0, 190, 200), puster = 10, band = "Super", zufall = true, chancen = true },
+	{ key = "Puster25", id = 3750674179, preis = 449, seite = "Glück", name = "25 Würfe", icon = "Puster25", farbe = rgb(140, 30, 240), puster = 25, band = "Best", zufall = true, chancen = true },
 	-- Geldpakete: Menge = Einkommen * sek, mindestens min. Geld kauft Seifen mit Glueck -> gilt mit als bezahlter Zufall.
 	{ key = "GeldKlein", id = 3749906626, preis = 25, seite = "Geld", name = "Bündel", icon = "Geld1x", farbe = rgb(70, 200, 40), sek = 600, min = 2500, zufall = true },
 	{ key = "GeldMittel", id = 3749906636, preis = 79, seite = "Geld", name = "Stapel", icon = "Geld2x", farbe = rgb(0, 170, 90), sek = 2700, min = 15000, band = "Gut", zufall = true },

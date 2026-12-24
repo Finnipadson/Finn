@@ -16,7 +16,7 @@ x2 Geld, x2 Glück, x2 Stärke (Pässe), 3 Geldpakete, 3 Stärke-Pakete, Tränke
 - Braucht vom User: Bilder der 6 Tiere (wie bei den Welten) + Kugel + Hintergrund. Prompts liefere ich.
 
 ## 2. Glücks-Puster (Einzelwürfe)
-- x10 Glück für den nächsten Wurf; +1 / +3 / +10 / +25 für 15 / 39 / 119 / 269 Robux. Zähler wie Super-Puster, Knopf zum Ein-/Ausschalten, damit keiner aus Versehen verbraucht wird.
+- x10 Glück für den nächsten Wurf; +1 / +3 / +10 / +25 für 25 / 65 / 199 / 449 Robux (24.12.2026 erhöht). Zähler wie Super-Puster, Knopf zum Ein-/Ausschalten, damit keiner aus Versehen verbraucht wird.
 
 ## 3. Pass „x3 Mutationen“
 - 299 Robux, Chancen-Fenster zeigt die geänderten Werte. Wirkung auf das Einkommen vorher nachrechnen.
