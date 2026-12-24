@@ -25,6 +25,8 @@ local liste = {
 	{ "ServerScriptService/Spieldaten.lua", "ModuleScript", game.ServerScriptService, "Spieldaten" },
 	{ "ServerScriptService/Server.server.lua", "Script", game.ServerScriptService, "Server" },
 	{ "ServerScriptService/Tierschau.server.lua", "Script", game.ServerScriptService, "Tierschau" },
+	{ "ServerScriptService/EventPlatz.server.lua", "Script", game.ServerScriptService, "EventPlatz" },
+	{ "StarterPlayerScripts/EventPlatz.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "EventPlatz" },
 	{ "StarterPlayerScripts/Client.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "Client" },
 	{ "StarterPlayerScripts/LadenAnimation.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "LadenAnimation" },
 	{ "StarterPlayerScripts/PetIdle.client.lua", "LocalScript", game.StarterPlayer.StarterPlayerScripts, "PetIdle" },

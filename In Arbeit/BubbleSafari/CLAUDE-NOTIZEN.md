@@ -120,7 +120,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Tierschau (29.11.2026)
 - `ServerScriptService/Tierschau.server.lua` (in `Deploy.lua`): baut beim Serverstart `Workspace.Tierschau` bei (2000, 0, 0) – alle Tiere aus `D.TierListe` mit `TierModelle`, je Biom eine Reihe (Gewöhnlich links → Mythisch rechts), Sockel in Seltenheitsfarbe, Namensschild (Billboard, MaxDistance 60), Biom-Schild.
-- Hin: blaues Neon-Feld „TIERSCHAU“ auf der Wiese bei (−80, −80) vor dem Querplatz (vom User gewählt, Deko darunter wird beim Start entfernt); zurück: gelbes Feld „ZURÜCK“ auf der Plattform. Teleport per Touched, 2 s Sperre.
+- Hin: blaues Neon-Feld „TIERSCHAU“ auf der Wiese bei (−80, −80) vor dem Querplatz (vom User gewählt, Deko darunter wird beim Start entfernt); zurück: gelbes Feld „ZURÜCK“ auf der Plattform. Teleport per Touched, 2 s Sperre. **Seit 24.12.2026 nur noch für den Besitzer sichtbar.**
 - **Mutationen (22.12.2026):** links neben den normalen Tieren (+X, rechts steht `Workspace.Probe`) je Mutation ein eigener Bereich mit allen 42 Tieren (je 142 Studs breit, bis x = 2923). Flache Farbfelder bei z = -20 springen direkt hin, „ZUM ANFANG“ zurück. Die 252 Tiere (`Tierschau.Mutationen`) werden erst gebaut, wenn jemand da ist, und 30 s nach dem Letzten gelöscht.
 - Falle: Nach `Script.Source = …` im Edit-Modus ~8 s warten, sonst startet der Playtest mit der alten Fassung.
 - Zeigt immer den aktuellen Stand der Modelle → nach Änderungen an `TierModelle.lua` nur deployen + Playtest.
@@ -529,3 +529,12 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `inKreisGleiten`: Zeiger wird vor dem Einblenden auf 0 gesetzt, nicht erst nach dem Gleiten.
 
 - **Preise erhöht (24.12.2026, Wunsch Finn):** Glücks-Puster 25/65/199/449, Glückstrank 59, 3 Tränke 149 Robux; bei Roblox und in `ShopDaten.lua`, verglichen.
+
+## Event-Platz auf der Wiese (24.12.2026, Place-Version 252, nicht veröffentlicht)
+- Links auf der Wiese, Mitte (−116, 0, −60), Eingang vom Querweg. Bau: `Scripts/Bauen/EventPlatz.lua` ("an"/"aus") → `Map.Hub.EventPlatz`; 39 alte Gras-/Blumenteile liegen in `ServerStorage.EventPlatzLager` ("aus" legt sie zurück).
+- Modelle: `Blender/_Skripte/voxel_eventplatz.py` → `VoxelBaum/eventplatz.fbx` (Asset 128245182947596, Palette 133361453703205), Vorlagen `ServerStorage.BS_Deko.Eventplatz` mit Attribut `Ursprung` (Boden-Mitte im FBX, nach neuem Import wieder setzen: Podest (15,0,−5), Geschenke (−13,0,−7), Zuckerstange (−10,0,−16), Mast + Mast_G (19,0,6), Bogen + Bogen_G (0,0,−30), Rest 0).
+- `ServerScriptService/EventPlatz`: stellt die 6 Event-Tiere auf (nur solange `S.eventRest(S.EVENTS[1]) > 0`). `StarterPlayerScripts/EventPlatz`: Uhr am Bogen, Pfotenfeld (−116, −71,8) öffnet den Shop oben (BindableEvent `ShopUI.ShopOeffnen`), erst nach dem Verlassen wieder.
+- Nächstes Event: Titel im Bogen und Winterdeko stehen fest in `EventPlatz.lua` → dort anpassen.
+- Tierschau-Feld nur für den Besitzer: Teile haben Attribut `NurBesitzer`, Client löscht sie bei anderen, Server lässt nur `game.CreatorId` (oder Studio) durch. Test: `workspace`-Attribut `TestFremd` = true vor dem Start, danach wieder weg.
+- **Falle: 8×8-Paletten wirken in Roblox grau/falsch** (nur Texturbild, Pixel im Asset stimmen). Paletten immer nearest auf 256×256 hochrechnen. Schnee-Deko am Platz nutzt 126113758232699; die Schneewelt selbst nutzt noch die alte 83959550640557 (Tanne, Schloss, Schneemann grau) – offen, andere Welten prüfen.
+- Geprüft: Aussehen, Tiere, Uhr, Shop öffnet einmal je Betreten, Feld bei „Fremden“ weg, 0 Fehler. Nicht geprüft: zweiter echter Spieler, Handy, Zustand nach Event-Ende.

@@ -401,6 +401,7 @@ function shopOeffnen(seite)
 	task.wait(0.28) -- Fenster springt auf (Skala aendert sich), erst dann ist die Scroll-Position richtig
 	shopTab(seite, true)
 end
+neu("BindableEvent", { Name = "ShopOeffnen", Parent = gui }).Event:Connect(function(seite) shopOeffnen(seite) end) -- Event-Platz: Pfotenfeld
 
 -- ===== Taegliche Belohnung =====
 local tagFenster, tagInhalt = N.fenster({ gui = gui, name = "Belohnung", titel = "Tägliche Belohnung", icon = "Geschenk", farbe = F.Orange, B = 860, H = 540 })

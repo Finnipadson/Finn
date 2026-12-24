@@ -185,7 +185,13 @@ if map then
 		end
 	end
 end
+local vorher = {}
+for _, p in ordner:GetChildren() do vorher[p] = true end
 local hin = feld("ZurTierschau", EINGANG, rgb(120, 220, 255), "TIERSCHAU")
+for _, p in ordner:GetChildren() do -- nur zum Testen: andere Spieler sehen das Feld nicht (EventPlatz.client loescht es bei ihnen)
+	if not vorher[p] then p:SetAttribute("NurBesitzer", true) p.CanCollide = false end
+end
+local function istBesitzer(pl) return pl.UserId == game.CreatorId or game:GetService("RunService"):IsStudio() end
 local zurueckPos = SCHAU_POS + Vector3.new(0, 0, -36)
 local zurueck = feld("ZurueckZumKessel", zurueckPos, rgb(255, 210, 90), "ZURÜCK")
 
@@ -195,6 +201,7 @@ local function verbinden(f, ziel, blick)
 		local char = hit.Parent
 		local pl = Players:GetPlayerFromCharacter(char)
 		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if f == hin and pl and not istBesitzer(pl) then return end
 		if not (pl and hrp) or (sperre[pl] and os.clock() - sperre[pl] < 2) then return end
 		sperre[pl] = os.clock()
 		char:PivotTo(CFrame.lookAt(ziel + Vector3.new(0, 4, 0), blick + Vector3.new(0, 4, 0)))
