@@ -536,5 +536,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `ServerScriptService/EventPlatz`: stellt die 6 Event-Tiere auf (nur solange `S.eventRest(S.EVENTS[1]) > 0`). `StarterPlayerScripts/EventPlatz`: Uhr am Bogen, Pfotenfeld (−116, −71,8) öffnet den Shop oben (BindableEvent `ShopUI.ShopOeffnen`), erst nach dem Verlassen wieder.
 - Nächstes Event: Titel im Bogen und Winterdeko stehen fest in `EventPlatz.lua` → dort anpassen.
 - Tierschau-Feld nur für den Besitzer: Teile haben Attribut `NurBesitzer`, Client löscht sie bei anderen, Server lässt nur `game.CreatorId` (oder Studio) durch. Test: `workspace`-Attribut `TestFremd` = true vor dem Start, danach wieder weg.
-- **Falle: 8×8-Paletten wirken in Roblox grau/falsch** (nur Texturbild, Pixel im Asset stimmen). Paletten immer nearest auf 256×256 hochrechnen. Schnee-Deko am Platz nutzt 126113758232699; die Schneewelt selbst nutzt noch die alte 83959550640557 (Tanne, Schloss, Schneemann grau) – offen, andere Welten prüfen.
+- **Falle: 8×8-Paletten wirken in Roblox grau/falsch** (nur Texturbild, Pixel im Asset stimmen). Paletten immer nearest auf 256×256 hochrechnen. Schnee-Deko am Platz nutzt 126113758232699; alle 12 Welten + Deko sind seit 24.12.2026 umgestellt (siehe unten).
 - Geprüft: Aussehen, Tiere, Uhr, Shop öffnet einmal je Betreten, Feld bei „Fremden“ weg, 0 Fehler. Nicht geprüft: zweiter echter Spieler, Handy, Zustand nach Event-Ende.
+
+## Weltfarben repariert (24.12.2026, nicht veröffentlicht)
+- Alle 12 Welt-Paletten + `palette_deko` waren 8×8 und dadurch in Roblox grau/falsch. Jetzt `*_256.png` (nearest, gleiche Farben geprüft), 2486 MeshParts in Workspace + ServerStorage umgestellt (Vorlagen `BS_Welten` auch).
+- Alt → neu: schnee 83959550640557→126113758232699, kristall 117146324400885→96083756995474, void 123341115568100→79871373137541, gewitter 77436576595269→121195197095461, sumpf 102028417924904→71151902171608, ruinen 94091997631761→101312695655860, grusel 131323080502414→123600627509645, wiese 127426564961238→121061787389969, deko 88937228312120→140047258116295, pilz 130455765982341→117207045153999, wueste 87530131728469→121427738955118, tiefsee 85953544264382→71167717167971, vulkan 82416181674013→104902670182318.
+- Prüfbilder kurz nach dem Tausch zeigen Grau, solange die Texturen laden → ein zweites Mal aufnehmen.
