@@ -543,3 +543,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Alle 12 Welt-Paletten + `palette_deko` waren 8×8 und dadurch in Roblox grau/falsch. Jetzt `*_256.png` (nearest, gleiche Farben geprüft), 2486 MeshParts in Workspace + ServerStorage umgestellt (Vorlagen `BS_Welten` auch).
 - Alt → neu: schnee 83959550640557→126113758232699, kristall 117146324400885→96083756995474, void 123341115568100→79871373137541, gewitter 77436576595269→121195197095461, sumpf 102028417924904→71151902171608, ruinen 94091997631761→101312695655860, grusel 131323080502414→123600627509645, wiese 127426564961238→121061787389969, deko 88937228312120→140047258116295, pilz 130455765982341→117207045153999, wueste 87530131728469→121427738955118, tiefsee 85953544264382→71167717167971, vulkan 82416181674013→104902670182318.
 - Prüfbilder kurz nach dem Tausch zeigen Grau, solange die Texturen laden → ein zweites Mal aufnehmen.
+
+## Leistung gemessen (24.12.2026, noch nichts geändert)
+- Streaming ist aus, alle 12 Welten sind immer geladen und werden mitgezeichnet. Am Start (PC, Client, Meshes fertig geladen): 6,4 Mio Dreiecke, 915 Zeichenaufrufe, Schatten 3,2–3,4 Mio / 740, GPU 4,8 ms, CPU 8,1 ms, 60 FPS. Richtwert ~0,8 Mio / 600.
+- Test „ab Welt 3 aus“ (Tal, WeltPlus, NeueWelten) + kein Schatten bei Teilen < 7 Studs (18.437 Stück): Start 2,1 Mio / 478, Schatten 1,6 Mio / 299, GPU 2,9 ms, CPU 6,2 ms. Bild vorher/nachher fast gleich (nur der winzige Fleck in der Tormitte fehlt).
+- `workspace.Probe` (5.520 Teile) und `Tierschau` (1.204) liegen bei allen Spielern im Speicher, kosten am Start aber kaum Zeichenzeit. Skripte und Effekte (Bloom, SunRays, Tiefenunschärfe) einzeln aus: kaum messbar.
+- Fallen: Erst ~2 min nach dem Start messen (Meshes laden nach). Schläft der Bildschirm, zeichnet Studio nicht: 0 Bilder, `RenderStepped` steht, Skripte hängen.
