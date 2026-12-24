@@ -114,7 +114,7 @@ do
 			decal.Transparency = 0.25 * (1 - p)
 			decal.Color3 = Color3.new(1, 0.92 + 0.08 * p, 0.75 + 0.25 * p)
 		end
-		for _, tx in wasser do tx.OffsetStudsV = (t * 9) % 16 end
+		for _, tx in wasser do tx.OffsetStudsV = (-t * 9) % 16 end -- minus = Wasser faellt nach unten
 	end)
 end
 
