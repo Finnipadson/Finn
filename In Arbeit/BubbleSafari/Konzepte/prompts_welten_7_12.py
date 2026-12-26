@@ -239,24 +239,24 @@ WELTEN = [
           "FIN CREST | SIDE LINE (body segment from the side) | TAIL FIN", "mouth OPEN, one flat S-curve, head raised",
           "1 head, 2 eyes, 8 visible teeth, 2 small side fins behind the head, 1 tail fin",
           "the S-curve starts to the pet's LEFT: the TOP VIEW decides, all other views must match it"),
+        p("seedrache", "Stachel-Seedrache", "SPIKED SEA DRAGON", NEU,
+          "fierce armoured sea dragon in the shape of a giant seahorse, upright body hovering just above the ground, S-shaped neck, bulging chest of overlapping ring plates, thick tail curling FORWARD into one clean spiral below the body, two big side fins like small dragon wings made of solid pointed rays, a row of long back spikes from head to tail, two backward-pointing horns and a jagged fin crest on the head. NOT an eel, NOT a snake, NOT a cute seahorse",
+          "narrow glowing cyan eyes, sharp brow plates angled down, long armoured snout like a dragon, mouth slightly open with 4 pointed fangs",
+          ("deep crimson plum #9C2F5E", "dark violet #3C2458 (back plates, tail rings)", "orange #FF9A3C (fin rays, crest, spike tips)", "pale peach #F2C9A8 (chest plates, belly)", "#7DF3FF (eyes, 5 small dots per side of the body)"),
+          "SIDE FIN | CHEST RING PLATES (from the front) | TAIL SPIRAL (from the side)", "upright, hovering at the same height in all views, mouth slightly open, tail spiral exactly on the centre line, side fins spread half open",
+          "1 head, 2 horns, 2 eyes, 4 fangs, 2 side fins with 5 rays each, 7 back spikes, 5 glow dots per side, 1 tail with one spiral turn, no legs"),
         p("panzerhai", "Panzerhai", "ARMOURED SHARK", reihe(2),
           "stocky shark that stands on four short strong clawed fin-legs, steel-blue armour plates with rivets over head, back and shoulders, white belly, tall dorsal fin with an armour edge, strong upright tail fin, three gill slits per side",
           "small glowing cyan eyes under an armoured brow angled down, wide open jaws with two rows of white triangular teeth",
           ("steel blue #5F7FA8", "belly white #EEF2F6 (belly, lower jaw)", "dark armour #34435F (plates)", "brass #C9A04A (rivets, claw tips)", "#7DF3FF (eyes, gill slits)"),
           "JAWS (from the front) | DORSAL FIN | FRONT FIN-LEG", "mouth OPEN, all four fin-legs on the ground, tail fin upright",
           "4 fin-legs, 3 claws per foot, 1 dorsal fin, 1 tail fin, 2 eyes, 3 gill slits per side, 10 upper and 8 lower teeth"),
-        p("krake", "Krake", "KRAKEN", reihe(6),
-          "towering kraken with a tall armoured pointed head, deep blue plates, eight thick tentacles spread like a star and standing on their curled tips, glowing cyan suckers on the inner side of the tentacles, short crown of 5 blue crystal spikes on the head",
-          "big slanted glowing cyan eyes, heavy brow plates angled down, small dark beak between the tentacles",
-          ("ocean blue #2C4FB8", "dark navy #1E2A60 (head plates, brows)", "aqua #35C4E0 (crystal crown, tentacle bands)", "pale violet #A9A0E8 (inner side of the tentacles)", "#7DF3FF (eyes, suckers)"),
-          "TENTACLE TIP with suckers | CRYSTAL CROWN | TENTACLE ROOTS (from the front)", "head upright, tentacles in the same position in every view, clear gaps between them",
-          "exactly 8 tentacles (4 per side), 2 eyes, 5 crown spikes, 8 suckers per tentacle"),
-        p("anglerfisch", "Anglerfisch", "ABYSS ANGLERFISH", BOSS,
-          "monstrous round anglerfish king standing on four short clawed fin-legs, gigantic mouth taking up half of the body, dark blue armour plates, a long curved rod from the forehead with a glowing cyan lantern cube hanging in front of the face, fan-shaped aqua fins with solid pointed rays on back, sides and tail, a row of glowing cyan squares along the lower jaw",
-          "blazing orange-yellow slanted eyes, massive brow plates angled down, gigantic open mouth with long ivory fangs above and below, dark red inside",
-          ("abyss blue #2A3A86", "aqua #2CC6CF (fins)", "ivory #F0DDB4 (fangs, claws)", "violet #5B4BB0 (lower jaw, belly)", "#7DF3FF (lantern, jaw squares) and orange #FFB52E (eyes)"),
-          "LANTERN + ROD | JAWS (from the front) | BACK FIN", "mouth WIDE OPEN, lantern hangs centred in front of the forehead, all feet on the ground",
-          "4 fin-legs, 3 claws per foot, 2 eyes, 1 lantern, 10 upper and 10 lower fangs, 7 back fin rays, 5 jaw squares"),
+        p("krake", "Krake", "KRAKEN KING", "the BOSS figure of image A (the same kraken is figure 6 of the PETS row)",
+          "colossal kraken king, the biggest and most dangerous pet of this world, about 1.5x bulkier than the other pets, tall armoured pointed head with overlapping deep blue plates and a dark centre ridge, heavy spiked armour collar around the tentacle roots, a high crown of 7 aqua crystal spikes, eight very thick tentacles spread like a star and standing on their curled tips, dark armour bands with one short spike on every tentacle, glowing cyan suckers on the inner side of the tentacles",
+          "blazing orange-yellow slanted eyes, massive brow plates angled down toward the centre, dark open beak with sharp ivory edges between the front tentacles",
+          ("ocean blue #2C4FB8", "dark navy #1E2A60 (head ridge, brows, collar, bands)", "aqua #35C4E0 (crystal crown, spikes)", "pale violet #A9A0E8 (inner side of the tentacles) and ivory #F0DDB4 (beak edges)", "#7DF3FF (suckers) and orange #FFB52E (eyes)"),
+          "TENTACLE TIP with suckers | CRYSTAL CROWN | BEAK + TENTACLE ROOTS (from the front)", "head upright, beak open, tentacles in the same position in every view, clear gaps between all tentacles",
+          "exactly 8 tentacles (4 per side), 1 armour band with 1 spike per tentacle, 2 eyes, 7 crown spikes, 8 suckers per tentacle, 1 beak"),
     ]),
     dict(nr="11", id="ruinen", welt="Ruined Temple", name="Verwüstete Ruinen", mood="ancient, heavy, cursed - weathered stone guardians with golden runes", tiere=[
         p("steinskarabaeus", "Stein-Skarabäus", "STONE SCARAB", reihe(2),
@@ -359,12 +359,18 @@ def bild(w, pfad):
     a = Image.open(os.path.join(HIER, "tiere-welten-7-12.webp")).convert("RGB").crop(REIHE[w["nr"]])
     b = Image.open(os.path.join(HIER, "tiere-bosse-7-12.webp")).convert("RGB").crop(CHEF[w["nr"]])
     a = a.resize((1500, round(a.height * 1500 / a.width)), Image.LANCZOS)
+    if w["nr"] == "10":  # Krake ist der Boss (statt Anglerfisch): aus der Reihe ausgeschnitten, Schildkroete daneben weiss
+        b = Image.open(os.path.join(HIER, "tiere-welten-7-12.webp")).convert("RGB").crop((1326, 366, 1532, 656))
+        ImageDraw.Draw(b).polygon([(0, 0), (66, 0), (66, 160), (52, 164), (40, 179), (0, 179)], fill="white")
     b = b.resize((round(b.width * 620 / b.height), 620), Image.LANCZOS)
     aus = Image.new("RGB", (1540, a.height + b.height + 130), "white")
     d = ImageDraw.Draw(aus)
     f = ImageFont.truetype("arialbd.ttf", 34)
     d.text((20, 10), "PETS (1 to 6, from left to right)", fill="black", font=f)
     aus.paste(a, (20, 55))
+    if w["nr"] == "10":
+        d.line((40, 290, 300, 620), fill=(220, 30, 30), width=12)
+        d.line((300, 290, 40, 620), fill=(220, 30, 30), width=12)
     d.line((20, a.height + 65, 1520, a.height + 65), fill=(170, 170, 170), width=2)
     d.text((20, a.height + 75), "BOSS", fill="black", font=f)
     aus.paste(b, ((1540 - b.width) // 2, a.height + 120))
@@ -401,6 +407,8 @@ def main():
             md.append(f"| {i + 1} | {t['name']}{neu} | {RD[i]} | `ansichten-{t['datei']}.webp` |")
         md.append("")
         name = f"{w['nr']}-{w['id']}"
+        if w["nr"] == "10":
+            pets.insert(0, "NOT USED: figure 1 of the PETS row (anglerfish, crossed out in red) is not part of this series. Do not draw it and do not mix its parts into other pets.")
         text = VORLAGE.format(bild=f"vorlage-{name}.png", welt=w["welt"], mood=w["mood"], jobs="\n".join(jobs), pets="\n\n".join(pets))
         with open(os.path.join(ZIEL, f"prompt-{name}.txt"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)

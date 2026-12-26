@@ -16,9 +16,9 @@ JOB LIST:
 2. ansichten-leuchtkrabbe.webp - PET 2, GLOW CRAB
 3. ansichten-korallenschildkroete.webp - PET 3, CORAL TURTLE
 4. ansichten-riesenaal.webp - PET 4, GIANT EEL
-5. ansichten-panzerhai.webp - PET 5, ARMOURED SHARK
-6. ansichten-krake.webp - PET 6, KRAKEN
-7. ansichten-anglerfisch.webp - PET 7, ABYSS ANGLERFISH
+5. ansichten-seedrache.webp - PET 5, SPIKED SEA DRAGON
+6. ansichten-panzerhai.webp - PET 6, ARMOURED SHARK
+7. ansichten-krake.webp - PET 7, KRAKEN KING
 
 RULES FOR EVERY IMAGE (one 16:9 landscape sheet, clean very light grey background, even soft studio light from the front-top,
 soft contact shadows only, NO pedestal, NO ground decoration, NO scenery):
@@ -57,6 +57,8 @@ CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
 
 THE 7 PETS:
 
+NOT USED: figure 1 of the PETS row (anglerfish, crossed out in red) is not part of this series. Do not draw it and do not mix its parts into other pets.
+
 PET 1 - SPIKED PUFFERFISH (common)
 - DESIGN SOURCE: PETS row, figure 4 of 6 counted from the left.
 - SUBJECT: ball-shaped pufferfish hovering just above the ground, violet-blue upper half, pale lilac belly, thick cone spikes in neat rows all over the body, two small side fins, one dorsal fin, one small tail fin.
@@ -94,7 +96,16 @@ PET 4 - GIANT EEL (rare)
 - COUNTS: 1 head, 2 eyes, 8 visible teeth, 2 small side fins behind the head, 1 tail fin.
 - ASYMMETRIC: the S-curve starts to the pet's LEFT: the TOP VIEW decides, all other views must match it.
 
-PET 5 - ARMOURED SHARK (epic)
+PET 5 - SPIKED SEA DRAGON (epic)
+- DESIGN SOURCE: NOT in image A - new design in the same style as the other pets of this world.
+- SUBJECT: fierce armoured sea dragon in the shape of a giant seahorse, upright body hovering just above the ground, S-shaped neck, bulging chest of overlapping ring plates, thick tail curling FORWARD into one clean spiral below the body, two big side fins like small dragon wings made of solid pointed rays, a row of long back spikes from head to tail, two backward-pointing horns and a jagged fin crest on the head. NOT an eel, NOT a snake, NOT a cute seahorse.
+- FACE: narrow glowing cyan eyes, sharp brow plates angled down, long armoured snout like a dragon, mouth slightly open with 4 pointed fangs.
+- PALETTE: MAIN deep crimson plum #9C2F5E ~55% | SECOND dark violet #3C2458 (back plates, tail rings) ~25% | ACCENT orange #FF9A3C (fin rays, crest, spike tips) ~10% | EXTRA pale peach #F2C9A8 (chest plates, belly) | GLOW #7DF3FF (eyes, 5 small dots per side of the body), only there.
+- CALLOUTS: SIDE FIN | CHEST RING PLATES (from the front) | TAIL SPIRAL (from the side)
+- FIXED STATES: upright, hovering at the same height in all views, mouth slightly open, tail spiral exactly on the centre line, side fins spread half open.
+- COUNTS: 1 head, 2 horns, 2 eyes, 4 fangs, 2 side fins with 5 rays each, 7 back spikes, 5 glow dots per side, 1 tail with one spiral turn, no legs.
+
+PET 6 - ARMOURED SHARK (legendary)
 - DESIGN SOURCE: PETS row, figure 2 of 6 counted from the left.
 - SUBJECT: stocky shark that stands on four short strong clawed fin-legs, steel-blue armour plates with rivets over head, back and shoulders, white belly, tall dorsal fin with an armour edge, strong upright tail fin, three gill slits per side.
 - FACE: small glowing cyan eyes under an armoured brow angled down, wide open jaws with two rows of white triangular teeth.
@@ -103,20 +114,11 @@ PET 5 - ARMOURED SHARK (epic)
 - FIXED STATES: mouth OPEN, all four fin-legs on the ground, tail fin upright.
 - COUNTS: 4 fin-legs, 3 claws per foot, 1 dorsal fin, 1 tail fin, 2 eyes, 3 gill slits per side, 10 upper and 8 lower teeth.
 
-PET 6 - KRAKEN (legendary)
-- DESIGN SOURCE: PETS row, figure 6 of 6 counted from the left.
-- SUBJECT: towering kraken with a tall armoured pointed head, deep blue plates, eight thick tentacles spread like a star and standing on their curled tips, glowing cyan suckers on the inner side of the tentacles, short crown of 5 blue crystal spikes on the head.
-- FACE: big slanted glowing cyan eyes, heavy brow plates angled down, small dark beak between the tentacles.
-- PALETTE: MAIN ocean blue #2C4FB8 ~55% | SECOND dark navy #1E2A60 (head plates, brows) ~25% | ACCENT aqua #35C4E0 (crystal crown, tentacle bands) ~10% | EXTRA pale violet #A9A0E8 (inner side of the tentacles) | GLOW #7DF3FF (eyes, suckers), only there.
-- CALLOUTS: TENTACLE TIP with suckers | CRYSTAL CROWN | TENTACLE ROOTS (from the front)
-- FIXED STATES: head upright, tentacles in the same position in every view, clear gaps between them.
-- COUNTS: exactly 8 tentacles (4 per side), 2 eyes, 5 crown spikes, 8 suckers per tentacle.
-
-PET 7 - ABYSS ANGLERFISH (mythic)
-- DESIGN SOURCE: the BOSS figure of image A.
-- SUBJECT: monstrous round anglerfish king standing on four short clawed fin-legs, gigantic mouth taking up half of the body, dark blue armour plates, a long curved rod from the forehead with a glowing cyan lantern cube hanging in front of the face, fan-shaped aqua fins with solid pointed rays on back, sides and tail, a row of glowing cyan squares along the lower jaw.
-- FACE: blazing orange-yellow slanted eyes, massive brow plates angled down, gigantic open mouth with long ivory fangs above and below, dark red inside.
-- PALETTE: MAIN abyss blue #2A3A86 ~55% | SECOND aqua #2CC6CF (fins) ~25% | ACCENT ivory #F0DDB4 (fangs, claws) ~10% | EXTRA violet #5B4BB0 (lower jaw, belly) | GLOW #7DF3FF (lantern, jaw squares) and orange #FFB52E (eyes), only there.
-- CALLOUTS: LANTERN + ROD | JAWS (from the front) | BACK FIN
-- FIXED STATES: mouth WIDE OPEN, lantern hangs centred in front of the forehead, all feet on the ground.
-- COUNTS: 4 fin-legs, 3 claws per foot, 2 eyes, 1 lantern, 10 upper and 10 lower fangs, 7 back fin rays, 5 jaw squares.
+PET 7 - KRAKEN KING (mythic)
+- DESIGN SOURCE: the BOSS figure of image A (the same kraken is figure 6 of the PETS row).
+- SUBJECT: colossal kraken king, the biggest and most dangerous pet of this world, about 1.5x bulkier than the other pets, tall armoured pointed head with overlapping deep blue plates and a dark centre ridge, heavy spiked armour collar around the tentacle roots, a high crown of 7 aqua crystal spikes, eight very thick tentacles spread like a star and standing on their curled tips, dark armour bands with one short spike on every tentacle, glowing cyan suckers on the inner side of the tentacles.
+- FACE: blazing orange-yellow slanted eyes, massive brow plates angled down toward the centre, dark open beak with sharp ivory edges between the front tentacles.
+- PALETTE: MAIN ocean blue #2C4FB8 ~55% | SECOND dark navy #1E2A60 (head ridge, brows, collar, bands) ~25% | ACCENT aqua #35C4E0 (crystal crown, spikes) ~10% | EXTRA pale violet #A9A0E8 (inner side of the tentacles) and ivory #F0DDB4 (beak edges) | GLOW #7DF3FF (suckers) and orange #FFB52E (eyes), only there.
+- CALLOUTS: TENTACLE TIP with suckers | CRYSTAL CROWN | BEAK + TENTACLE ROOTS (from the front)
+- FIXED STATES: head upright, beak open, tentacles in the same position in every view, clear gaps between all tentacles.
+- COUNTS: exactly 8 tentacles (4 per side), 1 armour band with 1 spike per tentacle, 2 eyes, 7 crown spikes, 8 suckers per tentacle, 1 beak.

@@ -77,7 +77,7 @@ Sturmfalke · Donner-Widder · Blitz-Panther · Wolken-Greif · Sturm-Stier · D
 
 ### 10 · Tiefsee-Graben
 ![Welt Tiefsee](Konzepte/biom-10-tiefsee.webp)
-Anglerfisch · Panzerhai · Riesenaal · Stachel-Kugelfisch · Korallen-Schildkröte · Kraken
+Stachel-Kugelfisch · Leucht-Krabbe · Korallen-Schildkröte · Riesenaal · Stachel-Seedrache · Panzerhai · Krake (Boss)
 
 ### 11 · Verwüstete Ruinen
 ![Welt Ruinen](Konzepte/biom-11-ruinen.webp)

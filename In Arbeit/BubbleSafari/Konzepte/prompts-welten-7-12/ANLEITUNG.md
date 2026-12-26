@@ -56,9 +56,9 @@ Erzeugt von `../prompts_welten_7_12.py` (dort ändern, dann neu ausführen).
 | 2 | Leucht-Krabbe (neu) | Gewöhnlich | `ansichten-leuchtkrabbe.webp` |
 | 3 | Korallen-Schildkröte | Ungewöhnlich | `ansichten-korallenschildkroete.webp` |
 | 4 | Riesenaal | Selten | `ansichten-riesenaal.webp` |
-| 5 | Panzerhai | Episch | `ansichten-panzerhai.webp` |
-| 6 | Krake | Legendär | `ansichten-krake.webp` |
-| 7 | Anglerfisch | Mythisch | `ansichten-anglerfisch.webp` |
+| 5 | Stachel-Seedrache (neu) | Episch | `ansichten-seedrache.webp` |
+| 6 | Panzerhai | Legendär | `ansichten-panzerhai.webp` |
+| 7 | Krake | Mythisch | `ansichten-krake.webp` |
 
 ## 11 · Verwüstete Ruinen
 

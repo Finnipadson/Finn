@@ -39,7 +39,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Farben aller Welten repariert (waren durch zu kleine Farbbilder grau) (24.12.2026)
 - [x] Rebirth-System x2 bis x1024 (23.12.2026)
 - [x] 10 Robux-Artikel zum Überspringen der Rebirths anlegen
-- [ ] Tiere der Welten 7–12 (42 Stück): Bild-Prompts fertig (23.12.2026), Bilder fehlen noch
+- [ ] Tiere der Welten 10–12 (21 Stück): Bild-Prompts fertig, Bilder fehlen noch (Welt 10 zuerst, Boss = Krake)
 - [x] Pilzwald aufgewertet: Mondnacht, Riesenpilze, Pilzhäuser, Hängebrücken (Probe, 23.12.2026)
 - [x] Alle alten Welten aufgewertet: Wiese, Sumpf, Wüste, Schnee, Kristallhöhle (23.12.2026)
 - [x] Wüste, Schnee und Kristallhöhle auf je 1000 gekürzt (23.12.2026)
