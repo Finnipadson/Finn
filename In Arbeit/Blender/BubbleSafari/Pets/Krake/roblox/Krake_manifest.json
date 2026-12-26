@@ -1,0 +1,203 @@
+{
+ "name": "Krake",
+ "height_studs": 4.0,
+ "colors": 24,
+ "tris_raw": 17697,
+ "parts": [
+  {
+   "mesh": "ArmA_Glow",
+   "tris": 474,
+   "neon": true
+  },
+  {
+   "mesh": "ArmA",
+   "tris": 920,
+   "neon": false
+  },
+  {
+   "mesh": "ArmB_Glow",
+   "tris": 506,
+   "neon": true
+  },
+  {
+   "mesh": "ArmB",
+   "tris": 916,
+   "neon": false
+  },
+  {
+   "mesh": "ArmC_Glow",
+   "tris": 540,
+   "neon": true
+  },
+  {
+   "mesh": "ArmC",
+   "tris": 944,
+   "neon": false
+  },
+  {
+   "mesh": "ArmD_Glow",
+   "tris": 526,
+   "neon": true
+  },
+  {
+   "mesh": "ArmD",
+   "tris": 898,
+   "neon": false
+  },
+  {
+   "mesh": "ArmEL_Glow",
+   "tris": 474,
+   "neon": true
+  },
+  {
+   "mesh": "ArmEL",
+   "tris": 902,
+   "neon": false
+  },
+  {
+   "mesh": "ArmER_Glow",
+   "tris": 470,
+   "neon": true
+  },
+  {
+   "mesh": "ArmER",
+   "tris": 904,
+   "neon": false
+  },
+  {
+   "mesh": "ArmFL_Glow",
+   "tris": 446,
+   "neon": true
+  },
+  {
+   "mesh": "ArmFL",
+   "tris": 924,
+   "neon": false
+  },
+  {
+   "mesh": "ArmFR_Glow",
+   "tris": 440,
+   "neon": true
+  },
+  {
+   "mesh": "ArmFR",
+   "tris": 944,
+   "neon": false
+  },
+  {
+   "mesh": "Body",
+   "tris": 1513,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 232,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 3724,
+   "neon": false
+  },
+  {
+   "mesh": "Krone",
+   "tris": 608,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.54,
+  3.51,
+  4.0
+ ],
+ "joints": {
+  "ArmA": {
+   "parent": "Body",
+   "pivot": [
+    0.059,
+    -0.466,
+    -0.54
+   ]
+  },
+  "ArmB": {
+   "parent": "Body",
+   "pivot": [
+    -0.678,
+    -0.784,
+    -0.572
+   ]
+  },
+  "ArmC": {
+   "parent": "Body",
+   "pivot": [
+    0.726,
+    -0.157,
+    -0.505
+   ]
+  },
+  "ArmD": {
+   "parent": "Body",
+   "pivot": [
+    -0.194,
+    0.05,
+    -0.656
+   ]
+  },
+  "ArmEL": {
+   "parent": "Body",
+   "pivot": [
+    0.661,
+    0.234,
+    -0.543
+   ]
+  },
+  "ArmER": {
+   "parent": "Body",
+   "pivot": [
+    -0.661,
+    0.234,
+    -0.543
+   ]
+  },
+  "ArmFL": {
+   "parent": "Body",
+   "pivot": [
+    0.557,
+    0.25,
+    -0.647
+   ]
+  },
+  "ArmFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.557,
+    0.25,
+    -0.647
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.022,
+    -0.33,
+    -0.358
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.008,
+    -0.395,
+    -0.152
+   ]
+  },
+  "Krone": {
+   "parent": "Head",
+   "pivot": [
+    0.008,
+    0.005,
+    1.413
+   ]
+  }
+ }
+}

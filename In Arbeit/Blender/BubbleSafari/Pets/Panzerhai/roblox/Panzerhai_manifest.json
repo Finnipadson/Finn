@@ -1,0 +1,142 @@
+{
+ "name": "Panzerhai",
+ "height_studs": 4.0,
+ "colors": 37,
+ "tris_raw": 14499,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 190,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 5462,
+   "neon": false
+  },
+  {
+   "mesh": "Flosse",
+   "tris": 708,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 181,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2033,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 624,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1096,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1038,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1182,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 998,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 900,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.61,
+  5.21,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.082,
+    -0.185
+   ]
+  },
+  "Flosse": {
+   "parent": "Body",
+   "pivot": [
+    0.003,
+    -0.057,
+    0.945
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.211,
+    -0.309
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    -1.176,
+    -0.665
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.754,
+    1.111,
+    -0.564
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.753,
+    1.105,
+    -0.561
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.806,
+    -0.034,
+    -0.553
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.807,
+    -0.04,
+    -0.56
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.59,
+    0.061
+   ]
+  }
+ }
+}

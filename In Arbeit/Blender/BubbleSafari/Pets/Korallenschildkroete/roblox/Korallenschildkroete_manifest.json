@@ -1,0 +1,137 @@
+{
+ "name": "Korallenschildkroete",
+ "height_studs": 4.0,
+ "colors": 52,
+ "tris_raw": 13850,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3102,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 1865,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 254,
+   "neon": false
+  },
+  {
+   "mesh": "Korallen_Glow",
+   "tris": 522,
+   "neon": true
+  },
+  {
+   "mesh": "Korallen",
+   "tris": 3306,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1140,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1198,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1226,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1092,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 52,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.2,
+  4.66,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.346,
+    -0.66
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.944,
+    -0.483
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.147,
+    -0.795
+   ]
+  },
+  "Korallen": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    0.414,
+    0.67
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.717,
+    1.092,
+    -0.741
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.717,
+    1.093,
+    -0.741
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.866,
+    -0.31,
+    -0.717
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.865,
+    -0.31,
+    -0.72
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.423,
+    -0.699
+   ]
+  }
+ }
+}

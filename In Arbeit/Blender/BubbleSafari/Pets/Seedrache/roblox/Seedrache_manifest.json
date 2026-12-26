@@ -1,0 +1,129 @@
+{
+ "name": "Seedrache",
+ "height_studs": 4.0,
+ "colors": 33,
+ "tris_raw": 8206,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 692,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 2660,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 228,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 228,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 225,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1810,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 156,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1212,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 451,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 446,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.6,
+  2.63,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.024,
+    0.221,
+    -0.652
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.499,
+    -0.17,
+    0.679
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.533,
+    -0.17,
+    0.678
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.018,
+    0.148,
+    0.824
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.014,
+    -0.56,
+    0.496
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.038,
+    0.205,
+    -1.141
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.461,
+    0.239,
+    -0.284
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.501,
+    0.239,
+    -0.261
+   ]
+  }
+ }
+}

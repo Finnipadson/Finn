@@ -24,7 +24,7 @@ local rad, sin, cos, pi, max, min, abs, clamp = math.rad, math.sin, math.cos, ma
 local V, CF, W = Vector3.new, CFrame.new, CFrame.Angles
 
 -- Gangart: nichts angegeben = laufen (4 Beine) oder watscheln (2 Beine)
-local GANG = { Wiesenhase = "huepf", Seerosenfrosch = "huepf", Fliegenpilzkroete = "huepf", Robbe = "robbe", Nebelschlange = "schlange", Flammenschlange = "schlange" }
+local GANG = { Wiesenhase = "huepf", Seerosenfrosch = "huepf", Fliegenpilzkroete = "huepf", Robbe = "robbe", Nebelschlange = "schlange", Flammenschlange = "schlange", Riesenaal = "schlange", Krake = "kriech" }
 local SITZT = { Wiesenhase = true, Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Karakal = true, Sphinxkatze = true, Schneeleopard = true, Kristallwolf = true, Feuerwolf = true }
 local MAENNCHEN = { Wiesenhase = true, Moosmaus = true, Kristallmaus = true, Pilzhutwaschbaer = true, Nebelotter = true }
 local WEDELT = { Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Kristallwolf = true, Bluetenlamm = true, Feuerwolf = true }
@@ -38,9 +38,12 @@ local EIGEN = {
 	Sturmstier = { "hoernerschwung", "hoernerschwung", "stampfen", "stampfen", "hornstoss" }, Donnerdrache = { "doppelbruellen", "doppelbruellen", "zanken", "zanken", "zanken" }, Wolkengreif = { "thronen", "thronen", "schwingen", "spaehen" },
 	Lebkuchenaffe = { "affentanz", "affentanz", "brusttrommeln", "brusttrommeln" }, Geschenkmimik = { "zuschnappen", "zuschnappen", "schlecken", "schlecken", "verstecken", "verstecken" }, Krampusziege = { "glockenschlag", "glockenschlag", "rammen", "aufbaeumen" },
 	Zuckersaebelzahn = { "anspringen", "anspringen", "pirschen", "bruellen", "bruellen" }, Frostmammut = { "troeten", "troeten", "troeten", "hoernerschwung", "stampfen" }, Frostzerberus = { "dreibruellen", "dreibruellen", "dreizank", "dreizank", "stampfen" },
+	Leuchtkrabbe = { "winken", "winken", "scherentanz", "scherentanz", "zangen" }, Stachelkugelfisch = { "aufpusten", "aufpusten", "aufpusten", "pirouette" }, Korallenschildkroete = { "einziehen", "einziehen", "einziehen", "aufbluehen", "aufbluehen" },
+	Riesenaal = { "stromschlag", "stromschlag", "stromschlag", "zischen", "zischen" }, Seedrache = { "pirouette", "pirouette", "wogen", "wogen", "bruellen" }, Panzerhai = { "haiangriff", "haiangriff", "haiangriff", "bruellen", "schnappen" },
+	Krake = { "tentakelsturm", "tentakelsturm", "umklammern", "umklammern", "tentakeltanz", "tentakeltanz" },
 }
 
-local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true, Krampusziege = true, Zuckersaebelzahn = true, Frostmammut = true, Frostzerberus = true } -- Licht flackert, bei Gesten heller
+local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true, Krampusziege = true, Zuckersaebelzahn = true, Frostmammut = true, Frostzerberus = true, Leuchtkrabbe = true, Stachelkugelfisch = true, Korallenschildkroete = true, Riesenaal = true, Seedrache = true, Krake = true } -- Licht flackert, bei Gesten heller
 local lider = Instance.new("Folder")
 lider.Name = "PetLider"
 lider.Parent = workspace
@@ -610,6 +613,147 @@ GESTE.dreizank = { 3.2, 4, function(u, P) -- die aeusseren Koepfe schnappen nach
 	P.flamm += 0.8 * biss
 end }
 
+-- Tiefsee-Tiere
+GESTE.winken = { 2.4, 3.2, function(u, P, g) -- Winkerkrabbe: hebt eine Schere und winkt
+	local e = huelle(u, 0.16)
+	local k = if g.s > 0 then "zangeR" else "zangeL"
+	P[k] += (46 + 13 * sin(u * pi * 10)) * e
+	P.zange += 9 * abs(sin(u * pi * 5)) * e
+	P.roll += 3.5 * g.s * e
+	P.nick += 4 * e
+	P.kr += 7 * sin(u * pi * 5) * e * g.s
+	P.flamm += 0.6 * e
+end }
+GESTE.scherentanz = { 2.6, 3.4, function(u, P, g) -- tanzt seitwaerts, die Scheren gehen abwechselnd hoch
+	local e = huelle(u, 0.14)
+	local s = sin(u * pi * 6) * g.s
+	P.seit += 0.075 * s * e
+	P.roll -= 3 * s * e
+	P.y += 0.03 * abs(cos(u * pi * 6)) * e
+	P.zangeR += 34 * max(0, s) * e
+	P.zangeL += 34 * max(0, -s) * e
+	P.zange += 10 * abs(sin(u * pi * 12)) * e
+	P.kr += 6 * s * e
+	P.flamm += 0.8 * abs(s) * e
+end }
+GESTE.aufpusten = { 3.2, 4, function(u, P, g, t) -- Kugelfisch: Luft holen, prall aufblasen, dann saust er wie ein Ballon
+	local hol = sin(pi * clamp(u / 0.2, 0, 1))
+	local prall = weich((u - 0.15) / 0.13) * (1 - weich((u - 0.6) / 0.3))
+	local raus = fenster(u, 0.6, 0.96, 0.08)
+	P.puff += -0.07 * hol + 0.34 * prall + 0.012 * sin(t * 26) * prall
+	P.y -= 0.03 * hol
+	P.flug += 14 * prall
+	P.schlag += 8 * sin(t * 24) * prall
+	P.roll += 9 * sin(u * 46) * raus
+	P.seit += 0.09 * sin(u * 31) * raus * g.s
+	P.luft += 0.12 * raus
+	P.dreher += 360 * weich((u - 0.6) / 0.34) * g.s
+	P.flamm += 1.2 * prall
+end, fest = true }
+GESTE.pirouette = { 1.9, 2.5, function(u, P, g) -- einmal um sich selbst, dabei hochsteigen
+	local e = sin(pi * u)
+	P.dreher += 360 * weich(clamp((u - 0.1) / 0.75, 0, 1)) * g.s
+	P.luft += 0.16 * e
+	P.y -= 0.04 * sin(pi * clamp(u / 0.18, 0, 1))
+	P.roll += 7 * e * g.s
+	P.flug += 14 * e
+	P.schwH += 10 * e
+	P.kn += 6 * e
+	P.flamm += e
+end, fest = true }
+GESTE.einziehen = { 3.4, 4.4, function(u, P, g) -- Kopf in den Panzer, warten, vorsichtig herausschauen
+	local rein = weich(u / 0.12) * (1 - weich((u - 0.58) / 0.3))
+	local still = fenster(u, 0.1, 0.62, 0.05)
+	local spaeh = fenster(u, 0.6, 0.97, 0.1)
+	P.kz += 0.15 * rein
+	P.y -= 0.06 * rein
+	P.lid = max(P.lid, still * (if u > 0.4 then 0.45 else 1))
+	P.kn -= 5 * rein
+	P.kg += 24 * sin((u - 0.6) * 17) * spaeh * g.s
+	P.kn += 5 * spaeh
+	P.schwH -= 6 * rein
+end, fest = true }
+GESTE.aufbluehen = { 2.6, 3.4, function(u, P, _, t) -- die Korallen leuchten auf und wiegen sich
+	local e = huelle(u, 0.24)
+	P.koralle += e
+	P.flamm += (1.4 + 0.4 * sin(t * 9)) * e
+	P.kn += 13 * e
+	P.lid = max(P.lid, 0.6 * e)
+	P.y += 0.02 * e
+	P.roll += 1.6 * sin(u * pi * 6) * e
+end }
+GESTE.stromschlag = { 2.6, 3.2, function(u, P, _, t) -- Zitteraal: aufrichten, laden, entladen
+	local lad = weich(u / 0.45) * (1 - weich((u - 0.54) / 0.06))
+	local zap = weich((u - 0.54) / 0.05) * (1 - weich((u - 0.72) / 0.28))
+	P.hals += 13 * lad - 15 * zap
+	P.kn += -8 * lad + 10 * zap
+	P.kr += (1.5 * lad + 4 * zap) * sin(t * 57)
+	P.kg += 3 * zap * sin(t * 49 + 1)
+	P.maul += 3 * lad + 17 * zap
+	P.schw += 6 * zap * sin(t * 53)
+	P.ohr += 16 * max(lad * 0.6, zap)
+	P.lid = max(P.lid, 0.5 * lad)
+	P.flamm += 0.8 * lad * (1 + 0.6 * sin(t * 40)) + 3 * zap * (0.75 + 0.25 * sin(t * 71))
+end, fest = true }
+GESTE.wogen = { 3, 4, function(u, P, g) -- laesst eine Welle vom Kopf bis zur Schwanzspitze laufen
+	local e = huelle(u, 0.18)
+	local f = u * pi * 6
+	P.nick += 11 * sin(f) * e
+	P.kn += 13 * sin(f + 0.9) * e
+	P.schwH -= 20 * sin(f - 1.1) * e
+	P.y += 0.05 * sin(f - 0.5) * e
+	P.vor -= 0.05 * cos(f) * e
+	P.flug += 8 * e
+	P.kr += 5 * sin(u * pi * 3) * e * g.s
+end }
+GESTE.haiangriff = { 2.8, 3.4, function(u, P, g, t) -- flach anpirschen, die Flosse kreuzt, dann vorschnellen und beissen
+	local duck = weich(u / 0.2) * (1 - weich((u - 0.56) / 0.06))
+	local stoss = weich((u - 0.56) / 0.06) * (1 - weich((u - 0.72) / 0.28))
+	local biss = if u > 0.56 and u < 0.86 then abs(sin((u - 0.56) / 0.1 * pi)) else 0
+	P.y -= 0.055 * duck
+	P.kg += 15 * sin(u * 24) * duck * g.s
+	P.gier -= 5 * sin(u * 24 - 0.7) * duck * g.s
+	P.schw += 18 * sin(u * 24 - 1.4) * duck * g.s
+	P.flosse += 7 * sin(u * 24 - 1) * duck * g.s
+	P.vor += 0.035 * duck - 0.085 * stoss
+	P.nick += -3 * duck + 6 * stoss
+	P.kn += 4 * duck + 7 * stoss
+	P.maul += 4 * duck + 19 * biss
+	P.kr += 8 * sin(t * 30) * fenster(u, 0.66, 0.9, 0.08) -- Beute schuetteln
+end, fest = true }
+GESTE.tentakelsturm = { 3.4, 4.2, function(u, P, g, t) -- der Krake stemmt sich hoch, reisst alle freien Arme empor und schlaegt zu
+	local hol = sin(pi * clamp(u / 0.2, 0, 1))
+	local auf = weich((u - 0.14) / 0.22) * (1 - weich((u - 0.6) / 0.07))
+	local schlag = weich((u - 0.6) / 0.07) * (1 - weich((u - 0.76) / 0.24))
+	P.y += -0.03 * hol + 0.1 * auf - 0.035 * schlag
+	P.armH += -8 * hol + 34 * auf - 26 * schlag
+	P.armV += 26 * auf
+	P.armW += 7 * auf
+	P.kn += 13 * auf - 11 * schlag
+	P.kg += 8 * sin(u * 11) * auf * g.s
+	P.krone += auf * sin(t * 33)
+	P.flamm += 1.3 * auf + 1.8 * schlag
+end, fest = true }
+GESTE.umklammern = { 2.8, 3.6, function(u, P, g) -- die Arme greifen nach vorn und ziehen etwas heran
+	local vor = weich(u / 0.35) * (1 - weich((u - 0.42) / 0.12))
+	local zu = weich((u - 0.42) / 0.12) * (1 - weich((u - 0.7) / 0.3))
+	P.armH += 14 * vor + 6 * zu
+	P.greif += -16 * vor + 24 * zu
+	P.kn += 6 * vor - 9 * zu
+	P.kr += 7 * vor * g.s
+	P.y += 0.03 * vor - 0.02 * zu
+	P.flamm += 0.4 * vor + zu
+end }
+GESTE.tentakeltanz = { 3.2, 4.2, function(u, P, g) -- eine Welle laeuft reihum durch alle Arme
+	local e = huelle(u, 0.16)
+	P.armW += 15 * e
+	P.armV += 13 * e
+	P.dreher += 9 * sin(u * pi * 4) * e * g.s
+	P.kr += 9 * sin(u * pi * 4) * e * g.s
+	P.y += 0.025 * e
+	P.flamm += 0.7 * e
+end }
+
 local function neueGeste(d, t)
 	local name = d.gesten[rng:NextInteger(1, #d.gesten)]
 	if name == d.letzte then name = d.gesten[rng:NextInteger(1, #d.gesten)] end
@@ -682,6 +826,22 @@ local function vorbereiten(m)
 		n += 1
 	end
 	d.schritt = if n > 0 then summe / n else 0.1 * h
+	if art == "Krake" then -- Richtung und Reihenfolge der Arme rund um den Koerper; "boden" = der Arm liegt auf
+		for key, g in gl do
+			if key:sub(1, 3) == "Arm" then
+				local lo, hi = V(1, 1, 1) * 1e4, V(1, 1, 1) * -1e4
+				for _, e in g.teile do
+					local c, z = e[2].Position / skala, e[1].Size / skala / 2
+					lo, hi = lo:Min(c - z), hi:Max(c + z)
+				end
+				local r = (lo + hi) / 2 - g.dp
+				g.boden = lo.Y < 0.09 * h
+				g.weit = max(0.12 * h, V(r.X, 0, r.Z).Magnitude * 1.5)
+				g.achse = V(r.X, 0, r.Z).Unit:Cross(Vector3.yAxis)
+				g.phase = math.atan2(r.X, -r.Z)
+			end
+		end
+	end
 	d.stand = if h * skala > 7 then 0.64 else 0.56
 	-- Hebel fuer Sitzen und Maennchen
 	d.hinten = if gl.LegBL then gl.LegBL.dp.Z else 0
@@ -712,7 +872,7 @@ local function vorbereiten(m)
 		local H = h - 0.5 -- h zaehlt die untere Haelfte der unsichtbaren "Wurzel" mit
 		d.augen = { fell = fell, glied = if art == "Geschenkmimik" then "Body" elseif gl.Head then "Head" elseif gl.Face then "Face" else "Body" }
 		for i, x in ipairs(a) do -- 3 und 4 = zweiter Kopf, beim Zerberus 3/4 links und 5/6 rechts
-			d.augen[i] = { glied = if gl.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil, cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
+			d.augen[i] = { glied = if gl.FuehlerL and art == "Leuchtkrabbe" then (if x[1] > 0 then "FuehlerR" else "FuehlerL") elseif gl.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil, cf = CFrame.lookAlong(V(x[1] * H, H / 2 + x[2] * H, x[3] * H), V(x[6], x[7], x[8]).Unit), b = x[4] * H * 0.96, h = x[5] * H * 1.02 }
 		end
 	end
 	daten[m] = d
@@ -757,7 +917,7 @@ local function liderSetzen(d, zu, basis, skala, andere)
 end
 
 -- ---------- Haltung berechnen ----------
-local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2", "deckel", "zunge", "zungeG", "glocke", "ruessel", "ruessel2", "ruesselG", "knL", "knR", "kgL", "kgR", "maulL", "maulR" }
+local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2", "deckel", "zunge", "zungeG", "glocke", "ruessel", "ruessel2", "ruesselG", "knL", "knR", "kgL", "kgR", "maulL", "maulR", "zangeL", "zangeR", "puff", "dreher", "koralle", "flosse", "krone", "armH", "armV", "armW", "greif" }
 
 local function haltung(d, piv, t, dt, spieler)
 	local P = d.P
@@ -869,7 +1029,7 @@ local function haltung(d, piv, t, dt, spieler)
 			elseif d.art ~= "Yeti" and d.art ~= "Fluchbaumbaer" then P.kz -= 0.035 * sin(2 * w2) * go P.kn -= 3 * sin(2 * w2 + 0.6) * go end -- Vogelnicken
 			P.arm += 15 * cos(w2) * go
 		else
-			local g = if d.gang == "krabbel" then 0.4 else 1
+			local g = if d.gang == "krabbel" or d.gang == "kriech" then 0.4 else 1
 			P.y += 0.014 * cos(2 * w2 + 0.6) * go * g
 			P.roll += 1.9 * sin(w2) * go * g
 			P.gier += 2.2 * cos(w2) * go * g
@@ -887,8 +1047,18 @@ local function haltung(d, piv, t, dt, spieler)
 	if d.schwebt and d.gehege then
 		local f = t * 13 / tr + d.ph
 		P.flug += 8
-		P.schlag += 30 * sin(f)
-		P.y -= 0.018 * sin(f - 0.5)
+		if d.art == "Stachelkugelfisch" or d.art == "Seedrache" then -- schwimmt durch die Luft: kleine schnelle Flossen, weiches Auf und Ab
+			local w = t * 1.7 / tr + d.ph
+			P.flug -= 5
+			P.schlag += (if d.art == "Seedrache" then 15 else 19) * sin(f * 1.25)
+			P.y += 0.05 * sin(w)
+			P.nick += 3.5 * cos(w)
+			P.schw += (7 + 9 * go) * sin(t * (3.2 + 3 * go) + d.ph)
+			P.schwH -= 6 * cos(w - 0.8)
+		else
+			P.schlag += 30 * sin(f)
+			P.y -= 0.018 * sin(f - 0.5)
+		end
 		P.nick -= 10 * go
 		P.kn += 7 * go
 		P.roll += clamp(math.deg(d.dreh) * 0.1, -12, 12) + 2 * sin(t * 1.3 + d.ph)
@@ -938,6 +1108,11 @@ local function haltung(d, piv, t, dt, spieler)
 		P.roll *= 0.15
 		P.nick *= 0.15
 		P.y = max(P.y, 0) * 0.5
+	end
+	if d.gang == "kriech" then -- Krake: der Koerper bleibt fast gerade, sonst taucht ein Arm in den Boden
+		P.roll *= 0.3
+		P.nick *= 0.3
+		P.gier *= 0.6
 	end
 	d.schw2 += (P.schw - d.schw2) * (1 - math.exp(-dt * 6)) -- Schwanzspitze folgt spaeter
 
@@ -1007,7 +1182,24 @@ local function glied(d, key, g, P, t, h)
 		local s = (if key == "Flamme" then 5 else 1.8) * (1 + 1.4 * P.flamm)
 		return W(rad(s * math.noise(t * 5, d.ph) * 2 + P.ohr * 0.15), rad(s * math.noise(t * 4, d.ph + 11) * 2 + (if key == "Flamme" then P.schw * 0.5 else 0)), rad(s * math.noise(t * 6, d.ph + 23) * 2))
 	elseif key:sub(1, 5) == "Zange" then
-		return W(0, rad(-seite * (P.zange + 3 + 4 * math.noise(t * 0.7, d.ph + 5) * 2)), 0)
+		return W(rad((if key == "ZangeR" then P.zangeR elseif key == "ZangeL" then P.zangeL else 0) + (if d.art == "Leuchtkrabbe" then 2.5 * sin(t * 1.6 + d.ph + seite) + 2 else 0)), rad(-seite * (P.zange + 3 + 4 * math.noise(t * 0.7, d.ph + 5) * 2)), 0)
+	elseif g.achse then -- Krakenarm: anheben, zur Seite schwingen; aufliegende Arme gleichen die Hoehe des Koerpers aus
+		local w = t * 1.25 / d.traege + d.ph + g.phase
+		local gang = 2 * pi * d.weg + g.phase * 2
+		local hebt = P.armW * (0.5 + 0.5 * sin(t * 5 + g.phase * 2)) + 11 * max(0, sin(gang)) * d.go
+		local quer = 3 * sin(w * 0.8 + 1) + 0.5 * P.armW * sin(t * 5 + g.phase * 2 + 1.3) - 10 * cos(gang) * d.go + seite * P.greif * (0.5 + 0.5 * cos(g.phase)) - P.dreher
+		if g.boden then
+			hebt += max(0, P.armH) * 0.35 + 1.2 + 1.2 * sin(w) - math.deg(math.atan((P.y + P.luft) * h / g.weit))
+		else
+			hebt += P.armH + P.armV + 5 * sin(w) - 3
+		end
+		return CFrame.Angles(0, rad(quer), 0) * CFrame.fromAxisAngle(g.achse, rad(hebt))
+	elseif key == "Flosse" then
+		return W(0, rad(P.schw * 0.12), rad(P.flosse - P.roll * 0.4 - P.schw * 0.25 + 2.2 * sin(t * 1.4 + d.ph)))
+	elseif key == "Korallen" then -- wiegen sich wie in der Stroemung
+		return W(rad(0.8 * sin(t * 1.1 + d.ph) + 2.2 * P.koralle * sin(t * 4)), 0, rad(1.1 * sin(t * 0.9 + d.ph + 1) + 3 * P.koralle * sin(t * 3.1)))
+	elseif key == "Krone" then
+		return CF(0, 0.004 * P.luft * h, 0) * W(rad(0.6 * sin(t * 1.9 + d.ph)), 0, rad(0.8 * sin(t * 1.6 + d.ph) + 1.6 * P.krone))
 	elseif key:sub(1, 4) == "Tail" then
 		return W(rad(-P.schwH), rad(P.schw), rad(P.schw * 0.25))
 	elseif key:sub(1, 3) == "Ear" then
@@ -1107,7 +1299,7 @@ RunService.RenderStepped:Connect(function(dtBild)
 		-- Rumpf (alles im Modellraum bei Skala 1)
 		local b = d.glieder.Body
 		local mitte = if b then b.dp else V(0, h * 0.3, 0)
-		local B = CF(mitte + V(P.seit * h, (P.y + P.luft) * h, P.vor * h)) * W(rad(P.nick), rad(P.gier), rad(P.roll)) * CF(-mitte)
+		local B = CF(mitte + V(P.seit * h, (P.y + P.luft) * h, P.vor * h)) * W(rad(P.nick), rad(P.gier + P.dreher), rad(P.roll)) * CF(-mitte)
 		if P.sitz ~= 0 then
 			local q = V(0, mitte.Y, d.vorne)
 			B = CF(q) * W(rad(P.sitz), 0, 0) * CF(-q) * B
@@ -1115,6 +1307,19 @@ RunService.RenderStepped:Connect(function(dtBild)
 		if P.hoch ~= 0 then
 			local q = V(0, mitte.Y * 0.6, d.hinten)
 			B = CF(q) * W(rad(P.hoch), 0, 0) * CF(-q) * B
+		end
+		-- Kugelfisch: alle Teile wachsen um die Koerpermitte
+		local pf = 1
+		if P.puff ~= 0 or d.prall then
+			pf = 1 + P.puff
+			B = CF((B * (mitte * (1 - pf))) / pf) * B.Rotation -- Bild 1/pf kleiner, unten wird mit pf vergroessert
+			for _, g in d.glieder do
+				for _, e in g.teile do
+					e[3] = e[3] or e[1].Size
+					e[1].Size = e[3] * pf
+				end
+			end
+			d.prall = P.puff ~= 0
 		end
 		local welt = {}
 		local function gelenk(key)
@@ -1134,17 +1339,17 @@ RunService.RenderStepped:Connect(function(dtBild)
 		end
 		for key, g in d.glieder do
 			local j = gelenk(key)
-			local js = piv * CF(j.Position * skala) * j.Rotation
+			local js = piv * CF(j.Position * skala * pf) * j.Rotation
 			for _, e in g.teile do
 				table.insert(teile, e[1])
-				table.insert(ziele, js * e[2])
+				table.insert(ziele, js * (if pf == 1 then e[2] else CF(e[2].Position * pf) * e[2].Rotation))
 			end
 		end
 		if d.augen and (fern < WEITE_AUGEN or d.liderAn) then
 			local j = gelenk(d.augen.glied)
-			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala) * j.Rotation, skala, function(key)
+			liderSetzen(d, if fern < WEITE_AUGEN then P.lid else 0, piv * CF(j.Position * skala * pf) * j.Rotation, skala * pf, function(key)
 				local j2 = gelenk(key)
-				return piv * CF(j2.Position * skala) * j2.Rotation
+				return piv * CF(j2.Position * skala * pf) * j2.Rotation
 			end)
 		end
 	end

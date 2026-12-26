@@ -1,0 +1,186 @@
+{
+ "name": "Leuchtkrabbe",
+ "height_studs": 4.0,
+ "colors": 32,
+ "tris_raw": 7332,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 458,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 2483,
+   "neon": false
+  },
+  {
+   "mesh": "FuehlerL_Glow",
+   "tris": 50,
+   "neon": true
+  },
+  {
+   "mesh": "FuehlerL",
+   "tris": 252,
+   "neon": false
+  },
+  {
+   "mesh": "FuehlerR_Glow",
+   "tris": 50,
+   "neon": true
+  },
+  {
+   "mesh": "FuehlerR",
+   "tris": 252,
+   "neon": false
+  },
+  {
+   "mesh": "Head",
+   "tris": 330,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 266,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 266,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 260,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 260,
+   "neon": false
+  },
+  {
+   "mesh": "LegML",
+   "tris": 266,
+   "neon": false
+  },
+  {
+   "mesh": "LegMR",
+   "tris": 256,
+   "neon": false
+  },
+  {
+   "mesh": "ZangeL",
+   "tris": 900,
+   "neon": false
+  },
+  {
+   "mesh": "ZangeR",
+   "tris": 902,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  6.06,
+  5.98,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.653,
+    -0.33
+   ]
+  },
+  "FuehlerL": {
+   "parent": "Head",
+   "pivot": [
+    0.484,
+    -1.351,
+    0.218
+   ]
+  },
+  "FuehlerR": {
+   "parent": "Head",
+   "pivot": [
+    -0.484,
+    -1.351,
+    0.218
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.271,
+    0.08
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.621,
+    2.009,
+    -0.959
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.621,
+    2.009,
+    -0.959
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.463,
+    0.401,
+    -0.45
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.463,
+    0.401,
+    -0.45
+   ]
+  },
+  "LegML": {
+   "parent": "Body",
+   "pivot": [
+    0.857,
+    1.356,
+    -0.83
+   ]
+  },
+  "LegMR": {
+   "parent": "Body",
+   "pivot": [
+    -0.857,
+    1.006,
+    -0.814
+   ]
+  },
+  "ZangeL": {
+   "parent": "Body",
+   "pivot": [
+    0.99,
+    -0.733,
+    -0.73
+   ]
+  },
+  "ZangeR": {
+   "parent": "Body",
+   "pivot": [
+    -0.99,
+    -0.733,
+    -0.73
+   ]
+  }
+ }
+}

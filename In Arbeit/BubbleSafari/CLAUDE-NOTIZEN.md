@@ -394,8 +394,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Einbau `Bauen/StartSeiten.lua` (braucht `SeitenWechsel("gemalt")`), umschalten `Bauen/StartWechsel.lua` mit `"gemalt"`/`"alt"`. Unabhängig von `SeitenWechsel`. Alte Teile in `ServerStorage.StartLager`, nicht löschen. Wird `WeltenSeiten.lua` neu gebaut, danach auch `StartSeiten.lua` neu laufen lassen (die Stirnseiten der Schlucht-Stufen tragen ein `StartBild`).
 - Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 27.378 Teile, gemalt 27.054), Playtest 60 fps, 0 Fehler. Vorher/nachher: `Texturen/start_seiten/bilder/`.
 
-## Welten 7–12, Landschaft (23.12.2026; 7–9 offen, 10–12 gesperrt)
-- Vulkan z 6620, Gruselwald 7620, Gewitterberge 8620, Tiefsee-Graben 9620, Verwüstete Ruinen 10620, Void 11620–12620. Je 1000 lang, zwei Designs je Welt. 7–9 sind offen (siehe „Welten 7–9 offen“ am Ende), 10–12 warten auf ihre Tiere.
+## Welten 7–12, Landschaft (23.12.2026; 7–10 offen, 11–12 gesperrt)
+- Vulkan z 6620, Gruselwald 7620, Gewitterberge 8620, Tiefsee-Graben 9620, Verwüstete Ruinen 10620, Void 11620–12620. Je 1000 lang, zwei Designs je Welt. 7–9 sind offen (siehe „Welten 7–9 offen“ am Ende), 10 seit 26.12.2026 (siehe „Tiefsee-Pets + Welt 10 offen“), 11–12 warten auf ihre Tiere.
 - Bilder: `Texturen/neue_welten_boden.py` (z = 6620 + lokal), `neue_welten_seiten.py` (z = 6660 + lokal), `neue_himmel.py`; Ausgabe + `ids.json` in `Texturen/neue_welten/`. Modelle: `Blender/_Skripte/voxel_neue_welten.py -- <ausgabe> <welt>` (Label `G` = eigenes Neon-Teil `_G`); FBX in `Blender/BubbleSafari/NeueWelten/`.
 - Einbau: `Bauen/NeueWelten.lua` (nach `Map.lua` + `WeltenSeiten.lua`, wiederholbar, ~2.540 Teile in `Map.NeueWelten`; Asset-Id je Welt in `WELTEN`, neue Id = Vorlage wird neu geladen). Ein-/Ausbauen: `Bauen/NeueWeltenWechsel.lua` mit `"an"`/`"aus"`; altes Ende (Drachentor) in `ServerStorage.WeltenEndeAlt`, nicht löschen. Vor `SeitenWechsel("alt")` erst `"aus"`.
 - `WeltStimmung.client.lua`: Himmel, Licht, Teilchen, Sättigung je Welt nach Kamera-z (läuft nach allen Kamera-Skripten), schwebende Inseln/Quallen und Blitze über Tag `NeueWeltBewegt`. Bei z < 6620 alles wieder wie vorher. Himmel-Seite `Bk` zeigt in Flugrichtung +Z.
@@ -430,13 +430,13 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Tiere der Welten 7–12: Bild-Prompts (23.12.2026)
 - `Konzepte/prompts_welten_7_12.py` erzeugt `Konzepte/prompts-welten-7-12/` (je Welt `prompt-*.txt` + `vorlage-*.png`, Stil-Vorbild, `ANLEITUNG.md` mit Tabelle aller 42 Tiere, Seltenheiten und Dateinamen). 7 Tiere pro Welt, ein Blatt pro Tier (kein eigenes Detailblatt).
 - Mythisch = Boss aus `tiere-bosse-7-12.webp`. Neu dazu (Vorschlag, vom User noch nicht bestätigt): Laternen-Ratte, Blitz-Igel, Leucht-Krabbe, Tempel-Affe, Riss-Rochen. **Vulkan geändert (User, 23.12.2026):** Titan raus (sah aus wie der Salamander), Phönix = mythisch/Boss, Nashorn legendär, neu Magma-Raptor episch (`prompt-07-vulkan-magmaraptor.txt`, Einzelblatt; Tierart mein Vorschlag).
-- **Tiefsee geändert (User, 26.12.2026):** Krake = mythisch/Boss, Anglerfisch raus, Panzerhai legendär, neu Stachel-Seedrache episch (Riesen-Seepferd, Pflaume/Orange; Tierart mein Vorschlag). Prompt 10 an den User geschickt, Bilder fehlen noch.
+- **Tiefsee geändert (User, 26.12.2026):** Krake = mythisch/Boss, Anglerfisch raus, Panzerhai legendär, neu Stachel-Seedrache episch (Riesen-Seepferd, Pflaume/Orange; Tierart mein Vorschlag). Alle 7 gebaut und im Spiel (26.12.2026).
 - Fertige Blätter erwartet als `Konzepte/ansichten-<tier>.webp`, danach Bau wie die ersten 42 Pets.
 
 ## Rebirth (23.12.2026)
 - **Regeln (User):** 10 Rebirths, x2 bis x1024 Geld (Gesamtwert, nicht multipliziert). Nur Geld + Stärke (Stufe/XP) fangen neu an; Tiere, Seifen, Gerät, Plätze, Index bleiben. Überspringen mit Robux, jedes Mal teurer; beim Kauf bleiben auch Geld + Stärke.
 - **Daten:** `D.REBIRTH` in `Daten.lua` (mult, preis, robux, farbe), Spielstand-Feld `Rebirth`, Attribut `Rebirth`. `S.geldFaktor` = Rebirth x Pass „x2 Geld“.
-- **Preise** (seit Öffnung der Welten 7–9) 500M, 2,5T, 20T, 120T, 500T, 1,5Qa, 4,5Qa, 12Qa, 35Qa, 100Qa aus `Werkzeuge/rebirth_simulation.py` (ca. 15 h gut gespielt). Neu rechnen, sobald Welt 10–12 öffnen.
+- **Preise** (seit Öffnung von Welt 10, 26.12.2026) 500M, 12T, 120T, 750T, 3Qa, 9Qa, 28Qa, 75Qa, 220Qa, 650Qa aus `Werkzeuge/rebirth_simulation.py` (ca. 15 h gut gespielt). Neu rechnen, sobald Welt 11–12 öffnen.
 - **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (am 23.12.2026 per Open Cloud angelegt, Bilder `UI/kauf/Rebirth*.png` aus `UI/rebirth_kaufbilder.py`).
 - **Dateien:** Server.server.lua (Remote `Rebirth`, Schild über dem Kopf), Shop.server.lua (Kauf), `RebirthFenster.client.lua` (Knopf, Fenster, Feier; hört auf `RebirthFertig`).
 - **Test:** erst `TestStand` setzen (Speichern aus), dann Server-Attribute `DevGeld`, `DevRebirth`, `TestKauf` = "Rebirth1" … "Rebirth10".
@@ -564,3 +564,13 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Kleine einfache Blöcke zusammenfassen lohnt nicht (gemessen):** alle 4.692 Tropfen + 10.842 Mini-Deko-Teile in `Map.Tal` testweise ganz entfernt → Draw Calls unverändert (927), Dreiecke Start 2,2 → 2,1 Mio, CPU/GPU nur ~0,3–0,5 ms. Roblox bündelt einfache Parts selbst; eigene Meshes daraus gäben eher mehr Draw Calls. Wände/Boden sind schon große Einzelblöcke mit Textur (200 Studs).
 - **Tier-Schatten nach Entfernung:** `StarterPlayerScripts/TierSchatten.client.lua` (nur lokal, alle `PetIdle`-Modelle): < 50 Studs alle Teile, < 125 nur `Koerper`/`WingL`/`WingR`, sonst keiner; `_Glow`-Teile nie. Grund: Gehege-Tiere waren am Start 959k von 1.919k Schatten-Dreiecken. Vorher → nachher: Start 1,92 → 1,12 Mio (683 → 283 Draw Calls), Event-Platz 2,16 → 1,82 Mio (~880 → 495). Direkt am vollen Gehege 2,0 Mio (kein Vorher-Wert). CPU/GPU-Zeit am PC unverändert.
 - **Lauftempo:** `StarterPlayer.CharacterWalkSpeed` = 26 (vorher 16, Place-Einstellung); Ersatzwert `gespeichertTempo` in `Client.client.lua` mitziehen.
+
+## Tiefsee-Pets + Welt 10 offen (26.12.2026, Place-Version 261, nicht veröffentlicht)
+- 7 Tiere: Leucht-Krabbe, Stachel-Kugelfisch (gewöhnlich), Korallen-Schildkröte (ungewöhnlich), Riesenaal (selten), Stachel-Seedrache (episch), Panzerhai (legendär), Krake (mythisch/Boss). Modelle und Umriss-Werte: `Blender/README.md`, Bild `Blender/BubbleSafari/Pets/tiefsee_uebersicht.png`.
+- Asset-IDs: Krabbe 92658360291596, Kugelfisch 112138527550892, Schildkröte 134967428165944, Aal 73604163603774, Seedrache 89152019424316, Hai 85932230084104, Krake 114695418660596. Welt-Symbole Atlas 4: 88814307607774 (`UI/biom_icons.py`).
+- Welt 10 in `Daten.lua`: z 8420–9420, basis 16e6, Index-Belohnung 2,5T. Rebirth-Preise 2–10 dafür erhöht (Zeitkurve wie vorher, 37–904 min laut Simulation).
+- Neue Gesten in `PetIdle`: winken, scherentanz, aufpusten (Teile wachsen über `P.puff`), pirouette, einziehen, aufbluehen, stromschlag (Licht flackert, `FLACKERT`), wogen, haiangriff, tentakelsturm, umklammern, tentakeltanz. Neuer Gang `kriech` (Krake läuft auf den Armen), Kugelfisch + Seedrache schweben.
+- Falle Augen: bei der Krabbe sitzen die Augen auf den Stielen (`Fuehler*`), `pet_augen.py` zählt sie deshalb zum Kopf.
+- Mutationsfarben für alle 7 (42 Bilder, 70 Arten insgesamt).
+- Geprüft: Gehen + eigene Gesten aller 7, echter Wurf bis in die Tiefsee, Enthüllung (Größe „gross“), Regenbogen im Spiel, Index, Chancen, Regler, Tierschau, Gehege; 60 fps (längstes Bild 59 ms), keine Skriptfehler. Meldungen „No asset content representation“ kommen, solange Roblox neue Bilder noch umrechnet. Nicht geprüft: Handy, zwei Spieler.
+- Testaufnahme (`video_capture`) endet nach 30 s; mehrere Enthüllungen auf mehrere Aufnahmen verteilen. `_G` aus Spielskripten ist in `execute_luau` nicht sichtbar → auf Attribut `RevealMessung` warten.

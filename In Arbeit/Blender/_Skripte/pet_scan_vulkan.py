@@ -18,9 +18,14 @@ B = {  # Spaltengrenzen front/side/back/q34 (Originalpixel), Boden (Zeile unter 
  "sturmfalke": ((0, 411, 807, 1248, 1668), 436, (1148, 536, 1425, 857)), "blitzigel": ((0, 365, 848, 1208, 1668), 424, (1172, 536, 1425, 856)),
  "donnerwidder": ((0, 386, 830, 1220, 1668), 428, (1182, 538, 1424, 853)), "blitzpanther": ((0, 314, 869, 1182, 1670), 436, (1195, 538, 1425, 857)),
  "sturmstier": ((0, 333, 848, 1167, 1670), 431, (1195, 539, 1428, 857)), "donnerdrache": (((0, 432), (413, 829), (814, 1219), (1216, 1668)), 443, (1192, 531, 1431, 855)),
- "wolkengreif": (((0, 423), (423, 852), (828, 1230), (1221, 1668)), 428, (1198, 531, 1440, 838))}
+ "wolkengreif": (((0, 423), (423, 852), (828, 1230), (1221, 1668)), 428, (1198, 531, 1440, 838)),
+ # Tiefsee-Graben (Welt 10)
+ "stachelkugelfisch": ((0, 425, 835, 1250, 1670), 416, (1170, 541, 1427, 857)), "leuchtkrabbe": ((0, 404, 806, 1215, 1670), 404, (1155, 540, 1425, 855)),
+ "korallenschildkroete": ((0, 358, 840, 1204, 1670), 416, (1151, 537, 1426, 849)), "panzerhai": ((0, 318, 868, 1190, 1670), 430, (1165, 541, 1427, 857)),
+ "riesenaal": (((0, 297), (293, 896), (896, 1200), (1200, 1670)), 434, (1168, 541, 1427, 857)), "seedrache": ((0, 380, 790, 1200, 1670), 446, (1197, 541, 1427, 857)),
+ "krake": ((0, 404, 800, 1216, 1670), 444, (1178, 541, 1440, 858))}
 WEISS = {"donnerwidder", "wolkengreif"}                                             # weisses Fell: nur ganz reiner Hintergrund gilt als Luecke
-WEG = {"wolkengreif": (("back", 820, 230, 852, 340), ("back", 1215, 290, 1232, 428), ("side", 829, 60, 852, 210))}   # Stuecke der Nachbaransicht
+WEG = {"riesenaal": (("side", 293, 260, 298, 434),), "wolkengreif": (("back", 820, 230, 852, 340), ("back", 1215, 290, 1232, 428), ("side", 829, 60, 852, 210))}   # Stuecke der Nachbaransicht
 def label(m):
     """4er-Nachbarschaft ueber Zeilenlaeufe (schnell, ohne scipy)."""
     el = [0]; L = np.zeros(m.shape, np.int32); alt = []

@@ -45,13 +45,14 @@ K.PERSON = {
 	Lavasalamander = "verspielt", Magmakaefer = "schuechtern", Flammenschlange = "wild", Feuerwolf = "wild", Magmaraptor = "wild", Obsidiannashorn = "stolz", Phoenix = "stolz",
 	Kuerbisfledermaus = "verspielt", Laternenratte = "schuechtern", Geistereule = "magisch", Schattenwolf = "wild", Fluchbaumbaer = "wild", Geisterpferd = "stolz", Skeletthirsch = "magisch",
 	Sturmfalke = "stolz", Blitzigel = "schuechtern", Donnerwidder = "stolz", Blitzpanther = "wild", Sturmstier = "wild", Donnerdrache = "wild", Wolkengreif = "stolz",
+	Leuchtkrabbe = "schuechtern", Stachelkugelfisch = "wild", Korallenschildkroete = "verschlafen", Riesenaal = "wild", Seedrache = "stolz", Panzerhai = "wild", Krake = "wild",
 	Lebkuchenaffe = "verspielt", Geschenkmimik = "wild", Krampusziege = "wild", Zuckersaebelzahn = "wild", Frostmammut = "stolz", Frostzerberus = "wild",
 }
-K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3, Kuerbisfledermaus = 0.3 } -- bleibt in der Luft, Hoehe in Koerperhoehen
+K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3, Kuerbisfledermaus = 0.3, Stachelkugelfisch = 0.3, Seedrache = 0.25 } -- bleibt in der Luft, Hoehe in Koerperhoehen
 K.LAUT = { -- Tierlaut (PetRevealSound) und Tonhoehe
-	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte Blitzigel Lebkuchenaffe", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
-	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule Sturmfalke Wolkengreif", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer Donnerwidder Blitzpanther Sturmstier Donnerdrache Geschenkmimik Krampusziege Zuckersaebelzahn Frostmammut Frostzerberus",
-	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete Geisterpferd Skeletthirsch",
+	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte Blitzigel Lebkuchenaffe Leuchtkrabbe Stachelkugelfisch", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
+	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule Sturmfalke Wolkengreif", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer Donnerwidder Blitzpanther Sturmstier Donnerdrache Riesenaal Seedrache Panzerhai Krake Geschenkmimik Krampusziege Zuckersaebelzahn Frostmammut Frostzerberus",
+	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete Geisterpferd Skeletthirsch Korallenschildkroete",
 }
 do
 	local l = {}
@@ -67,6 +68,13 @@ K.AUGEN = { -- vier Augen = zwei Koepfe: 1 und 2 an Head, 3 und 4 an Head2 (Zerb
 	Zuckersaebelzahn = { { 0.131, 0.1371, -0.6587, 0.1399, 0.1048, 0.4775, -0.0273, -0.8782 }, { -0.131, 0.1374, -0.681, 0.1404, 0.1044, -0.4824, -0.0253, -0.8756 }, fell = rgb(55, 50, 63) },
 	Frostmammut = { { 0.1273, 0.1728, -0.4015, 0.0824, 0.0669, 0.3939, 0.0841, -0.9153 }, { -0.1121, 0.1676, -0.4014, 0.0835, 0.0659, -0.3963, 0.085, -0.9142 }, fell = rgb(168, 147, 140) },
 	Frostzerberus = { { 0.0915, 0.2513, -0.4879, 0.101, 0.0783, 0.483, -0.0358, -0.8749 }, { -0.092, 0.2513, -0.4872, 0.1011, 0.0783, -0.4843, -0.036, -0.8742 }, { -0.3598, 0.1552, -0.5253, 0.0815, 0.0658, -0.1438, -0.1003, -0.9845 }, { -0.4835, 0.1552, -0.4355, 0.0815, 0.0658, -0.8919, -0.1003, -0.441 }, { 0.4835, 0.1552, -0.4354, 0.0815, 0.0658, 0.8919, -0.1003, -0.441 }, { 0.3598, 0.1552, -0.5254, 0.0815, 0.0658, 0.1438, -0.1003, -0.9845 }, fell = rgb(59, 54, 72) },
+	Leuchtkrabbe = { { 0.1742, 0.1617, -0.4422, 0.1854, 0.1928, 0.2948, 0.024, -0.9552 }, { -0.1742, 0.1617, -0.4422, 0.1854, 0.1928, -0.2948, 0.024, -0.9552 }, fell = rgb(26, 36, 80) }, -- Stielaugen: an FuehlerR und FuehlerL
+	Stachelkugelfisch = { { 0.1626, 0.0038, -0.4427, 0.1645, 0.1728, 0.3077, 0.1087, -0.9452 }, { -0.1626, 0.0038, -0.4427, 0.1645, 0.1728, -0.3077, 0.1087, -0.9452 }, fell = rgb(70, 68, 172) },
+	Korallenschildkroete = { { 0.1205, -0.1247, -0.4986, 0.1005, 0.066, 0.4443, -0.0103, -0.8958 }, { -0.1205, -0.1247, -0.4986, 0.1005, 0.066, -0.4444, -0.0103, -0.8958 }, fell = rgb(56, 178, 146) },
+	Riesenaal = { { 0.1319, 0.1323, -0.7913, 0.1471, 0.1008, 0.3636, 0.0545, -0.93 }, { -0.1591, 0.129, -0.7931, 0.1453, 0.1018, -0.3583, 0.0449, -0.9325 }, fell = rgb(70, 88, 220) },
+	Seedrache = { { 0.1002, 0.1864, -0.2055, 0.1206, 0.0854, 0.3697, -0.0188, -0.929 }, { -0.0952, 0.1878, -0.2049, 0.123, 0.0863, -0.3722, -0.0257, -0.9278 }, fell = rgb(168, 52, 114) },
+	Panzerhai = { { 0.1898, 0.0278, -0.4553, 0.1171, 0.0809, 0.4632, -0.1006, -0.8805 }, { -0.1899, 0.0278, -0.4552, 0.1171, 0.0809, -0.4634, -0.1006, -0.8804 }, fell = rgb(47, 79, 138) },
+	Krake = { { 0.1023, 0.0858, -0.2798, 0.0955, 0.0663, 0.4055, -0.0701, -0.9114 }, { -0.0983, 0.0891, -0.2795, 0.0939, 0.0656, -0.4074, -0.059, -0.9114 }, fell = rgb(68, 100, 240) },
 	Sturmfalke = { { 0.0809, 0.2515, -0.4111, 0.0934, 0.0708, 0.3941, -0.0495, -0.9177 }, { -0.0809, 0.2517, -0.4087, 0.0933, 0.0708, -0.3933, -0.0504, -0.918 }, fell = rgb(133, 135, 162) },
 	Blitzigel = { { 0.1424, -0.0151, -0.5187, 0.1176, 0.0697, 0.5215, 0.0652, -0.8508 }, { -0.1434, -0.0156, -0.519, 0.1169, 0.0697, -0.5159, 0.0582, -0.8546 }, fell = rgb(85, 104, 184) },
 	Donnerwidder = { { 0.0846, 0.1583, -0.4208, 0.0813, 0.0687, 0.3591, -0.0367, -0.9326 }, { -0.0847, 0.1585, -0.4212, 0.0813, 0.0686, -0.3585, -0.0359, -0.9328 }, fell = rgb(218, 218, 234) },

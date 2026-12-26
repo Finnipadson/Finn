@@ -24,7 +24,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Phase 2 – Sammeln (28.11.2026; x2-Klick noch prüfen, Detail-Runde offen)
 - [ ] Phase 3 – Mischkessel + Biome 4–6
 - [ ] Phase 4 – Korallenriff, Wolkenreich, Event „Schaumparty“
-- [x] Landschaft der Welten 7–12 gebaut: Vulkan, Gruselwald, Gewitterberge, Tiefsee-Graben, Ruinen, Void (23.12.2026; 7–9 offen, 10–12 gesperrt)
+- [x] Landschaft der Welten 7–12 gebaut: Vulkan, Gruselwald, Gewitterberge, Tiefsee-Graben, Ruinen, Void (23.12.2026; 7–10 offen, 11–12 gesperrt)
 - [x] 7 Vulkan-Pets in Blender gebaut (23.12.2026)
 - [x] Vulkan-Pets: Animationen und Import ins Spiel (23.12.2026, in der Tierschau zu sehen)
 - [x] Vulkan-Pets: Mutationsfarben (23.12.2026)
@@ -32,14 +32,15 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Gruselwald-Pets: Animationen, Import ins Spiel, Mutationsfarben (23.12.2026)
 - [x] 7 Gewitterberge-Pets: Blender-Modelle, Animationen, Import ins Spiel, Mutationsfarben (23.12.2026)
 - [x] Welten 7–9 (Vulkan, Gruselwald, Gewitterberge) geöffnet, Rebirth-Preise neu gerechnet (23.12.2026)
-- [ ] Tiere für Welt 10–12, dann öffnen
+- [x] 7 Tiefsee-Pets: Blender-Modelle, Animationen, Mutationsfarben; Welt 10 geöffnet, Rebirth-Preise neu gerechnet (26.12.2026)
+- [ ] Tiere für Welt 11–12, dann öffnen
 - [x] Nach dem Fang vor dem eigenen Gehege, Tier in der Hand (23.12.2026)
 - [ ] Shop-Ausbau: neuer Look, Glücks-Puster, Schatztruhe, Verschenken gebaut (23.12.2026); Artikel angelegt; Winterkugel mit 6 Tieren eingebaut (Robux-Artikel angelegt 24.12.2026); offen: Test zu zweit, Handy (`Konzepte/shop-erweiterung-plan.md`)
 - [x] Event-Platz auf der Wiese (große Winterkugel, 6 Tiere, Pfotenfeld öffnet den Shop), Tierschau-Feld nur für den Besitzer (24.12.2026)
 - [x] Farben aller Welten repariert (waren durch zu kleine Farbbilder grau) (24.12.2026)
 - [x] Rebirth-System x2 bis x1024 (23.12.2026)
 - [x] 10 Robux-Artikel zum Überspringen der Rebirths anlegen
-- [ ] Tiere der Welten 10–12 (21 Stück): Bild-Prompts fertig, Bilder fehlen noch (Welt 10 zuerst, Boss = Krake)
+- [ ] Tiere der Welten 11–12 (14 Stück): Bild-Prompts fertig, Bilder fehlen noch
 - [x] Pilzwald aufgewertet: Mondnacht, Riesenpilze, Pilzhäuser, Hängebrücken (Probe, 23.12.2026)
 - [x] Alle alten Welten aufgewertet: Wiese, Sumpf, Wüste, Schnee, Kristallhöhle (23.12.2026)
 - [x] Wüste, Schnee und Kristallhöhle auf je 1000 gekürzt (23.12.2026)

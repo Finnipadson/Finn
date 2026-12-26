@@ -130,7 +130,7 @@ function A.neu(modell, art)
 		mitte = if daten.w then h / 2 - 0.0 else lo.Y + self.H / 2
 		for i, a in ipairs(daten) do
 			local n = V(a[6], a[7], a[8]).Unit
-			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if g.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil })
+			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if art == "Leuchtkrabbe" and g.FuehlerL then (if a[1] > 0 then "FuehlerR" else "FuehlerL") elseif g.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil })
 		end
 	else
 		for _, e in self.teile do
@@ -275,13 +275,19 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(rad(2.5 * sin(t * 9.1) + d.lose * 0.3), rad(2.5 * sin(t * 6.7 + 1) + d.schwG * 0.4), rad(2.5 * sin(t * 11.3)))
 	elseif key:sub(1, 6) == "Antenn" or key:sub(1, 7) == "Fuehler" then
 		return CFrame.Angles(rad(5 * sin(t * 2.3 + s) + d.ohr * 0.8), 0, rad(s * (4 * sin(t * 1.7) + 6 * P.ohr)))
+	elseif key:sub(1, 3) == "Arm" and self.art == "Krake" then -- Krakenarme: Welle reihum, aufliegende Arme nur zur Seite
+		local ph = t * 1.7 + j.dp.X * 2.1 + j.dp.Z * 1.3
+		local frei = #key > 4
+		return CFrame.Angles(if frei then rad(4 * sin(ph) - 10 * P.schlag) else 0, rad(4 * sin(ph * 0.8 + 1) + d.schwG * 0.2), rad(if frei then s * (5 * sin(ph + 0.7) + 14 * P.flug * P.schlag) else 0))
+	elseif key == "Flosse" then
+		return CFrame.Angles(0, rad(d.schwG * 0.15), rad(3 * sin(t * 1.6) + d.schwG * 0.3))
 	elseif key:sub(1, 3) == "Arm" then
 		return CFrame.Angles(rad(3 * sin(t * 1.4 + s) - 12 * P.schlag), rad(s * 3 * sin(t * 1.1)), 0)
 	elseif key:sub(1, 5) == "Lampe" or key == "Laterne" then
 		return CFrame.Angles(rad(6 * sin(t * 1.9) + d.lose * 0.5), 0, rad(6 * sin(t * 1.5 + s) + d.schwG * 0.4))
 	elseif key:sub(1, 7) == "Flipper" then
 		return CFrame.Angles(rad((P.b[key] or 0) * 0.5), 0, rad(s * (5 * sin(t * 1.6) + 26 * P.schlag * sin(self.fluegel) + 0.7 * d.flug)))
-	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Maehne" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" or key == "Stacheln" then -- lose Teile wackeln nach
+	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Maehne" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" or key == "Stacheln" or key == "Korallen" then -- lose Teile wackeln nach
 		return CFrame.new(0, -d.lose * self.H * 0.0011, 0) * CFrame.Angles(rad(d.lose * 0.22), 0, rad(d.schwG * 0.12))
 	end
 	return nil

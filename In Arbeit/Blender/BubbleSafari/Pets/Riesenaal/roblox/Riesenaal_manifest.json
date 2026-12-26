@@ -1,0 +1,139 @@
+{
+ "name": "Riesenaal",
+ "height_studs": 4.0,
+ "colors": 24,
+ "tris_raw": 7072,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 98,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 814,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 152,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 152,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 162,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2126,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 580,
+   "neon": false
+  },
+  {
+   "mesh": "Neck_Glow",
+   "tris": 120,
+   "neon": true
+  },
+  {
+   "mesh": "Neck",
+   "tris": 1294,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 98,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 800,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 506,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.02,
+  7.07,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.001,
+    -1.546,
+    -1.564
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.734,
+    -2.782,
+    0.21
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.652,
+    -2.792,
+    0.28
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.03,
+    -1.927,
+    0.911
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.054,
+    -2.206,
+    0.153
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.133,
+    -1.712,
+    -0.989
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.214,
+    0.33,
+    -1.381
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.846,
+    1.861,
+    -1.206
+   ]
+  }
+ }
+}

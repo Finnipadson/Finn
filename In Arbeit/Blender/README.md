@@ -179,3 +179,6 @@ Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es ze
 - `_petkit._reg_fein`: feinere Überlagerung beim Messen seit 23.12. (rund +0,3 bis 2 Punkte); ältere Werte sind mit der groben Suche gemessen.
 - `passform=dict(paare=True)` hält linke/rechte Teile gleich; `keep=[(Teil, Faktor)]`: kleiner Faktor = Teil bleibt wie gebaut. `PASSFORM=0` zeigt die rohe Form. `blick(..., vor=4.5)` hebt Augen vor das Fell. `OHNE=tail` misst ohne Schweif.
 - Gelenke, Rückseiten-Prüfung, Export und Mutationsfarben: erledigt (23.12.2026), Dateien in `<Name>/roblox/`.
+
+**Tiefsee-Pets, Welt 10 (26.12.2026):** `BubbleSafari/Pets/{Leuchtkrabbe,Stachelkugelfisch,Korallenschildkroete,Riesenaal,Seedrache,Panzerhai,Krake}`, Baukasten `Pets/_tiefsee.py`, Übersicht `_Skripte/pet_tiefsee_uebersicht.py`, Export aller Dateien + Rückseiten-Bild: `_Skripte/pet_export.sh <Ordner> …`.
+Umriss vorne/hinten/Seite: Kugelfisch 96/96/96, Krabbe 92/89/93 (Blatt lässt hinten die Scheren weg), Schildkröte 93/92/93, Hai 96/94/96, Aal 93/91/91, Seedrache 92/94/95, Krake 91/90/92.

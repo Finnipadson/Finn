@@ -12,6 +12,7 @@ for o in bpy.data.objects:
     for v in o.data.vertices:
         w = W @ v.co
         for i in range(3): lo[i] = min(lo[i], w[i]); hi[i] = max(hi[i], w[i])
+    if NAME == "Leuchtkrabbe" and teil.startswith("Fuehler"): teil = KOPF  # Stielaugen
     if teil != KOPF and not (ZWEI and teil in ZWEI): continue
     for p in o.data.polygons:
         m = o.data.materials[p.material_index]; (F3 if DREI and teil == 'HeadL' else F2 if teil == 'HeadR' else F).append((m.name.split("_", 1)[-1].split(".")[0], [W @ o.data.vertices[i].co for i in p.vertices], (W.to_3x3() @ p.normal).normalized(), p.area, tuple(srgb(c) for c in tuple(m["bk_color"])[:3]) if m.get("bk_color") is not None else None))
