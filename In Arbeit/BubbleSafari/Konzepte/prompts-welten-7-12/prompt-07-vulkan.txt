@@ -46,7 +46,9 @@ CONSISTENCY - CHECK EVERY IMAGE BEFORE FINISHING IT:
 1. Same pet in every view and box, with the COUNTS listed for it - count them in every view.
 2. The pet is symmetric left/right unless ASYMMETRIC is listed. The pet's LEFT = image RIGHT in FRONT, image LEFT in BACK, near side in SIDE.
 3. Same pose and same mouth, wing and tail state in every view. Identical proportions and heights in every view.
-4. The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
+4. The outline of the BACK view is the exact MIRROR IMAGE of the outline of the FRONT view: same width, same height, tail, fins, wings and
+   limbs at the same places. A tail or fin that is visible beside the body in BACK is also visible beside the body in FRONT.
+   The BACK view is a true, fully designed rear view; the TOP VIEW is a true top-down view of the same pose, not a 3/4 view.
 5. The SIDE view shows real depth and only the eyes of the near side.
 6. No particles, sparks, bubbles, floating objects, swirls, mist or smoke anywhere.
 7. Nothing cut off by the border, nothing overlaps; wings, horns and tails fit completely inside their view.
