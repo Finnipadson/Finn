@@ -2,21 +2,21 @@
  "name": "Magmaraptor",
  "height_studs": 4.0,
  "colors": 34,
- "tris_raw": 10167,
+ "tris_raw": 11046,
  "parts": [
   {
    "mesh": "ArmL",
-   "tris": 524,
+   "tris": 526,
    "neon": false
   },
   {
    "mesh": "ArmR",
-   "tris": 518,
+   "tris": 520,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 1474,
+   "tris": 1758,
    "neon": false
   },
   {
@@ -26,47 +26,47 @@
   },
   {
    "mesh": "Head",
-   "tris": 2084,
+   "tris": 2226,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 402,
+   "tris": 403,
    "neon": false
   },
   {
    "mesh": "LegL_Glow",
-   "tris": 206,
+   "tris": 219,
    "neon": true
   },
   {
    "mesh": "LegL",
-   "tris": 1028,
+   "tris": 1043,
    "neon": false
   },
   {
    "mesh": "LegR_Glow",
-   "tris": 138,
+   "tris": 159,
    "neon": true
   },
   {
    "mesh": "LegR",
-   "tris": 985,
+   "tris": 1001,
    "neon": false
   },
   {
    "mesh": "Neck",
-   "tris": 1036,
+   "tris": 1173,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1390,
+   "tris": 1626,
    "neon": false
   },
   {
    "mesh": "Tail2",
-   "tris": 348,
+   "tris": 354,
    "neon": false
   }
  ],

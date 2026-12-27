@@ -2,21 +2,21 @@
  "name": "Fluchbaumbaer",
  "height_studs": 4.0,
  "colors": 34,
- "tris_raw": 18797,
+ "tris_raw": 19856,
  "parts": [
   {
    "mesh": "ArmL",
-   "tris": 1876,
+   "tris": 1962,
    "neon": false
   },
   {
    "mesh": "ArmR",
-   "tris": 1873,
+   "tris": 1953,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 3699,
+   "tris": 4170,
    "neon": false
   },
   {
@@ -31,12 +31,12 @@
   },
   {
    "mesh": "GeweihL",
-   "tris": 866,
+   "tris": 871,
    "neon": false
   },
   {
    "mesh": "GeweihR",
-   "tris": 864,
+   "tris": 872,
    "neon": false
   },
   {
@@ -46,7 +46,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 1924,
+   "tris": 2116,
    "neon": false
   },
   {
@@ -61,12 +61,12 @@
   },
   {
    "mesh": "LegL",
-   "tris": 1506,
+   "tris": 1561,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 1500,
+   "tris": 1574,
    "neon": false
   }
  ],

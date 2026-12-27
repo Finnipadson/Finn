@@ -2,16 +2,16 @@
  "name": "Magmakaefer",
  "height_studs": 4.0,
  "colors": 23,
- "tris_raw": 10940,
+ "tris_raw": 11865,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 1512,
+   "tris": 1603,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 4913,
+   "tris": 5500,
    "neon": false
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 1858,
+   "tris": 2089,
    "neon": false
   },
   {
@@ -41,12 +41,12 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 318,
+   "tris": 312,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 326,
+   "tris": 336,
    "neon": false
   },
   {
@@ -56,12 +56,12 @@
   },
   {
    "mesh": "LegML",
-   "tris": 308,
+   "tris": 310,
    "neon": false
   },
   {
    "mesh": "LegMR",
-   "tris": 300,
+   "tris": 307,
    "neon": false
   },
   {

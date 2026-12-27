@@ -2,16 +2,16 @@
  "name": "Obsidiannashorn",
  "height_studs": 4.0,
  "colors": 21,
- "tris_raw": 10865,
+ "tris_raw": 11641,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 1813,
+   "tris": 1831,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 2195,
+   "tris": 2580,
    "neon": false
   },
   {
@@ -26,32 +26,32 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 64,
+   "tris": 62,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1266,
+   "tris": 1430,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1358,
+   "tris": 1418,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1292,
+   "tris": 1328,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1262,
+   "tris": 1311,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1356,
+   "tris": 1422,
    "neon": false
   },
   {

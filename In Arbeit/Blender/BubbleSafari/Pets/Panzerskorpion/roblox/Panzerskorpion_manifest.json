@@ -2,16 +2,16 @@
  "name": "Panzerskorpion",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 14171,
+ "tris_raw": 15374,
  "parts": [
   {
    "mesh": "ArmL_Glow",
-   "tris": 225,
+   "tris": 226,
    "neon": true
   },
   {
    "mesh": "ArmL",
-   "tris": 433,
+   "tris": 443,
    "neon": false
   },
   {
@@ -21,12 +21,12 @@
   },
   {
    "mesh": "ArmR",
-   "tris": 443,
+   "tris": 452,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 5831,
+   "tris": 6485,
    "neon": false
   },
   {
@@ -36,47 +36,47 @@
   },
   {
    "mesh": "Head",
-   "tris": 3472,
+   "tris": 3830,
    "neon": false
   },
   {
    "mesh": "Leg1L",
-   "tris": 216,
+   "tris": 221,
    "neon": false
   },
   {
    "mesh": "Leg1R",
-   "tris": 224,
-   "neon": false
-  },
-  {
-   "mesh": "Leg2L",
-   "tris": 236,
-   "neon": false
-  },
-  {
-   "mesh": "Leg2R",
-   "tris": 226,
-   "neon": false
-  },
-  {
-   "mesh": "Leg3L",
-   "tris": 236,
-   "neon": false
-  },
-  {
-   "mesh": "Leg3R",
    "tris": 228,
    "neon": false
   },
   {
+   "mesh": "Leg2L",
+   "tris": 241,
+   "neon": false
+  },
+  {
+   "mesh": "Leg2R",
+   "tris": 232,
+   "neon": false
+  },
+  {
+   "mesh": "Leg3L",
+   "tris": 246,
+   "neon": false
+  },
+  {
+   "mesh": "Leg3R",
+   "tris": 236,
+   "neon": false
+  },
+  {
    "mesh": "Leg4L",
-   "tris": 252,
+   "tris": 255,
    "neon": false
   },
   {
    "mesh": "Leg4R",
-   "tris": 240,
+   "tris": 244,
    "neon": false
   },
   {
@@ -86,7 +86,7 @@
   },
   {
    "mesh": "Tail",
-   "tris": 1274,
+   "tris": 1384,
    "neon": false
   }
  ],

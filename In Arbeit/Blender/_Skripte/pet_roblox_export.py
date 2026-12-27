@@ -91,7 +91,7 @@ def nur_sichtbare(faces, m=48):
             if z[-1] > z[1]: f = (f[0], f[1], Q[::-1], f[3]); gedreht[0] += 1                       # Roblox zeichnet nur die Vorderseite: nach innen zeigende Flaechen umdrehen
             aus.append(f)
     return aus
-def rundum(alle, aus, richt=60, G=230):
+def rundum(alle, aus, richt=int(os.environ.get("RICHT", 60)), G=int(os.environ.get("RASTER", 230))):
     """Rundum-Blick auf das ganze Modell: jede Flaeche, die man aus einer Richtung wirklich sieht, muss von dieser Seite da sein (sonst Loch in Roblox)."""
     from mathutils.bvhtree import BVHTree
     import math
@@ -117,7 +117,18 @@ def rundum(alle, aus, richt=60, G=230):
         if nn.length < 1e-9: continue
         aus.append((f[0], f[1], [v + nn.normalized() * .0015 for v in T_], f[3])); neu += 1
     print("RUNDUM ergaenzt", neu); return aus
-if "--innen" not in argv: vorher = len(faces); alle = faces; faces = rundum(alle, nur_sichtbare(alle)); print("INNEN", vorher, "->", len(faces), "gedreht", gedreht[0])
+def flach(fl):
+    """Verdrehte (nicht ebene) Vielecke gleich in Dreiecke teilen: sonst teilt Blender sie spaeter anders als geprueft, und es bleibt ein Loch."""
+    from mathutils.geometry import tessellate_polygon
+    aus = []
+    for f in fl:
+        Q = f[2]; N = sum(((Q[j] - Q[0]).cross(Q[j + 1] - Q[0]) for j in range(1, len(Q) - 1)), Vector())
+        if len(Q) < 4 or N.length < 1e-9 or max(abs((v - Q[0]).dot(N.normalized())) for v in Q) < 2e-3: aus.append(f); continue
+        for i, j, k_ in tessellate_polygon([Q]):
+            T_ = [Q[i], Q[j], Q[k_]]; n = (T_[1] - T_[0]).cross(T_[2] - T_[0])
+            if n.length > 1e-9: aus.append((f[0], f[1], T_ if n.dot(N) >= 0 else T_[::-1], f[3]))
+    return aus
+if "--innen" not in argv: vorher = len(faces); alle = flach(faces); faces = rundum(alle, nur_sichtbare(alle)); print("INNEN", vorher, "->", len(faces), "gedreht", gedreht[0])
 
 # Farbfelder wie beim letzten Export belassen: die Mutationsbilder im Spiel sind umgefaerbte Paletten und passen nur bei gleicher Reihenfolge
 _alt = os.path.join(OUT, f"{NAME}_palette.png")

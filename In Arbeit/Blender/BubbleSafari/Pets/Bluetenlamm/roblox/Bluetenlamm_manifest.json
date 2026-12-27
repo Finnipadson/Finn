@@ -2,51 +2,51 @@
  "name": "Bluetenlamm",
  "height_studs": 4.0,
  "colors": 42,
- "tris_raw": 31945,
+ "tris_raw": 34896,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 10523,
+   "tris": 11625,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 476,
+   "tris": 497,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 476,
+   "tris": 482,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 12139,
+   "tris": 13336,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1362,
+   "tris": 1452,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1398,
+   "tris": 1506,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1282,
+   "tris": 1362,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1372,
+   "tris": 1460,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 2911,
+   "tris": 3168,
    "neon": false
   }
  ],

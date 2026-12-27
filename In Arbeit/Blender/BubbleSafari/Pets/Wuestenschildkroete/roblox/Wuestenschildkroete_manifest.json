@@ -2,36 +2,36 @@
  "name": "Wuestenschildkroete",
  "height_studs": 4.0,
  "colors": 42,
- "tris_raw": 18885,
+ "tris_raw": 20753,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 7127,
+   "tris": 8258,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 4198,
+   "tris": 4432,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1798,
+   "tris": 1919,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1842,
-   "neon": false
-  },
-  {
-   "mesh": "LegFL",
    "tris": 1958,
    "neon": false
   },
   {
+   "mesh": "LegFL",
+   "tris": 2088,
+   "neon": false
+  },
+  {
    "mesh": "LegFR",
-   "tris": 1910,
+   "tris": 2006,
    "neon": false
   }
  ],

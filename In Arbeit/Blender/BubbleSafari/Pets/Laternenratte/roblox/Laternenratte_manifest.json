@@ -2,21 +2,21 @@
  "name": "Laternenratte",
  "height_studs": 4.0,
  "colors": 27,
- "tris_raw": 13070,
+ "tris_raw": 14064,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 5498,
+   "tris": 6084,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 326,
+   "tris": 332,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 320,
+   "tris": 329,
    "neon": false
   },
   {
@@ -26,42 +26,42 @@
   },
   {
    "mesh": "Head",
-   "tris": 2290,
+   "tris": 2488,
    "neon": false
   },
   {
    "mesh": "Laterne_Glow",
-   "tris": 20,
+   "tris": 80,
    "neon": true
   },
   {
    "mesh": "Laterne",
-   "tris": 972,
+   "tris": 998,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 720,
+   "tris": 737,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 742,
+   "tris": 769,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 740,
+   "tris": 752,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 726,
+   "tris": 756,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 668,
+   "tris": 683,
    "neon": false
   }
  ],

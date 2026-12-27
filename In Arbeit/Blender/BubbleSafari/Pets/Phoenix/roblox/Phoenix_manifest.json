@@ -2,41 +2,41 @@
  "name": "Phoenix",
  "height_studs": 4.0,
  "colors": 24,
- "tris_raw": 12686,
+ "tris_raw": 13346,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3948,
+   "tris": 4321,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 2344,
+   "tris": 2495,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 832,
+   "tris": 846,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 834,
+   "tris": 844,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 888,
+   "tris": 914,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 1890,
+   "tris": 1946,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1950,
+   "tris": 1980,
    "neon": false
   }
  ],

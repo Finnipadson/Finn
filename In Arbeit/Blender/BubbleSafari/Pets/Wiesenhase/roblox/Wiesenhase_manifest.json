@@ -2,51 +2,51 @@
  "name": "Wiesenhase",
  "height_studs": 4.0,
  "colors": 41,
- "tris_raw": 22453,
+ "tris_raw": 24463,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 6330,
+   "tris": 6840,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 654,
+   "tris": 668,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 646,
+   "tris": 656,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 6887,
+   "tris": 7716,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1430,
+   "tris": 1567,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1456,
+   "tris": 1577,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1037,
+   "tris": 1087,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1035,
+   "tris": 1076,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 2959,
+   "tris": 3249,
    "neon": false
   }
  ],

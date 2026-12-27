@@ -2,61 +2,61 @@
  "name": "Panzerhai",
  "height_studs": 4.0,
  "colors": 37,
- "tris_raw": 14499,
+ "tris_raw": 15924,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 190,
+   "tris": 202,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 5462,
+   "tris": 6146,
    "neon": false
   },
   {
    "mesh": "Flosse",
-   "tris": 708,
+   "tris": 846,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 181,
+   "tris": 180,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2033,
+   "tris": 2250,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 624,
+   "tris": 640,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1096,
+   "tris": 1121,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1038,
+   "tris": 1093,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1182,
+   "tris": 1237,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 998,
+   "tris": 1040,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 900,
+   "tris": 1080,
    "neon": false
   }
  ],

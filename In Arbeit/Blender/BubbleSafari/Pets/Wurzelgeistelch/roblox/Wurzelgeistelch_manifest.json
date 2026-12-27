@@ -2,36 +2,36 @@
  "name": "Wurzelgeistelch",
  "height_studs": 4.0,
  "colors": 37,
- "tris_raw": 46040,
+ "tris_raw": 49335,
  "parts": [
   {
    "mesh": "AntlerL_Glow",
-   "tris": 216,
+   "tris": 225,
    "neon": true
   },
   {
    "mesh": "AntlerL",
-   "tris": 2028,
+   "tris": 2093,
    "neon": false
   },
   {
    "mesh": "AntlerR_Glow",
-   "tris": 216,
+   "tris": 219,
    "neon": true
   },
   {
    "mesh": "AntlerR",
-   "tris": 1988,
+   "tris": 2072,
    "neon": false
   },
   {
    "mesh": "Body_Glow",
-   "tris": 1218,
+   "tris": 1272,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 7494,
+   "tris": 8465,
    "neon": false
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 5434,
+   "tris": 5846,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "LampeL",
-   "tris": 352,
+   "tris": 354,
    "neon": false
   },
   {
@@ -71,52 +71,52 @@
   },
   {
    "mesh": "LampeR",
-   "tris": 352,
+   "tris": 354,
    "neon": false
   },
   {
    "mesh": "Laub",
-   "tris": 15873,
+   "tris": 16409,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 278,
+   "tris": 290,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 2675,
+   "tris": 3018,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 136,
+   "tris": 144,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 2340,
+   "tris": 2591,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 388,
+   "tris": 407,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 2070,
+   "tris": 2310,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 384,
+   "tris": 403,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 2082,
+   "tris": 2332,
    "neon": false
   }
  ],

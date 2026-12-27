@@ -2,26 +2,26 @@
  "name": "Edelsteinschildkroete",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 19087,
+ "tris_raw": 21798,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 400,
+   "tris": 402,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 8028,
+   "tris": 9523,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 160,
+   "tris": 179,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 3220,
+   "tris": 3627,
    "neon": false
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 1578,
+   "tris": 1761,
    "neon": false
   },
   {
@@ -41,7 +41,7 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 1600,
+   "tris": 1770,
    "neon": false
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 1598,
+   "tris": 1792,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "LegFR",
-   "tris": 1588,
+   "tris": 1802,
    "neon": false
   }
  ],
@@ -74,7 +74,7 @@
   "Body": {
    "parent": null,
    "pivot": [
-    0.0,
+    0.001,
     0.071,
     -0.927
    ]
@@ -82,7 +82,7 @@
   "Head": {
    "parent": "Body",
    "pivot": [
-    0.0,
+    0.001,
     -1.122,
     -0.491
    ]
@@ -90,7 +90,7 @@
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    1.201,
+    1.202,
     2.017,
     -0.614
    ]
@@ -106,7 +106,7 @@
   "LegFL": {
    "parent": "Body",
    "pivot": [
-    1.218,
+    1.219,
     -0.367,
     -0.695
    ]

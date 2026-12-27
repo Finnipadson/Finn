@@ -583,3 +583,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Der Export behält die Reihenfolge der Farbfelder der alten Palette, sonst passen die Mutationsbilder nicht mehr.
 - PASSFORM (Umriss-Anpassung) verbiegt dünne Teile wie Arme: dort in der Halteliste auf 0 setzen, auch wenn der Prozentwert sinkt.
 - Geprüft: alle drei auf der Testbühne, Gesten, 3 Mutationen der Krake, Enthüllung Krake + Aal, 60 fps, keine Skriptfehler. Nicht geprüft: Handy, zwei Spieler, Mammut-Enthüllung.
+
+## Alle übrigen 73 Pets ohne Löcher neu exportiert (27.12.2026, Place-Version 267, nicht veröffentlicht)
+- Alle 73 alten FBX hatten Löcher (39–9072 Pixel), jetzt 0–10, drei etwas mehr (Schildkröten Moos 21 / Wüste 26, Krabbe 14). Gleiche Asset-IDs (PATCH), `STAND` = 4, Größe, Gelenke und Paletten unverändert.
+- Letzte Ursache: verdrehte (nicht ebene) Vielecke teilt Blender anders in Dreiecke als die Sichtprüfung → `flach()` in `pet_roblox_export.py` teilt sie vorher. Bleibt noch ein Spalt: `RICHT=150 RASTER=320` vor den Aufruf setzen (Pilzhutwaschbär 114 → 8, dauert ~5 min).
+- Alle auf einmal: `Blender/_Skripte/pet_export_alle.sh <Ordner> …` (7 gleichzeitig, 68 Pets ~15 min).
+- Nach PATCH kann die Operation still scheitern („Unknown Error“, Nebelschlange) → nach LoadAsset MeshIds mit dem alten Modell vergleichen; alle gleich = nochmal hochladen.
+- Geprüft: alle 76 gebaut und bewegt auf der Testbühne, 25 davon mit Mutation, 60 fps, Enthüllung Kristallmotte, keine Skriptfehler. Nicht geprüft: Handy, zwei Spieler.

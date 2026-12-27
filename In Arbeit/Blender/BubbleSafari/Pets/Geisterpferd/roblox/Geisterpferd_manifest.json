@@ -2,16 +2,16 @@
  "name": "Geisterpferd",
  "height_studs": 4.0,
  "colors": 27,
- "tris_raw": 14808,
+ "tris_raw": 15581,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 118,
+   "tris": 119,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 3306,
+   "tris": 3676,
    "neon": false
   },
   {
@@ -26,62 +26,62 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 32,
+   "tris": 34,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1630,
+   "tris": 1774,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 146,
+   "tris": 149,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 1356,
+   "tris": 1422,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 146,
+   "tris": 148,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 1413,
+   "tris": 1454,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 244,
+   "tris": 243,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1409,
+   "tris": 1464,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 240,
+   "tris": 244,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1406,
+   "tris": 1462,
    "neon": false
   },
   {
    "mesh": "Mane",
-   "tris": 1150,
+   "tris": 1154,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 349,
+   "tris": 350,
    "neon": false
   }
  ],

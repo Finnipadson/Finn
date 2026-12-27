@@ -2,26 +2,26 @@
  "name": "Sturmstier",
  "height_studs": 4.0,
  "colors": 35,
- "tris_raw": 16997,
+ "tris_raw": 18322,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 424,
+   "tris": 429,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 6454,
+   "tris": 7270,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 127,
+   "tris": 128,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 127,
+   "tris": 128,
    "neon": false
   },
   {
@@ -31,17 +31,17 @@
   },
   {
    "mesh": "Head",
-   "tris": 2381,
+   "tris": 2622,
    "neon": false
   },
   {
    "mesh": "HornL",
-   "tris": 348,
+   "tris": 357,
    "neon": false
   },
   {
    "mesh": "HornR",
-   "tris": 350,
+   "tris": 356,
    "neon": false
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 1302,
+   "tris": 1364,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 1174,
+   "tris": 1219,
    "neon": false
   },
   {
@@ -71,17 +71,17 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 1444,
+   "tris": 1510,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 198,
+   "tris": 202,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1350,
+   "tris": 1404,
    "neon": false
   },
   {

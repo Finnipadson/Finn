@@ -2,7 +2,7 @@
  "name": "Geschenkmimik",
  "height_studs": 4.0,
  "colors": 19,
- "tris_raw": 6669,
+ "tris_raw": 6783,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,12 +11,12 @@
   },
   {
    "mesh": "Body",
-   "tris": 1457,
+   "tris": 1477,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 2212,
+   "tris": 2254,
    "neon": false
   },
   {
@@ -26,22 +26,22 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 232,
+   "tris": 234,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 508,
+   "tris": 522,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 496,
+   "tris": 517,
    "neon": false
   },
   {
    "mesh": "Zunge",
-   "tris": 1341,
+   "tris": 1349,
    "neon": false
   }
  ],

@@ -2,16 +2,16 @@
  "name": "Nebelotter",
  "height_studs": 4.0,
  "colors": 41,
- "tris_raw": 27343,
+ "tris_raw": 30299,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 9494,
+   "tris": 10751,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 94,
+   "tris": 95,
    "neon": false
   },
   {
@@ -21,32 +21,32 @@
   },
   {
    "mesh": "Head",
-   "tris": 4383,
+   "tris": 4991,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 2634,
+   "tris": 2819,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 2614,
+   "tris": 2846,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2249,
+   "tris": 2383,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2387,
+   "tris": 2560,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 3340,
+   "tris": 3701,
    "neon": false
   }
  ],

@@ -2,46 +2,46 @@
  "name": "Geistereule",
  "height_studs": 4.0,
  "colors": 26,
- "tris_raw": 12554,
+ "tris_raw": 13194,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2303,
+   "tris": 2532,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 186,
+   "tris": 190,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2819,
+   "tris": 3114,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 540,
+   "tris": 546,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 710,
+   "tris": 722,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 859,
+   "tris": 862,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 1266,
+   "tris": 1290,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1264,
+   "tris": 1289,
    "neon": false
   }
  ],

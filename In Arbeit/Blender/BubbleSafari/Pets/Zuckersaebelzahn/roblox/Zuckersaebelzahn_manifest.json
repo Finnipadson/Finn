@@ -2,11 +2,11 @@
  "name": "Zuckersaebelzahn",
  "height_studs": 4.0,
  "colors": 29,
- "tris_raw": 14830,
+ "tris_raw": 16146,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 6041,
+   "tris": 6939,
    "neon": false
   },
   {
@@ -26,37 +26,37 @@
   },
   {
    "mesh": "Head",
-   "tris": 3586,
+   "tris": 3946,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 464,
+   "tris": 468,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 788,
+   "tris": 807,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 784,
+   "tris": 802,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 824,
+   "tris": 829,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 818,
+   "tris": 826,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1154,
+   "tris": 1157,
    "neon": false
   }
  ],

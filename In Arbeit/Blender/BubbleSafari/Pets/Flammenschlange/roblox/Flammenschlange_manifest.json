@@ -2,16 +2,16 @@
  "name": "Flammenschlange",
  "height_studs": 4.0,
  "colors": 33,
- "tris_raw": 9756,
+ "tris_raw": 11409,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 786,
+   "tris": 810,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 3330,
+   "tris": 4271,
    "neon": false
   },
   {
@@ -21,27 +21,27 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 28,
+   "tris": 30,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2407,
+   "tris": 2706,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 536,
+   "tris": 548,
    "neon": false
   },
   {
    "mesh": "Neck_Glow",
-   "tris": 200,
+   "tris": 216,
    "neon": true
   },
   {
    "mesh": "Neck",
-   "tris": 2372,
+   "tris": 2731,
    "neon": false
   }
  ],

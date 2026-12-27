@@ -2,41 +2,41 @@
  "name": "Chamaeleon",
  "height_studs": 4.0,
  "colors": 43,
- "tris_raw": 22681,
+ "tris_raw": 25256,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 7319,
+   "tris": 8194,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3945,
+   "tris": 4565,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1871,
+   "tris": 2041,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1937,
+   "tris": 2141,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1391,
+   "tris": 1514,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1369,
+   "tris": 1464,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 4796,
+   "tris": 5271,
    "neon": false
   }
  ],
@@ -74,7 +74,7 @@
    "parent": "Body",
    "pivot": [
     -0.579,
-    0.771,
+    0.77,
     -0.797
    ]
   },
@@ -82,7 +82,7 @@
    "parent": "Body",
    "pivot": [
     0.722,
-    -0.476,
+    -0.477,
     -1.067
    ]
   },

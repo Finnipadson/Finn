@@ -2,41 +2,41 @@
  "name": "Lavasalamander",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 17600,
+ "tris_raw": 19890,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 461,
+   "tris": 483,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 6236,
+   "tris": 7221,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 436,
+   "tris": 444,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2567,
+   "tris": 2877,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 396,
+   "tris": 398,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 38,
+   "tris": 45,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 1114,
+   "tris": 1245,
    "neon": false
   },
   {
@@ -46,32 +46,37 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 1074,
+   "tris": 1210,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 6,
+   "tris": 8,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1178,
+   "tris": 1316,
    "neon": false
   },
   {
+   "mesh": "LegFR_Glow",
+   "tris": 14,
+   "neon": true
+  },
+  {
    "mesh": "LegFR",
-   "tris": 1132,
+   "tris": 1264,
    "neon": false
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 214,
+   "tris": 231,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 2606,
+   "tris": 2976,
    "neon": false
   }
  ],

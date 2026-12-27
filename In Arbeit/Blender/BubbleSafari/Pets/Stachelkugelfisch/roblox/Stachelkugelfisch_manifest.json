@@ -2,16 +2,16 @@
  "name": "Stachelkugelfisch",
  "height_studs": 4.0,
  "colors": 30,
- "tris_raw": 8256,
+ "tris_raw": 9110,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 1300,
+   "tris": 1357,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 5090,
+   "tris": 5876,
    "neon": false
   },
   {
@@ -26,22 +26,22 @@
   },
   {
    "mesh": "Head",
-   "tris": 432,
+   "tris": 434,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 144,
+   "tris": 150,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 102,
+   "tris": 103,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 102,
+   "tris": 104,
    "neon": false
   }
  ],

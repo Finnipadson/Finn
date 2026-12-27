@@ -2,7 +2,7 @@
  "name": "Wolkengreif",
  "height_studs": 4.0,
  "colors": 29,
- "tris_raw": 16516,
+ "tris_raw": 17776,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,7 +11,7 @@
   },
   {
    "mesh": "Body",
-   "tris": 3832,
+   "tris": 4214,
    "neon": false
   },
   {
@@ -21,52 +21,52 @@
   },
   {
    "mesh": "Head",
-   "tris": 2744,
+   "tris": 2940,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1032,
+   "tris": 1072,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1086,
+   "tris": 1124,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1014,
+   "tris": 1056,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1020,
+   "tris": 1054,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 802,
+   "tris": 811,
    "neon": false
   },
   {
    "mesh": "WingL_Glow",
-   "tris": 188,
+   "tris": 202,
    "neon": true
   },
   {
    "mesh": "WingL",
-   "tris": 1824,
+   "tris": 2038,
    "neon": false
   },
   {
    "mesh": "WingR_Glow",
-   "tris": 188,
+   "tris": 200,
    "neon": true
   },
   {
    "mesh": "WingR",
-   "tris": 1846,
+   "tris": 2020,
    "neon": false
   }
  ],

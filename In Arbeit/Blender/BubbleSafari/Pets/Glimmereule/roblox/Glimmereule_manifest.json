@@ -2,51 +2,51 @@
  "name": "Glimmereule",
  "height_studs": 4.0,
  "colors": 60,
- "tris_raw": 23364,
+ "tris_raw": 25410,
  "parts": [
   {
    "mesh": "AntlerL",
-   "tris": 634,
+   "tris": 648,
    "neon": false
   },
   {
    "mesh": "AntlerR",
-   "tris": 678,
+   "tris": 687,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 4260,
+   "tris": 4778,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 8898,
+   "tris": 9987,
    "neon": false
   },
   {
    "mesh": "Laub",
-   "tris": 6234,
+   "tris": 6553,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 364,
+   "tris": 380,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 368,
+   "tris": 380,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 896,
+   "tris": 929,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 896,
+   "tris": 926,
    "neon": false
   }
  ],

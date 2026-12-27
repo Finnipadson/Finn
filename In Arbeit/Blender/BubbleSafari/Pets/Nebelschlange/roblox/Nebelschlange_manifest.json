@@ -2,21 +2,21 @@
  "name": "Nebelschlange",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 22380,
+ "tris_raw": 25644,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 10070,
+   "tris": 11911,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 120,
+   "tris": 115,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 3153,
+   "tris": 3575,
    "neon": false
   },
   {
@@ -26,17 +26,17 @@
   },
   {
    "mesh": "Jaw",
-   "tris": 720,
+   "tris": 789,
    "neon": false
   },
   {
    "mesh": "Neck",
-   "tris": 6772,
+   "tris": 7644,
    "neon": false
   },
   {
    "mesh": "Seerose",
-   "tris": 1300,
+   "tris": 1360,
    "neon": false
   }
  ],

@@ -2,21 +2,21 @@
  "name": "Bluetenhirsch",
  "height_studs": 4.0,
  "colors": 42,
- "tris_raw": 27103,
+ "tris_raw": 29344,
  "parts": [
   {
    "mesh": "AntlerL",
-   "tris": 4960,
+   "tris": 5290,
    "neon": false
   },
   {
    "mesh": "AntlerR",
-   "tris": 4746,
+   "tris": 4964,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 9679,
+   "tris": 10628,
    "neon": false
   },
   {
@@ -31,32 +31,32 @@
   },
   {
    "mesh": "Head",
-   "tris": 1582,
+   "tris": 1732,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1567,
+   "tris": 1739,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1407,
+   "tris": 1565,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1330,
+   "tris": 1469,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1346,
+   "tris": 1469,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 250,
+   "tris": 252,
    "neon": false
   }
  ],

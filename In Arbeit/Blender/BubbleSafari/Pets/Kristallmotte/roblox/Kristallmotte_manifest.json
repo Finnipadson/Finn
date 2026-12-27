@@ -2,11 +2,11 @@
  "name": "Kristallmotte",
  "height_studs": 4.0,
  "colors": 40,
- "tris_raw": 9624,
+ "tris_raw": 10206,
  "parts": [
   {
    "mesh": "AntennaL",
-   "tris": 280,
+   "tris": 277,
    "neon": false
   },
   {
@@ -16,7 +16,7 @@
   },
   {
    "mesh": "Body",
-   "tris": 2249,
+   "tris": 2502,
    "neon": false
   },
   {
@@ -26,7 +26,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 1793,
+   "tris": 1937,
    "neon": false
   },
   {
@@ -36,7 +36,7 @@
   },
   {
    "mesh": "LegL",
-   "tris": 507,
+   "tris": 537,
    "neon": false
   },
   {
@@ -46,47 +46,47 @@
   },
   {
    "mesh": "LegR",
-   "tris": 513,
+   "tris": 519,
    "neon": false
   },
   {
    "mesh": "WingL_Glow",
-   "tris": 226,
+   "tris": 236,
    "neon": true
   },
   {
    "mesh": "WingL",
-   "tris": 1078,
+   "tris": 1117,
    "neon": false
   },
   {
    "mesh": "WingR_Glow",
-   "tris": 200,
+   "tris": 209,
    "neon": true
   },
   {
    "mesh": "WingR",
-   "tris": 1026,
+   "tris": 1061,
    "neon": false
   },
   {
    "mesh": "WingUL_Glow",
-   "tris": 102,
+   "tris": 105,
    "neon": true
   },
   {
    "mesh": "WingUL",
-   "tris": 572,
+   "tris": 589,
    "neon": false
   },
   {
    "mesh": "WingUR_Glow",
-   "tris": 104,
+   "tris": 113,
    "neon": true
   },
   {
    "mesh": "WingUR",
-   "tris": 580,
+   "tris": 600,
    "neon": false
   }
  ],

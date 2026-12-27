@@ -2,7 +2,7 @@
  "name": "Sphinxkatze",
  "height_studs": 4.0,
  "colors": 50,
- "tris_raw": 29766,
+ "tris_raw": 32709,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,17 +11,17 @@
   },
   {
    "mesh": "Body",
-   "tris": 7204,
+   "tris": 7962,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 125,
+   "tris": 127,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 125,
+   "tris": 127,
    "neon": false
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 6995,
+   "tris": 7759,
    "neon": false
   },
   {
@@ -46,7 +46,7 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 2543,
+   "tris": 2817,
    "neon": false
   },
   {
@@ -56,7 +56,7 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 2592,
+   "tris": 2874,
    "neon": false
   },
   {
@@ -66,7 +66,7 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 2729,
+   "tris": 2942,
    "neon": false
   },
   {
@@ -76,7 +76,7 @@
   },
   {
    "mesh": "LegFR",
-   "tris": 2710,
+   "tris": 2925,
    "neon": false
   },
   {
@@ -86,17 +86,17 @@
   },
   {
    "mesh": "Tail",
-   "tris": 584,
+   "tris": 608,
    "neon": false
   },
   {
    "mesh": "WingL_Glow",
-   "tris": 241,
+   "tris": 244,
    "neon": true
   },
   {
    "mesh": "WingL",
-   "tris": 1617,
+   "tris": 1801,
    "neon": false
   },
   {
@@ -106,7 +106,7 @@
   },
   {
    "mesh": "WingR",
-   "tris": 1590,
+   "tris": 1777,
    "neon": false
   }
  ],

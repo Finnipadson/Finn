@@ -2,11 +2,11 @@
  "name": "Feuerwolf",
  "height_studs": 4.0,
  "colors": 29,
- "tris_raw": 17184,
+ "tris_raw": 18251,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2967,
+   "tris": 3523,
    "neon": false
   },
   {
@@ -21,12 +21,12 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 20,
+   "tris": 24,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1440,
+   "tris": 1614,
    "neon": false
   },
   {
@@ -41,47 +41,47 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 1390,
+   "tris": 1421,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 158,
+   "tris": 165,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 1362,
-   "neon": false
-  },
-  {
-   "mesh": "LegFL_Glow",
-   "tris": 193,
-   "neon": true
-  },
-  {
-   "mesh": "LegFL",
-   "tris": 1372,
-   "neon": false
-  },
-  {
-   "mesh": "LegFR_Glow",
-   "tris": 193,
-   "neon": true
-  },
-  {
-   "mesh": "LegFR",
    "tris": 1408,
    "neon": false
   },
   {
+   "mesh": "LegFL_Glow",
+   "tris": 191,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1425,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 196,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1443,
+   "neon": false
+  },
+  {
    "mesh": "Maehne",
-   "tris": 4544,
+   "tris": 4645,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1396,
+   "tris": 1450,
    "neon": false
   }
  ],

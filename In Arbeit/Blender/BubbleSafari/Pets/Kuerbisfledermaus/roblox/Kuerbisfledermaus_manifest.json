@@ -2,16 +2,16 @@
  "name": "Kuerbisfledermaus",
  "height_studs": 4.0,
  "colors": 18,
- "tris_raw": 5373,
+ "tris_raw": 5590,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 260,
+   "tris": 262,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 2056,
+   "tris": 2203,
    "neon": false
   },
   {
@@ -36,12 +36,12 @@
   },
   {
    "mesh": "WingL",
-   "tris": 1120,
+   "tris": 1149,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1116,
+   "tris": 1151,
    "neon": false
   }
  ],

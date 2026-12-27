@@ -2,51 +2,51 @@
  "name": "Schneeeule",
  "height_studs": 4.0,
  "colors": 29,
- "tris_raw": 12962,
+ "tris_raw": 14379,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3666,
+   "tris": 4172,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 210,
+   "tris": 212,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 210,
+   "tris": 212,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 3494,
+   "tris": 3829,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 649,
+   "tris": 689,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 661,
+   "tris": 688,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 262,
+   "tris": 264,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 1859,
+   "tris": 2105,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 1877,
+   "tris": 2118,
    "neon": false
   }
  ],

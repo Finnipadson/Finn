@@ -2,11 +2,11 @@
  "name": "Blitzigel",
  "height_studs": 4.0,
  "colors": 36,
- "tris_raw": 13587,
+ "tris_raw": 14539,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3450,
+   "tris": 3975,
    "neon": false
   },
   {
@@ -26,32 +26,32 @@
   },
   {
    "mesh": "Head",
-   "tris": 2054,
+   "tris": 2274,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1168,
+   "tris": 1227,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1202,
+   "tris": 1242,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1128,
+   "tris": 1172,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1090,
+   "tris": 1137,
    "neon": false
   },
   {
    "mesh": "Stacheln",
-   "tris": 3190,
+   "tris": 3202,
    "neon": false
   }
  ],

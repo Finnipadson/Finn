@@ -2,11 +2,11 @@
  "name": "Sturmfalke",
  "height_studs": 4.0,
  "colors": 33,
- "tris_raw": 12624,
+ "tris_raw": 13177,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 1972,
+   "tris": 2146,
    "neon": false
   },
   {
@@ -16,32 +16,32 @@
   },
   {
    "mesh": "Head",
-   "tris": 2552,
+   "tris": 2770,
    "neon": false
   },
   {
    "mesh": "LegL",
-   "tris": 1168,
+   "tris": 1186,
    "neon": false
   },
   {
    "mesh": "LegR",
-   "tris": 1158,
+   "tris": 1181,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 466,
+   "tris": 473,
    "neon": false
   },
   {
    "mesh": "WingL_Glow",
-   "tris": 152,
+   "tris": 156,
    "neon": true
   },
   {
    "mesh": "WingL",
-   "tris": 1595,
+   "tris": 1624,
    "neon": false
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "mesh": "WingR",
-   "tris": 1587,
+   "tris": 1630,
    "neon": false
   }
  ],

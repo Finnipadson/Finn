@@ -2,21 +2,21 @@
  "name": "Skeletthirsch",
  "height_studs": 4.0,
  "colors": 28,
- "tris_raw": 18700,
+ "tris_raw": 19510,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 5374,
+   "tris": 5800,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 111,
+   "tris": 112,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 111,
+   "tris": 112,
    "neon": false
   },
   {
@@ -36,42 +36,42 @@
   },
   {
    "mesh": "GeweihR",
-   "tris": 686,
+   "tris": 688,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 32,
+   "tris": 34,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2622,
+   "tris": 2772,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1653,
+   "tris": 1711,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1660,
+   "tris": 1711,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1826,
+   "tris": 1880,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1842,
+   "tris": 1892,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 768,
+   "tris": 782,
    "neon": false
   }
  ],

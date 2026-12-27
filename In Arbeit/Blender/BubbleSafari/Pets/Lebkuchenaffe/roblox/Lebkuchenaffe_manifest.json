@@ -2,11 +2,11 @@
  "name": "Lebkuchenaffe",
  "height_studs": 4.0,
  "colors": 29,
- "tris_raw": 18191,
+ "tris_raw": 19819,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2682,
+   "tris": 3061,
    "neon": false
   },
   {
@@ -21,37 +21,37 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 84,
+   "tris": 91,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 5667,
+   "tris": 6697,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1626,
+   "tris": 1669,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1610,
+   "tris": 1669,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2092,
+   "tris": 2145,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2017,
+   "tris": 2069,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 2164,
+   "tris": 2166,
    "neon": false
   }
  ],

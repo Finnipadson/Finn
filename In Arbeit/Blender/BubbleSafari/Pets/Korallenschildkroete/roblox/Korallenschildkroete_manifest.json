@@ -2,16 +2,16 @@
  "name": "Korallenschildkroete",
  "height_studs": 4.0,
  "colors": 52,
- "tris_raw": 13850,
+ "tris_raw": 14788,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3102,
+   "tris": 3615,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 1865,
+   "tris": 2054,
    "neon": false
   },
   {
@@ -26,27 +26,27 @@
   },
   {
    "mesh": "Korallen",
-   "tris": 3306,
+   "tris": 3337,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1140,
+   "tris": 1220,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1198,
+   "tris": 1250,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1226,
+   "tris": 1266,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1092,
+   "tris": 1125,
    "neon": false
   },
   {

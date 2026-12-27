@@ -2,7 +2,7 @@
  "name": "Frostzerberus",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 21657,
+ "tris_raw": 23017,
  "parts": [
   {
    "mesh": "Body_Glow",
@@ -11,7 +11,7 @@
   },
   {
    "mesh": "Body",
-   "tris": 5924,
+   "tris": 6542,
    "neon": false
   },
   {
@@ -21,7 +21,7 @@
   },
   {
    "mesh": "EarLL",
-   "tris": 127,
+   "tris": 128,
    "neon": false
   },
   {
@@ -31,27 +31,27 @@
   },
   {
    "mesh": "EarR",
-   "tris": 127,
+   "tris": 128,
    "neon": false
   },
   {
    "mesh": "EarRL",
-   "tris": 127,
+   "tris": 128,
    "neon": false
   },
   {
    "mesh": "EarRR",
-   "tris": 127,
+   "tris": 129,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 40,
+   "tris": 41,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2442,
+   "tris": 2566,
    "neon": false
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "mesh": "HeadL",
-   "tris": 2166,
+   "tris": 2356,
    "neon": false
   },
   {
@@ -71,47 +71,47 @@
   },
   {
    "mesh": "HeadR",
-   "tris": 2185,
+   "tris": 2354,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 486,
+   "tris": 493,
    "neon": false
   },
   {
    "mesh": "JawL",
-   "tris": 534,
+   "tris": 539,
    "neon": false
   },
   {
    "mesh": "JawR",
-   "tris": 534,
+   "tris": 538,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1477,
+   "tris": 1540,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1482,
+   "tris": 1541,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1356,
+   "tris": 1409,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1348,
+   "tris": 1406,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 716,
+   "tris": 717,
    "neon": false
   }
  ],

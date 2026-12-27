@@ -2,36 +2,36 @@
  "name": "Kristallmaus",
  "height_studs": 4.0,
  "colors": 45,
- "tris_raw": 18412,
+ "tris_raw": 20129,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 360,
+   "tris": 372,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 3968,
+   "tris": 4455,
    "neon": false
   },
   {
    "mesh": "EarL_Glow",
-   "tris": 148,
+   "tris": 151,
    "neon": true
   },
   {
    "mesh": "EarL",
-   "tris": 542,
+   "tris": 567,
    "neon": false
   },
   {
    "mesh": "EarR_Glow",
-   "tris": 144,
+   "tris": 154,
    "neon": true
   },
   {
    "mesh": "EarR",
-   "tris": 520,
+   "tris": 570,
    "neon": false
   },
   {
@@ -41,37 +41,37 @@
   },
   {
    "mesh": "Head",
-   "tris": 3764,
+   "tris": 4214,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 2034,
+   "tris": 2198,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 2074,
+   "tris": 2225,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1390,
+   "tris": 1467,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1398,
+   "tris": 1475,
    "neon": false
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 606,
+   "tris": 666,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 1356,
+   "tris": 1492,
    "neon": false
   }
  ],

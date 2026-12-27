@@ -2,7 +2,7 @@
  "name": "Blumenigel",
  "height_studs": 4.0,
  "colors": 39,
- "tris_raw": 28797,
+ "tris_raw": 31621,
  "parts": [
   {
    "mesh": "Body",
@@ -11,7 +11,7 @@
   },
   {
    "mesh": "Body_2",
-   "tris": 827,
+   "tris": 2870,
    "neon": false
   },
   {
@@ -21,32 +21,32 @@
   },
   {
    "mesh": "EarR",
-   "tris": 212,
+   "tris": 218,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 5874,
+   "tris": 6408,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 921,
+   "tris": 959,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 950,
+   "tris": 1016,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 911,
+   "tris": 984,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 850,
+   "tris": 900,
    "neon": false
   }
  ],

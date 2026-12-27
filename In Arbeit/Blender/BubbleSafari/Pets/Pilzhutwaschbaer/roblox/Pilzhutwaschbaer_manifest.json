@@ -2,7 +2,7 @@
  "name": "Pilzhutwaschbaer",
  "height_studs": 4.0,
  "colors": 52,
- "tris_raw": 39154,
+ "tris_raw": 41943,
  "parts": [
   {
    "mesh": "Body",
@@ -11,12 +11,12 @@
   },
   {
    "mesh": "Body_2",
-   "tris": 1499,
+   "tris": 2839,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 204,
+   "tris": 205,
    "neon": false
   },
   {
@@ -26,37 +26,37 @@
   },
   {
    "mesh": "Hat",
-   "tris": 5116,
+   "tris": 5501,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 4466,
+   "tris": 4925,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1578,
+   "tris": 1663,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1546,
+   "tris": 1595,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1330,
+   "tris": 1365,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1320,
+   "tris": 1362,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 3875,
+   "tris": 4256,
    "neon": false
   }
  ],
@@ -110,7 +110,7 @@
    "parent": "Body",
    "pivot": [
     0.859,
-    0.274,
+    0.273,
     -0.793
    ]
   },

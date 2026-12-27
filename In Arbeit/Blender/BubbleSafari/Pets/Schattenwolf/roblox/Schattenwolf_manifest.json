@@ -2,11 +2,11 @@
  "name": "Schattenwolf",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 14755,
+ "tris_raw": 15514,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3509,
+   "tris": 3956,
    "neon": false
   },
   {
@@ -21,22 +21,22 @@
   },
   {
    "mesh": "GeweihL",
-   "tris": 488,
+   "tris": 494,
    "neon": false
   },
   {
    "mesh": "GeweihR",
-   "tris": 492,
+   "tris": 494,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 32,
+   "tris": 44,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 2172,
+   "tris": 2325,
    "neon": false
   },
   {
@@ -46,42 +46,42 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 1014,
+   "tris": 1025,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1094,
+   "tris": 1117,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 164,
+   "tris": 162,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1064,
+   "tris": 1078,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 168,
+   "tris": 172,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 924,
+   "tris": 954,
    "neon": false
   },
   {
    "mesh": "Maehne",
-   "tris": 2204,
+   "tris": 2213,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 866,
+   "tris": 908,
    "neon": false
   }
  ],

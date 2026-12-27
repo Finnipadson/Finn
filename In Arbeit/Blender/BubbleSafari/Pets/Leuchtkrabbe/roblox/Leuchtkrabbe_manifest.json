@@ -2,26 +2,26 @@
  "name": "Leuchtkrabbe",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 7332,
+ "tris_raw": 7680,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 458,
+   "tris": 542,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 2483,
+   "tris": 2769,
    "neon": false
   },
   {
    "mesh": "FuehlerL_Glow",
-   "tris": 50,
+   "tris": 51,
    "neon": true
   },
   {
    "mesh": "FuehlerL",
-   "tris": 252,
+   "tris": 253,
    "neon": false
   },
   {
@@ -36,7 +36,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 330,
+   "tris": 340,
    "neon": false
   },
   {
@@ -51,17 +51,17 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 260,
+   "tris": 262,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 260,
+   "tris": 262,
    "neon": false
   },
   {
    "mesh": "LegML",
-   "tris": 266,
+   "tris": 267,
    "neon": false
   },
   {
@@ -71,12 +71,12 @@
   },
   {
    "mesh": "ZangeL",
-   "tris": 900,
+   "tris": 888,
    "neon": false
   },
   {
    "mesh": "ZangeR",
-   "tris": 902,
+   "tris": 884,
    "neon": false
   }
  ],

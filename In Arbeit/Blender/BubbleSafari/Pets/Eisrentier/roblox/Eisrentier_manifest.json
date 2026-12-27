@@ -2,26 +2,26 @@
  "name": "Eisrentier",
  "height_studs": 4.0,
  "colors": 38,
- "tris_raw": 17715,
+ "tris_raw": 19212,
  "parts": [
   {
    "mesh": "AntlerL_Glow",
-   "tris": 206,
+   "tris": 209,
    "neon": true
   },
   {
    "mesh": "AntlerL",
-   "tris": 728,
+   "tris": 748,
    "neon": false
   },
   {
    "mesh": "AntlerR_Glow",
-   "tris": 204,
+   "tris": 209,
    "neon": true
   },
   {
    "mesh": "AntlerR",
-   "tris": 752,
+   "tris": 764,
    "neon": false
   },
   {
@@ -31,72 +31,72 @@
   },
   {
    "mesh": "Body",
-   "tris": 4637,
+   "tris": 5249,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 168,
+   "tris": 170,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 168,
+   "tris": 170,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 98,
+   "tris": 100,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1332,
+   "tris": 1469,
    "neon": false
   },
   {
    "mesh": "LegBL_Glow",
-   "tris": 332,
+   "tris": 341,
    "neon": true
   },
   {
    "mesh": "LegBL",
-   "tris": 2036,
+   "tris": 2194,
    "neon": false
   },
   {
    "mesh": "LegBR_Glow",
-   "tris": 326,
+   "tris": 335,
    "neon": true
   },
   {
    "mesh": "LegBR",
-   "tris": 2014,
+   "tris": 2189,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 340,
+   "tris": 351,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1882,
+   "tris": 2030,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 336,
+   "tris": 355,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1882,
+   "tris": 2043,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 168,
+   "tris": 180,
    "neon": false
   }
  ],

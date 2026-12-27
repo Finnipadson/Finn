@@ -2,26 +2,26 @@
  "name": "Fruehlingseinhorn",
  "height_studs": 4.0,
  "colors": 51,
- "tris_raw": 48521,
+ "tris_raw": 51874,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 13691,
+   "tris": 14862,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 334,
+   "tris": 340,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 334,
+   "tris": 349,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 7772,
+   "tris": 8162,
    "neon": false
   },
   {
@@ -31,32 +31,32 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 2965,
+   "tris": 3154,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 2997,
+   "tris": 3217,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2944,
+   "tris": 3116,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2966,
+   "tris": 3172,
    "neon": false
   },
   {
    "mesh": "Maehne",
-   "tris": 8804,
+   "tris": 9268,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 5248,
+   "tris": 5743,
    "neon": false
   }
  ],

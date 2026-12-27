@@ -2,31 +2,31 @@
  "name": "Kristalldrache",
  "height_studs": 4.0,
  "colors": 52,
- "tris_raw": 22113,
+ "tris_raw": 24281,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 170,
+   "tris": 184,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 5980,
+   "tris": 6796,
    "neon": false
   },
   {
    "mesh": "Head_Glow",
-   "tris": 470,
+   "tris": 474,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1696,
+   "tris": 1889,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 490,
+   "tris": 498,
    "neon": false
   },
   {
@@ -36,7 +36,7 @@
   },
   {
    "mesh": "LegBL",
-   "tris": 1406,
+   "tris": 1529,
    "neon": false
   },
   {
@@ -46,7 +46,7 @@
   },
   {
    "mesh": "LegBR",
-   "tris": 1310,
+   "tris": 1461,
    "neon": false
   },
   {
@@ -56,7 +56,7 @@
   },
   {
    "mesh": "LegFL",
-   "tris": 1485,
+   "tris": 1648,
    "neon": false
   },
   {
@@ -66,37 +66,37 @@
   },
   {
    "mesh": "LegFR",
-   "tris": 1514,
+   "tris": 1667,
    "neon": false
   },
   {
    "mesh": "Tail_Glow",
-   "tris": 158,
+   "tris": 161,
    "neon": true
   },
   {
    "mesh": "Tail",
-   "tris": 2025,
+   "tris": 2212,
    "neon": false
   },
   {
    "mesh": "WingL_Glow",
-   "tris": 642,
+   "tris": 655,
    "neon": true
   },
   {
    "mesh": "WingL",
-   "tris": 1996,
+   "tris": 2159,
    "neon": false
   },
   {
    "mesh": "WingR_Glow",
-   "tris": 620,
+   "tris": 653,
    "neon": true
   },
   {
    "mesh": "WingR",
-   "tris": 2006,
+   "tris": 2150,
    "neon": false
   }
  ],

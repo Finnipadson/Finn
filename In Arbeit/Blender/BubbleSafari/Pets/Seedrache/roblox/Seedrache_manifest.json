@@ -2,16 +2,16 @@
  "name": "Seedrache",
  "height_studs": 4.0,
  "colors": 33,
- "tris_raw": 8206,
+ "tris_raw": 9067,
  "parts": [
   {
    "mesh": "Body_Glow",
-   "tris": 692,
+   "tris": 762,
    "neon": true
   },
   {
    "mesh": "Body",
-   "tris": 2660,
+   "tris": 3196,
    "neon": false
   },
   {
@@ -26,32 +26,32 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 225,
+   "tris": 227,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 1810,
+   "tris": 2043,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 156,
+   "tris": 158,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1212,
+   "tris": 1219,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 451,
+   "tris": 460,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 446,
+   "tris": 448,
    "neon": false
   }
  ],

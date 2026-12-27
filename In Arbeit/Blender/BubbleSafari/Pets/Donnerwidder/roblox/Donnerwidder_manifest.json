@@ -2,11 +2,11 @@
  "name": "Donnerwidder",
  "height_studs": 4.0,
  "colors": 31,
- "tris_raw": 15193,
+ "tris_raw": 16164,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 4760,
+   "tris": 5337,
    "neon": false
   },
   {
@@ -16,7 +16,7 @@
   },
   {
    "mesh": "EarR",
-   "tris": 119,
+   "tris": 121,
    "neon": false
   },
   {
@@ -26,52 +26,52 @@
   },
   {
    "mesh": "Head",
-   "tris": 1740,
+   "tris": 1878,
    "neon": false
   },
   {
    "mesh": "HornL_Glow",
-   "tris": 824,
+   "tris": 837,
    "neon": true
   },
   {
    "mesh": "HornL",
-   "tris": 656,
+   "tris": 677,
    "neon": false
   },
   {
    "mesh": "HornR_Glow",
-   "tris": 825,
+   "tris": 840,
    "neon": true
   },
   {
    "mesh": "HornR",
-   "tris": 672,
+   "tris": 690,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1228,
+   "tris": 1273,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1190,
+   "tris": 1228,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1104,
+   "tris": 1138,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1114,
+   "tris": 1151,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 222,
+   "tris": 226,
    "neon": false
   }
  ],

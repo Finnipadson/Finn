@@ -2,11 +2,11 @@
  "name": "Donnerdrache",
  "height_studs": 4.0,
  "colors": 32,
- "tris_raw": 15076,
+ "tris_raw": 15984,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 2812,
+   "tris": 3152,
    "neon": false
   },
   {
@@ -16,72 +16,72 @@
   },
   {
    "mesh": "Head",
-   "tris": 2432,
+   "tris": 2569,
    "neon": false
   },
   {
    "mesh": "Head2_Glow",
-   "tris": 36,
+   "tris": 37,
    "neon": true
   },
   {
    "mesh": "Head2",
-   "tris": 2436,
+   "tris": 2576,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 386,
+   "tris": 394,
    "neon": false
   },
   {
    "mesh": "Jaw2",
-   "tris": 392,
+   "tris": 394,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 884,
+   "tris": 902,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 802,
+   "tris": 832,
    "neon": false
   },
   {
    "mesh": "LegFL_Glow",
-   "tris": 236,
+   "tris": 237,
    "neon": true
   },
   {
    "mesh": "LegFL",
-   "tris": 1104,
+   "tris": 1140,
    "neon": false
   },
   {
    "mesh": "LegFR_Glow",
-   "tris": 234,
+   "tris": 236,
    "neon": true
   },
   {
    "mesh": "LegFR",
-   "tris": 1074,
+   "tris": 1119,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 1077,
+   "tris": 1194,
    "neon": false
   },
   {
    "mesh": "WingL",
-   "tris": 566,
+   "tris": 573,
    "neon": false
   },
   {
    "mesh": "WingR",
-   "tris": 564,
+   "tris": 575,
    "neon": false
   }
  ],

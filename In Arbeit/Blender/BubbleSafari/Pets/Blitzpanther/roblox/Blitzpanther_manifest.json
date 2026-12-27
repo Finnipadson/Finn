@@ -2,11 +2,11 @@
  "name": "Blitzpanther",
  "height_studs": 4.0,
  "colors": 27,
- "tris_raw": 13799,
+ "tris_raw": 14778,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 3784,
+   "tris": 4322,
    "neon": false
   },
   {
@@ -26,42 +26,42 @@
   },
   {
    "mesh": "Head",
-   "tris": 1687,
+   "tris": 1917,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 334,
+   "tris": 344,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1402,
+   "tris": 1452,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1208,
+   "tris": 1252,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1476,
+   "tris": 1528,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1458,
+   "tris": 1504,
    "neon": false
   },
   {
    "mesh": "Maehne",
-   "tris": 1626,
+   "tris": 1630,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 520,
+   "tris": 523,
    "neon": false
   }
  ],
@@ -76,7 +76,7 @@
    "pivot": [
     -0.0,
     0.202,
-    -0.301
+    -0.3
    ]
   },
   "EarL": {

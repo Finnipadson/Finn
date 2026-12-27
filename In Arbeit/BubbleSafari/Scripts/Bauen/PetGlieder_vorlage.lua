@@ -3,7 +3,7 @@
 -- Im Edit-Modus ausfuehren (execute_luau). Alte Eintraege gleichen Namens -> ServerStorage.TierMeshes_Backup (erste Sicherung bleibt).
 -- Teile heissen <Glied>, <Glied>_Glow (-> Neon), <Glied>_2 ...; Attribut "Glied" an jedem Teil.
 -- Am Model: J_<Glied> = Drehpunkt relativ zur Bounding-Box-Mitte / Hoehe (Roblox-Achsen), E_<Glied> = Eltern-Glied.
-local STAND = 3 -- erhoehen, wenn die Modelle unter GLEICHER AssetId neu hochgeladen wurden (PATCH)
+local STAND = 4 -- erhoehen, wenn die Modelle unter GLEICHER AssetId neu hochgeladen wurden (PATCH)
 local PETS = {
 --@DATEN@
 }

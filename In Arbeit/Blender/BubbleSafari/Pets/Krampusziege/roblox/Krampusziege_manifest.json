@@ -2,26 +2,26 @@
  "name": "Krampusziege",
  "height_studs": 4.0,
  "colors": 43,
- "tris_raw": 18465,
+ "tris_raw": 19625,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 7118,
+   "tris": 7872,
    "neon": false
   },
   {
    "mesh": "EarL",
-   "tris": 145,
+   "tris": 156,
    "neon": false
   },
   {
    "mesh": "EarR",
-   "tris": 145,
+   "tris": 155,
    "neon": false
   },
   {
    "mesh": "Glocke",
-   "tris": 322,
+   "tris": 323,
    "neon": false
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 2722,
+   "tris": 2866,
    "neon": false
   },
   {
@@ -46,32 +46,32 @@
   },
   {
    "mesh": "Jaw",
-   "tris": 804,
+   "tris": 812,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1244,
+   "tris": 1304,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 936,
+   "tris": 984,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1214,
+   "tris": 1261,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1176,
+   "tris": 1227,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 332,
+   "tris": 351,
    "neon": false
   }
  ],

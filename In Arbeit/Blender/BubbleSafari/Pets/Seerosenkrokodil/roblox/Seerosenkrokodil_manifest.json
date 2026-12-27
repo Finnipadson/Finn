@@ -2,51 +2,51 @@
  "name": "Seerosenkrokodil",
  "height_studs": 4.0,
  "colors": 59,
- "tris_raw": 40786,
+ "tris_raw": 45892,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 9896,
+   "tris": 11329,
    "neon": false
   },
   {
    "mesh": "Head",
-   "tris": 6944,
+   "tris": 7612,
    "neon": false
   },
   {
    "mesh": "Jaw",
-   "tris": 5346,
+   "tris": 6017,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 3252,
+   "tris": 3668,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 3190,
+   "tris": 3668,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 2503,
+   "tris": 2793,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 2728,
+   "tris": 3090,
    "neon": false
   },
   {
    "mesh": "Seerose",
-   "tris": 1278,
+   "tris": 1305,
    "neon": false
   },
   {
    "mesh": "Tail",
-   "tris": 5463,
+   "tris": 6124,
    "neon": false
   }
  ],
@@ -59,40 +59,40 @@
   "Body": {
    "parent": null,
    "pivot": [
-    -0.0,
-    -0.045,
+    0.0,
+    -0.046,
     -0.276
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.0,
-    -1.756,
+    0.0,
+    -1.757,
     0.289
    ]
   },
   "Jaw": {
    "parent": "Head",
    "pivot": [
-    -0.0,
-    -1.901,
+    0.0,
+    -1.902,
     -0.352
    ]
   },
   "LegBL": {
    "parent": "Body",
    "pivot": [
-    1.67,
-    1.899,
+    1.671,
+    1.898,
     -0.393
    ]
   },
   "LegBR": {
    "parent": "Body",
    "pivot": [
-    -1.672,
-    1.899,
+    -1.671,
+    1.898,
     -0.393
    ]
   },
@@ -100,7 +100,7 @@
    "parent": "Body",
    "pivot": [
     1.528,
-    -0.048,
+    -0.049,
     -0.443
    ]
   },
@@ -108,23 +108,23 @@
    "parent": "Body",
    "pivot": [
     -1.517,
-    -0.751,
+    -0.753,
     -0.497
    ]
   },
   "Seerose": {
    "parent": "Body",
    "pivot": [
-    0.001,
-    -0.119,
+    0.002,
+    -0.121,
     1.192
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    -0.001,
-    1.904,
+    -0.0,
+    1.903,
     0.415
    ]
   }
