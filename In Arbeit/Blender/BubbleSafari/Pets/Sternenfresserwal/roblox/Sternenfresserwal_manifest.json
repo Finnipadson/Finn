@@ -1,0 +1,121 @@
+{
+ "name": "Sternenfresserwal",
+ "height_studs": 4.0,
+ "colors": 31,
+ "tris_raw": 11657,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 2722,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 3476,
+   "neon": false
+  },
+  {
+   "mesh": "FlosseL",
+   "tris": 478,
+   "neon": false
+  },
+  {
+   "mesh": "FlosseR",
+   "tris": 480,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 435,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2523,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 594,
+   "neon": false
+  },
+  {
+   "mesh": "Tail_Glow",
+   "tris": 226,
+   "neon": true
+  },
+  {
+   "mesh": "Tail",
+   "tris": 192,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 342,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.73,
+  8.36,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.375,
+    -0.12
+   ]
+  },
+  "FlosseL": {
+   "parent": "Body",
+   "pivot": [
+    1.198,
+    -1.234,
+    -0.692
+   ]
+  },
+  "FlosseR": {
+   "parent": "Body",
+   "pivot": [
+    -1.198,
+    -1.234,
+    -0.692
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.982,
+    0.006
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    -2.01,
+    -0.514
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.977,
+    0.031
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.0,
+    2.513,
+    0.396
+   ]
+  }
+ }
+}

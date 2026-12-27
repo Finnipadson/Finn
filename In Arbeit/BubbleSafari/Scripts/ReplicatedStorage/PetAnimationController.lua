@@ -130,7 +130,7 @@ function A.neu(modell, art)
 		mitte = if daten.w then h / 2 - 0.0 else lo.Y + self.H / 2
 		for i, a in ipairs(daten) do
 			local n = V(a[6], a[7], a[8]).Unit
-			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if art == "Leuchtkrabbe" and g.FuehlerL then (if a[1] > 0 then "FuehlerR" else "FuehlerL") elseif g.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then "Head2" else nil })
+			table.insert(liste, { cf = CFrame.lookAlong(V(a[1] * h, mitte + a[2] * h, a[3] * h), n), b = a[4] * h * 0.96, h = a[5] * h * 1.02, glied = if art == "Leuchtkrabbe" and g.FuehlerL then (if a[1] > 0 then "FuehlerR" else "FuehlerL") elseif g.HeadL then (if i > 4 then "HeadR" elseif i > 2 then "HeadL" else nil) elseif i > 2 then (if g.Head2 then "Head2" else "Head") else nil })
 		end
 	else
 		for _, e in self.teile do
@@ -254,6 +254,8 @@ local function drehung(self, key, j, P, d)
 	elseif key == "Tail" and (self.art == "Laternenratte" or self.art == "Schattenwolf" or self.art == "Geisterpferd") then -- Laterne haengt ueber dem Ruecken, Schweif reicht bis zum Boden: kaum nicken
 		local w, n = (5 + 14 * P.schw) * sin(self.schwanz - 0.75), (-P.schwH * 26 + d.schwN) * 0.3
 		return CFrame.Angles(rad(if self.art == "Laternenratte" then n else min(n, 0)), rad(w + d.schwG * 0.6), rad(w * 0.2))
+	elseif key:sub(1, 4) == "Tail" and self.art == "Voidwurm" then -- liegt auf dem Boden: nur zur Seite
+		return CFrame.Angles(0, rad((3 + 6 * P.schw) * sin(self.schwanz * 0.7 - (tonumber(key:sub(5)) or 1) * 0.9)), 0)
 	elseif key:sub(1, 4) == "Tail" then
 		local nr = tonumber(key:sub(5)) or 1
 		local kette = self.g.Tail2 ~= nil
@@ -286,7 +288,13 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(rad(3 * sin(t * 1.4 + s) - 12 * P.schlag), rad(s * 3 * sin(t * 1.1)), 0)
 	elseif key:sub(1, 5) == "Lampe" or key == "Laterne" or key:sub(1, 5) == "Kette" then
 		return CFrame.Angles(rad(6 * sin(t * 1.9) + d.lose * 0.5), 0, rad(6 * sin(t * 1.5 + s) + d.schwG * 0.4))
-	elseif key:sub(1, 7) == "Flipper" then
+	elseif key == "Hinterleib" then -- Spinne: atmet und wippt
+		return CFrame.Angles(rad(2 * sin(t * 1.9) + d.lose * 0.2 - 8 * P.maul), rad(d.schwG * 0.3), 0)
+	elseif key:sub(1, 4) == "Zahn" then
+		return CFrame.Angles(rad(-10 * P.maul), 0, rad(s * (2 + 2 * sin(t * 2.3) + 16 * P.maul)))
+	elseif key == "Neck2" then
+		return CFrame.Angles(rad(d.kopfN * 0.2 + 1.5 * sin(t * 1.3)), rad(d.kopfG * 0.25), 0)
+	elseif key:sub(1, 7) == "Flipper" or key == "FlosseL" or key == "FlosseR" then
 		return CFrame.Angles(rad((P.b[key] or 0) * 0.5), 0, rad(s * (5 * sin(t * 1.6) + 26 * P.schlag * sin(self.fluegel) + 0.7 * d.flug)))
 	elseif key == "Hat" or key == "Cap" or key == "Pad" or key == "Reeds" or key == "Quills" or key == "Mane" or key == "Maehne" or key == "Saddle" or key == "Laub" or key == "Seerose" or key == "Krone" or key == "Cape" or key == "Stacheln" or key == "Korallen" then -- lose Teile wackeln nach
 		return CFrame.new(0, -d.lose * self.H * 0.0011, 0) * CFrame.Angles(rad(d.lose * 0.22), 0, rad(d.schwG * 0.12))

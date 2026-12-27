@@ -181,6 +181,8 @@ Export prüfen: `_Skripte/pet_fbx_ansicht.py` zeigt das FBX so, wie Roblox es ze
 - Gelenke, Rückseiten-Prüfung, Export und Mutationsfarben: erledigt (23.12.2026), Dateien in `<Name>/roblox/`.
 
 **Ruinen-Pets, Welt 11 (27.12.2026):** `BubbleSafari/Pets/{Steinskarabaeus,Tempelaffe,Mumienschakal,Gargoyle,Skelettschlachtross,Steinwaechtertitan,Kettensteinloewe}`, Baukasten `Pets/_ruinen.py`, Übersicht `_Skripte/pet_ruinen_uebersicht.py`, Masken von blauem Blatt-Hintergrund: `_Skripte/pet_masken_blau.py`.
+
+**Void-Pets, Welt 12 (28.12.2026):** `BubbleSafari/Pets/{Schattenkatze,Rissrochen,Vielaugenspinne,Voidwurm,Voidhirsch,Sternenfresserwal,Voidbehemoth}`, Baukasten `Pets/_void.py`, Übersicht `_Skripte/pet_void_uebersicht.py` → `Pets/void_uebersicht.png` (Werte je Ansicht im Bild). Neue Helfer: `pet_masken_hell.py` (Masken für helle Blätter), `pet_diff.py` (Umriss-Vergleich rot/blau), `pet_zeig.sh` (mehrere Pets bauen + Schaubild).
 Umriss vorne/hinten/Seite: Skarabäus 95/95/96, Affe 92/91/94, Schakal 88/93/92 (Blatt lässt vorne den Schwanz weg, ohne Schwanz ~95), Gargoyle 91/90/93, Schlachtross 91/90/91, Titan 94/93/96, Löwe 92/92/93.
 
 **Tiefsee-Pets, Welt 10 (26.12.2026):** `BubbleSafari/Pets/{Leuchtkrabbe,Stachelkugelfisch,Korallenschildkroete,Riesenaal,Seedrache,Panzerhai,Krake}`, Baukasten `Pets/_tiefsee.py`, Übersicht `_Skripte/pet_tiefsee_uebersicht.py`, Export aller Dateien + Rückseiten-Bild: `_Skripte/pet_export.sh <Ordner> …`.

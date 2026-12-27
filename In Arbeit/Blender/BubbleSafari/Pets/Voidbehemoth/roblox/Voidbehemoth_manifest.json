@@ -1,0 +1,198 @@
+{
+ "name": "Voidbehemoth",
+ "height_studs": 4.0,
+ "colors": 26,
+ "tris_raw": 15073,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 179,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 4278,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihL_Glow",
+   "tris": 70,
+   "neon": true
+  },
+  {
+   "mesh": "GeweihL",
+   "tris": 864,
+   "neon": false
+  },
+  {
+   "mesh": "GeweihR_Glow",
+   "tris": 70,
+   "neon": true
+  },
+  {
+   "mesh": "GeweihR",
+   "tris": 865,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 188,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1558,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 48,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 92,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1303,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 92,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1309,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 92,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1702,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 92,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1687,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 192,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 216,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.43,
+  4.05,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.002,
+    -0.337
+   ]
+  },
+  "GeweihL": {
+   "parent": "Head",
+   "pivot": [
+    0.319,
+    -1.356,
+    0.844
+   ]
+  },
+  "GeweihR": {
+   "parent": "Head",
+   "pivot": [
+    -0.319,
+    -1.356,
+    0.844
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.093,
+    0.484
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.439,
+    0.205
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.541,
+    0.702,
+    -0.356
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.541,
+    0.667,
+    -0.354
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.89,
+    -0.595,
+    0.132
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.89,
+    -0.595,
+    0.132
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.171,
+    -0.241
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    -0.0,
+    1.622,
+    -0.703
+   ]
+  }
+ }
+}

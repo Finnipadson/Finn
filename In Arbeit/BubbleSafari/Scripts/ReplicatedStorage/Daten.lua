@@ -4,7 +4,7 @@ local D = {}
 
 local KURZ = script:GetAttribute("Kurz") == true -- gesetzt von Bauen/WeltenKuerzen.lua: Wueste, Schnee, Kristall je 1000 lang statt 1200/1400/1600
 local KRISTALL_ENDE = if KURZ then 5400 else 6600
-D.TAL_ENDE = KRISTALL_ENDE + 5020 -- so weit fliegen Blasen: Ende der letzten offenen Welt (Ruinen, Biom 11)
+D.TAL_ENDE = KRISTALL_ENDE + 6020 -- so weit fliegen Blasen: Ende der letzten offenen Welt (Void, Biom 12)
 D.VERSATZ = 6600 - KRISTALL_ENDE -- so weit sind die Welten 7-12 nach vorn gerueckt
 D.RUCKSACK = 10
 D.START_PLAETZE = 6
@@ -21,7 +21,8 @@ D.Biome = {
 	{ id = "Gruselwald", name = "Gruselwald", von = KRISTALL_ENDE + 1020, bis = KRISTALL_ENDE + 2020, gVon = 29, gBis = 37, basis = 400e3 },
 	{ id = "Gewitterberge", name = "Gewitterberge", von = KRISTALL_ENDE + 2020, bis = KRISTALL_ENDE + 3020, gVon = 37, gBis = 46, basis = 2.5e6 },
 	{ id = "Tiefsee", name = "Tiefsee", von = KRISTALL_ENDE + 3020, bis = KRISTALL_ENDE + 4020, gVon = 46, gBis = 56, basis = 16e6 },
-	{ id = "Ruinen", name = "Verwüstete Ruinen", kurz = "Ruinen", von = KRISTALL_ENDE + 4020, bis = D.TAL_ENDE, gVon = 56, gBis = 67, basis = 100e6 },
+	{ id = "Ruinen", name = "Verwüstete Ruinen", kurz = "Ruinen", von = KRISTALL_ENDE + 4020, bis = KRISTALL_ENDE + 5020, gVon = 56, gBis = 67, basis = 100e6 },
+	{ id = "Void", name = "Void", von = KRISTALL_ENDE + 5020, bis = D.TAL_ENDE, gVon = 67, gBis = 79, basis = 620e6 },
 }
 
 D.Seltenheit = {
@@ -119,6 +120,14 @@ D.TierListe = {
 	{ id = "Skelettschlachtross", name = "Skelett-Schlachtross", biom = "Ruinen", selten = "Episch" },
 	{ id = "Steinwaechtertitan", name = "Steinwächter-Titan", biom = "Ruinen", selten = "Legendaer" },
 	{ id = "Kettensteinloewe", name = "Ketten-Steinlöwe", biom = "Ruinen", selten = "Mythisch" },
+	-- Welt 12 (Void)
+	{ id = "Schattenkatze", name = "Schattenkatze", biom = "Void", selten = "Gewoehnlich" },
+	{ id = "Rissrochen", name = "Riss-Rochen", biom = "Void", selten = "Gewoehnlich" },
+	{ id = "Vielaugenspinne", name = "Vielaugen-Spinne", biom = "Void", selten = "Ungewoehnlich" },
+	{ id = "Voidwurm", name = "Void-Wurm", biom = "Void", selten = "Selten" },
+	{ id = "Voidhirsch", name = "Void-Hirsch", biom = "Void", selten = "Episch" },
+	{ id = "Sternenfresserwal", name = "Sternenfresser-Wal", biom = "Void", selten = "Legendaer" },
+	{ id = "Voidbehemoth", name = "Void-Behemoth", biom = "Void", selten = "Mythisch" },
 }
 -- Tiere, deren Welt noch nicht offen ist (jetzt keine): stehen nur in der Tierschau und im Enthuellungs-Test.
 -- Zum Oeffnen: Zeilen in D.TierListe verschieben, Biom in D.Biome, D.TAL_ENDE, D.IndexBelohnung, Symbol/Farben im Client.
@@ -285,7 +294,7 @@ function D.zaunStuecke(cx, cz, plaetze)
 end
 
 -- Belohnung fuer ein volles Biom im Index
-D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000, Wueste = 2.5e6, Schnee = 25e6, Kristall = 250e6, Vulkan = 2.5e9, Gruselwald = 25e9, Gewitterberge = 250e9, Tiefsee = 2.5e12, Ruinen = 25e12 }
+D.IndexBelohnung = { Wiese = 2500, Pilzwald = 25000, Sumpf = 250000, Wueste = 2.5e6, Schnee = 25e6, Kristall = 250e6, Vulkan = 2.5e9, Gruselwald = 25e9, Gewitterberge = 250e9, Tiefsee = 2.5e12, Ruinen = 25e12, Void = 250e12 }
 -- Mutationen (Feld tier.material, 1 = keine): eigener Zufallswurf, zusaetzlich zu GROSS/RIESIG. chance = Grundwert pro Fang. id = Name in Mutation.lua / MutationsBilder.lua
 D.Materialien = {
 	{ id = "", name = "", mult = 1, farbe = Color3.fromRGB(255, 255, 255) },
@@ -428,15 +437,15 @@ end
 -- Kosten per Simulation (Werkzeuge/rebirth_simulation.py, ca. 15 h gut gespielt fuer alle 10); neu rechnen, wenn die Welten 10-12 aufgehen.
 D.REBIRTH = {
 	{ mult = 2, preis = 500e6, robux = 49, farbe = Color3.fromRGB(110, 230, 110) },
-	{ mult = 4, preis = 62e12, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
-	{ mult = 8, preis = 680e12, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
-	{ mult = 16, preis = 4.5e15, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
-	{ mult = 32, preis = 18e15, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
-	{ mult = 64, preis = 55e15, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
-	{ mult = 128, preis = 170e15, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
-	{ mult = 256, preis = 460e15, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
-	{ mult = 512, preis = 1.4e18, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
-	{ mult = 1024, preis = 4e18, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
+	{ mult = 4, preis = 420e12, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
+	{ mult = 8, preis = 4.5e15, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
+	{ mult = 16, preis = 28e15, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
+	{ mult = 32, preis = 110e15, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
+	{ mult = 64, preis = 340e15, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
+	{ mult = 128, preis = 1e18, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
+	{ mult = 256, preis = 2.7e18, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
+	{ mult = 512, preis = 8.5e18, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
+	{ mult = 1024, preis = 22e18, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
 }
 function D.rebirthMult(n)
 	local r = D.REBIRTH[math.min(n or 0, #D.REBIRTH)]

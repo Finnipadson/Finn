@@ -1,0 +1,183 @@
+{
+ "name": "Schattenkatze",
+ "height_studs": 4.0,
+ "colors": 30,
+ "tris_raw": 15295,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3342,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 96,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 103,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 182,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2141,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 402,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL_Glow",
+   "tris": 450,
+   "neon": true
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1487,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR_Glow",
+   "tris": 396,
+   "neon": true
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1454,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL_Glow",
+   "tris": 371,
+   "neon": true
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1536,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR_Glow",
+   "tris": 363,
+   "neon": true
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1516,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 736,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 236,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.72,
+  5.23,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.173,
+    -0.512
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.619,
+    -1.503,
+    0.303
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.619,
+    -1.503,
+    0.303
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -1.196,
+    -0.067
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.492,
+    -0.542
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.592,
+    1.335,
+    -0.363
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.591,
+    1.345,
+    -0.36
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.728,
+    -0.562,
+    -0.27
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.728,
+    -0.562,
+    -0.27
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.463,
+    -0.182
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.0,
+    2.08,
+    1.009
+   ]
+  }
+ }
+}

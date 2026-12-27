@@ -1,0 +1,129 @@
+{
+ "name": "Rissrochen",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 10257,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 596,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 3879,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 202,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1836,
+   "neon": false
+  },
+  {
+   "mesh": "HornL",
+   "tris": 72,
+   "neon": false
+  },
+  {
+   "mesh": "HornR",
+   "tris": 72,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 204,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 130,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1443,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1443,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  9.38,
+  12.49,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.84,
+    -0.186
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -3.761,
+    -0.097
+   ]
+  },
+  "HornL": {
+   "parent": "Head",
+   "pivot": [
+    1.625,
+    -4.958,
+    0.83
+   ]
+  },
+  "HornR": {
+   "parent": "Head",
+   "pivot": [
+    -1.625,
+    -4.958,
+    0.83
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    2.23,
+    -0.271
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    -0.0,
+    3.815,
+    -0.307
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    1.448,
+    -0.678,
+    -0.253
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -1.448,
+    -0.678,
+    -0.253
+   ]
+  }
+ }
+}

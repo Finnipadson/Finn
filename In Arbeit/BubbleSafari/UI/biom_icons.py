@@ -1,11 +1,11 @@
-"""Symbole der Welten 7-11 (Vulkan, Gruselwald, Gewitterberge, Tiefsee, Ruinen) als SVG -> UI/biom_icons.png (4 x 2 Zellen a 256 px). Aufruf in UI: python biom_icons.py <temp-ordner>"""
+"""Symbole der Welten 7-12 (Vulkan, Gruselwald, Gewitterberge, Tiefsee, Ruinen, Void) als SVG -> UI/biom_icons.png (4 x 2 Zellen a 256 px). Aufruf in UI: python biom_icons.py <temp-ordner>"""
 import subprocess, sys, pathlib
 from PIL import Image
 T = pathlib.Path(sys.argv[1]).resolve(); T.mkdir(exist_ok=True)
 EDGE = next(e for e in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe") if pathlib.Path(e).exists())
 DK = "#1a1426"
 g = lambda i, a, b: f'<linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
-DEFS = g("stein", "#e6cd98", "#9c7f52") + g("fels", "#8a6a78", "#43303f") + g("lava", "#ffe95a", "#ff4a14") + g("kue", "#ffb347", "#e8600c") + g("gruen", "#8ee65a", "#2b8f35") + g("glut", "#fff7a0", "#ffc21a") + g("wolke", "#b9c8ee", "#5a6ba8") + g("blitz", "#fff59a", "#ffb400") + g("krake", "#4fb4ff", "#2438b8")
+DEFS = g("void", "#d07bff", "#5a1fb0") + g("ring", "#ff9df8", "#a02ff0") + g("stein", "#e6cd98", "#9c7f52") + g("fels", "#8a6a78", "#43303f") + g("lava", "#ffe95a", "#ff4a14") + g("kue", "#ffb347", "#e8600c") + g("gruen", "#8ee65a", "#2b8f35") + g("glut", "#fff7a0", "#ffc21a") + g("wolke", "#b9c8ee", "#5a6ba8") + g("blitz", "#fff59a", "#ffb400") + g("krake", "#4fb4ff", "#2438b8")
 p = lambda d, f, w=0: f'<path d="{d}" fill="{f}" ' + (f'stroke="{DK}" stroke-width="{w}" stroke-linejoin="round"' if w else "") + "/>"
 gl = lambda d, o=.5, w=9: f'<path d="{d}" fill="none" stroke="#fff" stroke-opacity="{o}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
 vulkan = (p("M98 74 L78 38 L104 48 L122 12 L140 46 L170 26 L158 74 Z", "url(#lava)", 12) + p("M14 226 L50 160 L62 150 L88 76 H168 L194 150 L208 162 L242 226 Z", "url(#fels)", 12)
@@ -25,7 +25,9 @@ ruinen = (p("M20 236 V214 H236 V236 Z", "url(#stein)", 12) + p("M38 214 V84 H90 
     + p("M22 84 V58 H176 L190 34 L206 58 H214 V84 L196 92 L178 82 L162 90 L144 84 Z", "url(#stein)", 12) + p("M60 58 L118 16 L160 58 Z", "url(#stein)", 12)
     + p("M112 214 V156 C112 132 150 132 150 156 V214 Z", "#2a2030", 9) + p("M118 56 L104 42 L118 28 L132 42 Z", "url(#glut)", 7)
     + p("M20 62 C30 44 58 48 62 64 C76 66 74 86 60 84 C54 100 36 98 34 84 C16 84 12 70 20 62 Z", "url(#gruen)", 9) + p("M196 214 C190 196 210 188 218 198 C234 194 246 212 234 224 H200 Z", "url(#gruen)", 9) + gl("M50 112 V150", .4, 7))
-html = f'<html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512"><defs>{DEFS}</defs>' + "".join(f'<g transform="translate({i % 4 * 256} {i // 4 * 256})">{s}</g>' for i, s in enumerate((vulkan, grusel, gewitter, tiefsee, ruinen))) + "</svg></body></html>"
+void = ('<ellipse cx="128" cy="140" rx="112" ry="46" transform="rotate(-18 128 140)" fill="url(#ring)" stroke="#1b1030" stroke-width="12"/><ellipse cx="128" cy="140" rx="84" ry="25" transform="rotate(-18 128 140)" fill="#2a1250" stroke="#1b1030" stroke-width="7"/><circle cx="128" cy="140" r="56" fill="#0b0514" stroke="#1b1030" stroke-width="12"/><circle cx="128" cy="140" r="52" fill="none" stroke="#ff8cf5" stroke-width="7"/>'
+    + '<path d="M28 172 C74 196 178 168 224 114" fill="none" stroke="#ffc4fb" stroke-width="13" stroke-linecap="round"/>' + p("M128 14 L144 48 L128 78 L112 48 Z M52 38 L64 62 L52 86 L40 62 Z M206 190 L218 214 L206 238 L194 214 Z", "url(#void)", 10) + gl("M104 116 C110 104 122 100 134 102", .6, 8))
+html = f'<html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512"><defs>{DEFS}</defs>' + "".join(f'<g transform="translate({i % 4 * 256} {i // 4 * 256})">{s}</g>' for i, s in enumerate((vulkan, grusel, gewitter, tiefsee, ruinen, void))) + "</svg></body></html>"
 (T / "b.html").write_text(html, encoding="utf-8")
 subprocess.run([EDGE, "--headless", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000", "--window-size=1024,512", f"--user-data-dir={T / 'edge'}", f"--screenshot={T / 'b.png'}", (T / "b.html").as_uri()], check=True, capture_output=True, timeout=50)
 Image.open(T / "b.png").convert("RGBA").crop((0, 0, 1024, 512)).save("biom_icons.png")

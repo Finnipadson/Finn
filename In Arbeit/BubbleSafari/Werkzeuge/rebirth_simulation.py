@@ -5,16 +5,18 @@ ALT = [(0, 600, 1, 2, 1), (600, 1400, 2, 4, 6), (1400, 2400, 4, 7, 40), (2400, 3
 NEU = ALT + [(5400, 6420, 22, 29, 6e4), (6420, 7420, 29, 37, 4e5), (7420, 8420, 37, 46, 2.5e6)]
 NEU10 = NEU + [(8420, 9420, 46, 56, 1.6e7)]  # Tiefsee
 NEU11 = NEU10 + [(9420, 10420, 56, 67, 1e8)]  # Ruinen
+NEU12 = NEU11 + [(10420, 11420, 67, 79, 6.2e8)]  # Void
 SEIFEN = [(0, 1, 0), (500, 1.3, 0), (15e3, 1.7, .1), (150e3, 1.9, .15), (1e6, 2.1, .2), (5e6, 2.3, .25), (25e6, 2.5, .3), (100e6, 2.7, .4), (400e6, 2.9, .5), (1.5e9, 3.1, .6), (5e9, 3.3, .75), (15e9, 3.5, .9), (40e9, 3.7, 1.1), (100e9, 3.9, 1.3), (300e9, 4, 1.6)]
 GERAET = [(0, 2), (2500, 8), (6e4, 20), (5e5, 35), (5e6, 55), (4e7, 80), (2.5e8, 110), (1.5e9, 150), (1e10, 200), (7.5e10, 260)]
 AUSBAU = [(1e3, 8), (25e3, 10), (5e5, 12), (1e7, 14), (2e8, 16), (4e9, 18), (8e10, 20)]
-INDEX = [2500, 25e3, 25e4, 2.5e6, 25e6, 25e7, 2.5e9, 25e9, 25e10, 25e11, 25e12]
+INDEX = [2500, 25e3, 25e4, 2.5e6, 25e6, 25e7, 2.5e9, 25e9, 25e10, 25e11, 25e12, 25e13]
 SELTEN = [(30, 1, 0), (30, 1, 0), (25, 2, .5), (10, 5, 1), (4, 12, 1), (.9, 30, 1), (.1, 100, 1)]
 MUT = [(2, 1 / 8), (3, 1 / 25), (4, 1 / 60), (5, 1 / 150), (7, 1 / 400), (10, 1 / 1000)]
 P_ALT = [150e6, 10e9, 100e9, 400e9, 2e12, 6e12, 20e12, 50e12, 150e12, 400e12]
 P_NEU = [500e6, 2.5e12, 20e12, 120e12, 500e12, 1.5e15, 4.5e15, 12e15, 35e15, 100e15]  # Welten 1-9
 P_10 = [500e6, 12e12, 120e12, 750e12, 3e15, 9e15, 28e15, 75e15, 220e15, 650e15]  # Welten 1-10 
-P_11 = [500e6, 62e12, 680e12, 4.5e15, 18e15, 55e15, 170e15, 460e15, 1.4e18, 4e18]  # Welten 1-11 (jetzt im Spiel)
+P_11 = [500e6, 62e12, 680e12, 4.5e15, 18e15, 55e15, 170e15, 460e15, 1.4e18, 4e18]  # Welten 1-11
+P_12 = [500e6, 420e12, 4.5e15, 28e15, 110e15, 340e15, 1e18, 2.7e18, 8.5e18, 22e18]  # Welten 1-12 (jetzt im Spiel)
 def lauf(B, P, rng, training=.5):
     t = geld = 0; stufe, xp, seife, ger, pl, reb, tiere, idx, bel, zeiten, kum = 1, 0, 0, 0, 6, 0, [], set(), set(), [], []
     ende = B[-1][1]; erst = {}
@@ -49,4 +51,4 @@ def zeige(name, B, P, n=40):
     if Z: M = [st.median(z[i] for z in Z) / 60 for i in range(len(P))]; print("  Rebirth nach min:", [round(x) for x in M], " Abstand:", [round(b - a) for a, b in zip([0] + M, M)])
     print("  Welt zuerst erreicht (min):", [round(st.median(e.get(i, 1e9) for _, e in L) / 60) for i in range(len(B))])
 if __name__ == "__main__":
-    zeige("alte Welten, alte Preise", ALT, P_ALT); zeige("neue Welten, alte Preise", NEU, P_ALT); zeige("9 Welten", NEU, P_NEU); zeige("10 Welten", NEU10, P_10); zeige("11 Welten", NEU11, P_11)
+    zeige("alte Welten, alte Preise", ALT, P_ALT); zeige("neue Welten, alte Preise", NEU, P_ALT); zeige("9 Welten", NEU, P_NEU); zeige("10 Welten", NEU10, P_10); zeige("11 Welten", NEU11, P_11); zeige("12 Welten", NEU12, P_12)

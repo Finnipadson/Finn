@@ -1,0 +1,234 @@
+{
+ "name": "Vielaugenspinne",
+ "height_studs": 4.0,
+ "colors": 19,
+ "tris_raw": 11163,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 549,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 940,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2203,
+   "neon": false
+  },
+  {
+   "mesh": "Hinterleib_Glow",
+   "tris": 306,
+   "neon": true
+  },
+  {
+   "mesh": "Hinterleib",
+   "tris": 2640,
+   "neon": false
+  },
+  {
+   "mesh": "Leg1L_Glow",
+   "tris": 97,
+   "neon": true
+  },
+  {
+   "mesh": "Leg1L",
+   "tris": 465,
+   "neon": false
+  },
+  {
+   "mesh": "Leg1R_Glow",
+   "tris": 100,
+   "neon": true
+  },
+  {
+   "mesh": "Leg1R",
+   "tris": 471,
+   "neon": false
+  },
+  {
+   "mesh": "Leg2L_Glow",
+   "tris": 93,
+   "neon": true
+  },
+  {
+   "mesh": "Leg2L",
+   "tris": 456,
+   "neon": false
+  },
+  {
+   "mesh": "Leg2R_Glow",
+   "tris": 91,
+   "neon": true
+  },
+  {
+   "mesh": "Leg2R",
+   "tris": 418,
+   "neon": false
+  },
+  {
+   "mesh": "Leg3L_Glow",
+   "tris": 97,
+   "neon": true
+  },
+  {
+   "mesh": "Leg3L",
+   "tris": 460,
+   "neon": false
+  },
+  {
+   "mesh": "Leg3R_Glow",
+   "tris": 105,
+   "neon": true
+  },
+  {
+   "mesh": "Leg3R",
+   "tris": 474,
+   "neon": false
+  },
+  {
+   "mesh": "Leg4L_Glow",
+   "tris": 100,
+   "neon": true
+  },
+  {
+   "mesh": "Leg4L",
+   "tris": 448,
+   "neon": false
+  },
+  {
+   "mesh": "Leg4R_Glow",
+   "tris": 100,
+   "neon": true
+  },
+  {
+   "mesh": "Leg4R",
+   "tris": 460,
+   "neon": false
+  },
+  {
+   "mesh": "ZahnL",
+   "tris": 44,
+   "neon": false
+  },
+  {
+   "mesh": "ZahnR",
+   "tris": 44,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  5.17,
+  5.07,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    -0.071,
+    0.089
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.976,
+    0.335
+   ]
+  },
+  "Hinterleib": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    -0.175,
+    0.249
+   ]
+  },
+  "Leg1L": {
+   "parent": "Body",
+   "pivot": [
+    0.458,
+    -0.918,
+    -0.458
+   ]
+  },
+  "Leg1R": {
+   "parent": "Body",
+   "pivot": [
+    -0.458,
+    -0.885,
+    -0.457
+   ]
+  },
+  "Leg2L": {
+   "parent": "Body",
+   "pivot": [
+    0.635,
+    -0.525,
+    -0.469
+   ]
+  },
+  "Leg2R": {
+   "parent": "Body",
+   "pivot": [
+    -0.636,
+    -0.45,
+    -0.47
+   ]
+  },
+  "Leg3L": {
+   "parent": "Body",
+   "pivot": [
+    0.713,
+    -0.019,
+    -0.459
+   ]
+  },
+  "Leg3R": {
+   "parent": "Body",
+   "pivot": [
+    -0.711,
+    0.033,
+    -0.464
+   ]
+  },
+  "Leg4L": {
+   "parent": "Body",
+   "pivot": [
+    0.464,
+    0.922,
+    -0.449
+   ]
+  },
+  "Leg4R": {
+   "parent": "Body",
+   "pivot": [
+    -0.466,
+    0.801,
+    -0.463
+   ]
+  },
+  "ZahnL": {
+   "parent": "Head",
+   "pivot": [
+    0.193,
+    -2.155,
+    -0.443
+   ]
+  },
+  "ZahnR": {
+   "parent": "Head",
+   "pivot": [
+    -0.193,
+    -2.155,
+    -0.443
+   ]
+  }
+ }
+}

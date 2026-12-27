@@ -1,0 +1,178 @@
+{
+ "name": "Voidwurm",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 8017,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 465,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 1464,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 380,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2568,
+   "neon": false
+  },
+  {
+   "mesh": "HornL",
+   "tris": 312,
+   "neon": false
+  },
+  {
+   "mesh": "HornR",
+   "tris": 312,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 386,
+   "neon": false
+  },
+  {
+   "mesh": "Neck_Glow",
+   "tris": 426,
+   "neon": true
+  },
+  {
+   "mesh": "Neck",
+   "tris": 184,
+   "neon": false
+  },
+  {
+   "mesh": "Neck2_Glow",
+   "tris": 574,
+   "neon": true
+  },
+  {
+   "mesh": "Neck2",
+   "tris": 262,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "Tail2",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "Tail3",
+   "tris": 116,
+   "neon": false
+  },
+  {
+   "mesh": "Tail4",
+   "tris": 183,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.26,
+  4.44,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    -0.671,
+    -1.589
+   ]
+  },
+  "Head": {
+   "parent": "Neck2",
+   "pivot": [
+    -0.0,
+    -0.675,
+    0.624
+   ]
+  },
+  "HornL": {
+   "parent": "Head",
+   "pivot": [
+    0.44,
+    -1.127,
+    1.314
+   ]
+  },
+  "HornR": {
+   "parent": "Head",
+   "pivot": [
+    -0.44,
+    -1.127,
+    1.314
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.358,
+    0.294
+   ]
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.773,
+    -0.784
+   ]
+  },
+  "Neck2": {
+   "parent": "Neck",
+   "pivot": [
+    -0.0,
+    -0.623,
+    -0.317
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.129,
+    -1.583
+   ]
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.0,
+    0.378,
+    -1.589
+   ]
+  },
+  "Tail3": {
+   "parent": "Tail2",
+   "pivot": [
+    0.0,
+    0.885,
+    -1.579
+   ]
+  },
+  "Tail4": {
+   "parent": "Tail3",
+   "pivot": [
+    0.0,
+    1.202,
+    -1.586
+   ]
+  }
+ }
+}
