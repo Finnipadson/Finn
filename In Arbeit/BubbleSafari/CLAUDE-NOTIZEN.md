@@ -609,3 +609,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Neue Gesten: schattensprung (Katze wird fast unsichtbar, `P.geist`), fassrolle, drohen + netzweben (`P.leib`, Vorderbeine über `P.tritt`), abtauchen (Wurm versinkt im Boden, `P.tief`), sternenruf, sternefressen, walsprung, walgesang, schwarzesloch. Rochen und Wal gleiten mit langsamen, großen Schlägen.
 - Fallen: Der Wal hat keinen Hals – Kopf darf sich nur wenig drehen, sonst klafft ein Spalt. Mehr als zwei Augen: in `K.AUGEN` jedes Auge einzeln (Spinne 5), sonst verdeckt ein Riesenlid das Gesicht; erstes und letztes Auge spiegelbildlich, weil ihre Mitte als Kopfpunkt dient. Nach PATCH behalten unveränderte Teile ihre MeshId, also nur das geänderte Teil vergleichen. Minimiertes Studio-Fenster liefert leere Bilder (Fenster mit ShowWindow 4 zurückholen).
 - Geprüft: Gehen, eigene Gesten, 7 × 7 Farben, echter Wurf bis ins Void, Enthüllung Behemoth (gross), Wal, Wurm und Spinne, Index, Chancen, Tierschau; keine Skriptfehler. Nicht geprüft: Handy, zwei Spieler.
+
+## Neue Enthüllungs-Anfänge (Stand 28.12.2026, nur Prompts, nichts eingebaut)
+- Der User will alle 5 Ideen aus `Desktop/PetReveals` behalten, weil später weitere Seltenheiten kommen. Prompts (je mit Stilbild) in `Konzepte/prompts-reveals/`, gebaut von `Konzepte/prompts_reveals.py`.
+- Grundsatz: Die Szene ist nur der Anfang (Übergabe nach 4,2–5 s, `short` = halbe Zeit). Tier, Kamera ab der Übergabe, Landung und Karte bleiben bei `PetRevealController`; so bleiben Bewegung und echte Größe erhalten.
+- Schnittstelle je Modul: `M.Handover/Duration/Exit/Cues`, `M.new(ctx)` → `:step(t, dt)` / `:destroy()`. `Exit`: leap, rise, step, descend, drop. Farbe kommt aus `ctx.color`, damit jede Szene zu jeder Seltenheit passt.

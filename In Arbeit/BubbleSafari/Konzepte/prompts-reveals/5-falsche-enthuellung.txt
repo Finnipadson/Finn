@@ -1,0 +1,80 @@
+You are a senior Roblox VFX artist and Luau developer. Build ONE finished pet reveal intro for my Roblox game "Bubble Safari".
+Only this scene: "The Fake Reveal". The attached picture shows the target look in three key frames. Match its mood, light and impact with real Roblox effects. The stone golem in it is only an example: in your scene it is the dark silhouette, and the finished pet in the last frame is added by my game.
+
+THE GAME
+Players blow a soap bubble, it flies through a valley and lands. The bubble hides a blocky toy-style pet. The game already has its own reveal system with animated pets (they walk, roar and blink), a result card, a skip button and a HUD. Your scene is only the special opening. The game takes over at the moment the pet comes out.
+
+WHAT WAS WRONG WITH THE LAST VERSION - FIX ALL OF IT
+1. It looked cheap: flat single-colour parts and thin lines, no smoke, no sparks, no real glow. Build every big moment from layers: core shape + glow + particles + smoke or dust + light + camera reaction.
+2. The pet was a stiff statue. Do NOT show, clone, move or animate the real pet. Show only the dark silhouette I pass in, then hand over.
+3. Every pet was scaled to one size, so a huge pet looked normal. NEVER scale to a fixed size. Read ctx.petHeight, ctx.petWidth and ctx.petLength and scale cracks, props, effects and camera distance to them. Pets are about 3 to 40 studs tall. A huge pet must FEEL huge.
+4. It was too long (8 to 12 s). The handover to the pet happens at 5.0 s. Effects may fade out for up to 1.2 s after that.
+5. This scene: 12 seconds were too long, the joke was the same every time, the monster shadow was always the same shape, and the landing did not hit the joke.
+
+STORY, SECOND BY SECOND
+0.0-0.6  The bubble shakes, wobbles cheerfully and pops with a small "plop".
+0.6-1.5  A tiny round chick drops out, lands on its bottom, shakes itself and looks proudly into the camera. "Ta-daa", three pieces of confetti fall. It looks as if this was your pet.
+1.5-2.2  Awkward pause. The chick blinks. One piece of confetti lands on its head.
+2.2-3.2  It gets dark (dark up to 0.7). A huge shadow grows behind it. It uses the silhouette I pass in, so it has the true shape and size of the pet. Dust falls, the ground shakes twice. The chick has not noticed anything.
+3.2-3.7  Two eyes light up in ctx.eyeColor high above. The chick freezes, its eyes slowly look up.
+3.7-4.4  The chick panics and plays ONE of the endings below.
+4.4-5.0  The silhouette crouches and jumps up out of the picture. Short silence. A shadow on the ground gets quickly bigger.
+5.0  HANDOVER high above the stage. My game lets the pet crash down. Until 6.2 only dust and one last small chick joke at the edge of the picture.
+FOUR ENDINGS, choose with ctx.seed % 4, so the joke stays fresh:
+  0: runs in place with spinning legs, then shoots off to the side in a dust cloud
+  1: puts up a tiny white flag, then sneaks away backwards
+  2: faints stiffly to the side, then rolls out of the picture
+  3: jumps into the ground like into water, only the tail feathers stick out and tremble
+ctx.seed is an additional integer in ctx.
+
+LOOK
+- The chick is a small blocky toy figure, built from about 14 parts: body, head tuft, beak in two pieces, big eyes with pupils and lids, small wings and feet. All parts move on their own: blinking, looking, opening the beak, flapping, stretching and squashing when landing. The humour comes from clear poses and short pauses.
+- It is always about 2 studs tall, no matter how big the pet is. The difference in size is the joke.
+- The shadow monster is dark and soft at the edge, with fog at its feet and a thin rim of light, not a flat black block.
+- The camera first stays close at the height of the chick, then pulls back and up to reveal the shadow.
+- The chick must look harmless and funny, never hurt. It always gets away safely.
+
+SOUND CUES (names and times in M.Cues)
+plop, land (small squeak), tada (tiny trumpet), awkward (one cricket), rumble (2 times), eyes, panic (fast peeping), jump, silence (nothing plays), chick_end
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroFakeReveal".
+M.Handover = 5.0        -- seconds until the real pet appears
+M.Duration = 6.2        -- seconds until all effects are gone
+M.Exit = "drop"        -- how the pet comes out, used by my game
+M.Cues = { {time, "name"}, ... }
+M.new(ctx) returns an object with:
+  :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
+     camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
+  :destroy()    removes everything, safe to call twice and at any time
+ctx contains: parent (Folder for all your instances), stage (CFrame on the ground, the camera stands on its local +Z side), petHeight, petWidth, petLength (studs), bubbleCenter (Vector3), bubbleSize (studs), silhouette (dark Model at true size, may be nil), color, color2, eyeColor (Color3), quality (0.3-1), calm (boolean), aspect (screen width / height), short (boolean).
+
+RULES
+- My game owns the camera, lighting, sounds, HUD, input and skipping. Do not set CurrentCamera, do not change Lighting, do not create sounds or UI, do not bind to RenderStepped, do not use RemoteEvents. Only return the values.
+- From the handover on, my game also moves the camera. Your returned camera then only has to stay calm, and your remaining effects must look right from any angle in front.
+- My game skips by calling step with t running up to 6 times faster. Every pose must depend on t, and one-time bursts must still fire exactly once when a frame jumps over their time.
+- Rarity colours come only from ctx.color and ctx.color2, because I will use this scene for different rarities. Theme colours (yellow chick) may stay fixed.
+- If silhouette is nil, use only glowing eyes in ctx.eyeColor.
+- ctx.short = true: the same story in half the time, for players who already know the scene. Return the matching Handover and Duration on the object too.
+- ctx.calm = true: no shake, flash at most 0.15, slower camera.
+- Never more than 3 bright flashes per second.
+- The camera moves smoothly, starts at a wide view of the bubble, never cuts and never goes below the ground. Keep the subject in frame in 16:9 and in tall phone format.
+- Keep the area between camera and stage free. My game hides trees near the stage.
+
+PERFORMANCE
+- 60 FPS on a mid-range phone. At quality 1: at most 120 parts, 350 living particles, 2 PointLights without shadows, 6 Beams. Scale the amounts with ctx.quality.
+- Create all parts, emitters and beams once in M.new and reuse them. Create nothing per frame. All parts anchored, no collision, no touch, no query, no cast shadow.
+- Avoid large see-through surfaces stacked behind each other.
+- Use only textures that ship with Roblox, for example rbxasset://textures/particles/smoke_main.dds, fire_main.dds, fire_sparks_main.dds, sparkles_main.dds, explosion01_core_main.dds, explosion01_shockwave_main.dds, explosion01_smoke_main.dds, explosion01_implosion_main.dds, forcefield_glow_main.dds and forcefield_vortex_main.dds. Do not invent asset ids. Use current Roblox APIs only.
+
+DELIVER AS ONE ZIP
+1. IntroFakeReveal.luau and the same module as IntroFakeReveal.rbxmx
+2. IntroFakeReveal-Test.rbxlx: an empty test place with a neutral ground, a soap bubble and a simple blocky dummy pet. Buttons: Play, Short, Calm, Low quality, Phone format, pet height 4 / 12 / 35 studs. In the test place the dummy pet appears at the handover and lands, so I can judge the whole flow.
+3. One short WAV per sound cue instead of one long track. Self-made, no copyrighted sound.
+4. README.md, at most one page, in simple German: how to open the test, what every cue is, what you really tested and what you could NOT test.
+
+CHECK BEFORE YOU DELIVER
+- Test pet heights 4, 12 and 35, short, calm, low quality, tall phone format, destroy in the middle and a 6x fast run.
+- Nothing is left over after destroy.
+- Compare your key frames with the attached picture. If they still look like flat parts and thin lines, add the missing layers first.
+- Do not claim tests you did not run.

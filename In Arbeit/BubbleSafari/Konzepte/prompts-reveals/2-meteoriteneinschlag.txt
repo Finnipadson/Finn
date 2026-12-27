@@ -1,0 +1,74 @@
+You are a senior Roblox VFX artist and Luau developer. Build ONE finished pet reveal intro for my Roblox game "Bubble Safari".
+Only this scene: "Meteor Impact". The attached picture shows the target look in three key frames. Match its mood, light and impact with real Roblox effects. The stone golem in it is only an example: in your scene it is the dark silhouette, and the finished pet in the last frame is added by my game.
+
+THE GAME
+Players blow a soap bubble, it flies through a valley and lands. The bubble hides a blocky toy-style pet. The game already has its own reveal system with animated pets (they walk, roar and blink), a result card, a skip button and a HUD. Your scene is only the special opening. The game takes over at the moment the pet comes out.
+
+WHAT WAS WRONG WITH THE LAST VERSION - FIX ALL OF IT
+1. It looked cheap: flat single-colour parts and thin lines, no smoke, no sparks, no real glow. Build every big moment from layers: core shape + glow + particles + smoke or dust + light + camera reaction.
+2. The pet was a stiff statue. Do NOT show, clone, move or animate the real pet. Show only the dark silhouette I pass in, then hand over.
+3. Every pet was scaled to one size, so a huge pet looked normal. NEVER scale to a fixed size. Read ctx.petHeight, ctx.petWidth and ctx.petLength and scale cracks, props, effects and camera distance to them. Pets are about 3 to 40 studs tall. A huge pet must FEEL huge.
+4. It was too long (8 to 12 s). The handover to the pet happens at 4.6 s. Effects may fade out for up to 1.2 s after that.
+5. This scene: the meteor was a plain lump with a few stripes, the sky stayed bright blue and empty, and the impact had no weight.
+
+STORY, SECOND BY SECOND
+0.0-0.5  The bubble trembles and presses down like a spring.
+0.5-1.4  It shoots straight up with a white steam trail. The camera tilts up after it until it is only a dot in the sky.
+1.4-1.9  Silence. The dot blinks once. The sky darkens to a warm dusk (dark up to 0.45).
+1.9-2.4  A flash high up. The dot has become a small burning spark with a tail.
+2.4-3.9  The meteor falls towards us and grows faster and faster. Fire, sparks and a long smoke trail. An orange glow on the ground marks the landing spot and gets brighter. Small stones on the ground start to jump.
+3.9-4.1  Last moment: the camera is low at the ground and the meteor fills the picture.
+4.1  IMPACT. One white-orange flash of 0.1 s, strong shake, shockwave ring, a wall of dust, rocks fly outwards.
+4.1-4.6  Dust hides everything. Inside it glows a cracked rock shell and the eyes light up in ctx.eyeColor. The shell bursts.
+4.6  HANDOVER. The pet rises out of the glowing crater. Dust and embers settle until 5.8.
+
+LOOK
+- The meteor is a rough cluster of 10 to 16 tilted dark rock blocks around a glowing core, with glowing cracks, slowly turning. Around it flames, sparks and a heat glow, behind it a thick tail of fire turning into dark smoke.
+- The impact has layers in this order: flash, shockwave, dust wall, flying rocks with small smoke trails, falling small stones, floating embers.
+- A temporary crater: a ring of tilted rock slabs with glowing cracks on the ground. It lies on top of the ground and fades away, never change the map.
+- Meteor and crater width about 1.3 times the pet width.
+
+SOUND CUES (names and times in M.Cues)
+charge, launch, silence (nothing plays), ignite, fall (rising roar that ends exactly at 4.1), impact (deep hit), crack (shell bursts), embers (soft crackle)
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroMeteorImpact".
+M.Handover = 4.6        -- seconds until the real pet appears
+M.Duration = 5.8        -- seconds until all effects are gone
+M.Exit = "rise"        -- how the pet comes out, used by my game
+M.Cues = { {time, "name"}, ... }
+M.new(ctx) returns an object with:
+  :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
+     camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
+  :destroy()    removes everything, safe to call twice and at any time
+ctx contains: parent (Folder for all your instances), stage (CFrame on the ground, the camera stands on its local +Z side), petHeight, petWidth, petLength (studs), bubbleCenter (Vector3), bubbleSize (studs), silhouette (dark Model at true size, may be nil), color, color2, eyeColor (Color3), quality (0.3-1), calm (boolean), aspect (screen width / height), short (boolean).
+
+RULES
+- My game owns the camera, lighting, sounds, HUD, input and skipping. Do not set CurrentCamera, do not change Lighting, do not create sounds or UI, do not bind to RenderStepped, do not use RemoteEvents. Only return the values.
+- From the handover on, my game also moves the camera. Your returned camera then only has to stay calm, and your remaining effects must look right from any angle in front.
+- My game skips by calling step with t running up to 6 times faster. Every pose must depend on t, and one-time bursts must still fire exactly once when a frame jumps over their time.
+- Rarity colours come only from ctx.color and ctx.color2, because I will use this scene for different rarities. Theme colours (orange fire, dark rock, grey smoke) may stay fixed.
+- If silhouette is nil, use only glowing eyes in ctx.eyeColor.
+- ctx.short = true: the same story in half the time, for players who already know the scene. Return the matching Handover and Duration on the object too.
+- ctx.calm = true: no shake, flash at most 0.15, slower camera.
+- Never more than 3 bright flashes per second.
+- The camera moves smoothly, starts at a wide view of the bubble, never cuts and never goes below the ground. Keep the subject in frame in 16:9 and in tall phone format.
+- Keep the area between camera and stage free. My game hides trees near the stage.
+
+PERFORMANCE
+- 60 FPS on a mid-range phone. At quality 1: at most 120 parts, 350 living particles, 2 PointLights without shadows, 6 Beams. Scale the amounts with ctx.quality.
+- Create all parts, emitters and beams once in M.new and reuse them. Create nothing per frame. All parts anchored, no collision, no touch, no query, no cast shadow.
+- Avoid large see-through surfaces stacked behind each other.
+- Use only textures that ship with Roblox, for example rbxasset://textures/particles/smoke_main.dds, fire_main.dds, fire_sparks_main.dds, sparkles_main.dds, explosion01_core_main.dds, explosion01_shockwave_main.dds, explosion01_smoke_main.dds, explosion01_implosion_main.dds, forcefield_glow_main.dds and forcefield_vortex_main.dds. Do not invent asset ids. Use current Roblox APIs only.
+
+DELIVER AS ONE ZIP
+1. IntroMeteorImpact.luau and the same module as IntroMeteorImpact.rbxmx
+2. IntroMeteorImpact-Test.rbxlx: an empty test place with a neutral ground, a soap bubble and a simple blocky dummy pet. Buttons: Play, Short, Calm, Low quality, Phone format, pet height 4 / 12 / 35 studs. In the test place the dummy pet appears at the handover and lands, so I can judge the whole flow.
+3. One short WAV per sound cue instead of one long track. Self-made, no copyrighted sound.
+4. README.md, at most one page, in simple German: how to open the test, what every cue is, what you really tested and what you could NOT test.
+
+CHECK BEFORE YOU DELIVER
+- Test pet heights 4, 12 and 35, short, calm, low quality, tall phone format, destroy in the middle and a 6x fast run.
+- Nothing is left over after destroy.
+- Compare your key frames with the attached picture. If they still look like flat parts and thin lines, add the missing layers first.
+- Do not claim tests you did not run.
