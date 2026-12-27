@@ -567,10 +567,19 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Tiefsee-Pets + Welt 10 offen (26.12.2026, Place-Version 261, nicht veröffentlicht)
 - 7 Tiere: Leucht-Krabbe, Stachel-Kugelfisch (gewöhnlich), Korallen-Schildkröte (ungewöhnlich), Riesenaal (selten), Stachel-Seedrache (episch), Panzerhai (legendär), Krake (mythisch/Boss). Modelle und Umriss-Werte: `Blender/README.md`, Bild `Blender/BubbleSafari/Pets/tiefsee_uebersicht.png`.
-- Asset-IDs: Krabbe 92658360291596, Kugelfisch 112138527550892, Schildkröte 134967428165944, Aal 73604163603774, Seedrache 89152019424316, Hai 85932230084104, Krake 114695418660596. Welt-Symbole Atlas 4: 88814307607774 (`UI/biom_icons.py`).
+- Asset-IDs: Krabbe 92658360291596, Kugelfisch 112138527550892, Schildkröte 134967428165944, Aal 70713462926477, Seedrache 89152019424316, Hai 85932230084104, Krake 102511329394482. Welt-Symbole Atlas 4: 88814307607774 (`UI/biom_icons.py`).
 - Welt 10 in `Daten.lua`: z 8420–9420, basis 16e6, Index-Belohnung 2,5T. Rebirth-Preise 2–10 dafür erhöht (Zeitkurve wie vorher, 37–904 min laut Simulation).
 - Neue Gesten in `PetIdle`: winken, scherentanz, aufpusten (Teile wachsen über `P.puff`), pirouette, einziehen, aufbluehen, stromschlag (Licht flackert, `FLACKERT`), wogen, haiangriff, tentakelsturm, umklammern, tentakeltanz. Neuer Gang `kriech` (Krake läuft auf den Armen), Kugelfisch + Seedrache schweben.
 - Falle Augen: bei der Krabbe sitzen die Augen auf den Stielen (`Fuehler*`), `pet_augen.py` zählt sie deshalb zum Kopf.
 - Mutationsfarben für alle 7 (42 Bilder, 70 Arten insgesamt).
 - Geprüft: Gehen + eigene Gesten aller 7, echter Wurf bis in die Tiefsee, Enthüllung (Größe „gross“), Regenbogen im Spiel, Index, Chancen, Regler, Tierschau, Gehege; 60 fps (längstes Bild 59 ms), keine Skriptfehler. Meldungen „No asset content representation“ kommen, solange Roblox neue Bilder noch umrechnet. Nicht geprüft: Handy, zwei Spieler.
 - Testaufnahme (`video_capture`) endet nach 30 s; mehrere Enthüllungen auf mehrere Aufnahmen verteilen. `_G` aus Spielskripten ist in `execute_luau` nicht sichtbar → auf Attribut `RevealMessung` warten.
+
+## Krakenarme neu + Löcher in Köpfen zu (27.12.2026, Place-Version 264, nicht veröffentlicht)
+- Neue Asset-IDs: Krake 102511329394482, Riesenaal 70713462926477, Frostmammut 91378205056580.
+- Krake: 8 Arme sternförmig und spiegelgleich (`arm()` in `krake_build.py`), jeder Arm hat ab der Manschette ein zweites Glied (`ArmAL` → `ArmAL2`), die Spitze schwingt nach (`g.spitze` in `PetIdle`, `spitze` in `PetAnimationController`).
+- Ursache der Löcher: `pet_roblox_export.py` warf fast verdeckte Flächen weg, von denen ein Zipfel sichtbar war; dazu echte Lücken in der Stirn (Mammut) und unter der Braue (Aal). Jetzt: dichteres Punktraster + `rundum()` (alles aus 60 Richtungen Sichtbare bleibt).
+- Prüfung: `_Skripte/pet_loecher.py` (in `pet_export.sh` eingebaut). Die `.blend` zeigt solche Löcher NICHT, nur das FBX.
+- Der Export behält die Reihenfolge der Farbfelder der alten Palette, sonst passen die Mutationsbilder nicht mehr.
+- PASSFORM (Umriss-Anpassung) verbiegt dünne Teile wie Arme: dort in der Halteliste auf 0 setzen, auch wenn der Prozentwert sinkt.
+- Geprüft: alle drei auf der Testbühne, Gesten, 3 Mutationen der Krake, Enthüllung Krake + Aal, 60 fps, keine Skriptfehler. Nicht geprüft: Handy, zwei Spieler, Mammut-Enthüllung.

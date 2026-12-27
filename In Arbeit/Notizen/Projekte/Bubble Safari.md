@@ -33,6 +33,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] 7 Gewitterberge-Pets: Blender-Modelle, Animationen, Import ins Spiel, Mutationsfarben (23.12.2026)
 - [x] Welten 7–9 (Vulkan, Gruselwald, Gewitterberge) geöffnet, Rebirth-Preise neu gerechnet (23.12.2026)
 - [x] 7 Tiefsee-Pets: Blender-Modelle, Animationen, Mutationsfarben; Welt 10 geöffnet, Rebirth-Preise neu gerechnet (26.12.2026)
+- [x] Krakenarme neu gebaut, Löcher in Mammut- und Aalkopf geschlossen (27.12.2026)
 - [ ] Tiere für Welt 11–12, dann öffnen
 - [x] Nach dem Fang vor dem eigenen Gehege, Tier in der Hand (23.12.2026)
 - [ ] Shop-Ausbau: neuer Look, Glücks-Puster, Schatztruhe, Verschenken gebaut (23.12.2026); Artikel angelegt; Winterkugel mit 6 Tieren eingebaut (Robux-Artikel angelegt 24.12.2026); offen: Test zu zweit, Handy (`Konzepte/shop-erweiterung-plan.md`)

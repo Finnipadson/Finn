@@ -276,9 +276,10 @@ local function drehung(self, key, j, P, d)
 	elseif key:sub(1, 6) == "Antenn" or key:sub(1, 7) == "Fuehler" then
 		return CFrame.Angles(rad(5 * sin(t * 2.3 + s) + d.ohr * 0.8), 0, rad(s * (4 * sin(t * 1.7) + 6 * P.ohr)))
 	elseif key:sub(1, 3) == "Arm" and self.art == "Krake" then -- Krakenarme: Welle reihum, aufliegende Arme nur zur Seite
-		local ph = t * 1.7 + j.dp.X * 2.1 + j.dp.Z * 1.3
-		local frei = #key > 4
-		return CFrame.Angles(if frei then rad(4 * sin(ph) - 10 * P.schlag) else 0, rad(4 * sin(ph * 0.8 + 1) + d.schwG * 0.2), rad(if frei then s * (5 * sin(ph + 0.7) + 14 * P.flug * P.schlag) else 0))
+		local spitze = #key == 6 -- zweites Glied ab der Manschette schwingt nach
+		local ph = t * 1.7 + (if key:sub(5, 5) == "L" then 0 else 1.6) + key:byte(4) * 1.3 - (if spitze then 1 else 0)
+		local frei = key:sub(4, 4) == "F" or (spitze and key:sub(4, 4) == "E")
+		return CFrame.Angles(if frei then rad(4 * sin(ph) - 10 * P.schlag) else 0, rad((if spitze then 6 else 4) * sin(ph * 0.8 + 1) + d.schwG * 0.2), rad(if frei then s * (5 * sin(ph + 0.7) + 14 * P.flug * P.schlag) else 0))
 	elseif key == "Flosse" then
 		return CFrame.Angles(0, rad(d.schwG * 0.15), rad(3 * sin(t * 1.6) + d.schwG * 0.3))
 	elseif key:sub(1, 3) == "Arm" then

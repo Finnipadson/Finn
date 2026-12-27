@@ -2,91 +2,171 @@
  "name": "Krake",
  "height_studs": 4.0,
  "colors": 24,
- "tris_raw": 17697,
+ "tris_raw": 24079,
  "parts": [
   {
-   "mesh": "ArmA_Glow",
-   "tris": 474,
+   "mesh": "ArmAL_Glow",
+   "tris": 177,
    "neon": true
   },
   {
-   "mesh": "ArmA",
-   "tris": 920,
+   "mesh": "ArmAL",
+   "tris": 466,
    "neon": false
   },
   {
-   "mesh": "ArmB_Glow",
-   "tris": 506,
-   "neon": true
-  },
-  {
-   "mesh": "ArmB",
-   "tris": 916,
-   "neon": false
-  },
-  {
-   "mesh": "ArmC_Glow",
+   "mesh": "ArmAL2_Glow",
    "tris": 540,
    "neon": true
   },
   {
-   "mesh": "ArmC",
-   "tris": 944,
+   "mesh": "ArmAL2",
+   "tris": 800,
    "neon": false
   },
   {
-   "mesh": "ArmD_Glow",
-   "tris": 526,
+   "mesh": "ArmAR_Glow",
+   "tris": 178,
    "neon": true
   },
   {
-   "mesh": "ArmD",
-   "tris": 898,
+   "mesh": "ArmAR",
+   "tris": 466,
+   "neon": false
+  },
+  {
+   "mesh": "ArmAR2_Glow",
+   "tris": 534,
+   "neon": true
+  },
+  {
+   "mesh": "ArmAR2",
+   "tris": 798,
+   "neon": false
+  },
+  {
+   "mesh": "ArmBL_Glow",
+   "tris": 164,
+   "neon": true
+  },
+  {
+   "mesh": "ArmBL",
+   "tris": 473,
+   "neon": false
+  },
+  {
+   "mesh": "ArmBL2_Glow",
+   "tris": 542,
+   "neon": true
+  },
+  {
+   "mesh": "ArmBL2",
+   "tris": 800,
+   "neon": false
+  },
+  {
+   "mesh": "ArmBR_Glow",
+   "tris": 168,
+   "neon": true
+  },
+  {
+   "mesh": "ArmBR",
+   "tris": 474,
+   "neon": false
+  },
+  {
+   "mesh": "ArmBR2_Glow",
+   "tris": 538,
+   "neon": true
+  },
+  {
+   "mesh": "ArmBR2",
+   "tris": 800,
    "neon": false
   },
   {
    "mesh": "ArmEL_Glow",
-   "tris": 474,
+   "tris": 328,
    "neon": true
   },
   {
    "mesh": "ArmEL",
-   "tris": 902,
+   "tris": 636,
+   "neon": false
+  },
+  {
+   "mesh": "ArmEL2_Glow",
+   "tris": 716,
+   "neon": true
+  },
+  {
+   "mesh": "ArmEL2",
+   "tris": 985,
    "neon": false
   },
   {
    "mesh": "ArmER_Glow",
-   "tris": 470,
+   "tris": 332,
    "neon": true
   },
   {
    "mesh": "ArmER",
-   "tris": 904,
+   "tris": 639,
+   "neon": false
+  },
+  {
+   "mesh": "ArmER2_Glow",
+   "tris": 708,
+   "neon": true
+  },
+  {
+   "mesh": "ArmER2",
+   "tris": 986,
    "neon": false
   },
   {
    "mesh": "ArmFL_Glow",
-   "tris": 446,
+   "tris": 174,
    "neon": true
   },
   {
    "mesh": "ArmFL",
-   "tris": 924,
+   "tris": 380,
+   "neon": false
+  },
+  {
+   "mesh": "ArmFL2_Glow",
+   "tris": 530,
+   "neon": true
+  },
+  {
+   "mesh": "ArmFL2",
+   "tris": 756,
    "neon": false
   },
   {
    "mesh": "ArmFR_Glow",
-   "tris": 440,
+   "tris": 174,
    "neon": true
   },
   {
    "mesh": "ArmFR",
-   "tris": 944,
+   "tris": 381,
+   "neon": false
+  },
+  {
+   "mesh": "ArmFR2_Glow",
+   "tris": 530,
+   "neon": true
+  },
+  {
+   "mesh": "ArmFR2",
+   "tris": 758,
    "neon": false
   },
   {
    "mesh": "Body",
-   "tris": 1513,
+   "tris": 1482,
    "neon": false
   },
   {
@@ -96,7 +176,7 @@
   },
   {
    "mesh": "Head",
-   "tris": 3724,
+   "tris": 4470,
    "neon": false
   },
   {
@@ -106,97 +186,161 @@
   }
  ],
  "size_studs": [
-  3.54,
-  3.51,
+  3.81,
+  3.07,
   4.0
  ],
  "joints": {
-  "ArmA": {
+  "ArmAL": {
    "parent": "Body",
    "pivot": [
-    0.059,
-    -0.466,
-    -0.54
+    0.207,
+    -0.541,
+    -0.511
    ]
   },
-  "ArmB": {
-   "parent": "Body",
+  "ArmAL2": {
+   "parent": "ArmAL",
    "pivot": [
-    -0.678,
-    -0.784,
-    -0.572
+    0.568,
+    -1.131,
+    -0.941
    ]
   },
-  "ArmC": {
+  "ArmAR": {
    "parent": "Body",
    "pivot": [
-    0.726,
-    -0.157,
-    -0.505
+    -0.207,
+    -0.541,
+    -0.511
    ]
   },
-  "ArmD": {
+  "ArmAR2": {
+   "parent": "ArmAR",
+   "pivot": [
+    -0.568,
+    -1.131,
+    -0.941
+   ]
+  },
+  "ArmBL": {
    "parent": "Body",
    "pivot": [
-    -0.194,
-    0.05,
-    -0.656
+    0.534,
+    -0.172,
+    -0.532
+   ]
+  },
+  "ArmBL2": {
+   "parent": "ArmBL",
+   "pivot": [
+    1.393,
+    -0.35,
+    -0.941
+   ]
+  },
+  "ArmBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.534,
+    -0.172,
+    -0.532
+   ]
+  },
+  "ArmBR2": {
+   "parent": "ArmBR",
+   "pivot": [
+    -1.393,
+    -0.35,
+    -0.941
    ]
   },
   "ArmEL": {
    "parent": "Body",
    "pivot": [
-    0.661,
-    0.234,
-    -0.543
+    0.31,
+    0.314,
+    -0.605
+   ]
+  },
+  "ArmEL2": {
+   "parent": "ArmEL",
+   "pivot": [
+    0.991,
+    1.218,
+    -1.519
    ]
   },
   "ArmER": {
    "parent": "Body",
    "pivot": [
-    -0.661,
-    0.234,
-    -0.543
+    -0.31,
+    0.314,
+    -0.605
+   ]
+  },
+  "ArmER2": {
+   "parent": "ArmER",
+   "pivot": [
+    -0.991,
+    1.218,
+    -1.519
    ]
   },
   "ArmFL": {
    "parent": "Body",
    "pivot": [
-    0.557,
-    0.25,
-    -0.647
+    0.494,
+    0.155,
+    -0.674
+   ]
+  },
+  "ArmFL2": {
+   "parent": "ArmFL",
+   "pivot": [
+    1.017,
+    0.421,
+    -0.855
    ]
   },
   "ArmFR": {
    "parent": "Body",
    "pivot": [
-    -0.557,
-    0.25,
-    -0.647
+    -0.494,
+    0.155,
+    -0.674
+   ]
+  },
+  "ArmFR2": {
+   "parent": "ArmFR",
+   "pivot": [
+    -1.017,
+    0.421,
+    -0.855
    ]
   },
   "Body": {
    "parent": null,
    "pivot": [
-    -0.022,
-    -0.33,
-    -0.358
+    0.0,
+    -0.23,
+    -0.377
    ]
   },
   "Head": {
    "parent": "Body",
    "pivot": [
-    -0.008,
-    -0.395,
-    -0.152
+    -0.0,
+    -0.23,
+    -0.138
    ]
   },
   "Krone": {
    "parent": "Head",
    "pivot": [
-    0.008,
-    0.005,
-    1.413
+    -0.0,
+    0.275,
+    1.256
    ]
   }
  }

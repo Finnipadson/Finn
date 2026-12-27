@@ -1,4 +1,4 @@
-"""Krake - Bubble-Safari-Pet (Tiefsee, Mythisch, Boss) nach Konzepte/ansichten-krake.webp. KEINE Plattform. 8 Arme: 2 vorne/seitlich + 2 hinten am Boden (wie im Schritt versetzt, SIDE), 4 erhobene hinten."""
+"""Krake - Bubble-Safari-Pet (Tiefsee, Mythisch, Boss) nach Konzepte/ansichten-krake.webp. KEINE Plattform. 8 Arme sternfoermig und spiegelgleich (TOP VIEW): 4 vorne am Boden, 2 seitlich erhoben, 2 hinten am Boden und dann hoch; jeder Arm hat ab der Manschette ein zweites Glied."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from _tiefsee import *
@@ -33,18 +33,28 @@ def _head():
     c, _ = part("Krone", (0, 10, 245), "Head")
     for a, b, w, sy in (((0, -4, 246), (0, 3, 301), 15, 0), ((0, -40, 234), (0, -36, 277), 11, 0), ((30, 20, 240), (34, 28, 285), 12.5, 1), ((47, 40, 228), (53, 52, 269), 11.5, 1), ((55, 58, 214), (60, 76, 243), 9, 1)):
         for s in (1, -1) if sy else (1,): kristall(c, (s * a[0], a[1], a[2] - 8), (s * b[0], b[1], b[2]), w, w * 1.15, waist=.42, voll=.84)
-def arm(name, K_, c, band, r=(18, 17, 17, 17.5, 16.5, 14, 11, 8, 5.5), s=1, ab=6):
-    P_ = catmull([(s * x, y, z, r[i], r[i]) for i, (x, y, z) in enumerate(K_)], 4); c = (s * c[0], *c[1:]); q, _ = part(name, P_[2][:3], "Body")
-    key = lambda i, w, j: ("la", "la_l")[i % 2] if w < 35 else ("bl_d", "bl")[i % 2] if w < 75 else ("bl", "bl_l")[i % 2]
-    F = schlauch(q, P_, c, key, n=12, stufe=2, wulst=.05, ende=.45); naepfe(q, P_, F, ab, len(P_) - 3, .4, schritt=3); i = band; stulpe(q, P_, F, i, 10, 6, lambda a, j: ("na_d", "na_l", "na", "na_l", "na_d")[a])
-    p, t, d, sd = F[i]; o = (-d + V((0, 0, .55))).normalized(); a = p + o * (P_[i][3] + 3); kristall(q, tuple(a), tuple(a + V((0, 0, 21)) + o * 5), 8, 7, ref=tuple(sd), waist=.4)
+def arm(name, s, th, bet, vor, Q, bogen, r, cuff, roll=0):
+    """Ein Arm in seiner eigenen Ebene (Seite s, Richtung th Grad: 0 = vorn, 180 = hinten). vor = [(aussen, z)] vom Koerper weg, dann Kringel um Q = (aussen, z): bogen = [(Winkel, Radius)].
+    bet dreht die Kringelebene zur Seite (+ nach hinten, - nach vorn), roll dreht die helle Unterseite nach aussen (Grad, + = nach vorn), damit man Spitze und Saugnaepfe sieht. Ab der Manschette ein eigenes Glied (<name>2)."""
+    a, b = math.radians(th), math.radians(bet); e = lambda w: V((s * math.sin(w), -math.cos(w), 0)); R_, M_ = e(a), e(a + b); C = V((0, -18, 0)); q0 = C + R_ * Q[0] + V((0, 0, Q[1]))
+    K_ = [C + R_ * o + V((0, 0, z)) for o, z in vor] + [q0 + M_ * (math.cos(math.radians(w)) * R) + V((0, 0, math.sin(math.radians(w)) * R)) for w, R in bogen]
+    P_ = catmull([(*p, r[i], r[i]) for i, p in enumerate(K_)], 4); q, _ = part(name + LR(s), P_[2][:3], "Body"); c = tuple(q0)
+    key = lambda i, w, j: ("la", "la_l")[i % 2] if w < 62 else ("bl_d", "bl")[i % 2] if w < 92 else ("bl", "bl_l")[i % 2] if w < 140 else ("bl_l", "bl")[i % 2]
+    N_ = M_.cross(V((0, 0, 1))); N_ = -N_ if N_.y > 0 else N_; ro = lambda i: math.radians(roll) * min(1, i / (cuff * 4 + 4))
+    def inn(i, p, t): d = t.cross(M_.cross(V((0, 0, 1)))).normalized() * dreh; return d * math.cos(ro(i)) + N_ * math.sin(ro(i))
+    dreh = 1 if (lambda t, p: t.cross(M_.cross(V((0, 0, 1)))).dot(q0 - p))((V(P_[-9][:3]) - V(P_[-11][:3])).normalized(), V(P_[-10][:3])) > 0 else -1
+    F = rahmen(P_, inn); m = cuff * 4; D = lambda o: (lambda i, p, t: F[i + o][2])
+    schlauch(q, P_[:m + 2], D(0), key, n=12, stufe=2, wulst=.07, ende=.1); h, _ = part(name + LR(s) + "2", P_[m][:3], name + LR(s)); schlauch(h, P_[m:], D(m), key, n=12, stufe=2, wulst=.07, ende=.5)
+    naepfe(q, P_, F, 5, m - 2, .3, schritt=4); naepfe(h, P_, F, m + 4, len(P_) - 2, .3, schritt=4); stulpe(q, P_, F, m, 9, 6, lambda i, j: ("na_d", "na_l", "na", "na_l", "na_d")[i])
+    p, t, d, sd = F[m]; o = (-d + V((0, 0, .5))).normalized(); k = p + o * (P_[m][3] + 2); kristall(q, tuple(k), tuple(k + V((0, 0, 20)) + o * 7), 8, 7, ref=tuple(sd), waist=.4)
+BODEN = ((74, 38), (36, 37), (-4, 36), (-44, 33), (-84, 28), (-124, 25), (-164, 23), (-206, 19), (-250, 14)); HAKEN = ((180, 27), (138, 27), (96, 26), (54, 25), (10, 23), (-36, 20), (-84, 16), (-134, 12))
+RB = (18, 18.5, 18.5, 17.5, 17, 16.5, 15.5, 14, 12, 9.8, 7.6, 5.6, 4); RH = (16, 16.5, 16, 15.2, 14.6, 13.8, 13, 11.8, 10.2, 8.4, 6.4, 4.4)
+RE = (16, 17, 17.5, 17, 16.5, 16.2, 15.8, 15.2, *RH[4:])
 def _arme():
-    arm("ArmA", ((14, -52, 112), (27, -62, 90), (36, -68, 66), (46, -64, 40), (43, -50, 21), (31, -36, 13), (18, -25, 17), (13, -22, 29), (20, -30, 36)), (27, -44, 36), 8)
-    arm("ArmB", ((-42, -62, 112), (-62, -84, 98), (-84, -104, 80), (-108, -112, 61), (-114, -110, 42), (-105, -102, 27), (-89, -92, 23), (-79, -84, 32), (-86, -88, 42)), (-92, -96, 40), 8)
-    arm("ArmC", ((40, -8, 112), (62, 8, 96), (84, 22, 78), (108, 32, 58), (114, 36, 38), (104, 28, 23), (88, 14, 19), (78, 6, 29), (85, 12, 39)), (92, 18, 38), 8)
-    arm("ArmD", ((-16, 6, 110), (-28, 40, 98), (-36, 70, 82), (-47, 92, 60), (-46, 98, 36), (-36, 90, 17), (-22, 76, 14), (-15, 67, 25), (-22, 74, 35)), (-30, 80, 38), 8)
     for s in (1, -1):
-        arm(f"ArmE{LR(s)}", ((34, 8, 120), (52, 32, 112), (66, 50, 122), (72, 56, 142), (76, 62, 161), (90, 76, 172), (104, 88, 165), (106, 92, 152), (98, 87, 149)), (92, 82, 150), 13, (15, 15, 15, 15, 14.5, 13, 10.5, 7.5, 5), s)
-        arm(f"ArmF{LR(s)}", ((38, 14, 106), (64, 52, 92), (78, 84, 86), (90, 108, 92), (100, 116, 110), (112, 106, 122), (122, 92, 113), (120, 87, 99), (111, 91, 95)), (108, 95, 103), 6, (16, 16, 16, 15.5, 14.5, 13, 10.5, 7.5, 5), s)
+        arm("ArmA", s, 25, 34, ((28, 116), (48, 106), (66, 91)), (80, 43), BODEN, RB, 3, 38)
+        arm("ArmB", s, 82, -24, ((30, 114), (54, 105), (76, 92)), (97, 43), BODEN, RB, 3, 38)
+        arm("ArmF", s, 117, -8, ((30, 108), (56, 90), (76, 80), (86, 86)), (105, 104), HAKEN, RH, 3, 35)
+        arm("ArmE", s, 143, -25, ((28, 114), (52, 92), (72, 62), (88, 33), (108, 21), (124, 36), (122, 70), (108, 106)), (127, 148), HAKEN, RE, 5, 30)
 STEPS = [("body", _body), ("head", _head), ("arme", _arme)]
-haupt("Krake", "krake", COL, FUR, STEPS, HERE, AZ, [("Head", .7), ("Krone", .8)], [((0, -100, 180), 0, 5, 260), ((0, -60, 190), 70, 5, 300), ((40, -40, 50), 30, 15, 260), ((0, 60, 130), 150, 20, 420)], OGL, runden=6, sym=False)
+haupt("Krake", "krake", COL, FUR, STEPS, HERE, AZ, [("", 0)], [((0, -100, 180), 0, 5, 260), ((0, -60, 190), 70, 5, 300), ((40, -40, 50), 30, 15, 260), ((0, 60, 130), 150, 20, 420)], OGL, runden=6)

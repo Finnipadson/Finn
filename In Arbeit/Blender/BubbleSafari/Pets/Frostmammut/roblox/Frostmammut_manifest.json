@@ -2,11 +2,11 @@
  "name": "Frostmammut",
  "height_studs": 4.0,
  "colors": 30,
- "tris_raw": 18698,
+ "tris_raw": 20133,
  "parts": [
   {
    "mesh": "Body",
-   "tris": 6348,
+   "tris": 7166,
    "neon": false
   },
   {
@@ -21,32 +21,32 @@
   },
   {
    "mesh": "Head_Glow",
-   "tris": 96,
+   "tris": 100,
    "neon": true
   },
   {
    "mesh": "Head",
-   "tris": 3036,
+   "tris": 3220,
    "neon": false
   },
   {
    "mesh": "LegBL",
-   "tris": 1454,
+   "tris": 1575,
    "neon": false
   },
   {
    "mesh": "LegBR",
-   "tris": 1542,
+   "tris": 1642,
    "neon": false
   },
   {
    "mesh": "LegFL",
-   "tris": 1514,
+   "tris": 1593,
    "neon": false
   },
   {
    "mesh": "LegFR",
-   "tris": 1642,
+   "tris": 1752,
    "neon": false
   },
   {
@@ -79,7 +79,7 @@
   "Body": {
    "parent": null,
    "pivot": [
-    0.006,
+    0.005,
     0.621,
     -0.265
    ]
@@ -112,7 +112,7 @@
    "parent": "Body",
    "pivot": [
     0.778,
-    1.663,
+    1.664,
     -0.455
    ]
   },
@@ -144,22 +144,22 @@
    "parent": "Head",
    "pivot": [
     -0.004,
-    -1.472,
-    0.154
+    -1.473,
+    0.152
    ]
   },
   "Ruessel2": {
    "parent": "Ruessel",
    "pivot": [
     -0.081,
-    -1.787,
-    -1.245
+    -1.788,
+    -1.244
    ]
   },
   "Tail": {
    "parent": "Body",
    "pivot": [
-    0.002,
+    0.001,
     2.108,
     -0.288
    ]

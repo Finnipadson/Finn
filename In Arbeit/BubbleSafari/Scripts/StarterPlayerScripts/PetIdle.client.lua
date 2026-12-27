@@ -834,11 +834,20 @@ local function vorbereiten(m)
 					local c, z = e[2].Position / skala, e[1].Size / skala / 2
 					lo, hi = lo:Min(c - z), hi:Max(c + z)
 				end
+				g.lo, g.hi = lo, hi
+			end
+		end
+		for key, g in gl do
+			local spitze = g.lo and gl[key .. "2"] -- ab der Manschette ein zweites Glied, es schwingt nach
+			if g.lo and #key == 5 then
+				local lo, hi = g.lo, g.hi
+				if spitze then lo, hi = lo:Min(spitze.lo), hi:Max(spitze.hi) end
 				local r = (lo + hi) / 2 - g.dp
 				g.boden = lo.Y < 0.09 * h
 				g.weit = max(0.12 * h, V(r.X, 0, r.Z).Magnitude * 1.5)
 				g.achse = V(r.X, 0, r.Z).Unit:Cross(Vector3.yAxis)
 				g.phase = math.atan2(r.X, -r.Z)
+				if spitze then spitze.spitze, spitze.boden, spitze.achse, spitze.phase = true, spitze.lo.Y < 0.05 * h and key:sub(4, 4) ~= "E", g.achse, g.phase end
 			end
 		end
 	end
@@ -1183,6 +1192,13 @@ local function glied(d, key, g, P, t, h)
 		return W(rad(s * math.noise(t * 5, d.ph) * 2 + P.ohr * 0.15), rad(s * math.noise(t * 4, d.ph + 11) * 2 + (if key == "Flamme" then P.schw * 0.5 else 0)), rad(s * math.noise(t * 6, d.ph + 23) * 2))
 	elseif key:sub(1, 5) == "Zange" then
 		return W(rad((if key == "ZangeR" then P.zangeR elseif key == "ZangeL" then P.zangeL else 0) + (if d.art == "Leuchtkrabbe" then 2.5 * sin(t * 1.6 + d.ph + seite) + 2 else 0)), rad(-seite * (P.zange + 3 + 4 * math.noise(t * 0.7, d.ph + 5) * 2)), 0)
+	elseif g.spitze then -- Armspitze der Krake: kringelt sich auf und zu und folgt dem Arm etwas spaeter; aufliegende Spitzen nur zur Seite und nach oben
+		local w = t * 1.25 / d.traege + d.ph + g.phase - 1.1
+		local gang = 2 * pi * d.weg + g.phase * 2 - 0.9
+		local welle = sin(t * 5 + g.phase * 2 - 1)
+		local hebt = 9 * max(0, sin(gang)) * d.go + P.armW * (0.4 + 0.4 * welle)
+		if g.boden then hebt += 1.5 + 1.5 * sin(w) + max(0, P.armH) * 0.3 else hebt += 8 * sin(w) + P.armH * 0.5 + P.armV * 0.6 end
+		return CFrame.Angles(0, rad((if g.boden then 5 else 8) * sin(w * 0.8 + 0.3) + 0.5 * P.armW * sin(t * 5 + g.phase * 2 + 0.3) - 7 * cos(gang) * d.go + seite * P.greif * 0.7 - P.dreher * 0.6), 0) * CFrame.fromAxisAngle(g.achse, rad(hebt))
 	elseif g.achse then -- Krakenarm: anheben, zur Seite schwingen; aufliegende Arme gleichen die Hoehe des Koerpers aus
 		local w = t * 1.25 / d.traege + d.ph + g.phase
 		local gang = 2 * pi * d.weg + g.phase * 2

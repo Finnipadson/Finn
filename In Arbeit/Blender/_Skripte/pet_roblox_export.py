@@ -61,7 +61,7 @@ if len(colors) > GRID * GRID:                                          # sehr ae
 
 # Innenflaechen weglassen: eine Flaeche bleibt nur, wenn von ihr aus ein Strahl ins Freie kommt (je Glied getrennt, damit beim Bewegen nichts fehlt)
 gedreht = [0]
-def nur_sichtbare(faces, m=32):
+def nur_sichtbare(faces, m=48):
     from mathutils.bvhtree import BVHTree
     import math
     R = [Vector((math.cos(i * 2.39996) * math.sqrt(1 - z * z), math.sin(i * 2.39996) * math.sqrt(1 - z * z), z)) for i in range(m) for z in [1 - (2 * i + 1) / m]]; aus = []
@@ -78,11 +78,60 @@ def nur_sichtbare(faces, m=32):
                 n.normalize(); c = (P[0] + P[1] + P[2]) / 3
                 for p in [c] + [c.lerp(v, .85) for v in P]:
                     for sg in (1, -1): o = p + n * sg * 3e-4; z[sg] += sum(1 for d in R if d.dot(n) * sg > .05 and bvh.ray_cast(o, d)[0] is None)
-            if z[1] + z[-1] == 0: continue
+            if z[1] + z[-1] == 0:                                                                     # fast verdeckt: mit dichtem Punktraster nachsehen, sonst fehlt spaeter ein sichtbarer Zipfel (Loch neben dem Krakenauge)
+                for i in range(1, len(Q) - 1):
+                    P = (Q[0], Q[i], Q[i + 1]); n = (P[1] - P[0]).cross(P[2] - P[0])
+                    if n.length < 1e-9: continue
+                    n.normalize(); g_ = max(3, min(14, int(max((P[0] - P[1]).length, (P[1] - P[2]).length, (P[0] - P[2]).length) / .025)))
+                    for a_ in range(g_ + 1):
+                        for b_ in range(g_ + 1 - a_):
+                            u_, v_ = (a_ + .3) / (g_ + .9), (b_ + .3) / (g_ + .9); p = P[0] * (1 - u_ - v_) + P[1] * u_ + P[2] * v_
+                            for sg in (1, -1): o = p + n * sg * 3e-4; z[sg] += sum(1 for d in R if d.dot(n) * sg > .05 and bvh.ray_cast(o, d)[0] is None)
+                if z[1] + z[-1] == 0: continue
             if z[-1] > z[1]: f = (f[0], f[1], Q[::-1], f[3]); gedreht[0] += 1                       # Roblox zeichnet nur die Vorderseite: nach innen zeigende Flaechen umdrehen
             aus.append(f)
     return aus
-if "--innen" not in argv: vorher = len(faces); faces = nur_sichtbare(faces); print("INNEN", vorher, "->", len(faces), "gedreht", gedreht[0])
+def rundum(alle, aus, richt=60, G=230):
+    """Rundum-Blick auf das ganze Modell: jede Flaeche, die man aus einer Richtung wirklich sieht, muss von dieser Seite da sein (sonst Loch in Roblox)."""
+    from mathutils.bvhtree import BVHTree
+    import math
+    vs, ps, wer = [], [], []
+    for i, f in enumerate(alle):
+        k0 = len(vs); vs += f[2]
+        for j in range(1, len(f[2]) - 1): ps.append((k0, k0 + j, k0 + j + 1)); wer.append((i, j))
+    bvh = BVHTree.FromPolygons(vs, ps, epsilon=0.0); mi = Vector([(min(v[i] for v in vs) + max(v[i] for v in vs)) / 2 for i in range(3)]); rad = max((v - mi).length for v in vs)
+    schl = lambda Q: tuple(sorted(tuple(round(c, 5) for c in v) for v in Q)); nrm = lambda Q: sum(((Q[j] - Q[0]).cross(Q[j + 1] - Q[0]) for j in range(1, len(Q) - 1)), Vector()); da = {}
+    for f in aus: da.setdefault(schl(f[2]), []).append(nrm(f[2]))
+    tr = {}
+    for i in range(richt):
+        z = 1 - (2 * i + 1) / richt; w = i * 2.39996; d = Vector((math.cos(w) * math.sqrt(1 - z * z), math.sin(w) * math.sqrt(1 - z * z), z)); a = d.orthogonal().normalized(); b = d.cross(a)
+        for u in range(G):
+            for v in range(G):
+                h = bvh.ray_cast(mi + d * rad * 1.1 + a * ((u + .5) / G * 2 - 1) * rad + b * ((v + .5) / G * 2 - 1) * rad, -d)
+                if h[0] is not None: f = wer[h[2]]; Q = alle[f[0]][2]; s = 1 if (Q[f[1]] - Q[0]).cross(Q[f[1] + 1] - Q[0]).dot(d) > 0 else -1; tr[(f, s)] = tr.get((f, s), 0) + 1
+    neu = 0
+    for ((i, j), s), n in tr.items():                                                                 # einzelne Dreiecke (verdrehte Vierecke koennen halb nach innen zeigen), hauchduenn versetzt, damit sie nicht mit der Rueckseite verschmelzen
+        f = alle[i]; Q = f[2]; N = nrm(Q)
+        if any((1 if N.dot(m_) > 0 else -1) == s for m_ in da.get(schl(Q), ())): continue
+        T_ = [Q[0], Q[j], Q[j + 1]][::s]; nn = (T_[1] - T_[0]).cross(T_[2] - T_[0])
+        if nn.length < 1e-9: continue
+        aus.append((f[0], f[1], [v + nn.normalized() * .0015 for v in T_], f[3])); neu += 1
+    print("RUNDUM ergaenzt", neu); return aus
+if "--innen" not in argv: vorher = len(faces); alle = faces; faces = rundum(alle, nur_sichtbare(alle)); print("INNEN", vorher, "->", len(faces), "gedreht", gedreht[0])
+
+# Farbfelder wie beim letzten Export belassen: die Mutationsbilder im Spiel sind umgefaerbte Paletten und passen nur bei gleicher Reihenfolge
+_alt = os.path.join(OUT, f"{NAME}_palette.png")
+if os.path.exists(_alt):
+    im = bpy.data.images.load(_alt); im.colorspace_settings.name = "Non-Color"; px = im.pixels[:]; w_ = im.size[0]; hx = lambda c: tuple(int(round(max(0, min(1, v)) * 255)) for v in c[:3])
+    felder = {}
+    for i in range(GRID * GRID): o_ = 4 * (((i // GRID) * CELLPX + CELLPX // 2) * w_ + (i % GRID) * CELLPX + CELLPX // 2); felder.setdefault(hx(px[o_:o_ + 3]), []).append(i)
+    um = {}
+    for c, i in sorted(colors.items(), key=lambda q: q[1]):
+        if felder.get(hx(c)): um[i] = felder[hx(c)].pop(0)
+    leer = [i for i in range(GRID * GRID) if i not in um.values()]
+    for i in sorted(colors.values()):
+        if i not in um: um[i] = leer.pop(0); print("FARBE NEU", i, "->", um[i])
+    colors = {c: um[i] for c, i in colors.items()}; faces = [(g, um[c], v, kk) for g, c, v, kk in faces]; bpy.data.images.remove(im)
 
 # palette texture (written as PNG by hand - Blender's img.pixels + save() gave a black image)
 import zlib, struct
