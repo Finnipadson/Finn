@@ -616,7 +616,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Schnittstelle je Modul: `M.Handover/Duration/Exit/Cues`, `M.new(ctx)` → `:step(t, dt)` / `:destroy()`. `Exit`: leap, rise, step, descend, drop. Farbe kommt aus `ctx.color`, damit jede Szene zu jeder Seltenheit passt.
 
 ## Ende der Void-Welt neu (28.12.2026, Place-Version 276, nicht veröffentlicht)
-- Statt der flachen Platte: die drei Seitenstufen laufen um das Tal-Ende herum, davor Treppe (z 11420–11450) und großes Portal aus Blöcken (Wirbel dreht sich über `WeltDreh`). 118 Teile in `Map.NeueWelten.VoidEnde`, nur vorhandene Modelle und Bilder.
+- Statt der flachen Platte: die drei Seitenstufen laufen um das Tal-Ende herum, davor Treppe (z 11420–11450) und großes Portal aus Blöcken (Wirbel dreht sich über `WeltDreh`). 126 Teile in `Map.NeueWelten.VoidEnde`, nur vorhandene Modelle und Bilder.
 - Bauskript `Scripts/Bauen/VoidEnde.lua` (nach `NeueWelten.lua`, wiederholbar, `"aus"` = alte Platte zurück). Alte Platte + Hochebene in `ServerStorage.VoidEndeAlt`, nicht löschen.
 - `HttpService` in Studio lässt 127.0.0.1 nicht mehr zu: Bauskripte direkt an `execute_luau` geben.
 - Geprüft: Himmel im Spiel, Portal dreht sich, 60 fps am PC, Enthüllung Void-Behemoth RIESIG bei z 11390. Nicht geprüft: Handy.
