@@ -620,3 +620,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Bauskript `Scripts/Bauen/VoidEnde.lua` (nach `NeueWelten.lua`, wiederholbar, `"aus"` = alte Platte zurück). Alte Platte + Hochebene in `ServerStorage.VoidEndeAlt`, nicht löschen.
 - `HttpService` in Studio lässt 127.0.0.1 nicht mehr zu: Bauskripte direkt an `execute_luau` geben.
 - Geprüft: Himmel im Spiel, Portal dreht sich, 60 fps am PC, Enthüllung Void-Behemoth RIESIG bei z 11390. Nicht geprüft: Handy.
+
+## Startplatz luftiger (28.12.2026, nicht veröffentlicht)
+- `Scripts/Bauen/StartplatzLuft.lua` ("an"/"aus", wiederholbar, nach `Map.lua` + `EventPlatz.lua`): `Hub.Waeldchen` ist nur noch ein Baum (−71, −61) mit Stein, Pilz und 3 Büschen; 120 von 206 Gras-/Blumenteilen auf der Wiese (|x| < 93), die ineinander standen, sind ausgedünnt.
+- Weggeräumtes liegt in `ServerStorage.StartplatzLager`, nicht löschen.
