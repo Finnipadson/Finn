@@ -1,0 +1,181 @@
+{
+ "name": "Skelettschlachtross",
+ "height_studs": 4.0,
+ "colors": 33,
+ "tris_raw": 17719,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 804,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 8823,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 84,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 84,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 60,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2686,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 100,
+   "neon": false
+  },
+  {
+   "mesh": "KetteL",
+   "tris": 224,
+   "neon": false
+  },
+  {
+   "mesh": "KetteR",
+   "tris": 224,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 931,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 884,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 912,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 942,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 524,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  1.77,
+  4.08,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.002,
+    -0.05,
+    -0.244
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.196,
+    -1.235,
+    1.638
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.192,
+    -1.235,
+    1.638
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    -0.687,
+    0.486
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.002,
+    -1.247,
+    0.965
+   ]
+  },
+  "KetteL": {
+   "parent": "Body",
+   "pivot": [
+    0.257,
+    -1.191,
+    -0.371
+   ]
+  },
+  "KetteR": {
+   "parent": "Body",
+   "pivot": [
+    -0.253,
+    -1.396,
+    -0.369
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.389,
+    0.713,
+    -0.242
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.382,
+    0.664,
+    -0.25
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.411,
+    -0.681,
+    -0.317
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.407,
+    -0.681,
+    -0.324
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.002,
+    1.262,
+    0.179
+   ]
+  }
+ }
+}

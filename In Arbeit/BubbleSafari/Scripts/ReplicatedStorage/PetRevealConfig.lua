@@ -46,13 +46,14 @@ K.PERSON = {
 	Kuerbisfledermaus = "verspielt", Laternenratte = "schuechtern", Geistereule = "magisch", Schattenwolf = "wild", Fluchbaumbaer = "wild", Geisterpferd = "stolz", Skeletthirsch = "magisch",
 	Sturmfalke = "stolz", Blitzigel = "schuechtern", Donnerwidder = "stolz", Blitzpanther = "wild", Sturmstier = "wild", Donnerdrache = "wild", Wolkengreif = "stolz",
 	Leuchtkrabbe = "schuechtern", Stachelkugelfisch = "wild", Korallenschildkroete = "verschlafen", Riesenaal = "wild", Seedrache = "stolz", Panzerhai = "wild", Krake = "wild",
+	Steinskarabaeus = "verschlafen", Tempelaffe = "verspielt", Mumienschakal = "stolz", Gargoyle = "wild", Skelettschlachtross = "magisch", Steinwaechtertitan = "stolz", Kettensteinloewe = "wild",
 	Lebkuchenaffe = "verspielt", Geschenkmimik = "wild", Krampusziege = "wild", Zuckersaebelzahn = "wild", Frostmammut = "stolz", Frostzerberus = "wild",
 }
 K.SCHWEBT = { Leuchtfledermaus = 0.35, Kristallmotte = 0.3, Glimmereule = 0.25, Nebelschlange = 0.3, Kuerbisfledermaus = 0.3, Stachelkugelfisch = 0.3, Seedrache = 0.25 } -- bleibt in der Luft, Hoehe in Koerperhoehen
 K.LAUT = { -- Tierlaut (PetRevealSound) und Tonhoehe
-	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte Blitzigel Lebkuchenaffe Leuchtkrabbe Stachelkugelfisch", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
-	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule Sturmfalke Wolkengreif", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer Donnerwidder Blitzpanther Sturmstier Donnerdrache Riesenaal Seedrache Panzerhai Krake Geschenkmimik Krampusziege Zuckersaebelzahn Frostmammut Frostzerberus",
-	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete Geisterpferd Skeletthirsch Korallenschildkroete",
+	fiep = "Wiesenhase Blumenigel Moosmaus Fennek Kristallmaus Leuchtfledermaus Chamaeleon Kristallechse Pilzhutwaschbaer Nebelotter Lavasalamander Magmakaefer Kuerbisfledermaus Laternenratte Blitzigel Lebkuchenaffe Leuchtkrabbe Stachelkugelfisch Steinskarabaeus Tempelaffe", ruf = "Bluetenlamm Pusteblumenfuchs Moosdachs Polarfuchs Robbe Kamel Fliegenpilzkroete Seerosenfrosch",
+	vogel = "Schilfente Pinguin Schneeeule Glimmereule Irrlichtreiher Rosenpfau Phoenix Geistereule Sturmfalke Wolkengreif", bruell = "Pilzkoenigbaer Seerosenkrokodil Karakal Schneeleopard Yeti Kristallwolf Kristalldrache Panzerskorpion Sphinxkatze Flammenschlange Feuerwolf Magmaraptor Obsidiannashorn Schattenwolf Fluchbaumbaer Donnerwidder Blitzpanther Sturmstier Donnerdrache Riesenaal Seedrache Panzerhai Krake Geschenkmimik Krampusziege Zuckersaebelzahn Frostmammut Frostzerberus Mumienschakal Gargoyle Steinwaechtertitan Kettensteinloewe",
+	zauber = "Bluetenhirsch Fruehlingseinhorn Wurzelgeistelch Nebelschlange Eisrentier Kristallmotte Moosschildkroete Wuestenschildkroete Edelsteinschildkroete Geisterpferd Skeletthirsch Korallenschildkroete Skelettschlachtross",
 }
 do
 	local l = {}
@@ -62,6 +63,13 @@ end
 
 -- Augen: Ort (x, y, z ab der Mitte des Koerpers), breit, hoch, Blickrichtung; alles geteilt durch die Koerperhoehe. fell = Farbe der Lider. Aus den Blender-Modellen gemessen, Block-Tiere haben eigene Augenteile.
 K.AUGEN = { -- vier Augen = zwei Koepfe: 1 und 2 an Head, 3 und 4 an Head2 (Zerberus: 3/4 HeadL, 5/6 HeadR)
+	Steinskarabaeus = { { 0.138, -0.1754, -0.5967, 0.1531, 0.1002, 0.2924, 0.0259, -0.956 }, { -0.138, -0.1754, -0.5967, 0.1531, 0.1002, -0.2924, 0.0259, -0.9559 }, fell = rgb(117, 108, 98) },
+	Tempelaffe = { { 0.0904, 0.1124, -0.3684, 0.1153, 0.0842, 0.3086, -0.0191, -0.951 }, { -0.0904, 0.1124, -0.3684, 0.1153, 0.0842, -0.3086, -0.0191, -0.951 }, fell = rgb(117, 109, 96) },
+	Mumienschakal = { { 0.0563, 0.2119, -0.419, 0.0754, 0.0707, 0.3681, 0.1532, -0.9171 }, { -0.0563, 0.2119, -0.419, 0.0754, 0.0706, -0.3681, 0.1532, -0.9171 }, fell = rgb(84, 90, 110) },
+	Gargoyle = { { 0.0593, 0.1197, -0.356, 0.1094, 0.0726, 0.4134, 0.0804, -0.907 }, { -0.0593, 0.1197, -0.356, 0.1094, 0.0726, -0.4134, 0.0804, -0.907 }, fell = rgb(135, 128, 118) },
+	Skelettschlachtross = { { 0.0414, 0.2909, -0.42, 0.0666, 0.074, 0.6094, 0.0261, -0.7924 }, { -0.0424, 0.2909, -0.42, 0.0666, 0.0739, -0.6094, 0.0262, -0.7924 }, fell = rgb(220, 205, 164) },
+	Steinwaechtertitan = { { 0.0692, 0.1775, -0.2165, 0.0986, 0.0527, 0.3082, -0.0122, -0.9513 }, { -0.0694, 0.1775, -0.2166, 0.0986, 0.0527, -0.3082, -0.0122, -0.9513 }, fell = rgb(92, 83, 77) },
+	Kettensteinloewe = { { 0.0811, 0.2002, -0.5193, 0.11, 0.1089, 0.2442, 0.1014, -0.9644 }, { -0.0813, 0.2002, -0.5193, 0.11, 0.1089, -0.2442, 0.1014, -0.9644 }, fell = rgb(248, 204, 80) },
 	Lebkuchenaffe = { { 0.0956, 0.0834, -0.5613, 0.1224, 0.1047, 0.393, -0.0177, -0.9194 }, { -0.0968, 0.0834, -0.5675, 0.1225, 0.1047, -0.393, -0.0153, -0.9194 }, fell = rgb(222, 154, 94) },
 	Geschenkmimik = { { 0.1171, 0.0305, -0.1485, 0.1221, 0.0702, 0.5638, -0.094, -0.8205 }, { -0.1171, 0.0305, -0.1485, 0.122, 0.0702, -0.5639, -0.094, -0.8205 }, fell = rgb(30, 12, 20) },
 	Krampusziege = { { 0.0888, 0.102, -0.4757, 0.1016, 0.0824, 0.4423, -0.0256, -0.8965 }, { -0.0887, 0.102, -0.476, 0.1014, 0.0825, -0.4406, -0.0269, -0.8973 }, fell = rgb(62, 57, 73) },

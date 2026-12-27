@@ -394,8 +394,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Einbau `Bauen/StartSeiten.lua` (braucht `SeitenWechsel("gemalt")`), umschalten `Bauen/StartWechsel.lua` mit `"gemalt"`/`"alt"`. Unabhängig von `SeitenWechsel`. Alte Teile in `ServerStorage.StartLager`, nicht löschen. Wird `WeltenSeiten.lua` neu gebaut, danach auch `StartSeiten.lua` neu laufen lassen (die Stirnseiten der Schlucht-Stufen tragen ein `StartBild`).
 - Geprüft: alt ↔ gemalt mit gleichem Fingerabdruck (alt 27.378 Teile, gemalt 27.054), Playtest 60 fps, 0 Fehler. Vorher/nachher: `Texturen/start_seiten/bilder/`.
 
-## Welten 7–12, Landschaft (23.12.2026; 7–10 offen, 11–12 gesperrt)
-- Vulkan z 6620, Gruselwald 7620, Gewitterberge 8620, Tiefsee-Graben 9620, Verwüstete Ruinen 10620, Void 11620–12620. Je 1000 lang, zwei Designs je Welt. 7–9 sind offen (siehe „Welten 7–9 offen“ am Ende), 10 seit 26.12.2026 (siehe „Tiefsee-Pets + Welt 10 offen“), 11–12 warten auf ihre Tiere.
+## Welten 7–12, Landschaft (23.12.2026; 7–11 offen, 12 gesperrt)
+- Vulkan z 6620, Gruselwald 7620, Gewitterberge 8620, Tiefsee-Graben 9620, Verwüstete Ruinen 10620, Void 11620–12620. Je 1000 lang, zwei Designs je Welt. 7–9 sind offen (siehe „Welten 7–9 offen“ am Ende), 10 seit 26.12.2026 (siehe „Tiefsee-Pets + Welt 10 offen“), 11 seit 27.12.2026 (siehe „Ruinen-Pets + Welt 11 offen“), 12 wartet auf ihre Tiere.
 - Bilder: `Texturen/neue_welten_boden.py` (z = 6620 + lokal), `neue_welten_seiten.py` (z = 6660 + lokal), `neue_himmel.py`; Ausgabe + `ids.json` in `Texturen/neue_welten/`. Modelle: `Blender/_Skripte/voxel_neue_welten.py -- <ausgabe> <welt>` (Label `G` = eigenes Neon-Teil `_G`); FBX in `Blender/BubbleSafari/NeueWelten/`.
 - Einbau: `Bauen/NeueWelten.lua` (nach `Map.lua` + `WeltenSeiten.lua`, wiederholbar, ~2.540 Teile in `Map.NeueWelten`; Asset-Id je Welt in `WELTEN`, neue Id = Vorlage wird neu geladen). Ein-/Ausbauen: `Bauen/NeueWeltenWechsel.lua` mit `"an"`/`"aus"`; altes Ende (Drachentor) in `ServerStorage.WeltenEndeAlt`, nicht löschen. Vor `SeitenWechsel("alt")` erst `"aus"`.
 - `WeltStimmung.client.lua`: Himmel, Licht, Teilchen, Sättigung je Welt nach Kamera-z (läuft nach allen Kamera-Skripten), schwebende Inseln/Quallen und Blitze über Tag `NeueWeltBewegt`. Bei z < 6620 alles wieder wie vorher. Himmel-Seite `Bk` zeigt in Flugrichtung +Z.
@@ -436,7 +436,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Rebirth (23.12.2026)
 - **Regeln (User):** 10 Rebirths, x2 bis x1024 Geld (Gesamtwert, nicht multipliziert). Nur Geld + Stärke (Stufe/XP) fangen neu an; Tiere, Seifen, Gerät, Plätze, Index bleiben. Überspringen mit Robux, jedes Mal teurer; beim Kauf bleiben auch Geld + Stärke.
 - **Daten:** `D.REBIRTH` in `Daten.lua` (mult, preis, robux, farbe), Spielstand-Feld `Rebirth`, Attribut `Rebirth`. `S.geldFaktor` = Rebirth x Pass „x2 Geld“.
-- **Preise** (seit Öffnung von Welt 10, 26.12.2026) 500M, 12T, 120T, 750T, 3Qa, 9Qa, 28Qa, 75Qa, 220Qa, 650Qa aus `Werkzeuge/rebirth_simulation.py` (ca. 15 h gut gespielt). Neu rechnen, sobald Welt 11–12 öffnen.
+- **Preise** (seit Öffnung von Welt 11, 27.12.2026) 500M, 62T, 680T, 4,5Qa, 18Qa, 55Qa, 170Qa, 460Qa, 1,4Qi, 4Qi aus `Werkzeuge/rebirth_simulation.py` (ca. 15 h gut gespielt). Neu rechnen, sobald Welt 12 öffnet.
 - **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (am 23.12.2026 per Open Cloud angelegt, Bilder `UI/kauf/Rebirth*.png` aus `UI/rebirth_kaufbilder.py`).
 - **Dateien:** Server.server.lua (Remote `Rebirth`, Schild über dem Kopf), Shop.server.lua (Kauf), `RebirthFenster.client.lua` (Knopf, Fenster, Feier; hört auf `RebirthFertig`).
 - **Test:** erst `TestStand` setzen (Speichern aus), dann Server-Attribute `DevGeld`, `DevRebirth`, `TestKauf` = "Rebirth1" … "Rebirth10".
@@ -590,3 +590,14 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Alle auf einmal: `Blender/_Skripte/pet_export_alle.sh <Ordner> …` (7 gleichzeitig, 68 Pets ~15 min).
 - Nach PATCH kann die Operation still scheitern („Unknown Error“, Nebelschlange) → nach LoadAsset MeshIds mit dem alten Modell vergleichen; alle gleich = nochmal hochladen.
 - Geprüft: alle 76 gebaut und bewegt auf der Testbühne, 25 davon mit Mutation, 60 fps, Enthüllung Kristallmotte, keine Skriptfehler. Nicht geprüft: Handy, zwei Spieler.
+
+## Ruinen-Pets + Welt 11 offen (27.12.2026, Place-Version 270, nicht veröffentlicht)
+- 7 Tiere: Stein-Skarabäus, Tempel-Affe (gewöhnlich), Mumien-Schakal (ungewöhnlich), Gargoyle (selten), Skelett-Schlachtross (episch), Steinwächter-Titan (legendär), Ketten-Steinlöwe (mythisch/Boss). Umriss-Werte: `Blender/README.md`, Bild `Blender/BubbleSafari/Pets/ruinen_uebersicht.png`.
+- Asset-IDs: Skarabäus 128742089604583, Affe 97003613413437, Schakal 133984945227291, Gargoyle 92681552989220, Schlachtross 105450410877043, Titan 106109730810913, Löwe 102092383026798. Welt-Symbole Atlas 4: 102295060550582 (jetzt 2 Reihen).
+- Welt 11 in `Daten.lua`: z 9420–10420, basis 100e6, Glück 56–67, Index-Belohnung 25T. `kurz = "Ruinen"` = kurzer Name für Index-Reiter und Flugliste (dort `b.kurz or b.name`).
+- Rebirth-Preise 2–10 erhöht (Zeitkurve wie vorher, 37–873 min laut Simulation; Welt 11 erstmals nach ~47 min).
+- Neue Gesten in `PetIdle`: kugelrollen, panzerglanz, bodenschlag, auferstehen, wache, versteinern, knochenklappern, geisterritt, erwachen, kettenreissen, tatzenhieb. Kette schwingt wie die Lampe; beim Löwen heben sich die Vorderbeine beim Aufbäumen nur wenig (`P.tritt` 0,12), sonst reißt die Kette auf den Schultern optisch auseinander.
+- Mutationsfarben für alle 7 (42 Bilder, 77 Arten insgesamt).
+- Lochprüfung: sechs Tiere 0–9 Pixel, Tempel-Affe 93 (haarfeine Streifen am Umriss hinter den Schulterblättern, im Spiel nicht zu sehen).
+- Geprüft: Gehen + eigene Gesten aller 7, 7 × 7 Farben, echter Wurf bis in die Ruinen (längstes Bild 28 ms), Enthüllung Skarabäus, Löwe (gross), Schakal (Gold), Index, Chancen, Regler, Tierschau; keine Skriptfehler. Nicht geprüft: Handy, zwei Spieler.
+- **Falle Testklicks:** `user_mouse_input` mit x/y rechnet ohne die 58 px Kopfleiste (y im Bild − 58); sicherer ist `instance_path`.

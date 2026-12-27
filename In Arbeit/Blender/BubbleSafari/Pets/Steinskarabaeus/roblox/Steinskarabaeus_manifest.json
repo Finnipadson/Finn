@@ -1,0 +1,155 @@
+{
+ "name": "Steinskarabaeus",
+ "height_studs": 4.0,
+ "colors": 39,
+ "tris_raw": 9802,
+ "parts": [
+  {
+   "mesh": "Body_Glow",
+   "tris": 59,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 3828,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 245,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1811,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 578,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 581,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 598,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 595,
+   "neon": false
+  },
+  {
+   "mesh": "LegML",
+   "tris": 580,
+   "neon": false
+  },
+  {
+   "mesh": "LegMR",
+   "tris": 580,
+   "neon": false
+  },
+  {
+   "mesh": "ZangeL",
+   "tris": 66,
+   "neon": false
+  },
+  {
+   "mesh": "ZangeR",
+   "tris": 66,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.97,
+  5.27,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.493,
+    -0.385
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -1.334,
+    -0.475
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    1.25,
+    1.589,
+    -0.5
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.248,
+    1.59,
+    -0.5
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    1.278,
+    -0.401,
+    -0.452
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.277,
+    -0.401,
+    -0.452
+   ]
+  },
+  "LegML": {
+   "parent": "Body",
+   "pivot": [
+    1.472,
+    0.711,
+    -0.407
+   ]
+  },
+  "LegMR": {
+   "parent": "Body",
+   "pivot": [
+    -1.473,
+    0.711,
+    -0.407
+   ]
+  },
+  "ZangeL": {
+   "parent": "Head",
+   "pivot": [
+    0.471,
+    -2.299,
+    -0.994
+   ]
+  },
+  "ZangeR": {
+   "parent": "Head",
+   "pivot": [
+    -0.471,
+    -2.299,
+    -0.994
+   ]
+  }
+ }
+}

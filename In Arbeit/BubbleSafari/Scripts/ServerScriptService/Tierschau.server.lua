@@ -83,7 +83,7 @@ for _, r in {
 	teil("Rand", r[1], CFrame.new(mitte + r[2]), rgb(160, 105, 62), Enum.Material.WoodPlanks)
 end
 
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Tiefsee = rgb(40, 150, 175), Winterkugel = rgb(70, 160, 255) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Tiefsee = rgb(40, 150, 175), Ruinen = rgb(205, 165, 95), Winterkugel = rgb(70, 160, 255) }
 
 -- Schilder und Streifen aller Bereiche (stehen immer)
 for m = 1, BEREICHE do

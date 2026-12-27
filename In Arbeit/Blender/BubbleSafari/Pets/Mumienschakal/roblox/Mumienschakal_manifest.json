@@ -1,0 +1,137 @@
+{
+ "name": "Mumienschakal",
+ "height_studs": 4.0,
+ "colors": 26,
+ "tris_raw": 11529,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3395,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 154,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 151,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 54,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 2209,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 1184,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 1192,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1229,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1209,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 736,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  2.09,
+  4.37,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.029,
+    -0.409
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.258,
+    -1.045,
+    1.109
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.257,
+    -1.045,
+    1.109
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.001,
+    -1.012,
+    0.319
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.446,
+    0.622,
+    -0.405
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.446,
+    0.561,
+    -0.415
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.449,
+    -0.8,
+    -0.333
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.448,
+    -0.796,
+    -0.335
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.015,
+    -0.385
+   ]
+  }
+ }
+}

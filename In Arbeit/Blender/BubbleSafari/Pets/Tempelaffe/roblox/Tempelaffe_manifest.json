@@ -1,0 +1,150 @@
+{
+ "name": "Tempelaffe",
+ "height_studs": 4.0,
+ "colors": 36,
+ "tris_raw": 13491,
+ "parts": [
+  {
+   "mesh": "Body",
+   "tris": 3472,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 108,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 108,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 255,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 3659,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 559,
+   "neon": false
+  },
+  {
+   "mesh": "LegBL",
+   "tris": 750,
+   "neon": false
+  },
+  {
+   "mesh": "LegBR",
+   "tris": 731,
+   "neon": false
+  },
+  {
+   "mesh": "LegFL",
+   "tris": 1171,
+   "neon": false
+  },
+  {
+   "mesh": "LegFR",
+   "tris": 1170,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 1028,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.93,
+  3.7,
+  4.0
+ ],
+ "joints": {
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.179,
+    -0.45
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.753,
+    -0.595,
+    0.557
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.753,
+    -0.595,
+    0.557
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.636,
+    0.031
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.052,
+    -0.057
+   ]
+  },
+  "LegBL": {
+   "parent": "Body",
+   "pivot": [
+    0.505,
+    1.034,
+    -0.678
+   ]
+  },
+  "LegBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.505,
+    1.031,
+    -0.676
+   ]
+  },
+  "LegFL": {
+   "parent": "Body",
+   "pivot": [
+    0.97,
+    -0.007,
+    0.013
+   ]
+  },
+  "LegFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.97,
+    -0.007,
+    0.013
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.065,
+    1.06,
+    -0.23
+   ]
+  }
+ }
+}

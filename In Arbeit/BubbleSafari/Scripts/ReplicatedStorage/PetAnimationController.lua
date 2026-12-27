@@ -284,7 +284,7 @@ local function drehung(self, key, j, P, d)
 		return CFrame.Angles(0, rad(d.schwG * 0.15), rad(3 * sin(t * 1.6) + d.schwG * 0.3))
 	elseif key:sub(1, 3) == "Arm" then
 		return CFrame.Angles(rad(3 * sin(t * 1.4 + s) - 12 * P.schlag), rad(s * 3 * sin(t * 1.1)), 0)
-	elseif key:sub(1, 5) == "Lampe" or key == "Laterne" then
+	elseif key:sub(1, 5) == "Lampe" or key == "Laterne" or key:sub(1, 5) == "Kette" then
 		return CFrame.Angles(rad(6 * sin(t * 1.9) + d.lose * 0.5), 0, rad(6 * sin(t * 1.5 + s) + d.schwG * 0.4))
 	elseif key:sub(1, 7) == "Flipper" then
 		return CFrame.Angles(rad((P.b[key] or 0) * 0.5), 0, rad(s * (5 * sin(t * 1.6) + 26 * P.schlag * sin(self.fluegel) + 0.7 * d.flug)))

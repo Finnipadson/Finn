@@ -662,7 +662,7 @@ local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = 
 	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 zonenFrame:GetPropertyChangedSignal("Visible"):Connect(function() if zonenFrame.Visible then gui.SeitenLeiste.Visible = false end end) -- im Flug: Biom-Liste statt Knoepfe; zurueck kommen sie erst nach der Enthuellung (flugAnzeigen)
-local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Tiefsee = rgb(40, 150, 175) }
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Tiefsee = rgb(40, 150, 175), Ruinen = rgb(205, 165, 95) }
 
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
 do
@@ -837,7 +837,7 @@ local function zonenLeiste(aktiv)
 		local an = b.id == aktiv
 		local z = neu("Frame", { Size = UDim2.fromOffset(if an then 190 else 150, if an then 64 else 46), BackgroundTransparency = 1, LayoutOrder = #D.Biome - i, Parent = zonenFrame })
 		neu("Frame", { Size = UDim2.fromOffset(if an then 58 else 40, if an then 58 else 40), BackgroundColor3 = BIOM_FARBE[b.id] or rgb(200, 200, 200), Parent = z }, { ecke(10), rand(if an then 4 else 2, if an then rgb(255, 255, 255) else rgb(40, 40, 70)) })
-		text({ Size = UDim2.new(1, if an then -66 else -48, 0.8, 0), Position = UDim2.new(0, if an then 66 else 48, 0.1, 0), Text = gross(b.name), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if an then rgb(255, 255, 255) else rgb(220, 225, 235), Parent = z })
+		text({ Size = UDim2.new(1, if an then -66 else -48, 0.8, 0), Position = UDim2.new(0, if an then 66 else 48, 0.1, 0), Text = gross(b.kurz or b.name), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if an then rgb(255, 255, 255) else rgb(220, 225, 235), Parent = z })
 	end
 end
 local flugBiom = text({ Size = UDim2.new(0.54, 0, 0.26, 0), Position = UDim2.fromScale(0.23, 0.65), Text = "", ZIndex = 2, Parent = flugHUD })
@@ -1602,7 +1602,7 @@ do
 		-- Biom-Reiter
 		local TB = (1000 - (#D.Biome - 1) * 8) / #D.Biome
 		for i, b in D.Biome do
-			local tab = knopf({ Size = UDim2.fromOffset(TB, 70), Position = UDim2.fromOffset((i - 1) * (TB + 8), 0), Text = b.name, Parent = innen }, if b.id == gewaehlt then N.FARBE.Orange else N.FARBE.Grau)
+			local tab = knopf({ Size = UDim2.fromOffset(TB, 70), Position = UDim2.fromOffset((i - 1) * (TB + 8), 0), Text = b.kurz or b.name, Parent = innen }, if b.id == gewaehlt then N.FARBE.Orange else N.FARBE.Grau)
 			N.knopfIcon(tab, U.BIOM_ICON[b.id] or "Wiese", 40, 6).Position = UDim2.new(0, 8, 0, 23)
 			tab.Beschriftung.Size, tab.Beschriftung.Position = UDim2.new(1, -8, 0, 20), UDim2.fromOffset(4, 42)
 			text({ Size = UDim2.new(1, -58, 0, 22), Position = UDim2.fromOffset(52, 12), Text = proBiom[b.id].n .. "/" .. proBiom[b.id].voll, TextColor3 = if status.IndexBelohnt[b.id] then rgb(170, 255, 130) else rgb(255, 240, 170), ZIndex = 4, Parent = tab })

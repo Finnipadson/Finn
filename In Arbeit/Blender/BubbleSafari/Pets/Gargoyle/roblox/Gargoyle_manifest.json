@@ -1,0 +1,181 @@
+{
+ "name": "Gargoyle",
+ "height_studs": 4.0,
+ "colors": 26,
+ "tris_raw": 13216,
+ "parts": [
+  {
+   "mesh": "ArmL",
+   "tris": 1299,
+   "neon": false
+  },
+  {
+   "mesh": "ArmR",
+   "tris": 1233,
+   "neon": false
+  },
+  {
+   "mesh": "Body_Glow",
+   "tris": 36,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 2225,
+   "neon": false
+  },
+  {
+   "mesh": "EarL",
+   "tris": 96,
+   "neon": false
+  },
+  {
+   "mesh": "EarR",
+   "tris": 101,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 218,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1822,
+   "neon": false
+  },
+  {
+   "mesh": "Jaw",
+   "tris": 62,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 984,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 981,
+   "neon": false
+  },
+  {
+   "mesh": "Tail",
+   "tris": 772,
+   "neon": false
+  },
+  {
+   "mesh": "WingL",
+   "tris": 1464,
+   "neon": false
+  },
+  {
+   "mesh": "WingR",
+   "tris": 1438,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  3.88,
+  3.08,
+  4.0
+ ],
+ "joints": {
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.557,
+    -0.229,
+    -0.04
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -0.556,
+    -0.226,
+    -0.043
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    -0.0,
+    0.084,
+    -0.662
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.456,
+    -0.848,
+    0.671
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.456,
+    -0.848,
+    0.671
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.641,
+    0.416
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    -1.008,
+    0.311
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.332,
+    0.218,
+    -0.764
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.332,
+    0.218,
+    -0.764
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.525,
+    -1.074
+   ]
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.318,
+    0.046,
+    -0.049
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.318,
+    0.046,
+    -0.049
+   ]
+  }
+ }
+}

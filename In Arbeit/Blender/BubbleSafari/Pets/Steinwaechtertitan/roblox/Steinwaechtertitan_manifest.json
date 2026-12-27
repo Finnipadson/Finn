@@ -1,0 +1,103 @@
+{
+ "name": "Steinwaechtertitan",
+ "height_studs": 4.0,
+ "colors": 29,
+ "tris_raw": 21594,
+ "parts": [
+  {
+   "mesh": "ArmL",
+   "tris": 3381,
+   "neon": false
+  },
+  {
+   "mesh": "ArmR",
+   "tris": 3346,
+   "neon": false
+  },
+  {
+   "mesh": "Body_Glow",
+   "tris": 70,
+   "neon": true
+  },
+  {
+   "mesh": "Body",
+   "tris": 8365,
+   "neon": false
+  },
+  {
+   "mesh": "Head_Glow",
+   "tris": 236,
+   "neon": true
+  },
+  {
+   "mesh": "Head",
+   "tris": 1806,
+   "neon": false
+  },
+  {
+   "mesh": "LegL",
+   "tris": 2148,
+   "neon": false
+  },
+  {
+   "mesh": "LegR",
+   "tris": 2078,
+   "neon": false
+  }
+ ],
+ "size_studs": [
+  4.2,
+  2.17,
+  4.0
+ ],
+ "joints": {
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    1.251,
+    0.195,
+    0.067
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -1.252,
+    0.195,
+    0.067
+   ]
+  },
+  "Body": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.222,
+    -0.584
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    -0.336,
+    0.486
+   ]
+  },
+  "LegL": {
+   "parent": "Body",
+   "pivot": [
+    0.368,
+    0.436,
+    -0.7
+   ]
+  },
+  "LegR": {
+   "parent": "Body",
+   "pivot": [
+    -0.369,
+    0.437,
+    -0.701
+   ]
+  }
+ }
+}

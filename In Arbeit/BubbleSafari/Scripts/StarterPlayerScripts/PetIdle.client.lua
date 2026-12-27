@@ -25,7 +25,7 @@ local V, CF, W = Vector3.new, CFrame.new, CFrame.Angles
 
 -- Gangart: nichts angegeben = laufen (4 Beine) oder watscheln (2 Beine)
 local GANG = { Wiesenhase = "huepf", Seerosenfrosch = "huepf", Fliegenpilzkroete = "huepf", Robbe = "robbe", Nebelschlange = "schlange", Flammenschlange = "schlange", Riesenaal = "schlange", Krake = "kriech" }
-local SITZT = { Wiesenhase = true, Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Karakal = true, Sphinxkatze = true, Schneeleopard = true, Kristallwolf = true, Feuerwolf = true }
+local SITZT = { Wiesenhase = true, Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Karakal = true, Sphinxkatze = true, Schneeleopard = true, Kristallwolf = true, Feuerwolf = true, Mumienschakal = true }
 local MAENNCHEN = { Wiesenhase = true, Moosmaus = true, Kristallmaus = true, Pilzhutwaschbaer = true, Nebelotter = true }
 local WEDELT = { Pusteblumenfuchs = true, Fennek = true, Polarfuchs = true, Kristallwolf = true, Bluetenlamm = true, Feuerwolf = true }
 -- eigene Gesten einzelner Arten (doppelt = haeufiger)
@@ -40,10 +40,13 @@ local EIGEN = {
 	Zuckersaebelzahn = { "anspringen", "anspringen", "pirschen", "bruellen", "bruellen" }, Frostmammut = { "troeten", "troeten", "troeten", "hoernerschwung", "stampfen" }, Frostzerberus = { "dreibruellen", "dreibruellen", "dreizank", "dreizank", "stampfen" },
 	Leuchtkrabbe = { "winken", "winken", "scherentanz", "scherentanz", "zangen" }, Stachelkugelfisch = { "aufpusten", "aufpusten", "aufpusten", "pirouette" }, Korallenschildkroete = { "einziehen", "einziehen", "einziehen", "aufbluehen", "aufbluehen" },
 	Riesenaal = { "stromschlag", "stromschlag", "stromschlag", "zischen", "zischen" }, Seedrache = { "pirouette", "pirouette", "wogen", "wogen", "bruellen" }, Panzerhai = { "haiangriff", "haiangriff", "haiangriff", "bruellen", "schnappen" },
+	Steinskarabaeus = { "kugelrollen", "kugelrollen", "panzerglanz", "panzerglanz", "zangen" }, Tempelaffe = { "affentanz", "affentanz", "brusttrommeln", "bodenschlag", "bodenschlag" }, Mumienschakal = { "auferstehen", "auferstehen", "wache", "wache", "heulen" },
+	Gargoyle = { "versteinern", "versteinern", "versteinern", "bruellen", "schwingen" }, Skelettschlachtross = { "geisterritt", "geisterritt", "knochenklappern", "knochenklappern", "maehneWerfen" }, Steinwaechtertitan = { "erwachen", "erwachen", "schmettern", "schmettern", "trommeln" },
+	Kettensteinloewe = { "kettenreissen", "kettenreissen", "kettenreissen", "tatzenhieb", "tatzenhieb", "bruellen" },
 	Krake = { "tentakelsturm", "tentakelsturm", "umklammern", "umklammern", "tentakeltanz", "tentakeltanz" },
 }
 
-local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true, Krampusziege = true, Zuckersaebelzahn = true, Frostmammut = true, Frostzerberus = true, Leuchtkrabbe = true, Stachelkugelfisch = true, Korallenschildkroete = true, Riesenaal = true, Seedrache = true, Krake = true } -- Licht flackert, bei Gesten heller
+local FLACKERT = { Kuerbisfledermaus = true, Laternenratte = true, Geistereule = true, Fluchbaumbaer = true, Geisterpferd = true, Skeletthirsch = true, Blitzigel = true, Donnerwidder = true, Blitzpanther = true, Sturmstier = true, Donnerdrache = true, Wolkengreif = true, Krampusziege = true, Zuckersaebelzahn = true, Frostmammut = true, Frostzerberus = true, Leuchtkrabbe = true, Stachelkugelfisch = true, Korallenschildkroete = true, Riesenaal = true, Seedrache = true, Krake = true, Steinskarabaeus = true, Mumienschakal = true, Skelettschlachtross = true, Steinwaechtertitan = true, Kettensteinloewe = true } -- Licht flackert, bei Gesten heller
 local lider = Instance.new("Folder")
 lider.Name = "PetLider"
 lider.Parent = workspace
@@ -754,6 +757,162 @@ GESTE.tentakeltanz = { 3.2, 4.2, function(u, P, g) -- eine Welle laeuft reihum d
 	P.flamm += 0.7 * e
 end }
 
+-- Ruinen-Tiere
+GESTE.kugelrollen = { 3, 4, function(u, P, g) -- Skarabaeus: stemmt sich gegen eine unsichtbare Kugel und schiebt sie ruckweise an
+	local e = huelle(u, 0.16)
+	local z = (u * 4) % 1
+	local schub = weich(z / 0.3) * (1 - weich((z - 0.45) / 0.55))
+	P.nick -= 5 * e
+	P.kn += (-7 + 11 * schub) * e
+	P.vor += (0.035 - 0.075 * schub) * e
+	P.y += 0.012 * schub * e
+	P.zange += 12 * schub * e
+	P.roll += 2 * sin(u * pi * 8) * e * g.s
+	P.flamm += 0.5 * schub * e
+end }
+GESTE.panzerglanz = { 2.6, 3.4, function(u, P, _, t) -- duckt sich, dann leuchtet der Kristallpanzer auf
+	local duck = weich(u / 0.28) * (1 - weich((u - 0.36) / 0.1))
+	local glanz = weich((u - 0.36) / 0.1) * (1 - weich((u - 0.72) / 0.28))
+	P.y += -0.05 * duck + 0.045 * glanz
+	P.lid = max(P.lid, 0.8 * duck)
+	P.kn += -6 * duck + 9 * glanz
+	P.zange += 16 * glanz
+	P.roll += 0.8 * sin(t * 40) * duck
+	P.flamm += 0.3 * duck + 2.4 * glanz
+end }
+GESTE.bodenschlag = { 2.4, 3, function(u, P, g) -- aufrichten und mit beiden Faeusten auf den Boden hauen
+	local hoch = weich((u - 0.05) / 0.32) * (1 - weich((u - 0.44) / 0.08))
+	local schlag = weich((u - 0.5) / 0.03) * (1 - weich((u - 0.6) / 0.35))
+	P.hoch += 36 * hoch
+	P.frei += min(1, hoch * 2)
+	P.y -= 0.05 * schlag
+	P.kn += 10 * hoch - 12 * schlag
+	P.kr += 9 * sin(u * 34) * schlag * g.s
+	P.maul += 9 * hoch + 16 * schlag
+	P.ohr += 12 * max(hoch, schlag)
+	P.schwH += 8 * hoch
+	P.flamm += 0.4 * hoch + 1.4 * schlag
+end, fest = true }
+GESTE.auferstehen = { 4, 5, function(u, P, g, t) -- Mumie: starr mit gesenktem Kopf, dann ein Ruck durch den Koerper und die Augen gluehen
+	local starr = weich(u / 0.12) * (1 - weich((u - 0.44) / 0.08))
+	local ruck = fenster(u, 0.4, 0.62, 0.06)
+	local auf = weich((u - 0.54) / 0.1) * (1 - weich((u - 0.82) / 0.18))
+	P.kn += -26 * starr + 22 * auf
+	P.lid = max(P.lid, starr)
+	P.y += -0.02 * starr + 0.014 * auf
+	P.kr += 7 * sin(t * 38) * ruck
+	P.kg += 5 * sin(t * 31 + 1) * ruck
+	P.schw += 14 * sin(t * 26) * ruck
+	P.ohr += 16 * ruck - 8 * auf
+	P.nick += 4 * auf
+	P.schwH += 14 * auf
+	P.flamm += 1.2 * ruck + 1.8 * auf
+end, fest = true }
+GESTE.wache = { 3.4, 4.4, function(u, P, g) -- stolzer Tempelwaechter: Brust raus, der Blick streicht langsam ueber das Land
+	local e = huelle(u, 0.18)
+	P.nick += 5 * e
+	P.kn += 6 * e
+	P.kg += 40 * sin(clamp((u - 0.12) / 0.76, 0, 1) * pi * 2) * e * g.s
+	P.ohr -= 9 * e
+	P.y += 0.012 * e
+	P.schwH += 9 * e
+	P.flamm += 0.8 * e
+end }
+GESTE.versteinern = { 4.4, 5.4, function(u, P, g, t) -- Gargoyle: kauert sich hin, erstarrt zur Statue und bricht dann bruellend heraus
+	local starr = weich(u / 0.14) * (1 - weich((u - 0.56) / 0.05))
+	local beben = fenster(u, 0.42, 0.6, 0.05)
+	local frei = weich((u - 0.56) / 0.06) * (1 - weich((u - 0.8) / 0.2))
+	P.y -= 0.045 * starr
+	P.nick += -9 * starr + 6 * frei
+	P.kn += -13 * starr + 17 * frei
+	P.lid = max(P.lid, starr)
+	P.flug += -13 * starr + 17 * frei
+	P.schlag += 7 * sin(t * 17) * frei
+	P.arme += 14 * starr + 34 * frei
+	P.innen += 12 * starr - 16 * frei
+	P.roll += 1.6 * sin(t * 52) * beben
+	P.kr += 2.5 * sin(t * 47 + 1) * beben
+	P.maul += (18 + 1.5 * sin(t * 31)) * frei
+	P.schw += 14 * sin(u * 24) * frei
+	P.flamm += 0.8 * beben + 1.8 * frei
+end, fest = true }
+GESTE.knochenklappern = { 2.4, 3.2, function(u, P, g, t) -- Skelett: der ganze Koerper klappert, die Ketten rasseln
+	local e = huelle(u, 0.14)
+	P.roll += 1.8 * sin(t * 46) * e
+	P.kr += 7 * sin(t * 41 + 1) * e
+	P.kn += (5 + 3 * sin(t * 37)) * e
+	P.maul += 9 * abs(sin(t * 23)) * e
+	P.schw += 15 * sin(t * 33) * e
+	P.ohr += 9 * abs(sin(t * 29)) * e
+	P.kette += 24 * sin(t * 15) * e
+	P.flamm += (0.9 + 0.5 * sin(t * 23)) * e
+end }
+GESTE.geisterritt = { 3.2, 4, function(u, P, g) -- Schlachtross: scharrt, senkt den Kopf und springt mit den Vorderhufen los
+	local tief = weich(u / 0.2) * (1 - weich((u - 0.46) / 0.08))
+	local auf = weich((u - 0.48) / 0.12) * (1 - weich((u - 0.76) / 0.16))
+	local z = (u * 6) % 1
+	P.pfote, P.pfoteZ, P.pfoteY = g.s, (if z < 0.45 then -weich(z / 0.45) else -1 + 2 * weich((z - 0.45) / 0.55)) * tief, 0.4 * sin(pi * min(1, z / 0.45)) * tief
+	P.kn += -19 * tief + 12 * auf
+	P.nick -= 3 * tief
+	P.hoch += 27 * auf
+	P.frei += auf
+	P.tritt += auf
+	P.takt = u * 34
+	P.maul += 14 * auf
+	P.kette += 20 * auf * sin(u * 40)
+	P.y -= 0.02 * sin(pi * clamp((u - 0.88) / 0.12, 0, 1))
+	P.schwH += 10 * auf
+	P.ohr += 12 * max(tief, auf)
+	P.flamm += 0.5 * tief + 1.8 * auf
+end, fest = true }
+GESTE.erwachen = { 4.6, 5.6, function(u, P, g, t) -- Titan: sackt wie eine alte Statue zusammen, dann erwacht er und breitet die Arme aus
+	local schlaf = weich(u / 0.18) * (1 - weich((u - 0.46) / 0.14))
+	local ruck = fenster(u, 0.36, 0.56, 0.06)
+	local auf = weich((u - 0.52) / 0.16) * (1 - weich((u - 0.82) / 0.18))
+	P.kn += -13 * schlaf + 12 * auf
+	P.nick += -6 * schlaf + 5 * auf
+	P.y += -0.025 * schlaf + 0.012 * auf
+	P.lid = max(P.lid, schlaf)
+	P.arme += 7 * schlaf + 26 * auf
+	P.innen -= 17 * auf
+	P.roll += 0.7 * sin(t * 44) * ruck
+	P.kg += 14 * sin((u - 0.6) * 14) * auf * g.s
+	P.flamm += 0.5 * ruck + 2 * auf
+end, fest = true }
+GESTE.kettenreissen = { 4, 5, function(u, P, g, t) -- Loewe: stemmt sich gegen die Kette, reisst sich los und bruellt
+	local zieh = weich(u / 0.16) * (1 - weich((u - 0.46) / 0.05))
+	local ruck = zieh * max(0, sin(u * pi * 13))
+	local auf = weich((u - 0.47) / 0.12) * (1 - weich((u - 0.82) / 0.17))
+	P.vor += 0.05 * zieh + 0.022 * ruck
+	P.y -= 0.035 * zieh
+	P.nick += -3 * zieh + 2 * ruck
+	P.kn += -10 * zieh + (15 + 1.4 * sin(t * 30)) * auf
+	P.kg += 17 * sin(u * 30) * zieh * g.s
+	P.kr += 9 * sin(u * 30 + 0.7) * zieh * g.s
+	P.hoch += 21 * auf
+	P.frei += auf
+	P.tritt += 0.12 * auf -- wenig: die Kette liegt teils auf den Schultern
+	P.takt = u * 19
+	P.maul += 6 * zieh + 18 * auf
+	P.schw += 16 * sin(u * 26) * max(zieh, auf)
+	P.schwH += 9 * auf
+	P.ohr += 12 * max(zieh, auf)
+	P.flamm += 0.5 * ruck + 2.2 * auf
+end, fest = true }
+GESTE.tatzenhieb = { 2, 2.6, function(u, P, g) -- hebt die Pranke und schlaegt zweimal zu
+	local e = huelle(u, 0.12)
+	local z = (u * 2) % 1
+	local hub = weich(z / 0.45) * (1 - weich((z - 0.5) / 0.14))
+	local hieb = weich((z - 0.5) / 0.14) * (1 - weich((z - 0.68) / 0.32))
+	P.pfote, P.pfoteY, P.pfoteZ = g.s, (1.35 * hub + 0.5 * hieb) * e, (0.3 * hub - 1.15 * hieb) * e
+	P.roll -= 3.5 * hub * g.s * e
+	P.gier += 6 * hieb * g.s * e
+	P.kn += (4 * hub - 8 * hieb) * e
+	P.maul += 14 * max(hub * 0.5, hieb) * e
+	P.ohr += 10 * e
+	P.flamm += hieb * e
+end }
+
 local function neueGeste(d, t)
 	local name = d.gesten[rng:NextInteger(1, #d.gesten)]
 	if name == d.letzte then name = d.gesten[rng:NextInteger(1, #d.gesten)] end
@@ -859,7 +1018,7 @@ local function vorbereiten(m)
 	local l = { "schuetteln", "schief", "umsehen", "gaehnen", "schief", "umsehen" }
 	if vier then for _, x in { "schnuppern", "schnuppern", "strecken" } do table.insert(l, x) end
 		if d.gang == "lauf" then table.insert(l, "scharren") end
-	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" and art ~= "Magmaraptor" and art ~= "Fluchbaumbaer" and art ~= "Geistereule" and art ~= "Sturmfalke" then table.insert(l, "picken") table.insert(l, "picken")
+	elseif gl.LegL and not d.schwebt and d.gang ~= "robbe" and art ~= "Yeti" and art ~= "Magmaraptor" and art ~= "Fluchbaumbaer" and art ~= "Geistereule" and art ~= "Sturmfalke" and art ~= "Gargoyle" and art ~= "Steinwaechtertitan" then table.insert(l, "picken") table.insert(l, "picken")
 	else table.insert(l, "schnuppern") end
 	if gl.WingL and art ~= "Phoenix" then table.insert(l, "fluegel") table.insert(l, "fluegel") end
 	if h * skala < 7 and d.gang ~= "schlange" and not art:find("schildkroete") then table.insert(l, "freude") end
@@ -926,7 +1085,7 @@ local function liderSetzen(d, zu, basis, skala, andere)
 end
 
 -- ---------- Haltung berechnen ----------
-local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2", "deckel", "zunge", "zungeG", "glocke", "ruessel", "ruessel2", "ruesselG", "knL", "knR", "kgL", "kgR", "maulL", "maulR", "zangeL", "zangeR", "puff", "dreher", "koralle", "flosse", "krone", "armH", "armV", "armW", "greif" }
+local NULL = { "y", "seit", "vor", "luft", "nick", "gier", "roll", "kg", "kn", "kr", "kz", "schw", "schwH", "ohr", "maul", "lid", "flug", "schlag", "sitz", "hoch", "frei", "pfote", "pfoteZ", "pfoteY", "arm", "hals", "zange", "flamm", "laterne", "arme", "innen", "tritt", "takt", "stachel", "solo", "kg2", "kn2", "kr2", "maul2", "deckel", "zunge", "zungeG", "glocke", "kette", "ruessel", "ruessel2", "ruesselG", "knL", "knR", "kgL", "kgR", "maulL", "maulR", "zangeL", "zangeR", "puff", "dreher", "koralle", "flosse", "krone", "armH", "armV", "armW", "greif" }
 
 local function haltung(d, piv, t, dt, spieler)
 	local P = d.P
@@ -1035,7 +1194,7 @@ local function haltung(d, piv, t, dt, spieler)
 				P.kn += (3 + 1.5 * sin(2 * w2 + 0.6)) * go
 				P.schw += 10 * cos(w2) * go
 				P.arm -= 9 * cos(w2) * go
-			elseif d.art ~= "Yeti" and d.art ~= "Fluchbaumbaer" then P.kz -= 0.035 * sin(2 * w2) * go P.kn -= 3 * sin(2 * w2 + 0.6) * go end -- Vogelnicken
+			elseif d.art ~= "Yeti" and d.art ~= "Fluchbaumbaer" and d.art ~= "Gargoyle" and d.art ~= "Steinwaechtertitan" then P.kz -= 0.035 * sin(2 * w2) * go P.kn -= 3 * sin(2 * w2 + 0.6) * go end -- Vogelnicken
 			P.arm += 15 * cos(w2) * go
 		else
 			local g = if d.gang == "krabbel" or d.gang == "kriech" then 0.4 else 1
@@ -1155,6 +1314,8 @@ local function glied(d, key, g, P, t, h)
 		return W(0, rad(P.zungeG + 0.3 * P.kg + 5 * sin(t * 1.3 + d.ph)), 0) * W(rad(P.zunge + 3.5 * sin(t * 2.1 + d.ph)), 0, 0)
 	elseif key == "Glocke" then -- pendelt am Kettenring nach
 		return W(rad(-P.nick + 3 * sin(t * 1.7 + d.ph) + 7 * d.go * sin(4 * pi * d.weg)), 0, rad(-P.roll + P.glocke + 4 * sin(t * 1.4 + d.ph) + clamp(-d.kg.v * 0.1, -14, 14)))
+	elseif key:sub(1, 5) == "Kette" then -- haengt an der Brust und pendelt nach
+		return W(rad(-P.nick - P.hoch + 4 * sin(t * 1.6 + d.ph + seite) + 9 * d.go * sin(4 * pi * d.weg + seite)), 0, rad(-P.roll + P.kette + 3 * sin(t * 1.3 + d.ph - seite) + clamp(-d.kg.v * 0.08, -10, 10)))
 	elseif key == "Ruessel" then
 		return W(rad(P.ruessel - P.kn * 0.5 + 4 * sin(t * 0.9 + d.ph)), rad(P.ruesselG), rad(5 * sin(t * 0.7 + d.ph + 1) + P.schw * 0.25))
 	elseif key == "Ruessel2" then
