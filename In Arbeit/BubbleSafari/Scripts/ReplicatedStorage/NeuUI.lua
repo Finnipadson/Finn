@@ -166,7 +166,8 @@ end
 -- Groesse der HUD-Knoepfe je nach Bildschirm (hoch und breit)
 function N.hudSkala()
 	local v = workspace.CurrentCamera.ViewportSize
-	return math.clamp(math.min(v.Y / 850, v.X / 1100), 0.6, 1.4)
+	local kleinste = math.clamp((v.Y * 0.59 - 14) / 341, 0.4, 0.6) -- flache Handys: Knoepfe links (Mitte bei 0,41) und Pustkraft unten duerfen sich nicht ueberlappen
+	return math.clamp(math.min(v.Y / 850, v.X / 1100), kleinste, 1.4)
 end
 local DEKO = { -- x, y (Anteil), Groesse, Icon, Drehung, vor dem Fenster?
 	{ 0, 0.42, 50, "Blase", 0, false }, { 1, 0.3, 64, "Blase", 0, false }, { 0.995, 0.86, 42, "Pfote", 24, false },

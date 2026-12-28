@@ -673,3 +673,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Schalter „Musik“ in den Einstellungen; gespeichert ist umgekehrt `Einstellungen.MusikAus`, damit alte Spielstände Musik haben. Attribut wird erst gesetzt, wenn der Spielstand da ist (sonst kurzer Ton trotz „aus“).
 - Symbol `I_Note` = 7. Zelle in Atlas 4 (`UI/biom_icons.py`, neue Bild-Nummer in `UIStil.lua`).
 - Stücke suchen: `AssetService:SearchAudioAsync` und nach `Creator.Name == "APMOfficial"` filtern, die normale Suche bringt vor allem Unpassendes.
+
+## Handy nachgestellt (28.12.2026, Studio-Gerätesimulator, kein echtes Handy)
+- Galaxy A06, Grafikstufe 4: Start 1,27 Mio Dreiecke / 322 Aufrufe, Gehege 0,80 / 445, Wiese 0,99 / 240, Schnee/Vulkan/Void 0,26–0,40 / 102–195. Stufe 1 am Start 0,63 Mio / 210, Schatten erst ab etwa Stufe 8. Eigene Skripte nur wenige MB.
+- Risiko: Streaming aus, ~30.000 Teile (davon 12.200 MeshParts) werden beim Start alle geladen → Ladezeit/Speicher auf Handys mit 2–3 GB am echten Gerät prüfen. Der Speicherwert in Studio enthält Studio selbst und sagt darüber nichts.
+- Behoben: `N.hudSkala` geht auf flachen Bildschirmen (Höhe ~338) unter 0,6, sonst überlappten Rebirth-Knopf und Pustkraft (Galaxy A06/A16/S25 Ultra). Neue Knöpfe in der Seitenleiste → Formel (341 = halbe Leiste bis Rebirth-Unterkante + HudLinks) anpassen.
