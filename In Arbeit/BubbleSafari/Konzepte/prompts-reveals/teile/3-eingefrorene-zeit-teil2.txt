@@ -1,0 +1,25 @@
+PART 2 OF 5 of my instructions.
+
+0.8  TIME STOPS. Everything freezes in the air in one single frame, with one deep "tock". The colours of the world fade (dark 0.4), only water and eyes keep their colour.
+0.8-2.4  The only thing still moving is the camera. It glides in one calm arc through the frozen drops. Big drops pass close to the lens. In the largest drop in the middle of the picture you see the silhouette inside, tiny, with glowing eyes.
+2.4-2.7  Everything is frozen, but the eyes in the drop move and look straight at us.
+2.7-3.0  "tick... tick... tick". The drops tremble with every tick.
+3.0-3.9  TIME RUNS BACKWARDS. All drops fly back to the middle on their old paths, faster and faster, and form the outline of the pet out of water, at its true size.
+3.9-4.2  The water figure stands complete for a moment and glows. Then it bursts in one ring-shaped splash.
+4.2  HANDOVER. The pet stands there and takes a step forward. Drops fall to the ground in normal time until 5.4.
+
+LOOK
+- No clock and no clock hands. Time is shown only by the freeze, the ticks and the reverse.
+- Drops: 40 to 60 blobs in three clear size classes. Few very large ones near the camera, many small ones far away. Stretched in flight direction, each with a bright highlight and a darker rim, so they look like water and not like plastic balls.
+- At the freeze the sheets and splash crowns of the burst bubble also stay in the air, not only balls.
+- The largest drop is the clear centre of the picture and at least a quarter of the screen height.
+- If silhouette exists, the drops gather on points on its surface. If it is nil, they gather in a tall upright body shape of petHeight, petWidth and petLength.
+
+SOUND CUES (names and times in M.Cues)
+burst, stop (one deep tock, then real silence), gaze (very soft high tone), tick (3 times), reverse (rising backwards rush), splash
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroFrozenTime".
+M.Handover = 4.2        -- seconds until the real pet appears
+
+Do not start yet. Only answer: OK, waiting for part 3.

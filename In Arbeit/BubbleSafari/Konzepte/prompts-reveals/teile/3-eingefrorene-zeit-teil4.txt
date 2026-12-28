@@ -1,0 +1,23 @@
+PART 4 OF 5 of my instructions.
+
+- The camera moves smoothly, starts at a wide view of the bubble, never cuts and never goes below the ground. Keep the subject in frame in 16:9 and in tall phone format.
+- Keep the area between camera and stage free. My game hides trees near the stage.
+
+PERFORMANCE
+- 60 FPS on a mid-range phone. At quality 1: at most 120 parts, 350 living particles, 2 PointLights without shadows, 6 Beams. Scale the amounts with ctx.quality.
+- Create all parts, emitters and beams once in M.new and reuse them. Create nothing per frame. All parts anchored, no collision, no touch, no query, no cast shadow.
+- Avoid large see-through surfaces stacked behind each other.
+- Use only textures that ship with Roblox, for example rbxasset://textures/particles/smoke_main.dds, fire_main.dds, fire_sparks_main.dds, sparkles_main.dds, explosion01_core_main.dds, explosion01_shockwave_main.dds, explosion01_smoke_main.dds, explosion01_implosion_main.dds, forcefield_glow_main.dds and forcefield_vortex_main.dds. Do not invent asset ids. Use current Roblox APIs only.
+
+DELIVER AS ONE ZIP
+1. IntroFrozenTime.luau and the same module as IntroFrozenTime.rbxmx
+2. IntroFrozenTime-Test.rbxlx: an empty test place with a neutral ground, a soap bubble and a simple blocky dummy pet. Buttons: Play, Short, Calm, Low quality, Phone format, pet height 4 / 12 / 35 studs. In the test place the dummy pet appears at the handover and lands, so I can judge the whole flow.
+3. One short WAV per sound cue instead of one long track. Self-made, no copyrighted sound.
+4. README.md, at most one page, in simple German: how to open the test, what every cue is, what you really tested and what you could NOT test.
+
+CHECK BEFORE YOU DELIVER
+- Test pet heights 4, 12 and 35, short, calm, low quality, tall phone format, destroy in the middle and a 6x fast run.
+- Nothing is left over after destroy.
+- Compare your key frames with the attached picture. If they still look like flat parts and thin lines, add the missing layers first.
+
+Do not start yet. Only answer: OK, waiting for part 5.

@@ -1,0 +1,25 @@
+PART 3 OF 5 of my instructions.
+
+- The chick must look harmless and funny, never hurt. It always gets away safely.
+
+SOUND CUES (names and times in M.Cues)
+plop, land (small squeak), tada (tiny trumpet), awkward (one cricket), rumble (2 times), eyes, panic (fast peeping), jump, silence (nothing plays), chick_end
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroFakeReveal".
+M.Handover = 5.0        -- seconds until the real pet appears
+M.Duration = 6.2        -- seconds until all effects are gone
+M.Exit = "drop"        -- how the pet comes out, used by my game
+M.Cues = { {time, "name"}, ... }
+M.new(ctx) returns an object with:
+  :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
+     camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
+  :destroy()    removes everything, safe to call twice and at any time
+ctx contains: parent (Folder for all your instances), stage (CFrame on the ground, the camera stands on its local +Z side), petHeight, petWidth, petLength (studs), bubbleCenter (Vector3), bubbleSize (studs), silhouette (dark Model at true size, may be nil), color, color2, eyeColor (Color3), quality (0.3-1), calm (boolean), aspect (screen width / height), short (boolean).
+
+RULES
+- My game owns the camera, lighting, sounds, HUD, input and skipping. Do not set CurrentCamera, do not change Lighting, do not create sounds or UI, do not bind to RenderStepped, do not use RemoteEvents. Only return the values.
+- From the handover on, my game also moves the camera. Your returned camera then only has to stay calm, and your remaining effects must look right from any angle in front.
+- My game skips by calling step with t running up to 6 times faster. Every pose must depend on t, and one-time bursts must still fire exactly once when a frame jumps over their time.
+
+Do not start yet. Only answer: OK, waiting for part 4.

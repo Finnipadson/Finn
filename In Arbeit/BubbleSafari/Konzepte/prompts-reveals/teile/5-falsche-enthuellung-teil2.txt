@@ -1,0 +1,23 @@
+PART 2 OF 5 of my instructions.
+
+0.6-1.5  A tiny round chick drops out, lands on its bottom, shakes itself and looks proudly into the camera. "Ta-daa", three pieces of confetti fall. It looks as if this was your pet.
+1.5-2.2  Awkward pause. The chick blinks. One piece of confetti lands on its head.
+2.2-3.2  It gets dark (dark up to 0.7). A huge shadow grows behind it. It uses the silhouette I pass in, so it has the true shape and size of the pet. Dust falls, the ground shakes twice. The chick has not noticed anything.
+3.2-3.7  Two eyes light up in ctx.eyeColor high above. The chick freezes, its eyes slowly look up.
+3.7-4.4  The chick panics and plays ONE of the endings below.
+4.4-5.0  The silhouette crouches and jumps up out of the picture. Short silence. A shadow on the ground gets quickly bigger.
+5.0  HANDOVER high above the stage. My game lets the pet crash down. Until 6.2 only dust and one last small chick joke at the edge of the picture.
+FOUR ENDINGS, choose with ctx.seed % 4, so the joke stays fresh:
+  0: runs in place with spinning legs, then shoots off to the side in a dust cloud
+  1: puts up a tiny white flag, then sneaks away backwards
+  2: faints stiffly to the side, then rolls out of the picture
+  3: jumps into the ground like into water, only the tail feathers stick out and tremble
+ctx.seed is an additional integer in ctx.
+
+LOOK
+- The chick is a small blocky toy figure, built from about 14 parts: body, head tuft, beak in two pieces, big eyes with pupils and lids, small wings and feet. All parts move on their own: blinking, looking, opening the beak, flapping, stretching and squashing when landing. The humour comes from clear poses and short pauses.
+- It is always about 2 studs tall, no matter how big the pet is. The difference in size is the joke.
+- The shadow monster is dark and soft at the edge, with fog at its feet and a thin rim of light, not a flat black block.
+- The camera first stays close at the height of the chick, then pulls back and up to reveal the shadow.
+
+Do not start yet. Only answer: OK, waiting for part 3.

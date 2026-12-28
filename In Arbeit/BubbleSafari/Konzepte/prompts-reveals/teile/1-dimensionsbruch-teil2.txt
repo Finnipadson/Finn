@@ -1,0 +1,28 @@
+PART 2 OF 4 of my instructions.
+
+1.6-2.8  The crack grows in three hard jolts, like thick glass breaking. Each jolt: new branches, small shards jump out, the camera shakes a little. The world around it loses colour (dark up to 0.6).
+2.8-3.7  The rift is open. Behind it you see real depth: dark violet space, slow swirling fog, floating shards. The silhouette steps close from far behind. Its eyes light up in ctx.eyeColor.
+3.7-4.1  Everything holds its breath. The eyes narrow, the cracks glow brighter, dust is pulled into the rift.
+4.1-4.4  One huge hit from inside: the surface bulges towards the camera and bursts.
+4.4  HANDOVER. The pet leaps through the hole. Big shards fly past the camera left and right, never through the middle. The rift closes behind it until 5.6.
+
+LOOK
+- The rift is an opening with an irregular broken edge and thick glass shards at several depths, not a flat star. Bright thin core line plus a softer wide glow on every crack.
+- Depth inside: at least three layers (fog, far shards, silhouette) that shift against each other when the camera moves.
+- Shards have thickness, a bright edge and different sizes. They tumble with weight.
+- The rift is at least 1.5 times the pet height, so a huge pet tears open the whole sky.
+
+SOUND CUES (names and times in M.Cues)
+freeze, crack1, crack2, crack3 (each deeper), presence (low breathing hum), inhale (rising pull), break (heavy glass burst)
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroDimensionBreak".
+M.Handover = 4.4        -- seconds until the real pet appears
+M.Duration = 5.6        -- seconds until all effects are gone
+M.Exit = "leap"        -- how the pet comes out, used by my game
+M.Cues = { {time, "name"}, ... }
+M.new(ctx) returns an object with:
+  :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
+     camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
+
+Do not start yet. Only answer: OK, waiting for part 3.

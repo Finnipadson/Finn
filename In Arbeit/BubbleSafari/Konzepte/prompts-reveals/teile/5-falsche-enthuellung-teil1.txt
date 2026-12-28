@@ -1,0 +1,19 @@
+PART 1 OF 5 of my instructions.
+
+You are a senior Roblox VFX artist and Luau developer. Build ONE finished pet reveal intro for my Roblox game "Bubble Safari".
+Only this scene: "The Fake Reveal". The attached picture shows the target look in three key frames. Match its mood, light and impact with real Roblox effects. The stone golem in it is only an example: in your scene it is the dark silhouette, and the finished pet in the last frame is added by my game.
+
+THE GAME
+Players blow a soap bubble, it flies through a valley and lands. The bubble hides a blocky toy-style pet. The game already has its own reveal system with animated pets (they walk, roar and blink), a result card, a skip button and a HUD. Your scene is only the special opening. The game takes over at the moment the pet comes out.
+
+WHAT WAS WRONG WITH THE LAST VERSION - FIX ALL OF IT
+1. It looked cheap: flat single-colour parts and thin lines, no smoke, no sparks, no real glow. Build every big moment from layers: core shape + glow + particles + smoke or dust + light + camera reaction.
+2. The pet was a stiff statue. Do NOT show, clone, move or animate the real pet. Show only the dark silhouette I pass in, then hand over.
+3. Every pet was scaled to one size, so a huge pet looked normal. NEVER scale to a fixed size. Read ctx.petHeight, ctx.petWidth and ctx.petLength and scale cracks, props, effects and camera distance to them. Pets are about 3 to 40 studs tall. A huge pet must FEEL huge.
+4. It was too long (8 to 12 s). The handover to the pet happens at 5.0 s. Effects may fade out for up to 1.2 s after that.
+5. This scene: 12 seconds were too long, the joke was the same every time, the monster shadow was always the same shape, and the landing did not hit the joke.
+
+STORY, SECOND BY SECOND
+0.0-0.6  The bubble shakes, wobbles cheerfully and pops with a small "plop".
+
+Do not start yet. Only answer: OK, waiting for part 2.

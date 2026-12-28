@@ -1,0 +1,24 @@
+PART 2 OF 5 of my instructions.
+
+1.7-2.7  The signs on the pillars light up one by one, each with a higher tone. From each a stream of light flows into the bubble.
+2.7-3.0  The bubble is full of light, contracts and shoots up as one ray into the sky. Short silence.
+3.0-3.4  High above, the light opens in rings. A wide golden pillar of light comes down and hits the ground in a soft wave.
+3.4-4.6  The silhouette floats down slowly inside the light, big and calm, with a bright rim. Golden dust rises. The camera looks up from below, so it feels mighty.
+4.6-5.0  Shortly above the ground its eyes light up in ctx.eyeColor. The pillars crack.
+5.0  HANDOVER about half a pet height above the ground. The pet lands with weight. In my game the shockwave of the landing follows, so let the pillars break outwards from 5.2 on. A crown of light appears above the pet, turns once and dissolves into golden dust until 6.2.
+
+LOOK
+- Light pillar: a soft wide glow built from 3 to 5 Beams that always face the camera, bright in the middle and soft at the edge, with slowly moving streaks, floating dust and a light circle on the ground. No visible single lines and no hard cylinder.
+- Pillars: weathered stone with base, shaft, head plate, gold bands, a few missing corners and some moss. One glowing angular sign per pillar, designed by you.
+- Crown: a solid glowing crown with 8 points and small gems, not a wire.
+- Pillar height about 1.4 times the pet height and never closer to the middle than 1.2 times the pet width, so big pets do not touch them. The two front pillars must not cover the pet.
+
+SOUND CUES (names and times in M.Cues)
+rise (6 times, stone), sign (6 times, rising notes of one chord), beam_up, silence (nothing plays), heaven (warm choir-like pad), eyes, crumble, crown (soft shimmer)
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroSummoning".
+M.Handover = 5.0        -- seconds until the real pet appears
+M.Duration = 6.2        -- seconds until all effects are gone
+
+Do not start yet. Only answer: OK, waiting for part 3.

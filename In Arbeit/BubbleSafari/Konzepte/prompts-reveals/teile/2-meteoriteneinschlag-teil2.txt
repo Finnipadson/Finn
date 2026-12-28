@@ -1,0 +1,28 @@
+PART 2 OF 4 of my instructions.
+
+1.9-2.4  A flash high up. The dot has become a small burning spark with a tail.
+2.4-3.9  The meteor falls towards us and grows faster and faster. Fire, sparks and a long smoke trail. An orange glow on the ground marks the landing spot and gets brighter. Small stones on the ground start to jump.
+3.9-4.1  Last moment: the camera is low at the ground and the meteor fills the picture.
+4.1  IMPACT. One white-orange flash of 0.1 s, strong shake, shockwave ring, a wall of dust, rocks fly outwards.
+4.1-4.6  Dust hides everything. Inside it glows a cracked rock shell and the eyes light up in ctx.eyeColor. The shell bursts.
+4.6  HANDOVER. The pet rises out of the glowing crater. Dust and embers settle until 5.8.
+
+LOOK
+- The meteor is a rough cluster of 10 to 16 tilted dark rock blocks around a glowing core, with glowing cracks, slowly turning. Around it flames, sparks and a heat glow, behind it a thick tail of fire turning into dark smoke.
+- The impact has layers in this order: flash, shockwave, dust wall, flying rocks with small smoke trails, falling small stones, floating embers.
+- A temporary crater: a ring of tilted rock slabs with glowing cracks on the ground. It lies on top of the ground and fades away, never change the map.
+- Meteor and crater width about 1.3 times the pet width.
+
+SOUND CUES (names and times in M.Cues)
+charge, launch, silence (nothing plays), ignite, fall (rising roar that ends exactly at 4.1), impact (deep hit), crack (shell bursts), embers (soft crackle)
+
+INTERFACE - KEEP EXACTLY
+One self-contained client ModuleScript named "IntroMeteorImpact".
+M.Handover = 4.6        -- seconds until the real pet appears
+M.Duration = 5.8        -- seconds until all effects are gone
+M.Exit = "rise"        -- how the pet comes out, used by my game
+M.Cues = { {time, "name"}, ... }
+M.new(ctx) returns an object with:
+  :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
+
+Do not start yet. Only answer: OK, waiting for part 3.
