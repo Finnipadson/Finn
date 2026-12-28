@@ -3,7 +3,7 @@
 -- U.rahmen(name, props)    -> ImageLabel als 9-Slice-Rahmen (R_Panel, R_KnopfGruen, R_KarteGold, ...)
 -- U.KARTE[selten]          -> Rahmenname je Seltenheit, U.knopfBild(farbe) -> Rahmenname + Toenung
 local U = {}
-U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950", "rbxassetid://79257929390763", "rbxassetid://110154382127242", "rbxassetid://106416398518845", "rbxassetid://77476786070878" } -- 3 = UI/neu, 4 = UI/biom_icons.py
+U.ATLAS = { "rbxassetid://100951168135305", "rbxassetid://94713894914950", "rbxassetid://79257929390763", "rbxassetid://96427065727140", "rbxassetid://106416398518845", "rbxassetid://77476786070878" } -- 3 = UI/neu, 4 = UI/biom_icons.py
 local A = {
 	I_Muenze = { 1, 0, 0, 128, 128 },
 	I_Rucksack = { 1, 128, 0, 128, 128 },
@@ -71,7 +71,7 @@ local A = {
 for i, n in { "Geschenk", "Korb", "Zahnrad", "Glueckstrank", "Glueckstrank3", "Trainingstrank", "Geld1", "Geld2", "Geld3", "Staerke", "AutoTraining", "RucksackPlus", "SuperBlase", "Klee4", "Chancen", "Schliessen" } do
 	A["I_" .. n] = { 3, (i - 1) % 4 * 256, (i - 1) // 4 * 256, 256, 256 }
 end
-for i, n in { "Vulkan", "Gruselwald", "Gewitterberge", "Tiefsee", "Ruinen", "Void" } do A["I_" .. n] = { 4, (i - 1) % 4 * 256, (i - 1) // 4 * 256, 256, 256 } end -- Atlas 4: UI/biom_icons.py
+for i, n in { "Vulkan", "Gruselwald", "Gewitterberge", "Tiefsee", "Ruinen", "Void", "Note" } do A["I_" .. n] = { 4, (i - 1) % 4 * 256, (i - 1) // 4 * 256, 256, 256 } end -- Atlas 4: UI/biom_icons.py
 -- Atlas 5 und 6: Shop-Icons aus Finns Bildern (UI/shop_icons.py)
 for i, n in { "PGeld", "PGlueck", "PStaerke", "PRucksack", "PAuto", "Trank", "Trank3", "TrankBlau", "SuperBall", "Puster1", "Puster3", "Puster10", "Puster25", "Geld1x", "Geld2x", "Geld3x", "Geld4x", "Hantel1", "Hantel2", "Hantel3", "Tasche2", "Geschenk2", "Funke" } do
 	local k = (i - 1) % 16

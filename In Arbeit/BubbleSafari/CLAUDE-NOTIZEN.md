@@ -654,7 +654,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Vor dem Veröffentlichen (Stand 28.12.2026)
 - User: Spielerzahl auf 4 (steht auf 60, es gibt nur 4 Grundstücke), Name, Symbol/Bilder/Beschreibung, Fragebogen, Test zu zweit + echtes Handy.
-- Empfohlen: Hintergrundmusik, Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
+- Empfohlen: Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
 - Roblox: neue Spiele zuerst nur ab 16; für Jüngere Konto-Prüfung, 2FA, ganzer Fragebogen, 1.000 Robux Gebühr oder 2 Monate Plus/Premium und Prüfung (100 Spiele sehr aktiver Nutzer in 60 Tagen).
 
 ## Englisch (28.12.2026, nicht veröffentlicht)
@@ -665,3 +665,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Nie `label.Text` auslesen oder vergleichen (kann übersetzt sein). Label mit Spielernamen: Attribut `Roh` = true.
 - Nicht übersetzt: Studio-Testmenüs. Die 34 Produkte und 5 Pässe heißen bei Roblox seit 28.12.2026 englisch (Kauffenster, für alle gleich); neue Artikel gleich englisch anlegen. Ändern: Open Cloud PATCH `/developer-products/v2/universes/<u>/developer-products/<id>` bzw. `/game-passes/v1/universes/<u>/game-passes/<id>`, multipart, nur `name` + `description` (Preis und Bild bleiben).
 - Offen (User): Quellsprache im Creator Hub auf Englisch stellen.
+
+## Hintergrundmusik (28.12.2026, nicht veröffentlicht)
+- `Musik.client.lua` (StarterPlayerScripts): 7 Ukulele-Stücke von APMOfficial (Creator Store, frei nutzbar), zufällige Reihenfolge, 3 s Überblendung. Neue Audio-API (`AudioPlayer` → `AudioFader` → `AudioDeviceOutput` in `SoundService.Musik`).
+- Liste `STUECKE` = { Nummer, gemessene RMS, Stille am Ende }; neue Stücke in Studio mit `AudioPlayer:GetWaveformAsync` messen. Gesamtlautstärke = `LAUT` (0,05).
+- Leiser wird sie über Farbeffekte in Lighting (`LEISER`): FlugFarbe, EnthuellungsFarbe, SpezialFarbe, DivineFarbe. Neue Szene mit eigenem Effektnamen dort eintragen.
+- Schalter „Musik“ in den Einstellungen; gespeichert ist umgekehrt `Einstellungen.MusikAus`, damit alte Spielstände Musik haben. Attribut wird erst gesetzt, wenn der Spielstand da ist (sonst kurzer Ton trotz „aus“).
+- Symbol `I_Note` = 7. Zelle in Atlas 4 (`UI/biom_icons.py`, neue Bild-Nummer in `UIStil.lua`).
+- Stücke suchen: `AssetService:SearchAudioAsync` und nach `Creator.Name == "APMOfficial"` filtern, die normale Suche bringt vor allem Unpassendes.

@@ -1649,12 +1649,13 @@ do
 end
 
 -- ===== Fenster: Einstellungen =====
-local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 578)
+local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 694)
 local optZeichnen
 do
 	local schalter = {}
 	for i, o in {
-		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kurze Fassung bei gewöhnlichen und ungewöhnlichen Tieren, die du schon kennst." },
+		{ "MusikAus", "Note", "Musik", "Fröhliche Musik im Hintergrund. Geräusche bleiben immer an." }, -- gespeichert ist "aus", damit Musik ohne Eintrag laeuft
+		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kürzer bei bekannten Tieren, die gewöhnlich oder ungewöhnlich sind." },
 		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei Seifenblasen und Enthüllungen." },
 		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und Flackern bei Seifenblasen und Enthüllungen." },
 		{ "TiereAus", "Pfote", "Meine Tiere ausblenden", "Nur du siehst sie nicht mehr. Sie bleiben im Gehege und verdienen weiter Geld." },
@@ -1669,9 +1670,10 @@ do
 	optZeichnen = function()
 		for name, k in schalter do
 			local an = status.Einstellungen ~= nil and status.Einstellungen[name] == true
-			k.Text = if an then "AN" else "AUS"
-			k.BackgroundColor3 = if an then N.FARBE.Gruen else N.FARBE.Rot
-			if name ~= "Schnell" then Players.LocalPlayer:SetAttribute(name, an) end -- liest Buehne.lua
+			local gruen = an ~= (name == "MusikAus")
+			k.Text = if gruen then "AN" else "AUS"
+			k.BackgroundColor3 = if gruen then N.FARBE.Gruen else N.FARBE.Rot
+			if name ~= "Schnell" and status.Einstellungen then Players.LocalPlayer:SetAttribute(name, an) end -- liest Buehne.lua und Musik.client.lua
 		end
 	end
 end
