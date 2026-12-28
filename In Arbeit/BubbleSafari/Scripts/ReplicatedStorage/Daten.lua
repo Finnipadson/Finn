@@ -341,6 +341,12 @@ D.COSMIC_CHANCE = 0.01 -- noch seltener: COSMIC BUBBLE (Galaxie in der Blase), e
 D.TORNADO_CHANCE = 0.02 -- BUBBLE TORNADO (viele kleine Blasen werden zu einer grossen), ebenfalls rein optisch
 D.OVERCHARGE_CHANCE = 0.03 -- seltene Spezialanimation beim Pusten (rein optisch, aendert Glueck und Tier nicht)
 D.LEISTE = { max = 0.025, perfekt = 0.09, gut = 0.26 } -- halbe Breite der Zonen um die Mitte
+-- Zeiger der Pusteleiste: haengt nur an der Zeit seit dem Start (Server-Uhr), so rechnen Server und Client dasselbe aus. 0 -> 1 -> 0 ...
+D.ZEIGER_TEMPO = 1.35 -- Leistenbreiten je Sekunde
+function D.zeigerBei(sekunden)
+	local w = math.max(0, sekunden) * D.ZEIGER_TEMPO % 2
+	return if w > 1 then 2 - w else w
+end
 function D.qualitaet(z)
 	local a = math.abs(z - 0.5)
 	if a <= D.LEISTE.max then return 5, "MAX!", "max" end

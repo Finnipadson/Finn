@@ -1057,7 +1057,8 @@ local raus = knopf({ Size = UDim2.fromOffset(190, 56), Text = "Verlassen (Q)", V
 do local bl = raus:FindFirstChild("Beschriftung"); bl.Position = UDim2.new(0, 58, 0.18, 0); bl.Size = UDim2.new(1, -72, 0.56, 0) end
 U.icon("Tuer", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(12, 5), ZIndex = 2, Parent = raus })
 
-local zeigerWert, zeigerRichtung = 0, 1
+local zeigerWert, zeigerZeit = 0, nil -- Zeit (Server-Uhr) des zuletzt gezeigten Bildes; nil = Server hat den Start noch nicht gemeldet
+local alterStart = nil
 local function platte()
 	local wp = Map:FindFirstChild("Wurfplatz")
 	return wp and wp:FindFirstChild("PustLinie"), wp and wp:FindFirstChild("Deck_Seite")
@@ -1130,7 +1131,8 @@ spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; if p
 local function inKreisGleiten(hrp, hum)
 	local linie = platte()
 	if not linie then return end
-	zeigerWert, zeigerRichtung = 0, 1 -- vor dem Einblenden, sonst springt der Zeiger
+	zeigerWert, zeigerZeit = 0, nil -- vor dem Einblenden, sonst springt der Zeiger
+	alterStart = spieler:GetAttribute("PustStart") -- noch vom letzten Mal: auf den neuen warten
 	imKreis = true
 	R.PustKreis:FireServer(true) -- Server: Tier aus der Hand, Mitspieler sehen die Wartepose
 	if pustFigur then pustFigur:weg() end
@@ -1176,9 +1178,11 @@ RunService.RenderStepped:Connect(function(dt)
 	local zeigen = imKreis and not pustetGerade
 	pustLeiste.Visible, raus.Visible = zeigen or leisteBlitzt, zeigen
 	if zeigen then
-		zeigerWert += zeigerRichtung * dt * 1.35
-		if zeigerWert >= 1 then zeigerWert, zeigerRichtung = 1, -1 end
-		if zeigerWert <= 0 then zeigerWert, zeigerRichtung = 0, 1 end
+		local start = spieler:GetAttribute("PustStart") -- gibt der Server vor, er rechnet den Treffer damit nach
+		if start and start ~= alterStart then
+			zeigerZeit = workspace:GetServerTimeNow()
+			zeigerWert = D.zeigerBei(zeigerZeit - start)
+		end
 		zeiger.Position = UDim2.new(zeigerWert, -4, 0, -5)
 		-- Schulterkamera Richtung Schlucht
 		cam.CameraType = Enum.CameraType.Scriptable
@@ -1416,22 +1420,22 @@ end
 local function pusten()
 	if pustetGerade then return end
 	local pp = aufPustplatz()
-	if not pp then return end
+	if not pp or not zeigerZeit then return end
 	pustetGerade = true
-	local wert = zeigerWert
-	if RunService:IsStudio() and spieler:GetAttribute("TestZeiger") then wert = spieler:GetAttribute("TestZeiger") end -- nur Studio-Test
-	local _, qText = D.qualitaet(wert)
+	local wert, testWert = zeigerWert, if RunService:IsStudio() then spieler:GetAttribute("TestZeiger") else nil -- nur Studio-Test
 	pustLeiste.Visible, raus.Visible = false, false
 	local maxId = 0
 	for _, t in status.Tiere do maxId = math.max(maxId, t.id) end
 	versteckAb = maxId + 1
-	local ok, res = pcall(function() return R.Pusten:InvokeServer(wert) end)
+	local ok, res = pcall(function() return R.Pusten:InvokeServer(zeigerZeit, testWert) end)
 	if not ok or not res or res.fehler then
 		meldung(if ok and res then res.fehler else "Fehler beim Pusten", "schlecht")
 		versteckAb = math.huge
 		pustetGerade = false
 		return
 	end
+	wert = res.wert or wert -- was der Server gerechnet hat, zaehlt
+	local qText = res.quali
 	if res.zone == "max" then -- Leiste blitzt golden auf
 		leisteBlitzt = true
 		pustLeiste.Visible = true

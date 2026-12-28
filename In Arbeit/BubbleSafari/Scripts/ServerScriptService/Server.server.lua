@@ -66,6 +66,7 @@ local einkommen = {} -- [player] = $/s
 local gestoppt = {} -- [player] = true nach HALT, bis Kreis verlassen
 local trainAcc = {}
 local naechstesPusten = {}
+local pustStart = {} -- [player] = Server-Uhr, seit wann der Zeiger der Pusteleiste laeuft
 local serie = {}
 
 local function plot(nr) return Grund:FindFirstChild("Grundstueck" .. nr) end
@@ -515,7 +516,7 @@ Players.PlayerRemoving:Connect(function(p)
 	Spieldaten.entfernen(p)
 	if g then grundstueckLeeren(g) end
 	maschineSetzen(p, nil)
-	plotVon[p], einkommen[p], gestoppt[p], trainAcc[p], naechstesPusten[p], serie[p], handVon[p] = nil, nil, nil, nil, nil, nil, nil
+	plotVon[p], einkommen[p], gestoppt[p], trainAcc[p], naechstesPusten[p], serie[p], handVon[p], pustStart[p] = nil, nil, nil, nil, nil, nil, nil, nil
 end)
 
 for i = 1, 8 do
@@ -1041,6 +1042,8 @@ R.PustKreis.OnServerEvent:Connect(function(p, an)
 	local c = p.Character
 	if not c or typeof(an) ~= "boolean" then return end
 	p:SetAttribute("PustWunsch", an)
+	pustStart[p] = if an then workspace:GetServerTimeNow() else nil -- den Start legt nur der Server fest
+	p:SetAttribute("PustStart", pustStart[p])
 	if an then -- die Position kommt manchmal erst kurz nach der Meldung an: bis zu 1 s warten
 		local bis = os.clock() + 1
 		while not aufWurfplatz(c:FindFirstChild("HumanoidRootPart")) do
@@ -1062,20 +1065,30 @@ local function ziehen(liste)
 	return liste[#liste]
 end
 
-R.Pusten.OnServerInvoke = function(p, zeiger)
+-- Schummelschutz: Der Client meldet nur, WANN gedrueckt wurde (Server-Uhr), den Zeiger rechnet der Server selbst aus.
+-- Der Zeitpunkt darf nur so alt sein, wie die Leitung braucht. Bis zur naechsten Mitte dauert es 0,74 s, das Fenster muss deutlich kleiner bleiben.
+local function zeigerWert(p, zeit)
+	local jetzt = workspace:GetServerTimeNow()
+	local alt = math.clamp(p:GetNetworkPing() * 1.25 + 0.15, 0.2, 0.5)
+	return D.zeigerBei(math.clamp(zeit, jetzt - alt, jetzt) - pustStart[p])
+end
+
+R.Pusten.OnServerInvoke = function(p, zeit, testWert)
 	local d = Spieldaten.holen(p)
 	local g = plotVon[p]
 	if not d or not g then return { fehler = "Noch nicht bereit." } end
-	if typeof(zeiger) ~= "number" or zeiger ~= zeiger then return { fehler = "Ungültig." } end
+	if typeof(zeit) ~= "number" or zeit ~= zeit then return { fehler = "Ungültig." } end
 	if os.clock() < (naechstesPusten[p] or 0) then return { fehler = "Warte, bis deine Blase zurück ist." } end
 	local char = p.Character
 	if not aufWurfplatz(char and char:FindFirstChild("HumanoidRootPart")) then return { fehler = "Stell dich auf den Wurfplatz." } end
+	if not pustStart[p] then return { fehler = "Noch nicht bereit." } end
 	if anzahl(d, false) >= S.rucksack(p) then
 		return { fehler = "Rucksack voll! Verkaufe Tiere über den Knopf „Tiere“ oder stelle sie ins Gehege." }
 	end
 
-	-- TODO Phase 5: Zeiger-Zeitpunkt serverseitig pruefen (Client meldet den Zeigerwert)
-	local multi, qText, zone = D.qualitaet(math.clamp(zeiger, 0, 1))
+	local wert = zeigerWert(p, zeit)
+	if RunService:IsStudio() and typeof(testWert) == "number" then wert = math.clamp(testWert, 0, 1) end -- nur Studio-Test (TestZeiger)
+	local multi, qText, zone = D.qualitaet(wert)
 	serie[p] = if zone == "perfekt" or zone == "max" then math.min((serie[p] or 0) + 1, 5) else 0
 	local w = D.landeWeite(D.kraftGenutzt(d.Stufe, d.KraftWahl), d.Seife) -- Pustkraft-Regler
 	local biom, g0 = D.biomBei(w)
@@ -1155,7 +1168,7 @@ R.Pusten.OnServerInvoke = function(p, zeiger)
 	return {
 		ok = true, weite = w, biom = biom.id, biomName = biom.name, glueck = glueck, art = wahl.id, name = art.name,
 		selten = art.selten, chance = math.max(1, math.floor(1 / (wahl.p * gc[groesse] * (if mutation > 1 then mc[mutation] else 1)) + 0.5)), quali = qText, zone = zone, multi = multi, serie = serie[p],
-		dauer = dauer, neu = neu, tierId = tier.id, drift = drift, einkommen = D.einkommen(tier),
+		dauer = dauer, neu = neu, tierId = tier.id, wert = wert, drift = drift, einkommen = D.einkommen(tier),
 		groesse = groesse, material = mutation, spezial = spezial,
 	}
 end

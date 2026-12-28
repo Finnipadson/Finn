@@ -81,7 +81,9 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Seltenheit für „Dimensionsbruch“ festlegen; vier weitere Szenen einbauen
 - [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
-- [ ] In Game Settings max. 4 Spieler einstellen
+- [x] Schummelschutz beim Pusten, alte Probestücke aus der Spielwelt (28.12.2026)
+- [ ] Vor dem Veröffentlichen: Englisch, Musik, Symbol + Bilder, Test zu zweit und am Handy, Balance
+- [ ] In Game Settings max. 4 Spieler einstellen (steht auf 60, nur 4 Grundstücke)
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)
 
 ## Notizen

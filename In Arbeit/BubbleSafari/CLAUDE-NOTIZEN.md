@@ -83,7 +83,7 @@ Fang-und-Gehege-Spiel: Blasebalg treten → Seifenblase pusten → Blase treibt 
   - Deck neu exportiert (`voxel_wurfdeck.py`, Asset 77007283857695), Umbau per `Bauen/WurfdeckLinie.lua`; `Map.lua` baut dasselbe. Alter Zaun, Blasenring `Deck_Ring` und Wurfkreis liegen in `ServerStorage.WurfplatzAlt` (nicht löschen).
 - **Leiste** (waagerecht, `pustLeiste`): Zeiger 0..1, Mitte = MAX. `D.LEISTE` = halbe Zonenbreiten (max 0.025, perfekt 0.09, gut 0.26). `D.qualitaet(z)` → Multi, Text, Zone: x1 SCHWACH / x2 GUT / x3 PERFEKT / x5 MAX. **Multi erhöht nur das Glück** (seltene Tiere + GROSS/RIESIG), Weite = nur Pustkraft × Seife (`D.weite(stufe, seife)`). Serie +10 % zählt bei PERFEKT und MAX. Eingabe: Linksklick, Leertaste, Tippen, E, Enter.
 - **Animation** (`pusteAnimation`): Blasenstab aus Voxel-Blöcken an der rechten Hand, Arm hebt sich, Luftholen, Blase wächst am Ring, fliegt zu (0, 9, 0); `sequenz(res, pos, blase, innen)` übernimmt die Blase. Neue Avatare haben `AnimationConstraint` (C0 nur lesbar!) → Arm per `Transform` in `RunService.Stepped` (nach dem Animator); Motor6D über C0. MAX: goldene Aura-Kugel, Lichtring, viele Funken, Wind, „MAX! x5 Glück“, Druckwelle + Kamerawackeln + Konfetti beim Loslassen. PERFEKT: grüne Funken.
-- Studio-Test: Attribut `TestZeiger` (0..1) am Spieler erzwingt den Zeigerwert (nur `RunService:IsStudio()`).
+- Studio-Test: Attribut `TestZeiger` (0..1) am Spieler (Client) erzwingt den Zeigerwert (nur `RunService:IsStudio()`).
 
 ## Erledigt (29.11.): Puste-Animationen nach Storyboard
 Umgesetzt in `Client.client.lua`: Ausholen über Waist (R15, +22° zurück / −10° vor, Rückstoß – per Messung geprüft), Lösen mit Neon-Scheibe + Funken, Speed-Linien (`speedLinienSetzen`) + Glücks-x-Billboard über der Blase, Landung Quetschen + `spritzer()`. MAX: Leiste blitzt golden (`leisteBlitzt`), 2 Wirbelringe + Funken nach innen, Kometen-Trail, Iris (`irisAuf`), Voxel-Krone (`kroneBauen`) + Regenbogenstrahlen. Iris und Wirbelringe nur im Code geprüft (Screenshots zu langsam), keine Fehler in der Konsole.
@@ -644,3 +644,15 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Testfallen: `execute_luau` stellt am Ende die Kamera auf Custom zurück → `RevealTest` per `task.delay` setzen, sonst (v. a. im Handy-Simulator) leerer Himmel. Neue Bilder brauchen 1–2 Minuten, bis sie laden („No asset content representation“).
 - **Augenpunkte neu gemessen (28.12.2026, Place-Version 290):** Bei 42 älteren Tieren war beim ersten Messen der Sockel mitgezählt worden (Punkte zu weit innen, zu klein → kein Leuchten, kein sichtbares Blinzeln). Neu: `pet_augen.py` je .blend, dann `Blender/_Skripte/pet_augen_neu.py <augen.txt> [Art …]` – ersetzt nur abweichende Zeilen in `K.AUGEN`, Fellfarbe bleibt; Vielaugenspinne, Geistereule, Donnerdrache sind von Hand angepasst und bleiben (`pet_augen_lua.py` überschreibt dagegen ALLES). Prüfen: Tiere in Edit aufstellen, halbdurchsichtige grüne Platten auf die Augen.
 - Geprüft in Studio: klein/groß/gewaltig, Schnell-Version (3,1 s), Überspringen, alle 7 Töne zur richtigen Zeit, normale Enthüllung unverändert, keine Fehler. Nach dem Umbau neu geprüft: klein/groß/gewaltig, Schnell (3,9 s), Überspringen, 8 Töne, Handy-Simulator (iPhone quer), normale Enthüllung. Nicht geprüft: echtes Handy, zwei Spieler.
+
+## Schummelschutz beim Pusten + Probestücke weg (28.12.2026, nicht veröffentlicht)
+- Zeiger läuft nach Server-Uhr: `PustKreis(true)` → Server setzt `pustStart` + Attribut `PustStart`; beide Seiten rechnen `D.zeigerBei(jetzt - start)`. Client schickt nur die Zeit des letzten gezeigten Bildes (`GetServerTimeNow`), der Server begrenzt sie auf höchstens Ping × 1,25 + 0,15 s (0,2–0,5) alt und wertet selbst. `res.wert` = Wert des Servers.
+- Das Fenster muss klar unter 0,74 s bleiben (Zeit von Mitte zu Mitte); enger als Ping + 0,15 wertet bei 4G ehrliche Treffer ab (gemessen).
+- Gemessen: ehrlich bei 4G und 3G 16/16 richtig. Wer immer „letzte Mitte“ behauptet, trifft etwa 7/16 statt vorher immer. Programme, die genau zur richtigen Zeit drücken, erkennt das nicht.
+- Test: Netz per `settings().Network` drosseln, danach wieder auf 0 (Werte bleiben sonst dauerhaft in Studio).
+- `workspace.Probe` (5.525 Objekte) liegt jetzt als `ServerStorage.ProbeLager`, wird also nicht mehr zu den Spielern geschickt.
+
+## Vor dem Veröffentlichen (Stand 28.12.2026)
+- User: Spielerzahl auf 4 (steht auf 60, es gibt nur 4 Grundstücke), Name, Symbol/Bilder/Beschreibung, Fragebogen, Test zu zweit + echtes Handy.
+- Empfohlen: Englisch, Hintergrundmusik, Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
+- Roblox: neue Spiele zuerst nur ab 16; für Jüngere Konto-Prüfung, 2FA, ganzer Fragebogen, 1.000 Robux Gebühr oder 2 Monate Plus/Premium und Prüfung (100 Spiele sehr aktiver Nutzer in 60 Tagen).
