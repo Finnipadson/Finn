@@ -622,5 +622,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Geprüft: Himmel im Spiel, Portal dreht sich, 60 fps am PC, Enthüllung Void-Behemoth RIESIG bei z 11390. Nicht geprüft: Handy.
 
 ## Startplatz luftiger (28.12.2026, nicht veröffentlicht)
-- `Scripts/Bauen/StartplatzLuft.lua` ("an"/"aus", wiederholbar, nach `Map.lua` + `EventPlatz.lua`): `Hub.Waeldchen` ist nur noch ein Baum (−71, −61) mit Stein, Pilz und 3 Büschen; 120 von 206 Gras-/Blumenteilen auf der Wiese (|x| < 93), die ineinander standen, sind ausgedünnt.
+- `Scripts/Bauen/StartplatzLuft.lua` ("an"/"aus", wiederholbar, nach `Map.lua` + `EventPlatz.lua`): `Hub.Waeldchen` ist nur noch ein Baum (−73, −57), dazu Stein, Pilz und 3 Büsche mit Abstand; zwei Bäume und ein roter Pilz von der Wand (`Gelaende.KesselDeko`) stehen frei auf der Wiese (Wunsch des Users: nicht alles an die Wand). 125 von 206 Gras-/Blumenteilen auf der Wiese (|x| < 93), die ineinander standen, sind ausgedünnt.
 - Weggeräumtes liegt in `ServerStorage.StartplatzLager`, nicht löschen.
