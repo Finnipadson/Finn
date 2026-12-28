@@ -15,7 +15,7 @@ Fang-und-Gehege-Spiel: Blasebalg treten → Seifenblase pusten → Blase treibt 
 ## Design-Regeln
 - Kein Nachbau der Vorbilder: keine fremden Namen, Figuren, Titel-Texte oder Memes. Eigene Titel: Glück! → Riesenglück! → Blasenwahn! → Regenbogenglück!!
 - Block-Stil, Kopf groß; Art = gemeinsamer Grundkörper + Farbe + Anbauteile; Größe per `ScaleTo`, Material als Variante.
-- Name „Bubble Safari“ vor Veröffentlichung prüfen (älteres Zynga-Spiel gleichen Namens).
+- Name „Bubble Safari“: User will ihn behalten (28.12.2026). Zynga-Spiel gleichen Namens lief 2012–30.09.2015; US-Marke „Bubble Safari Ocean“ am 30.10.2020 gelöscht, kanadische aufgegeben. Status der US-Marke „Bubble Safari“ (angemeldet 08.05.2012) und EU/DE nicht gefunden → vor Veröffentlichung in TMview/TSDR nachsehen.
 
 ## Place
 - Roblox-Cloud (Team Create): „biggfishh0's Ort: 11272026_1“, placeId 90918630565426, universeId 10779421839. Speichern per `save_place`.
@@ -698,3 +698,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Mitte jetzt (−94, −60) statt (−116, −60). Ort steht an zwei Stellen: `C` in `Bauen/EventPlatz.lua` und `MITTE` (Pfotenfeld) in `StarterPlayerScripts/EventPlatz`.
 - Großer Baum + zwei Büsche nach links bzw. hinten versetzt (`PLATZ` in `StartplatzLuft.lua`), Laternen/Bank/Büsche am Querweg um den Eingang verschoben (Attribut `AltX` = Ort ohne Event, „aus“ stellt sie zurück).
 - Das fertige Modell wurde verschoben, nicht neu gebaut (sonst danach `Sparsam.lua` nochmal nötig).
+
+## Teaser-Videos für TikTok (28.12.2026)
+- `Marketing/Teaser/teaser_bauen.py` baut `teaser-soon.mp4` (1080x1920, 12,5 s, 30 fps) aus `Aufnahmen/t1–t4.mp4` + selbst erzeugter Musik (120 BPM, Schnitte auf dem Takt). Videos liegen nur lokal (gitignored). Schrift: FredokaOne aus dem Roblox-Ordner `content/fonts`. Szenen und Reihenfolge: `PLAN`.
+- **Hochformat aufnehmen:** `StudioDeviceSimulatorService`: Handy setzen, `SetResolutionAsync(1920, 1080)` (quer!), dann Orientation LandscapeLeft → Portrait. `video_capture` liefert 768x1376, höchstens 30 s. Danach `StopSimulationAsync()`.
+- Im Client: alle ScreenGuis/BillboardGuis aus, `GuiService.TouchControlsEnabled = false`, `DepthOfFieldEffect` aus, Kamera per `BindToRenderStep` (Last + 5), Server-Attribut `WeltTestBis` = 12, `TestSprache` = „en“. Je Szene 1,3 s Vorlauf (Himmel und grobe Stufen wechseln beim Sprung), magentafarbenes Vollbild als Klappe.
+- Nicht zeigen: Bestenlisten (Spielername), Winterkugel (endet 18.01.2027).
