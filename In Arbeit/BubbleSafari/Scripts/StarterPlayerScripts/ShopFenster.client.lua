@@ -368,6 +368,7 @@ waehlerZeigen = function(an)
 		n += 1
 		local b = N.knopf({ Name = x.Name, Text = x.DisplayName, Parent = waehlerListe }, if x == beschenkt then rgb(240, 60, 170) else NAVY)
 		neu("ImageLabel", { Size = UDim2.fromOffset(78, 78), Position = UDim2.fromOffset(10, 8), BackgroundColor3 = LILA, Image = "rbxthumb://type=AvatarHeadShot&id=" .. x.UserId .. "&w=150&h=150", ZIndex = 4, Parent = b }, { N.ecke(39), N.rand(3) })
+		b.Beschriftung:SetAttribute("Roh", true) -- Spielername: nie uebersetzen
 		b.Beschriftung.Size, b.Beschriftung.Position = UDim2.new(1, -112, 0, 32), UDim2.fromOffset(100, 31)
 		b.Activated:Connect(function() schenkenAn(x) end)
 	end

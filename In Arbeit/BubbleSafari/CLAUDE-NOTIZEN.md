@@ -654,5 +654,13 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Vor dem Veröffentlichen (Stand 28.12.2026)
 - User: Spielerzahl auf 4 (steht auf 60, es gibt nur 4 Grundstücke), Name, Symbol/Bilder/Beschreibung, Fragebogen, Test zu zweit + echtes Handy.
-- Empfohlen: Englisch, Hintergrundmusik, Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
+- Empfohlen: Hintergrundmusik, Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
 - Roblox: neue Spiele zuerst nur ab 16; für Jüngere Konto-Prüfung, 2FA, ganzer Fragebogen, 1.000 Robux Gebühr oder 2 Monate Plus/Premium und Prüfung (100 Spiele sehr aktiver Nutzer in 60 Tagen).
+
+## Englisch (28.12.2026, nicht veröffentlicht)
+- Der Code bleibt deutsch. `ReplicatedStorage/Sprache.lua` = Wörterbuch (`WOERTER` feste Texte, `MUSTER` mit `{n}` / `{#n}` Zahl / `{n:t}` selbst übersetzt). `Uebersetzer.client.lua` tauscht alle Texte in PlayerGui und Workspace (auch ProximityPrompts) beim Anzeigen aus, der Server schickt weiter deutsche Meldungen.
+- **Jeder neue deutsche Text braucht eine Zeile in `Sprache.lua`**, sonst sehen englische Spieler Deutsch. Reihenfolge der Muster zählt: allgemeine (`{x:t} ({y:t})`) ans Ende. Texte mit ` · ` werden stückweise übersetzt, Großschreibung und Mutationsnamen („Lava-Kristallwolf“) gehen automatisch, Kommazahlen werden zu Punktzahlen.
+- Sprache: `Player.LocaleId` beginnt mit „de“ → Deutsch, sonst Englisch; Wechsel im laufenden Spiel klappt.
+- Test (nur Studio): Attribut `TestSprache` = „en“ / „de“ am Spieler.
+- Nie `label.Text` auslesen oder vergleichen (kann übersetzt sein). Label mit Spielernamen: Attribut `Roh` = true.
+- Nicht übersetzt: Studio-Testmenüs. Noch deutsch: Namen der 34 Produkte und der Pässe bei Roblox (stehen im Kauffenster), Quellsprache im Creator Hub auf Englisch stellen.

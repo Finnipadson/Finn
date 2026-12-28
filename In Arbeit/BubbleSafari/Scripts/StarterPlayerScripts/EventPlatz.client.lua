@@ -33,7 +33,7 @@ while true do
 	if schild then
 		for _, sg in schild:GetChildren() do
 			local u = sg:FindFirstChild("Uhr")
-			if u and u.Text ~= dauer(rest) then u.Text = dauer(rest) end
+			if u and u:GetAttribute("Rest") ~= dauer(rest) then u:SetAttribute("Rest", dauer(rest)) u.Text = dauer(rest) end -- Text selbst kann uebersetzt sein
 		end
 	end
 	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")

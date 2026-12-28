@@ -169,13 +169,14 @@ task.spawn(function()
 	text({ Size = UDim2.fromScale(1, 1), Text = "Neues Gerät!", TextColor3 = GELB, RandDicke = 3, Parent = bb })
 end)
 local letzte = ""
+local function fehltGeld() local b = D.Blasebaelge[wahl] return wahl == stufe() + 1 and geld() < b.preis end -- Restbetrag mitzaehlen
 local function pruefen()
 	local n = D.Blasebaelge[stufe() + 1]
 	if bb then bb.Enabled = n ~= nil and geld() >= n.preis end
 	if f.Visible then
 		geldLabel.Text = "$" .. D.format(geld())
 		local sig = stufe() .. tostring(n and geld() >= n.preis)
-		if sig ~= letzte or infoText.Text:find("fehlen") then letzte = sig zeichnen() end
+		if sig ~= letzte or fehltGeld() then letzte = sig zeichnen() end
 	end
 end
 ich:GetAttributeChangedSignal("Geld"):Connect(pruefen)

@@ -482,7 +482,7 @@ local function spielerKommt(p)
 		if handVon[p] then task.defer(handAnbauen, p) end
 	end)
 	if not d then
-		if p.Parent then p:Kick("Deine Daten konnten nicht geladen werden. Bitte versuche es gleich noch einmal.") end
+		if p.Parent then p:Kick(require(RS.Sprache).fuer(p, "Deine Daten konnten nicht geladen werden. Bitte versuche es gleich noch einmal.")) end
 		return
 	end
 	if not p.Parent then return end

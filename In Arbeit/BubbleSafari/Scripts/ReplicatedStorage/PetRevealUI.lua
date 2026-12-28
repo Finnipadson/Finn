@@ -3,6 +3,7 @@
 local RS = script.Parent
 local D, N, Z = require(RS:WaitForChild("Daten")), require(RS:WaitForChild("NeuUI")), require(RS:WaitForChild("FlugTeile"))
 local K = require(RS:WaitForChild("PetRevealConfig"))
+local T = require(RS:WaitForChild("Sprache")).T -- hier selbst uebersetzt, weil Breite und Buchstabenzahl vom Text abhaengen
 local neu, text = N.neu, N.text
 local WEISS = Color3.new(1, 1, 1)
 local M = {}
@@ -34,7 +35,7 @@ function M.neu(c, res)
 	end
 	-- Seltenheit
 	local sn = D.Seltenheit[res.selten]
-	local wort = gross(sn.name)
+	local wort = T(gross(sn.name))
 	local breit = 90 + 23 * utf8.len(wort)
 	local f = element(0, UDim2.fromOffset(breit, 50), UDim2.new(0.5, 0, 0, 26))
 	local farbe = N.SELTEN[res.selten]
@@ -45,7 +46,7 @@ function M.neu(c, res)
 	text({ Size = UDim2.new(1, -30, 0.66, 0), Position = UDim2.new(0, 15, 0.17, 0), Text = wort, RandDicke = 3, ZIndex = 3, Parent = f })
 	-- Name
 	local fn = element(0.36, UDim2.fromOffset(840, 82), UDim2.new(0.5, 0, 0, 98))
-	s.name = text({ Size = UDim2.fromScale(1, 1), Text = gross(res.name), RandDicke = 5, Parent = fn })
+	s.name = text({ Size = UDim2.fromScale(1, 1), Text = T(gross(res.name)), RandDicke = 5, Parent = fn })
 	s.nameVerlauf = neu("UIGradient", { Rotation = if r >= 5 then 0 else 90, Color = if r >= 5 then ColorSequence.new({ ColorSequenceKeypoint.new(0, st.farbe:Lerp(WEISS, 0.2)), ColorSequenceKeypoint.new(0.5, WEISS), ColorSequenceKeypoint.new(1, st.zweit) }) else ColorSequence.new(WEISS, st.farbe:Lerp(WEISS, 0.35)), Parent = s.name })
 	s.zeichen = utf8.len(s.name.Text)
 	-- Groesse und Verdienst
@@ -126,10 +127,10 @@ function M:bild(dt, tk, tau, weg)
 		-- Hochzaehlen, am Ende langsamer
 		local function lauf(t0, dauer) return 1 - (1 - math.clamp((tk - t0) / dauer, 0, 1)) ^ 3 end
 		local x = lauf(self.tg + 0.08, 0.75)
-		local g = "x" .. komma(1 + (self.faktor - 1) * x)
+		local g = T("x" .. komma(1 + (self.faktor - 1) * x))
 		if self.groesse.Text ~= g then self.groesse.Text = g end
 		local v = self.verdienst * lauf(self.te + 0.08, 0.85)
-		local e = "$" .. D.format(if v < 1 and v > 0 then 1 else v) .. "/s"
+		local e = T("$" .. D.format(if v < 1 and v > 0 then 1 else v) .. "/s")
 		if self.geld.Text ~= e then
 			self.geld.Text = e
 			if (self.tickAb or 0) < t and tk < self.te + 0.9 then
@@ -138,7 +139,7 @@ function M:bild(dt, tk, tau, weg)
 			end
 		end
 		local n = math.floor(self.eins ^ lauf(self.te + 0.3, 0.7) + 0.5)
-		local ch = self.prozent or "1 in " .. D.format(math.max(1, n)) -- Event-Kugeln: feste Prozent
+		local ch = T(self.prozent or "1 in " .. D.format(math.max(1, n))) -- Event-Kugeln: feste Prozent
 		if self.chance.Text ~= ch then self.chance.Text = ch end
 		for _, f in self.funken do
 			local z = math.max(0, math.sin(t * 1.6 + f.p)) * math.clamp(tk - 0.3, 0, 1) * da
@@ -147,7 +148,7 @@ function M:bild(dt, tk, tau, weg)
 			f.b.Rotation = t * 20
 		end
 	end
-	local text = if tk > 1.6 then "Tippen für weiter" else "Tippen zum Überspringen"
+	local text = T(if tk > 1.6 then "Tippen für weiter" else "Tippen zum Überspringen")
 	if self.hinweis.Text ~= text then self.hinweis.Text = text end
 	local h = if self.schnell and tk < 1.6 then 0 else (if tk > 1.6 then math.clamp((tk - 1.6) * 2, 0, 1) else math.clamp((tau - 0.6) * 2, 0, 0.6) * math.clamp(1 - (tk + 0.4) * 4, 0, 1)) * da
 	self.hinweis.TextTransparency, self.hinweisRand.Transparency = 1 - h, 1 - h * 0.8
