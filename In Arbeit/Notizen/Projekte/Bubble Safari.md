@@ -83,7 +83,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [x] Schummelschutz beim Pusten, alte Probestücke aus der Spielwelt (28.12.2026)
 - [x] Spiel auf Englisch, Deutsch bleibt für deutsche Spieler (28.12.2026)
-- [ ] Produkt- und Passnamen bei Roblox auf Englisch
+- [x] Produkt- und Passnamen bei Roblox auf Englisch (28.12.2026)
 - [ ] Vor dem Veröffentlichen: Musik, Symbol + Bilder, Test zu zweit und am Handy, Balance
 - [ ] In Game Settings max. 4 Spieler einstellen (steht auf 60, nur 4 Grundstücke)
 - [ ] Name „Bubble Safari“ prüfen (älteres Zynga-Spiel gleichen Namens)

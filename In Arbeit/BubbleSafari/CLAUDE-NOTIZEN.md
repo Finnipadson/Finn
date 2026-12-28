@@ -663,4 +663,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Sprache: `Player.LocaleId` beginnt mit „de“ → Deutsch, sonst Englisch; Wechsel im laufenden Spiel klappt.
 - Test (nur Studio): Attribut `TestSprache` = „en“ / „de“ am Spieler.
 - Nie `label.Text` auslesen oder vergleichen (kann übersetzt sein). Label mit Spielernamen: Attribut `Roh` = true.
-- Nicht übersetzt: Studio-Testmenüs. Noch deutsch: Namen der 34 Produkte und der Pässe bei Roblox (stehen im Kauffenster), Quellsprache im Creator Hub auf Englisch stellen.
+- Nicht übersetzt: Studio-Testmenüs. Die 34 Produkte und 5 Pässe heißen bei Roblox seit 28.12.2026 englisch (Kauffenster, für alle gleich); neue Artikel gleich englisch anlegen. Ändern: Open Cloud PATCH `/developer-products/v2/universes/<u>/developer-products/<id>` bzw. `/game-passes/v1/universes/<u>/game-passes/<id>`, multipart, nur `name` + `description` (Preis und Bild bleiben).
+- Offen (User): Quellsprache im Creator Hub auf Englisch stellen.
