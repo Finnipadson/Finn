@@ -38,6 +38,11 @@ local function einmal(ganz)
 	local T = _G.BubbleTest
 	if not T then return end
 	local res = resBauen()
+	local welt = table.find(D.Biome, (D.biomBei(res.weite)))
+	if welt > (spieler:GetAttribute("WeltenDa") or 12) then -- ferne Welten erst nachladen lassen
+		RS.WeltPaket:FireServer("alle")
+		while spieler:GetAttribute("WeltenDa") < welt do task.wait(0.2) end
+	end
 	local groesse = if MODUL[wahl.art] then require(RS[MODUL[wahl.art]]).GROESSE else 7
 	local blase, innen, start, regler
 	if ganz then

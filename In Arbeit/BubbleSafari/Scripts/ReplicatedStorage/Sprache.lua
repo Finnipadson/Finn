@@ -191,6 +191,7 @@ Alle Grundstücke sind belegt. => All plots are taken.
 Speichern ist gerade nicht möglich – dein Fortschritt wird nicht gesichert. => Saving is not available right now – your progress will not be saved.
 Deine Daten konnten nicht geladen werden. Bitte versuche es gleich noch einmal. => Your data could not be loaded. Please try again in a moment.
 Nicht genug Geld! => Not enough cash!
+Ferne Welten laden noch, gleich geht es los! => Distant worlds are still loading, almost ready!
 Warte, bis deine Blase zurück ist. => Wait until your bubble is back.
 Super! Dein Tier verdient jetzt Geld für dich. => Great! Your pet is now earning cash for you.
 Rucksack voll! => Backpack full!

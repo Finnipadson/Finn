@@ -1417,10 +1417,24 @@ if RunService:IsStudio() then -- nur fuer das Testmenue FlugTest.client.lua, gib
 	_G.BubbleTest = { puste = pusteAnimation, ordner = seqOrdner, zurueck = kameraZurueck, frei = function() return not pustetGerade end, belegen = function(an) pustetGerade = an end, haut = blaseBauen, kamera = function(art, pos, regler) kameraArt = art return kameraFuehren(pos, regler) end, anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end }
 end
 
+local weltWarten, weltGesagt = os.clock() + 60, 0 -- spaetestens nach 60 s darf man immer pusten
+local function zielWeltFehlt() -- ferne Welten laden nach dem Beitritt im Hintergrund (WeltLaden.server.lua): nie in eine leere Welt fliegen
+	if os.clock() > weltWarten then return false end
+	local kraft = D.kraftGenutzt(spieler:GetAttribute("Stufe") or 1, spieler:GetAttribute("KraftWahl") or -1)
+	local biom = D.biomBei(D.landeWeite(kraft, spieler:GetAttribute("Seife") or 1))
+	return (table.find(D.Biome, biom) or 1) > math.max(4, spieler:GetAttribute("WeltenDa") or 0)
+end
 local function pusten()
 	if pustetGerade then return end
 	local pp = aufPustplatz()
 	if not pp or not zeigerZeit then return end
+	if zielWeltFehlt() then
+		if os.clock() - weltGesagt > 2.5 then
+			weltGesagt = os.clock()
+			meldung("Ferne Welten laden noch, gleich geht es los!")
+		end
+		return
+	end
 	pustetGerade = true
 	local wert, testWert = zeigerWert, if RunService:IsStudio() then spieler:GetAttribute("TestZeiger") else nil -- nur Studio-Test
 	pustLeiste.Visible, raus.Visible = false, false

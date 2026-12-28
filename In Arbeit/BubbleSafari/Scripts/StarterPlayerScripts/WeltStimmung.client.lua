@@ -89,6 +89,7 @@ end
 -- ===== Inseln schweben, Quallen steigen, Blitze zucken =====
 local dinge, letzteZ = {}, 0
 local function neu(m)
+	if not m:IsDescendantOf(workspace) then return end -- Pakete aus WeltLaden liegen kurz im PlayerGui
 	local d = { art = m:GetAttribute("Bewegt"), nabe = m:GetAttribute("Nabe"), teile = {}, ab = {}, ziel = {}, takt = math.random() * 6 }
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(d.teile, p) table.insert(d.ab, p.CFrame) end end
 	if d.teile[1] then d.ort = d.teile[1].Position dinge[m] = d end

@@ -14,7 +14,7 @@ local function zeigen(o, e)
 end
 local function neu(o)
 	local eigen = if o:IsA("TextLabel") or o:IsA("TextButton") then { "Text" } elseif o:IsA("ProximityPrompt") then { "ActionText", "ObjectText" } else nil
-	if not eigen or bekannt[o] then return end
+	if not eigen or bekannt[o] or o:FindFirstAncestor("WeltPaket") then return end -- Pakete aus WeltLaden: erst die Kopie in der Karte uebersetzen
 	bekannt[o] = {}
 	for _, e in eigen do
 		bekannt[o][e] = {}
