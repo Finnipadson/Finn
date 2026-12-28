@@ -624,3 +624,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Startplatz luftiger (28.12.2026, nicht veröffentlicht)
 - `Scripts/Bauen/StartplatzLuft.lua` ("an"/"aus", wiederholbar, nach `Map.lua` + `EventPlatz.lua`): `Hub.Waeldchen` ist nur noch ein Baum (−73, −57), dazu Stein, Pilz und 3 Büsche mit Abstand; zwei Bäume und ein roter Pilz von der Wand (`Gelaende.KesselDeko`) stehen frei auf der Wiese (Wunsch des Users: nicht alles an die Wand). 125 von 206 Gras-/Blumenteilen auf der Wiese (|x| < 93), die ineinander standen, sind ausgedünnt.
 - Weggeräumtes liegt in `ServerStorage.StartplatzLager`, nicht löschen.
+
+## Bestenlisten Spielzeit + Top-Spender (28.12.2026)
+- `Hub/BestenlisteZeit` (73, −78) und `Hub/BestenlisteRobux` (50, −78), Blick zum Querweg. Bau: `Scripts/Bauen/BestenlistenBauen.lua` (Kopie von `Hub.Bestenliste`, nach `StartplatzLuft.lua` ausführen); Uhr/Edelstein drehen sich über Tag `WeltDreh`. Pflanzen darunter in `ServerStorage.BestenlistenLager`.
+- `Bestenlisten.server.lua`: Top 5 über alle Server, OrderedDataStores `BestenlisteSpielzeit_v1` (Minuten) und `BestenlisteRobux_v1`, Schlüssel = UserId; in Studio Namen mit `_Studio`. Die Wahrheit steht in den Spielerdaten: `Spielzeit` (Sekunden), `RobuxAus`, `RobuxPass`.
+- Robux zählt `Shop.server.lua`: `robuxZaehlen` in `verbuchen` (Betrag `CurrencySpent`, jede PurchaseId einmal, Geschenke beim Käufer), Pässe über `GetPassOwnershipAsync().Owned` genau einmal (nicht: Gratis-Probe, geschenkt, Spielbesitzer). Testkäufe in Studio zählen nicht, außer mit `TestStand` (dann wird nichts gespeichert).
+- Getestet in Studio mit Probewerten und `TestGeschenk` (doppelt verbucht, einmal gezählt). Nicht getestet: echter Robux-Kauf, Pass-Zählung (in Studio aus), zwei Server.

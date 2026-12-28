@@ -51,6 +51,25 @@ local function warteAufDaten(p)
 	end
 end
 
+-- ===== Bestenliste "Robux ausgegeben" =====
+local function robuxZaehlen(p, d, menge) -- Testkaeufe in Studio kosten nichts und zaehlen nicht (ausser mit TestStand, der wird nie gespeichert)
+	if RunService:IsStudio() and p:GetAttribute("TestStand") == nil then return end
+	d.RobuxAus += math.max(0, tonumber(menge) or 0)
+end
+local function paesseZaehlen(p) -- jeden selbst bezahlten Pass genau einmal; Gratis-Probe, Geschenk und der Besitzer des Spiels zaehlen nicht
+	local d = Spieldaten.holen(p)
+	if not d or RunService:IsStudio() or p.UserId == game.CreatorId then return end
+	for _, e in S.PAESSE do
+		if e.id > 0 and not d.RobuxPass[e.key] then
+			local ok, info = pcall(function() return MPS:GetPassOwnershipAsync(p, e.id) end)
+			if ok and type(info) == "table" and info.Owned == true and not d.RobuxPass[e.key] then
+				d.RobuxPass[e.key] = true
+				robuxZaehlen(p, d, e.preis)
+			end
+		end
+	end
+end
+
 -- ===== Paesse: immer live abfragen (gilt auch fuer Gratis-Probe und Rueckgabe), nie speichern =====
 local function paessePruefen(p)
 	local neu = false
@@ -177,7 +196,7 @@ local function abholen(p)
 end
 
 -- Bezahlten Kauf verbuchen, fuer sich selbst oder als Geschenk. false = hat nicht geklappt, spaeter noch einmal
-local function verbuchen(p, d, e, id)
+local function verbuchen(p, d, e, id, robux)
 	if table.find(d.Kaeufe, id) then return true end -- jede PurchaseId nur einmal
 	local menge = angebot[p] and angebot[p][e.key]
 	local an = d.GeschenkAn[e.key] or (if e.nurGeschenk then p.UserId else nil)
@@ -185,12 +204,14 @@ local function verbuchen(p, d, e, id)
 		if not einwerfen(an, { id = id, key = e.key, von = p.UserId, menge = menge }) then return false end
 		if table.find(d.Kaeufe, id) then return true end
 		merken(d, id)
+		robuxZaehlen(p, d, robux)
 		d.GeschenkAn[e.key] = nil
 		local x = Players:GetPlayerByUserId(an)
 		Meldung:FireClient(p, if x then "Geschenk an " .. x.DisplayName .. " verschickt!" else "Geschenk verschickt!", "gut")
 		if x then task.spawn(abholen, x) end
 	else
 		merken(d, id)
+		robuxZaehlen(p, d, robux)
 		gutschreiben(p, d, e, menge)
 	end
 	if angebot[p] then angebot[p][e.key] = nil end
@@ -211,6 +232,7 @@ local function kommt(p)
 	if d then attribute(p, d) end
 	paessePruefen(p)
 	abholen(p)
+	paesseZaehlen(p)
 end
 Players.PlayerAdded:Connect(kommt)
 for _, p in Players:GetPlayers() do task.spawn(kommt, p) end
@@ -225,6 +247,7 @@ MPS.PromptGamePassPurchaseFinished:Connect(function(p, passId, gekauft)
 			p:SetAttribute("Pass_" .. e.key, true)
 			geaendert:Fire(p)
 			Meldung:FireClient(p, e.name .. " ist jetzt aktiv. Danke!", "gut")
+			task.delay(10, paesseZaehlen, p) -- Roblox kennt den Kauf erst nach ein paar Sekunden; sonst beim naechsten Betreten
 		end
 	end
 end)
@@ -315,7 +338,7 @@ MPS.ProcessReceipt = function(beleg)
 	local d = warteAufDaten(p)
 	if not d or not Spieldaten.istSpeicherbar(p) then return NOCH_NICHT end
 	local id = tostring(beleg.PurchaseId)
-	if not verbuchen(p, d, e, id) then return NOCH_NICHT end
+	if not verbuchen(p, d, e, id, beleg.CurrencySpent) then return NOCH_NICHT end
 	belegt[p] = belegt[p] or {}
 	belegt[p][e.key] = true
 	if wartet[p] then wartet[p][e.key] = nil end
@@ -434,7 +457,7 @@ if RunService:IsStudio() then
 			if not e or not d or p:GetAttribute("TestStand") == nil then return end
 			d.GeschenkAn[e.key] = p.UserId
 			local id = "Test" .. game:GetService("HttpService"):GenerateGUID(false)
-			print("Geschenk-Test", verbuchen(p, d, e, id), verbuchen(p, d, e, id))
+			print("Geschenk-Test", verbuchen(p, d, e, id, e.preis), verbuchen(p, d, e, id, e.preis))
 		end)
 	end
 	Players.PlayerAdded:Connect(test)

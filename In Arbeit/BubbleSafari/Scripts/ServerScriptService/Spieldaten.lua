@@ -35,6 +35,9 @@ local STANDARD = {
 	Taeglich = { Tag = 0, Zuletzt = 0 }, -- zuletzt geholter Tag 1..7, Tagnummer (UTC)
 	Kugeln = {}, -- [Event-id] = ungeoeffnete Kugeln
 	KugelTag = {}, -- [Event-id] = Tagnummer der letzten Gratis-Kugel
+	Spielzeit = 0, -- Sekunden, zaehlt Bestenlisten.server.lua
+	RobuxAus = 0, -- fuer die Bestenliste: Artikel (auch Geschenke) + selbst gekaufte Paesse
+	RobuxPass = {}, -- [Pass-key] = true: Pass ist in RobuxAus schon drin
 	Kaeufe = {}, -- letzte PurchaseIds (nicht doppelt gutschreiben)
 }
 
