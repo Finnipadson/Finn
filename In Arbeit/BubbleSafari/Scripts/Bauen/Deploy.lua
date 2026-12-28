@@ -18,6 +18,7 @@ local liste = {
 	{ "ReplicatedStorage/PetRevealSound.lua", "ModuleScript", game.ReplicatedStorage, "PetRevealSound" },
 	{ "ReplicatedStorage/PetRevealUI.lua", "ModuleScript", game.ReplicatedStorage, "PetRevealUI" },
 	{ "ReplicatedStorage/PetRevealCleanup.lua", "ModuleScript", game.ReplicatedStorage, "PetRevealCleanup" },
+	{ "ReplicatedStorage/IntroDimensionBreak.lua", "ModuleScript", game.ReplicatedStorage, "IntroDimensionBreak" },
 	{ "ReplicatedStorage/PetRevealController.lua", "ModuleScript", game.ReplicatedStorage, "PetRevealController" },
 	{ "ReplicatedStorage/ShopDaten.lua", "ModuleScript", game.ReplicatedStorage, "ShopDaten" },
 	{ "ServerScriptService/Shop.server.lua", "Script", game.ServerScriptService, "Shop" },

@@ -71,7 +71,9 @@ local function starten(weite)
 		local ok, fehler = pcall(function()
 			local start, gr = FlugDaten.START, 7
 			local ziel = Vector3.new(start.X + res.drift, 3.5, w)
-			local vor = Reveal.vorbereiten({ res = res, ziel = ziel })
+			local szene = spieler:GetAttribute("RevealSzene") -- Name aus K.SZENE, "" = keine, nicht gesetzt = wie im Spiel
+			if szene == "" then szene = false end
+			local vor = Reveal.vorbereiten({ res = res, ziel = ziel, szene = szene or nil })
 			local blase, innen = T.haut(D.Seifen[spieler:GetAttribute("Seife") or 1].farbe)
 			local lauf = { start = os.clock(), lade = 0.55 }
 			local regler
@@ -103,7 +105,7 @@ local function starten(weite)
 				end
 			end
 			regler:landen()
-			local m = Reveal.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = gr, cam = cam, zurueck = T.zurueck, person = if wahl.person > 0 then K.PERSONEN[wahl.person] else nil, schnell = wahl.schnell, jeBild = messen, anzeigen = T.anzeigen })
+			local m = Reveal.start({ szene = szene, vor = vor, blase = blase, innen = innen, regler = regler, D = gr, cam = cam, zurueck = T.zurueck, person = if wahl.person > 0 then K.PERSONEN[wahl.person] else nil, schnell = wahl.schnell, jeBild = messen, anzeigen = T.anzeigen })
 			if m then spieler:SetAttribute("RevealMessung", string.format("%s %s %s bilder=%d lang=%.0fms sprung=%.3f bei %.2f", res.art, res.selten, g[1], m.n, m.lang * 1000, m.sprung, m.sprungBei or 0) .. bericht()) end
 		end)
 		if not ok then
@@ -119,7 +121,7 @@ end
 
 local gui = neu("ScreenGui", { Name = "RevealTest", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50, Parent = spieler:WaitForChild("PlayerGui") })
 local auf = N.knopf({ Name = "Auf", Size = UDim2.fromOffset(130, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -236, 0, 72), Text = "Tier-Test", Parent = gui }, N.FARBE.Lila)
-local feld = neu("Frame", { Name = "Feld", Size = UDim2.fromOffset(280, 386), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -236, 0, 110), BackgroundColor3 = Color3.fromRGB(20, 26, 44), BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { neu("UICorner", { CornerRadius = UDim.new(0, 12) }) })
+local feld = neu("Frame", { Name = "Feld", Size = UDim2.fromOffset(280, 420), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -236, 0, 110), BackgroundColor3 = Color3.fromRGB(20, 26, 44), BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { neu("UICorner", { CornerRadius = UDim.new(0, 12) }) })
 auf.Activated:Connect(function() feld.Visible = not feld.Visible end)
 local stand = text({ Size = UDim2.new(1, -16, 0, 24), Position = UDim2.fromOffset(8, 6), Text = "Zustand: -", Parent = feld })
 local y, zeilen = 34, {}
@@ -148,6 +150,17 @@ zeile("Seltenheit", "selten", 6, function(i) return D.Seltenheit[SELTEN[i]].name
 zeile("Größe", "groesse", 5, function(i) return GROESSE[i][1] end)
 zeile("Art", "person", 6, function(i) return if i == 0 then "wie das Tier" else K.PERSONEN[i] end, 0)
 zeile("Zeitlupe", "lupe", 3, function(i) return "x" .. LUPE[i] end)
+do
+	local namen = { "wie im Spiel", "keine" }
+	for n in K.SZENE do table.insert(namen, n) end
+	local i = 1
+	knopf("Anfang: wie im Spiel", N.FARBE.Blau, function(k)
+		i = i % #namen + 1
+		spieler:SetAttribute("RevealSzene", if i == 1 then nil elseif i == 2 then "" else namen[i])
+		k.Text = "Anfang: " .. namen[i]
+	end)
+	y += 34
+end
 knopf("Zufälliges Tier", N.FARBE.Orange, function()
 	local r = Random.new()
 	wahl.tier, wahl.selten, wahl.groesse = r:NextInteger(1, #LISTE), r:NextInteger(1, 6), r:NextInteger(1, 5)

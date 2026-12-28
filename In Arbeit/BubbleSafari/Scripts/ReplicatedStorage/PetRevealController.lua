@@ -39,6 +39,18 @@ function R.vorbereiten(o)
 	s.ziel = V(o.ziel.X, 0, o.ziel.Z)
 	s.putz:suchen(s.ziel, -Vector3.zAxis, 95)
 	task.spawn(function() pcall(function() ContentProvider:PreloadAsync({ modell }) end) end)
+	local szene = Ton.SZENEN[o.szene or K.szene(o.res) or ""]
+	if szene then task.spawn(function() pcall(function()
+			local s = Instance.new("Sound") -- Toene laden nur ueber ein Sound-Objekt vor, nicht ueber die blosse Nummer
+			s.SoundId = szene.id
+			ContentProvider:PreloadAsync({ s })
+			s:Destroy()
+		end)
+		pcall(function() -- Bilder der Szene
+			local ids = {}
+			for _, id in require(RS:FindFirstChild(K.SZENE[o.szene or K.szene(o.res)].modul)).BILD or {} do table.insert(ids, id) end
+			ContentProvider:PreloadAsync(ids)
+		end) end) end
 	return s
 end
 function Vor:flugBild(cam) -- Tempo der Flugkamera: die Enthuellung zieht damit weiter
@@ -55,6 +67,7 @@ function R.start(o)
 	local putz = vor.putz
 	R.laeuft, R.abbruch = true, false
 	local rang = D.Seltenheit[res.selten].rang
+	local echt = rang -- wirkliche Seltenheit; mit eigenem Anfang laeuft der Rest wie bei Selten (kein zweites Portal, keine zweite Spannung)
 	local st = K.STUFEN[res.selten]
 	local fig = Figur.neu(vor.modell, res.art)
 	putz:add(fig.halter)
@@ -95,12 +108,30 @@ function R.start(o)
 	for _, g in tests do g.Enabled = true end
 
 	local person = Person.neu(res.art, o.person)
-	local fx = Licht.neu(c)
+	-- Eigener Anfang (K.SZENEN): o.szene = Name, false = keiner, nil = nach Seltenheit oder Art
+	local szName = if o.szene ~= nil then o.szene else K.szene(res)
+	local szArt, szene = szName and K.SZENE[szName], nil
+	if szArt then
+		local gut, x = pcall(function()
+			local asp = cam.ViewportSize
+			return require(RS:FindFirstChild(szArt.modul)).new({ parent = ordner, stage = CFrame.lookAlong(c.boden, -c.vor), petHeight = c.hoehe, petWidth = c.breit, petLength = c.lang, bubbleCenter = c.mitte, bubbleSize = c.D0,
+				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, quality = c.viel, calm = c.ruhig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true })
+		end)
+		if gut then szene = x putz:add(function() x:destroy() end) else warn("Szene", szName, x) end -- ohne Szene laeuft die normale Enthuellung
+	end
+	if szene then
+		rang = min(rang, 3)
+		c.aus = szene.Handover
+		c.platzt, c.land = c.aus, c.aus + c.luft
+	end
+	local fx = Licht.neu(if szene then setmetatable({ rang = rang }, { __index = c }) else c)
+	if szene then for _, b in fx.perlen do b.kreist = false end end
 	c.fx = fx
 	local ton = Ton.neu(c)
 	c.ton = ton
 	putz:add(function() ton:weg() end)
 	local masse = Masse.neu(c)
+	if szene then masse.beulen, masse.letzte = {}, nil end
 	local kam = Kamera.neu(c, cam, vor.tempo)
 	c.kam = kam
 	local ui = UI.neu(c, res)
@@ -123,7 +154,7 @@ function R.start(o)
 			if tk > 0.9 then ende = ende or tau
 			elseif tau > 0.35 then
 				c.vorspulen, ton.schnell, ui.schnell = true, true, true
-				for _, n in { "spann3", "spann4", "spann5", "dehnen", "portal", "augen", "herz" } do ton:ausblenden(n) end
+				for _, n in { "spann3", "spann4", "spann5", "dehnen", "portal", "augen", "herz", "presence", "inhale" } do ton:ausblenden(n) end
 			end
 		end
 	end))
@@ -147,11 +178,11 @@ function R.start(o)
 	local function innenGroesse(dd) -- Anteil der wirklichen Groesse, bei dem das Tier in die Blase passt
 		return min(if rang == 5 then 1.7 else 1, 0.6 * dd / max(c.hoehe, c.breit * 0.95, c.lang * 0.8) * (if rang == 5 then 1.18 else 1))
 	end
-	local pulse = ({ {}, {}, { 0.36, 0.58, 0.8 }, { 0.3, 0.5, 0.66, 0.8 }, { 0.1, 0.26, 0.4, 0.52, 0.62, 0.7, 0.77, 0.83 }, {} })[rang]
-	local spann = ({ nil, nil, { "spann3", 1.2 }, { "spann4", 1.8 }, { "spann5", 2.6 }, nil } :: any)[rang]
+	local pulse = if szene then {} else ({ {}, {}, { 0.36, 0.58, 0.8 }, { 0.3, 0.5, 0.66, 0.8 }, { 0.1, 0.26, 0.4, 0.52, 0.62, 0.7, 0.77, 0.83 }, {} })[rang]
+	local spann = if szene then nil else ({ nil, nil, { "spann3", 1.2 }, { "spann4", 1.8 }, { "spann5", 2.6 }, nil } :: any)[rang]
 	local schritte = if koerper == "gewaltig" then 3 else 2
 	local letzt, warTempo = FlugRegler.zeit(), 1
-	local karteDauer = if kurz then 2.3 elseif bekannt then 4.2 else 6 + max(0, rang - 3) + (if mutiert then 1 else 0)
+	local karteDauer = if kurz then 2.3 elseif bekannt then 4.2 else 6 + max(0, echt - 3) + (if mutiert then 1 else 0)
 	local raeumt = false
 	local messung = { n = 0, lang = 0, sprung = 0 }
 	R.messung, R.c = messung, c
@@ -178,16 +209,25 @@ function R.start(o)
 			tk = tau - karteAb
 			local x, tl = tau / c.aus, tau - c.land
 			local u = stufe(tau, c.aus, c.land)
-			if not raeumt then raeumt = putz:freiraeumen(c.vor, max(c.D0 * 0.8, c.breit * 0.6, c.lang * 0.6) + 2, max(26, kam:abstand(c.hoehe, c.breit, c.lang, 0.3, 0.55, 60) * 1.3), weit) end
+			if not raeumt then raeumt = putz:freiraeumen(c.vor, max(c.D0 * 0.8, c.breit * (if szene then 0.85 else 0.6), c.lang * 0.6, if szene then c.hoehe * 0.6 else 0) + 2, max(26, kam:abstand(c.hoehe, c.breit, c.lang, 0.3, 0.55, 60) * (if szene then 1.9 else 1.3)), weit) end
 			putz:dekoBild(dtRoh, false)
 
 			-- Zustand
 			R.zustand = if ende then "FINISHED" elseif tl >= 6 then "IDLE" elseif tl >= 3.2 then "PRESENTATION" elseif tl >= 0.5 then "PERSONALITY" elseif tl >= 0 then "LANDING" elseif u > 0 then "EMERGENCE" elseif tau > c.aus - 0.35 then "BREAKOUT" elseif x > 0.4 then "SILHOUETTE" elseif tau > 0.3 then "SUSPENSE" else "FLIGHT_END"
 
+			local bild -- Werte der eigenen Szene fuer dieses Bild
+			if szene and tau < szene.Duration then
+				bild = szene:step(tau, dt, kam.p)
+				for i, z in szene.Cues do mal("szene" .. i, z[1], function() ton:szenenton(szName, z[2], szArt.laut[z[2]] or 0.7, z[2] == "break") end) end
+			elseif szene then mal("szeneweg", 0, function() szene:destroy() end)
+			end
+			c.szeneBild = if tau < c.aus then bild else nil
+
 			-- ---------- Blase ----------
 			local dir, druck, wabern = masse:druck(tau)
 			local dd = c.D0
-			if kp.blase > 1 and rang < 6 then -- waechst in Stoessen, weil das Tier darin waechst
+			if szene then wabern *= 1 - stufe(tau, 0.3, 0.6) end
+			if kp.blase > 1 and rang < 6 and not szene then -- waechst in Stoessen, weil das Tier darin waechst
 				local n = if kp.blase > 1.4 then 3 else 1
 				local g = 0
 				for i = 1, n do
@@ -220,10 +260,15 @@ function R.start(o)
 			if math.abs(druck) > math.abs(lande) then form = { dir, druck, wabern * 0.4 + zitter + (masse.fein or 0) } else form = { OBEN, -lande, wabern * 0.4 + zitter } end
 			local hoch = if form[1] == OBEN then 1 + form[2] else 1
 			c.mitte = c.boden + OBEN * (dd * hoch / 2) + dir * max(0, druck) * dd * 0.3
+			if szene and tau < c.aus then -- der Riss saugt die Blase ein, sie verschwindet mit einem kleinen Plopp
+				c.mitte = c.mitte:Lerp(bild.mouth, bild.suck)
+				dd *= 1 - 0.95 * bild.suck
+				if bild.suck >= 0.97 then mal("sog", 0, function() if regler and not regler.tot then regler:platzen() elseif o.blase.Parent then o.blase:Destroy() end ton:spiel("pop", 0.3, 1.5) end) end
+			end
 			if o.blase.Parent then
 				o.blase.Size, o.blase.CFrame = Vector3.one * dd, CFrame.new(c.mitte)
 				o.innen.Size, o.innen.CFrame = o.blase.Size * 0.97, o.blase.CFrame
-				o.blase:SetAttribute("Sicht", 1 - (if rang == 6 then 0.6 * stufe(tau, 0.8, 1.2) else 0.42 * weich(stufe(x, 0.12, 0.5))))
+				o.blase:SetAttribute("Sicht", 1 - (if szene then 0 elseif rang == 6 then 0.6 * stufe(tau, 0.8, 1.2) else 0.42 * weich(stufe(x, 0.12, 0.5))))
 			end
 
 			-- ---------- Toene und einmalige Ereignisse ----------
@@ -247,12 +292,14 @@ function R.start(o)
 				mal("sog", c.aus - st.still - 0.45, function() ton:spiel("wusch", 0.6, 0.8) end)
 			end
 			mal("aus", c.aus, function()
-				if rang < 6 then
+				if szene then
+					c.mitte, c.D = c.boden + OBEN * c.hoehe / 2, max(c.D0, c.hoehe * 0.8)
+				elseif rang < 6 then
 					fx:platzen(c.mitte)
 					if regler and not regler.tot then regler:platzen() elseif o.blase.Parent then o.blase:Destroy() end
 				end
 				fx:ausbruch(if rang == 6 then c.torMitte or c.mitte else c.mitte)
-				ton:spiel(if rang >= 3 or kp.schwer > 0.5 then "popgross" else "pop", 0.55 + 0.06 * rang, 1.12 - 0.3 * kp.schwer, true)
+				if not szene then ton:spiel(if rang >= 3 or kp.schwer > 0.5 then "popgross" else "pop", 0.55 + 0.06 * rang, 1.12 - 0.3 * kp.schwer, true) end
 				ton:spiel("wusch", 0.4, 1.1 - 0.4 * kp.schwer)
 				kam:zuck(50 * st.wucht)
 				kam:stoss(0.5 * st.wucht)
@@ -263,9 +310,23 @@ function R.start(o)
 			-- ---------- Tier: Ort und Groesse ----------
 			local P = Figur.leer()
 			local ort, s
-			local sIn = innenGroesse(dd)
+			local sIn = if szene then 1 else innenGroesse(dd)
 			local dunkel = 1
-			if tau < c.aus then
+			if tau < c.aus and szene then -- das Tier selbst kommt als Schatten hinter dem Riss naeher
+				s = 1
+				ort = bild.pose.Position - OBEN * c.hoehe * 0.5
+				local an = fenster(bild.approach, 0, 0.08, 0.85, 1)
+				if lauf or fig.gelenkig then fig:gehen(P, bild.approach * 1.1, an, 0.5) end
+				local duck = weich(stufe(tau, c.aus - 0.75 * szene.Handover / 4.4, c.aus - 0.2 * szene.Handover / 4.4))
+				P.sq, P.knie, P.nick = -0.14 * duck, 0.18 * duck, -6 * duck
+				P.kn, P.kg = 10 * duck - 4 * an, 10 * noise(tau * 0.8, 11)
+				P.flug, P.schlag, P.schw = 0.3, 0.3, 0.4
+				P.glut = bild.lit * (1 - 0.45 * duck)
+				fig:sichtbar(if bild.open then 1 else 0)
+				fig:schattenSetzen(0.2, Color3.fromRGB(190, 110, 255), if bild.open then 0.35 + 0.4 * bild.lit else 0) -- nur Umriss: dunkel ist es schon, eine Fuellung wuerde die Augen verdecken
+				mal("augengold", 0, function() for _, a in fig.augen do a.glut.Color = Color3.fromRGB(255, 205, 40) end end)
+				c.fuss = nil
+			elseif tau < c.aus then
 				local fest = if form[1] == OBEN then form[2] else 0
 				local regt = if rang == 6 then 0.4 else 1
 				s = sIn
@@ -312,7 +373,7 @@ function R.start(o)
 				local t = tau - c.aus
 				s = sIn + (1 - sIn) * (raus(stufe(u, 0, 0.8)) * (1 - kp.schwer) + weich(stufe(u, 0, 0.95)) * kp.schwer) -- schwere Tiere wachsen langsamer heraus
 				if tl < 0.3 and not lauf then s *= 1 + 0.06 * sin(pi * stufe(u, 0.35, 1)) end
-				local p0 = start - OBEN * (c.hoehe * sIn * 0.5) + (if rang == 6 then Vector3.zero else c.vor * dd * 0.15)
+				local p0 = start - OBEN * (c.hoehe * sIn * 0.5) + (if rang == 6 or szene then Vector3.zero else c.vor * dd * 0.15)
 				if lauf then
 					local g = u * schritte
 					local n = math.floor(g)
@@ -367,7 +428,7 @@ function R.start(o)
 				fx:landung(p1 + OBEN * hub, max(c.breit, min(c.lang, c.hoehe) * 0.7, 4))
 			end)
 			local ruf = c.land + (if person.name == "wild" then 1.72 elseif person.name == "verschlafen" then 1.4 else 0.95)
-			mal("ruf", ruf, function() ton:laut(res.art, c.hoehe, rang) end)
+			mal("ruf", ruf, function() ton:laut(res.art, c.hoehe, echt) end)
 			if person.name ~= "wild" and person.name ~= "verschlafen" then P.maul += 0.7 * fenster(tau, ruf - 0.05, ruf + 0.06, ruf + 0.25, ruf + 0.45) end
 			if not fig.gelenkig then Person.starr(P) end
 			-- Abgang: das Tier wird wieder von einer Blase aufgenommen
@@ -396,7 +457,7 @@ function R.start(o)
 				end
 			end
 			-- ---------- Licht, Kamera, Ton, Anzeige ----------
-			mal("karte", karteAb, function() ton:spiel("lohn" .. rang, 0.5 + 0.06 * rang, 1, true) ton:spiel("karte", 0.35, 1) end)
+			mal("karte", karteAb, function() ton:spiel("lohn" .. echt, 0.5 + 0.06 * echt, 1, true) ton:spiel("karte", 0.35, 1) end)
 			mal("name", karteAb + 0.36, function() ton:spiel("karte", 0.3, 1.2) end)
 			if ui.stempel then mal("stempel", karteAb + ui.stempel, function() ton:spiel("stempel", 0.5 + 0.2 * kp.schwer, 1.15 - 0.35 * kp.schwer, true) kam:stoss(0.35 * kp.wucht) end) end
 			if ui.mutation then
@@ -414,16 +475,23 @@ function R.start(o)
 				local schein = if res.material >= 5 and tau > ab then exp(-(tau - ab) * 3.5) * (if c.wenig then 0.12 else 0.4) else 0
 				farbe.TintColor = Color3.new(1, 1, 1):Lerp(mut.farbe, schein)
 			end
-			fx:bild(dt, tau)
+			if not szene or tau >= c.aus then fx:bild(dt, tau) end -- vorher gehoert die Buehne der Szene
 			masse:bild(dt, tau)
 			local vorher = cam.CFrame
 			kam:bild(dtRoh * (if c.vorspulen then 2.5 else 1), tau)
 			local an = weich(stufe(x, 0.1, 0.75)) * (1 - weich(stufe(tau, c.aus - 0.02, c.aus + 0.2)))
 			if rang == 6 then an = weich(stufe(tau, 0.85, 1.5)) * (1 - weich(stufe(tau, c.aus, c.aus + 0.35))) end
+			if szene then an = 0 end
 			local blitzlicht = if tau > c.aus then exp(-(tau - c.aus) * 8) * 0.05 * st.wucht * (if c.wenig then 0.2 else 1) else 0
 			farbe.Brightness = -st.dunkel * an + blitzlicht
 			farbe.Saturation = (if rang == 6 then -0.6 elseif rang >= 4 then -0.12 else 0) * an + (if rang >= 3 and tau > c.aus then 0.1 * exp(-(tau - c.aus) * 0.8) else 0)
 			farbe.Contrast = 0.12 * an * (if rang >= 4 then 1 else 0)
+			if bild then
+				farbe.Brightness += -0.3 * bild.dark + 0.45 * (if c.wenig then min(0.12, bild.flash) else bild.flash)
+				farbe.Saturation -= 0.45 * bild.dark
+				farbe.Contrast += 0.2 * bild.dark
+				farbe.TintColor = (if res.material >= 5 then farbe.TintColor else Color3.new(1, 1, 1)):Lerp(Color3.fromRGB(196, 150, 255), 0.75 * bild.dark)
+			end
 			local still = fenster(tau, c.aus - st.still - 0.05, c.aus - st.still, c.aus, c.aus + 0.05)
 			local atmo = (if rang == 6 then (1 - fenster(tau, 0.75, 0.9, 1.45, 1.8)) else 1) * stufe(tau, 0, 0.4) * (1 - still) * (1 - 0.75 * stufe(tau, c.aus, c.land)) * (1 - weg)
 			ton:bild(dtRoh, atmo, min(1, tempo))

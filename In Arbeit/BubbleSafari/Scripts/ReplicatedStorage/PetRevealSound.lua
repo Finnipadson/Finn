@@ -7,6 +7,8 @@ T.__index = T
 T.ID = "rbxassetid://77090328491336"
 local PLATZ, NR = 5, {}
 for i, n in string.split("beule dehnen herz pop popgross lande_klein lande_gross schritt wusch portal glas spann3 spann4 spann5 puls lohn1 lohn2 lohn3 lohn4 lohn5 lohn6 fiep ruf vogel bruell zauber tick stempel karte augen", " ") do NR[n] = i - 1 end
+-- Toene der eigenen Anfaenge (UI/szenenton.py): je Szene eine Datei, gleiche Plaetze
+T.SZENEN = { Dimensionsbruch = { id = "rbxassetid://113605159577927", namen = { "freeze", "crack1", "crack2", "crack3", "presence", "inhale", "break" } } }
 local SCHLEIFE = 30 * PLATZ + 0.5
 
 local function ton(eltern, id)
@@ -24,22 +26,29 @@ function T.neu(c)
 	s.atmo:Play()
 	return s
 end
-function T:spiel(name, laut, hoch, wichtig)
+function T:szenenton(szene, name, laut, wichtig)
+	local z = T.SZENEN[szene]
+	local nr = z and table.find(z.namen, name)
+	if nr then return self:spiel(name, laut, 1, wichtig, z.id, nr - 1) end
+end
+function T:spiel(name, laut, hoch, wichtig, id, nr) -- id, nr: andere Datei und Platz darin
 	if self.schnell and not wichtig then return end -- beim Vorspulen nur die Hauptmomente
+	id = id or T.ID
 	local frei
-	for _, v in self.stimmen do if not v.s.IsPlaying then frei = v break end end
+	for _, v in self.stimmen do if not v.s.IsPlaying and v.s.SoundId == id then frei = v break end end
 	if not frei then
 		if #self.stimmen < 8 then
-			frei = { s = ton(self.ordner, T.ID) }
+			frei = { s = ton(self.ordner, id) }
 			table.insert(self.stimmen, frei)
 		else
 			for _, v in self.stimmen do if not frei or v.laut < frei.laut then frei = v end end
 			if frei.laut > laut and not wichtig then return end
 		end
 	end
-	local ab = NR[name] * PLATZ
+	local ab = (nr or NR[name]) * PLATZ
 	local s = frei.s
 	s:Stop()
+	if s.SoundId ~= id then s.SoundId = id end
 	s.PlaybackRegion = NumberRange.new(ab, ab + PLATZ - 0.12)
 	frei.laut, frei.hoch, frei.name, frei.weg = laut, hoch or 1, name, nil
 	s.Volume, s.PlaybackSpeed = laut * self.gesamt, frei.hoch

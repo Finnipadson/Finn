@@ -73,10 +73,17 @@ function M:bild(dt, tau)
 	-- Uebergang Blase -> Tier waehrend des Sprungs
 	local m = Buehne.kurve({ { aus - 0.3 - 0.6 * c.kp.schwer, 0 }, { aus + math.min(0.45, c.luft * 0.45), 1 } }, tau) -- bei grossen Tieren weicht die Kamera schon vorher zurueck
 	local az, weit, hoch, ziel = az1 + (az2 - az1) * m, v1 + (v2 - v1) * m, hoch1 + (hoch2 - hoch1) * m, z1:Lerp(ziel2, m)
+	local sz = c.szeneBild -- eigener Anfang: die Szene fuehrt die Kamera bis zum Ausbruch, die Federn machen daraus eine Fahrt ohne Schnitt
 	local r = CFrame.fromMatrix(Vector3.zero, c.quer, Vector3.yAxis, c.quer:Cross(Vector3.yAxis))
 	local dir = (c.vor * cos(az) + c.quer * sin(az)) * cos(hoch) + Vector3.yAxis * sin(hoch)
 	local ort = ziel + dir * weit
 	ort = Vector3.new(math.clamp(ort.X, -42, 42), math.max(ort.Y, c.boden.Y + 0.9), ort.Z)
+	if sz then
+		ort, FOV = sz.camera.Position, sz.fov
+		ziel = ort + sz.camera.LookVector * (c.boden - ort).Magnitude
+		weit = (ziel - ort).Magnitude
+		self.beben = math.max(self.beben, sz.shake / (weit * 0.012))
+	end
 	local w = 3 + 2.6 * math.clamp(tau / 0.7, 0, 1) + 2.4 * fenster(tau, aus - 0.1, aus + 0.1, land, land + 0.8)
 	w += 5 * (1 - c.kp.schwer) * fenster(tau, aus - 0.3, aus, land, land + 0.6) -- kleine Tiere sind flink: die Kamera muss es auch sein
 	self.p, self.pv = feder(self.p, self.pv, ort, w, dt)
