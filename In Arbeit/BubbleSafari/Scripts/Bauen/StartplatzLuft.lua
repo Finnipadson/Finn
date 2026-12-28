@@ -25,7 +25,7 @@ local function stelle(p, x, z)
 	p:SetAttribute("AltOrt", p.CFrame)
 	p.CFrame = CFrame.new(x, p.Position.Y, z) * p.CFrame.Rotation
 end
-local PLATZ = { Baum_Rund = { { -73, -57 } }, Stein = { { -67, -19 } }, Pilz_Braun = { { -60, -43 } }, Blumenbusch = { { -64, -63 }, { -82, -64 }, { -87, -37 } } }
+local PLATZ = { Baum_Rund = { { -131, -41 } }, Stein = { { -67, -19 } }, Pilz_Braun = { { -60, -43 } }, Blumenbusch = { { -64, -63 }, { -122, -31 }, { -66, -36 } } }
 local n, weg = {}, 0
 for _, p in wald:GetChildren() do
 	n[p.Name] = (n[p.Name] or 0) + 1

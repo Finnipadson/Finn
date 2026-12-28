@@ -5,7 +5,7 @@
 local modus = ... or "an"
 local SS, Map = game:GetService("ServerStorage"), workspace.Map
 local V, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
-local C = CF(-116, 0, -60) -- Mitte; Eingang zeigt nach -Z zum Querweg
+local C = CF(-94, 0, -60) -- Mitte der freien Wiese; Eingang zeigt nach -Z zum Querweg. Bei Aenderung auch MITTE in StarterPlayerScripts/EventPlatz und PLATZ in StartplatzLuft
 local alt = Map.Hub:FindFirstChild("EventPlatz")
 if alt then alt:Destroy() end
 local lager = SS:FindFirstChild("EventPlatzLager")
@@ -17,7 +17,20 @@ if lager then
 	end
 	lager:Destroy()
 end
+-- Deko am Querweg: Platz fuer den Eingang (AltX = Ort ohne Event)
+for _, p in Map.Wege.QuerwegDeko:GetChildren() do
+	local x = p:GetAttribute("AltX")
+	if x then p.CFrame = CF(x - p.Position.X, 0, 0) * p.CFrame p:SetAttribute("AltX", nil) end
+end
 if modus == "aus" then return "Event-Platz weg, Wiese wie vorher" end
+for _, w in { { "Laterne", -124, -104 }, { "Lampe", -124, -104 }, { "Laterne", -90, -84 }, { "Lampe", -90, -84 }, { "Bank", -106, -117 }, { "Blumenbusch", -98, -109 }, { "Blumenbusch", -114, -125 } } do
+	for _, p in Map.Wege.QuerwegDeko:GetChildren() do
+		if p.Name == w[1] and not p:GetAttribute("AltX") and math.abs(p.Position.X - w[2]) < 1 then
+			p:SetAttribute("AltX", p.Position.X)
+			p.CFrame = CF(w[3] - p.Position.X, 0, 0) * p.CFrame
+		end
+	end
+end
 
 -- Platz frei machen
 lager = Instance.new("Folder")

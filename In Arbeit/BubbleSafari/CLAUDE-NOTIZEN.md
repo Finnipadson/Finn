@@ -119,6 +119,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Offen: eigene Bögen + Blender-Meshes für 4–6, Teilezahl ggf. senken (Streaming), Feinschliff nach Sichtprüfung.
 
 ## Tierschau (29.11.2026)
+- **Seit 28.12.2026 aus (User wollte sie weg):** Skript `ServerScriptService.Tierschau` hat `Enabled = false`, Feld auf der Wiese und Plattform entstehen nicht mehr. Zum Prüfen neuer Tiere kurz einschalten, danach wieder aus. `Deploy.lua` würde es neu anlegen → danach wieder ausschalten.
 - `ServerScriptService/Tierschau.server.lua` (in `Deploy.lua`): baut beim Serverstart `Workspace.Tierschau` bei (2000, 0, 0) – alle Tiere aus `D.TierListe` mit `TierModelle`, je Biom eine Reihe (Gewöhnlich links → Mythisch rechts), Sockel in Seltenheitsfarbe, Namensschild (Billboard, MaxDistance 60), Biom-Schild.
 - Hin: blaues Neon-Feld „TIERSCHAU“ auf der Wiese bei (−80, −80) vor dem Querplatz (vom User gewählt, Deko darunter wird beim Start entfernt); zurück: gelbes Feld „ZURÜCK“ auf der Plattform. Teleport per Touched, 2 s Sperre. **Seit 24.12.2026 nur noch für den Besitzer sichtbar.**
 - **Mutationen (22.12.2026):** links neben den normalen Tieren (+X, rechts steht `Workspace.Probe`) je Mutation ein eigener Bereich mit allen 42 Tieren (je 142 Studs breit, bis x = 2923). Flache Farbfelder bei z = -20 springen direkt hin, „ZUM ANFANG“ zurück. Die 252 Tiere (`Tierschau.Mutationen`) werden erst gebaut, wenn jemand da ist, und 30 s nach dem Letzten gelöscht.
@@ -692,3 +693,8 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Bei x5 wird die Musik über den neutralen Effekt `TrefferFarbe` leiser (Musik.client.lua `LEISER`).
 - **Fallen:** Ein neu erzeugtes Sound-Objekt startet ~0,5 s zu spät → Stimmen einmal anlegen und wiederverwenden. Eigene Töne beim Abschuss nicht im Raum abspielen (Kamera fliegt sofort weg) → im PlayerGui.
 - Test: `TestZeiger` 0,5 = x5, 0,44 = x3, 0,05 = x1. Geprüft per `PlaybackLoudness`: x5, x3, x1 (Schnell-Modus), Mitspieler nachgestellt, Musik 1 → 0,28 → 1. Nicht geprüft: Klang mit Ohren, volle Länge von x1–x3 ohne Schnell-Modus im Spiel, zwei echte Spieler.
+
+## Winterkugel mittig (28.12.2026)
+- Mitte jetzt (−94, −60) statt (−116, −60). Ort steht an zwei Stellen: `C` in `Bauen/EventPlatz.lua` und `MITTE` (Pfotenfeld) in `StarterPlayerScripts/EventPlatz`.
+- Großer Baum + zwei Büsche nach links bzw. hinten versetzt (`PLATZ` in `StartplatzLuft.lua`), Laternen/Bank/Büsche am Querweg um den Eingang verschoben (Attribut `AltX` = Ort ohne Event, „aus“ stellt sie zurück).
+- Das fertige Modell wurde verschoben, nicht neu gebaut (sonst danach `Sparsam.lua` nochmal nötig).
