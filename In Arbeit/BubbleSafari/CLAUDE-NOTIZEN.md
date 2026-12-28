@@ -700,10 +700,12 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Das fertige Modell wurde verschoben, nicht neu gebaut (sonst danach `Sparsam.lua` nochmal nötig).
 
 ## Teaser-Videos für TikTok (28.12.2026)
-- `Marketing/Teaser/teaser_bauen.py` baut `1-di-soon.mp4` (1080x1920, 12,5 s, 30 fps) aus `Aufnahmen/t3–t6.mp4` + selbst erzeugter Musik (120 BPM, Schnitte auf dem Takt). Videos liegen nur lokal (gitignored). Schrift: FredokaOne aus dem Roblox-Ordner `content/fonts`. Szenen und Reihenfolge: `PLAN`.
+- `Marketing/Teaser/teaser_bauen.py` baut `1-di-soon.mp4` (2K = 1440x2560, 20 s, 30 fps, stumm; mit Zusatz `ton` eigene Musik, 120 BPM) aus `Aufnahmen/t7–t9.mp4`. Videos liegen nur lokal (gitignored). Schrift: FredokaOne aus dem Roblox-Ordner `content/fonts`. Szenen und Reihenfolge: `PLAN`.
 - **Hochformat aufnehmen:** `StudioDeviceSimulatorService`: Handy setzen, `SetResolutionAsync(1920, 1080)` (quer!), dann Orientation LandscapeLeft → Portrait. `video_capture` liefert 768x1376, höchstens 30 s. Danach `StopSimulationAsync()`.
 - Im Client: alle ScreenGuis/BillboardGuis aus, `GuiService.TouchControlsEnabled = false`, `DepthOfFieldEffect` aus, Kamera per `BindToRenderStep` (Last + 5), Server-Attribut `WeltTestBis` = 12, `TestSprache` = „en“. Je Szene 1,3 s Vorlauf (Himmel und grobe Stufen wechseln beim Sprung), magentafarbenes Vollbild als Klappe.
 - Nicht zeigen: Bestenlisten (Spielername), Winterkugel (endet 18.01.2027).
 - `videos_bauen.py <Aufnahmen> <Schrift> <Ziel> wurf|enthuellung|welten|tomorrow|outnow` baut die fünf weiteren Videos (Szenen + Texte stehen in `VIDEOS`), `musik.py` die Musik, `tiktok-texte.md` = Texte und Tage. `t5/t6` = Welten mit englischen Schildern (`t1/t2` haben deutsche, nicht mehr nehmen), `w2/w3` = ganzer Wurf (Behemoth, Wal).
 - **Falle:** Mit `TestArt` zeigt die Tierkarte eine falsche Chance (p = 0.001) → Karte nie in Werbung zeigen. Nur Tiere nehmen, die es in der gelandeten Welt gibt.
 - **Studio startet nicht** („Anwendung nicht gefunden“, 28.12.): Update unvollständig, Link zeigte auf leeren Ordner. Ältere vollständige `RobloxStudioBeta.exe` in `%LOCALAPPDATA%/Roblox/Versions` direkt mit dem `roblox-studio:`-Link als Argument starten.
+- **2K aufnehmen (29.12.):** `SetResolutionAsync(3840, 2160)` statt 1920x1080 → `video_capture` liefert 1536x2752 (Obergrenze von Studio, echtes 4K geht nicht). Lief mit 60 fps.
+- Tor Blumenwiese: ein `Pfeiler_Wiese` war verrutscht (70.2, 67.7, 60) → zurück auf (58, 61.8, 45), spiegelgleich zum anderen. Gespeichert als Version 305.
