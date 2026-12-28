@@ -1,4 +1,4 @@
-PART 2 OF 5 of my instructions.
+PART 2 OF 4 of my instructions.
 
 0.8  TIME STOPS. Everything freezes in the air in one single frame, with one deep "tock". The colours of the world fade (dark 0.4), only water and eyes keep their colour.
 0.8-2.4  The only thing still moving is the camera. It glides in one calm arc through the frozen drops. Big drops pass close to the lens. In the largest drop in the middle of the picture you see the silhouette inside, tiny, with glowing eyes.
@@ -21,5 +21,6 @@ burst, stop (one deep tock, then real silence), gaze (very soft high tone), tick
 INTERFACE - KEEP EXACTLY
 One self-contained client ModuleScript named "IntroFrozenTime".
 M.Handover = 4.2        -- seconds until the real pet appears
+M.Duration = 5.4        -- seconds until all effects are gone
 
 Do not start yet. Only answer: OK, waiting for part 3.

@@ -3,7 +3,8 @@ import pathlib, re
 O = pathlib.Path(__file__).parent / "prompts-reveals"
 Z = O / "teile"
 Z.mkdir(exist_ok=True)
-MAX = 2000
+for alt in Z.glob("*-teil*.txt"): alt.unlink()
+MAX = 2080
 for f in sorted(O.glob("*.txt")):
     text = f.read_text(encoding="utf-8").strip()
     stuecke, jetzt = [], ""

@@ -24,5 +24,6 @@ M.Cues = { {time, "name"}, ... }
 M.new(ctx) returns an object with:
   :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
      camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
+  :destroy()    removes everything, safe to call twice and at any time
 
 Do not start yet. Only answer: OK, waiting for part 3.

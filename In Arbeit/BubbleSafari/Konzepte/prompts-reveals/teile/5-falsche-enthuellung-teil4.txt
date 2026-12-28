@@ -1,9 +1,5 @@
-PART 4 OF 5 of my instructions.
+PART 4 OF 4 of my instructions.
 
-- Rarity colours come only from ctx.color and ctx.color2, because I will use this scene for different rarities. Theme colours (yellow chick) may stay fixed.
-- If silhouette is nil, use only glowing eyes in ctx.eyeColor.
-- ctx.short = true: the same story in half the time, for players who already know the scene. Return the matching Handover and Duration on the object too.
-- ctx.calm = true: no shake, flash at most 0.15, slower camera.
 - Never more than 3 bright flashes per second.
 - The camera moves smoothly, starts at a wide view of the bubble, never cuts and never goes below the ground. Keep the subject in frame in 16:9 and in tall phone format.
 - Keep the area between camera and stage free. My game hides trees near the stage.
@@ -17,5 +13,13 @@ PERFORMANCE
 DELIVER AS ONE ZIP
 1. IntroFakeReveal.luau and the same module as IntroFakeReveal.rbxmx
 2. IntroFakeReveal-Test.rbxlx: an empty test place with a neutral ground, a soap bubble and a simple blocky dummy pet. Buttons: Play, Short, Calm, Low quality, Phone format, pet height 4 / 12 / 35 studs. In the test place the dummy pet appears at the handover and lands, so I can judge the whole flow.
+3. One short WAV per sound cue instead of one long track. Self-made, no copyrighted sound.
+4. README.md, at most one page, in simple German: how to open the test, what every cue is, what you really tested and what you could NOT test.
 
-Do not start yet. Only answer: OK, waiting for part 5.
+CHECK BEFORE YOU DELIVER
+- Test pet heights 4, 12 and 35, short, calm, low quality, tall phone format, destroy in the middle and a 6x fast run.
+- Nothing is left over after destroy.
+- Compare your key frames with the attached picture. If they still look like flat parts and thin lines, add the missing layers first.
+- Do not claim tests you did not run.
+
+This was the last part. You now have all parts. Start building now.

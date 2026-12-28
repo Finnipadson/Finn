@@ -1,7 +1,5 @@
-PART 3 OF 5 of my instructions.
+PART 3 OF 4 of my instructions.
 
-M.Exit = "descend"        -- how the pet comes out, used by my game
-M.Cues = { {time, "name"}, ... }
 M.new(ctx) returns an object with:
   :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
      camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
@@ -17,5 +15,7 @@ RULES
 - ctx.short = true: the same story in half the time, for players who already know the scene. Return the matching Handover and Duration on the object too.
 - ctx.calm = true: no shake, flash at most 0.15, slower camera.
 - Never more than 3 bright flashes per second.
+- The camera moves smoothly, starts at a wide view of the bubble, never cuts and never goes below the ground. Keep the subject in frame in 16:9 and in tall phone format.
+- Keep the area between camera and stage free. My game hides trees near the stage.
 
 Do not start yet. Only answer: OK, waiting for part 4.

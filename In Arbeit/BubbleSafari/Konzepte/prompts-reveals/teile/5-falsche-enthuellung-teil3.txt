@@ -1,9 +1,4 @@
-PART 3 OF 5 of my instructions.
-
-- The chick must look harmless and funny, never hurt. It always gets away safely.
-
-SOUND CUES (names and times in M.Cues)
-plop, land (small squeak), tada (tiny trumpet), awkward (one cricket), rumble (2 times), eyes, panic (fast peeping), jump, silence (nothing plays), chick_end
+PART 3 OF 4 of my instructions.
 
 INTERFACE - KEEP EXACTLY
 One self-contained client ModuleScript named "IntroFakeReveal".
@@ -21,5 +16,9 @@ RULES
 - My game owns the camera, lighting, sounds, HUD, input and skipping. Do not set CurrentCamera, do not change Lighting, do not create sounds or UI, do not bind to RenderStepped, do not use RemoteEvents. Only return the values.
 - From the handover on, my game also moves the camera. Your returned camera then only has to stay calm, and your remaining effects must look right from any angle in front.
 - My game skips by calling step with t running up to 6 times faster. Every pose must depend on t, and one-time bursts must still fire exactly once when a frame jumps over their time.
+- Rarity colours come only from ctx.color and ctx.color2, because I will use this scene for different rarities. Theme colours (yellow chick) may stay fixed.
+- If silhouette is nil, use only glowing eyes in ctx.eyeColor.
+- ctx.short = true: the same story in half the time, for players who already know the scene. Return the matching Handover and Duration on the object too.
+- ctx.calm = true: no shake, flash at most 0.15, slower camera.
 
 Do not start yet. Only answer: OK, waiting for part 4.

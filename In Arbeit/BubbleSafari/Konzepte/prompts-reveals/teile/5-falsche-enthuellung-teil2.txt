@@ -1,6 +1,5 @@
-PART 2 OF 5 of my instructions.
+PART 2 OF 4 of my instructions.
 
-0.6-1.5  A tiny round chick drops out, lands on its bottom, shakes itself and looks proudly into the camera. "Ta-daa", three pieces of confetti fall. It looks as if this was your pet.
 1.5-2.2  Awkward pause. The chick blinks. One piece of confetti lands on its head.
 2.2-3.2  It gets dark (dark up to 0.7). A huge shadow grows behind it. It uses the silhouette I pass in, so it has the true shape and size of the pet. Dust falls, the ground shakes twice. The chick has not noticed anything.
 3.2-3.7  Two eyes light up in ctx.eyeColor high above. The chick freezes, its eyes slowly look up.
@@ -19,5 +18,9 @@ LOOK
 - It is always about 2 studs tall, no matter how big the pet is. The difference in size is the joke.
 - The shadow monster is dark and soft at the edge, with fog at its feet and a thin rim of light, not a flat black block.
 - The camera first stays close at the height of the chick, then pulls back and up to reveal the shadow.
+- The chick must look harmless and funny, never hurt. It always gets away safely.
+
+SOUND CUES (names and times in M.Cues)
+plop, land (small squeak), tada (tiny trumpet), awkward (one cricket), rumble (2 times), eyes, panic (fast peeping), jump, silence (nothing plays), chick_end
 
 Do not start yet. Only answer: OK, waiting for part 3.

@@ -1,6 +1,5 @@
 PART 4 OF 4 of my instructions.
 
-- 60 FPS on a mid-range phone. At quality 1: at most 120 parts, 350 living particles, 2 PointLights without shadows, 6 Beams. Scale the amounts with ctx.quality.
 - Create all parts, emitters and beams once in M.new and reuse them. Create nothing per frame. All parts anchored, no collision, no touch, no query, no cast shadow.
 - Avoid large see-through surfaces stacked behind each other.
 - Use only textures that ship with Roblox, for example rbxasset://textures/particles/smoke_main.dds, fire_main.dds, fire_sparks_main.dds, sparkles_main.dds, explosion01_core_main.dds, explosion01_shockwave_main.dds, explosion01_smoke_main.dds, explosion01_implosion_main.dds, forcefield_glow_main.dds and forcefield_vortex_main.dds. Do not invent asset ids. Use current Roblox APIs only.

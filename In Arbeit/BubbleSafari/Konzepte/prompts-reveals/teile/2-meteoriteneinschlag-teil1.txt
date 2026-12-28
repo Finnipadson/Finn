@@ -17,5 +17,6 @@ STORY, SECOND BY SECOND
 0.0-0.5  The bubble trembles and presses down like a spring.
 0.5-1.4  It shoots straight up with a white steam trail. The camera tilts up after it until it is only a dot in the sky.
 1.4-1.9  Silence. The dot blinks once. The sky darkens to a warm dusk (dark up to 0.45).
+1.9-2.4  A flash high up. The dot has become a small burning spark with a tail.
 
 Do not start yet. Only answer: OK, waiting for part 2.

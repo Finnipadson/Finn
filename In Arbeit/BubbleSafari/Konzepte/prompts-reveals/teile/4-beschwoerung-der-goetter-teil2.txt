@@ -1,4 +1,4 @@
-PART 2 OF 5 of my instructions.
+PART 2 OF 4 of my instructions.
 
 1.7-2.7  The signs on the pillars light up one by one, each with a higher tone. From each a stream of light flows into the bubble.
 2.7-3.0  The bubble is full of light, contracts and shoots up as one ray into the sky. Short silence.
@@ -20,5 +20,7 @@ INTERFACE - KEEP EXACTLY
 One self-contained client ModuleScript named "IntroSummoning".
 M.Handover = 5.0        -- seconds until the real pet appears
 M.Duration = 6.2        -- seconds until all effects are gone
+M.Exit = "descend"        -- how the pet comes out, used by my game
+M.Cues = { {time, "name"}, ... }
 
 Do not start yet. Only answer: OK, waiting for part 3.

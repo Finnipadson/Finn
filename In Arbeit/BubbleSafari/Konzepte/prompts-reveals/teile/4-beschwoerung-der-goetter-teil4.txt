@@ -1,7 +1,4 @@
-PART 4 OF 5 of my instructions.
-
-- The camera moves smoothly, starts at a wide view of the bubble, never cuts and never goes below the ground. Keep the subject in frame in 16:9 and in tall phone format.
-- Keep the area between camera and stage free. My game hides trees near the stage.
+PART 4 OF 4 of my instructions.
 
 PERFORMANCE
 - 60 FPS on a mid-range phone. At quality 1: at most 120 parts, 350 living particles, 2 PointLights without shadows, 6 Beams. Scale the amounts with ctx.quality.
@@ -19,5 +16,6 @@ CHECK BEFORE YOU DELIVER
 - Test pet heights 4, 12 and 35, short, calm, low quality, tall phone format, destroy in the middle and a 6x fast run.
 - Nothing is left over after destroy.
 - Compare your key frames with the attached picture. If they still look like flat parts and thin lines, add the missing layers first.
+- Do not claim tests you did not run.
 
-Do not start yet. Only answer: OK, waiting for part 5.
+This was the last part. You now have all parts. Start building now.

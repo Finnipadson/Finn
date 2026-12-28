@@ -1,6 +1,5 @@
 PART 3 OF 4 of my instructions.
 
-  :destroy()    removes everything, safe to call twice and at any time
 ctx contains: parent (Folder for all your instances), stage (CFrame on the ground, the camera stands on its local +Z side), petHeight, petWidth, petLength (studs), bubbleCenter (Vector3), bubbleSize (studs), silhouette (dark Model at true size, may be nil), color, color2, eyeColor (Color3), quality (0.3-1), calm (boolean), aspect (screen width / height), short (boolean).
 
 RULES
@@ -17,5 +16,6 @@ RULES
 
 PERFORMANCE
 - 60 FPS on a mid-range phone. At quality 1: at most 120 parts, 350 living particles, 2 PointLights without shadows, 6 Beams. Scale the amounts with ctx.quality.
+- Create all parts, emitters and beams once in M.new and reuse them. Create nothing per frame. All parts anchored, no collision, no touch, no query, no cast shadow.
 
 Do not start yet. Only answer: OK, waiting for part 4.

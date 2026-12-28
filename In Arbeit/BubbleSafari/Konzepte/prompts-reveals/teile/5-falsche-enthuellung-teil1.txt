@@ -1,4 +1,4 @@
-PART 1 OF 5 of my instructions.
+PART 1 OF 4 of my instructions.
 
 You are a senior Roblox VFX artist and Luau developer. Build ONE finished pet reveal intro for my Roblox game "Bubble Safari".
 Only this scene: "The Fake Reveal". The attached picture shows the target look in three key frames. Match its mood, light and impact with real Roblox effects. The stone golem in it is only an example: in your scene it is the dark silhouette, and the finished pet in the last frame is added by my game.
@@ -15,5 +15,6 @@ WHAT WAS WRONG WITH THE LAST VERSION - FIX ALL OF IT
 
 STORY, SECOND BY SECOND
 0.0-0.6  The bubble shakes, wobbles cheerfully and pops with a small "plop".
+0.6-1.5  A tiny round chick drops out, lands on its bottom, shakes itself and looks proudly into the camera. "Ta-daa", three pieces of confetti fall. It looks as if this was your pet.
 
 Do not start yet. Only answer: OK, waiting for part 2.

@@ -1,6 +1,5 @@
 PART 2 OF 4 of my instructions.
 
-1.9-2.4  A flash high up. The dot has become a small burning spark with a tail.
 2.4-3.9  The meteor falls towards us and grows faster and faster. Fire, sparks and a long smoke trail. An orange glow on the ground marks the landing spot and gets brighter. Small stones on the ground start to jump.
 3.9-4.1  Last moment: the camera is low at the ground and the meteor fills the picture.
 4.1  IMPACT. One white-orange flash of 0.1 s, strong shake, shockwave ring, a wall of dust, rocks fly outwards.
@@ -24,5 +23,6 @@ M.Exit = "rise"        -- how the pet comes out, used by my game
 M.Cues = { {time, "name"}, ... }
 M.new(ctx) returns an object with:
   :step(t, dt)  called by my game every frame, t = seconds since start. Returns a table:
+     camera (CFrame), fov, dark (0-1), flash (0-1), shake (studs), bubble (0-1, visibility of my real bubble), exit (CFrame on the spot where the pet comes out)
 
 Do not start yet. Only answer: OK, waiting for part 3.
