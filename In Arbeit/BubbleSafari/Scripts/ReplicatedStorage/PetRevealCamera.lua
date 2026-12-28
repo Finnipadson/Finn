@@ -37,6 +37,16 @@ function M:abstand(h, b, l, az, anteil, fov)
 	return math.max(h / 2 / (t * anteil), quer / 2 / (t * asp * math.min(0.88, anteil * 1.15))) + tief * 0.3
 end
 
+-- harter Schnitt an einen anderen Ort (Szene wechselt in ihre eigene Welt und zurueck)
+function M:schnitt(versatz, sz)
+	if versatz == (self.versatz or Vector3.zero) then return end
+	self.versatz = versatz
+	if not sz then return end
+	self.p, self.pv, self.blickV = sz.camera.Position, Vector3.zero, Vector3.zero
+	self.blick = self.p + sz.camera.LookVector * sz.weite
+	self.fov, self.fv = sz.fov, 0
+end
+
 function M:bild(dt, tau)
 	local c = self.c
 	local aus, land = c.aus, c.land
@@ -80,7 +90,7 @@ function M:bild(dt, tau)
 	ort = Vector3.new(math.clamp(ort.X, -42, 42), math.max(ort.Y, c.boden.Y + 0.9), ort.Z)
 	if sz then
 		ort, FOV = sz.camera.Position, sz.fov
-		ziel = ort + sz.camera.LookVector * (c.boden - ort).Magnitude
+		ziel = ort + sz.camera.LookVector * sz.weite
 		weit = (ziel - ort).Magnitude
 		self.beben = math.max(self.beben, sz.shake / (weit * 0.012))
 	end

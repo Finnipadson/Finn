@@ -26,10 +26,10 @@ function T.neu(c)
 	s.atmo:Play()
 	return s
 end
-function T:szenenton(szene, name, laut, wichtig)
+function T:szenenton(szene, name, laut, wichtig, hoch)
 	local z = T.SZENEN[szene]
 	local nr = z and table.find(z.namen, name)
-	if nr then return self:spiel(name, laut, 1, wichtig, z.id, nr - 1) end
+	if nr then return self:spiel(name, laut, hoch or 1, wichtig, z.id, nr - 1) end
 end
 function T:spiel(name, laut, hoch, wichtig, id, nr) -- id, nr: andere Datei und Platz darin
 	if self.schnell and not wichtig then return end -- beim Vorspulen nur die Hauptmomente

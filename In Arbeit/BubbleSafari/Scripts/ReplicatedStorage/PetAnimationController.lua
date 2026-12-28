@@ -337,7 +337,7 @@ function A:bild(wurzel, s, P, dt)
 		self.blinz = if math.random() < 0.22 then 0.26 else 1.3 + math.random() * 2.6
 	end
 	local bl = self.u - self.blinzAb
-	local lid = max(math.clamp(P.lid, 0, 1), if bl < 0.17 then sin(math.pi * bl / 0.17) ^ 0.6 else 0)
+	local lid = max(math.clamp(P.lid, 0, 1), if bl < 0.17 and not self.schatten then sin(math.pi * bl / 0.17) ^ 0.6 else 0)
 
 	-- Stauchen und Strecken um den Boden herum, Volumen bleibt
 	local sq = math.clamp(P.sq, -0.42, 0.4)

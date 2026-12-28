@@ -115,7 +115,7 @@ function R.start(o)
 		local gut, x = pcall(function()
 			local asp = cam.ViewportSize
 			return require(RS:FindFirstChild(szArt.modul)).new({ parent = ordner, stage = CFrame.lookAlong(c.boden, -c.vor), petHeight = c.hoehe, petWidth = c.breit, petLength = c.lang, bubbleCenter = c.mitte, bubbleSize = c.D0,
-				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, quality = c.viel, calm = c.ruhig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true })
+				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, quality = c.viel, calm = c.ruhig, wenig = c.wenig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true })
 		end)
 		if gut then szene = x putz:add(function() x:destroy() end) else warn("Szene", szName, x) end -- ohne Szene laeuft die normale Enthuellung
 	end
@@ -217,11 +217,12 @@ function R.start(o)
 
 			local bild -- Werte der eigenen Szene fuer dieses Bild
 			if szene and tau < szene.Duration then
-				bild = szene:step(tau, dt, kam.p)
-				for i, z in szene.Cues do mal("szene" .. i, z[1], function() ton:szenenton(szName, z[2], szArt.laut[z[2]] or 0.7, z[2] == "break") end) end
+				bild = szene:step(tau)
+				for i, z in szene.Cues do mal("szene" .. i, z[1], function() ton:szenenton(szName, z[2], z[3] or szArt.laut[z[2]] or 0.7, z[2] == "break", z[4]) end) end
 			elseif szene then mal("szeneweg", 0, function() szene:destroy() end)
 			end
 			c.szeneBild = if tau < c.aus then bild else nil
+			if szene then kam:schnitt(bild and bild.versatz or Vector3.zero, bild) end
 
 			-- ---------- Blase ----------
 			local dir, druck, wabern = masse:druck(tau)
@@ -316,7 +317,7 @@ function R.start(o)
 				s = 1
 				ort = bild.pose.Position - OBEN * c.hoehe * 0.5
 				local an = fenster(bild.approach, 0, 0.08, 0.85, 1)
-				if lauf or fig.gelenkig then fig:gehen(P, bild.approach * 1.1, an, 0.5) end
+				if lauf or fig.gelenkig then fig:gehen(P, bild.approach * bild.schritte, an, 0.5) end
 				local duck = weich(stufe(tau, c.aus - 0.75 * szene.Handover / 4.4, c.aus - 0.2 * szene.Handover / 4.4))
 				P.sq, P.knie, P.nick = -0.14 * duck, 0.18 * duck, -6 * duck
 				P.kn, P.kg = 10 * duck - 4 * an, 10 * noise(tau * 0.8, 11)
@@ -479,6 +480,7 @@ function R.start(o)
 			masse:bild(dt, tau)
 			local vorher = cam.CFrame
 			kam:bild(dtRoh * (if c.vorspulen then 2.5 else 1), tau)
+			if bild then szene:bild(cam.CFrame, cam.FieldOfView, cam.ViewportSize.X / max(1, cam.ViewportSize.Y)) end
 			local an = weich(stufe(x, 0.1, 0.75)) * (1 - weich(stufe(tau, c.aus - 0.02, c.aus + 0.2)))
 			if rang == 6 then an = weich(stufe(tau, 0.85, 1.5)) * (1 - weich(stufe(tau, c.aus, c.aus + 0.35))) end
 			if szene then an = 0 end
