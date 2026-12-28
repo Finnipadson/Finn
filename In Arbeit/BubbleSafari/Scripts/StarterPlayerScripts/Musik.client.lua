@@ -18,7 +18,7 @@ local STUECKE = {
 local LAUT = 0.05 -- so laut klingt jedes Stueck im Mittel (RMS)
 local BLENDE = 3 -- s, Uebergang zwischen zwei Stuecken
 -- Farbeffekte in Lighting zeigen, was gerade laeuft -> Anteil der Lautstaerke
-local LEISER = { FlugFarbe = 0.45, EnthuellungsFarbe = 0.12, SpezialFarbe = 0.05, DivineFarbe = 0.05 }
+local LEISER = { FlugFarbe = 0.45, EnthuellungsFarbe = 0.12, SpezialFarbe = 0.05, TrefferFarbe = 0.35, DivineFarbe = 0.05 }
 
 local ordner = Instance.new("Folder")
 ordner.Name, ordner.Parent = "Musik", SoundService

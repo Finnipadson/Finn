@@ -5,6 +5,7 @@ local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local D = require(RS:WaitForChild("Daten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
+local PusteTon = require(RS:WaitForChild("PusteTon"))
 local SPEZIAL = { overcharge = require(RS:WaitForChild("Overcharge")), cosmic = require(RS:WaitForChild("Cosmic")), tornado = require(RS:WaitForChild("Tornado")), divine = require(RS:WaitForChild("Divine")) }
 local FlugRegler, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugDaten"))
 local Buehne = require(RS:WaitForChild("Buehne"))
@@ -24,7 +25,7 @@ local function abgleichen()
 			local soll = c and c:GetAttribute("PustKreis") and nah(c)
 			local f = figuren[p]
 			if f and (f.tot or f.char ~= c) then f:weg() f = nil end
-			if soll and not f then f = PusteFigur.neu(c)
+			if soll and not f then f = PusteFigur.neu(c) PusteTon.bereit(f)
 			elseif f and not soll then f:loslassen() f = nil end
 			figuren[p] = f
 		end
@@ -58,6 +59,7 @@ zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, spezial, weite, d
 	if not f then return end
 	local modul = SPEZIAL[spezial]
 	local lauf = f:spielen(if modul then spezial else zone, schnell)
+	if not modul then PusteTon.pusten(f, zone, lauf, false) end
 	local s = D.Seifen[seife] or D.Seifen[1]
 	local b = Instance.new("Part")
 	b.Name, b.Shape, b.Size, b.Material = "BlaseMitspieler", Enum.PartType.Ball, Vector3.one * 0.05, Enum.Material.ForceField

@@ -15,6 +15,7 @@ local S = require(RS:WaitForChild("ShopDaten"))
 local PusteFigur = require(RS:WaitForChild("PusteFigur"))
 local FlugRegler, FlugKamera, Buehne, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugKamera")), require(RS:WaitForChild("Buehne")), require(RS:WaitForChild("FlugDaten")) -- Verformung, Schweife, Ton und Kamera im Flug (Einstellungen: FlugDaten)
 task.spawn(require(RS:WaitForChild("FlugTon")).laden)
+task.spawn(require(RS:WaitForChild("PusteTon")).laden)
 local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, res.spezial): Modul, Text, Farbe
 	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
 	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", farbe = Color3.fromRGB(205, 160, 255) },
@@ -1318,6 +1319,7 @@ local function pusteAnimation(res)
 	end
 	local D_END = if episch then 6.5 elseif res.zone == "schwach" then 3.5 else 5 -- beim Losfliegen waechst sie auf 7 (Flug-Groesse)
 	local lauf = pustFigur:spielen(res.zone, status.Einstellungen and status.Einstellungen.Schnell)
+	require(RS.PusteTon).pusten(pustFigur, res.zone, lauf, true)
 	regler = FlugRegler.neu({ art = "normal", blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = lauf.loesen, los = lauf.ende, eigen = true, groesse = 7, gold = episch })
 	-- Zeitpunkte: lauf.luft (Luftholen), lauf.pust (Pusten), lauf.voll (fertig aufgepustet), lauf.abschuss (Flug beginnt)
 	local hauch = partikel(head, {

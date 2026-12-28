@@ -686,3 +686,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `Client.client.lua` `zielWeltFehlt()`: Pusten wartet mit Hinweis, bis die Zielwelt da ist (höchstens 60 s nach dem Beitritt).
 - Studio-Test: `workspace`-Attribut `WeltTestBis` = 4..12 ersetzt die Reichweite (danach löschen!). `Stufe` am Spieler wird laufend überschrieben, zum Testen festhalten. Flug-Test lädt ferne Welten selbst nach; Tier-Test an ferner Stelle → vorher `WeltTestBis` = 12.
 - Gemessen in Studio: alles nachgeladen in 4–9 s, Bilder höchstens 31 ms beim Laden, Wurf ins Void lückenlos (längstes Bild 41 ms), vier Neustarts der Figur mitten im Laden ohne Verlust. Nicht geprüft: echtes Handy, langsames Netz, zwei Spieler. Rückweg: Place-Version 297.
+
+## Töne beim Pusten (28.12.2026)
+- `ReplicatedStorage/PusteTon.lua`, Datei aus `UI/pusteton.py` → `UI/puste/puste.ogg` = Audio 101572605402353 (freigegeben). 6 Plätze zu 6 s: schwach, normal, schnell, max, treffer (x3), jubel (Fanfare + Konfetti beim x5-Abschuss). Zeiten passen zu `ZEIT` in `PusteFigur.lua` → immer gemeinsam ändern. Lautstärken: `LAUT` / `FREMD` im Modul. Nur normale Blasen, Spezialblasen haben eigene Tonspuren.
+- Bei x5 wird die Musik über den neutralen Effekt `TrefferFarbe` leiser (Musik.client.lua `LEISER`).
+- **Fallen:** Ein neu erzeugtes Sound-Objekt startet ~0,5 s zu spät → Stimmen einmal anlegen und wiederverwenden. Eigene Töne beim Abschuss nicht im Raum abspielen (Kamera fliegt sofort weg) → im PlayerGui.
+- Test: `TestZeiger` 0,5 = x5, 0,44 = x3, 0,05 = x1. Geprüft per `PlaybackLoudness`: x5, x3, x1 (Schnell-Modus), Mitspieler nachgestellt, Musik 1 → 0,28 → 1. Nicht geprüft: Klang mit Ohren, volle Länge von x1–x3 ohne Schnell-Modus im Spiel, zwei echte Spieler.
