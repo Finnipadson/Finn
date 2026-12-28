@@ -1,0 +1,13 @@
+# TikTok-Texte (zum Kopieren)
+
+| Video | Wann | Text |
+|---|---|---|
+| `1-di-soon.mp4` | Di, 29.12. | Something is coming to Roblox... 🫧 #roblox #robloxgame #robloxdev |
+| `2-mi-wurf.mp4` | Mi, 30.12. | One perfect hit. 12 worlds. What's inside? 🫧 #roblox #robloxgame #robloxdev |
+| `3-do-enthuellung.mp4` | Do, 31.12. | Would you keep it or sell it? 👀 #roblox #robloxgame #robloxpets |
+| `4-fr-mittag-welten.mp4` | Fr, 1.1. mittags | Which world would you visit first? 🌍 #roblox #robloxgame #robloxdev |
+| `5-fr-abend-tomorrow.mp4` | Fr, 1.1. abends | Tomorrow. Are you ready? 🫧 #roblox #robloxgame #newrobloxgame |
+| `6-sa-outnow.mp4` | Sa, 2.1. zum Start | Bubble Safari is OUT NOW on Roblox! 🫧 #roblox #robloxgame #newrobloxgame |
+
+- „Tomorrow“ erst posten, wenn die Tests geklappt haben. „Out now“ erst, wenn das Spiel wirklich öffentlich ist.
+- Eigene Musik beim Hochladen auf 0 stellen, wenn ein TikTok-Sound darüber soll.
