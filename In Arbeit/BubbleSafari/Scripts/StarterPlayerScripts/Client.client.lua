@@ -1207,7 +1207,7 @@ local function pusteAnimation(res)
 		end, figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = abflug,
 			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
 			local schrift = grosserText(spezial.text, res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", spezial.farbe)
-			schrift.Parent.Position = UDim2.new(0.5, -350, 0.03, 0) -- ganz oben, damit die Blase frei bleibt
+			schrift.Parent.Position = UDim2.fromScale(0.5, 0.03) -- ganz oben, damit die Blase frei bleibt
 			if episch then konfetti() end
 		end }
 		local b, i, z = modul.eigen(o)
