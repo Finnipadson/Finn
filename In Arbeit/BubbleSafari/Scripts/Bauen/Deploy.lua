@@ -21,7 +21,7 @@ local liste = {
 	{ "ReplicatedStorage/IntroDimensionBreak.lua", "ModuleScript", game.ReplicatedStorage, "IntroDimensionBreak" },
 	{ "ReplicatedStorage/SzenenTeile.lua", "ModuleScript", game.ReplicatedStorage, "SzenenTeile" },
 	{ "ReplicatedStorage/IntroGoetter.lua", "ModuleScript", game.ReplicatedStorage, "IntroGoetter" },
-	{ "ReplicatedStorage/IntroMeteor.lua", "ModuleScript", game.ReplicatedStorage, "IntroMeteor" }, { "ReplicatedStorage/IntroZeit.lua", "ModuleScript", game.ReplicatedStorage, "IntroZeit" },
+	{ "ReplicatedStorage/IntroMeteor.lua", "ModuleScript", game.ReplicatedStorage, "IntroMeteor" }, { "ReplicatedStorage/IntroZeit.lua", "ModuleScript", game.ReplicatedStorage, "IntroZeit" }, { "ReplicatedStorage/IntroKueken.lua", "ModuleScript", game.ReplicatedStorage, "IntroKueken" },
 	{ "ReplicatedStorage/PetRevealController.lua", "ModuleScript", game.ReplicatedStorage, "PetRevealController" },
 	{ "ReplicatedStorage/ShopDaten.lua", "ModuleScript", game.ReplicatedStorage, "ShopDaten" },
 	{ "ServerScriptService/Shop.server.lua", "Script", game.ServerScriptService, "Shop" },

@@ -11,7 +11,8 @@ for i, n in string.split("beule dehnen herz pop popgross lande_klein lande_gross
 T.SZENEN = { Dimensionsbruch = { id = "rbxassetid://113605159577927", namen = { "freeze", "crack1", "crack2", "crack3", "presence", "inhale", "break" } },
 	Goetter = { id = "rbxassetid://74145498918649", namen = { "saeule", "zeichen", "laden", "strahl", "chor", "tor", "pauke", "fluegel", "sturz", "einschlag", "grollen", "klopf", "aufbruch", "herz", "donner" } },
 	Meteor = { id = "rbxassetid://121835298465296", namen = { "feder", "start", "wolke", "stille", "riese", "riss", "auge", "herz", "sog", "zuendung", "ritt", "pfeifen", "einschlag", "knack", "ausbruch", "glut", "stampf" } },
-	Zeit = { id = "rbxassetid://118378318245916", namen = { "wabern", "platzen", "tock", "stille", "vorbei", "auge", "eintauchen", "unterwasser", "herz", "tick", "schlund", "rueckwaerts", "glanz", "welle", "regen", "stampf" } } }
+	Zeit = { id = "rbxassetid://118378318245916", namen = { "wabern", "platzen", "tock", "stille", "vorbei", "auge", "eintauchen", "unterwasser", "herz", "tick", "schlund", "rueckwaerts", "glanz", "welle", "regen", "stampf" } },
+	Kueken = { id = "rbxassetid://93452031899035", namen = { "wackeln", "plopp", "plumps", "tadaa", "grille", "klack", "berg", "donner", "knurr", "schluck", "panik", "sprung", "pfeifen", "schirm", "einschlag", "patsch", "quietsch" } } }
 local SCHLEIFE = 30 * PLATZ + 0.5
 
 local function ton(eltern, id)

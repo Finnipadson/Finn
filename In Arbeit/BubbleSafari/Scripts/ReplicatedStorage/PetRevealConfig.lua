@@ -28,8 +28,9 @@ K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetReve
 	Goetter = { modul = "IntroGoetter", laut = { saeule = 0.7, zeichen = 0.4, laden = 0.5, strahl = 0.9, chor = 0.85, tor = 0.7, pauke = 1, fluegel = 0.7, sturz = 0.7, einschlag = 1, grollen = 0.6, klopf = 0.95, aufbruch = 1, herz = 0.7, donner = 0.6 } },
 	Meteor = { modul = "IntroMeteor", laut = { feder = 0.5, start = 0.9, wolke = 0.7, stille = 0.45, riese = 0.9, riss = 0.6, auge = 1, herz = 0.8, sog = 0.7, zuendung = 0.95, ritt = 0.9, pfeifen = 0.6, einschlag = 1.1, knack = 0.8, ausbruch = 1, glut = 0.5, stampf = 0.6 } },
 	Zeit = { modul = "IntroZeit", laut = { wabern = 0.6, platzen = 0.95, tock = 1.1, stille = 0.35, vorbei = 0.4, auge = 0.95, eintauchen = 0.9, unterwasser = 0.8, herz = 0.7, tick = 0.9, schlund = 0.9, rueckwaerts = 0.95, glanz = 0.55, welle = 1.1, regen = 0.4, stampf = 0.6 } },
+	Kueken = { modul = "IntroKueken", laut = { wackeln = 0.5, plopp = 0.7, plumps = 0.6, tadaa = 0.8, grille = 0.35, klack = 0.55, berg = 1, donner = 0.9, knurr = 1, schluck = 0.6, panik = 0.6, sprung = 0.95, pfeifen = 0.6, schirm = 0.6, einschlag = 1.15, patsch = 0.85, quietsch = 0.5 } },
 }
-K.SZENEN_ZUFALL = { "Dimensionsbruch", "Goetter", "Meteor", "Zeit" } -- laufen bei den zwei seltensten Tieren jeder Welt (Platz 6 und 7), alle gleich oft, nie zweimal dieselbe hintereinander
+K.SZENEN_ZUFALL = { "Dimensionsbruch", "Goetter", "Meteor", "Zeit", "Kueken" } -- laufen bei den zwei seltensten Tieren jeder Welt (Platz 6 und 7), alle gleich oft, nie zweimal dieselbe hintereinander
 local letzteSzene
 function K.szene(res) -- lost aus: je Enthuellung nur einmal aufrufen
 	local fest = K.SZENEN[res.art] or K.SZENEN[res.selten]

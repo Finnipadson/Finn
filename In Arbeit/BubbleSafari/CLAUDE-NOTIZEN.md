@@ -784,3 +784,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Falle Blitz:** `ease(z) * pulse(t, z + 0.03, …)` ist genau am Schnitt 0, weil `pulse` vorher 0 liefert. Man sah das Tier ein Bild lang weiß. `schlag(z, halt, weg)` in `IntroZeit` hält das Licht.
 - **Falle Prüfen:** `execute_luau` setzt am Ende die Kamera zurück, ein Bildschirmfoto direkt danach zeigt den falschen Ort. Szenen nur per `video_capture` prüfen, Start mit `task.delay`.
 - Geprüft: Voidbehemoth (quer + iPhone 16 Pro hoch), Sternenfresserwal gewaltig hoch, Kristallmotte klein hoch, Phönix, Nebelschlange (kurz, ruhig, wenig Blitz), Überspringen im Ozean (Nebel und Glanz kommen zurück), 60 Bilder/s am PC. Der letzte Abstand des Wals im Ozean (hoch) wurde nach dem Test vergrößert und nicht noch einmal angesehen.
+
+## Szene „Falsche Enthüllung“ (gebaut 29.12.2026, Studio Version 340, nicht veröffentlicht)
+- Modul `IntroKueken` (Zeiten oben in der Datei; Übergabe 14,6 s, Ende 16,3 s). Ablauf: Blase macht plopp, Küken fällt auf den Po → TA-DAA mit Lampen, Schild, Konfetti → Grille, Lampen gehen aus → das echte Tier steht als Berg dahinter auf → drei Blitze, Augen gehen an → Großaufnahme mit Spiegelung → Panik (3 Fassungen, ausgelost) → Tier springt aus dem Bild → Schatten von oben, Schirm → Wolkenwirbel → Einschlag, Küken klatscht an die Scheibe.
+- Teile: `Blender/_Skripte/szene_kueken.py` → `ReplicatedStorage.SzenenModelle.Kueken` (22 MeshParts, Maß 1 = Breite des Kükenkörpers). `kueken(cf, g, Q, p)` setzt das ganze Küken aus einer Haltung `p`, `haltung(t)` liefert sie zu jedem Zeitpunkt.
+- Bilder `UI/szene_kueken_bauen.py`, Töne `UI/szene_kueken_ton.py` (Audio 93452031899035).
+- **Blick nach oben spielt 330 Studs über der Karte** (`HOCH`): am Boden hingen Brücken, Pilze und im Void ein Mond vor dem fallenden Tier.
+- **Hochkant** steht das Schild über dem Küken statt daneben (`hochkant`), sonst ist es abgeschnitten.
+- **Deko vor der Kamera (alle Szenen):** Fernsicht-Streifen werden erst nach dem Flug geladen, `putz:suchen` lief zu früh. `PetRevealController` sucht deshalb bei 1,2 s und 5 s nochmal (`suchZeit`). Damit ist auch der rosa Kristall im Void weg.

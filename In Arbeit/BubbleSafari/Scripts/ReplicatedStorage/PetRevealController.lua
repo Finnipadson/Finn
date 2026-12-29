@@ -191,7 +191,7 @@ function R.start(o)
 	local schritte = if koerper == "gewaltig" then 3 else 2
 	local letzt, warTempo = FlugRegler.zeit(), 1
 	local karteDauer = if kurz then 2.3 elseif bekannt then 4.2 else 6 + max(0, echt - 3) + (if mutiert then 1 else 0)
-	local raeumt = false
+	local raeumt, suchZeit = false, { 1.2, 5 }
 	local messung = { n = 0, lang = 0, sprung = 0 }
 	R.messung, R.c = messung, c
 	local ok, fehler = pcall(function()
@@ -217,6 +217,11 @@ function R.start(o)
 			tk = tau - karteAb
 			local x, tl = tau / c.aus, tau - c.land
 			local u = stufe(tau, c.aus, c.land)
+			if szene and suchZeit[1] and tau > suchZeit[1] then -- Deko, die erst nach dem Flug nachgeladen wurde, steht sonst vor der Kamera
+				table.remove(suchZeit, 1)
+				putz.nahe, raeumt = nil, false
+				putz:suchen(vor.ziel, c.vor, 95)
+			end
 			if not raeumt then raeumt = putz:freiraeumen(c.vor, max(c.D0 * 0.8, c.breit * (if szene then 0.85 else 0.6), c.lang * 0.6, if szene then c.hoehe * 0.6 else 0) + 2, max(26, kam:abstand(c.hoehe, c.breit, c.lang, 0.3, 0.55, 60) * (if szene then 1.9 else 1.3)), weit) end
 			putz:dekoBild(dtRoh, false)
 
