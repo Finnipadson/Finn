@@ -763,10 +763,13 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Nach dem Umbau geprüft: Behemoth (1920x1080), Wal riesig + Motte klein (iPhone 16 Pro hochkant, simuliert), Kurzfassung, Überspringen, „Ruhige Kamera“ + „Weniger Lichtblitze“ an (läuft ohne Fehler).
 - Simulator: `SetDeviceAsync("iphone_16_pro")`, `SetOrientationAsync(Enum.ScreenOrientation.Portrait)`, danach `StopSimulationAsync()`.
 
-## Szene „Meteoriteneinschlag“ (gebaut 29.12.2026, Studio Version 330, nicht veröffentlicht)
+## Szene „Meteoriteneinschlag“ (gebaut 29.12.2026, Studio Version 332, nicht veröffentlicht)
 - Modul `IntroMeteor` (Zeiten oben in der Datei; Übergabe 13,7 s, Ende 15,3 s). Ablauf: Blase wird platt gedrückt wie eine Feder → schießt durch die Wolken → Stille im All → Riesen-Meteorit, Augen in der Höhle → Ritt durch Feuer → Einschlag → Augen nah → Schale platzt, Tier mit zwei schweren Tritten.
 - Bilder: `UI/szene_meteor_bauen.py` → `UI/meteor/`. Modelle: `../Blender/_Skripte/szene_meteor.py` → Asset 122345469471553, in Studio `ReplicatedStorage.SzenenModelle.Meteor`. Töne: `UI/szene_meteor_ton.py` → `UI/szenen/meteor.ogg`, Asset 121835298465296.
 - `PetRevealController`: Szene darf die Blase stauchen (`bild.stauch`, `bild.zittern`).
 - **Gelernt:** Kraterrand flach halten und beim Ausbruch absenken, sonst verdeckt er Augen und Beine. Höhle als fast schwarzes Neon, sonst sieht man Nähte. Rauch sparsam, sonst ist das Tier weg. Beim Schnitt ins All Teilchen löschen (`Clear`).
 - **Testen:** Kurzfassung kommt nur, wenn das Tier nicht neu ist; im Testfeld mit `Ewig` statt `Goettlich` (dort gilt jede zweite Seltenheit als neu). Wartezeit zwischen Aufnahme-Start und -Stopp in EINEN Befehl, parallele `sleep` laufen gleichzeitig.
 - Geprüft: Voidbehemoth quer und hochkant (iPhone 16 Pro), Sternenfresserwal, Nebelschlange, Wurzelgeistelch (ruhige Kamera + wenig Blitze), Panzerskorpion (kurz), Phoenix (übersprungen). Alle in der Pilzwelt.
+- **Ritt = echter Sturzflug über die Karte** (Wunsch des Users, vorher gemaltes Bild `insel`, das wird nicht mehr benutzt): `sturz(x)` in `IntroMeteor` gibt Ort und Blick, Ziel ist immer der Landeplatz. `result.versatz` ändert sich jedes Bild, dadurch setzt `PetRevealCamera:schnitt` die Kamera hart und sie hinkt nicht nach. Meer = 9 Neon-Platten + 3 Dunstwände, Wolkenbänke über den Kanten der Karte, nur im Ritt sichtbar (geparkt mit Transparency 1, sonst hängt eine Platte am Himmel).
+- Kamera-Attribut `StimmungZ`: `WeltStimmung.client.lua` hält damit Himmel und Licht der Landewelt fest, solange die Kamera über andere Welten fliegt. `destroy` löscht es.
+- Ritt geprüft bei z = 250, 900, 2500, 10900 und hochkant. Offen: im Void steht nach der Szene kurz Deko (rosa Block) vor der Kamera, wenn das Tier groß ist.

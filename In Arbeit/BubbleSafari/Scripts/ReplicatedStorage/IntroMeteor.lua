@@ -1,8 +1,8 @@
 -- Bubble Safari: IntroMeteor (ModuleScript). Enthuellung "Meteoriteneinschlag" nach den Bildern des Users (Konzepte/cutscene-meteorit):
 -- 1) die Blase spannt sich wie eine Feder und schiesst durch die Wolken hoch, 2) Stille im All, hinter ihr schiebt sich ein riesiger Meteorit ins Bild, Risse gluehen, zwei Augen gehen auf, er schluckt sie und zuendet,
--- 3) Ritt hinter dem brennenden Meteoriten durch drei Wolkendecken auf die Insel zu, 4) vom Boden aus fuellt er den Himmel, alles haelt den Atem an, Einschlag,
+-- 3) Ritt hinter dem brennenden Meteoriten durch drei Wolkendecken im Sturzflug auf die echte Karte zu, genau auf den Landeplatz, 4) vom Boden aus fuellt er den Himmel, alles haelt den Atem an, Einschlag,
 -- 5) die Felsschale glueht im Krater, drei Schlaege von innen, Augen in Grossaufnahme, sie zerspringt und das Tier stemmt sich aus der Glut.
--- Bilder aus UI/szene_meteor_bauen.py, Meteorit und Krater aus Blender/_Skripte/szene_meteor.py (ReplicatedStorage.SzenenModelle.Meteor), Toene aus UI/szene_meteor_ton.py. All und Ritt liegen HOCH ueber der Karte.
+-- Bilder aus UI/szene_meteor_bauen.py, Meteorit und Krater aus Blender/_Skripte/szene_meteor.py (ReplicatedStorage.SzenenModelle.Meteor), Toene aus UI/szene_meteor_ton.py. Das All liegt HOCH ueber der Karte, der Ritt fliegt wirklich ueber die Karte.
 -- landet = true: das Tier steht bei Handover, bruellt sofort, danach gibt es keinen Sprung mehr aus der Blase.
 local RS = script.Parent
 local T = require(RS:WaitForChild("SzenenTeile"))
@@ -17,7 +17,7 @@ local M = { Handover = HAND, Duration = HAND + 1.6, Cues = {} }
 for _, v in { { 0.02, "feder" }, { START, "start" }, { FLUG + 0.12, "wolke", 0.7 }, { FLUG + 0.45, "wolke", 0.5, 1.2 }, { ALL + 0.02, "stille" }, { KOMMT - 0.1, "riese" }, { RISS[1], "riss", 0.5 }, { RISS[2], "riss", 0.6, 0.9 }, { RISS[3], "riss", 0.7, 0.8 }, { AUGE, "auge" }, { AUGE + 0.42, "herz", 0.8 }, { SOG, "sog" }, { ZUEND, "zuendung" },
 	{ RITT - 0.05, "ritt", nil, nil, true }, { WOLKE[1], "wolke", 0.8 }, { WOLKE[2], "wolke", 0.9, 0.9 }, { WOLKE[3], "wolke", 1, 0.8 }, { UNTEN, "pfeifen" }, { UNTEN + 0.12, "herz", 0.9 }, { EIN, "einschlag", nil, nil, true }, { EIN + 0.5, "glut", 0.5 }, { KNACK[1], "knack", 0.6 }, { KNACK[2], "knack", 0.8, 0.92 }, { NAH + 0.12, "auge", 0.55, 1.15 }, { KNACK[3], "knack", 1, 0.84 },
 	{ AUS, "ausbruch", nil, nil, true }, { AUS + 0.2, "glut", 0.6 } } do table.insert(M.Cues, v) end
-M.BILD = { tal = "rbxassetid://98826883343458", talrot = "rbxassetid://77637730659604", wolkenloch = "rbxassetid://106812206133205", all = "rbxassetid://93857110148903", rand1 = "rbxassetid://90056087584290", rand2 = "rbxassetid://131473205019102", insel = "rbxassetid://111680148668908",
+M.BILD = { tal = "rbxassetid://98826883343458", talrot = "rbxassetid://77637730659604", wolkenloch = "rbxassetid://106812206133205", all = "rbxassetid://93857110148903", rand1 = "rbxassetid://90056087584290", rand2 = "rbxassetid://131473205019102",
 	glut = "rbxassetid://138308993982461", flamme = "rbxassetid://122242186377801", schweif = "rbxassetid://97771549607760", bug = "rbxassetid://97767952239585", druckring = "rbxassetid://88223900042907", blitz = "rbxassetid://73366947153160", risse = "rbxassetid://91284381338553", funke = "rbxassetid://109326222958503",
 	rauch = "rbxassetid://92187853108573", dampf = "rbxassetid://82478581476740", staubwand = "rbxassetid://132782050972115", wolkenring = "rbxassetid://116871620573416", feuertunnel = "rbxassetid://139832860946779", streifen = "rbxassetid://116882671825562", glutrand = "rbxassetid://85191814595367", schein = "rbxassetid://80808897877359",
 	felsheiss = "rbxassetid://80598859373896", felskalt = "rbxassetid://74433681410039" }
@@ -119,10 +119,27 @@ function M.new(ctx)
 		halme[i] = { p = p, x = ({ -1, -0.8, -0.63, -0.45, 0.5, 0.68, 0.85, 1.02 })[i], hoch = rng:NextNumber(0.12, 0.3), k = rng:NextNumber(-0.35, 0.35) }
 	end
 
+	-- Meer unter der Karte und Wolkenbaenke ueber ihren Kanten, nur im Sturzflug
+	local meer, baenke = {}, {}
+	local vorwaerts = if stage.LookVector.Z >= 0 then 1 else -1
+	for i = 1, 12 do
+		local wand = i > 9 -- senkrecht dahinter: heller Dunst, sonst schaut der dunkle Himmel hervor
+		local p = Tl.teil("Meer", if wand then rgb(84, 160, 236) else rgb(16, 96, 196))
+		p.Material, p.CFrame, p.Size = Enum.Material.Neon, WEG, (if wand then V(2048, 2048, 4) else V(2048, 4, 2048)) -- geparkt unsichtbar, sonst haengt es am Himmel
+		meer[i] = { p = p, cf = if wand then C((i % 3 - 1) * 2046, 900, stage.Position.Z + vorwaerts * 2350) else C((i % 3 - 1) * 2046, -110, stage.Position.Z + vorwaerts * (((i - 1) // 3) * 2046 - 1700)) }
+	end
+	for i = 1, 32 do
+		local seite, k = if i % 2 == 0 then 1 else -1, (i - 1) // 2
+		local aussen = i > 24 -- einzelne Wolken weit draussen ueber dem Meer
+		local x = if aussen then rng:NextNumber(430, 760) else 312 + rng:NextNumber(-10, 26)
+		local z = if aussen then (k - 12) * 520 - 500 else k * 190 - 900
+		baenke[i] = { o = fl("rauch", rgb(244, 240, 252), 0.15, 1.2), g = rng:NextNumber(310, 380), cf = C(seite * x, (if aussen then 20 else 92) + rng:NextNumber(0, 30), stage.Position.Z + vorwaerts * z) * A(0, rng:NextNumber(0, 6), 0) * FLACH }
+	end
+
 	-- ---------- Flaechen, von hinten nach vorn ----------
 	local tal, talrot = fl("tal", nil, 0, 1), fl("talrot", nil, 0, 1.1)
 	local grund = fl(nil, rgb(40, 96, 214), 0, 1)
-	local all, insel = fl("all", nil, 0, 1.15), fl("insel", nil, 0, 1.1)
+	local all = fl("all", nil, 0, 1.15)
 	local rand = { fl("rand1", nil, 0, 1.15), fl("rand2", nil, 0, 1.15) }
 	local aura = fl("schein", rgb(90, 190, 255), 0.9, 1.4) -- kalter Lichtsaum um den Riesen
 	local loch = { fl("wolkenloch", nil, 0, 1.15), fl("wolkenloch", nil, 0, 1.15) }
@@ -175,9 +192,25 @@ function M.new(ctx)
 	local function mal(n, t, ab, f) if t >= ab and not einmal[n] then einmal[n] = true if t < ab + 0.3 then f() end end end
 	local result, dead, jetzt = {}, false, 0
 	local metOrt = V(0, 0, 0)
+	-- Himmel und Licht der Landewelt festhalten, solange die Kamera ueber andere Welten fliegt (liest WeltStimmung.client.lua)
+	local fest
+	local function stimmung(z)
+		if fest == z then return end
+		fest = z
+		if workspace.CurrentCamera then workspace.CurrentCamera:SetAttribute("StimmungZ", z) end
+	end
+	-- Sturzflug: Ort des Meteoriten ueber der Karte, Blick (-Z) immer auf den Landeplatz
+	local function sturz(x)
+		local weit = if ruhig then 760 - 560 * x else 1180 - 1095 * x ^ 1.3
+		local steil = rad(45 + 8 * x)
+		local quer = 0.24 * (1 - x) ^ 1.5 * travel
+		local r = V(sin(quer) * cos(steil), sin(steil), cos(quer) * cos(steil))
+		return stage * CFrame.lookAt(r * weit, Vector3.zero)
+	end
 	function self:destroy()
 		if dead then return end
 		dead = true
+		stimmung(nil)
 		Tl.weg()
 	end
 
@@ -193,10 +226,13 @@ function M.new(ctx)
 		local t = time * speed
 		jetzt = t
 		local oben = t >= FLUG and t < UNTEN
-		result.versatz = if oben then HOCH else Vector3.zero
+		local ritt = t >= RITT and t < UNTEN
+		local wo = if ritt then sturz((t - RITT) / (UNTEN - RITT)) elseif oben then stage + HOCH else stage
+		self.wo = wo
+		result.versatz = wo.Position - stage.Position -- im Ritt jedes Bild neu, so haengt die Kamera nicht nach
+		stimmung(if ritt then stage.Position.Z else nil)
 		result.schnitt = if t < FLUG then 0 elseif t < ALL then 1 elseif t < RITT then 2 elseif t < UNTEN then 3 elseif t < EIN then 4 elseif t < NAH then 5 elseif t < WEG_NAH then 6 else 7
 		result.fest, result.flash = 13, 0
-		local wo = stage + result.versatz
 		-- ---------- Blase ----------
 		local druckt = ease(t, 0.08, 1.15)
 		local los = max(0, (t - START) / (FLUG - START))
@@ -316,7 +352,7 @@ function M.new(ctx)
 		if dead then return end
 		local t = jetzt
 		local w1, flug, still, ritt, unten, nach = t < FLUG, t >= FLUG and t < ALL, t >= ALL and t < RITT, t >= RITT and t < UNTEN, t >= UNTEN and t < EIN, t - EIN
-		local wo = stage + result.versatz
+		local wo = self.wo
 		Tl.vorladen = if t < AUS then cf else nil
 		for _, o in flaechen do o.dran = nil end
 		-- fuellt das Bild, ohne es zu verzerren (Seitenverhaeltnis a)
@@ -458,9 +494,12 @@ function M.new(ctx)
 			local x = (t - RITT) / (UNTEN - RITT)
 			local R = 6
 			local vy = 0.27 -- Fluchtpunkt im Bild
-			farb(grund, rgb(10, 92, 212))
-			voll(grund, 420, 1.78, 1, 1.4)
-			rund(insel, 400, 0.62 + 0.25 * x + 2.1 * x ^ 3.2, 1, vy - 0.12 * x ^ 3, 0.05 * sin(t * 2) * travel)
+			if meer[1].p.CFrame == WEG then for _, m in meer do m.p.CFrame, m.p.Transparency = m.cf, 0 end end
+			for _, b in baenke do zeig(b.o, b.cf, b.g, b.g, 1) end
+			-- der Landeplatz glueht schon
+			local fleck = (46 + 6 * sin(t * 11)) * (0.6 + 0.4 * x)
+			farb(boden, rgb(255, 120, 40))
+			zeig(boden, stage * C(0, 0.6, 0) * FLACH, fleck, fleck, 0.9)
 			for i, e in ringe do
 				local u = (t - WOLKE[i] + 0.5) / 0.8
 				if u > 0 and u < 1 then
@@ -473,7 +512,7 @@ function M.new(ctx)
 			end
 			for i, o in loch do -- aeltere Wolkenringe weit draussen
 				local u = (t * 0.85 + i / 2) % 1
-				rund(o, 90 - 10 * i, gross * (0.75 + 2.6 * u ^ 2), 0.75 * ease(u, 0, 0.25) * (1 - ease(u, 0.75, 1)), vy * (1 - u), i * 2.4)
+				rund(o, 90 - 10 * i, gross * (0.75 + 2.6 * u ^ 2), 0.5 * ease(u, 0, 0.25) * (1 - ease(u, 0.75, 1)), vy * (1 - u), i * 2.4)
 			end
 			local bebt = 0.16 * travel
 			metOrt = V(bebt * sin(t * 47), bebt * sin(t * 59), 0)
@@ -498,7 +537,7 @@ function M.new(ctx)
 			end
 			for i, o in tunnel do
 				local u = (t * 1.5 + i / 2) % 1
-				rund(o, 14 - i, gross * (1.25 + 1.5 * u ^ 1.5), (0.5 + 0.35 * x) * ease(u, 0, 0.35) * (1 - ease(u, 0.6, 1)), vy * 0.4, i * 2.6)
+				rund(o, 14 - i, gross * (1.25 + 1.5 * u ^ 1.5), (0.38 + 0.35 * x) * ease(u, 0, 0.35) * (1 - ease(u, 0.6, 1)), vy * 0.4, i * 2.6)
 			end
 			for i, o in streifen do
 				local u = (t * 2.6 + i / 2) % 1
@@ -507,6 +546,8 @@ function M.new(ctx)
 			end
 			voll(glutrand, 3, 1.78, 0.5 + 0.35 * x + 0.12 * sin(t * 23))
 		end
+
+		if not ritt and meer[1].p.CFrame ~= WEG then for _, m in meer do m.p.CFrame, m.p.Transparency = WEG, 1 end end
 
 		-- ---------- Letzter Moment ----------
 		if unten then

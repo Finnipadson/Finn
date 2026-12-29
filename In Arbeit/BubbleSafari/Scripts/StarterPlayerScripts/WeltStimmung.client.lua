@@ -99,11 +99,11 @@ CS:GetInstanceAddedSignal("NeueWeltBewegt"):Connect(function(m) task.defer(neu, 
 CS:GetInstanceRemovedSignal("NeueWeltBewegt"):Connect(function(m) dinge[m] = nil end)
 RunService:BindToRenderStep("WeltStimmung", Enum.RenderPriority.Last.Value + 10, function() -- nach allen Kamera-Skripten
 	local ort = cam.CFrame.Position
-	local nr = 0
-	for i, w in WELTEN do if ort.Z >= w.von and ort.Z < w.bis then nr = i break end end
+	local nr, z = 0, cam:GetAttribute("StimmungZ") or ort.Z -- Enthuellungs-Szenen halten die Stimmung ihrer Welt fest
+	for i, w in WELTEN do if z >= w.von and z < w.bis then nr = i break end end
 	if nr > 0 and WELTEN[nr].ordner and not (workspace.Map:FindFirstChild("WeltPlus") and workspace.Map.WeltPlus:FindFirstChild(WELTEN[nr].ordner)) then nr = 0 end -- Aufwertung ausgebaut: alter Himmel
-	if nr ~= jetzt then wechsel(nr, math.abs(ort.Z - letzteZ) > 150) end
-	letzteZ = ort.Z
+	if nr ~= jetzt then wechsel(nr, math.abs(z - letzteZ) > 150) end
+	letzteZ = z
 	if nr > 0 then huelle.CFrame = CFrame.new(ort + cam.CFrame.LookVector * V(1, 0, 1) * 42) end
 	local t = os.clock()
 	local hell = false
