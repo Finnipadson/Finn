@@ -6,8 +6,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 B, H, FPS = 1440, 2560, 60
 # Spielzeit von, bis, Videosekunden (Tempo = Verhaeltnis); der Flug laeuft durchgehend, nur etwas schneller
-AB, START, SCHNELL, WIEDER, LETZT = 288.90, 297.75, 298.35, 303.0, 313.56
-STUECKE = [(AB, START, START - AB), (START, SCHNELL, .48), (SCHNELL, WIEDER, (WIEDER - SCHNELL) / 1.5), (WIEDER, WIEDER + .6, .48), (WIEDER + .6, LETZT, LETZT - WIEDER - .6)]
+AB, BLITZ, FLUG, WIEDER, LETZT = 288.90, 296.93, 298.05, 303.0, 313.56
+# Im weissen Blitz des Abschusses wird die Zeit uebersprungen, in der die Blase nicht im Bild ist (BLITZ -> FLUG)
+STUECKE = [(AB, BLITZ, BLITZ - AB), (FLUG, FLUG + .5, .5), (FLUG + .5, FLUG + 1.1, .48), (FLUG + 1.1, WIEDER, (WIEDER - FLUG - 1.1) / 1.5), (WIEDER, WIEDER + .6, .48), (WIEDER + .6, LETZT, LETZT - WIEDER - .6)]
 WELTEN = [("Kristall", 24), ("Tiefsee", 24), ("Schnee", 24), ("Gewitter", 24), ("Void", 24), ("Start", 54)]
 def lies_video(f, n=None, vf="null"):
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", "4", "-i", f, "-map", "0:v:0", "-vf", vf, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE); i = 0
@@ -33,7 +34,7 @@ def spielzeit(v):
     for i, (a, b, d) in enumerate(STUECKE):
         if v < d or i == len(STUECKE) - 1:
             x = v / d
-            if i in (1, 3): r0, r1 = (1, 1.5) if i == 1 else (1.5, 1); r0, r1 = r0 * d / (b - a), r1 * d / (b - a); return a + (b - a) * (r0 * x + (r1 - r0) * x * x / 2) / ((r0 + r1) / 2)
+            if i in (2, 4): r0, r1 = (1, 1.5) if i == 2 else (1.5, 1); r0, r1 = r0 * d / (b - a), r1 * d / (b - a); return a + (b - a) * (r0 * x + (r1 - r0) * x * x / 2) / ((r0 + r1) / 2)
             return a + (b - a) * x
         v -= d
 if __name__ == "__main__":
@@ -65,9 +66,10 @@ if __name__ == "__main__":
              (n1, ges, "BUBBLE SAFARI", 1080, .27, GELB), (n1, ges, "COMING\nSOON", 1160, .47, None)]
     ton = []
     for s, (a, b, d) in enumerate(STUECKE):
+        laut = "1" if s == 0 else "8" if s < len(STUECKE) - 1 else "max(1,8-4.7*t)"  # Flugwind ist in der Aufnahme fast unhoerbar
         ende = s == len(STUECKE) - 1; b2 = b + (ges - n1) / FPS if ende else b; d2 = d + (b2 - b); a1, b1 = a - versatz, b2 - versatz; pad = max(0, -a1)
-        ton.append(f"[1:a:0]atrim={max(a1, 0)}:{b1},asetpts=PTS-STARTPTS,atempo={(b2 - a) / d2:.5f},aresample=48000,aformat=channel_layouts=stereo,adelay={int(pad * 1000)}:all=1,apad,atrim=0:{d2:.5f}" + (f",afade=t=out:st={d2 - 1.1}:d=1.1" if ende else "") + f"[t{s}]")
-    ton = ";".join(ton) + ";" + "".join(f"[t{s}]" for s in range(len(STUECKE))) + f"concat=n={len(STUECKE)}:v=0:a=1,alimiter=limit=0.89:level=false[a]"
+        ton.append(f"[1:a:0]atrim={max(a1, 0)}:{b1},asetpts=PTS-STARTPTS,atempo={(b2 - a) / d2:.5f},aresample=48000,aformat=channel_layouts=stereo,volume='{laut}':eval=frame,adelay={int(pad * 1000)}:all=1,asetpts=N/SR/TB,apad,atrim=0:{d2:.5f}" + (f",afade=t=out:st={d2 - 1.1}:d=1.1" if ende else "") + f"[t{s}]")
+    ton = ";".join(ton) + ";" + "".join(f"[t{s}]" for s in range(len(STUECKE))) + f"concat=n={len(STUECKE)}:v=0:a=1[haupt];[1:a:0]atrim={BLITZ - versatz}:{FLUG - versatz},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=0.1:d=1.0,adelay={int((BLITZ - AB) * 1000)}:all=1,asetpts=N/SR/TB,apad,atrim=0:{ges / FPS}[knall];[haupt][knall]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=false[a]"
     aus = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{B}x{H}", "-r", "60", "-i", "-", "-i", q + "/zton.mp4", "-filter_complex", ton, "-map", "0:v", "-map", "[a]", "-t", str(ges / FPS),
         "-c:v", "libx264", "-threads", "10", "-preset", "fast", "-crf", "18", "-maxrate", f"{int(28.4 * 8000 / (ges / FPS)) - 200}k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "unsharp=5:5:0.4,scale=out_color_matrix=bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", ziel], stdin=subprocess.PIPE)
     def bilder():
@@ -87,6 +89,9 @@ if __name__ == "__main__":
         stoss = [nr - s for s in schnitte if 0 <= nr - s < 24]
         if stoss:
             z = 1 + .06 * np.exp(-stoss[-1] / 6); w, h = B / z, H / z; b = np.asarray(Image.fromarray(b).resize((B, H), Image.BILINEAR, box=((B - w) / 2, (H - h) / 2, (B + w) / 2, (H + h) / 2)))
+        bs = nr - round((BLITZ - AB) * FPS)  # weisser Blitz ueber dem Schnitt
+        if -6 <= bs < 40:
+            x = (bs + 6) / 6 if bs < 0 else 1 if bs < 3 else float(np.exp(-(bs - 3) / 7)); b = (b * (1 - x) + 255 * x).astype(np.uint8)
         bild = b.copy()
         for von, bis, text, breite, y, farbe in TEXTE:
             if not von <= nr < bis: continue
