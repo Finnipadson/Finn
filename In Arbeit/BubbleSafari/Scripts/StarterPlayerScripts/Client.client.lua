@@ -573,31 +573,6 @@ R.TrainingTick.OnClientEvent:Connect(function(plus)
 	if k then weltZahl(k.Position + Vector3.new(0, 7, 0), "+" .. D.format(plus) .. " XP", rgb(130, 220, 255)) end
 end)
 
--- Schild am Trainingsplatz: Wegweiser zum Geraeteladen (nur fuer diesen Spieler)
-do
-	local schild = TrainOrdner and TrainOrdner:FindFirstChild("AufwertenSchild")
-	if schild then
-		local bb = neu("BillboardGui", { Size = UDim2.fromOffset(280, 80), StudsOffset = Vector3.new(0, schild.Size.Y / 2 + 2, 0), MaxDistance = 70, LightInfluence = 0, Parent = schild })
-		local zeile1 = text({ Size = UDim2.fromScale(1, 0.5), Text = "", Parent = bb })
-		local zeile2 = text({ Size = UDim2.fromScale(1, 0.5), Position = UDim2.fromScale(0, 0.5), Text = "", TextColor3 = rgb(255, 220, 80), Parent = bb })
-		local function zeigen()
-			local st = spieler:GetAttribute("Blasebalg") or 1
-			local n = D.Blasebaelge[st + 1]
-			if n then
-				local genug = (spieler:GetAttribute("Geld") or 0) >= n.preis
-				zeile1.Text = if genug then "Neues Gerät!" else n.name
-				zeile2.Text = if genug then "Kauf es im Geräteladen" else "$" .. D.format(n.preis) .. " im Geräteladen"
-			else
-				zeile1.Text = D.Blasebaelge[st].name
-				zeile2.Text = "Höchste Stufe"
-			end
-		end
-		spieler:GetAttributeChangedSignal("Blasebalg"):Connect(zeigen)
-		spieler:GetAttributeChangedSignal("Geld"):Connect(zeigen)
-		zeigen()
-	end
-end
-
 local function konfetti()
 	local farben = { rgb(255, 120, 170), rgb(255, 215, 60), rgb(120, 220, 255), rgb(140, 255, 140), rgb(200, 150, 255) }
 	for i = 1, 40 do

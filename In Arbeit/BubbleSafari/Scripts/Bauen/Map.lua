@@ -1757,21 +1757,7 @@ end
 -- ===== Trainingsplatz: 4 Trainingsgeraete =====
 -- DANACH Bauen/TrainingBauen.lua ausfuehren (Plaetze + Modelle). Server: Spieler im TrainKreis trainiert, Attribute Nutzer/Stufe.
 do
-	local T = ordner("Training", Hub)
-	if DEKO then
-		-- Aufwerten-Schild am Eingang (Prompt: Server, Anzeige mit eigenem Preis: Client)
-		local sv = DEKO:FindFirstChild("AusbauSchild")
-		if sv then
-			local s = sv:Clone()
-			s.Name = "AufwertenSchild"
-			s.Size = s.Size * 0.9
-			local sp = V(50.5, 0.3, -44)
-			s.CFrame = CFrame.lookAt(sp, sp + V(0, 0, 1)) * CF(0, s.Size.Y / 2, 0)
-			s.CanCollide = true
-			s.CanQuery = true
-			s.Parent = T
-		end
-	end
+	ordner("Training", Hub)
 end
 -- Wahrzeichen: Voxel-Blasenstab (Vorlage BS_Deko.Blasenstab); Seifenfilm schimmert, Blasen entstehen im Ring (Client)
 local function blasenstabVoxel()

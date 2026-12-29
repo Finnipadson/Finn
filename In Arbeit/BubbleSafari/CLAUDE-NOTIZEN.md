@@ -327,7 +327,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Idee:** ins Horn pusten → Blase hebt Gewichte im Glasrohr → Stufe auf = Glocke läutet. Ersetzt die 4 Riesen-Blasebälge. Im Code/Spielstand heißt es weiter `Blasebalg`/`D.Blasebaelge` (Index = Stufe, Reihenfolge nie ändern; alte Stände 1–3 bleiben gültig).
 - **Stufen (Preis / XP pro Pusten):** Holz 0/2, Kupfer 2,5K/8, Pilz 60K/20, Eis 500K/35, König 5M/55, Lava 40M/80, Kristall 250M/110, Overcharge 1,5B/150, Cosmic 10B/200, Divine 75B/260. Ab Stufe 4 sind das Startwerte, noch nicht im echten Spiel erprobt.
 - **Modell:** `Blender/BubbleSafari/Trainingsgeraet/trainingsgeraet_build.py -- alle export` → FBX (Modell 109978100956257), Palette (Bild 126730580086288) und `ReplicatedStorage/TrainingsDaten.lua` (Maße, erzeugt, nicht von Hand ändern). Neues FBX per PATCH auf dieselbe AssetId.
-- **Einbau (Edit-Modus):** `Map.lua` baut nur Ordner + `AufwertenSchild`, DANACH `Bauen/TrainingBauen.lua`: legt `ReplicatedStorage.TrainingsModelle` (Stufe1..10) und die Plätze `Maschine1..4` (nur `TrainKreis` + Attribute `Nutzer`/`Stufe`) an.
+- **Einbau (Edit-Modus):** `Map.lua` baut nur den Ordner, DANACH `Bauen/TrainingBauen.lua`: legt `ReplicatedStorage.TrainingsModelle` (Stufe1..10) und die Plätze `Maschine1..4` (nur `TrainKreis` + Attribute `Nutzer`/`Stufe`) an.
 - **Client:** `TrainingsGeraet.lua` baut + bewegt ein Gerät (Glas, Blase, Anzeige-Felder und Kollision sind eigene Teile), `TrainingsPlatz.client.lua` wählt die Stufe (frei = eigene, besetzt = die des Nutzers), stellt die eigene Figur vors Horn und lässt alle Trainierenden pusten.
 - **Töne:** `UI/trainingston.py` → `UI/training/training.ogg` = Audio 75523653079876 (4 Plätze à 3 s: pusten, glocke, feld, aufwerten).
 - Trainingsleiste sitzt jetzt immer über dem Rucksack (vorher lag sie bei 2 Reihen darauf).
@@ -335,7 +335,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Geräteladen + Verkaufen im Tiere-Fenster (22.12.2026)
 - **Geräteladen** ersetzt den Verkaufsstand am Platz (−34, 0, −78): `Hub/GeraeteStand`. Konzept `Konzepte/shop-geraeteladen.webp`, Bau `Blender/_Skripte/voxelladen_geraete.py` → Modell 131926832443996, Palette 128098073799435. Aufstellen im Edit-Modus: `Bauen/GeraeteLadenBauen.lua` NACH `Map.lua`.
-- **Kaufen nur noch dort:** `GeraeteLaden.client.lua` (eigene ScreenGui `GeraeteUI`, 3D-Bühne + 10 Karten), Remote `GeraetKaufen(i)`; der Server nimmt nur die nächste Stufe an. Der Prompt am `AufwertenSchild` ist weg, das Schild ist jetzt Wegweiser („Neues Gerät!“, sobald das Geld reicht), über dem Laden erscheint derselbe Hinweis.
+- **Kaufen nur noch dort:** `GeraeteLaden.client.lua` (eigene ScreenGui `GeraeteUI`, 3D-Bühne + 10 Karten), Remote `GeraetKaufen(i)`; der Server nimmt nur die nächste Stufe an. Das `AufwertenSchild` am Trainingsplatz ist seit 29.12.2026 ganz weg (Userwunsch: Geräte verbessert man im Laden); der Hinweis „Neues Gerät!“ erscheint nur noch über dem Laden.
 - `TrainingsGeraet.schaustueck(stufe)` = stilles Modell für Laden-Podest und Kauffenster (Pivot unten Mitte, Attribute `Hoehe`/`Breite`).
 - `LadenAnimation.client.lua` → `geraeteLaden`: Horn pustet alle 4 s eine Blase, Glocke, Zahnräder, Podest mit dem nächsten kaufbaren Gerät.
 - **Verkaufen:** Fenster `MeineTiere` hat zwei Reiter (`Inhalt.Seite1`/`Seite2`). Rucksack voll → „!“ am Tiere-Knopf, und der Knopf öffnet gleich „Verkaufen“.
