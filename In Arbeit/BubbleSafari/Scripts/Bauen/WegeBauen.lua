@@ -15,6 +15,8 @@ local RECHTECKE = { -- x1, x2, z1, z2
 for _, cx in { -100, -28, 44, 116 } do table.insert(RECHTECKE, { cx - 5, cx + 5, -116, -113 }) end -- Eingaenge der Gehege
 local KREISE = { { -32, -40, 16 }, { -34, -78, 16, -92 }, { 32, -56, 14 } } -- x, z, Radius, (kleinstes z); in 2-Stud-Stufen
 
+local OFFEN = { { -101, -87, -90, -86 } } -- hier geht es ohne Kante auf fremden Boden weiter (Schneeplatte)
+
 local Map = workspace.Map
 local Wege = Map.Wege
 local NX, NZ = (X2 - X1) / Q, (Z2 - Z1) / Q
@@ -52,16 +54,24 @@ end
 local function istWeg(i, j) -- ausserhalb des Rasters (Talwand, Wurfdeck, Gehege) = wie der Rand selbst: dort keine Kante
 	return weg[k(math.clamp(i, 0, NX - 1), math.clamp(j, 0, NZ - 1))] == true
 end
-local function nah(i, j, d, was)
-	for b = -d, d do for a = -d, d do if istWeg(i + a, j + b) == was then return true end end end
+local function nah(i, j, d)
+	for b = -d, d do for a = -d, d do if istWeg(i + a, j + b) then return true end end end
+	return false
+end
+local offen = {}
+for _, r in OFFEN do
+	for j = (r[3] - Z1) / Q, (r[4] - Z1) / Q - 1 do for i = (r[1] - X1) / Q, (r[2] - X1) / Q - 1 do offen[k(i, j)] = true end end
+end
+local function nichts(i, j) -- Randreihe nur dort, wo wirklich Wiese anfaengt
+	for b = -2, 2 do for a = -2, 2 do if not istWeg(i + a, j + b) and not offen[k(i + a, j + b)] then return true end end end
 	return false
 end
 local art = {} -- 1 Pflaster, 2 Randreihe, 3 Bordstein
 for j = 0, NZ - 1 do
 	for i = 0, NX - 1 do
 		local id = k(i, j)
-		if weg[id] then art[id] = if nah(i, j, 2, false) then 2 else 1
-		elseif nah(i, j, 3, true) then art[id] = 3 end
+		if weg[id] then art[id] = if nichts(i, j) then 2 else 1
+		elseif not offen[id] and nah(i, j, 3) then art[id] = 3 end
 	end
 	if j % 20 == 0 then task.wait() end
 end
@@ -106,7 +116,7 @@ for j = 0, NZ - 1 do
 			zahl[a] += 1
 			local x1, x2, z1, z2 = X1 + i * Q, X1 + (i + w) * Q, Z1 + j * Q, Z1 + (j + h) * Q
 			if a == 1 then
-				bild(stein("Pflaster", x1, x2, z1, z2, 0.4, Color3.fromRGB(190, 172, 140)), PFLASTER, N.Top, 8, (x1 - X1) % 8, (z1 - Z1) % 8) -- Muster laeuft ueber alle Stuecke weiter
+				bild(stein("Pflaster", x1, x2, z1, z2, 0.4, Color3.fromRGB(190, 172, 140)), PFLASTER, N.Top, 8, (X2 - x2) % 8, (Z2 - z2) % 8) -- Muster laeuft ueber alle Stuecke weiter (Oberseite zaehlt ab der +X/+Z-Kante)
 			elseif a == 2 then
 				bild(stein("Randreihe", x1, x2, z1, z2, 0.45, Color3.fromRGB(150, 130, 100)), BORD, N.Top, 2, 0, 0, Color3.fromRGB(235, 205, 160))
 			else

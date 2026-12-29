@@ -732,7 +732,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Gebaut (29.12.2026):** Blender `../Blender/_Skripte/voxel_gehege_looks.py` (Voxel 0,4; Vergleich mit Vorlage: `gehege_vergleich.py`) → Modell 98257411438516, Palette 132692269200146. `Bauen/GehegeLooksVorlagen.lua` (Edit) legt `Stein/Silber/Gold_Tor/_PfostenA/_PfostenB/_Feld` in `BS_Deko` ab (Attribut `Mitte`). `Daten.lua`: `GEHEGE_LOOKS`, `gehegeLook(plaetze)` (6/8 Holz, 10/12 Stein, 14/16 Silber, 18/20 Gold), `zaunBauen` wählt selbst, `torBauen` tauscht Tor + Namensschild-Platz + `TorPfosten`. Server: `lookFeier` (Teile wachsen aus dem Boden, Glitzer) nur beim Kauf. 45–57 Teile je Gehege statt 131.
 - **Test:** Attribute `TestStand`="Rosenpfau" (nichts wird gespeichert), dann `DevPlaetze`=6, `DevGeld`; ans `AusbauSchild` stellen, Taste E. Der ProximityPrompt reagiert nur, wenn das Schild im Kamerabild ist.
 
-## Wege am Spawn aus einem Guss (29.12.2026, Sichtprüfung + Speichern in Studio noch offen)
+## Wege am Spawn aus einem Guss (29.12.2026, geprüft und gespeichert)
 - `Bauen/WegeBauen.lua` (Edit, zuletzt ausführen, beliebig oft): Rechtecke + Kreise → 0,5-Stud-Raster → `Wege/Netz` mit `Pflaster` (oben 0,4), `Randreihe` (0,45), `Bordstein` (0,75, 1,5 breit) an jeder Außenkante. Kreuzungen bleiben von selbst offen; neuer Weg = Zeile in `RECHTECKE`. Räumt auch Pflanzen von den Wegen.
 - Alter Fehler: am Hauptweg links lagen zwei zu lange Bordsteine übereinander und versperrten die Seitenwege.
 - Schönere Muster liegen in `Texturen/wege/` (`wege_neu.py`), noch nicht hochgeladen: Ordner ist in Studio nicht freigegeben (Assistant Settings → MCP Permissions → Local file access).
+- `OFFEN` = Stelle, an der der Weg ohne Kante auf fremden Boden übergeht (Schneeplatte am Winterplatz).
+- Falle: Texturen auf der Oberseite zählen ab der +X/+Z-Kante. Durchgehendes Muster über mehrere Teile: `Offset = (Bezug - Max-Kante) % Kachel`.
+- Falle: Ist das Studio-Fenster minimiert, zeigen Testbilder nur die Oberfläche auf Schwarz (oder laufen in den Timeout). Kein Spielfehler.
