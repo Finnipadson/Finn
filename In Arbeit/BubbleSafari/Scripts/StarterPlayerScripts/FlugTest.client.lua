@@ -29,10 +29,10 @@ local function knopf(name, breit, x, farbe, fn, zeile)
 end
 
 local laeuft, abbruch = false, false
-local testWeite, testStart, testDauer
+local testWeite, testStart, testDauer, testZone, testSchnell
 local function resBauen()
 	local weite = testWeite or 900
-	return { zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = weite, drift = 12, dauer = testDauer or D.flugDauer(weite) / TEMPO[wahl.tempo], spezial = if wahl.art ~= "normal" then wahl.art else nil }
+	return { zone = testZone or "gut", schnell = testSchnell, quali = "TEST", multi = if testZone == "max" then 5 elseif testZone == "perfekt" then 3 else 1, serie = 0, glueck = 1, weite = weite, drift = 12, dauer = testDauer or D.flugDauer(weite) / TEMPO[wahl.tempo], spezial = if wahl.art ~= "normal" then wahl.art else nil }
 end
 local function einmal(ganz)
 	local T = _G.BubbleTest
@@ -118,15 +118,15 @@ local function starten(ganz)
 	T.zurueck()
 	laeuft = false
 end
--- auch von aussen startbar: Attribut "FlugTest" am Spieler = "divine ganz 0.25 900" (Blase, "ganz" oder "flug", Zeitlupe, Weite)
+-- auch von aussen startbar: Attribut "FlugTest" am Spieler = "normal ganz 0.25 900 1 max schnell" (Blase, "ganz" oder "flug", Zeitlupe, Weite, Zaehler, Trefferzone, Schnellmodus)
 spieler:GetAttributeChangedSignal("FlugTest"):Connect(function()
 	local w = string.split(spieler:GetAttribute("FlugTest") or "", " ")
 	if not w[2] then return end
-	wahl.art, testWeite = w[1], tonumber(w[4])
+	wahl.art, testWeite, testZone, testSchnell = w[1], tonumber(w[4]), w[6], w[7] == "schnell"
 	FlugRegler.zeitlupeSetzen(tonumber(w[3]) or 1)
 	starten(w[2] == "ganz")
 	FlugRegler.zeitlupeSetzen(LUPE[wahl.lupe])
-	testWeite = nil
+	testWeite, testZone, testSchnell = nil, nil, nil
 end)
 for _, a in ARTEN do
 	knopf("TEST " .. a[2] .. " FLIGHT", 234, 8, a[3], function()

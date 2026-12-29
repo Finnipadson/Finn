@@ -10,6 +10,7 @@ local SPEZIAL = { overcharge = require(RS:WaitForChild("Overcharge")), cosmic = 
 local FlugRegler, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugDaten"))
 local Buehne = require(RS:WaitForChild("Buehne"))
 local zeigen = RS:WaitForChild("Remotes"):WaitForChild("PusteZeigen")
+local PusteWucht = require(RS:WaitForChild("PusteWucht"))
 local ich = Players.LocalPlayer
 local WEITE = 220 -- weiter weg nichts animieren (Handy)
 
@@ -117,6 +118,7 @@ zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, spezial, weite, d
 			if fehler ~= "weg" then error(fehler, 0) end
 			return
 		end
+		if not modul then PusteWucht.fremd(f.hrp, zone) end
 		fliegen(p, b, innen, regler, groesse, weite, drift, dauer)
 	end)
 	if not ok then warn("Mitspieler-Blase:", err) end

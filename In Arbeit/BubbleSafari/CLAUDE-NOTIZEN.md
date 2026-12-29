@@ -226,6 +226,16 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - MAX: Aura, Licht und Funken schwächer, Kamera näher, sonst war die Figur nicht zu sehen.
 - Testen: Figur mehrfach klonen, `PusteFigur.neu(klon)`, `lauf.start` festhalten → alle Phasen als Standbild-Reihe. Dafür eine eigene `Camera` als `CurrentCamera` setzen (Spiel hält sein altes Kamera-Objekt fest), danach Play neu starten. Noch nicht mit zwei echten Spielern getestet, nur mit einer Kopie des Mitspieler-Skripts an der eigenen Figur; R6 ungetestet.
 
+## Wucht beim normalen Pusten: `PusteWucht.lua` (29.12.2026)
+- Gestaffelt nach Treffer, reine Darstellung: SCHWACH nichts, GUT etwas Wind + kleine Staubwelle, PERFEKT nahe Kamera, Sog, Brocken, Druckwelle, MAX echter Dunkelhimmel mit Blitzen, alles kreist zur Blase, Stille (ab `lauf.voll`), Knall. Dauer unverändert (Zeiten aus `PusteFigur`), neu ist nur `HALT`: so lange bleibt die Kamera beim Knall am Deck stehen (`regler.halt`, gelesen in `FlugKamera`), dann jagt sie der Blase nach.
+- Ersetzt die alten goldenen Ringe, Aura, Bodenring und den gelben Farbstich. Läuft in eigenem RenderStep, räumt sich selbst auf (auch bei Tod). Dunkelheit = echte Lighting-Werte, werden genau im Blitz zurückgesetzt, weil danach `WeltStimmung` dieselben Werte schreibt.
+- Stellschrauben oben im Modul: `KAMERA` (Zeit als Anteil von `lauf.voll`), `HALT`, `UEBERGABE`, `STARK`. Ton: `UI/pustewucht.py` → 89692776950979 (4 Plätze zu 4,5 s), abgespielt in `PusteTon.wucht`; Blitzzeiten (1,48 und 2,53 s) stehen in beiden Dateien.
+- Mitspieler sehen/hören nur Staubwelle (`fremd`) und Knall. Schild über der eigenen Figur (Rebirth) wird jetzt von `Buehne.anzeigen` mit ausgeblendet.
+- Test: `FlugTest` = `normal ganz 1 90 <Zähler> max|perfekt|gut|schwach [schnell]`; echtes Pusten: Attribut `TestZeiger` 0.5 (MAX) / 0.56 (PERFEKT) + Taste E auf der Linie.
+- Getestet: alle vier Treffer, Schnellmodus, hochkant iPhone-16-Pro-Simulator (60 Bilder/s, längstes 32,5 ms am PC), ruhige Kamera + wenig Blitz, Tod mitten drin, voller Durchlauf bis zur Enthüllung. OFFEN: echtes Handy, zwei echte Spieler, Ton nach Gehör.
+- Place-Version 349 gespeichert, nicht veröffentlicht.
+- Als Nächstes geplant: OVERCHARGE, dann TORNADO, COSMIC, DIVINE groß umbauen (evtl. als Update nach dem Start).
+
 ## Regie der Spezialanimationen: `Buehne.lua` (22.12.2026, Überarbeitung von OVERCHARGE, TORNADO, COSMIC)
 - `ReplicatedStorage/Buehne.lua` steuert für den eigenen Spieler Kamera (Liste `KAMERA`: Zeit, Winkel, Abstand, hoch, Blick vor/hoch, Neigung, Blickfeld; ein Eintrag muss genau bei `knall` liegen), Schattenriss-Bild beim Knall, leise Umgebung, HUD aus, Tor weg, Aufräumen, Übergabe an den Flug. Jede Animation gibt in `eigen(o)` nur einen Plan mit. DIVINE BREATH nutzt die Bühne NICHT und blieb unverändert.
 - **Einstellungen:** „Ruhige Kamera“ (`KameraRuhig`) und „Weniger Lichtblitze“ (`WenigBlitz`), gespeichert in `Einstellungen`, am Client als Attribute am Spieler. Ruhig = eine feste Kamera (`ruhe`), wenig Blitz = kein Schattenriss, Licht stark gedämpft. Gilt nicht für DIVINE BREATH.

@@ -75,7 +75,7 @@ function B.anzeigen(ausser)
 			for _, f in g:GetChildren() do if f:IsA("GuiObject") and f.Visible then table.insert(liste, { f, "Visible" }) end end
 		end
 	end
-	for _, ort in { workspace:FindFirstChild("Map"), Players.LocalPlayer.PlayerGui } do
+	for _, ort in { workspace:FindFirstChild("Map") or workspace, Players.LocalPlayer.PlayerGui, Players.LocalPlayer.Character } do -- auch das Schild ueber der eigenen Figur
 		for _, s in ort:GetDescendants() do if s:IsA("BillboardGui") and s.Enabled and s ~= ausser then table.insert(liste, { s, "Enabled" }) end end
 	end
 	return function(an) for _, x in liste do if x[1].Parent then x[1][x[2]] = an end end end

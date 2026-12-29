@@ -1173,6 +1173,8 @@ local function partikel(eltern, props)
 	return e
 end
 
+local PusteWucht = require(RS:WaitForChild("PusteWucht"))
+task.spawn(PusteWucht.laden)
 -- Puste-Animation. Gibt (blase, innen, position) zurueck; die Blase uebernimmt danach sequenz().
 local function pusteAnimation(res)
 	kameraArt = res.spezial or "normal"
@@ -1216,39 +1218,19 @@ local function pusteAnimation(res)
 	local regler
 	local vorne = hrp.CFrame.LookVector
 	local funkenRein -- MAX: goldene Funken fliegen in die Blase (Storyboard MAX Panel 3)
-	local wirbel = {}
 	if episch then
 		funkenRein = neu("ParticleEmitter", { Rate = 0, Shape = Enum.ParticleEmitterShape.Sphere, ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
 			Speed = NumberRange.new(3, 6), Lifetime = NumberRange.new(0.4, 0.6), LightEmission = 1, Color = ColorSequence.new(rgb(255, 220, 100)),
 			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) }), Texture = "rbxasset://textures/particles/sparkles_main.dds", Parent = blase })
-		-- zwei goldene Wirbelringe um die Figur (Storyboard MAX Panel 2)
-		for r = 1, 2 do
-			local ring = Instance.new("Model")
-			for k = 0, 17 do
-				local w = k / 18 * math.pi * 2
-				neu("Part", { Size = Vector3.new(0.35, 0.18, 0.9), CFrame = CFrame.new(math.cos(w) * 3.6, 0, math.sin(w) * 3.6) * CFrame.Angles(0, -w, 0), Material = Enum.Material.Neon,
-					Color = if r == 1 then rgb(255, 215, 90) else rgb(255, 245, 190), Transparency = 0.25, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false, Parent = ring })
-			end
-			ring.WorldPivot = CFrame.new()
-			ring.Parent = seqOrdner
-			table.insert(wirbel, ring)
-		end
-		task.spawn(function()
-			local mitteCF = CFrame.new()
-			while wirbel[1] and wirbel[1].Parent do
-				local t = os.clock()
-				for r, ring in wirbel do
-					local neig = if r == 1 then 18 else -24
-					ring:PivotTo(CFrame.new(hrp.Position + Vector3.new(0, -1.2 + r * 1.1 + math.sin(t * 3 + r) * 0.4, 0)) * CFrame.Angles(math.rad(neig), t * (if r == 1 then 4 else -5), 0) * mitteCF)
-				end
-				RunService.RenderStepped:Wait()
-			end
-		end)
 	end
 	-- Kamera: schraeg von vorne rechts auf Gesicht + Stab
 	cam.CameraType = Enum.CameraType.Scriptable
 	local function kameraVorne(abstand, hoehe, seite)
 		return CFrame.lookAt(head.Position + vorne * abstand + hrp.CFrame.RightVector * seite + Vector3.new(0, hoehe, 0), head.Position + vorne * 3.5)
+	end
+	if episch or perfekt then -- freie Sicht von Anfang an; der Treffertext bleibt stehen
+		if not flugAnzeigen then flugAnzeigen = Buehne.anzeigen() flugAnzeigen(false) end
+		if perfekt and grossJetzt and grossJetzt.Parent then grossJetzt.Visible, grossJetzt.Position = true, UDim2.fromScale(0.5, 0.16) end
 	end
 	-- Effekte fuer PERFEKT/MAX
 	local effekte = {}
@@ -1257,7 +1239,7 @@ local function pusteAnimation(res)
 		a.Parent = hrp
 		table.insert(effekte, a)
 		table.insert(effekte, partikel(a, {
-			Rate = if episch then 45 else 25, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180),
+			Rate = if episch then 22 else 25, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180),
 			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) }), LightEmission = 1,
 			Color = ColorSequence.new(if episch then rgb(255, 215, 90) else rgb(140, 255, 160)), Texture = "rbxasset://textures/particles/sparkles_main.dds",
 		}))
@@ -1265,36 +1247,17 @@ local function pusteAnimation(res)
 			local licht = neu("PointLight", { Color = rgb(255, 210, 110), Range = 18, Brightness = 0, Parent = hrp })
 			table.insert(effekte, licht)
 			TweenService:Create(licht, TweenInfo.new(0.8), { Brightness = 1.2 }):Play()
-			-- goldene Aura-Kugel (pulsiert) + Lichtring am Boden
-			local aura = neu("Part", { Name = "Aura", Shape = Enum.PartType.Ball, Size = Vector3.one * 2, CFrame = hrp.CFrame, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false,
-				Material = Enum.Material.Neon, Color = rgb(255, 205, 80), Transparency = 1, Parent = seqOrdner })
-			table.insert(effekte, aura)
-			TweenService:Create(aura, TweenInfo.new(0.6, Enum.EasingStyle.Back), { Size = Vector3.one * 9, Transparency = 0.93 }):Play()
-			task.spawn(function()
-				while aura.Parent do
-					aura.CFrame = hrp.CFrame
-					aura.Transparency = 0.93 + 0.03 * math.sin(os.clock() * 8)
-					RunService.RenderStepped:Wait()
-				end
-			end)
-			local ring = neu("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 3, 3), CFrame = CFrame.new(hrp.Position - Vector3.new(0, 2.7, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-				Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.Neon, Color = rgb(255, 225, 120), Transparency = 0.3, Parent = seqOrdner })
-			table.insert(effekte, ring)
-			TweenService:Create(ring, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = Vector3.new(0.15, 12, 12), Transparency = 0.6 }):Play()
-			table.insert(effekte, partikel(a, { -- Wind-Wirbel
-				Rate = 25, Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(6, 10), SpreadAngle = Vector2.new(40, 180),
-				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 0.6) }), LightEmission = 0.6,
-				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1) }),
-				Color = ColorSequence.new(rgb(255, 250, 230)), Acceleration = Vector3.new(0, 6, 0), RotSpeed = NumberRange.new(-200, 200),
-			}))
-			TweenService:Create(farbKorrektur, TweenInfo.new(0.8), { TintColor = rgb(255, 235, 200) }):Play()
-			grosserText("MAX!", "x" .. (res.multi or 5) .. " Glück", rgb(255, 215, 80))
+			grosserText("MAX!", "x" .. (res.multi or 5) .. " Glück", rgb(255, 215, 80)).Parent.Position = UDim2.fromScale(0.5, 0.16) -- oben, damit Figur und Blase frei bleiben
 		end
 	end
 	local D_END = if episch then 6.5 elseif res.zone == "schwach" then 3.5 else 5 -- beim Losfliegen waechst sie auf 7 (Flug-Groesse)
-	local lauf = pustFigur:spielen(res.zone, status.Einstellungen and status.Einstellungen.Schnell)
+	local lauf = pustFigur:spielen(res.zone, res.schnell or status.Einstellungen and status.Einstellungen.Schnell)
 	require(RS.PusteTon).pusten(pustFigur, res.zone, lauf, true)
 	regler = FlugRegler.neu({ art = "normal", blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = lauf.loesen, los = lauf.ende, eigen = true, groesse = 7, gold = episch })
+	local okW, wucht = pcall(PusteWucht.neu, { zone = res.zone, lauf = lauf, hrp = hrp, head = head, blase = blase, cam = cam, ordner = seqOrdner }) -- Sog, Himmel, Knall und Kamerafahrt je nach Treffer
+	if not okW then warn("PusteWucht:", wucht) wucht = nil end
+	local vorAb = PusteWucht.UEBERGABE[res.zone] or 0.95 -- so lange vor dem Abschuss uebernimmt die FlugKamera
+	regler.halt = PusteWucht.HALT[res.zone]
 	-- Zeitpunkte: lauf.luft (Luftholen), lauf.pust (Pusten), lauf.voll (fertig aufgepustet), lauf.abschuss (Flug beginnt)
 	local hauch = partikel(head, {
 		Rate = 0, Lifetime = NumberRange.new(0.3, 0.5), Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(12, 12),
@@ -1309,7 +1272,11 @@ local function pusteAnimation(res)
 		-- Kamera: anfangs naeher, bei MAX langsam herumfahren
 		-- Kamera von rechts (Stabseite); bei MAX langsam nach vorne herumfahren
 		local k = math.min(1, t / lauf.voll)
-		if t < lauf.abschuss - 0.95 then cam.CFrame = cam.CFrame:Lerp(if episch then kameraVorne(3 - 2 * k, 1.5 + 2 * k, 8.5 + 3 * k) else kameraVorne(3, 1.5, 10), 0.15) end
+		if t < lauf.abschuss - vorAb then
+			local cf, bf = nil, nil
+			if wucht then cf, bf = wucht.kamera(t) end
+			if cf then cam.CFrame, cam.FieldOfView = cf, bf else cam.CFrame = cam.CFrame:Lerp(kameraVorne(3, 1.5, 10), 0.15) end
+		end
 		-- Pusten: Blase waechst wackelnd am Ring
 		if t > lauf.pust then
 			hauch.Rate = 30
@@ -1324,7 +1291,7 @@ local function pusteAnimation(res)
 			if episch then blase.Color = Color3.fromHSV((t * 0.6) % 1, 0.6, 1) end
 			if funkenRein then funkenRein.Rate = if episch then 60 else 0 end
 			film.Transparency = 0.45 + 0.5 * p
-			if t >= lauf.abschuss - 0.95 then
+			if t >= lauf.abschuss - vorAb then
 				kamera = kamera or kameraFuehren(blase.Position, regler)
 				kamera(blase.Position, vorne)
 			end
@@ -1354,7 +1321,6 @@ local function pusteAnimation(res)
 	end
 	if funkenRein then funkenRein:Destroy() end
 	hauch:Emit(26) -- der letzte Pustimpuls
-	for _, ring in wirbel do ring:Destroy() end
 	-- Loesen: weisser Ring + Funken am Stab (Storyboard Panel 5)
 	do
 		local rp = ringMitte.Position
@@ -1370,12 +1336,10 @@ local function pusteAnimation(res)
 	local ziel = abflug
 	seiteWeg = false
 	if episch then -- Druckwelle, Wackeln, Konfetti
-		local welle = neu("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 2, 2), CFrame = CFrame.new(hrp.Position - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.Neon, Color = rgb(255, 225, 120), Transparency = 0.2, Parent = seqOrdner })
-		TweenService:Create(welle, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Size = Vector3.new(0.2, 40, 40), Transparency = 1 }):Play()
-		task.delay(0.8, function() welle:Destroy() end)
+		if not Buehne.kameraRuhig() then regler:schuetteln(1.3) end
 		konfetti()
-		grosserText("x" .. (res.multi or 5) .. " GLÜCK!", "MAX-Blase fliegt los!", rgb(255, 215, 80))
-	end
+		grosserText("x" .. (res.multi or 5) .. " GLÜCK!", "MAX-Blase fliegt los!", rgb(255, 215, 80)).Parent.Position = UDim2.fromScale(0.5, 0.16)
+	elseif perfekt and not Buehne.kameraRuhig() then regler:schuetteln(0.7) end
 	film.Transparency = 0.45
 	-- Aura, Licht und Funken der Figur klingen aus, statt mit dem Abschuss zu verschwinden
 	for _, e in effekte do

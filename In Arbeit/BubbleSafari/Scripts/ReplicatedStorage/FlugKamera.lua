@@ -117,6 +117,16 @@ function K:bild(pos, vorne, dt, rest)
 		local s = wack * 0.8 + luft
 		if s > 0.005 then cf *= CFrame.new(math.noise(t * 21, 1) * wack * 0.9 + math.noise(t * 2.6, 3) * luft * 2, math.noise(t * 21, 7) * wack * 0.9 + math.noise(t * 2.3, 9) * luft * 2, 0) * CFrame.Angles(0, 0, math.noise(t * 17, 4) * wack * 0.03) end
 	end
+	-- Grosser Knall (r.halt Sekunden): Kamera bleibt erst am Ort des Abschusses stehen, dann jagt sie der Blase nach
+	if rest and r and r.halt and not ruhig then
+		local m = weicher(stufe(a, r.halt, r.halt + 0.7))
+		if m < 1 then
+			self.steht = self.steht or cf
+			local z = wack * 0.8
+			local steht = self.steht * CFrame.new(math.noise(t * 21, 1) * z, math.noise(t * 21, 7) * z, 0) * CFrame.Angles(0, 0, math.noise(t * 17, 4) * z * 0.05)
+			cf = steht:Lerp(cf, m) + HOCH * (3 * math.sin(math.pi * math.sqrt(m))) -- im Bogen ueber die Figur hinweg
+		end
+	end
 	self.cam.CFrame = cf
 	-- Blickfeld: vorher enger, beim Abschuss auf, dann ruhig
 	local basis = d[5]
