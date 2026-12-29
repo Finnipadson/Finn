@@ -1,5 +1,5 @@
 """Teaser "SOON..." (Hochformat 2K = 1440x2560, 20 s) aus Studio-Aufnahmen in 1536x2752.
-Aufruf: python teaser_bauen.py <Ordner mit t7..t9.mp4> <FredokaOne.ttf> <ziel.mp4> [ton] [kurz]   (ohne "ton" = stumm, "kurz" = 12 s mit mehr Spawn)
+Aufruf: python teaser_bauen.py <Ordner mit t7..t9.mp4> <FredokaOne.ttf> <ziel.mp4> [ton] [kurz | songlang | songkurz]   (ohne "ton" = stumm, "kurz" = 12 s mit mehr Spawn)
 Aufnahmen: Szenen je 102 Bilder (39 Vorlauf), Start = letztes Magenta-Bild (Klappe). Siehe CLAUDE-NOTIZEN.md."""
 import subprocess, sys, os
 from concurrent.futures import ThreadPoolExecutor
@@ -20,6 +20,16 @@ PLAN = [("Start", 60, "Void", "Vulkan"), ("Tor", 45, "Kristall", "Void"), ("Schn
 if "kurz" in sys.argv[4:]:  # 12 s: erst Spawn und Laeden, dann durchs Tor in die Welten
     PLAN = [("Start", 45, "Void", "Vulkan"), ("Seifen", 30, "Kristall", "Void"), ("Trainer", 30, "Void", "Vulkan"), ("Index", 30, "Vulkan", "Wueste"), ("Kessel", 30, "Kristall", "Void"), ("Tor", 30, "Vulkan", "Kristall"),
             ("Kristall", 30, "Wueste", "Wiese"), ("Vulkan", 30, "Schnee", "Tiefsee"), ("Tiefsee", 30, "Wueste", "Ruinen"), ("Schnee", 30, "Vulkan", "Void"), ("Void", 45, "Wiese", "Schnee")]
+PULS, VOR, DROP = 15, 0, -1  # Schrift-Puls in Bildern, Versatz, Bild des Drops
+if "songlang" in sys.argv[4:] or "songkurz" in sys.argv[4:]:  # auf "Estilo Horizonte Diamante (Super Slowed)" geschnitten: Takt 2,9296 s, erster Takt bei 0,14 s
+    v = [("Start", 2, "Void", "Vulkan"), ("Seifen", 2, "Kristall", "Void"), ("Trainer", 2, "Void", "Vulkan"), ("Index", 2, "Vulkan", "Wueste"), ("Kessel", 2, "Kristall", "Void"), ("Tor", 2, "Vulkan", "Kristall"),
+         ("Wiese", 1, "Void", "Vulkan"), ("Pilzwald", 1, "Vulkan", "Wueste"), ("Sumpf", 1, "Kristall", "Void"), ("Wueste", 1, "Tiefsee", "Kristall")] if "songlang" in sys.argv[4:] else \
+        [("Start", 2, "Void", "Vulkan"), ("Seifen", 1, "Kristall", "Void"), ("Trainer", 1, "Void", "Vulkan"), ("Index", 1, "Vulkan", "Wueste"), ("Kessel", 1, "Kristall", "Void"), ("Tor", 2, "Vulkan", "Kristall")]
+    nach = [("Kristall", 1, "Wueste", "Wiese"), ("Vulkan", 1, "Schnee", "Tiefsee"), ("Tiefsee", 1, "Wueste", "Ruinen"), ("Schnee", 1, "Vulkan", "Void"), ("Gewitter", 1, "Wueste", "Schnee"), ("Ruinen", 1, "Kristall", "Tiefsee"), ("Void", 2, "Wiese", "Schnee")]
+    bild_bei = lambda viertel: round(FPS * (0.14 + 2.9296 / 4 * viertel)) if viertel else 0
+    PLAN, q = [], 0
+    for n, d, a, b in v + nach: PLAN.append((n, bild_bei(q + d) - bild_bei(q), a, b)); q += d
+    PULS, VOR, DROP = FPS * 2.9296 / 4, FPS * 0.14, bild_bei(sum(x[1] for x in v))
 GES = sum(p[1] for p in PLAN)
 
 def lade(name, n, b, h, ab=0):
@@ -64,7 +74,9 @@ for name, n, f1, f2 in PLAN:
         if z > 1.004:
             w, h = B / z, H / z
             b = np.asarray(Image.fromarray(b).resize((B, H), Image.BILINEAR, box=((B - w) / 2, (H - h) / 2, (B + w) / 2, (H + h) / 2)))
-        g = 1 + 0.05 * np.exp(-(nr % 15) / 3.5)
+        if 0 <= nr - DROP < 9 and DROP > 0:  # Blitz auf dem Drop
+            x = 0.75 * np.exp(-(nr - DROP) / 2.2); b = (b * (1 - x) + 255 * x).astype(np.uint8)
+        g = 1 + 0.05 * np.exp(-((nr - VOR) % PULS) / 3.5)
         if nr < 14: g *= 1 - np.exp(-nr / 2.6) * np.cos(nr * 0.55)  # Schrift ploppt auf
         ms, mr, sch = hole(max(g, 0.06))
         ganz = b.copy(); bild = ganz[OBEN:UNTEN].astype(np.float32) * (1 - sch)
@@ -76,4 +88,4 @@ for name, n, f1, f2 in PLAN:
         if rand: ganz[:rand] = 0; ganz[H - rand:] = 0
         aus.stdin.write(ganz.tobytes()); nr += 1
 aus.stdin.close(); aus.wait(); TON and os.remove(ZIEL + ".wav")
-print("fertig", nr, "Bilder")
+print("fertig", nr, "Bilder, Drop bei Bild", DROP, "Schnitte", schnitte)
