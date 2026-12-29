@@ -23,3 +23,10 @@
 **Technik:** Upload-Zeit steckt in der Video-Nummer (`id >> 32` = Unix-Zeit). Ohne Anmeldung kommt nach dem ersten Profil ein Puzzle; das löst nur der User. Einzelne Videos ansehen verlangt Anmeldung/Geburtsdatum, Profile gehen ohne.
 
 **Spiel Fishing Deeper (Roblox-API, 29.12.):** erstellt 18.12.2026, 482.351 Besuche, 970 Spieler gleichzeitig. Wie viel davon von TikTok kommt, ist nicht belegt.
+
+## Beispiele für epische Animationen (29.12.2026)
+Nur Vorschaubild/Text/Länge/Likes gelesen, Videos selbst nicht abgespielt (TikTok verlangt Anmeldung). Nur als Stil-Richtung, nichts kopieren.
+- Ei öffnen, Blockstil: https://www.tiktok.com/@lordbread_dev/video/7699852170287467828 (10 s), https://www.tiktok.com/@ropilot__ai/video/7704287325802482976 (24 s), https://www.tiktok.com/@jzma.studio/video/7720455817568259350 (35 s, Ei wird zur Mini-Sonne)
+- Enthüllung (Sol's RNG): https://www.tiktok.com/@unlouring/video/7546039589551508750 (86 s, 49,3K Likes), https://www.tiktok.com/@cosmycalk/video/7674778614138801426 (21 s)
+- Effekte: https://www.tiktok.com/@odc_vfx/video/7723881420313120033 (Wal, 18 s), https://www.tiktok.com/@oksitaine/video/7722914761297480982 (Drache, 42 s)
+- YouTube, Einzelbilder angesehen: https://www.youtube.com/watch?v=LQEfrqh30S8 (Pets Go: schwarz, Mond, Galaxie, Ei), https://www.youtube.com/watch?v=C3xMjie8lZs (Sol's RNG Luminosity)
