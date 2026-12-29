@@ -22,6 +22,14 @@ N.FARBE = {
 N.SELTEN = { -- Kartenfarben je Seltenheit
 	Gewoehnlich = rgb(122, 136, 168), Ungewoehnlich = rgb(72, 176, 74), Selten = rgb(48, 132, 236),
 	Episch = rgb(150, 76, 230), Legendaer = rgb(246, 166, 30), Mythisch = rgb(240, 74, 156),
+	Kosmisch = rgb(70, 52, 190), Geheim = rgb(44, 46, 58), Ewig = rgb(18, 186, 176), Goettlich = rgb(255, 214, 90),
+}
+N.SELTEN_VERLAUF = { -- laufender Farbverlauf der Pille bei der Enthuellung (Anfang = Ende, damit er endlos wirkt)
+	Mythisch = { rgb(255, 90, 170), rgb(150, 110, 255), rgb(80, 200, 255), rgb(255, 90, 170) },
+	Kosmisch = { rgb(60, 40, 180), rgb(130, 80, 255), rgb(40, 90, 220), rgb(60, 40, 180) },
+	Geheim = { rgb(24, 25, 34), rgb(92, 96, 116), rgb(40, 42, 54), rgb(24, 25, 34) },
+	Ewig = { rgb(16, 170, 170), rgb(90, 245, 215), rgb(40, 150, 230), rgb(16, 170, 170) },
+	Goettlich = { rgb(255, 196, 60), rgb(255, 246, 205), rgb(255, 222, 120), rgb(255, 196, 60) },
 }
 
 function N.neu(klasse, props, kinder)
@@ -73,6 +81,22 @@ function N.flaeche(props, farbe, r, kontur)
 	local f = neu("Frame", props, { N.ecke(r), N.rand(kontur or 3) })
 	local innen = neu("Frame", { Name = "Innen", Size = UDim2.new(1, 0, 1, -5), BackgroundColor3 = WEISS, BorderSizePixel = 0, ZIndex = 0, Parent = f }, { N.ecke(r), neu("UIGradient", { Rotation = 90, Color = verlauf(farbe) }) })
 	neu("Frame", { Name = "Glanz", Size = UDim2.new(1, -10, 0.42, 0), Position = UDim2.fromOffset(5, 4), BackgroundColor3 = WEISS, BackgroundTransparency = 0.8, BorderSizePixel = 0, Parent = innen }, { N.ecke(math.max(3, r - 4)) })
+	return f
+end
+-- Tierkarte in der Farbe ihrer Seltenheit; Kosmisch, Geheim und Goettlich bekommen dazu ein eigenes Muster
+function N.seltenKarte(props, selten, r, kontur)
+	local f = N.flaeche(props, N.SELTEN[selten], r, kontur)
+	if selten == "Kosmisch" then
+		f.Innen.UIGradient.Color = ColorSequence.new(rgb(104, 74, 236), rgb(30, 18, 96))
+		for i = 1, 9 do -- kleine Sterne
+			neu("Frame", { Name = "Stern", Size = UDim2.fromOffset(2 + i % 3, 2 + i % 3), Position = UDim2.fromScale(0.08 + (i * 0.618) % 0.84, 0.1 + (i * 0.377) % 0.62), BackgroundColor3 = WEISS, BackgroundTransparency = 0.15 + 0.12 * (i % 4), BorderSizePixel = 0, Parent = f.Innen }, { N.ecke(3) })
+		end
+	elseif selten == "Geheim" then
+		f.Innen.UIGradient.Color = ColorSequence.new(rgb(66, 69, 86), rgb(14, 14, 20))
+		f:FindFirstChildOfClass("UIStroke").Color = rgb(235, 238, 250)
+	elseif selten == "Goettlich" then
+		f.Innen.UIGradient.Color = ColorSequence.new(rgb(255, 249, 218), rgb(255, 196, 62))
+	end
 	return f
 end
 function N.faerben(f, farbe)

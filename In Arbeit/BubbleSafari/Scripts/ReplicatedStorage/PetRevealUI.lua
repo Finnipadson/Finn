@@ -38,9 +38,9 @@ function M.neu(c, res)
 	local wort = T(gross(sn.name))
 	local breit = 90 + 23 * utf8.len(wort)
 	local f = element(0, UDim2.fromOffset(breit, 50), UDim2.new(0.5, 0, 0, 26))
-	local farbe = N.SELTEN[res.selten]
+	local farbe, v4 = N.SELTEN[res.selten], N.SELTEN_VERLAUF[res.selten]
 	local pille = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = WEISS, ClipsDescendants = true, Parent = f }, { N.ecke(25) })
-	s.verlauf = neu("UIGradient", { Color = if r == 6 then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 170)), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(150, 110, 255)), ColorSequenceKeypoint.new(0.65, Color3.fromRGB(80, 200, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 90, 170)) }) else ColorSequence.new({ ColorSequenceKeypoint.new(0, farbe:Lerp(Color3.new(), 0.18)), ColorSequenceKeypoint.new(0.5, farbe:Lerp(WEISS, 0.3)), ColorSequenceKeypoint.new(1, farbe:Lerp(Color3.new(), 0.18)) }), Rotation = 18, Parent = pille })
+	s.verlauf = neu("UIGradient", { Color = if v4 then ColorSequence.new({ ColorSequenceKeypoint.new(0, v4[1]), ColorSequenceKeypoint.new(0.35, v4[2]), ColorSequenceKeypoint.new(0.65, v4[3]), ColorSequenceKeypoint.new(1, v4[4]) }) else ColorSequence.new({ ColorSequenceKeypoint.new(0, farbe:Lerp(Color3.new(), 0.18)), ColorSequenceKeypoint.new(0.5, farbe:Lerp(WEISS, 0.3)), ColorSequenceKeypoint.new(1, farbe:Lerp(Color3.new(), 0.18)) }), Rotation = 18, Parent = pille })
 	neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = f }, { N.ecke(25), N.rand(4) })
 	s.glanz = neu("Frame", { Size = UDim2.new(0, 46, 2, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(-0.3, 0.5), Rotation = 20, BackgroundColor3 = WEISS, BorderSizePixel = 0, Parent = pille }, { neu("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 1) }) }) })
 	text({ Size = UDim2.new(1, -30, 0.66, 0), Position = UDim2.new(0, 15, 0.17, 0), Text = wort, RandDicke = 3, ZIndex = 3, Parent = f })

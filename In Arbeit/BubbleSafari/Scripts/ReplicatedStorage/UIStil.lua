@@ -118,7 +118,7 @@ function U.setzeBild(o, name) -- vorhandenes ImageLabel auf anderes Atlas-Bild u
 	end
 end
 
-U.KARTE = { Gewoehnlich = "R_KarteGrau", Ungewoehnlich = "R_KarteGrau", Selten = "R_KarteBlau", Episch = "R_KarteLila", Legendaer = "R_KarteGold", Mythisch = "R_KarteRegenbogen" }
+U.KARTE = { Gewoehnlich = "R_KarteGrau", Ungewoehnlich = "R_KarteGrau", Selten = "R_KarteBlau", Episch = "R_KarteLila", Legendaer = "R_KarteGold", Mythisch = "R_KarteRegenbogen", Kosmisch = "R_KarteLila", Geheim = "R_KarteGrau", Ewig = "R_KarteBlau", Goettlich = "R_KarteGold" }
 U.KARTE_TON = { Ungewoehnlich = Color3.fromRGB(170, 255, 170) } -- grauer Rahmen gruen getoent
 
 local KNOEPFE = {

@@ -285,7 +285,7 @@ local function shopZeichnen() -- alle Abschnitte untereinander zum Scrollen; die
 		local hinweis
 		if s == 3 then
 			local rest = attr("GlueckPuster", 0)
-			hinweis = "x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und Mythisch pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else "")
+			hinweis = "x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und besser pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else "")
 		elseif s == 5 then -- passt sich der Staerke an
 			local z = beschenkt or p
 			local kraft = D.pustkraft(z:GetAttribute("Stufe") or 1)

@@ -1,4 +1,4 @@
-# Neue Seltenheiten: Plan (29.12.2026, noch nichts gebaut, wartet auf Okay des Users)
+# Neue Seltenheiten: Plan (29.12.2026: Schritt 1 gebaut, Schritt 2 und 3 offen)
 
 Vorlage: Video vom User (Tier-Index aus „Steal an Egg“). Reihenfolge dort: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär, Mythisch, **Kosmisch, Geheim(nis), Ewig, Göttlich**. Die letzten vier fehlen uns. Dort 8 Tiere je Welt; in späteren Welten fallen die unteren Seltenheiten weg.
 

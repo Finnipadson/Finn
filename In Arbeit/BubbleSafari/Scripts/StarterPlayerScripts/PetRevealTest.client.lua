@@ -11,7 +11,7 @@ for _, t in D.TierListeKommend do table.insert(LISTE, t) end
 for _, t in D.EventTiere do table.insert(LISTE, t) end
 local spieler, cam = Players.LocalPlayer, workspace.CurrentCamera
 local neu, text = N.neu, N.text
-local SELTEN = { "Gewoehnlich", "Ungewoehnlich", "Selten", "Episch", "Legendaer", "Mythisch" }
+local SELTEN = { "Gewoehnlich", "Ungewoehnlich", "Selten", "Episch", "Legendaer", "Mythisch", "Kosmisch", "Geheim", "Ewig", "Goettlich" }
 local GROESSE = { { "klein", 1, 0.82 }, { "normal", 1, 1 }, { "gross", 2, 1 }, { "riesig", 3, 0.95 }, { "gewaltig", 3, 1.17 } }
 local LUPE = { 1, 0.5, 0.25 }
 local wahl = { tier = 1, selten = 1, groesse = 2, person = 0, lupe = 1, folge = false, wieder = false }
@@ -146,7 +146,7 @@ local function knopf(name, farbe, fn, x, breit)
 	return k
 end
 zeile("Tier", "tier", #LISTE, function(i) return LISTE[i].name end)
-zeile("Seltenheit", "selten", 6, function(i) return D.Seltenheit[SELTEN[i]].name end)
+zeile("Seltenheit", "selten", #SELTEN, function(i) return D.Seltenheit[SELTEN[i]].name end)
 zeile("Größe", "groesse", 5, function(i) return GROESSE[i][1] end)
 zeile("Art", "person", 6, function(i) return if i == 0 then "wie das Tier" else K.PERSONEN[i] end, 0)
 zeile("Zeitlupe", "lupe", 3, function(i) return "x" .. LUPE[i] end)
@@ -163,7 +163,7 @@ do
 end
 knopf("Zufälliges Tier", N.FARBE.Orange, function()
 	local r = Random.new()
-	wahl.tier, wahl.selten, wahl.groesse = r:NextInteger(1, #LISTE), r:NextInteger(1, 6), r:NextInteger(1, 5)
+	wahl.tier, wahl.selten, wahl.groesse = r:NextInteger(1, #LISTE), r:NextInteger(1, #SELTEN), r:NextInteger(1, 5)
 	for _, f in zeilen do f() end
 end)
 y += 34

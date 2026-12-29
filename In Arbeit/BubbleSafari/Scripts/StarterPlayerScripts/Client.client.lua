@@ -172,7 +172,7 @@ end
 local function tierKachel(tier, parent, groesse, ohneEk)
 	local art = D.Tiere[tier.art]
 	local k = neu("TextButton", { Size = groesse, BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = parent })
-	N.flaeche({ Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = k }, N.SELTEN[art.selten], 12, 3)
+	N.seltenKarte({ Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = k }, art.selten, 12, 3)
 	druckEffekt(k)
 	-- 3D-Vorschau
 	local vp = neu("ViewportFrame", { Size = UDim2.new(1, 0, if ohneEk then 0.94 else 0.72, 0), BackgroundTransparency = 1, Parent = k })
@@ -1610,7 +1610,8 @@ do
 		for _, t in D.TierListe do
 			if t.biom ~= gewaehlt then continue end
 			local bekannt = status.Index[t.id]
-			local k = N.flaeche({ Name = t.id, Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }, if bekannt then N.SELTEN[t.selten] else rgb(74, 86, 122), 16, 4)
+			local kp = { Name = t.id, Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }
+			local k = if bekannt then N.seltenKarte(kp, t.selten, 16, 4) else N.flaeche(kp, rgb(74, 86, 122), 16, 4)
 			k.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
 			tierBild(neu("ViewportFrame", { Size = UDim2.new(1, -12, 1, -74), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ZIndex = 2, Parent = k }), t.id, not bekannt)
 			local mutiert = (status.IndexMutationen or {})[t.id] or {}

@@ -32,8 +32,13 @@ D.Seltenheit = {
 	Episch = { name = "Episch", mult = 12, rang = 4, farbe = Color3.fromRGB(190, 110, 255) },
 	Legendaer = { name = "Legendär", mult = 30, rang = 5, farbe = Color3.fromRGB(255, 200, 50) },
 	Mythisch = { name = "Mythisch", mult = 100, rang = 6, farbe = Color3.fromRGB(255, 90, 170) },
+	-- Das seltenste Tier jeder Welt: je weiter hinten, desto hoeher. Chance und Verdienst sind ueberall wie bei Mythisch.
+	Kosmisch = { name = "Kosmisch", mult = 100, rang = 7, farbe = Color3.fromRGB(135, 120, 255) },
+	Geheim = { name = "Geheim", mult = 100, rang = 8, farbe = Color3.fromRGB(185, 190, 210) },
+	Ewig = { name = "Ewig", mult = 100, rang = 9, farbe = Color3.fromRGB(60, 240, 215) },
+	Goettlich = { name = "Göttlich", mult = 100, rang = 10, farbe = Color3.fromRGB(255, 240, 165) },
 }
-D.Grundgewicht = { Gewoehnlich = 30, Ungewoehnlich = 25, Selten = 10, Episch = 4, Legendaer = 0.9, Mythisch = 0.1 }
+D.Grundgewicht = { Gewoehnlich = 30, Ungewoehnlich = 25, Selten = 10, Episch = 4, Legendaer = 0.9, Mythisch = 0.1, Kosmisch = 0.1, Geheim = 0.1, Ewig = 0.1, Goettlich = 0.1 }
 
 -- Reihenfolge = Index-Reihenfolge
 D.TierListe = {
@@ -65,21 +70,21 @@ D.TierListe = {
 	{ id = "Wuestenschildkroete", name = "Wüstenschildkröte", biom = "Wueste", selten = "Selten" },
 	{ id = "Karakal", name = "Karakal", biom = "Wueste", selten = "Episch" },
 	{ id = "Panzerskorpion", name = "Panzer-Skorpion", biom = "Wueste", selten = "Legendaer" },
-	{ id = "Sphinxkatze", name = "Sphinx-Katze", biom = "Wueste", selten = "Mythisch" },
+	{ id = "Sphinxkatze", name = "Sphinx-Katze", biom = "Wueste", selten = "Kosmisch" },
 	{ id = "Pinguin", name = "Pinguin", biom = "Schnee", selten = "Gewoehnlich" },
 	{ id = "Schneeeule", name = "Schneeeule", biom = "Schnee", selten = "Gewoehnlich" },
 	{ id = "Polarfuchs", name = "Polarfuchs", biom = "Schnee", selten = "Ungewoehnlich" },
 	{ id = "Robbe", name = "Robbe", biom = "Schnee", selten = "Selten" },
 	{ id = "Schneeleopard", name = "Schneeleopard", biom = "Schnee", selten = "Episch" },
 	{ id = "Eisrentier", name = "Eis-Rentier", biom = "Schnee", selten = "Legendaer" },
-	{ id = "Yeti", name = "Yeti", biom = "Schnee", selten = "Mythisch" },
+	{ id = "Yeti", name = "Yeti", biom = "Schnee", selten = "Kosmisch" },
 	{ id = "Kristallmaus", name = "Kristallmaus", biom = "Kristall", selten = "Gewoehnlich" },
 	{ id = "Leuchtfledermaus", name = "Leucht-Fledermaus", biom = "Kristall", selten = "Gewoehnlich" },
 	{ id = "Edelsteinschildkroete", name = "Edelstein-Schildkröte", biom = "Kristall", selten = "Ungewoehnlich" },
 	{ id = "Kristallechse", name = "Kristall-Echse", biom = "Kristall", selten = "Selten" },
 	{ id = "Kristallwolf", name = "Kristallwolf", biom = "Kristall", selten = "Episch" },
 	{ id = "Kristallmotte", name = "Kristallmotte", biom = "Kristall", selten = "Legendaer" },
-	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Mythisch" },
+	{ id = "Kristalldrache", name = "Kristalldrache", biom = "Kristall", selten = "Geheim" },
 	-- Welt 7 (Vulkan)
 	{ id = "Lavasalamander", name = "Lava-Salamander", biom = "Vulkan", selten = "Gewoehnlich" },
 	{ id = "Magmakaefer", name = "Magma-Käfer", biom = "Vulkan", selten = "Gewoehnlich" },
@@ -87,7 +92,7 @@ D.TierListe = {
 	{ id = "Feuerwolf", name = "Feuerwolf", biom = "Vulkan", selten = "Selten" },
 	{ id = "Magmaraptor", name = "Magma-Raptor", biom = "Vulkan", selten = "Episch" },
 	{ id = "Obsidiannashorn", name = "Obsidian-Nashorn", biom = "Vulkan", selten = "Legendaer" },
-	{ id = "Phoenix", name = "Phönix", biom = "Vulkan", selten = "Mythisch" },
+	{ id = "Phoenix", name = "Phönix", biom = "Vulkan", selten = "Geheim" },
 	-- Welt 8 (Gruselwald)
 	{ id = "Kuerbisfledermaus", name = "Kürbis-Fledermaus", biom = "Gruselwald", selten = "Gewoehnlich" },
 	{ id = "Laternenratte", name = "Laternen-Ratte", biom = "Gruselwald", selten = "Gewoehnlich" },
@@ -95,7 +100,7 @@ D.TierListe = {
 	{ id = "Schattenwolf", name = "Schattenwolf", biom = "Gruselwald", selten = "Selten" },
 	{ id = "Fluchbaumbaer", name = "Fluch-Baumbär", biom = "Gruselwald", selten = "Episch" },
 	{ id = "Geisterpferd", name = "Geisterpferd", biom = "Gruselwald", selten = "Legendaer" },
-	{ id = "Skeletthirsch", name = "Skelett-Hirsch", biom = "Gruselwald", selten = "Mythisch" },
+	{ id = "Skeletthirsch", name = "Skelett-Hirsch", biom = "Gruselwald", selten = "Ewig" },
 	-- Welt 9 (Gewitterberge)
 	{ id = "Sturmfalke", name = "Sturmfalke", biom = "Gewitterberge", selten = "Gewoehnlich" },
 	{ id = "Blitzigel", name = "Blitz-Igel", biom = "Gewitterberge", selten = "Gewoehnlich" },
@@ -103,7 +108,7 @@ D.TierListe = {
 	{ id = "Blitzpanther", name = "Blitz-Panther", biom = "Gewitterberge", selten = "Selten" },
 	{ id = "Sturmstier", name = "Sturm-Stier", biom = "Gewitterberge", selten = "Episch" },
 	{ id = "Donnerdrache", name = "Donnerdrache", biom = "Gewitterberge", selten = "Legendaer" },
-	{ id = "Wolkengreif", name = "Wolken-Greif", biom = "Gewitterberge", selten = "Mythisch" },
+	{ id = "Wolkengreif", name = "Wolken-Greif", biom = "Gewitterberge", selten = "Ewig" },
 	-- Welt 10 (Tiefsee)
 	{ id = "Leuchtkrabbe", name = "Leucht-Krabbe", biom = "Tiefsee", selten = "Gewoehnlich" },
 	{ id = "Stachelkugelfisch", name = "Stachel-Kugelfisch", biom = "Tiefsee", selten = "Gewoehnlich" },
@@ -111,7 +116,7 @@ D.TierListe = {
 	{ id = "Riesenaal", name = "Riesenaal", biom = "Tiefsee", selten = "Selten" },
 	{ id = "Seedrache", name = "Stachel-Seedrache", biom = "Tiefsee", selten = "Episch" },
 	{ id = "Panzerhai", name = "Panzerhai", biom = "Tiefsee", selten = "Legendaer" },
-	{ id = "Krake", name = "Krake", biom = "Tiefsee", selten = "Mythisch" },
+	{ id = "Krake", name = "Krake", biom = "Tiefsee", selten = "Goettlich" },
 	-- Welt 11 (Verwuestete Ruinen)
 	{ id = "Steinskarabaeus", name = "Stein-Skarabäus", biom = "Ruinen", selten = "Gewoehnlich" },
 	{ id = "Tempelaffe", name = "Tempel-Affe", biom = "Ruinen", selten = "Gewoehnlich" },
@@ -119,7 +124,7 @@ D.TierListe = {
 	{ id = "Gargoyle", name = "Gargoyle", biom = "Ruinen", selten = "Selten" },
 	{ id = "Skelettschlachtross", name = "Skelett-Schlachtross", biom = "Ruinen", selten = "Episch" },
 	{ id = "Steinwaechtertitan", name = "Steinwächter-Titan", biom = "Ruinen", selten = "Legendaer" },
-	{ id = "Kettensteinloewe", name = "Ketten-Steinlöwe", biom = "Ruinen", selten = "Mythisch" },
+	{ id = "Kettensteinloewe", name = "Ketten-Steinlöwe", biom = "Ruinen", selten = "Goettlich" },
 	-- Welt 12 (Void)
 	{ id = "Schattenkatze", name = "Schattenkatze", biom = "Void", selten = "Gewoehnlich" },
 	{ id = "Rissrochen", name = "Riss-Rochen", biom = "Void", selten = "Gewoehnlich" },
@@ -127,7 +132,7 @@ D.TierListe = {
 	{ id = "Voidwurm", name = "Void-Wurm", biom = "Void", selten = "Selten" },
 	{ id = "Voidhirsch", name = "Void-Hirsch", biom = "Void", selten = "Episch" },
 	{ id = "Sternenfresserwal", name = "Sternenfresser-Wal", biom = "Void", selten = "Legendaer" },
-	{ id = "Voidbehemoth", name = "Void-Behemoth", biom = "Void", selten = "Mythisch" },
+	{ id = "Voidbehemoth", name = "Void-Behemoth", biom = "Void", selten = "Goettlich" },
 }
 -- Tiere, deren Welt noch nicht offen ist (jetzt keine): stehen nur in der Tierschau und im Enthuellungs-Test.
 -- Zum Oeffnen: Zeilen in D.TierListe verschieben, Biom in D.Biome, D.TAL_ENDE, D.IndexBelohnung, Symbol/Farben im Client.

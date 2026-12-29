@@ -14,6 +14,12 @@ K.STUFEN = {
 	Legendaer = { aus = 3.1, luft = 1.1, perso = 3.4, karte = 0.5, still = 0.2, farbe = rgb(255, 200, 50), zweit = rgb(255, 238, 170), dunkel = 0.13, sterne = 16, tropfen = 24, wucht = 1 },
 	Mythisch = { aus = 4.7, luft = 1.25, perso = 3.8, karte = 0.55, still = 0.24, farbe = rgb(255, 90, 170), zweit = rgb(150, 225, 255), dunkel = 0.17, sterne = 20, tropfen = 26, wucht = 1.2 },
 }
+-- Kosmisch bis Goettlich: gleicher Ablauf wie Mythisch, eigene Farben
+for name, f in { Kosmisch = { rgb(125, 95, 255), rgb(90, 190, 255) }, Geheim = { rgb(205, 210, 235), rgb(120, 110, 165) }, Ewig = { rgb(50, 235, 210), rgb(120, 200, 255) }, Goettlich = { rgb(255, 222, 110), rgb(255, 250, 225) } } do
+	local st = table.clone(K.STUFEN.Mythisch)
+	st.farbe, st.zweit = f[1], f[2]
+	K.STUFEN[name] = st
+end
 -- Eigene Anfaenge (Szene bis das Tier herauskommt, danach laeuft alles wie immer). Links: Seltenheit oder Tierart, rechts: Name aus K.SZENE. Leer = niemand bekommt sie.
 K.SZENEN = {}
 K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetRevealSound.SZENEN)

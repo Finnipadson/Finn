@@ -740,5 +740,9 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Falle: Texturen auf der Oberseite zählen ab der +X/+Z-Kante. Durchgehendes Muster über mehrere Teile: `Offset = (Bezug - Max-Kante) % Kachel`.
 - Falle: Ist das Studio-Fenster minimiert, zeigen Testbilder nur die Oberfläche auf Schwarz (oder laufen in den Timeout). Kein Spielfehler.
 
-## Neue Seltenheiten (geplant, 29.12.2026)
-- Plan: `seltenheiten-plan.md` (Kosmisch, Geheim, Ewig, Göttlich; nur das seltenste Tier je Welt). Noch nichts gebaut.
+## Neue Seltenheiten (gebaut 29.12.2026, nicht veröffentlicht)
+- Kosmisch (Wüste, Schnee), Geheim (Kristall, Vulkan), Ewig (Gruselwald, Gewitterberge), Göttlich (Tiefsee, Ruinen, Void): immer nur das seltenste Tier der Welt. Mythisch bleibt für Wiese, Pilzwald, Sumpf. Gewicht 0,1 und mult 100 wie Mythisch, also gleiche Balance.
+- Schlüssel im Code: `Kosmisch`, `Geheim`, `Ewig`, `Goettlich` (rang 7–10). `N.seltenKarte` (NeuUI) = Tierkarte mit Muster, `N.SELTEN_VERLAUF` = Pille bei der Enthüllung.
+- Enthüllung: `rang` wird im Controller auf 6 begrenzt, Ablauf wie Mythisch, Farben aus `K.STUFEN`. `K.SZENEN` ist weiter leer (User wollte erst nur die Seltenheiten).
+- Geprüft: alle 10 Karten, 4 Enthüllungen, Index (nicht entdeckt), Chancen, Puster, Englisch. Nicht geprüft: Handy, echter Fang.
+- Offen: Schritt 2 + 3 in `seltenheiten-plan.md` (Szenen, Server-Nachricht, Leuchten).
