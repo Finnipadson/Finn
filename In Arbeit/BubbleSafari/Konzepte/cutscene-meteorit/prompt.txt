@@ -1,0 +1,90 @@
+You are the lead concept artist for an epic cinematic cutscene in my Roblox game "Bubble Safari". You will create a series of 14 separate images: 8 film frames that tell the cutscene in order, and 6 asset sheets that I use to build it. I rebuild everything by hand in 3D from your images, so clarity, consistency and readable shapes matter as much as beauty.
+
+HOW TO WORK
+- Create exactly ONE image per message, never a collage or a grid of several frames.
+- Start with IMAGE 1 now. When I write "next", create the next image. When I write "redo" with a comment, create the same image again with that change only.
+- All 14 images show the same world, the same creature, the same meteor, the same planet, the same crater and the same light. Look back at your earlier images before you draw a new one.
+- Format: 16:9 landscape, highest resolution you can make.
+
+ATTACHED PICTURES
+- Picture 1 is a real screenshot of my game. It shows the creature and the block style of the world. Copy the creature exactly: massive purple stone beast made of chunky angled blocks, wide antlers with glowing pink crystal tips, glowing white eyes, big white fangs, a black round void with a glowing pink ring in its chest, glowing white-pink rings around the forearms. It stands like a gorilla: hunched forward, its weight on two massive front arms with pale claws, two shorter legs behind. It never stands upright on two legs. Keep its proportions and its number of parts.
+- Picture 2 shows only the mood of the scene: fire, impact, glowing rock. Its creature is an old example, do NOT use that creature.
+
+STORY OF THE CUTSCENE
+A player has caught one of the rarest creatures in the game inside a soap bubble. The bubble lands, presses itself together like a spring and shoots straight up, out of the valley, through the clouds, into space. Sudden silence. It floats there, tiny and peaceful. Then something gigantic slides in behind it and covers the stars: a sleeping meteor. Its cracks begin to glow and an eye opens inside the rock. It swallows the bubble, catches fire and falls. We ride right behind it through the clouds while the island races towards us. Impact. Dust, silence, a glowing rock shell in a crater. It cracks, and the creature breaks free and climbs out of the fire.
+Feeling: first tiny and quiet, then unstoppable, crushing, breathtaking. Think of the biggest reveal moment in an animated blockbuster. Never cute, never cosy, never dark horror.
+
+STYLE FOR EVERY IMAGE
+- Stylised 3D game render in a premium blocky toy style: everything solid is built from chunky boxes, wedges and angled blocks with crisp edges and flat faces, clean and readable. No realistic stone texture, no tiny voxel noise, no smooth clay look, no photo realism, no painterly brush strokes.
+- Fire, smoke, clouds, dust and glow are soft and cinematic and form a strong contrast to the hard blocks. Fire consists of a few large, clear flame shapes, not of many thin lines.
+- Cinematic lighting: one very strong main light, deep but still colourful shadows, bright rim light around every silhouette, glowing edges with bloom.
+- Clear depth in three layers: something dark and close to the lens in the foreground, the main subject in the middle, a huge background.
+- Colours: white-hot core #FFF6DC, bright orange #FF8A1E, ember red #E23B12, dark burnt rock #2A2230, violet-brown rock edges #5A3F52, deep space blue #0B1036, nebula violet #6A3FB0, cold cyan planet light #7FE3FF. In space cold blue and violet dominate, from the ignition on orange dominates. The purple and pink of the creature stay clearly different from the violet of space.
+- One clear focal point per image. The eye must land on it within half a second, also on a small phone screen. Keep the most important things inside the middle 60 percent of the picture so that a tall phone crop still works.
+
+FIXED DESIGNS, IDENTICAL IN EVERY IMAGE
+- THE BUBBLE: a perfect round soap bubble with rainbow shimmer, about as big as the creature's head.
+- THE METEOR: a rough, slightly egg-shaped cluster of exactly 14 large tilted dark rock blocks around a glowing core. It is about one and a half times as wide as the creature, because the creature sleeps curled up inside it. Wide angular gaps between the blocks glow orange. On the front, slightly above the middle, there is one wide dark gap: this is where the eyes appear. Six small loose rocks circle around it. The same block arrangement in every image.
+- THE EYES IN THE ROCK: two glowing white angular eyes exactly like those of the creature, deep inside the dark gap. Only the eyes, no face and no mouth in the rock.
+- THE PLANET: a small round toy-like planet with a thin cyan glowing edge of air. Blue sea and white blocky cloud fields, and in the middle one long green island on which a chain of small differently coloured lands lies side by side (green, snow white, desert yellow, crystal violet, lava red).
+- THE CRATER: a ring of 12 large tilted ground slabs with grass on top and earth below, leaning outwards, with glowing orange cracks between them that run outwards like a star. In the middle a flat pool of glowing embers.
+
+IMAGE 1 - THE SPRING (0 to 0.6 seconds)
+A grassy blocky clearing in a valley in late afternoon light. The bubble in the exact centre is squashed flat like a spring under huge tension, wide and low, its rainbow skin trembling. A ring of dust is pushed outwards, grass blocks bend away, small stones hop above the ground, the air above the bubble already shows a faint vertical streak.
+Camera: extremely low, almost lying in the grass, wide lens. Blurred grass blocks and one hopping stone very close to the lens.
+
+IMAGE 2 - THE LAUNCH (0.6 to 1.4 seconds)
+Pure speed, straight up. We fly right behind the bubble and look upwards after it. It pulls a thick white trail of steam. It has just punched a perfectly round hole through a thick layer of clouds, the edges of the hole are thrown outwards as a ring. Through the hole we see the sky turning from blue into deep space blue with the first stars.
+Camera: steep view upwards, strong central perspective, extreme wide lens, motion blur only at the picture edges.
+
+IMAGE 3 - SILENCE IN SPACE (1.4 to 2.4 seconds)
+Total calm. Deep space with a large soft nebula in violet and blue and clear stars. At the bottom the curved planet with its glowing cyan edge and the chain of small coloured lands. The bubble floats completely still in the centre, tiny, with one bright light reflection. Nothing else happens. Lots of empty space above and behind the bubble.
+Camera: far away, straight, very calm composition. The viewer must feel how small and lonely the bubble is.
+
+IMAGE 4 - THE GIANT AWAKENS (2.4 to 3.6 seconds)
+The same view as image 3, but now the gigantic meteor has slid in behind the bubble. It fills almost the whole picture and covers the stars and the nebula. The bubble is only a small bright dot in front of it. The meteor is nearly black, with a cold cyan rim light from the planet. The first cracks glow orange, and in the wide dark gap the two white eyes have just opened and look directly at us. The six small rocks circle slowly.
+Camera: the planet edge stays visible at the bottom. The size difference between bubble and meteor is the whole point of this image. Goosebumps.
+
+IMAGE 5 - THE RIDE (3.9 to 5.6 seconds) - THE MOST IMPORTANT IMAGE
+We ride directly behind and slightly above the burning meteor and look steeply down past it. A bow wave of white-hot air lies in front of it, large flames stream back past the camera on both sides, sparks fly by, the picture edges glow orange. It has just punched a round burning hole through a thick cloud layer, two older cloud rings lie behind it. Far below, exactly at the vanishing point, the green island with its small coloured lands rushes towards us.
+Camera: strong central perspective, extreme wide lens, slight tilt. The meteor is in the centre and covers about one third of the picture, the island stays clearly visible beside it. This image must work as a poster and as a thumbnail.
+
+IMAGE 6 - THE LAST MOMENT (5.6 to 6.0 seconds)
+Back at the clearing from image 1, seen from the ground. The whole world is orange. The huge fireball fills the sky and is only a breath away from the ground. Hard long shadows of all grass blocks and trees point towards us. Small stones and grass blocks float up, the grass is pressed flat in a circle, a white-hot spot glows on the ground below the meteor. Everything stands still, like the breath before the blow.
+Camera: lying on the ground, looking steeply up, one dark tree edge as a foreground frame.
+
+IMAGE 7 - THE IMPACT (6.0 seconds)
+The impact, frozen at the strongest moment. In the centre a white-hot flash in the shape of a low dome, below it the ground breaks open into the ring of tilted slabs. A bright shockwave ring races outwards just above the ground, behind it a high wall of orange dust. Large rock and earth blocks with smoke trails fly in all directions, one of them directly at the lens. Trees at the edge bend away. The creature is not visible.
+Camera: low, wide lens, tilted by about 8 degrees. The flash must not swallow the picture: slabs, ring and flying blocks stay sharp and readable.
+
+IMAGE 8 - THE BREAKOUT (7.6 to 8.4 seconds)
+The dust glows orange and opens like a curtain. In the middle of the crater the rock shell of the meteor bursts apart in this moment, its 14 dark blocks fly outwards, white-hot on their inner sides. The creature climbs out of the crater towards us: one massive front arm is already planted firmly on the crater edge, the other pushes off behind, head up, mouth wide open, roaring at the camera, eyes blazing, chest ring burning bright pink. Its body is lit orange from below and shows its real purple colours. Embers rain down. Its feet and claws really touch the ground and carry its weight.
+Camera: low, close, wide lens, powerful. The creature fills three quarters of the picture height.
+
+IMAGE 9 - ASSET SHEET: METEOR
+Clean model sheet of the meteor without fire on a plain light grey background, even studio light, no perspective distortion: front view with the wide dark gap, side view, back view, top view, all the same size. The glowing cracks clearly visible. No eyes. Below them the same meteor broken into its 14 separate rock blocks, laid out next to each other, nothing overlapping.
+
+IMAGE 10 - ASSET SHEET: CRATER
+Clean model sheet of the empty crater on a plain light grey background, even studio light: once exactly from above as a perfect ring, once from the front at a low angle. Next to it three single ground slabs from the side, so that grass layer, earth layer and glowing edge are readable. No smoke, no fire.
+
+IMAGE 11 - ASSET SHEET: FIRE AND LIGHT
+On a pure black background (#000000), clearly separated from each other with a lot of empty space, nothing overlapping, nothing cut off: one large flame tongue pointing straight up, one long fire trail pointing straight up that ends in soft tips, one curved bow wave of white-hot air exactly from the front, one flat shockwave ring exactly from the front as a perfect circle, one round flash with rays, one star-shaped pattern of glowing ground cracks exactly from above, one single ember spark. Only fire and light, no rock, no background glow that touches another element.
+
+IMAGE 12 - ASSET SHEET: SMOKE AND CLOUDS
+On a pure black background (#000000), clearly separated, nothing overlapping, nothing cut off, all in white to light grey without any colour: one round thick smoke puff, one wide low dust wall from the front, one long steam trail pointing straight up, one round cloud ring with a clean open hole in the middle exactly from the front. Soft edges that fade fully into the black.
+
+IMAGE 13 - ASSET SHEET: PLANET
+Only the planet from image 3, as a complete perfect circle exactly from the front, on a pure black background, with its glowing cyan edge, the island chain in the middle. No stars, no bubble, no meteor, nothing cut off.
+
+IMAGE 14 - ASSET SHEET: SPACE BACKGROUND
+Only the empty background of image 3: nebula and stars. No planet, no bubble, no meteor, no bright single sun. Evenly built from left to right, the centre slightly darker, so that I can use it as a wide background picture.
+
+NEVER DO THIS
+- No text, letters, numbers, captions, logos, watermarks, frames or black film bars in the pictures.
+- No people, no spaceships, no satellites, no weapons, no destroyed houses.
+- Do not change the creature: no extra horns, legs or eyes, no realistic fur or skin, no wings.
+- Do not turn the meteor into a face, a skull or a planet. It stays a cluster of rock blocks with two eyes deep inside.
+- Do not hide the main subject behind smoke, glare or lens flares. Blazing light is good, a washed-out white picture is not.
+- No empty flat areas except the calm space in image 3, no copy of a known film, game or character.
+
+Now create IMAGE 1.

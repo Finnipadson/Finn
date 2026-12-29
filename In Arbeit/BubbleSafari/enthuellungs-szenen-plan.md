@@ -44,6 +44,7 @@ Der Bildschirm springt wie Glas, dahinter liegt eine violette Welt, das Tier bri
 ---
 
 ## Szene 3: Meteoriteneinschlag
+**Bild-Prompt für den User:** `Konzepte/cutscene-meteorit/prompt.txt` (14 Bilder, 29.12.2026). Zeiten wie bei den Göttern beim Bauen strecken, die Tabelle unten ist zu knapp.
 **Großer Moment:** Wir reiten auf dem brennenden Meteoriten durch die Wolken auf die Insel zu.
 **Übergabe 6,2 s, Ende 7,6 s**
 
