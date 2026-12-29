@@ -714,3 +714,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Teaser 12 s:** `teaser_bauen.py ... kurz` → `1-di-soon-12s.mp4` (erst Spawn und Läden, dann Welten), Länge passend zum Sound von @baitaseabeast.
 - **Spiel-Symbol/Profilbild (29.12.):** `Marketing/Profilbild/neu/symbol.png` (1080×1080), gebaut mit `symbol.py` aus dem ChatGPT-Vorschaubild `vorschaubild.png`; `freistellen.py` braucht das Python aus `HighlightCutter/.venv` (OpenCV).
 - **Roblox-Titel:** `Bubble Safari 🫧 Catch Pets` (Creator Hub, trägt der User ein); Videos/Logo nur „BUBBLE SAFARI“.
+- **Profilbild Version 2:** `Marketing/Profilbild/neu/symbol2.png` (`symbol2.py`: echte Landschaft aus dem Vorschaubild, bunte Blase, größere Figur); alles zusammen in `Marketing/Profilbild/bubble-safari-profilbild.zip`.
