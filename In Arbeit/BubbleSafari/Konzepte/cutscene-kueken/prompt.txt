@@ -1,0 +1,93 @@
+You are the lead concept artist for a cinematic cutscene in my Roblox game "Bubble Safari". It starts as a joke and turns into the most terrifying and powerful moment of the game. You will create a series of 14 separate images: 2 character sheets, 8 film frames that tell the cutscene in order, and 4 asset sheets that I use to build it. I rebuild everything by hand in 3D from your images, so clarity, consistency and readable shapes matter as much as beauty.
+
+HOW TO WORK
+- Create exactly ONE image per message, never a collage of several film frames.
+- Start with IMAGE 1 now. When I write "next", create the next image. When I write "redo" with a comment, create the same image again with that change only.
+- All 14 images show the same chick, the same creature and the same place. Look back at your earlier images before you draw a new one. IMAGE 1 is the master for the chick: copy it exactly in every later image.
+- Format: 16:9 landscape, highest resolution you can make.
+
+ATTACHED PICTURES
+- Picture 1 is a real screenshot of my game. It shows the creature and the block style of the world. Copy the creature exactly: massive purple stone beast made of chunky angled blocks, wide antlers with glowing pink crystal tips, glowing white eyes, big white fangs, a black round void with a glowing pink ring in its chest, glowing white-pink rings around the forearms. It stands like a gorilla: hunched forward, its weight on two massive front arms with pale claws, two shorter legs behind. It never stands upright on two legs. Keep its proportions and its number of parts.
+- Picture 2 shows the chick and the mood: a small yellow block chick, a giant shadow behind it, panic. Use its chick as the starting point. Its grey stone golem is an old example, do NOT use the golem. Do not copy its pond either.
+
+STORY OF THE CUTSCENE
+A player believes he has caught one of the rarest creatures in the game. The soap bubble lands, wobbles happily, makes "plop", and out falls a tiny yellow chick. It celebrates itself as if it were the grand prize: little spotlights, confetti, a sign. Nobody claps. An awkward pause. Then the spotlights go out one after the other. Behind the chick a mountain stands up, and it is not a mountain. Lightning shows for a blink what is really there. The chick slowly turns its eyes upwards and loses its nerve. The giant crouches and jumps straight up out of the picture. Silence. Empty sky. A shadow on the ground grows and grows. The chick opens a tiny umbrella. IMPACT: the real creature crashes down and roars, and the chick is blown right against the camera, sticks flat to the glass and slowly slides down.
+Feeling: first silly and charming, then a cold shiver, then an overwhelming impact, and one last laugh. The joke only works if the threat is really threatening: the creature is NEVER funny, the chick ALWAYS is.
+
+STYLE FOR EVERY IMAGE
+- Stylised 3D game render in a premium blocky toy style: everything solid is built from chunky boxes, wedges and angled blocks with crisp edges and flat faces, clean and readable. No realistic texture, no tiny voxel noise, no smooth clay look, no photo realism, no painterly brush strokes.
+- Dust, smoke and clouds are big, clear, stylised puffs with soft edges, only a few shapes.
+- Cinematic lighting: one very strong main light, deep but still colourful shadows, bright rim light around every silhouette.
+- Clear depth in three layers: something large and blurred close to the lens in the foreground, the main subject in the middle, a huge background.
+- Two looks. FALSE PARTY (images 3 and 4): warm sunshine, bright cheerful colours, golden light #FFD25A. THREAT (images 5 to 9): cold storm light, deep violet blue #1A1433 to #3A2F66, near-black #0B0818, white-violet lightning #E9DDFF. The yellow chick #FFC928 is always the only warm spot in the threat images, so that the eye finds it at once.
+- One clear focal point per image. The eye must land on it within half a second, also on a small phone screen. Keep the most important things inside the middle 60 percent of the picture so that a tall phone crop still works.
+
+FIXED DESIGNS, IDENTICAL IN EVERY IMAGE
+- THE CHICK: a very small chick, body and head are ONE chunky yellow cube, slightly wider than tall. Two very large white square eyes with black square pupils and one small white highlight, movable yellow eyelids, a short orange beak in two separate parts (upper and lower), one small wing block on each side, two short orange legs with flat orange feet, a tuft of three small yellow blocks on its head, one small tail block at the back. Nothing else: no clothes, no hat, no eyebrows, no arms, no fingers.
+- SIZE: the chick is as tall as ONE claw of the creature. This difference in size is the joke, keep it in every image that shows both.
+- THE PLACE: a grassy blocky clearing in a valley with block trees on both sides, like in picture 1. Dry ground, no pond, no river.
+- THE BUBBLE: a perfect round soap bubble with rainbow shimmer.
+- THE PARTY THINGS: two tiny black toy spotlights on small stands, left and right of the chick; one small wooden sign on a stick behind it, its board completely EMPTY (I add the word myself); square paper confetti in pink, cyan, white and gold.
+- THE UMBRELLA: a tiny red and white umbrella with a flat, eight-sided roof and a thin dark handle, just big enough for the chick.
+- THE SHADOW: before the impact the creature is almost completely a black silhouette with a thin cold rim of light. Only its white eyes and faintly the pink chest ring glow. Antlers and shoulders must be recognisable at once.
+
+IMAGE 1 - CHARACTER SHEET: THE CHICK FROM ALL SIDES - MASTER, VERY IMPORTANT
+Plain light grey background, even soft light, no scenery. The same chick five times in a row on one ground line, all the same size, with a lot of empty space between them: exactly from the front, exactly from the side facing left, exactly from the back, exactly from above, and in a three-quarter view. Neutral pose: standing, wings at the sides, beak closed, eyes open looking straight ahead. No perspective distortion, no overlapping, nothing cut off, no text.
+
+IMAGE 2 - CHARACTER SHEET: THE ACTING OF THE CHICK
+Plain light grey background, even soft light. The same chick eight times in two rows of four, all the same size, clearly separated: 1) sitting on its bottom, dizzy, legs stretched out; 2) proud, chest out, both wings spread wide, beak open in a big smile; 3) embarrassed, pupils looking to the side, one square of confetti on its head; 4) frozen, eyes huge, tiny pupils looking straight up; 5) panic, beak wide open, wings up, three small blue drops of sweat; 6) running in place, legs as a blurred circle; 7) stiff as a board, tipping over to the side, eyes closed; 8) holding the tiny red and white umbrella over its head with one wing, eyes squeezed shut. The shape is always built from the same parts, only turned and moved.
+
+IMAGE 3 - TA-DAA! (0.5 to 1.5 seconds)
+The false party. Warm sunshine on the clearing. In the centre the chick in its proud pose, wings spread, looking into the camera as if it had won the world championship. The two toy spotlights shine two small golden cones of light on it, behind it the empty sign, confetti rains down, last soap drops of the burst bubble sparkle in the air. Behind the chick, far away between the trees, lies a dark, mossy, wide hill, quite unremarkable: at second glance it could be a back with shoulders. No eyes, no glow on it yet.
+Camera: at the eye height of the chick, close to the ground, blurred blades of grass blocks right at the lens. Charming and funny.
+
+IMAGE 4 - THE AWKWARD PAUSE (1.5 to 2.0 seconds)
+Almost the same camera, slightly closer. The party is over: the confetti lies on the ground, only one last square lies on the chick's head. The wings are half lowered, the smile is stuck, the pupils look to the side. One spotlight has already gone out, a thin thread of smoke rises from it. The light is already a little cooler. Behind it the hill is a little higher than before, small stones roll down from it.
+The image must feel like a joke that nobody laughed at.
+
+IMAGE 5 - THE MOUNTAIN STANDS UP (2.0 to 3.2 seconds)
+The camera has moved far back and up. The chick stands tiny in the centre of the lower third in the last small circle of light, with its back to the danger, and has not noticed anything. Behind it the giant shadow rises: antlers reach into dark clouds that slide in front of the sun, earth, grass blocks and whole small trees fall from its shoulders, fog flows around its massive arms. Almost completely black, only a thin rim of light around antlers and shoulders. The eyes are still closed.
+Camera: from low, extreme wide lens. The creature fills the whole upper three quarters of the picture. Goosebumps.
+
+IMAGE 6 - LIGHTNING (3.2 to 3.8 seconds) - THE MOST IMPORTANT IMAGE
+In the middle of a flash of lightning. Storm, sloping rain, the sky torn open by one gigantic branched white-violet bolt directly behind the creature. The light shows for one moment what stands there: the complete creature in its gorilla pose, hunched far forward over the chick, antlers against the light, fangs, chest ring glowing pink, the white eyes wide open, looking down. The chick stands tiny in front of its claws, seen from behind, its long shadow falls towards the camera.
+Camera: very low directly behind the chick, extreme wide lens, looking steeply up. This image must work as a poster and as a thumbnail.
+
+IMAGE 7 - IT LOOKS UP (3.8 to 4.6 seconds)
+Close-up of the chick's face, it fills two thirds of the picture height. Its eyes are gigantic, the pupils tiny, looking straight up. In BOTH eyes the creature is reflected small and clear: dark shape, antlers, two white glowing eyes. The beak is pressed together, one drop of sweat runs down, the tuft on its head stands straight up. Cold light from above, the breath of the creature blows its tuft forwards. Behind it, completely blurred, two giant pale claws in the grass.
+Funny and tense at the same time.
+
+IMAGE 8 - THE SHADOW ON THE GROUND (5.4 to 6.4 seconds)
+Seen exactly straight from above. The creature is gone, it has jumped. The clearing from the bird's-eye view, wet grass blocks, two deep pressed footprints with cracks around them where the giant stood, grass and dust pressed outwards by the jump. In the exact centre stands the chick, tiny, under its red and white umbrella. Around it a huge dark round shadow with a soft edge lies on the ground, it already covers half of the picture. Leaves and dust are sucked upwards towards the camera.
+Total silence, everybody knows what is about to come.
+
+IMAGE 9 - IMPACT (6.4 seconds)
+The real creature has crashed down. It stands in its gorilla pose in a crater, both fists rammed into the ground, full purple colours, chest ring blazing pink, head raised, mouth wide open, roaring at the camera. From its fists a ring-shaped shockwave and a high wall of dust race outwards, big ground plates with grass on top fly up, cracks with violet light run towards the lens. Behind it the storm clouds tear open in a round hole and one strong beam of warm sunlight falls through. At the bottom edge the chick flies towards the camera, turned upside down, beak open, the turned-out umbrella beside it.
+Camera: very low, close, wide lens, extremely powerful. The dust must not hide the creature.
+
+IMAGE 10 - SPLAT! (6.5 to 8.0 seconds)
+The chick sticks flat against the glass of the camera, very large in the lower half of the centre: belly and face pressed flat, wings and feet spread, beak squashed to the side, one eye bigger than the other. It is unhurt and only looks terribly offended. A wet smear above it shows that it is slowly sliding down. Three small yellow feathers float. Behind it, out of focus but clearly recognisable, stands the giant creature in sunlight and glowing dust.
+
+IMAGE 11 - ASSET SHEET: PARTY AND JOKE THINGS
+On a pure black background (#000000), clearly separated from each other with a lot of empty space, nothing overlapping, nothing cut off: one toy spotlight from the side, the same spotlight from the front, the empty wooden sign from the front, the umbrella open from the side, the umbrella from above, the umbrella turned inside out, one tiny white flag on a stick, six single confetti squares in different positions, three yellow feathers, one blue drop of sweat, one soft golden cone of light pointing straight down.
+
+IMAGE 12 - ASSET SHEET: STORM AND LIGHTNING
+On a pure black background (#000000), clearly separated, nothing overlapping, nothing cut off: one tall branched lightning bolt running straight from top to bottom, one second bolt with a different shape, one short wide bolt lying horizontally, one dark violet storm cloud bank exactly from the front with soft edges that runs out on both sides, one patch of low flowing fog, one round soft flash in white-violet.
+
+IMAGE 13 - ASSET SHEET: IMPACT
+On a pure black background (#000000), clearly separated, nothing overlapping, nothing cut off: one star of ground cracks with violet light exactly from above, one ring-shaped shockwave exactly from above as a perfect circle, one wide wall of dust exactly from the front with soft edges, one round cloud of dust, one single vertical jet of dust pointing straight up with soft ends, one group of motion lines that all run into the centre and leave the centre empty.
+
+IMAGE 14 - ASSET SHEET: STORM SKY FROM BELOW
+Only the sky, seen straight from below: dark violet storm clouds arranged in a large slow spiral around the centre. In the exact centre a round hole in the clouds, through which bright warm light falls. The clouds fill the picture up to all four edges and become darker towards the outside. No creature, no lightning, no rain, no trees, no birds.
+
+NEVER DO THIS
+- No text, letters, numbers, captions, logos, watermarks, frames or black film bars. The wooden sign stays empty.
+- Never hurt the chick: no blood, no wounds, no crosses for eyes, no tears of pain. It is never eaten, trodden on or gripped.
+- The creature never becomes cute, funny or friendly. No smile, no cartoon eyes.
+- Do not change the creature: no extra horns, legs or eyes, no realistic fur or skin, no wings, no tail.
+- Do not change the chick: no round body, no realistic feathers, no clothes, no human hands.
+- No people, no houses, no other animals, no stone golem.
+- Do not hide the main subject behind dust, rain, glare or lens flares. Even in the darkest image the outline of the creature must be clearly readable.
+- No copy of a known film, game or character.
+
+Now create IMAGE 1.

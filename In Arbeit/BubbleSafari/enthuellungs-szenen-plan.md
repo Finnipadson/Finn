@@ -90,6 +90,7 @@ Der Bildschirm springt wie Glas, dahinter liegt eine violette Welt, das Tier bri
 ---
 
 ## Szene 5: Die falsche Enthüllung
+**Bild-Prompt für den User:** `Konzepte/cutscene-kueken/prompt.txt` (14 Bilder, 29.12.2026; Bild 1+2 = Vorlage für das Küken-Modell, Schild bleibt leer, Text kommt im Spiel dazu). Zeiten beim Bauen strecken wie bei den Szenen davor.
 **Großer Moment:** Das Küken feiert sich selbst, während hinter ihm das riesige Tier aufsteht. Beim Einschlag klatscht das Küken gegen die Kamera und rutscht langsam herunter.
 **Übergabe 6,4 s, Ende 8,0 s**
 
