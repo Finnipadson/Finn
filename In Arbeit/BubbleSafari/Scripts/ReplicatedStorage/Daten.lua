@@ -229,9 +229,88 @@ function D.gehegeRahmen(cx, cz, plaetze)
 	local zv = cz + G.vorne
 	return mx - G.breite / 2, mx + G.breite / 2, zv - D.gehegeTiefe(plaetze), zv, mx
 end
+-- Aussehen je Ausbau: Level 1-2 Holz, 3-4 Stein, 5-6 Silber, 7-8 Gold (Meshes "<name>_Tor/_PfostenA/_PfostenB/_Feld" in BS_Deko, Attribut Mitte = Versatz vom Fusspunkt).
+-- schild = { Hoehe, vor der Tormitte, Breite, Hoehe des Textfelds }, pfeiler = { Abstand, Breite, Tiefe } der unsichtbaren Torpfosten
+D.GEHEGE_LOOKS = {
+	{ name = "Holz", schild = { 11.55, 2.5, 9.6, 2.1 }, pfeiler = { 7, 1.6, 1.6 } },
+	{ name = "Stein", schild = { 8.8, 2.3, 8.8, 2.1 }, pfeiler = { 8.4, 4.4, 3.6 } },
+	{ name = "Silber", schild = { 10.6, 1.5, 10, 2.2 }, pfeiler = { 8.4, 4.4, 3.6 } },
+	{ name = "Gold", schild = { 11.2, 1.5, 10.6, 2.4 }, pfeiler = { 8.4, 4.4, 3.6 } },
+}
+function D.gehegeLook(plaetze)
+	return math.clamp((plaetze - D.START_PLAETZE) // 4 + 1, 1, #D.GEHEGE_LOOKS)
+end
+local function lookTeil(vorlage, name, ort, skala, laenge) -- ort = Fusspunkt, Vorderseite = Blickrichtung
+	local c = vorlage:Clone()
+	local s, m = Vector3.new(skala, skala, skala), vorlage:GetAttribute("Mitte") or Vector3.new(0, vorlage.Size.Y / 2, 0)
+	if laenge then s = Vector3.new(laenge / 8, skala, skala) end
+	c.Name, c.Size, c.CFrame = name, vorlage.Size * s, ort * CFrame.new(m * s)
+	return c
+end
+-- Zaun fuer Stein/Silber/Gold: Pfosten etwa alle 8 Studs, Schmuckpfosten (A) und schlichte (B) im Wechsel
+local function zaunLook(ordner, cx, cz, plaetze, deko, look)
+	local A, B, feld = deko[look .. "_PfostenA"], deko[look .. "_PfostenB"], deko[look .. "_Feld"]
+	local x1 = D.gehegeRahmen(cx, cz, plaetze)
+	local S = 0.85
+	for _, st in D.zaunStuecke(cx, cz, plaetze) do
+		local a, b, name = Vector3.new(st[1].X, 0, st[1].Z), Vector3.new(st[2].X, 0, st[2].Z), st[3]
+		local d = b - a
+		local n = math.max(1, math.round(d.Magnitude / 8))
+		local aussen = if name == "Hinten" then -Vector3.zAxis elseif name == "Vorne" then Vector3.zAxis elseif a.X == x1 then -Vector3.xAxis else Vector3.xAxis
+		for k = 0, n do
+			local ende = k == 0 or k == n
+			if not (name == "Seite" and ende) then -- Eckpfosten gehoeren zu Hinten/Vorne
+				local pos = a + d * (k / n)
+				local amTor = name == "Vorne" and math.abs(pos.X - cx - D.GEHEGE.versatz) < D.GEHEGE.tor
+				local v = if (ende and not amTor) or (not ende and k % 2 == 0) then A else B
+				local blick = if name == "Hinten" and not ende then -aussen else aussen -- hinten sieht man den Zaun von innen
+				lookTeil(v, name, CFrame.lookAt(pos, pos + blick), S).Parent = ordner
+			end
+		end
+		for k = 0, n - 1 do
+			local pos = a + d * ((k + 0.5) / n)
+			local c = lookTeil(feld, name, CFrame.lookAt(pos, pos + aussen), S, d.Magnitude / n)
+			c.CFrame = CFrame.new(pos + Vector3.new(0, c.Size.Y / 2, 0)) * c.CFrame.Rotation -- genau mittig zwischen den Pfosten
+			c.Parent = ordner
+		end
+	end
+end
+-- Tor, Namensschild und unsichtbare Torpfosten an das Aussehen anpassen (nur Server)
+function D.torBauen(g, look, deko)
+	local L = D.GEHEGE_LOOKS[look]
+	local pos = Vector3.new(g.Boden.Position.X + D.GEHEGE.versatz, 0, g.Boden.Position.Z + 39)
+	local ort = CFrame.lookAt(pos, pos + Vector3.zAxis)
+	local vorlage = deko and deko:FindFirstChild(if look == 1 then "Torbogen" else L.name .. "_Tor")
+	if not vorlage then return end
+	local alt = g:FindFirstChild("Torbogen")
+	if alt then alt:Destroy() end
+	local tor = lookTeil(vorlage, "Torbogen", ort, if look == 1 then 1.4 else 1)
+	tor.Parent = g
+	local s = -1
+	for _, p in g:GetChildren() do
+		if p.Name == "TorPfosten" then
+			p.Size = Vector3.new(L.pfeiler[2], 13, L.pfeiler[3])
+			p.CFrame = CFrame.new(pos + Vector3.new(s * L.pfeiler[1], 6.5, 0))
+			s = 1
+		end
+	end
+	local ns = g:FindFirstChild("NamensSchild")
+	if ns then
+		local sp = pos + Vector3.new(0, L.schild[1], L.schild[2])
+		ns.Size = Vector3.new(L.schild[3], L.schild[4], 0.1)
+		ns.CFrame = CFrame.lookAt(sp, sp + Vector3.zAxis)
+	end
+	return tor
+end
 -- Zaun aus Voxel-Teilen bauen (Vorlagen aus ServerStorage.BS_Deko: GehegePfosten, GehegePfostenRanke, GehegeLatte).
 -- Nur Server / Studio-Bauskript. Ohne Vorlagen: einfache Holzteile. Teilnamen = Seite ("Hinten" waechst beim Ausbau mit).
 function D.zaunBauen(ordner, cx, cz, plaetze, deko)
+	local look = D.gehegeLook(plaetze)
+	local lookName = D.GEHEGE_LOOKS[look].name
+	if look > 1 and deko and deko:FindFirstChild(lookName .. "_Feld") then
+		zaunLook(ordner, cx, cz, plaetze, deko, lookName)
+		return
+	end
 	local pf, pfR, la = deko and deko:FindFirstChild("GehegePfosten"), deko and deko:FindFirstChild("GehegePfostenRanke"), deko and deko:FindFirstChild("GehegeLatte")
 	local function teil(name, size, cf, farbe)
 		local p = Instance.new("Part")

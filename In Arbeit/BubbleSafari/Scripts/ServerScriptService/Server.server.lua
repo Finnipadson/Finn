@@ -415,13 +415,42 @@ end
 
 -- ===== Gehege bauen / ausbauen =====
 local BS_DEKO = game:GetService("ServerStorage"):FindFirstChild("BS_Deko")
-local function zaunBauen(g, plaetze)
+-- Neues Aussehen (Holz > Stein > Silber > Gold): Tor und Zaun wachsen aus dem Boden, am Tor glitzert es
+local LOOK_FARBE = { Color3.fromRGB(160, 220, 110), Color3.fromRGB(205, 205, 220), Color3.fromRGB(150, 205, 255), Color3.fromRGB(255, 215, 90) }
+local function lookFeier(teile, tor, look)
+	for _, t in teile do
+		local ziel = t.CFrame
+		t.CFrame = ziel - Vector3.new(0, t.Size.Y, 0)
+		TweenService:Create(t, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = ziel }):Play()
+	end
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Color = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(LOOK_FARBE[look])
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0) })
+	e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.8, 1.6), NumberRange.new(6, 14), Vector2.new(180, 180)
+	e.Acceleration, e.LightEmission, e.Rate = Vector3.new(0, -10, 0), 0.7, 90
+	e.Parent = tor
+	task.delay(0.8, function() e.Enabled = false end)
+	task.delay(3, function() e:Destroy() end)
+end
+
+local function zaunBauen(g, plaetze, feiern)
 	local alt = g:FindFirstChild("Zaun")
 	if alt then alt:Destroy() end
 	local zaun = Instance.new("Folder")
 	zaun.Name = "Zaun"
 	D.zaunBauen(zaun, g.Boden.Position.X, g.Boden.Position.Z, plaetze, BS_DEKO)
+	local look = D.gehegeLook(plaetze)
+	local tor
+	if (g:GetAttribute("Look") or 1) ~= look then
+		g:SetAttribute("Look", look)
+		tor = D.torBauen(g, look, BS_DEKO)
+	end
 	zaun.Parent = g
+	if tor and feiern then
+		local teile = zaun:GetChildren()
+		table.insert(teile, tor)
+		lookFeier(teile, tor, look)
+	end
 end
 
 local function ausbauAnzeige(g, plaetze)
@@ -444,6 +473,7 @@ end
 local function baueGehege(g, plaetze, animiert)
 	local x1, x2, zh, zv = D.gehegeRahmen(g.Boden.Position.X, g.Boden.Position.Z, plaetze)
 	local cf, size = CFrame.new((x1 + x2) / 2, 0.7, (zh + zv) / 2), Vector3.new(x2 - x1, 0.4, zv - zh)
+	g:SetAttribute("GehegePlaetze", plaetze)
 	local fl = g:FindFirstChild("GehegeFlaeche")
 	if not fl then
 		fl = teil(g, "GehegeFlaeche", size, cf, Color3.fromRGB(120, 205, 90))
@@ -459,7 +489,9 @@ local function baueGehege(g, plaetze, animiert)
 				if t.Name == "Hinten" then TweenService:Create(t, info, { CFrame = t.CFrame - Vector3.new(0, 0, delta) }):Play() end
 			end
 		end
-		task.delay(1.6, function() zaunBauen(g, plaetze) end)
+		task.delay(1.6, function()
+			if g:GetAttribute("GehegePlaetze") == plaetze then zaunBauen(g, plaetze, true) end -- inzwischen weiter ausgebaut oder Besitzer weg: nichts tun
+		end)
 	else
 		fl.CFrame, fl.Size = cf, size
 		zaunBauen(g, plaetze)
@@ -604,11 +636,12 @@ do -- Schild ueber dem Kopf (fuer alle sichtbar), im Pustekreis aus
 end
 if RunService:IsStudio() then -- Test-Hilfe: Attribut DevRebirth = Stufe, DevGeld = Betrag (vorher TestStand setzen, sonst wird es gespeichert)
 	local function hilfe(p)
-		for name, feld in { DevRebirth = "Rebirth", DevGeld = "Geld" } do
+		for name, feld in { DevRebirth = "Rebirth", DevGeld = "Geld", DevPlaetze = "Plaetze" } do
 			p:GetAttributeChangedSignal(name):Connect(function()
 				local d, v = Spieldaten.holen(p), p:GetAttribute(name)
 				if not d or type(v) ~= "number" then return end
 				d[feld] = v
+				if feld == "Plaetze" and plotVon[p] then baueGehege(plotVon[p], v) end
 				einkommenNeu(p)
 				attributeSetzen(p)
 			end)
