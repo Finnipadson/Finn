@@ -8,7 +8,7 @@ T.ID = "rbxassetid://77090328491336"
 local PLATZ, NR = 5, {}
 for i, n in string.split("beule dehnen herz pop popgross lande_klein lande_gross schritt wusch portal glas spann3 spann4 spann5 puls lohn1 lohn2 lohn3 lohn4 lohn5 lohn6 fiep ruf vogel bruell zauber tick stempel karte augen", " ") do NR[n] = i - 1 end
 -- Toene der eigenen Anfaenge (UI/szenenton.py): je Szene eine Datei, gleiche Plaetze
-T.SZENEN = { Dimensionsbruch = { id = "rbxassetid://113605159577927", namen = { "freeze", "crack1", "crack2", "crack3", "presence", "inhale", "break" } },
+T.SZENEN = { Dimensionsbruch = { id = "rbxassetid://70438234845008", namen = { "flirr", "knack1", "knack2", "knack3", "aufriss", "auge", "sog", "tunnel", "loch", "schritt", "hieb", "bruch", "einschlag", "zu" } },
 	Goetter = { id = "rbxassetid://74145498918649", namen = { "saeule", "zeichen", "laden", "strahl", "chor", "tor", "pauke", "fluegel", "sturz", "einschlag", "grollen", "klopf", "aufbruch", "herz", "donner" } },
 	Meteor = { id = "rbxassetid://121835298465296", namen = { "feder", "start", "wolke", "stille", "riese", "riss", "auge", "herz", "sog", "zuendung", "ritt", "pfeifen", "einschlag", "knack", "ausbruch", "glut", "stampf" } },
 	Zeit = { id = "rbxassetid://118378318245916", namen = { "wabern", "platzen", "tock", "stille", "vorbei", "auge", "eintauchen", "unterwasser", "herz", "tick", "schlund", "rueckwaerts", "glanz", "welle", "regen", "stampf" } },

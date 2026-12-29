@@ -792,3 +792,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Blick nach oben spielt 330 Studs über der Karte** (`HOCH`): am Boden hingen Brücken, Pilze und im Void ein Mond vor dem fallenden Tier.
 - **Hochkant** steht das Schild über dem Küken statt daneben (`hochkant`), sonst ist es abgeschnitten.
 - **Deko vor der Kamera (alle Szenen):** Fernsicht-Streifen werden erst nach dem Flug geladen, `putz:suchen` lief zu früh. `PetRevealController` sucht deshalb bei 1,2 s und 5 s nochmal (`suchZeit`). Damit ist auch der rosa Kristall im Void weg.
+
+## Enthüllungs-Szene „Dimensionsbruch“, zweite Fassung (29.12.2026, Place-Version 345, nicht veröffentlicht)
+- Die alte Fassung (5 s, flache Bilder vor der Linse) wirkte neben den anderen vier langweilig. `IntroDimensionBreak` ist komplett neu (Zeiten oben in der Datei; Übergabe 12,95 s, Ende 14,45 s, `landet = true`). Ablauf: `enthuellungs-szenen-plan.md`, Szene 1. Die alten Dateien in `UI/szenen/dimensionsbruch/` gehören zur ersten Fassung.
+- Bilder: `UI/szene_dimension2_bauen.py` → `UI/dimension/` (Welten-Scherben sind Ausschnitte der Biom-Konzeptbilder). Töne: `UI/szene_dimension2_ton.py` → `UI/szenen/dimension.ogg` (Asset 70438234845008).
+- Inseln: `ReplicatedStorage.SzenenModelle.Welten` = Kopien aus `FernMeshes.F1` (mittlere Stufe) mit Textur und Farbe der echten Kartenteile, je Modell ein `_G`-Teil (Leuchten); auf schwachen Handys nur 8 statt 12.
+- Augenfarbe hinter dem Riss: Tiere mit weißen Augen bekommen Gold, sonst wäre die Iris nur grau.
+- **Weißer Kasten beim ersten Zeigen, jetzt für alle Szenen gelöst (`SzenenTeile`):** Ein Bild bleibt unsichtbar, bis es wirklich geladen ist (`GetAssetFetchStatus` + `ImageLabel.IsLoaded` einer 2-Pixel-Anzeige, die das Bild auch im Speicher hält). Beams mit 98,5 % Durchsichtigkeit luden nicht zuverlässig vor; große Bilder vorher in voller Größe mit 97 % mitlaufen lassen. Die Prüfung muss ab Szenenbeginn laufen, sonst fehlt nach einem Schnitt kurz der Hintergrund.
+- Geprüft in Studio: Behemoth (Pilzwald), Sternenfresserwal (Void), Phönix hochkant (iPhone 16 Pro simuliert), Skeletthirsch (Kurzfassung), Überspringen, 60 Bilder/s, Zeit-Szene nach der Änderung am Werkzeug. Nicht geprüft: echtes Handy, Klang mit Ohren.

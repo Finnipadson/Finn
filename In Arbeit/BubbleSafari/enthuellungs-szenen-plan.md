@@ -16,8 +16,21 @@ Grundlage: Ideen und Bilder des Users (`Desktop/PetReveals`, Stilbilder in `Konz
 
 ---
 
-## Szene 1: Dimensionsbruch (fertig)
-Der Bildschirm springt wie Glas, dahinter liegt eine violette Welt, das Tier bricht heraus. Neu nur: Kinobalken, damit alle fünf zusammengehören.
+## Szene 1: Dimensionsbruch (fertig, zweite große Fassung 29.12.2026)
+**Großer Moment:** Der Himmel reißt haushoch auf und ein riesiges Auge schaut heraus.
+**Übergabe 12,95 s, Ende 14,45 s**
+
+| Zeit | Bild |
+|---|---|
+| 0–0,75 | Welt flackert, Blase zittert |
+| 0,75 / 1,25 / 1,75 | Die Luft springt in drei Schlägen, der Riss wächst bis in den Himmel; Sturm zieht auf, Bodenplatten steigen |
+| 2,4 | Riss klappt auf, ab 2,95 sucht ein Riesenauge herum und starrt uns an (3,85) |
+| 4,45–5,2 | Sog reißt Blase, Boden und Kamera hinein |
+| 5,2–6,8 | Flug durch Scherben mit den anderen Welten |
+| 6,8–9,85 | Schwarzes Loch, Inseln aus allen 12 Welten, das Tier kommt über eine Glasbrücke, die sich vor ihm baut |
+| 10,3 / 10,75 / 11,2 | Drei Hiebe gegen die Scheibe, beim dritten bricht sie |
+| 11,2–11,95 | Tier springt aus dem Riss in die echte Welt und schlägt ein |
+| 12,6 | Riss zieht sich zu, danach Brüllen und Name |
 
 ---
 

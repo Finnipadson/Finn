@@ -14,7 +14,23 @@ function T.feder(t, a, d) -- schnellt von 0 auf 1 und federt etwas nach
 	local x = (t - a) / d
 	return if x <= 0 then 0 else 1 - math.exp(-5 * x) * math.cos(6.5 * x)
 end
+local CP = game:GetService("ContentProvider")
+local da = {} -- Bild-Id -> true, sobald es wirklich gezeichnet werden kann. Ein halb geladenes Bild waere ein weisser Kasten, also bleibt es bis dahin unsichtbar
+local halter = {} -- Bild-Id -> winzige Anzeige: haelt das Bild waehrend der Szene im Speicher und sagt, ob es geladen ist
+local function bereit(id)
+	local x = da[id]
+	if x == true or not id or id == "" then return true end
+	local l = halter[id]
+	if CP:GetAssetFetchStatus(id) ~= Enum.AssetFetchStatus.Success or (l and not l.IsLoaded) then return false end
+	if not x then da[id] = os.clock() return false end
+	if os.clock() - x < 0.25 then return false end -- kurz warten, bis es auf der Grafikkarte liegt
+	da[id] = true
+	return true
+end
 function T.neu(name, eltern, bilder)
+	local ids = {}
+	for _, id in bilder or {} do if not da[id] then table.insert(ids, id) end end
+	if #ids > 0 then task.spawn(function() pcall(function() CP:PreloadAsync(ids) end) end) end
 	-- s.vorladen = Kamera-CFrame: jedes gerade nicht gezeigte Bild haengt fast unsichtbar und klein vor der Linse.
 	-- Roblox laedt Bilder erst beim Zeichnen scharf, sonst waere das Licht beim ersten Mal kurz ein eckiger Kasten.
 	local s = { ordner = Instance.new("Folder"), platz = {}, plaetze = 0 }
@@ -38,15 +54,16 @@ function T.neu(name, eltern, bilder)
 		e.Transparency, e.Enabled = NumberSequence.new(1), false
 		e.Attachment0, e.Attachment1 = a, b
 		a.Parent, b.Parent, e.Parent = p, p, p
-		local o = { p = p, a = a, b = b, e = e, s = 0 }
+		local o = { p = p, a = a, b = b, e = e, s = 0, id = e.Texture }
 		if bild and not s.platz[bild] then s.plaetze += 1 s.platz[bild] = s.plaetze o.platz = s.plaetze end
 		return o
 	end
 	-- cf: Mitte, rechts = X, oben = Y; breit < 0 spiegelt das Bild
 	function s.zeig(o, cf, breit, hoch, alpha)
 		alpha = clamp(alpha, 0, 1)
+		if alpha > 0.0151 and not bereit(o.id) then alpha = 0 end
 		if alpha <= 0.01 and o.platz and s.vorladen then
-			cf, breit, hoch, alpha = s.vorladen * C((o.platz % 6 - 2.5) * 0.9, (o.platz // 6 - 1.5) * 0.9, -5), 0.85, 0.85, 0.0151
+			cf, breit, hoch, alpha = s.vorladen * C((o.platz % 6 - 2.5) * 0.9, (o.platz // 6 % 4 - 1.5) * 0.9, -5), 0.85, 0.85, 0.0151
 		end
 		local an = alpha > 0.01
 		if o.e.Enabled ~= an then o.e.Enabled = an end
@@ -80,6 +97,21 @@ function T.neu(name, eltern, bilder)
 		f.BorderSizePixel, f.BackgroundColor3, f.ZIndex, f.Visible, f.Parent = 0, Color3.new(), ordnung, false, gui
 		return f
 	end
+	halter, da = {}, {}
+	for _, id in bilder or {} do
+		local l = Instance.new("ImageLabel")
+		l.BackgroundTransparency, l.BorderSizePixel, l.Image, l.ImageTransparency, l.ZIndex = 1, 0, id, 0.98, 1
+		l.Size, l.Position, l.Parent = UDim2.fromOffset(2, 2), UDim2.new(0.5, 0, 0, 1), gui
+		halter[id] = l
+	end
+	task.spawn(function() -- von Anfang an nachsehen, sonst fehlt ein Bild beim ersten Zeigen kurz
+		while gui.Parent do
+			local fehlt = false
+			for _, id in bilder or {} do if not bereit(id) then fehlt = true end end
+			if not fehlt then return end
+			task.wait()
+		end
+	end)
 	local licht, oben, unten = feld(500), feld(501), feld(501)
 	licht.Size, unten.AnchorPoint, unten.Position = UDim2.fromScale(1, 1), Vector2.new(0, 1), UDim2.fromScale(0, 1)
 	-- Bild als Anzeige: behaelt seine Farbe, auch wenn die 3D-Welt grau wird. ordnung unter 500
@@ -87,10 +119,11 @@ function T.neu(name, eltern, bilder)
 		local l = Instance.new("ImageLabel")
 		l.BackgroundTransparency, l.BorderSizePixel, l.AnchorPoint, l.Visible = 1, 0, Vector2.new(0.5, 0.5), false
 		l.Image, l.ImageTransparency, l.ZIndex, l.Parent = id, 1, ordnung, gui
-		return { l = l, s = 0, z = ordnung }
+		return { l = l, s = 0, z = ordnung, id = id }
 	end
 	function s.setz(b, x, y, breit, hoch, dreh, alpha, ordnung) -- alles in Anteilen des Bildschirms, Mitte bei x, y
 		local l = b.l
+		if alpha > 0.015 and not bereit(b.id) then alpha = 0.0151 end
 		local an = alpha > 0.01
 		if l.Visible ~= an then l.Visible = an end
 		if not an then return end

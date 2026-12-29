@@ -77,7 +77,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Gemalte Böden und Seiten im Spiel beurteilen
 - [x] Leeres Bild beim schnellen Flug geklärt: kam nur vom Screenshot-Werkzeug
 - [x] FPS-Umbau: ferne Welten sichtbar, aber mit groben Modellen, sparsame Bäume, weniger Schatten (6,4 → 2,3 Mio Dreiecke am Start); Handy-Test offen
-- [x] Enthüllungs-Szene „Dimensionsbruch“ eingebaut (28.12.2026)
+- [x] Enthüllungs-Szene „Dimensionsbruch“ eingebaut (28.12.2026), am 29.12.2026 groß neu gebaut (Riesenauge, schwarzes Loch, Glasbrücke)
 - [x] Enthüllungs-Szene „Beschwörung der Götter“ gebaut, Zufall bei den 2 seltensten Tieren jeder Welt (29.12.2026, noch nicht veröffentlicht)
 - [x] Enthüllungs-Szene „Meteoriteneinschlag“ gebaut (29.12.2026, noch nicht veröffentlicht)
 - [x] Enthüllungs-Szene „Eingefrorene Zeit“ gebaut (29.12.2026, noch nicht veröffentlicht)

@@ -24,7 +24,7 @@ end
 -- Eigene Anfaenge (Szene bis das Tier herauskommt, danach laeuft alles wie immer). Links: Seltenheit oder Tierart, rechts: Name aus K.SZENE. Leer = niemand bekommt sie.
 K.SZENEN = {}
 K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetRevealSound.SZENEN)
-	Dimensionsbruch = { modul = "IntroDimensionBreak", laut = { freeze = 0.5, crack1 = 0.7, crack2 = 0.8, crack3 = 0.9, presence = 0.8, inhale = 0.7, ["break"] = 1 } },
+	Dimensionsbruch = { modul = "IntroDimensionBreak", laut = { flirr = 0.45, knack1 = 0.7, knack2 = 0.8, knack3 = 0.95, aufriss = 1, auge = 1, sog = 0.85, bruch = 1.1, tunnel = 0.8, loch = 0.8, schritt = 0.75, hieb = 1, einschlag = 1.1, zu = 0.8 } },
 	Goetter = { modul = "IntroGoetter", laut = { saeule = 0.7, zeichen = 0.4, laden = 0.5, strahl = 0.9, chor = 0.85, tor = 0.7, pauke = 1, fluegel = 0.7, sturz = 0.7, einschlag = 1, grollen = 0.6, klopf = 0.95, aufbruch = 1, herz = 0.7, donner = 0.6 } },
 	Meteor = { modul = "IntroMeteor", laut = { feder = 0.5, start = 0.9, wolke = 0.7, stille = 0.45, riese = 0.9, riss = 0.6, auge = 1, herz = 0.8, sog = 0.7, zuendung = 0.95, ritt = 0.9, pfeifen = 0.6, einschlag = 1.1, knack = 0.8, ausbruch = 1, glut = 0.5, stampf = 0.6 } },
 	Zeit = { modul = "IntroZeit", laut = { wabern = 0.6, platzen = 0.95, tock = 1.1, stille = 0.35, vorbei = 0.4, auge = 0.95, eintauchen = 0.9, unterwasser = 0.8, herz = 0.7, tick = 0.9, schlund = 0.9, rueckwaerts = 0.95, glanz = 0.55, welle = 1.1, regen = 0.4, stampf = 0.6 } },
