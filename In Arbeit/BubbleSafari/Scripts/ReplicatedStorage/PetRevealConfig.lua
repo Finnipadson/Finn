@@ -26,8 +26,9 @@ K.SZENEN = {}
 K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetRevealSound.SZENEN)
 	Dimensionsbruch = { modul = "IntroDimensionBreak", laut = { freeze = 0.5, crack1 = 0.7, crack2 = 0.8, crack3 = 0.9, presence = 0.8, inhale = 0.7, ["break"] = 1 } },
 	Goetter = { modul = "IntroGoetter", laut = { saeule = 0.7, zeichen = 0.4, laden = 0.5, strahl = 0.9, chor = 0.85, tor = 0.7, pauke = 1, fluegel = 0.7, sturz = 0.7, einschlag = 1, grollen = 0.6, klopf = 0.95, aufbruch = 1, herz = 0.7, donner = 0.6 } },
+	Meteor = { modul = "IntroMeteor", laut = { feder = 0.5, start = 0.9, wolke = 0.7, stille = 0.45, riese = 0.9, riss = 0.6, auge = 1, herz = 0.8, sog = 0.7, zuendung = 0.95, ritt = 0.9, pfeifen = 0.6, einschlag = 1.1, knack = 0.8, ausbruch = 1, glut = 0.5, stampf = 0.6 } },
 }
-K.SZENEN_ZUFALL = { "Dimensionsbruch", "Goetter" } -- laufen bei den zwei seltensten Tieren jeder Welt (Platz 6 und 7), alle gleich oft, nie zweimal dieselbe hintereinander
+K.SZENEN_ZUFALL = { "Dimensionsbruch", "Goetter", "Meteor" } -- laufen bei den zwei seltensten Tieren jeder Welt (Platz 6 und 7), alle gleich oft, nie zweimal dieselbe hintereinander
 local letzteSzene
 function K.szene(res) -- lost aus: je Enthuellung nur einmal aufrufen
 	local fest = K.SZENEN[res.art] or K.SZENEN[res.selten]

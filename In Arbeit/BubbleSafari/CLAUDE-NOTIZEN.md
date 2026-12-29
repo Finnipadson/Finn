@@ -762,3 +762,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Hochformat: Tor-Kamera höchstens 1,18-fach zurück, Augen-Nahaufnahme bis 2,2-fach weiter weg, vorderste Wolke höher.
 - Nach dem Umbau geprüft: Behemoth (1920x1080), Wal riesig + Motte klein (iPhone 16 Pro hochkant, simuliert), Kurzfassung, Überspringen, „Ruhige Kamera“ + „Weniger Lichtblitze“ an (läuft ohne Fehler).
 - Simulator: `SetDeviceAsync("iphone_16_pro")`, `SetOrientationAsync(Enum.ScreenOrientation.Portrait)`, danach `StopSimulationAsync()`.
+
+## Szene „Meteoriteneinschlag“ (gebaut 29.12.2026, Studio Version 330, nicht veröffentlicht)
+- Modul `IntroMeteor` (Zeiten oben in der Datei; Übergabe 13,7 s, Ende 15,3 s). Ablauf: Blase wird platt gedrückt wie eine Feder → schießt durch die Wolken → Stille im All → Riesen-Meteorit, Augen in der Höhle → Ritt durch Feuer → Einschlag → Augen nah → Schale platzt, Tier mit zwei schweren Tritten.
+- Bilder: `UI/szene_meteor_bauen.py` → `UI/meteor/`. Modelle: `../Blender/_Skripte/szene_meteor.py` → Asset 122345469471553, in Studio `ReplicatedStorage.SzenenModelle.Meteor`. Töne: `UI/szene_meteor_ton.py` → `UI/szenen/meteor.ogg`, Asset 121835298465296.
+- `PetRevealController`: Szene darf die Blase stauchen (`bild.stauch`, `bild.zittern`).
+- **Gelernt:** Kraterrand flach halten und beim Ausbruch absenken, sonst verdeckt er Augen und Beine. Höhle als fast schwarzes Neon, sonst sieht man Nähte. Rauch sparsam, sonst ist das Tier weg. Beim Schnitt ins All Teilchen löschen (`Clear`).
+- **Testen:** Kurzfassung kommt nur, wenn das Tier nicht neu ist; im Testfeld mit `Ewig` statt `Goettlich` (dort gilt jede zweite Seltenheit als neu). Wartezeit zwischen Aufnahme-Start und -Stopp in EINEN Befehl, parallele `sleep` laufen gleichzeitig.
+- Geprüft: Voidbehemoth quer und hochkant (iPhone 16 Pro), Sternenfresserwal, Nebelschlange, Wurzelgeistelch (ruhige Kamera + wenig Blitze), Panzerskorpion (kurz), Phoenix (übersprungen). Alle in der Pilzwelt.

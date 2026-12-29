@@ -267,6 +267,7 @@ function R.start(o)
 				dd *= 1 + 0.12 * fenster(tau, 2.2, 2.42, 2.45, 2.46)
 			end
 			if math.abs(druck) > math.abs(lande) then form = { dir, druck, wabern * 0.4 + zitter + (masse.fein or 0) } else form = { OBEN, -lande, wabern * 0.4 + zitter } end
+			if szene and tau < c.aus and bild and bild.stauch then form = { OBEN, bild.stauch, bild.zittern } end -- die Szene drueckt die Blase zusammen
 			local hoch = if form[1] == OBEN then 1 + form[2] else 1
 			c.mitte = c.boden + OBEN * (dd * hoch / 2) + dir * max(0, druck) * dd * 0.3
 			if szene and tau < c.aus then -- der Riss saugt die Blase ein, sie verschwindet mit einem kleinen Plopp
