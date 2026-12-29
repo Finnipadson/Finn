@@ -626,18 +626,11 @@ local farbKorrektur = neu("ColorCorrectionEffect", { Name = "BiomFarbe", Parent 
 local BIOM_TINT = { Wiese = rgb(255, 255, 255), Pilzwald = rgb(215, 205, 255), Sumpf = rgb(220, 235, 210), Wueste = rgb(255, 240, 215), Schnee = rgb(232, 242, 255), Kristall = rgb(215, 200, 255) }
 
 -- Flug-HUD
-local flugHUD = neu("Frame", { Size = UDim2.fromOffset(460, 100), Position = UDim2.new(0.5, -230, 0, 50), BackgroundTransparency = 1, Visible = false, Parent = gui })
-U.rahmen("PilleBlase", { Size = UDim2.new(0.7, 0, 0.56, 0), Position = UDim2.fromScale(0.15, 0), Parent = flugHUD })
-neu("Frame", { Size = UDim2.new(0.62, 0, 0.36, 0), Position = UDim2.fromScale(0.19, 0.6), BackgroundColor3 = N.KOERPER, Parent = flugHUD }, { ecke(14), rand(4) })
-U.icon("Klee", { Size = UDim2.fromOffset(52, 52), Position = UDim2.new(0.15, -18, 0, 2), ZIndex = 2, Parent = flugHUD })
-local flugGlueck = text({ Size = UDim2.new(0.6, 0, 0.44, 0), Position = UDim2.fromScale(0.2, 0.06), Text = "", TextColor3 = rgb(255, 255, 255), RandDicke = 3, ZIndex = 2, Parent = flugHUD })
-local function gross(t) -- string.upper kennt keine Umlaute
-	return (string.upper(t):gsub("ä", "Ä"):gsub("ö", "Ö"):gsub("ü", "Ü"))
-end
-local zonenFrame = neu("Frame", { Size = UDim2.fromOffset(190, 320), Position = UDim2.new(0, 24, 0.44, -160), BackgroundTransparency = 1, Visible = false, Parent = gui }, {
-	neu("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
-})
-zonenFrame:GetPropertyChangedSignal("Visible"):Connect(function() if zonenFrame.Visible then gui.SeitenLeiste.Visible = false end end) -- im Flug: Biom-Liste statt Knoepfe; zurueck kommen sie erst nach der Enthuellung (flugAnzeigen)
+-- Oben Mitte: Glueck gross in der Blasen-Pille, darunter Bild + Name der Welt in ihrer Farbe (feste Schriftgroesse). weltZeigen(biom) wechselt mit kleinem Aufspringen.
+local flugHUD = neu("Frame", { Name = "FlugHUD", Size = UDim2.fromOffset(620, 150), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), BackgroundTransparency = 1, Visible = false, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+U.rahmen("PilleBlase", { Size = UDim2.fromOffset(430, 74), Position = UDim2.fromOffset(95, 0), ZIndex = 2, Parent = flugHUD })
+U.icon("Klee", { Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(72, 3), ZIndex = 3, Parent = flugHUD })
+local flugGlueck = text({ Size = UDim2.fromOffset(360, 56), Position = UDim2.fromOffset(142, 9), Text = "", TextColor3 = rgb(255, 255, 255), RandDicke = 4, ZIndex = 3, Parent = flugHUD })
 local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Tiefsee = rgb(40, 150, 175), Ruinen = rgb(205, 165, 95), Void = rgb(150, 70, 235) }
 
 -- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
@@ -801,22 +794,27 @@ do
 	end)
 	auffrischen()
 end
-local function zonenLeiste(aktiv)
-	zonenFrame.Visible = true
-	for _, c in zonenFrame:GetChildren() do
-		if c:IsA("GuiObject") then c:Destroy() end
-	end
-	local ab = 1 -- hoechstens 6 Zonen zeigen, die aktive ungefaehr in der Mitte
-	for i, b in D.Biome do if b.id == aktiv then ab = math.clamp(i - 2, 1, math.max(1, #D.Biome - 5)) end end
-	for i = math.min(ab + 5, #D.Biome), ab, -1 do -- weiteste Zone oben
-		local b = D.Biome[i]
-		local an = b.id == aktiv
-		local z = neu("Frame", { Size = UDim2.fromOffset(if an then 190 else 150, if an then 64 else 46), BackgroundTransparency = 1, LayoutOrder = #D.Biome - i, Parent = zonenFrame })
-		neu("Frame", { Size = UDim2.fromOffset(if an then 58 else 40, if an then 58 else 40), BackgroundColor3 = BIOM_FARBE[b.id] or rgb(200, 200, 200), Parent = z }, { ecke(10), rand(if an then 4 else 2, if an then rgb(255, 255, 255) else rgb(40, 40, 70)) })
-		text({ Size = UDim2.new(1, if an then -66 else -48, 0.8, 0), Position = UDim2.new(0, if an then 66 else 48, 0.1, 0), Text = gross(b.kurz or b.name), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if an then rgb(255, 255, 255) else rgb(220, 225, 235), Parent = z })
+local weltZeigen
+do
+	local band = neu("Frame", { Name = "Welt", Size = UDim2.fromOffset(620, 62), Position = UDim2.fromOffset(0, 82), BackgroundColor3 = rgb(26, 28, 48), BorderSizePixel = 0, Parent = flugHUD }, {
+		neu("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.25), NumberSequenceKeypoint.new(0.7, 0.25), NumberSequenceKeypoint.new(1, 1) }) }),
+	})
+	local reihe = neu("Frame", { Size = UDim2.fromScale(1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Parent = band }, {
+		neu("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local sprung = neu("UIScale", { Parent = reihe })
+	local bild = U.icon("Wiese", { Size = UDim2.fromOffset(54, 54), LayoutOrder = 1, ZIndex = 3, Parent = reihe })
+	local name = text({ Size = UDim2.fromOffset(0, 50), AutomaticSize = Enum.AutomaticSize.X, TextScaled = false, TextSize = 40, Text = "", RandDicke = 4, LayoutOrder = 2, ZIndex = 3, Parent = reihe })
+	weltZeigen = function(b)
+		flugHUD.Skala.Scale = N.hudSkala()
+		flugHUD.Position = UDim2.new(0.5, 0, 0, if workspace.CurrentCamera.ViewportSize.X < 600 then 66 else 26) -- Handy hochkant: unter die Roblox-Knoepfe
+		U.setzeBild(bild, "I_" .. (U.BIOM_ICON[b.id] or "Wiese"))
+		name.Text = b.name
+		name.TextColor3 = (BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(255, 255, 255), 0.35)
+		sprung.Scale = 1.4
+		TweenService:Create(sprung, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	end
 end
-local flugBiom = text({ Size = UDim2.new(0.54, 0, 0.26, 0), Position = UDim2.fromScale(0.23, 0.65), Text = "", ZIndex = 2, Parent = flugHUD })
 
 -- Speed-Linien am Bildrand (Flug)
 local speedLinien = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3, Parent = gui })
@@ -919,6 +917,7 @@ local function sequenz(res, startPos, blase, innen, regler)
 	-- 2) Flug
 	cam.CameraType = Enum.CameraType.Scriptable
 	flugHUD.Visible = true
+	gui.SeitenLeiste.Visible = false -- Knoepfe kommen erst nach der Enthuellung zurueck (flugAnzeigen)
 	local ziel = Vector3.new(math.clamp(startPos.X + res.drift, -(SB - 18), SB - 18), D_BLASE / 2, res.weite)
 	local letzterBiom
 	local gEnde = select(2, D.biomBei(res.weite))
@@ -948,19 +947,16 @@ local function sequenz(res, startPos, blase, innen, regler)
 		if not regler then speedLinienSetzen(math.clamp((1 - t) * 1.4, 0, 1) * 0.75) end -- sonst raeumliche Tempolinien aus FlugSinne
 		local biom, g = D.biomBei(pos.Z)
 		flugGlueck.Text = string.gsub(string.format("%.2fX Glück", g * bonus), "%.", ",")
-		flugBiom.Text = gross(biom.name) .. " · " .. math.floor(pos.Z) .. " m"
 		if biom.id ~= letzterBiom then
 			letzterBiom = biom.id
-			zonenLeiste(biom.id)
+			weltZeigen(biom)
 			TweenService:Create(farbKorrektur, TweenInfo.new(0.6), { TintColor = BIOM_TINT[biom.id] or rgb(255, 255, 255) }):Play()
-			if pos.Z > 50 then grosserText(gross(biom.name), "", rgb(255, 255, 255)) end
 		end
 	end })
 	if regler then regler:landen() end -- Schweife, Fluegel und Ton blenden weich aus, die Haut bleibt
 	speedLinienSetzen(0)
 	xSchild:Destroy()
 	flugHUD.Visible = false
-	zonenFrame.Visible = false
 	-- 3) Enthuellung: ab hier fuehrt PetRevealController (Tier, Kamera, Licht, Ton, Anzeige) und gibt am Ende alles zurueck
 	local vor = enthVor
 	enthVor = nil
@@ -1457,7 +1453,6 @@ local function pusten()
 		nachFang(res)
 		kameraZurueck()
 		flugHUD.Visible = false
-		zonenFrame.Visible = false
 		speedLinien.Visible = false
 	end
 	if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true
