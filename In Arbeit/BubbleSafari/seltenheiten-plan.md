@@ -24,6 +24,8 @@ Vorlage: Video vom User (Tier-Index aus „Steal an Egg“). Reihenfolge dort: G
 - Prüfen: alle 9 Tiere enthüllen, Index, Rucksack, Chancen, Shop, Deutsch + Englisch, Handy-Größe.
 
 ## Schritt 2: Szenen
+**Überholt:** Szenen laufen zufällig bei Platz 6 und 7 jeder Welt, nicht nach Seltenheit. Genauer Plan: `enthuellungs-szenen-plan.md`.
+
 - Dimensionsbruch → Kosmisch sofort zuordnen (`K.SZENEN`). Die anderen vier aus `Desktop/PetReveals` nacheinander einbauen; bis dahin normale Mythisch-Enthüllung in eigener Farbe.
 
 ## Schritt 3 (Extras)

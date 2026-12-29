@@ -746,4 +746,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Glücks-Puster = Platz 6–7 (Text „die 2 seltensten Tiere“), Super-Puster = Platz 5–7, Tag 7 = Platz 5, Schnelle Enthüllung = Platz 1–3.
 - Schlüssel im Code: `Kosmisch`, `Geheim`, `Ewig`, `Goettlich`. `N.seltenKarte` (NeuUI) = Tierkarte mit Muster, `N.SELTEN_VERLAUF` = Pille, `K.ABLAUF` = Zeiten nach Stufe, `K.STUFEN` = Farben. `K.SZENEN` ist weiter leer.
 - Index zeigt **in Studio** alle Tiere farbig (nur Ansicht; Haken und Zähler bleiben echt). Im echten Spiel bleiben nicht gefangene Tiere „???“.
-- Nicht geprüft: Handy. Offen: Schritt 2 + 3 in `seltenheiten-plan.md`.
+- Nicht geprüft: Handy. Offen: Schritt 3 in `seltenheiten-plan.md`.
+- **Enthüllungs-Szenen (geplant, nichts gebaut):** 5 Szenen, zufällig bei Platz 6 und 7 jeder Welt (Entscheidung des Users 29.12.), Meteor ist dabei. Plan Sekunde für Sekunde: `enthuellungs-szenen-plan.md`.
