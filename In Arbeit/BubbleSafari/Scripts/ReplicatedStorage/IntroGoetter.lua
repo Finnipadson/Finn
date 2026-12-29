@@ -5,10 +5,22 @@
 -- landet = true: das Tier setzt bei Handover auf, danach gibt es keinen Sprung mehr aus der Blase.
 local RS = script.Parent
 local T = require(RS:WaitForChild("SzenenTeile"))
-local STRAHL, FLUG, TOR, AUF, NAH, HELD, WELT, EIN = 3.3, 3.5, 4.05, 5.75, 7.25, 7.85, 9.15, 10.1
+local STRAHL, FLUG, TOR, AUF, NAH, HELD, WELT, EIN = 3.3, 3.5, 4.05, 5.75, 8.3, 8.95, 10.25, 11.2
+local LOS, STEHT, SCHRITTE = AUF + 0.42, NAH - 0.08, 5 -- das Tier geht mit 5 schweren Schritten die Treppe herunter
+-- Schrittuhr: 0..SCHRITTE, faehrt weich an und aus; bei jeder ganzen Zahl setzt ein Fuss auf
+local function schrittuhr(t)
+	local x, a = math.clamp((t - LOS) / (STEHT - LOS), 0, 1), 0.14
+	local y = if x < a then x * x / (2 * a) elseif x > 1 - a then 1 - a - (1 - x) ^ 2 / (2 * a) else x - a / 2
+	return SCHRITTE * y / (1 - a)
+end
+local TRITT = {}
+do
+	local n = 1
+	for z = LOS, STEHT + 0.005, 0.005 do if n <= SCHRITTE and schrittuhr(z) >= n - 0.001 then TRITT[n] = z n += 1 end end
+end
 local KLOPF = { 4.65, 5.2 } -- Schlaege von innen gegen das Tor
 local SLAM = EIN - 0.24 -- ab hier stuerzt das Tier
-local M = { Handover = EIN, Duration = 11.6, Cues = {} }
+local M = { Handover = EIN, Duration = 12.7, Cues = {} }
 local GEBURT = { 0.5, 0.76, 0.98, 1.16, 1.31, 1.43 }
 for i, z in GEBURT do table.insert(M.Cues, { z - 0.08, "saeule", 0.45 + 0.06 * i, 1.2 - 0.08 * i }) end
 for i = 1, 6 do table.insert(M.Cues, { 1.85 + 0.11 * i, "zeichen", 0.35 + 0.04 * i, ({ 1, 1.26, 1.498, 2, 2.52, 2.996 })[i] }) end
@@ -30,6 +42,7 @@ function M.new(ctx)
 	local speed = if ctx.short then 2 else 1
 	local self = { Handover = M.Handover / speed, Duration = M.Duration / speed, Cues = {}, landet = true }
 	for _, v in M.Cues do if not (ctx.short and v[2] == "laden") then table.insert(self.Cues, { v[1] / speed, v[2], v[3], v[4], v[5] }) end end
+	if ctx.beinlang then for i, z in TRITT do table.insert(self.Cues, { z / speed, "klopf", 0.22 + 0.4 * ctx.schwer, 1.25 - 0.4 * ctx.schwer - 0.05 * (i % 2) }) end end
 	local h, w, l, hub = ctx.petHeight, ctx.petWidth, ctx.petLength, ctx.hub or 0
 	local stage, q = ctx.stage, clamp(ctx.quality, 0.3, 1)
 	local ruhig, wenig = ctx.calm, ctx.wenig
@@ -151,6 +164,27 @@ function M.new(ctx)
 	local Gb = max(4.1 * w, 4.5 * h) -- Breite des Tors
 	local Gh, Zt = Gb * 0.606, -Gb * 0.5
 	local torWeit = Gb * clamp(0.74 * 1.6 / aspect, 0.72, 1.18)
+	-- echte Treppe unter dem Tor, sonst schwebt das Tier vor dem Bild
+	local treppe = {}
+	for i = 0, 4 do
+		local vorn, oben = if i == 4 then (if schmal < 1 then 0.72 else 1.15) else 0.03 + 0.05 * i, if i == 4 then 0.003 * Gb else 0.125 * Gh * (1 - i / 4)
+		local dick, breit = oben + 0.04 * Gb, (0.38 + 0.025 * i) * Gb
+		local p = Tl.teil("Stufe", if i == 4 then Color3.fromRGB(150, 92, 74) else Color3.fromRGB(206 - 9 * i, 132 - 7 * i, 88 - 4 * i))
+		p.Size = V(breit, dick, (vorn + 0.25) * Gb)
+		treppe[#treppe + 1] = { p = p, cf = C(0, oben - dick / 2, Zt + (vorn - 0.25) / 2 * Gb), farbe = p.Color }
+		if i < 4 or schmal < 1 then -- im Hochformat sieht man die Vorderkante des Bodens
+			local k = Tl.teil("Kante", Color3.fromRGB(255, 158, 48))
+			k.Size = V(breit * 1.004, (if i == 4 then 0.016 else 0.008) * Gb, 0.012 * Gb)
+			treppe[#treppe + 1] = { p = k, cf = C(0, oben - 0.0035 * Gb, Zt + (vorn - 0.005) * Gb), farbe = k.Color }
+		end
+	end
+	for _, e in treppe do e.p.Material, e.p.Transparency, e.p.CFrame = Enum.Material.SmoothPlastic, 0, WEG end
+	-- Gang: die Schrittlaenge passt zu den Beinen, damit kein Fuss rutscht
+	local pfad = if ctx.beinlang then min(0.42 * Gb, SCHRITTE / 2 * 1.75 * ctx.beinlang) else 0.45 * Gb
+	local gang = if ctx.beinlang then { g = 0, weg = 0, staerke = 0, schritt = pfad / h / (SCHRITTE / 2) } else nil
+	local fuss = Tl.teil("Fuss", GOLD)
+	fuss.Size = V(0.8 * w, 0.1, 0.3 * l)
+	local fussstaub = Tl.teilchen(fuss, { Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 226, 170)), LightEmission = 0.3, Size = NumberSequence.new(0.12 * s, 0.5 * s), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }), Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(0.4 * s, 1.1 * s), SpreadAngle = Vector2.new(80, 80), Drag = 3 })
 	local einmal = {}
 	local function mal(n, t, ab, f) if t >= ab and not einmal[n] then einmal[n] = true if t < ab + 0.3 then f() end end end
 	local result, dead, jetzt, pet = {}, false, 0, nil
@@ -176,15 +210,27 @@ function M.new(ctx)
 		result.blasenGr = (1 + max(0.16, 0.52 * S / D0 - 1) * ease(t, 0.5, 2.5) + 0.03 * sin(t * 40) * ease(t, 2.2, 2.7)) * (1 - 0.62 * ease(t, 2.72, 2.9)) * (1 + 0.3 * pulse(t, 2.9, 0.2) + 0.4 * pulse(t, 3.12, 0.18))
 		result.blaseWeg = t >= STRAHL
 		-- Tier
-		local approach = ease(t, AUF + 0.25, NAH + 0.05)
-		result.approach, result.schritte, result.open = approach, 4, t >= AUF
+		local approach
+		if gang then
+			local g = schrittuhr(t)
+			local ab = g - 0.55 * sin(2 * math.pi * g) / (2 * math.pi) -- beim Aufsetzen langsam, dazwischen schwingt der Koerper durch
+			gang.g, gang.weg, gang.staerke = g, ab / 2 * gang.schritt, ease(g, 0, 0.5) * (1 - ease(g, SCHRITTE - 0.65, SCHRITTE))
+			approach = ab / SCHRITTE
+			for i, z in TRITT do mal("tritt" .. i, t, z, function() fussstaub:Emit(math.ceil((5 + 7 * ctx.schwer) * q)) end) end
+		else approach = ease(t, LOS - 0.2, STEHT + 0.05) end
+		result.gang, result.gleitet = if t < HELD then gang else nil, gang == nil and t < HELD
+		result.approach, result.schritte, result.open = approach, 0, t >= AUF
 		result.farbig = t >= HELD
 		result.umriss, result.rand, result.fuellung = if t >= HELD then farbe else Color3.fromRGB(255, 190, 80), if t < HELD then 0.55 else 0.45, if t < HELD then 0.12 else 0
 		result.augen, result.lit = Color3.fromRGB(255, 252, 235), if t < HELD then ease(t, NAH + 0.2, NAH + 0.3) else ease(t, HELD + 0.3, HELD + 0.42)
 		result.ducken = ease(t, WELT - 0.42, WELT - 0.22) * (1 - ease(t, WELT - 0.17, WELT - 0.05))
 		result.fliegt = if t >= HELD and t < EIN then 1 else 0
 		result.maul = 0.75 * ease(t, HELD + 0.35, HELD + 0.5) * (1 - ease(t, HELD + 0.95, HELD + 1.15))
-		if t < HELD then pet = V(0, (0.125 - 0.095 * ease(approach, 0.45, 1)) * Gh, Zt + (-0.24 + 0.56 * approach) * Gb)
+		if t < HELD then 
+			local z = 0.3 * Gb - pfad * (1 - approach)
+			local y = 0.125 * Gh * (1 - clamp((z / Gb - 0.01) / 0.2, 0, 1)) + 0.004 * Gb
+			pet = V(if gang then 0 else 0.05 * w * sin(t * 2.1), y + (if gang then 0 else hub * 0.5 + 0.05 * h * sin(t * 4.2)), Zt + z)
+			fuss.CFrame = stage * C(0, y, Zt + z + 0.25 * l) + HOCH
 		elseif t < WELT then pet = V(0, hub + 0.12 * s * ease(t, WELT - 0.17, WELT), 0.7 * nah * ease(t, WELT - 0.17, WELT) ^ 2)
 		else
 			local fall = clamp((t - SLAM) / (EIN - SLAM), 0, 1) ^ 1.7
@@ -223,7 +269,7 @@ function M.new(ctx)
 			ziel = V(0, Gh * (0.46 - 0.05 * x), Zt)
 			fov = 55 - 3 * x + (9 * pulse(t, AUF, 0.5) - 3 * (pulse(t, KLOPF[1], 0.25) + pulse(t, KLOPF[2], 0.25))) * travel
 			result.shake = 0.011 * Gb * pulse(t, KLOPF[1], 0.3) + 0.016 * Gb * pulse(t, KLOPF[2], 0.32) + 0.026 * Gb * pulse(t, AUF, 0.6) + 0.002 * Gb * ease(t, AUF - 0.35, AUF)
-			for k = 1, 4 do result.shake += 0.005 * Gb * pulse(t, AUF + 0.35 + 0.29 * k, 0.16) end -- schwere Schritte
+			if gang then for _, z in TRITT do result.shake += (0.002 + 0.005 * ctx.schwer) * Gb * pulse(t, z, 0.18) end end -- schwere Schritte
 		elseif t < WELT then
 			local x = ease(t, HELD, WELT - 0.2)
 			local los = ease(t, WELT - 0.17, WELT)
@@ -399,6 +445,14 @@ function M.new(ctx)
 		local torfarbe = Color3.fromRGB(128, 98, 138):Lerp(Color3.fromRGB(250, 218, 190), min(1, hell))
 		farb(tor, torfarbe) farb(tuer[1], torfarbe) farb(tuer[2], torfarbe)
 		zeig(tor, wo * C(mitteT), Gb, Gh, th)
+		if himmelAn then
+			local x = min(1, hell)
+			for _, e in treppe do
+				e.p.CFrame = wo * e.cf
+				if e.x ~= x then e.x = x e.p.Color = e.farbe:Lerp(Color3.fromRGB(92, 60, 78), 0.75 * (1 - x)) end
+			end
+		elseif treppe[1].da then for _, e in treppe do e.p.CFrame = WEG end end
+		treppe[1].da = himmelAn
 		for i, o in tuer do
 			local seite = if i == 1 then -1 else 1
 			local tb, thh = 0.1957 * Gb, 0.685 * Gh -- Fluegel im Bild gemessen

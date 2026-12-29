@@ -121,7 +121,8 @@ function R.start(o)
 		local gut, x = pcall(function()
 			local asp = cam.ViewportSize
 			return require(RS:FindFirstChild(szArt.modul)).new({ parent = ordner, stage = CFrame.lookAlong(c.boden, -c.vor), petHeight = c.hoehe, petWidth = c.breit, petLength = c.lang, bubbleCenter = c.mitte, bubbleSize = c.D0,
-				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, hub = hub, quality = c.viel, calm = c.ruhig, wenig = c.wenig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true })
+				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, hub = hub, quality = c.viel, calm = c.ruhig, wenig = c.wenig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true,
+				schwer = kp.schwer, beinlang = if #fig.beine > 0 and not schwebt then fig.beinlang * fig.voll else nil })
 		end)
 		if gut then szene = x putz:add(function() x:destroy() end) else warn("Szene", szName, x) end -- ohne Szene laeuft die normale Enthuellung
 	end
@@ -329,13 +330,29 @@ function R.start(o)
 				s = 1
 				ort = bild.pose.Position - OBEN * c.hoehe * 0.5
 				local an = fenster(bild.approach, 0, 0.08, 0.85, 1)
-				if lauf or fig.gelenkig then fig:gehen(P, bild.approach * bild.schritte, an, 0.5) end
+				if bild.gang == nil and not bild.gleitet and (lauf or fig.gelenkig) then fig:gehen(P, bild.approach * bild.schritte, an, 0.5) end
 				local duck = bild.ducken or weich(stufe(tau, c.aus - 0.75 * szene.Handover / 4.4, c.aus - 0.2 * szene.Handover / 4.4))
 				P.sq, P.knie, P.nick = -0.14 * duck, 0.18 * duck, -6 * duck
 				P.kn, P.kg = 10 * duck - 4 * an, 10 * noise(tau * 0.8, 11)
 				P.flug, P.schlag, P.schw = 0.3, 0.3, 0.4
 				if bild.fliegt == 1 then P.flug, P.schlag = 1, 0.55 end
 				P.maul = bild.maul or 0
+				local G = bild.gang
+				if G then -- schwerer Gang: Gewicht auf das stehende Bein, Einsinken beim Aufsetzen, der Kopf bleibt ruhig nach vorn gerichtet
+					local f, gs, sw = G.g % 1, G.staerke, kp.schwer
+					local sinkt = if G.g > 0.9 then f / 0.18 * math.exp(1 - f / 0.18) else 0
+					fig:gehen(P, G.weg, gs, G.schritt)
+					P.roll = (1.6 + 1.8 * sw) * sin(pi * G.g) * gs
+					P.gier = -(2 + 1.5 * sw) * math.cos(pi * G.g) * gs
+					P.knie += (0.05 + 0.07 * sw) * sinkt
+					P.sq -= (0.02 + 0.025 * sw) * sinkt
+					P.nick -= (1.5 + 1.5 * sw) * gs - 1.5 * sin(pi * f) * gs
+					P.kn, P.kg, P.kr = -7 * gs - 3 * sinkt, -P.gier, -0.7 * P.roll
+					P.flug, P.schlag, P.schw = 0.12, 0.08, 0.35
+				elseif bild.gleitet then -- schwebt heraus
+					P.flug, P.schlag, P.schw = 1, 0.6, 0.6
+					P.roll, P.nick = 3.5 * sin(tau * 2.1), P.nick + 3 * sin(tau * 4.2 + 1)
+				end
 				P.glut = bild.lit * (1 - 0.45 * duck)
 				if bild.farbig then fig:faerben() else fig:sichtbar(if bild.open then 1 else 0) end
 				fig:schattenSetzen(bild.fuellung or 0.2, bild.umriss or Color3.fromRGB(190, 110, 255), if bild.open then bild.rand or 0.35 + 0.4 * bild.lit else 0) -- nur Umriss: dunkel ist es schon, eine Fuellung wuerde die Augen verdecken
