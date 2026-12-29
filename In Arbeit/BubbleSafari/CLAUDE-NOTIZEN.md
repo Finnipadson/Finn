@@ -727,3 +727,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Gehege-Looks (Vorschlag 29.12.2026, noch NICHT eingebaut)
 - 8 Ausbaustufen (6–20 Plätze) sehen bisher gleich aus. Vorschlag: je 2 Stufen ein Look (Holz / Stein / Kristall / Gold), Zaun + Torbogen wechseln. Bild: `Konzepte/gehege-looks-vorschlag.jpg`, Probe-Bauskript: `Scripts/Bauen/GehegeLooksProbe.lua` (rund 480–740 Teile je Gehege; beim Einbau zu wenigen Meshes zusammenfassen).
 - Innen nur flache Deko (Teich), keine Brunnen o. Ä.: Riesentiere stehen sonst mittendrin.
+- **Userwunsch 29.12.2026:** Holz, Stein, Gold sind gut; Kristall nicht. **Gehege-Looks dürfen nichts mit den Welten zu tun haben.** Ersatz für Level 5–6: Seifenblasen (rosa-weiße Pfosten wie der Seifenstab, Ringe, Blasen), `Scripts/Bauen/GehegeBlasenProbe.lua`, Bild `Konzepte/gehege-looks-vorschlag2.jpg`.
