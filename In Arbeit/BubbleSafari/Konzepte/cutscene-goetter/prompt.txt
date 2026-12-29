@@ -1,0 +1,83 @@
+You are the lead concept artist for an epic cinematic cutscene in my Roblox game "Bubble Safari". You will create a series of 12 separate images: 8 film frames that tell the cutscene in order, and 4 asset sheets that I use to build it. I rebuild everything by hand in 3D from your images, so clarity, consistency and readable shapes matter as much as beauty.
+
+HOW TO WORK
+- Create exactly ONE image per message, never a collage or a grid of several frames.
+- Start with IMAGE 1 now. When I write "next", create the next image. When I write "redo" with a comment, create the same image again with that change only.
+- All 12 images show the same world, the same creature, the same pillars, the same gate, the same crown and the same light. Look back at your earlier images before you draw a new one.
+- Format: 16:9 landscape, highest resolution you can make.
+
+ATTACHED PICTURES
+- Picture 1 is a real screenshot of my game. It shows the creature and the block style of the world. Copy the creature exactly: massive purple stone beast made of chunky angled blocks, wide antlers with glowing pink crystal tips, glowing white eyes, big white fangs, a black round void with a glowing pink ring in its chest, glowing rings around the forearms, four thick legs with pale claws. Keep its proportions and its number of parts.
+- Picture 2 shows only the mood of the scene: pillars, light from above, crown. Its creature is an old example, do NOT use that creature.
+
+STORY OF THE CUTSCENE
+A player has caught one of the rarest creatures in the game inside a soap bubble. The bubble lands, and the gods answer. Ancient pillars break out of the ground and feed the bubble with light. The light tears us up through the clouds into a heavenly temple. A gate as tall as a mountain opens, and the creature stands there as a dark giant in front of the sun. Wings of light unfold behind it, a crown appears above it. Then it falls back to earth in a pillar of light and lands so hard that all pillars shatter.
+Feeling: awe, holy, overwhelming, goosebumps. Think of the biggest reveal moment in an animated blockbuster. Never cute, never cosy, never dark horror.
+
+STYLE FOR EVERY IMAGE
+- Stylised 3D game render in a premium blocky toy style: everything solid is built from chunky boxes, wedges and angled blocks with crisp edges and flat faces, clean and readable. No realistic stone texture, no tiny voxel noise, no smooth clay look, no photo realism, no painterly brush strokes.
+- Light, clouds, dust and glow are soft and cinematic and form a strong contrast to the hard blocks.
+- Cinematic lighting: one very strong warm main light, deep but still colourful shadows, bright rim light around every silhouette, visible light rays in dusty air, glowing edges with bloom.
+- Clear depth in three layers: something dark and close to the lens in the foreground, the main subject in the middle, a huge bright background.
+- Colours: warm gold #FFC83C, pale sunlight #FFF3C4, white-hot core #FFFFFF, amber shadow #C9782B, evening violet #5B3A8C, deep night blue #1E1A4A for contrast, light grey-beige stone #CFC4AE. The purple and pink of the creature are the only other strong colours.
+- One clear focal point per image. The eye must land on it within half a second, also on a small phone screen. Keep the most important things inside the middle 60 percent of the picture so that a tall phone crop still works.
+
+FIXED DESIGNS, IDENTICAL IN EVERY IMAGE
+- SIX PILLARS: ancient light beige stone, square, built from 5 to 6 heavy stacked blocks. Wide stepped base, slightly narrower shaft, wide head plate with stepped corners, two gold bands, a few chipped corners, small patches of green moss. On the front of each shaft one large angular sign carved deep into the stone, made only of straight lines and right angles. The signs are six different ones and glow gold when active. Order from the camera: two shorter pillars in front left and right, two middle ones, two tall ones at the back, forming an open half circle. The view to the middle always stays free.
+- THE BUBBLE: a perfect round soap bubble with rainbow shimmer, about as big as the creature's head. When charged it is filled with liquid golden light.
+- THE HEAVEN GATE: a colossal double door of white-gold stone between two square towers, stepped like a temple, at least ten times as tall as the creature. Each door wing carries large raised angular patterns and one half of a big sun emblem, so the emblem is complete when the gate is closed. Broad gold frames, rows of square gold studs, two huge block-shaped guardian statues with folded wings, one in each tower.
+- WINGS OF LIGHT: one pair, made of long separate angular light feathers in three layers, white-hot at the root, gold in the middle, transparent amber at the tips. Each wing is about twice as wide as the creature is tall. They are pure light, not part of its body.
+- THE CROWN: a floating solid crown of glowing gold with exactly 8 pointed blocks, small pink gems at the base, slowly turning about half a head height above the antlers, with a thin halo ring around it.
+
+IMAGE 1 - THE GROUND ANSWERS (0.5 to 1.6 seconds)
+A grassy blocky clearing in a valley at sunset, violet and orange sky. The glowing bubble floats a little above the ground in the exact centre. Around it the six stone pillars are shooting up out of the earth at this very moment: the two at the back already at full height, the middle ones still rising, the front ones just breaking through. Earth and grass blocks burst upwards at every base, thick dust rings roll outwards, small rocks hang in the air, glowing golden cracks run through the ground from every pillar to the bubble.
+Camera: extremely low, almost lying in the grass, wide lens, looking slightly up. Blurred grass blocks and one flying rock very close to the lens. The pillars must look heavy and gigantic.
+
+IMAGE 2 - THE SIGNS AWAKEN (1.6 to 2.6 seconds)
+All six pillars stand. The surroundings have become dark violet, so the light dominates. All six signs burn bright gold. From each sign a thick flowing ribbon of golden light with small sparks curves through the air into the bubble. The bubble is bursting with light, its skin trembles, light rays break out of small cracks. Golden dust and small stones float upwards as if gravity was gone. A bright light circle with angular signs glows on the ground below.
+Camera: medium height, slightly from the side, circling. One front pillar cut by the picture edge as a dark foreground frame.
+
+IMAGE 3 - TORN INTO THE SKY (2.6 to 2.9 seconds)
+Pure speed. The bubble has become a blinding ray of white-gold light that shoots straight up. We fly up directly beside it and look steeply upwards: walls of clouds on both sides are ripped open in a spiral around the ray, long speed streaks run towards one vanishing point, glowing rings of light lie one behind the other like a tunnel. At the end of the tunnel a first tiny golden glimpse of the heavenly world.
+Camera: strong central perspective, extreme wide lens, slight tilt, motion blur only at the picture edges.
+
+IMAGE 4 - THE HEAVEN GATE (2.9 to 3.8 seconds)
+The big "wow" landscape. We float above an endless sea of golden clouds. Two endless rows of gigantic stone pillars rise out of the clouds and lead towards the horizon. At the end stands the colossal gate, still closed except for a thin vertical gap from which a blade of white light cuts through the whole picture and through the clouds towards us. Three huge flat rings with angular signs float around the gate and turn slowly. Small floating temple islands and slow waterfalls of light in the distance. High above, a deep violet sky with the first stars.
+Camera: very low over the clouds, wide lens, symmetrical composition, gate in the centre. Show the scale: a flock of tiny birds as small dark dots in front of the gate.
+
+IMAGE 5 - THE GATE OPENS (3.8 to 4.6 seconds)
+Closer now. The two giant door wings are pushed half open. Behind them there is only an enormous blazing sun. Light floods out like a wave, pushes the clouds apart and throws long moving shadows. Dust and stone splinters fall from the edges of the door. Exactly in the centre of the opening, in front of the sun, stands the creature as a pure dark silhouette with a bright burning outline, still far away and calm. Only its antlers, its shoulders and its fists are recognisable. No eyes visible yet.
+Camera: low, looking up, the door wings frame the picture left and right as dark giant shapes.
+
+IMAGE 6 - THE HERO MOMENT (4.6 to 5.6 seconds) - THE MOST IMPORTANT IMAGE
+The creature fills three quarters of the picture height. It stands upright and proud in front of the sun disk, chest out, head slightly lowered, looking directly at us. Its white eyes blaze, the ring in its chest burns bright pink, the body is dark in front but with strong gold rim light, so its blocks stay readable. Behind it the two wings of light have just opened to their full width and reach beyond both picture edges. The crown hangs above the antlers. Behind everything a radiant wreath of rays and one large ring with angular signs. Single feathers of light sink slowly, two of them large and blurred very close to the lens. The clouds at its feet are blown outwards in a ring.
+Camera: from far below, wide lens, symmetrical like an altar painting. This image must work as a poster and as a thumbnail.
+
+IMAGE 7 - THE DESCENT (5.9 to 6.4 seconds)
+Back at the clearing from image 1, now almost night. A wide soft pillar of golden light comes down from a round hole in the clouds. It is brightest in the middle and fades softly to the sides, with slow streaks and floating dust inside, no hard edges and no thin lines. Inside it the creature falls feet first towards the ground, legs bent for the landing, wings of light folded upwards and dissolving into long trails, crown above the head. The six pillars are lit strongly from the centre and first cracks run through them. On the ground a bright circle, grass blocks pressed flat outwards.
+Camera: on the ground, looking steeply up at the creature that comes down on us.
+
+IMAGE 8 - THE LANDING (6.4 seconds)
+The impact, frozen at the strongest moment. The creature has just landed in a deep crouch, both fists rammed into the ground, head up, mouth wide open, roaring at the camera. The ground is broken into tilted slabs with glowing golden cracks. A bright shockwave ring races outwards just above the ground, behind it a wall of golden dust. All six pillars explode outwards at the same time into large separate stone blocks, one block with half a glowing sign flies directly at the lens. The crown breaks apart into golden sparks. The creature is now fully lit and shows its real colours.
+Camera: low, close, tilted by about 8 degrees, wide lens, powerful.
+
+IMAGE 9 - ASSET SHEET: PILLAR
+Clean model sheet of one of the pillars on a plain light grey background, even studio light, no perspective distortion: front view, side view, three-quarter view, all the same height on one ground line. Next to them the same pillar broken into its 6 separate stone blocks, floating slightly apart. Below them the six different angular signs in a row, drawn large and flat.
+
+IMAGE 10 - ASSET SHEET: GATE
+The closed heaven gate exactly from the front, perfectly symmetrical, no perspective, filling the picture, on a plain pure black background. No clouds, no sun, no light rays. All patterns, frames, the sun emblem and the two guardian statues clearly readable.
+
+IMAGE 11 - ASSET SHEET: LIGHT ELEMENTS
+On a pure black background (#000000), clearly separated from each other with a lot of empty space, nothing overlapping, nothing cut off: one complete left wing of light from the front, one single feather of light, one flat ring with angular signs exactly from the front as a perfect circle, one round sun with a wreath of rays exactly from the front, the crown from the front. Only glowing light, no smoke, no background glow that touches another element.
+
+IMAGE 12 - ASSET SHEET: HEAVEN BACKGROUND
+Only the empty background of image 4: the sea of golden clouds and the violet sky with stars and warm light at the horizon. No gate, no pillars, no creature, no rings, no birds. Calm horizon exactly in the middle, evenly built from left to right, so that I can use it as a wide background picture.
+
+NEVER DO THIS
+- No text, letters, numbers, captions, logos, watermarks, frames or black film bars in the pictures. The signs are invented angular symbols, never real letters and never religious symbols.
+- No people, no human gods, no angels, no weapons.
+- Do not change the creature: no extra horns, legs or eyes, no realistic fur or skin, no permanent wings on its body.
+- Do not hide the main subject behind smoke, glare or lens flares. Blazing light is good, a washed-out white picture is not.
+- No empty flat areas, no generic fantasy castle, no copy of a known film, game or character.
+
+Now create IMAGE 1.
