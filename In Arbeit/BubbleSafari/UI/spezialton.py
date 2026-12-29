@@ -103,4 +103,5 @@ def cosmic():
         ende=s.glas(4.88,1318.5,.1,2.4)+s.bumm(4.9,58,.12,18,1)
         aus.append((vor+zeit+hinein+atem)*still+.4*s.hall(anf+gl+herz*.3,.5)*(1-s.we(2.45,2.75))+.25*s.hall(zeit,.4)*still+bass+knall+wellen+chor+werden+fun+komet+ende+.5*s.hall(chor*.5+werden+fun+komet+knall*.35+ende,.75))
     sichern(s,aus,"cosmic",(3.3,3.395),1.5)
-for n in (sys.argv[1:] or ["overcharge","tornado","cosmic"]): {"overcharge":overcharge,"tornado":tornado,"cosmic":cosmic}[n]()
+if __name__=="__main__":
+  for n in (sys.argv[1:] or ["overcharge","tornado","cosmic"]): {"overcharge":overcharge,"tornado":tornado,"cosmic":cosmic}[n]()

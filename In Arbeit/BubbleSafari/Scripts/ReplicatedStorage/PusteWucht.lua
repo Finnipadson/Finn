@@ -28,6 +28,7 @@ M.UEBERGABE = { max = 0.6, perfekt = 0.72 } -- so lange vor dem Abschuss ueberni
 function M.laden() -- einmal beim Spielstart: Bilder schon holen
 	local l = {}
 	for _, id in M.BILD do table.insert(l, id) end
+	T.halten(l)
 	pcall(function() game:GetService("ContentProvider"):PreloadAsync(l) end)
 end
 

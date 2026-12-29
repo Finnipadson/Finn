@@ -7,6 +7,7 @@
 --   fig.ringMitte, fig.film                   -- Teile des Stabs
 --   fig:weg()
 local RunService = game:GetService("RunService")
+local FlugDaten = require(script.Parent:WaitForChild("FlugDaten"))
 local P = {}
 P.__index = P
 local rad = math.rad
@@ -251,11 +252,14 @@ end
 -- Gibt Zeiten und Schluesselbilder { Zeit, Pose, Art } zurueck; Art: "weich" (Standard), "raus" (schnell los, sanft an), "rein"
 local function ablauf(zone, schnell)
 	if zone == "overcharge" then -- feste Zeiten, passend zu Overcharge.lua und zur Tonspur
-		return mitAbschuss({ art = "overcharge", luft = 0.08, pust = 0.08, loesen = 2, flug = 3.2, ende = 3.65, bilder = {
+		local l = mitAbschuss({ art = "overcharge", luft = 0.08, pust = 0.08, loesen = 2, flug = 3.2, ende = 3.65, bilder = {
 			{ 0, WARTE }, { 0.07, HOCH }, { 0.13, N_PUST }, { 0.15, N_PUST }, { 0.21, O_SCHRECK, "raus" }, { 0.29, O_HAND }, { 0.35, O_HAND }, { 0.39, O_SCHLAG, "raus" }, { 0.44, O_SCHLAG },
 			{ 0.54, O_MUEH1 }, { 0.58, O_MUEH1 }, { 0.62, O_P1, "raus" }, { 0.75, O_MUEH2 }, { 0.8, O_MUEH2 }, { 0.84, O_P2, "raus" }, { 0.97, O_MUEH3 }, { 1.02, O_MUEH3 }, { 1.07, O_P3, "raus" },
 			{ 1.2, O_WANK1 }, { 1.31, O_KNIE1, "rein" }, { 1.44, O_WANK2 }, { 1.55, O_KNIE2, "rein" }, { 1.68, O_WANK3 }, { 1.75, O_WANK3 }, { 1.86, O_KRIT }, { 2, O_KRIT },
 			{ 2.07, O_BUMM, "raus" }, { 2.38, O_HALT }, { 2.49, O_R1, "raus" }, { 2.6, O_R2 }, { 2.68, O_R2 }, { 2.77, O_R3 }, { 2.86, O_R4 }, { 2.97, O_HOCKE }, { 3.03, O_HOCKE }, { 3.08, O_ZUCK, "raus" }, { 3.2, O_ENDE }, { 3.3, O_ENDE } } }, 3.95, 0.55, O_ENDE, 1)
+		for _, b in l.bilder do b[1] = FlugDaten.overEcht(b[1]) end -- gedehnter Ablauf, siehe FlugDaten.DEHNUNG
+		for _, n in { "luft", "pust", "loesen", "flug", "ende", "abschuss", "schluss" } do l[n] = FlugDaten.overEcht(l[n]) end
+		return l
 	end
 	if zone == "cosmic" then -- feste Zeiten, passend zu Cosmic.lua und zur Tonspur
 		return mitAbschuss({ art = "cosmic", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 5, ende = 5.45, bilder = {

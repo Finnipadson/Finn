@@ -93,7 +93,7 @@ zeigen.OnClientEvent:Connect(function(p, zone, seife, schnell, spezial, weite, d
 						start = start or ov.mitte or b.Position
 						ov.fest = Buehne.anStab(start, f, groesse, x) + regler:versatz()
 					end
-					ov:schritt(t)
+					ov:schritt(if modul.uhr then modul.uhr(t) else t)
 				elseif t > lauf.pust then
 					local d, ort = gross, nil
 					if t < voll then

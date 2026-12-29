@@ -83,7 +83,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Enthüllungs-Szene „Eingefrorene Zeit“ gebaut (29.12.2026, noch nicht veröffentlicht)
 - [x] Enthüllungs-Szene „Falsche Enthüllung“ gebaut (29.12.2026, noch nicht veröffentlicht), damit sind alle fünf fertig
 - [x] Normales Pusten gestaffelt wuchtiger gemacht, MAX mit Gewitterhimmel und Knall (29.12.2026, noch nicht veröffentlicht)
-- [ ] Seltene Blasen groß umbauen: OVERCHARGE, TORNADO, COSMIC, DIVINE (auch als Update nach dem Start möglich)
+- [x] OVERCHARGE groß umgebaut: Gewitter über der Map, Einschläge, Boden bricht auf, Riesenblitz (29.12.2026)
+- [ ] Seltene Blasen groß umbauen: TORNADO, COSMIC, DIVINE (auch als Update nach dem Start möglich)
 - [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [x] Schummelschutz beim Pusten, alte Probestücke aus der Spielwelt (28.12.2026)

@@ -33,4 +33,16 @@ F.tornado = { streck = 0.08, wabern = 0.035, weich = 1.5, schwank = 0.35, ziehen
 F.cosmic = { streck = 0.06, wabern = 0.015, weich = 0.6, schwank = 0.25, ziehen = 1, druck = 0.86, wucht = 0.95, spur = 3.1, laut = 0.36, kamera = { 29, 13, 9, 13, 70 } }
 F.divine = { streck = 0.05, wabern = 0.014, weich = 0.6, schwank = 0.15, ziehen = 1, druck = 0.85, wucht = 1.2, spur = 3.2, laut = 0.38, kamera = { 33, 12, 9, 13, 70 } }
 
+-- OVERCHARGE laeuft gedehnt: { Zeit in den Tabellen von Overcharge/PusteFigur, echte Sekunde }. Beide Uhren kommen nur von hier; Ton (UI/overcharge2_ton.py) und Unwetter rechnen in echten Sekunden
+F.DEHNUNG = { { 0, 0 }, { 0.36, 0.42 }, { 1.15, 1.75 }, { 1.75, 3 }, { 2, 3.35 }, { 2.45, 4.1 }, { 3.2, 5.25 }, { 3.95, 6 } }
+local function lies(t, von, nach)
+	local d = F.DEHNUNG
+	for i = 2, #d do
+		local a, b = d[i - 1], d[i]
+		if t < b[von] or i == #d then return a[nach] + (b[nach] - a[nach]) * (t - a[von]) / (b[von] - a[von]) end
+	end
+end
+function F.overEcht(tabelle) return lies(tabelle, 1, 2) end
+function F.overUhr(echt) return lies(echt, 2, 1) end
+
 return F

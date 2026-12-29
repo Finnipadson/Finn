@@ -1,22 +1,25 @@
 -- Bubble Safari: OVERCHARGE (ModuleScript). Seltene Spezialanimation beim Pusten (3 %, D.OVERCHARGE_CHANCE, wird am Server gezogen). Rein optisch.
 -- Koerperbewegung: PusteFigur (Art "overcharge"). Hier: Seifenblase, Blitze, Luft, Ringe, Funken, Gesicht, Ton und beim eigenen Spieler die Kamera.
 -- Laeuft nur lokal. Eigener Spieler: Overcharge.eigen(o) (wartet, gibt blase, innen, position zurueck). Mitspieler: Overcharge.neu(o) + :schritt(t) + :weg().
--- Texturen: UI/overcharge_bauen.py + risse_bauen.py, Tonspur: UI/spezialton.py, Kamera und Regie: Buehne. Alle Zeiten in Sekunden ab lauf.start und passend zur Tonspur (nicht einzeln verschieben!).
+-- Texturen: UI/overcharge_bauen.py + risse_bauen.py, Tonspur: UI/spezialton.py, Kamera und Regie: Buehne. Alle Zeiten in Sekunden ab lauf.start und gedehnt um FlugDaten.DEHNUNG; dazu passen Tonspur (UI/overcharge2_ton.py) und Unwetter.lua (Himmel, Einschlaege, Schollen, Druckwellen).
 local RunService = game:GetService("RunService")
 local ContentProvider = game:GetService("ContentProvider")
 local Buehne = require(script.Parent:WaitForChild("Buehne"))
+local FlugDaten = require(script.Parent:WaitForChild("FlugDaten"))
+local Unwetter = require(script.Parent:WaitForChild("Unwetter"))
 local O = {}
 O.__index = O
 O.GROESSE = 8.5 -- Durchmesser der Spezialblase (normal 5, im Flug 7)
 local T = { blase = 0.08, funke = 0.14, schlag = 0.36, verlust = 1.15, sog = 1.75, stopp = 1.85, bumm = 2, rueck = 2.45, aus = 2.95, letzter = 3.02, ende = 3.2, flug = 3.95 }
 local PULSE = { 0.58, 0.8, 1.02 }
 O.T = T
+O.uhr = FlugDaten.overUhr -- schritt(t) rechnet in den Zeiten dieser Tabelle, der Ablauf laeuft gedehnt (FlugDaten.DEHNUNG)
 local BILD = {
 	glanz = "rbxassetid://90123153454515", strich = "rbxassetid://84509820278144", linie = "rbxassetid://138416165203488", luft = "rbxassetid://133337872308882",
 	film = "rbxassetid://75870335843222", rand = "rbxassetid://131323966463649", welle = "rbxassetid://96181549985989", ering = "rbxassetid://129422449527203", blitz = "rbxassetid://99054134565777", risse = "rbxassetid://88225216460290",
 }
 local da = {} -- [name] = true: Bild ist geladen
-local TON = "rbxassetid://106760869230955"
+local TON = "rbxassetid://123634951568170"
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 local CYAN, HELL, TIEF = rgb(70, 225, 255), rgb(215, 250, 255), rgb(40, 130, 255)
 local rng = Random.new()
@@ -213,7 +216,7 @@ function O.neu(o)
 	self.lichtort = neu("Attachment", { Parent = self.halter })
 	self.licht.Parent = self.lichtort
 
-	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.9 else 0.6, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 160, Parent = hrp })
+	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.65 else 0.45, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 160, Parent = hrp })
 	self.ton:Play()
 
 	-- Gesicht (nur Avatare mit beweglichem Gesicht) + Haare/Huete
@@ -281,7 +284,8 @@ function O:schritt(t)
 	local traege = if self.wenig then 4 else 1
 	if not self.getan.ton and self.ton.IsLoaded and t < T.sog then -- Ton an die Bewegung angleichen (falls er spaeter geladen hat)
 		self.getan.ton = true
-		if math.abs(self.ton.TimePosition - t) > 0.04 then self.ton.TimePosition = t end
+		local echt = FlugDaten.overEcht(t)
+		if math.abs(self.ton.TimePosition - echt) > 0.04 then self.ton.TimePosition = echt end
 	end
 
 	-- Blase
@@ -556,31 +560,38 @@ function O:weg()
 	if self.figur.film.Parent then self.figur.film.Transparency = 0.45 end
 	self.ordner:Destroy()
 	local ton = self.ton
-	task.delay(1.5, function() ton:Destroy() end) -- Nachhall
+	task.delay(3, function() ton:Destroy() end) -- Nachhall
 end
 
 -- ---------- Eigener Spieler: mit Kamera (Ablauf in Buehne.eigen) ----------
 -- { Zeit, Winkel (0 = von vorn, 90 = von rechts), Abstand, hoch, Blick nach vorn, Blick nach oben, Neigung, Blickfeld }. Seitlich hoechstens 13, dahinter steht eine Laterne
 local KAMERA = {
 	{ 0, 74, 11.2, 1, 2, -2, 0, 0 }, { 0.3, 66, 8, 0.4, 1.2, -0.8, 0, -4 }, { 0.5, 64, 8.4, 0, 1.1, -1, 0, -4 }, { 0.62, 63, 7.6, -0.3, 1.1, -0.9, 1, -5 }, { 0.84, 61, 7, -0.6, 1.1, -0.8, -1.5, -6 }, { 1.07, 58, 6.6, -0.9, 1.1, -0.8, 2, -6 },
-	{ 1.4, 50, 9, -0.6, 0.8, -1.7, 8, -2 }, { 1.7, 55, 8, -0.4, 0.8, -1.1, 9, -4 }, { 1.88, 66, 5.4, 0.3, 1.6, 0.05, 3, -11 }, { 2, 68, 5, 0.3, 1.7, 0.1, 1, -13 },
-	{ 2.15, 80, 12.8, 0.7, 4, -0.9, -2, 14 }, { 2.5, 79, 12.7, 1, 3.5, -1.1, 0, 5 }, { 2.95, 73, 11, 0.7, 2.6, -1.2, 0, 1 }, { 3.2, 76, 11.8, 1.2, 3.4, -1, 0, 0 },
+	{ 1.4, 52, 11.5, -1.3, 1.4, 0.2, 6, 2 }, { 1.7, 58, 11, -1.2, 1.8, 0.4, 6, 0 }, { 1.88, 66, 5.4, 0.3, 1.6, 0.05, 3, -11 }, { 2, 68, 5, 0.3, 1.7, 0.1, 1, -13 },
+	{ 2.12, 62, 21, -1.9, 4.5, 4.2, -3, 16 }, { 2.5, 74, 20, -1.9, 4.5, 4.4, -1, 12 }, { 2.95, 92, 18, -1.4, 4.4, 2.8, 2, 8 }, { 3.2, 102, 16.5, -0.4, 4.2, 1.2, 2, 4 },
 }
 function O.eigen(o)
 	return Buehne.eigen(o, {
-		art = "overcharge", modul = O, knall = T.bumm, ende = T.ende, flug = T.flug, textAb = T.bumm + 0.12, kamera = KAMERA, ruhe = { 0, 78, 12.4, 1, 3, -1.2, 0, 0 },
-		impact = { rgb(225, 248, 255), rgb(8, 26, 88) }, torWeg = { 0.2, 0.5 }, hudAb = T.schlag, flugKamera = { 22, 8, 10 },
+		art = "overcharge", modul = O, knall = T.bumm, ende = T.ende, flug = T.flug, textAb = T.bumm + 0.12, kamera = KAMERA, ruhe = { 0, 72, 17, -1, 4, 2, 0, 6 }, uhr = O.uhr, eng = true, halt = 0.5,
+		impact = { rgb(225, 248, 255), rgb(8, 26, 88) }, torWeg = { 0.2, 0.5 }, hudAb = 0.02, flugKamera = { 22, 8, 10 },
 		leise = function(t) return 1 - 0.75 * Buehne.fenster(t, 0.3, 0.9, 2.6, 3.2) end,
 		wackeln = function(t)
-			if t >= T.bumm then return 0.62 * math.exp(-(t - T.bumm) * 6.5) end
+			local sturm = if o.sturm then o.sturm.wack else 0
+			if t >= T.bumm then return math.min(0.9, 0.7 * math.exp(-(t - T.bumm) * 5) + 0.4 * sturm) end
 			if t >= T.sog then return 0.03 * (1 - stufe(t, T.sog, T.stopp)) end
-			return 0.1 * O.puls(t) + 0.055 * stufe(t, T.verlust - 0.1, 1.6)
+			return sturm + 0.1 * O.puls(t) + 0.055 * stufe(t, T.verlust - 0.1, 1.6)
 		end,
-		start = function() o.blase.Color = CYAN end, -- bleibt im Flug blau (Haut: FlugHaut.lua)
+		start = function(e, _, lauf)
+			o.blase.Color = CYAN
+			local E = FlugDaten.overEcht
+			o.sturm = Unwetter.neu({ hrp = o.figur.hrp, head = e.teile.kopf, cam = o.cam, ordner = o.ordner, start = lauf.start, mitte = function() return e.mitte, e.blase.Size.Y end },
+				{ puls = { E(PULSE[1]), E(PULSE[2]), E(PULSE[3]) }, verlust = E(T.verlust), sog = E(T.sog), stopp = E(T.stopp), bumm = E(T.bumm), ende = E(T.ende), flug = E(T.flug) })
+		end, -- bleibt im Flug blau (Haut: FlugHaut.lua)
 		stimmung = function(t, _, farbe, licht) -- Umgebung wird dunkler, jeder Puls taucht sie kurz in Blau
 			local a = t - T.bumm
 			local dunkel = if a < 0 then 0.75 * weich(stufe(t, 0.4, 1.2)) + 1.2 * weich(stufe(t, T.sog, T.stopp)) else 1.3 - weich(stufe(a, 0.25, 0.95))
 			local puls = O.puls(t) + (if t >= T.schlag and a < 0 then 0.7 * math.exp(-(t - T.schlag) * 14) else 0)
+			dunkel *= 0.35 -- das echte Licht macht Unwetter dunkel
 			farbe.Brightness = -0.14 * dunkel + 0.07 * puls * licht + (if a < 0 then 0 else 0.2 * math.exp(-a * 12) * licht)
 			farbe.Contrast, farbe.Saturation = 0.08 * dunkel, -0.22 * dunkel
 			farbe.TintColor = rgb(255, 255, 255):Lerp(rgb(205, 232, 255), math.min(1, dunkel)):Lerp(rgb(110, 185, 255), math.min(0.75, puls * 0.8 * licht))
@@ -618,6 +629,6 @@ function O.H.vorladen(bilder, fertig, ton)
 		if not offen then return end
 	end
 end
-function O.laden() O.H.vorladen(BILD, da, TON) end
+function O.laden() task.spawn(Unwetter.laden) O.H.vorladen(BILD, da, TON) end
 
 return O

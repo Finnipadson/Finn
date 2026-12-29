@@ -17,15 +17,31 @@ end
 local CP = game:GetService("ContentProvider")
 local da = {} -- Bild-Id -> true, sobald es wirklich gezeichnet werden kann. Ein halb geladenes Bild waere ein weisser Kasten, also bleibt es bis dahin unsichtbar
 local halter = {} -- Bild-Id -> winzige Anzeige: haelt das Bild waehrend der Szene im Speicher und sagt, ob es geladen ist
+local vorrat, vorratBild = {}, nil -- wie halter, aber dauerhaft ab Spielstart (T.halten)
 local function bereit(id)
 	local x = da[id]
 	if x == true or not id or id == "" then return true end
 	local l = halter[id]
-	if CP:GetAssetFetchStatus(id) ~= Enum.AssetFetchStatus.Success or (l and not l.IsLoaded) then return false end
+	if CP:GetAssetFetchStatus(id) ~= Enum.AssetFetchStatus.Success or (l and not l.IsLoaded and not (vorrat[id] and vorrat[id].IsLoaded)) then return false end
 	if not x then da[id] = os.clock() return false end
 	if os.clock() - x < 0.25 then return false end -- kurz warten, bis es auf der Grafikkarte liegt
 	da[id] = true
 	return true
+end
+local function anzeigeBild(id, gui)
+	local l = Instance.new("ImageLabel")
+	l.BackgroundTransparency, l.BorderSizePixel, l.Image, l.ImageTransparency, l.ZIndex = 1, 0, id, 0.98, 1
+	l.Size, l.Position, l.Parent = UDim2.fromOffset(2, 2), UDim2.new(0.5, 0, 0, 1), gui
+	return l
+end
+-- Bilder ab Spielstart bereithalten (Pusten): eine frische Anzeige braucht beim allerersten Mal mehrere Sekunden, so lange bliebe die Szene ohne Himmel und Risse
+function T.halten(bilder)
+	if not vorratBild then
+		vorratBild = Instance.new("ScreenGui")
+		vorratBild.Name, vorratBild.IgnoreGuiInset, vorratBild.DisplayOrder, vorratBild.ResetOnSpawn = "SzenenVorrat", true, -6, false
+		vorratBild.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	end
+	for _, id in bilder do if not vorrat[id] then vorrat[id] = anzeigeBild(id, vorratBild) end end
 end
 function T.neu(name, eltern, bilder)
 	local ids = {}
@@ -99,10 +115,7 @@ function T.neu(name, eltern, bilder)
 	end
 	halter, da = {}, {}
 	for _, id in bilder or {} do
-		local l = Instance.new("ImageLabel")
-		l.BackgroundTransparency, l.BorderSizePixel, l.Image, l.ImageTransparency, l.ZIndex = 1, 0, id, 0.98, 1
-		l.Size, l.Position, l.Parent = UDim2.fromOffset(2, 2), UDim2.new(0.5, 0, 0, 1), gui
-		halter[id] = l
+		halter[id] = anzeigeBild(id, gui)
 	end
 	task.spawn(function() -- von Anfang an nachsehen, sonst fehlt ein Bild beim ersten Zeigen kurz
 		while gui.Parent do

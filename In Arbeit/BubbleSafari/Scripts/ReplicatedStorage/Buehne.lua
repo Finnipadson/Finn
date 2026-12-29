@@ -100,12 +100,15 @@ function B.eigen(o, p)
 	o.eigen = true
 	local lauf = figur:spielen(p.art)
 	local e = p.modul.neu(o)
-	local flieger = o.flug and o.flug(lauf, p.flug, p.flug) -- FlugRegler: Abloesen, Verformung, Schweif
+	local uhr = p.uhr or function(x) return x end -- gedehnter Ablauf: rechnet echte Sekunden in die Zeiten der Tabellen um
+	local los = if p.uhr then lauf.abschuss else p.flug
+	local flieger = o.flug and o.flug(lauf, los, los) -- FlugRegler: Abloesen, Verformung, Schweif
 	local leiser = B.daempfer(e.ton)
 	local vorne, rechts = figur.hrp.CFrame.LookVector, figur.hrp.CFrame.RightVector
 	local kopf = figur.char:FindFirstChild("Head") or figur.hrp
 	local basis = figur.hrp.Position + Vector3.yAxis * (kopf.Position.Y - figur.hrp.Position.Y) -- ruhiger Punkt am Kopf, wackelt nicht mit
-	if p.start then p.start(e, o) end
+	if flieger then flieger.halt = p.halt end
+	if p.start then p.start(e, o, lauf) end
 	local fahrt = B.fahrt(p.kamera, p.knall)
 	local bild = Instance.new("Highlight") -- Impact-Bild: Figur einen Augenblick als Schattenriss
 	bild.Enabled, bild.DepthMode, bild.FillColor, bild.OutlineColor, bild.FillTransparency = false, Enum.HighlightDepthMode.Occluded, p.impact[2], p.impact[1], 0.1
@@ -118,19 +121,22 @@ function B.eigen(o, p)
 		cam.CameraType = Enum.CameraType.Scriptable
 		local letzt = 0
 		while true do
-			local t = os.clock() - lauf.start
+			local echt = os.clock() - lauf.start
+			local t = uhr(echt)
 			if t >= p.ende then break end
 			if not figur.hrp.Parent then error("Figur weg") end
-			local dt = math.clamp(t - letzt, 0, 0.1)
-			letzt = t
+			local dt = math.clamp(echt - letzt, 0, 0.1)
+			letzt = echt
 			local k = if ruhig then p.ruhe else fahrt(t)
 			local w = math.rad(k[2])
+			local sicht = cam.ViewportSize
+			local eng = if p.eng then math.clamp(1.25 / (sicht.X / sicht.Y), 1, 1.7) else 1 -- Handy hochkant: weiter weg
 			local hub = Vector3.yAxis * (figur.hub or 0) * 0.8 -- schwebt die Figur, geht die Kamera mit
-			local cf = CFrame.lookAt(basis + hub + (rechts * math.sin(w) + vorne * math.cos(w)) * k[3] + Vector3.yAxis * k[4], basis + hub + vorne * k[5] + Vector3.yAxis * k[6]) * CFrame.Angles(0, 0, math.rad(k[7]))
+			local cf = CFrame.lookAt(basis + hub + (rechts * math.sin(w) + vorne * math.cos(w)) * k[3] * eng + Vector3.yAxis * k[4], basis + hub + vorne * k[5] + Vector3.yAxis * k[6]) * CFrame.Angles(0, 0, math.rad(k[7]))
 			cf = start:Lerp(cf, weich(stufe(t, 0, 0.42)))
 			glatt = glatt:Lerp(cf, 1 - math.exp(-dt * (if t > p.knall and t < p.knall + 0.3 then 34 else 20))) -- haengt bei schnellen Fahrten leicht nach
 			local z = if ruhig then 0 else p.wackeln(t)
-			local n = t * (if t < p.knall then 22 else 15)
+			local n = echt * (if t < p.knall then 22 else 15)
 			cam.CFrame = glatt * CFrame.new(math.noise(n, 1) * z * 2, math.noise(n, 7) * z * 2, 0) * CFrame.Angles(0, 0, math.noise(n, 13) * z * 0.05)
 			cam.FieldOfView = fov + k[8]
 			e:schritt(t)
@@ -161,7 +167,7 @@ function B.eigen(o, p)
 		local von = e.mitte
 		o.kamera = o.kameraNeu and o.kameraNeu(von, flieger)
 		while true do
-			local t = os.clock() - lauf.start
+			local t = uhr(os.clock() - lauf.start)
 			local a = stufe(t, p.ende, p.flug)
 			if not figur.hrp.Parent then error("Figur weg") end
 			local pos = B.anStab(von, figur, p.modul.GROESSE, stufe(t, p.ende, p.flug - 0.15)) + (if flieger then flieger:versatz() else Vector3.zero)
