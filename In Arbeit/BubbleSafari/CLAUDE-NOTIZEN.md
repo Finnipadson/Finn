@@ -716,4 +716,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Roblox-Titel:** `Bubble Safari 🫧 Catch Pets` (Creator Hub, trägt der User ein); Videos/Logo nur „BUBBLE SAFARI“.
 - **Profilbild Version 2:** `Marketing/Profilbild/neu/symbol2.png` (`symbol2.py`: echte Landschaft aus dem Vorschaubild, bunte Blase, größere Figur); alles zusammen in `Marketing/Profilbild/bubble-safari-profilbild.zip`.
 - **Profilbild Version 3 (aktuell):** `neu/symbol3.png` (`symbol3.py`), Figur ganz nah, weil User sie in Version 2 zu klein fand; ZIP enthält nur noch diese + Vorschaubild.
-- **Eigener TikTok-Sound:** `musik_soon.py froh|dunkel <wav>` (12 s, 120 BPM, Drop bei 6,5 s auf den Welten-Schnitt), fest ins Video gemischt → TikTok legt daraus „Originalton“ mit eigenem Profil an. Nicht nach Gehör geprüft, Auswahl trifft der User.
+- **Eigener TikTok-Sound:** `musik_soon.py froh|dunkel <wav>` (12 s, 120 BPM, Drop bei 6,5 s auf den Welten-Schnitt), fest ins Video gemischt → TikTok legt daraus „Originalton“ mit eigenem Profil an. **Entschieden (29.12.): User nimmt doch den Sound von @baitaseabeast über „Sound verwenden“**, eigene Musik bleibt als Reserve.
