@@ -587,7 +587,7 @@ end
 local grossJetzt -- der neue Text ersetzt den alten (bei schnellem Flug wechseln die Welten schneller, als er ausblendet)
 local function grosserText(t1, t2, farbe)
 	if grossJetzt then grossJetzt:Destroy() end
-	local f = neu("Frame", { Size = UDim2.fromOffset(700, 140), Position = UDim2.new(0.5, -350, 0.28, 0), BackgroundTransparency = 1, ZIndex = 35, Parent = gui })
+	local f = neu("Frame", { Size = UDim2.fromOffset(700, 140), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.28), BackgroundTransparency = 1, ZIndex = 35, Parent = gui })
 	grossJetzt = f
 	local a = text({ Size = UDim2.new(1, 0, 0.6, 0), Text = t1, TextColor3 = farbe or rgb(255, 230, 80), ZIndex = 36, RandDicke = 4, Parent = f })
 	if t2 and t2 ~= "" then -- Untertitel auf goldenem Band
@@ -595,7 +595,7 @@ local function grosserText(t1, t2, farbe)
 		text({ Size = UDim2.new(0.5, 0, 0.26, 0), Position = UDim2.fromScale(0.25, 0.6), Text = t2, ZIndex = 36, Parent = f })
 	end
 	local sc = neu("UIScale", { Scale = 0.3, Parent = f })
-	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = math.min(1, workspace.CurrentCamera.ViewportSize.X / 740) }):Play() -- Handy hochkant: passt sonst nicht
 	task.delay(2.2, function()
 		if not f.Parent then return end
 		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
@@ -610,6 +610,9 @@ R.StufeAuf.OnClientEvent:Connect(function(stufe, plus)
 	-- nach einem Rebirth steigen die Stufen sehr schnell: nicht in die Feier hinein und hoechstens alle 8 s
 	if spieler:GetAttribute("RebirthFeier") or ((spieler:GetAttribute("Rebirth") or 0) > 0 and os.clock() - letzteStufe < 8) then return end
 	letzteStufe = os.clock()
+	local meine = letzteStufe
+	while spieler:GetAttribute("SzeneLaeuft") do spieler:GetAttributeChangedSignal("SzeneLaeuft"):Wait() end -- nicht ueber die Enthuellung legen
+	if meine ~= letzteStufe then return end -- inzwischen kam eine hoehere Stufe
 	grosserText("STUFE ERHÖHT!", "Stufe " .. stufe .. " · Pustkraft +" .. string.gsub(string.format("%.1f", plus), "%.0$", ""):gsub("%.", ","))
 	konfetti()
 end)

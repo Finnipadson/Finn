@@ -25,8 +25,20 @@ end
 K.SZENEN = {}
 K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetRevealSound.SZENEN)
 	Dimensionsbruch = { modul = "IntroDimensionBreak", laut = { freeze = 0.5, crack1 = 0.7, crack2 = 0.8, crack3 = 0.9, presence = 0.8, inhale = 0.7, ["break"] = 1 } },
+	Goetter = { modul = "IntroGoetter", laut = { saeule = 0.7, zeichen = 0.4, laden = 0.5, strahl = 0.9, chor = 0.85, tor = 0.7, pauke = 1, fluegel = 0.7, sturz = 0.7, einschlag = 1 } },
 }
-function K.szene(res) return K.SZENEN[res.art] or K.SZENEN[res.selten] end
+K.SZENEN_ZUFALL = { "Dimensionsbruch", "Goetter" } -- laufen bei den zwei seltensten Tieren jeder Welt (Platz 6 und 7), alle gleich oft, nie zweimal dieselbe hintereinander
+local letzteSzene
+function K.szene(res) -- lost aus: je Enthuellung nur einmal aufrufen
+	local fest = K.SZENEN[res.art] or K.SZENEN[res.selten]
+	if fest then return fest end
+	local t = D.Tiere[res.art]
+	if not (t and t.platz and t.platz >= 6) then return nil end
+	local auswahl = {}
+	for _, n in K.SZENEN_ZUFALL do if n ~= letzteSzene then table.insert(auswahl, n) end end
+	letzteSzene = auswahl[math.random(#auswahl)]
+	return letzteSzene
+end
 K.KURZ = 0.45 -- "Schnelle Enthuellung": bekannte Tiere auf Platz 1 bis 3 ihrer Welt, Spannung auf diesen Anteil gekuerzt
 
 -- Koerpergroesse: bestimmt Gewicht, Kamera, Landung, Verformung. GROSS und RIESIG sind die Kategorien des Spiels; klein und gewaltig folgen allein aus der sichtbaren Groesse (0,8x bis 1,2x je Tier) und stehen nie als Name da.

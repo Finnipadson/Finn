@@ -39,7 +39,8 @@ function R.vorbereiten(o)
 	s.ziel = V(o.ziel.X, 0, o.ziel.Z)
 	s.putz:suchen(s.ziel, -Vector3.zAxis, 95)
 	task.spawn(function() pcall(function() ContentProvider:PreloadAsync({ modell }) end) end)
-	local szene = Ton.SZENEN[o.szene or K.szene(o.res) or ""]
+	s.szene = if o.szene ~= nil then o.szene else K.szene(o.res) -- schon jetzt ausgelost, damit alles im Flug laedt
+	local szene = Ton.SZENEN[s.szene or ""]
 	if szene then task.spawn(function() pcall(function()
 			local s = Instance.new("Sound") -- Toene laden nur ueber ein Sound-Objekt vor, nicht ueber die blosse Nummer
 			s.SoundId = szene.id
@@ -48,7 +49,7 @@ function R.vorbereiten(o)
 		end)
 		pcall(function() -- Bilder der Szene
 			local ids = {}
-			for _, id in require(RS:FindFirstChild(K.SZENE[o.szene or K.szene(o.res)].modul)).BILD or {} do table.insert(ids, id) end
+			for _, id in require(RS:FindFirstChild(K.SZENE[s.szene].modul)).BILD or {} do table.insert(ids, id) end
 			ContentProvider:PreloadAsync(ids)
 		end) end) end
 	return s
@@ -107,23 +108,27 @@ function R.start(o)
 	local hud = Buehne.anzeigen()
 	hud(false)
 	putz:add(function() hud(true) end)
+	local ich = game:GetService("Players").LocalPlayer -- so lange wartet "STUFE ERHÖHT!" (Client.client.lua)
+	ich:SetAttribute("SzeneLaeuft", true)
+	putz:add(function() ich:SetAttribute("SzeneLaeuft", nil) end)
 	for _, g in tests do g.Enabled = true end
 
 	local person = Person.neu(res.art, o.person)
 	-- Eigener Anfang (K.SZENEN): o.szene = Name, false = keiner, nil = nach Seltenheit oder Art
-	local szName = if o.szene ~= nil then o.szene else K.szene(res)
+	local szName = if o.szene ~= nil then o.szene else vor.szene
 	local szArt, szene = szName and K.SZENE[szName], nil
 	if szArt then
 		local gut, x = pcall(function()
 			local asp = cam.ViewportSize
 			return require(RS:FindFirstChild(szArt.modul)).new({ parent = ordner, stage = CFrame.lookAlong(c.boden, -c.vor), petHeight = c.hoehe, petWidth = c.breit, petLength = c.lang, bubbleCenter = c.mitte, bubbleSize = c.D0,
-				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, quality = c.viel, calm = c.ruhig, wenig = c.wenig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true })
+				color = st.farbe, color2 = st.zweit, eyeColor = st.zweit, hub = hub, quality = c.viel, calm = c.ruhig, wenig = c.wenig, aspect = asp.X / max(1, asp.Y), short = o.schnell and not res.neu or false, eigen = true })
 		end)
 		if gut then szene = x putz:add(function() x:destroy() end) else warn("Szene", szName, x) end -- ohne Szene laeuft die normale Enthuellung
 	end
 	if szene then
 		rang = min(rang, 3)
 		c.aus = szene.Handover
+		if szene.landet then lauf, weit, c.luft, p1 = false, 0, 0.02, V(math.clamp(c.boden.X, -30, 30), 0, c.boden.Z) end -- das Tier setzt am Ende der Szene selbst auf
 		c.platzt, c.land = c.aus, c.aus + c.luft
 	end
 	local fx = Licht.neu(if szene then setmetatable({ rang = rang }, { __index = c }) else c)
@@ -148,7 +153,7 @@ function R.start(o)
 
 	-- Klick, Tippen, Leertaste: erst vorspulen, in der Praesentation beenden
 	local tau, tk, ende = 0, -9, nil
-	local karteAb = c.land + st.karte + (if lauf then 0.25 else 0)
+	local karteAb = c.land + st.karte + (if lauf then 0.25 else 0) + (if szene and szene.landet then 0.9 else 0)
 	putz:add(UIS.InputBegan:Connect(function(i, belegt)
 		if belegt then return end
 		local t, k = i.UserInputType, i.KeyCode
@@ -156,7 +161,7 @@ function R.start(o)
 			if tk > 0.9 then ende = ende or tau
 			elseif tau > 0.35 then
 				c.vorspulen, ton.schnell, ui.schnell = true, true, true
-				for _, n in { "spann3", "spann4", "spann5", "dehnen", "portal", "augen", "herz", "presence", "inhale" } do ton:ausblenden(n) end
+				for _, n in { "spann3", "spann4", "spann5", "dehnen", "portal", "augen", "herz", "presence", "inhale", "laden", "chor", "tor", "strahl" } do ton:ausblenden(n) end
 			end
 		end
 	end))
@@ -220,7 +225,7 @@ function R.start(o)
 			local bild -- Werte der eigenen Szene fuer dieses Bild
 			if szene and tau < szene.Duration then
 				bild = szene:step(tau)
-				for i, z in szene.Cues do mal("szene" .. i, z[1], function() ton:szenenton(szName, z[2], z[3] or szArt.laut[z[2]] or 0.7, z[2] == "break", z[4]) end) end
+				for i, z in szene.Cues do mal("szene" .. i, z[1], function() ton:szenenton(szName, z[2], z[3] or szArt.laut[z[2]] or 0.7, z[2] == "break" or z[5], z[4]) end) end
 			elseif szene then mal("szeneweg", 0, function() szene:destroy() end)
 			end
 			c.szeneBild = if tau < c.aus then bild else nil
@@ -264,9 +269,14 @@ function R.start(o)
 			local hoch = if form[1] == OBEN then 1 + form[2] else 1
 			c.mitte = c.boden + OBEN * (dd * hoch / 2) + dir * max(0, druck) * dd * 0.3
 			if szene and tau < c.aus then -- der Riss saugt die Blase ein, sie verschwindet mit einem kleinen Plopp
-				c.mitte = c.mitte:Lerp(bild.mouth, bild.suck)
-				dd *= 1 - 0.95 * bild.suck
-				if bild.suck >= 0.97 then mal("sog", 0, function() if regler and not regler.tot then regler:platzen() elseif o.blase.Parent then o.blase:Destroy() end ton:spiel("pop", 0.3, 1.5) end) end
+				if bild.blase then
+					c.mitte = bild.blase
+					dd *= bild.blasenGr
+				else
+					c.mitte = c.mitte:Lerp(bild.mouth, bild.suck)
+					dd *= 1 - 0.95 * bild.suck
+				end
+				if bild.blaseWeg or (bild.suck or 0) >= 0.97 then mal("sog", 0, function() if regler and not regler.tot then regler:platzen() elseif o.blase.Parent then o.blase:Destroy() end ton:spiel("pop", 0.3, 1.5) end) end
 			end
 			if o.blase.Parent then
 				o.blase.Size, o.blase.CFrame = Vector3.one * dd, CFrame.new(c.mitte)
@@ -320,14 +330,16 @@ function R.start(o)
 				ort = bild.pose.Position - OBEN * c.hoehe * 0.5
 				local an = fenster(bild.approach, 0, 0.08, 0.85, 1)
 				if lauf or fig.gelenkig then fig:gehen(P, bild.approach * bild.schritte, an, 0.5) end
-				local duck = weich(stufe(tau, c.aus - 0.75 * szene.Handover / 4.4, c.aus - 0.2 * szene.Handover / 4.4))
+				local duck = bild.ducken or weich(stufe(tau, c.aus - 0.75 * szene.Handover / 4.4, c.aus - 0.2 * szene.Handover / 4.4))
 				P.sq, P.knie, P.nick = -0.14 * duck, 0.18 * duck, -6 * duck
 				P.kn, P.kg = 10 * duck - 4 * an, 10 * noise(tau * 0.8, 11)
 				P.flug, P.schlag, P.schw = 0.3, 0.3, 0.4
+				if bild.fliegt == 1 then P.flug, P.schlag = 1, 0.55 end
+				P.maul = bild.maul or 0
 				P.glut = bild.lit * (1 - 0.45 * duck)
-				fig:sichtbar(if bild.open then 1 else 0)
-				fig:schattenSetzen(0.2, Color3.fromRGB(190, 110, 255), if bild.open then 0.35 + 0.4 * bild.lit else 0) -- nur Umriss: dunkel ist es schon, eine Fuellung wuerde die Augen verdecken
-				mal("augengold", 0, function() for _, a in fig.augen do a.glut.Color = Color3.fromRGB(255, 205, 40) end end)
+				if bild.farbig then fig:faerben() else fig:sichtbar(if bild.open then 1 else 0) end
+				fig:schattenSetzen(bild.fuellung or 0.2, bild.umriss or Color3.fromRGB(190, 110, 255), if bild.open then bild.rand or 0.35 + 0.4 * bild.lit else 0) -- nur Umriss: dunkel ist es schon, eine Fuellung wuerde die Augen verdecken
+				mal("augengold", 0, function() for _, a in fig.augen do a.glut.Color = bild.augen or Color3.fromRGB(255, 205, 40) end end)
 				c.fuss = nil
 			elseif tau < c.aus then
 				local fest = if form[1] == OBEN then form[2] else 0
@@ -423,6 +435,7 @@ function R.start(o)
 				c.luftY = max(0, ort.Y - c.hub)
 				dunkel = 1 - weich(stufe(t, 0.02, if rang >= 4 then 0.4 elseif rang == 3 then 0.3 else 0.2))
 				fig:schattenSetzen(dunkel * 0.97, st.farbe:Lerp(Color3.new(1, 1, 1), 0.5), if rang >= 2 then fenster(t, 0, 0.05, 0.25, 0.3 + 0.2 * rang) * 0.8 else 0)
+				if szene and szene.landet then dunkel = 0 fig:schattenSetzen(0) end
 				if rang >= 3 then P.glut = max(P.glut, dunkel) end
 			end
 			mal("leben", c.land, function() fig:leben() end)
@@ -431,8 +444,9 @@ function R.start(o)
 				fx:landung(p1 + OBEN * hub, max(c.breit, min(c.lang, c.hoehe) * 0.7, 4))
 			end)
 			local ruf = c.land + (if person.name == "wild" then 1.72 elseif person.name == "verschlafen" then 1.4 else 0.95)
+			if szene and szene.landet then ruf = c.land + 0.22 end -- bruellt sofort nach dem Einschlag
 			mal("ruf", ruf, function() ton:laut(res.art, c.hoehe, echt) end)
-			if person.name ~= "wild" and person.name ~= "verschlafen" then P.maul += 0.7 * fenster(tau, ruf - 0.05, ruf + 0.06, ruf + 0.25, ruf + 0.45) end
+			if (szene and szene.landet) or person.name ~= "wild" and person.name ~= "verschlafen" then P.maul += 0.7 * fenster(tau, ruf - 0.05, ruf + 0.06, ruf + 0.25, ruf + 0.45) end
 			if not fig.gelenkig then Person.starr(P) end
 			-- Abgang: das Tier wird wieder von einer Blase aufgenommen
 			local weg = 0
@@ -492,9 +506,9 @@ function R.start(o)
 			farbe.Contrast = 0.12 * an * (if rang >= 4 then 1 else 0)
 			if bild then
 				farbe.Brightness += -0.3 * bild.dark + 0.45 * (if c.wenig then min(0.12, bild.flash) else bild.flash)
-				farbe.Saturation -= 0.45 * bild.dark
+				farbe.Saturation -= (if bild.stich then 0 else 0.45) * bild.dark
 				farbe.Contrast += 0.2 * bild.dark
-				farbe.TintColor = (if res.material >= 5 then farbe.TintColor else Color3.new(1, 1, 1)):Lerp(Color3.fromRGB(196, 150, 255), 0.75 * bild.dark)
+				farbe.TintColor = (if res.material >= 5 then farbe.TintColor else Color3.new(1, 1, 1)):Lerp(bild.stich or Color3.fromRGB(196, 150, 255), if bild.stich then math.min(1, 3 * bild.dark) else 0.75 * bild.dark)
 			end
 			local still = fenster(tau, c.aus - st.still - 0.05, c.aus - st.still, c.aus, c.aus + 0.05)
 			local atmo = (if rang == 6 then (1 - fenster(tau, 0.75, 0.9, 1.45, 1.8)) else 1) * stufe(tau, 0, 0.4) * (1 - still) * (1 - 0.75 * stufe(tau, c.aus, c.land)) * (1 - weg)

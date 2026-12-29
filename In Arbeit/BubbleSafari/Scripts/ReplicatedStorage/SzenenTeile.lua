@@ -1,0 +1,94 @@
+-- Bubble Safari: SzenenTeile (ModuleScript). Gemeinsames Werkzeug der Enthuellungs-Szenen: Flaechen im Raum und vor der Linse, Himmel mit festem Horizont, Lichtblitz, Kinobalken, fliegende Brocken, Kurven.
+local T = {}
+local V, C = Vector3.new, CFrame.new
+local tan, rad, max, clamp = math.tan, math.rad, math.max, math.clamp
+local RUNTER = CFrame.Angles(0, 0, -math.pi / 2)
+local SPIEGEL = RUNTER * CFrame.Angles(math.pi, 0, 0)
+T.WEG = C(0, 6000, 0) -- Parkplatz fuer gerade unsichtbare Teile
+function T.ease(t, a, b)
+	local x = clamp((t - a) / (b - a), 0, 1)
+	return x * x * (3 - 2 * x)
+end
+function T.pulse(t, a, d) return if t < a then 0 else 1 - T.ease(t, a, a + d) end
+function T.feder(t, a, d) -- schnellt von 0 auf 1 und federt etwas nach
+	local x = (t - a) / d
+	return if x <= 0 then 0 else 1 - math.exp(-5 * x) * math.cos(6.5 * x)
+end
+function T.neu(name, eltern, bilder)
+	local s = { ordner = Instance.new("Folder") }
+	s.ordner.Name, s.ordner.Parent = name, eltern
+	function s.teil(n, farbe, art)
+		local p = Instance.new(art or "Part")
+		p.Name, p.Material, p.Color, p.Transparency = n, Enum.Material.Neon, farbe, 1
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Parent = s.ordner
+		return p
+	end
+	-- Flaeche: Beam von oben nach unten (Roblox legt die Bildhoehe entlang des Beams), jede an einem eigenen Teil (sonst sortiert Roblox sie falsch)
+	function s.flaeche(bild, farbe, leucht, hell)
+		local p = s.teil("Flaeche", Color3.new())
+		p.Size = V(0.05, 0.05, 0.05)
+		local a, b, e = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+		e.Texture = if bild then bilder[bild] else ""
+		e.TextureMode, e.TextureLength, e.TextureSpeed = Enum.TextureMode.Stretch, 1, 0
+		e.FaceCamera, e.Segments, e.LightInfluence = false, 1, 0
+		e.LightEmission, e.Brightness, e.Color = leucht or 0, hell or 1, ColorSequence.new(farbe or Color3.new(1, 1, 1))
+		e.Transparency, e.Enabled = NumberSequence.new(1), false
+		e.Attachment0, e.Attachment1 = a, b
+		a.Parent, b.Parent, e.Parent = p, p, p
+		return { p = p, a = a, b = b, e = e, s = 0 }
+	end
+	-- cf: Mitte, rechts = X, oben = Y; breit < 0 spiegelt das Bild
+	function s.zeig(o, cf, breit, hoch, alpha)
+		alpha = clamp(alpha, 0, 1)
+		local an = alpha > 0.01
+		if o.e.Enabled ~= an then o.e.Enabled = an end
+		if not an then return end
+		o.p.CFrame = cf
+		local dreh = if breit < 0 then RUNTER else SPIEGEL
+		o.a.CFrame, o.b.CFrame = C(0, hoch / 2, 0) * dreh, C(0, -hoch / 2, 0) * dreh
+		o.e.Width0, o.e.Width1 = math.abs(breit), math.abs(breit)
+		if math.abs(o.s - alpha) > 0.01 then o.s = alpha o.e.Transparency = NumberSequence.new(1 - alpha) end
+	end
+	-- vor der Linse: Anteil des Bildschirms, x und y verschieben ihn
+	function s.schirm(o, cf, fov, seiten, weit, sx, sy, alpha, x, y, dreh)
+		local h = 2 * tan(rad(fov / 2)) * weit
+		s.zeig(o, cf * C((x or 0) * h * seiten, (y or 0) * h, -weit) * CFrame.Angles(0, 0, dreh or 0), h * seiten * sx, h * sy, alpha)
+	end
+	-- Himmel: steht immer senkrecht, sein Horizont (Anteil von oben) liegt auf Augenhoehe
+	function s.himmel(o, cf, fov, seiten, tief, horizont, alpha)
+		local l = cf.LookVector
+		local f = V(l.X, 0, l.Z).Unit
+		local h = 2 * tan(rad(fov / 2)) * tief
+		local hoch = h * 1.9
+		s.zeig(o, CFrame.lookAlong(cf.Position + f * tief + V(0, (horizont - 0.5) * hoch, 0), f), max(h * seiten * 1.4, hoch * 1.3), hoch, alpha)
+	end
+	-- Lichtblitz und Kinobalken als Anzeige: eine Flaeche im Raum fehlt nach einem Schnitt ein Bild lang
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ResetOnSpawn = "SzenenBild", true, -5, false
+	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	local function feld(ordnung)
+		local f = Instance.new("Frame")
+		f.BorderSizePixel, f.BackgroundColor3, f.ZIndex, f.Visible, f.Parent = 0, Color3.new(), ordnung, false, gui
+		return f
+	end
+	local licht, oben, unten = feld(1), feld(2), feld(2)
+	licht.Size, unten.AnchorPoint, unten.Position = UDim2.fromScale(1, 1), Vector2.new(0, 1), UDim2.fromScale(0, 1)
+	function s.blitz(farbe, x) licht.Visible, licht.BackgroundColor3, licht.BackgroundTransparency = x > 0.01, farbe, 1 - x end
+	function s.balken(seiten, x) -- x = 0..1 ausgefahren, nur im Querformat
+		if seiten < 1.3 then x = 0 end
+		oben.Visible, unten.Visible = x > 0.01, x > 0.01
+		oben.Size = UDim2.fromScale(1, 0.09 * x)
+		unten.Size = oben.Size
+	end
+	function s.teilchen(eltern, w)
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled, e.LightEmission, e.LightInfluence, e.Rotation, e.RotSpeed = false, 1, 0, NumberRange.new(0, 360), NumberRange.new(-60, 60)
+		for k, v in w do (e :: any)[k] = v end
+		e.Parent = eltern
+		return e
+	end
+	function s.weg() s.ordner:Destroy() gui:Destroy() end
+	return s
+end
+return T

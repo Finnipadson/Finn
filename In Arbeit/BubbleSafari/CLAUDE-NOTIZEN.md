@@ -748,3 +748,12 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Index zeigt **in Studio** alle Tiere farbig (nur Ansicht; Haken und Zähler bleiben echt). Im echten Spiel bleiben nicht gefangene Tiere „???“.
 - Nicht geprüft: Handy. Offen: Schritt 3 in `seltenheiten-plan.md`.
 - **Enthüllungs-Szenen (geplant, nichts gebaut):** 5 Szenen, zufällig bei Platz 6 und 7 jeder Welt (Entscheidung des Users 29.12.), Meteor ist dabei. Plan Sekunde für Sekunde: `enthuellungs-szenen-plan.md`.
+
+## Szene „Beschwörung der Götter“ (gebaut 29.12.2026, Studio Version 321, nicht veröffentlicht)
+- Module: `SzenenTeile` (gemeinsame Werkzeuge für alle Szenen: Flächen, Himmel, Lichtblitz + Kinobalken als ScreenGui, Teilchen) und `IntroGoetter`. Zufall: `K.SZENEN_ZUFALL` / `K.szene(res)` ab Platz 6, nie zweimal dieselbe (bei zwei Szenen also abwechselnd).
+- Quellen: Bilder des Users `Konzepte/cutscene-goetter/`, daraus `UI/szene_goetter_bauen.py` → `UI/goetter/*.png`; Säule `../Blender/_Skripte/szene_saeule.py` → `ReplicatedStorage.SzenenModelle`; Töne `UI/szene_goetter_ton.py` → `UI/szenen/goetter.ogg` (100573775114518).
+- `landet = true`: Tier fällt vom Himmel und landet, statt aus der Blase zu springen. `versatz` = Bühne 3000 Studs weiter oben.
+- **Fallen:** Beam legt die Bildhöhe entlang des Strahls (Bild drehen, siehe `band2.png`). Vollbild-Flächen im Raum fehlen nach einem Schnitt ein Bild lang → Anzeige nehmen. Luau-`if`-Ausdruck hat kein `end`. Eine zweite Testenthüllung startet nicht, solange die erste offen ist (erst antippen).
+- `SzeneLaeuft` (Attribut am Spieler) hält „STUFE ERHÖHT!“ bis nach der Enthüllung zurück; das Banner schrumpft jetzt auf schmalen Schirmen.
+- Geprüft in Studio: Behemoth, Wal (riesig), Motte (klein), Panzerhai (Kurzfassung + Überspringen), iPhone 16 Pro hochkant (simuliert), Dimensionsbruch. Nicht geprüft: echtes Handy, „Ruhige Kamera“ / „Weniger Lichtblitze“, Klang mit Ohren.
+- Simulator: `SetDeviceAsync("iphone_16_pro")`, `SetOrientationAsync(Enum.ScreenOrientation.Portrait)`, danach `StopSimulationAsync()`.

@@ -39,8 +39,9 @@ end
 
 -- harter Schnitt an einen anderen Ort (Szene wechselt in ihre eigene Welt und zurueck)
 function M:schnitt(versatz, sz)
-	if versatz == (self.versatz or Vector3.zero) then return end
-	self.versatz = versatz
+	local nr = sz and sz.schnitt or 0 -- Schnitt innerhalb eines Ortes: die Szene zaehlt hoch
+	if versatz == (self.versatz or Vector3.zero) and (not sz or nr == (self.schnittNr or 0)) then return end
+	self.versatz, self.schnittNr = versatz, nr
 	if not sz then return end
 	self.p, self.pv, self.blickV = sz.camera.Position, Vector3.zero, Vector3.zero
 	self.blick = self.p + sz.camera.LookVector * sz.weite
@@ -52,7 +53,7 @@ function M:bild(dt, tau)
 	local aus, land = c.aus, c.land
 	local x = tau / aus
 	local tief = c.kp.tief
-	local FOV = if self.ruhig then 60 else 60 + kurve({ { 0, 6 }, { aus * 0.5, 0 }, { aus - 0.15, -5 }, { aus + 0.12, 6 }, { land, 2 }, { land + 1.2, 0 } }, tau)
+	local FOV = if self.ruhig then 60 else 60 + kurve({ { 0, 6 }, { aus * 0.5, 0 }, { aus - 0.15, -5 }, { aus + math.min(0.12, c.luft * 0.5), 6 }, { land, 2 }, { land + 1.2, 0 } }, tau)
 	-- 1) Blase im Blick
 	local D = c.D
 	local bogen = if c.rang >= 4 and not self.ruhig then 1 else 0.45
@@ -96,6 +97,7 @@ function M:bild(dt, tau)
 	end
 	local w = 3 + 2.6 * math.clamp(tau / 0.7, 0, 1) + 2.4 * fenster(tau, aus - 0.1, aus + 0.1, land, land + 0.8)
 	w += 5 * (1 - c.kp.schwer) * fenster(tau, aus - 0.3, aus, land, land + 0.6) -- kleine Tiere sind flink: die Kamera muss es auch sein
+	if sz and sz.fest then w = sz.fest end
 	self.p, self.pv = feder(self.p, self.pv, ort, w, dt)
 	self.blick, self.blickV = feder(self.blick, self.blickV, ziel, w * 1.25, dt)
 	self.fov, self.fv = feder(self.fov, self.fv, FOV, 6, dt)
