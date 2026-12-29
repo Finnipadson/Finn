@@ -1,5 +1,5 @@
 """Teaser "SOON..." (Hochformat 2K = 1440x2560, 20 s) aus Studio-Aufnahmen in 1536x2752.
-Aufruf: python teaser_bauen.py <Ordner mit t7..t9.mp4> <FredokaOne.ttf> <ziel.mp4> [ton]   (ohne "ton" = stumm)
+Aufruf: python teaser_bauen.py <Ordner mit t7..t9.mp4> <FredokaOne.ttf> <ziel.mp4> [ton] [kurz]   (ohne "ton" = stumm, "kurz" = 12 s mit mehr Spawn)
 Aufnahmen: Szenen je 102 Bilder (39 Vorlauf), Start = letztes Magenta-Bild (Klappe). Siehe CLAUDE-NOTIZEN.md."""
 import subprocess, sys, os
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +17,9 @@ T0 = {7: 15, 8: 15, 9: 15}
 PLAN = [("Start", 60, "Void", "Vulkan"), ("Tor", 45, "Kristall", "Void"), ("Schnee", 30, "Vulkan", "Wueste"), ("Vulkan", 30, "Schnee", "Tiefsee"), ("Seifen", 45, "Kristall", "Void"),
         ("Tiefsee", 30, "Wueste", "Ruinen"), ("Wueste", 30, "Kristall", "Pilzwald"), ("Kristall", 30, "Wueste", "Wiese"), ("Index", 45, "Vulkan", "Ruinen"), ("Pilzwald", 30, "Vulkan", "Wueste"),
         ("Gruselwald", 30, "Schnee", "Wiese"), ("Sumpf", 30, "Void", "Kristall"), ("Trainer", 45, "Void", "Vulkan"), ("Gewitter", 30, "Wueste", "Schnee"), ("Ruinen", 30, "Kristall", "Tiefsee"), ("Void", 60, "Wiese", "Schnee")]
+if "kurz" in sys.argv[4:]:  # 12 s: erst Spawn und Laeden, dann durchs Tor in die Welten
+    PLAN = [("Start", 45, "Void", "Vulkan"), ("Seifen", 30, "Kristall", "Void"), ("Trainer", 30, "Void", "Vulkan"), ("Index", 30, "Vulkan", "Wueste"), ("Kessel", 30, "Kristall", "Void"), ("Tor", 30, "Vulkan", "Kristall"),
+            ("Kristall", 30, "Wueste", "Wiese"), ("Vulkan", 30, "Schnee", "Tiefsee"), ("Tiefsee", 30, "Wueste", "Ruinen"), ("Schnee", 30, "Vulkan", "Void"), ("Void", 45, "Wiese", "Schnee")]
 GES = sum(p[1] for p in PLAN)
 
 def lade(name, n, b, h, ab=0):
