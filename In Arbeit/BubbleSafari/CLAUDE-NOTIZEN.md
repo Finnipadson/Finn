@@ -763,7 +763,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Nach dem Umbau geprüft: Behemoth (1920x1080), Wal riesig + Motte klein (iPhone 16 Pro hochkant, simuliert), Kurzfassung, Überspringen, „Ruhige Kamera“ + „Weniger Lichtblitze“ an (läuft ohne Fehler).
 - Simulator: `SetDeviceAsync("iphone_16_pro")`, `SetOrientationAsync(Enum.ScreenOrientation.Portrait)`, danach `StopSimulationAsync()`.
 
-## Szene „Meteoriteneinschlag“ (gebaut 29.12.2026, Studio Version 332, nicht veröffentlicht)
+## Szene „Meteoriteneinschlag“ (gebaut 29.12.2026, Studio Version 334, nicht veröffentlicht)
 - Modul `IntroMeteor` (Zeiten oben in der Datei; Übergabe 13,7 s, Ende 15,3 s). Ablauf: Blase wird platt gedrückt wie eine Feder → schießt durch die Wolken → Stille im All → Riesen-Meteorit, Augen in der Höhle → Ritt durch Feuer → Einschlag → Augen nah → Schale platzt, Tier mit zwei schweren Tritten.
 - Bilder: `UI/szene_meteor_bauen.py` → `UI/meteor/`. Modelle: `../Blender/_Skripte/szene_meteor.py` → Asset 122345469471553, in Studio `ReplicatedStorage.SzenenModelle.Meteor`. Töne: `UI/szene_meteor_ton.py` → `UI/szenen/meteor.ogg`, Asset 121835298465296.
 - `PetRevealController`: Szene darf die Blase stauchen (`bild.stauch`, `bild.zittern`).
@@ -773,3 +773,5 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Ritt = echter Sturzflug über die Karte** (Wunsch des Users, vorher gemaltes Bild `insel`, das wird nicht mehr benutzt): `sturz(x)` in `IntroMeteor` gibt Ort und Blick, Ziel ist immer der Landeplatz. `result.versatz` ändert sich jedes Bild, dadurch setzt `PetRevealCamera:schnitt` die Kamera hart und sie hinkt nicht nach. Meer = 9 Neon-Platten + 3 Dunstwände, Wolkenbänke über den Kanten der Karte, nur im Ritt sichtbar (geparkt mit Transparency 1, sonst hängt eine Platte am Himmel).
 - Kamera-Attribut `StimmungZ`: `WeltStimmung.client.lua` hält damit Himmel und Licht der Landewelt fest, solange die Kamera über andere Welten fliegt. `destroy` löscht es.
 - Ritt geprüft bei z = 250, 900, 2500, 10900 und hochkant. Offen: im Void steht nach der Szene kurz Deko (rosa Block) vor der Kamera, wenn das Tier groß ist.
+- **Planet im Weltall = unsere echte Karte**: `UI/szene_meteor_planet.py` setzt sechs Fotos aus dem Spiel (`UI/meteor/quelle/k1-k6.jpg`: Wiese, Pilzwald, Schnee, Kristall, Vulkan, Void) gebogen auf den Planeten und schreibt `rand1`/`rand2`. Immer NACH `szene_meteor_bauen.py` aufrufen, das malt sonst die alten Inseln zurück. Sieht die Karte einmal anders aus: Fotos neu machen (Kameradaten stehen im Skriptkopf).
+- **Falle Nebel:** Die `Atmosphere` mischt das Himmelsbild der Welt über alles Ferne (im All schimmerten Pilze durch, auch vor einer dichten Wand). Deshalb schaltet `nebel(false)` Density und Haze bei Flug und Weltall auf 0; danach und in `destroy` kommen die alten Werte zurück (Überspringen geprüft). Gilt für jede Szene mit Bildern weit weg von der Kamera.

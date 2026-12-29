@@ -17,7 +17,7 @@ local M = { Handover = HAND, Duration = HAND + 1.6, Cues = {} }
 for _, v in { { 0.02, "feder" }, { START, "start" }, { FLUG + 0.12, "wolke", 0.7 }, { FLUG + 0.45, "wolke", 0.5, 1.2 }, { ALL + 0.02, "stille" }, { KOMMT - 0.1, "riese" }, { RISS[1], "riss", 0.5 }, { RISS[2], "riss", 0.6, 0.9 }, { RISS[3], "riss", 0.7, 0.8 }, { AUGE, "auge" }, { AUGE + 0.42, "herz", 0.8 }, { SOG, "sog" }, { ZUEND, "zuendung" },
 	{ RITT - 0.05, "ritt", nil, nil, true }, { WOLKE[1], "wolke", 0.8 }, { WOLKE[2], "wolke", 0.9, 0.9 }, { WOLKE[3], "wolke", 1, 0.8 }, { UNTEN, "pfeifen" }, { UNTEN + 0.12, "herz", 0.9 }, { EIN, "einschlag", nil, nil, true }, { EIN + 0.5, "glut", 0.5 }, { KNACK[1], "knack", 0.6 }, { KNACK[2], "knack", 0.8, 0.92 }, { NAH + 0.12, "auge", 0.55, 1.15 }, { KNACK[3], "knack", 1, 0.84 },
 	{ AUS, "ausbruch", nil, nil, true }, { AUS + 0.2, "glut", 0.6 } } do table.insert(M.Cues, v) end
-M.BILD = { tal = "rbxassetid://98826883343458", talrot = "rbxassetid://77637730659604", wolkenloch = "rbxassetid://106812206133205", all = "rbxassetid://93857110148903", rand1 = "rbxassetid://90056087584290", rand2 = "rbxassetid://131473205019102",
+M.BILD = { tal = "rbxassetid://98826883343458", talrot = "rbxassetid://77637730659604", wolkenloch = "rbxassetid://106812206133205", all = "rbxassetid://93857110148903", rand1 = "rbxassetid://139091143910015", rand2 = "rbxassetid://115044715854065",
 	glut = "rbxassetid://138308993982461", flamme = "rbxassetid://122242186377801", schweif = "rbxassetid://97771549607760", bug = "rbxassetid://97767952239585", druckring = "rbxassetid://88223900042907", blitz = "rbxassetid://73366947153160", risse = "rbxassetid://91284381338553", funke = "rbxassetid://109326222958503",
 	rauch = "rbxassetid://92187853108573", dampf = "rbxassetid://82478581476740", staubwand = "rbxassetid://132782050972115", wolkenring = "rbxassetid://116871620573416", feuertunnel = "rbxassetid://139832860946779", streifen = "rbxassetid://116882671825562", glutrand = "rbxassetid://85191814595367", schein = "rbxassetid://80808897877359",
 	felsheiss = "rbxassetid://80598859373896", felskalt = "rbxassetid://74433681410039" }
@@ -128,6 +128,13 @@ function M.new(ctx)
 		p.Material, p.CFrame, p.Size = Enum.Material.Neon, WEG, (if wand then V(2048, 2048, 4) else V(2048, 4, 2048)) -- geparkt unsichtbar, sonst haengt es am Himmel
 		meer[i] = { p = p, cf = if wand then C((i % 3 - 1) * 2046, 900, stage.Position.Z + vorwaerts * 2350) else C((i % 3 - 1) * 2046, -110, stage.Position.Z + vorwaerts * (((i - 1) // 3) * 2046 - 1700)) }
 	end
+	-- Nebel im Weltall aus: Roblox mischt sonst das Himmelsbild der Welt (Pilze, Huegel) ueber alles Ferne
+	local luft, luftWerte = game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere"), nil
+	local function nebel(an)
+		if not luft or an == (luftWerte == nil) then return end
+		if an then luft.Density, luft.Haze, luftWerte = luftWerte[1], luftWerte[2], nil
+		else luftWerte = { luft.Density, luft.Haze } luft.Density, luft.Haze = 0, 0 end
+	end
 	for i = 1, 32 do
 		local seite, k = if i % 2 == 0 then 1 else -1, (i - 1) // 2
 		local aussen = i > 24 -- einzelne Wolken weit draussen ueber dem Meer
@@ -208,6 +215,7 @@ function M.new(ctx)
 		return stage * CFrame.lookAt(r * weit, Vector3.zero)
 	end
 	function self:destroy()
+		nebel(true)
 		if dead then return end
 		dead = true
 		stimmung(nil)
@@ -547,6 +555,7 @@ function M.new(ctx)
 			voll(glutrand, 3, 1.78, 0.5 + 0.35 * x + 0.12 * sin(t * 23))
 		end
 
+		nebel(not flug and not still)
 		if not ritt and meer[1].p.CFrame ~= WEG then for _, m in meer do m.p.CFrame, m.p.Transparency = WEG, 1 end end
 
 		-- ---------- Letzter Moment ----------
