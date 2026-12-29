@@ -278,7 +278,7 @@ function R.start(o)
 					c.mitte = c.mitte:Lerp(bild.mouth, bild.suck)
 					dd *= 1 - 0.95 * bild.suck
 				end
-				if bild.blaseWeg or (bild.suck or 0) >= 0.97 then mal("sog", 0, function() if regler and not regler.tot then regler:platzen() elseif o.blase.Parent then o.blase:Destroy() end ton:spiel("pop", 0.3, 1.5) end) end
+				if bild.blaseWeg or (bild.suck or 0) >= 0.97 then mal("sog", 0, function() if regler and not regler.tot then regler:platzen() if bild.still and regler.ordner then for _, e in regler.ordner:GetDescendants() do if e:IsA("ParticleEmitter") then e:Clear() end end end elseif o.blase.Parent then o.blase:Destroy() end ton:spiel("pop", 0.3, 1.5) end) end
 			end
 			if o.blase.Parent then
 				o.blase.Size, o.blase.CFrame = Vector3.one * dd, CFrame.new(c.mitte)
@@ -355,7 +355,13 @@ function R.start(o)
 					P.roll, P.nick = 3.5 * sin(tau * 2.1), P.nick + 3 * sin(tau * 4.2 + 1)
 				end
 				P.glut = bild.lit * (1 - 0.45 * duck)
-				if bild.farbig then fig:faerben() else fig:sichtbar(if bild.open then 1 else 0) end
+				if bild.schwimmt then -- paddelt und schlaengelt sich durchs Wasser
+					local k = bild.schwimmt
+					P.nick, P.roll, P.gier = P.nick - 5 * k, 7 * sin(tau * 1.9) * k, bild.gier + 5 * sin(tau * 2.6) * k
+					P.kn, P.kg = 6 * k + 3 * sin(tau * 2.6 + 0.6), -0.35 * bild.gier
+					fig:beineSetzen(P, 24 * sin(tau * 5.2) * k - 14, 26 * sin(tau * 5.2 + 1.8) * k + 16)
+				elseif bild.wasser and bild.gleitet then P.roll, P.nick, P.flug, P.schlag = 0, P.nick - 3 * sin(tau * 4.2 + 1), 0.25, 0.05 end -- steht wie eingefroren
+				if bild.wasser then fig:wasser(bild.wasser.x, bild.wasser.glanz) elseif bild.farbig then fig:faerben() else fig:schattenton(bild.schattenfarbe) fig:sichtbar(if bild.open then 1 else 0) end
 				fig:schattenSetzen(bild.fuellung or 0.2, bild.umriss or Color3.fromRGB(190, 110, 255), if bild.open then bild.rand or 0.35 + 0.4 * bild.lit else 0) -- nur Umriss: dunkel ist es schon, eine Fuellung wuerde die Augen verdecken
 				mal("augengold", 0, function() for _, a in fig.augen do a.glut.Color = bild.augen or Color3.fromRGB(255, 205, 40) end end)
 				c.fuss = nil
@@ -526,6 +532,7 @@ function R.start(o)
 				farbe.Brightness += -0.3 * bild.dark + 0.45 * (if c.wenig then min(0.12, bild.flash) else bild.flash)
 				farbe.Saturation -= (if bild.stich then 0 else 0.45) * bild.dark
 				farbe.Contrast += 0.2 * bild.dark
+				if bild.grau then farbe.Saturation, farbe.Brightness, farbe.Contrast = max(-1, farbe.Saturation - 1.2 * bild.grau), farbe.Brightness - 0.02 * bild.grau, farbe.Contrast + 0.02 * bild.grau end -- die Zeit steht
 				farbe.TintColor = (if res.material >= 5 then farbe.TintColor else Color3.new(1, 1, 1)):Lerp(bild.stich or Color3.fromRGB(196, 150, 255), if bild.stich then math.min(1, 3 * bild.dark) else 0.75 * bild.dark)
 			end
 			local still = fenster(tau, c.aus - st.still - 0.05, c.aus - st.still, c.aus, c.aus + 0.05)

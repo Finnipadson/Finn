@@ -80,6 +80,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Enthüllungs-Szene „Dimensionsbruch“ eingebaut (28.12.2026)
 - [x] Enthüllungs-Szene „Beschwörung der Götter“ gebaut, Zufall bei den 2 seltensten Tieren jeder Welt (29.12.2026, noch nicht veröffentlicht)
 - [x] Enthüllungs-Szene „Meteoriteneinschlag“ gebaut (29.12.2026, noch nicht veröffentlicht)
+- [x] Enthüllungs-Szene „Eingefrorene Zeit“ gebaut (29.12.2026, noch nicht veröffentlicht)
 - [ ] Zwei weitere Szenen: Eingefrorene Zeit, Falsche Enthüllung
 - [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen

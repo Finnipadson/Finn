@@ -73,15 +73,32 @@ function T.neu(name, eltern, bilder)
 	-- Lichtblitz und Kinobalken als Anzeige: eine Flaeche im Raum fehlt nach einem Schnitt ein Bild lang
 	local gui = Instance.new("ScreenGui")
 	gui.Name, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ResetOnSpawn = "SzenenBild", true, -5, false
+	gui.ScreenInsets = Enum.ScreenInsets.None -- auch unter Kerbe und Rand des Handys, sonst passen Weltpunkte nicht
 	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 	local function feld(ordnung)
 		local f = Instance.new("Frame")
 		f.BorderSizePixel, f.BackgroundColor3, f.ZIndex, f.Visible, f.Parent = 0, Color3.new(), ordnung, false, gui
 		return f
 	end
-	local licht, oben, unten = feld(1), feld(2), feld(2)
+	local licht, oben, unten = feld(500), feld(501), feld(501)
 	licht.Size, unten.AnchorPoint, unten.Position = UDim2.fromScale(1, 1), Vector2.new(0, 1), UDim2.fromScale(0, 1)
-	function s.blitz(farbe, x) licht.Visible, licht.BackgroundColor3, licht.BackgroundTransparency = x > 0.01, farbe, 1 - x end
+	-- Bild als Anzeige: behaelt seine Farbe, auch wenn die 3D-Welt grau wird. ordnung unter 500
+	function s.anzeige(id, ordnung)
+		local l = Instance.new("ImageLabel")
+		l.BackgroundTransparency, l.BorderSizePixel, l.AnchorPoint, l.Visible = 1, 0, Vector2.new(0.5, 0.5), false
+		l.Image, l.ImageTransparency, l.ZIndex, l.Parent = id, 1, ordnung, gui
+		return { l = l, s = 0, z = ordnung }
+	end
+	function s.setz(b, x, y, breit, hoch, dreh, alpha, ordnung) -- alles in Anteilen des Bildschirms, Mitte bei x, y
+		local l = b.l
+		local an = alpha > 0.01
+		if l.Visible ~= an then l.Visible = an end
+		if not an then return end
+		l.Position, l.Size, l.Rotation = UDim2.fromScale(x, y), UDim2.fromScale(breit, hoch), dreh
+		if math.abs(b.s - alpha) > 0.004 then b.s = alpha l.ImageTransparency = 1 - math.min(1, alpha) end
+		if ordnung and ordnung ~= b.z then b.z = ordnung l.ZIndex = ordnung end
+	end
+	function s.blitz(farbe, x, ordnung) licht.ZIndex = ordnung or 500 licht.Visible, licht.BackgroundColor3, licht.BackgroundTransparency = x > 0.01, farbe, 1 - x end
 	function s.balken(seiten, x) -- x = 0..1 ausgefahren, nur im Querformat
 		if seiten < 1.3 then x = 0 end
 		oben.Visible, unten.Visible = x > 0.01, x > 0.01

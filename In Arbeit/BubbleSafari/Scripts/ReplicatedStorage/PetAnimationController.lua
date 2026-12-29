@@ -181,16 +181,49 @@ function A:dunkel() -- Schattenriss: hinter der Seifenhaut sichtbar
 		e.p.Color, e.p.Material = SCHWARZ, Enum.Material.SmoothPlastic
 	end
 end
+function A:schattenton(farbe) -- anderer Ton statt Schwarz: das Licht zeichnet die Form mit
+	if not self.schatten or self.nass or self.ton == farbe then return end
+	self.ton = farbe
+	for _, e in self.teile do e.p.Color, e.p.Material = farbe or SCHWARZ, if farbe then Enum.Material.Fabric else Enum.Material.SmoothPlastic end -- Stoff glaenzt nicht
+end
 function A:sichtbar(x) -- 0..1, nur solange es ein Schattenriss ist
 	if math.abs(x - self.sicht) < 0.015 and x ~= 1 and x ~= 0 or x == self.sicht then return end
 	self.sicht = x
 	for _, e in self.teile do e.p.Transparency = 1 - (1 - e.tr) * x end
+end
+-- Aus Wasser: x = 0..1 waechst von unten nach oben, glanz = 0..1 heller Streifen laeuft ueber den Koerper (nur solange Schattenriss)
+local WASSER, TIEFBLAU, SCHAUM = Color3.fromRGB(22, 118, 224), Color3.fromRGB(6, 40, 150), Color3.fromRGB(170, 240, 255)
+function A:wasser(x, glanz)
+	if not self.schatten then return end
+	if not self.nass then
+		self.nass = true
+		for i, e in self.teile do
+			e.spiegel = e.p.Reflectance
+			e.p.Material, e.p.Reflectance = Enum.Material.SmoothPlastic, 0.04
+			e.y = math.clamp((e.o.Position.Y - self.lo.Y) / self.H, 0, 1)
+			e.p.Color = TIEFBLAU:Lerp(WASSER, 0.35 + 0.65 * e.y)
+		end
+	end
+	self.sicht = -1
+	for _, e in self.teile do
+		local da = math.clamp((x * 1.2 - e.y) / 0.2, 0, 1)
+		e.p.Transparency = 1 - (1 - e.tr) * 0.8 * da
+		local g = math.max(0, 1 - math.abs(e.y - glanz * 1.3 + 0.15) / 0.16)
+		if g > 0 or e.hell then
+			e.hell = g > 0
+			e.p.Color = TIEFBLAU:Lerp(WASSER, 0.35 + 0.65 * e.y):Lerp(SCHAUM, g)
+		end
+	end
 end
 -- Farben zurueck; das Highlight deckt sie noch ab und wird dann mit :schattenSetzen weich durchsichtig
 function A:faerben()
 	if not self.schatten then return end
 	self.schatten = false
 	self.hl.Enabled = true
+	if self.nass then
+		self.nass = nil
+		for _, e in self.teile do e.p.Reflectance = e.spiegel end
+	end
 	for _, e in self.teile do
 		e.p.Color, e.p.Material, e.p.Transparency = e.farbe, e.stoff, e.tr
 		if e.bild then e.p.TextureID = e.bild end
