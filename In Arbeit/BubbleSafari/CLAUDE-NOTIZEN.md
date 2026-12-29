@@ -709,3 +709,4 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - **Studio startet nicht** („Anwendung nicht gefunden“, 28.12.): Update unvollständig, Link zeigte auf leeren Ordner. Ältere vollständige `RobloxStudioBeta.exe` in `%LOCALAPPDATA%/Roblox/Versions` direkt mit dem `roblox-studio:`-Link als Argument starten.
 - **2K aufnehmen (29.12.):** `SetResolutionAsync(3840, 2160)` statt 1920x1080 → `video_capture` liefert 1536x2752 (Obergrenze von Studio, echtes 4K geht nicht). Lief mit 60 fps.
 - Tor Blumenwiese: ein `Pfeiler_Wiese` war verrutscht (70.2, 67.7, 60) → zurück auf (58, 61.8, 45), spiegelgleich zum anderen. Gespeichert als Version 305.
+- **Profilbild:** `Marketing/Profilbild/profilbild.py` setzt den Pusteblumen-Fuchs in eine Seifenblase. Freistellen im Testspiel: `TierModelle.bauen` vor eine Wand mit blauer SurfaceGui (LightInfluence 0), Bloom aus.
