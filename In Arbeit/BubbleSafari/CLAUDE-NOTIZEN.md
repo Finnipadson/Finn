@@ -723,3 +723,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Weltanzeige im Flug (29.12.2026)
 - Wie in den Vergleichsspielen des Users: alles oben in der Mitte, **keine Liste links mehr**, kein großer Weltname in der Mitte, keine Meter. `FlugHUD` in `Client.client.lua`: Glücks-Pille, darunter dunkles, seitlich auslaufendes Band mit `U.BIOM_ICON`-Bild und Weltname in Weltfarbe (feste Schriftgröße 40). `weltZeigen(biom)` wechselt mit kleinem Aufspringen und setzt die Größe über `N.hudSkala()`; unter 600 px Breite (Handy hochkant) sitzt die Anzeige tiefer (y 66), damit sie nicht unter den Roblox-Knöpfen liegt.
 - Entwürfe: `Konzepte/weltanzeige-flug-idee2.jpg` (gebaut), `weltanzeige-flug-idee.jpg` (Leiste mit 12 Bildern, verworfen). Simulator-Name für das kleine Handy: `iphone_7`.
+
+## Gehege-Looks (Vorschlag 29.12.2026, noch NICHT eingebaut)
+- 8 Ausbaustufen (6–20 Plätze) sehen bisher gleich aus. Vorschlag: je 2 Stufen ein Look (Holz / Stein / Kristall / Gold), Zaun + Torbogen wechseln. Bild: `Konzepte/gehege-looks-vorschlag.jpg`, Probe-Bauskript: `Scripts/Bauen/GehegeLooksProbe.lua` (rund 480–740 Teile je Gehege; beim Einbau zu wenigen Meshes zusammenfassen).
+- Innen nur flache Deko (Teich), keine Brunnen o. Ä.: Riesentiere stehen sonst mittendrin.
