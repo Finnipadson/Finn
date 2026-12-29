@@ -15,7 +15,9 @@ function T.feder(t, a, d) -- schnellt von 0 auf 1 und federt etwas nach
 	return if x <= 0 then 0 else 1 - math.exp(-5 * x) * math.cos(6.5 * x)
 end
 function T.neu(name, eltern, bilder)
-	local s = { ordner = Instance.new("Folder") }
+	-- s.vorladen = Kamera-CFrame: jedes gerade nicht gezeigte Bild haengt fast unsichtbar und klein vor der Linse.
+	-- Roblox laedt Bilder erst beim Zeichnen scharf, sonst waere das Licht beim ersten Mal kurz ein eckiger Kasten.
+	local s = { ordner = Instance.new("Folder"), platz = {}, plaetze = 0 }
 	s.ordner.Name, s.ordner.Parent = name, eltern
 	function s.teil(n, farbe, art)
 		local p = Instance.new(art or "Part")
@@ -36,11 +38,16 @@ function T.neu(name, eltern, bilder)
 		e.Transparency, e.Enabled = NumberSequence.new(1), false
 		e.Attachment0, e.Attachment1 = a, b
 		a.Parent, b.Parent, e.Parent = p, p, p
-		return { p = p, a = a, b = b, e = e, s = 0 }
+		local o = { p = p, a = a, b = b, e = e, s = 0 }
+		if bild and not s.platz[bild] then s.plaetze += 1 s.platz[bild] = s.plaetze o.platz = s.plaetze end
+		return o
 	end
 	-- cf: Mitte, rechts = X, oben = Y; breit < 0 spiegelt das Bild
 	function s.zeig(o, cf, breit, hoch, alpha)
 		alpha = clamp(alpha, 0, 1)
+		if alpha <= 0.01 and o.platz and s.vorladen then
+			cf, breit, hoch, alpha = s.vorladen * C((o.platz % 6 - 2.5) * 0.9, (o.platz // 6 - 1.5) * 0.9, -5), 0.85, 0.85, 0.0151
+		end
 		local an = alpha > 0.01
 		if o.e.Enabled ~= an then o.e.Enabled = an end
 		if not an then return end

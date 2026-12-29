@@ -160,6 +160,21 @@ end
 -- ---------- Silhouette ----------
 function A:dunkel() -- Schattenriss: hinter der Seifenhaut sichtbar
 	self.schatten = true
+	-- Roblox wirft ungenutzte Bilder aus dem Speicher, das Tier waere nach dem Schatten kurz grau:
+	-- je Bild haengt eine fast unsichtbare Kopie vor der Kamera (schattenSetzen)
+	self.warm = {}
+	local schon = {}
+	for _, e in self.teile do
+		if e.bild and e.bild ~= "" and not schon[e.bild] and #self.warm < 6 then
+			schon[e.bild] = true
+			local p = e.p:Clone()
+			p:ClearAllChildren()
+			p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Transparency = "Warm", true, false, false, false, false, 0.98
+			p.Size *= 1.2 / math.max(p.Size.X, p.Size.Y, p.Size.Z)
+			p.Parent = self.halter
+			table.insert(self.warm, p)
+		end
+	end
 	for _, e in self.teile do
 		if e.bild then e.p.TextureID = "" end
 		if e.haut then e.haut.Parent = nil end -- Regenbogen-Mutation
@@ -182,8 +197,11 @@ function A:faerben()
 		if e.haut then e.haut.Parent = e.p end
 	end
 	self.sicht = 1
+	for _, p in self.warm or {} do p:Destroy() end
+	self.warm = nil
 end
 function A:schattenSetzen(x, farbe, rand) -- x = 1 ganz dunkel .. 0 ganz sichtbar
+	if self.schatten and self.warm then for i, p in self.warm do p.CFrame = workspace.CurrentCamera.CFrame * CFrame.new(i * 0.6 - 2, 0, -5) end end
 	local hl = self.hl
 	if x <= 0.005 and (rand or 0) <= 0.005 then hl.Enabled = false return end
 	hl.Enabled = true

@@ -9,7 +9,7 @@ local PLATZ, NR = 5, {}
 for i, n in string.split("beule dehnen herz pop popgross lande_klein lande_gross schritt wusch portal glas spann3 spann4 spann5 puls lohn1 lohn2 lohn3 lohn4 lohn5 lohn6 fiep ruf vogel bruell zauber tick stempel karte augen", " ") do NR[n] = i - 1 end
 -- Toene der eigenen Anfaenge (UI/szenenton.py): je Szene eine Datei, gleiche Plaetze
 T.SZENEN = { Dimensionsbruch = { id = "rbxassetid://113605159577927", namen = { "freeze", "crack1", "crack2", "crack3", "presence", "inhale", "break" } },
-	Goetter = { id = "rbxassetid://100573775114518", namen = { "saeule", "zeichen", "laden", "strahl", "chor", "tor", "pauke", "fluegel", "sturz", "einschlag" } } }
+	Goetter = { id = "rbxassetid://74145498918649", namen = { "saeule", "zeichen", "laden", "strahl", "chor", "tor", "pauke", "fluegel", "sturz", "einschlag", "grollen", "klopf", "aufbruch", "herz", "donner" } } }
 local SCHLEIFE = 30 * PLATZ + 0.5
 
 local function ton(eltern, id)

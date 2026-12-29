@@ -46,5 +46,11 @@ s = Spur(1.0, 19); k = s.st(0, .3); x = s.rau(500, 6000) * s.fen(0, .1, .16, .4)
 # Landung
 s = Spur(4.2, 23); a = s.t; bass = np.tanh(2.8 * np.sin(P2 * (31 * a + 110 * (1 - E(-a * 12)) / 12))) * E(-a * 2); br = sum(knall(s, z) * v * .3 for z, v in ((.2, .7), (.34, .6), (.5, .5), (.72, .35), (1, .25)))
 gl = sum(s.glas(.35 + .09 * i, f, .07, 2.2) for i, f in enumerate((2093, 1568, 2637, 1318.5, 3136, 1046.5, 2093))); x = bass * 1.1 + knall(s, 0) * 1.3 + br + gl; raus("einschlag", s, x + .4 * s.hall(knall(s, 0) + br + gl, .7), aus=1)
-N = "saeule zeichen laden strahl chor tor pauke fluegel sturz einschlag".split()
+# Gewittergrollen, Schlag von innen gegen das Tor, Tor fliegt auf, Herzschlag, Donnerschlag
+s = Spur(3.2, 31); x = s.rau(24, 110) * (.6 + .4 * np.sin(P2 * 3.1 * s.t + 2 * np.sin(P2 * .7 * s.t))) * s.fen(0, .6, 1.6, 3.1) * 1.4 + s.rau(110, 500) * s.fen(.1, .8, 1.4, 2.6) * .25; raus("grollen", s, x, aus=.5)
+s = Spur(1.4, 33); x = s.bumm(0, 44, 1.5, 5) + s.rau(60, 380) * E(-s.t * 9) * 1.3 + s.rau(900, 3800) * E(-s.t * 34) * .5 + sum(np.sin(P2 * f * s.t) * v for f, v in ((131, .25), (213, .18), (347, .1))) * E(-s.t * 5); raus("klopf", s, x + .6 * s.hall(x, .8), aus=.3)
+s = Spur(2.6, 35); x = knall(s, 0) * 1.4 + s.bumm(0, 40, 1.5, 3) + s.rau(45, 600) * (.6 + .4 * np.sin(P2 * 15 * s.t)) * s.fen(.02, .1, .5, 1.2) * .9 + s.rau(1500, 11000) * s.fen(0, .06, .15, 1.3) * .5 + .5 * s.flaeche((261.6, 392, 523.3, 784)) * s.fen(0, .08, .6, 2.2); raus("aufbruch", s, x + .4 * s.hall(x, .7), aus=.6)
+s = Spur(.9, 37); x = s.bumm(0, 48, 1, 11) + s.bumm(.13, 42, .7, 11); raus("herz", s, x)
+s = Spur(2.4, 39); x = s.rau(1500, 13000) * E(-s.t * 30) + s.rau(300, 4000) * E(-s.t * 9) * .9 + s.knistern(90) * E(-s.t * 9) * .5 + s.rau(30, 220) * E(-s.t * 2.2) * 1.3; raus("donner", s, x + .4 * s.hall(x, .8), aus=.6)
+N = "saeule zeichen laden strahl chor tor pauke fluegel sturz einschlag grollen klopf aufbruch herz donner".split()
 subprocess.run([sys.executable, "szenenton.py", Z[:-1], "szenen/goetter.ogg"] + N, check=True)

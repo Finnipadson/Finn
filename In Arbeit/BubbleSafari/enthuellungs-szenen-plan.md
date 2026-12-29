@@ -127,7 +127,7 @@ Der Bildschirm springt wie Glas, dahinter liegt eine violette Welt, das Tier bri
 
 ## Reihenfolge
 1. `SzenenTeile` + Zufallsregel (Dimensionsbruch läuft dann schon bei den 2 seltensten Tieren)
-2. ✅ gebaut 29.12.2026 (Übergabe 6,95 s, Ende 8,4 s, Zeiten oben in `IntroGoetter.lua`): **Beschwörung der Götter** → dem User zeigen, Rückmeldung in die nächsten übernehmen
+2. ✅ gebaut 29.12.2026 (Übergabe 10,1 s, Ende 11,6 s, Zeiten oben in `IntroGoetter.lua`): **Beschwörung der Götter** → dem User zeigen, Rückmeldung in die nächsten übernehmen
 3. **Meteoriteneinschlag** → zeigen
 4. **Eingefrorene Zeit** → zeigen (schwerste Szene: Tier aus Wasser)
 5. **Falsche Enthüllung** → zeigen (Küken muss erst gebaut werden)

@@ -22,9 +22,9 @@ ff=255-m; n,lab,st,_=cv2.connectedComponentsWithStats(ff); bg=np.isin(lab,[k for
 al=cv2.GaussianBlur((~bg).astype(np.float32),(0,0),1.1); al=np.clip((al-.35)/.5,0,1)
 tuer=np.zeros(al.shape,np.uint8); cv2.fillPoly(tuer,[np.array([[541,249],[836,194],[836,815],[541,815]])],255)
 tm=tuer>0; tmr=tm|tm[:, np.clip(1673-np.arange(1672),0,1671)]
+save("tuer",t[190:818,540:836],(al*tm)[190:818,540:836],(512,1024)) # vor dem Freiraeumen der Mitte, sonst fehlt der Fluegel
 al[:815,568:1104]=0 # zwischen den Tuermen nur Luft
 save("tor",(t[8:925,80:1592]),(al*~tmr)[8:925,80:1592],(1024,768))
-save("tuer",t[190:818,540:836],(al*tm)[190:818,540:836],(512,1024))
 # Lichtteile: Deckkraft = Helligkeit
 t=A(lade("11-lichtteile"))
 def licht(n,x0,y0,x1,y1,gr,dicht=1.0):
@@ -55,8 +55,17 @@ for k in range(9): riss((N/2,N/2),k*2*np.pi/9+R.uniform(-.2,.2),R.uniform(380,47
 x,y=netz(N,N); weit=cv2.GaussianBlur(L,(0,0),14); a=np.clip(L+1.6*weit+.7*cv2.GaussianBlur(L,(0,0),4),0,1)*(1-ss(np.hypot(x,y),.75,1)); g=np.clip(L,0,1)[...,None]; save("risse",np.array([255,170,30])*(1-g)+np.array([255,250,205])*g,a)
 x,y=netz(256,256); r=np.hypot(x,y); save("schein",(255,226,150),np.exp(-(r/.38)**2)*(1-ss(r,.7,1)))
 Image.open(O+"band.png").transpose(Image.ROTATE_90).save(O+"band2.png") # Roblox legt die Bildhoehe entlang des Beams
+# Blendende Sonnenscheibe im Tor, Goldblitz
+x,y=netz(512,512); r=np.hypot(x,y); g=(1-ss(r,.42,.62))[...,None]; save("glutsonne",np.array([255,186,60])*(1-g)+np.array([255,253,240])*g,np.clip((1-ss(r,.5,.6))+.75*np.exp(-((np.maximum(r,.5)-.5)/.17)**2),0,1)*(1-ss(r,.85,1)))
+L=np.zeros((1024,512),np.float32); R=np.random.default_rng(21)
+def ast(px,py,ende,d,schr):
+    while py<ende:
+        s=R.uniform(22,60); qx=px+R.uniform(-1,1)*38+schr; qx=min(max(qx,70),442); cv2.line(L,(int(px),int(py)),(int(qx),int(py+s)),1,max(1,int(round(d))),cv2.LINE_AA); px,py=qx,py+s
+        if d>5 and R.random()<.3: ast(px,py,min(ende,py+R.uniform(120,300)),d*.45,R.choice([-1,1])*22)
+ast(256,10,1005,9,0)
+a=np.clip(L+1.5*cv2.GaussianBlur(L,(0,0),16)+.8*cv2.GaussianBlur(L,(0,0),5),0,1); g=np.clip(L+.4*cv2.GaussianBlur(L,(0,0),4),0,1)[...,None]; x,y=netz(1024,512); save("donner",np.array([255,190,70])*(1-g)+np.array([255,252,235])*g,a*ss(1-abs(x),0,.2)*ss(1-abs(y),0,.03))
 # Vorschau auf Lila
-ns="himmel wolken tunnel tor tuer fluegel feder ring sonne krone goldblase insel lichtsaeule strahlen band risse".split(); V=Image.new("RGB",(4*320,4*250),(70,30,110))
+ns="himmel wolken tunnel tor tuer fluegel feder ring sonne krone goldblase insel lichtsaeule strahlen band risse glutsonne donner".split(); V=Image.new("RGB",(4*320,5*250),(70,30,110))
 for k,n in enumerate(ns): j=Image.open(O+n+".png"); j.thumbnail((310,240)); V.paste(j,(k%4*320+5,k//4*250+5),j)
 V.save(O+"_vorschau.jpg",quality=88)
 # Steinflaeche fuer die Saeulen: Ausschnitt aus Bild 9, kachelbar

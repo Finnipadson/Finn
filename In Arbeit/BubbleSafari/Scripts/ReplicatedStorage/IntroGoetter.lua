@@ -1,19 +1,24 @@
 -- Bubble Safari: IntroGoetter (ModuleScript). Enthuellung "Beschwoerung der Goetter" nach den Bildern des Users (Konzepte/cutscene-goetter):
--- 1) sechs alte Saeulen brechen aus dem Boden, ihre Zeichen laden die Blase auf, 2) ein Strahl reisst die Kamera durch die Wolken hoch, 3) das Himmelstor geht auf, das Tier steht als Schatten vor der Sonne,
+-- 1) sechs alte Saeulen brechen aus dem Boden, ihre Zeichen laden die Blase auf, 2) ein Strahl reisst die Kamera durch die Wolken hoch, 3) das Himmelstor ist zu, etwas schlaegt zweimal von innen dagegen, dann fliegt es auf: das Tier kommt als Schatten aus der Sonne, Augen in Grossaufnahme,
 -- 4) grosser Moment: Lichtfluegel, Krone, leuchtende Augen, 5) es kommt in der Lichtsaeule herab, schlaegt ein und alle Saeulen zerbrechen.
 -- Bilder aus UI/szene_goetter_bauen.py, Saeule aus Blender/_Skripte/szene_saeule.py (ReplicatedStorage.SzenenModelle), Toene aus UI/szene_goetter_ton.py. Tunnel und Himmel liegen HOCH ueber der Karte.
 -- landet = true: das Tier setzt bei Handover auf, danach gibt es keinen Sprung mehr aus der Blase.
 local RS = script.Parent
 local T = require(RS:WaitForChild("SzenenTeile"))
-local STRAHL, FLUG, TOR, HELD, WELT, EIN = 2.55, 2.74, 3.25, 5.1, 6.15, 6.95
-local M = { Handover = EIN, Duration = 8.4, Cues = {} }
-local GEBURT = { 0.4, 0.55, 0.72, 0.88, 1.05, 1.22 }
+local STRAHL, FLUG, TOR, AUF, NAH, HELD, WELT, EIN = 3.3, 3.5, 4.05, 5.75, 7.25, 7.85, 9.15, 10.1
+local KLOPF = { 4.65, 5.2 } -- Schlaege von innen gegen das Tor
+local SLAM = EIN - 0.24 -- ab hier stuerzt das Tier
+local M = { Handover = EIN, Duration = 11.6, Cues = {} }
+local GEBURT = { 0.5, 0.76, 0.98, 1.16, 1.31, 1.43 }
 for i, z in GEBURT do table.insert(M.Cues, { z - 0.08, "saeule", 0.45 + 0.06 * i, 1.2 - 0.08 * i }) end
-for i = 1, 6 do table.insert(M.Cues, { 1.4 + 0.12 * i, "zeichen", 0.35 + 0.04 * i, ({ 1, 1.26, 1.498, 2, 2.52, 2.996 })[i] }) end
-for _, v in { { 1.3, "laden", 0.5 }, { STRAHL, "strahl" }, { TOR, "chor" }, { 3.6, "tor" }, { HELD, "pauke" }, { HELD + 0.05, "fluegel" }, { 6.0, "sturz" }, { EIN, "einschlag", nil, nil, true } } do table.insert(M.Cues, v) end
-M.BILD = { himmel = "rbxassetid://114639686448780", wolken = "rbxassetid://108019149684881", tunnel = "rbxassetid://93734086060345", tor = "rbxassetid://130254300170374", tuer = "rbxassetid://81146155337888", fluegel = "rbxassetid://138257302263551",
+for i = 1, 6 do table.insert(M.Cues, { 1.85 + 0.11 * i, "zeichen", 0.35 + 0.04 * i, ({ 1, 1.26, 1.498, 2, 2.52, 2.996 })[i] }) end
+for _, v in { { 0.05, "grollen" }, { 1.76, "laden", 0.5 }, { 2.88, "herz" }, { 3.1, "herz", 0.85 }, { STRAHL, "strahl" }, { TOR, "grollen", 0.7 }, { KLOPF[1], "klopf", 0.8 }, { KLOPF[2], "klopf", 1, 0.88 }, { AUF, "aufbruch" }, { AUF, "tor", 0.6 }, { HELD - 1.9, "chor" }, { NAH + 0.02, "herz", 0.9 }, { NAH + 0.25, "zeichen", 0.6, 0.5 }, { HELD, "pauke" }, { HELD + 0.05, "fluegel" }, { HELD + 0.4, "klopf", 0.8, 0.8 }, { WELT - 0.15, "sturz" }, { SLAM, "strahl", 0.6, 1.3 }, { EIN, "einschlag", nil, nil, true }, { EIN, "klopf", 0.9, 0.7 } } do table.insert(M.Cues, v) end
+M.BILD = { himmel = "rbxassetid://114639686448780", wolken = "rbxassetid://108019149684881", tunnel = "rbxassetid://93734086060345", tor = "rbxassetid://130254300170374", tuer = "rbxassetid://101861842465453", fluegel = "rbxassetid://138257302263551",
 	feder = "rbxassetid://77399137026803", ring = "rbxassetid://113391933456358", sonne = "rbxassetid://89627602940238", krone = "rbxassetid://110837359217922", goldblase = "rbxassetid://97095741360688", insel = "rbxassetid://73277097995463",
-	lichtsaeule = "rbxassetid://136711302722578", strahlen = "rbxassetid://94015260102031", band = "rbxassetid://101729294005783", risse = "rbxassetid://124705323252844", schein = "rbxassetid://100649624840396", stein = "rbxassetid://81618428436625" }
+	lichtsaeule = "rbxassetid://136711302722578", strahlen = "rbxassetid://94015260102031", band = "rbxassetid://101729294005783", risse = "rbxassetid://124705323252844", schein = "rbxassetid://100649624840396", glutsonne = "rbxassetid://87905188420997", donner = "rbxassetid://90449688490667", stein = "rbxassetid://81618428436625" }
+-- Blitze: Zeit, welche der zwei Flaechen, Ort (Saeule in der Welt, sonst Seite)
+local DONNER = { { 0.46, 1, 1 }, { 0.98, 2, 4 }, { 1.4, 1, 6 }, { TOR + 0.28, 2, -1 }, { KLOPF[2] + 0.05, 1, 1 }, { AUF + 0.1, 2, 1 }, { HELD + 0.4, 1, -1 }, { HELD + 0.7, 2, 1 }, { EIN - 0.03, 1, 0 } }
+for i, d in DONNER do table.insert(M.Cues, { d[1], "donner", ({ 0.7, 0.6, 0.8, 0.5, 0.5, 0.4, 0.6, 0.5, 0.7 })[i], 1.12 - 0.07 * (i % 4) }) end
 local HOCH = Vector3.new(0, 3000, 0)
 local ease, pulse, feder, WEG = T.ease, T.pulse, T.feder, T.WEG
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -54,7 +59,7 @@ function M.new(ctx)
 		local k = o[3] * S / 10
 		local x = o[1] * S * max(schmal, 0.45) + math.sign(o[1]) * max(0, w * 0.5 - 0.7 * S) * 0.6
 		local fuss = V(x, 0, o[2] * S)
-		local e = { k = k, fuss = fuss, cf = CFrame.lookAt(fuss, V(x * 0.25, 0, 3.2 * S)), teile = {}, ab = GEBURT[i], an = 1.4 + 0.12 * i }
+		local e = { k = k, fuss = fuss, cf = CFrame.lookAt(fuss, V(x * 0.25, 0, 3.2 * S)), teile = {}, ab = GEBURT[i], an = 1.85 + 0.11 * i }
 		for _, t in { { "Stein" }, { "Gold" }, { "Moos" }, { "Zeichen" .. ZEICHEN[i], C(0, 6.22, -1.27) } } do
 			local v = vorlage[t[1]]
 			local p = mesh(t[1])
@@ -74,7 +79,8 @@ function M.new(ctx)
 		local r = V(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))
 		local aussen = (e.fuss * V(1, 0, 1)).Unit
 		p.Size *= e.k * rng:NextNumber(0.22, 0.5)
-		brocken[i] = { p = p, gross = rng:NextNumber(1.7, 2.8), z = p.Size, dreh = V(rng:NextNumber(-7, 7), rng:NextNumber(-7, 7), rng:NextNumber(-7, 7)),
+		brocken[i] = { p = p, c = { AUF, V(rng:NextNumber(-0.7, 0.7), rng:NextNumber(0.1, 1.6), 0), V(rng:NextNumber(-1.5, 1.5), rng:NextNumber(0.3, 1.8), rng:NextNumber(1.6, 4.6)) }, -- in Tierbreiten, vom Tor zur Kamera
+			 gross = rng:NextNumber(1.7, 2.8), z = p.Size, dreh = V(rng:NextNumber(-7, 7), rng:NextNumber(-7, 7), rng:NextNumber(-7, 7)),
 			a = { e.ab, e.fuss + r * e.k * 2, r * S * 0.7 + V(0, rng:NextNumber(1.6, 2.8) * S, 0.5 * S) },
 			b = { EIN, e.fuss + V(0, rng:NextNumber(0.15, 0.95) * e.k * 10, 0) + r * e.k, aussen * S * rng:NextNumber(1, 2.6) + r * S * 0.6 + V(0, rng:NextNumber(0.6, 2.2) * S, rng:NextNumber(-0.2, 1.6) * S) } }
 	end
@@ -94,6 +100,11 @@ function M.new(ctx)
 	local saeule, saeule2 = fl("lichtsaeule", nil, 1, 1.7), fl("lichtsaeule", nil, 1, 1.2)
 	local goldblase, schein = fl("goldblase", nil, 0.35, 1.3), fl("schein", nil, 1, 1.3)
 	local risse, kreis, welle = fl("risse", nil, 0.9, 2), fl("ring", nil, 0.9, 1.9), fl("schein", GOLD, 1, 1.6)
+	local glutsonne, schatten = fl("glutsonne", nil, 0.55, 1.35), fl("schein", Color3.fromRGB(60, 22, 40), 0, 1)
+	local ritze, komet = fl("lichtsaeule", nil, 1, 2.2), fl("lichtsaeule", nil, 1, 1.8)
+	local donner = { fl("donner", nil, 1, 2.4), fl("donner", nil, 1, 2.4) }
+	local function farb(o, c) if o.f ~= c then o.f = c o.e.Color = ColorSequence.new(c) end end
+	local function stufig(x) return math.floor(x * 24 + 0.5) / 24 end -- Farben nur in Schritten neu setzen
 	local blitzfarbe = if wenig or ruhig then DUNKEL else Color3.fromRGB(255, 244, 214)
 	-- Lichtstroeme von den Zeichen in die Blase
 	local stroeme = {}
@@ -128,6 +139,7 @@ function M.new(ctx)
 	local luft = Tl.teil("Luft", GOLD) -- Federn und Goldstaub an der Linse vorbei
 	local federn = Tl.teilchen(luft, { Texture = M.BILD.feder, Size = NumberSequence.new(0.1 * s), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) }), Lifetime = NumberRange.new(1.2, 1.8), Speed = NumberRange.new(0.2 * s, 0.6 * s), Acceleration = V(0, -0.7 * s, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.6, Brightness = 1.5, RotSpeed = NumberRange.new(-120, 120) })
 	local funken = Tl.teilchen(luft, { Texture = M.BILD.schein, Color = ColorSequence.new(WEISS, GOLD), Size = NumberSequence.new(0.07 * s, 0), Transparency = NumberSequence.new(0, 1), Lifetime = NumberRange.new(0.6, 1.5), Speed = NumberRange.new(0.8 * s, 3 * s), Drag = 2, Acceleration = V(0, -0.8 * s, 0), SpreadAngle = Vector2.new(180, 180), Brightness = 2.5 })
+	local torstaub = Tl.teilchen(luft, { Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 226, 160), Color3.fromRGB(226, 150, 120)), LightEmission = 0.35, Size = NumberSequence.new(0.35 * s, 1.5 * s), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(1, 1) }), Lifetime = NumberRange.new(0.8, 1.6), Speed = NumberRange.new(1.5 * s, 5 * s), SpreadAngle = Vector2.new(75, 75), Drag = 2.2, EmissionDirection = Enum.NormalId.Back })
 	local licht = Instance.new("PointLight")
 	licht.Shadows, licht.Color, licht.Range, licht.Brightness = false, GOLD, min(60, 4 * S), 0
 	licht.Parent = blasenPunkt
@@ -136,12 +148,12 @@ function M.new(ctx)
 	local T26 = tan(rad(26))
 	local weltWeit = max(2.7 * S, 2.65 * S * max(schmal, 0.45) / aspect / tan(rad(29)))
 	local nah = max(h * 0.5 / 0.74, w * 0.5 / 0.7 / aspect) / T26 + 0.5 * l
-	local Gb = max(3.4 * w, 3.9 * h) -- Breite des Tors
+	local Gb = max(4.1 * w, 4.5 * h) -- Breite des Tors
 	local Gh, Zt = Gb * 0.606, -Gb * 0.5
-	local torWeit = Gb * clamp(0.74 * 1.6 / aspect, 0.72, 1.7)
+	local torWeit = Gb * clamp(0.74 * 1.6 / aspect, 0.72, 1.18)
 	local einmal = {}
 	local function mal(n, t, ab, f) if t >= ab and not einmal[n] then einmal[n] = true if t < ab + 0.3 then f() end end end
-	local result, dead, jetzt = {}, false, 0
+	local result, dead, jetzt, pet = {}, false, 0, nil
 	local blase = V(0, D0 / 2, 0)
 	function self:destroy()
 		if dead then return end
@@ -155,29 +167,28 @@ function M.new(ctx)
 		jetzt = t
 		local oben = t >= FLUG and t < WELT
 		result.versatz = if oben then HOCH else Vector3.zero
-		result.schnitt = if t < FLUG then 0 elseif t < TOR then 1 elseif t < HELD then 2 elseif t < WELT then 3 else 4
+		result.schnitt = if t < FLUG then 0 elseif t < TOR then 1 elseif t < NAH then 2 elseif t < HELD then 3 elseif t < WELT then 4 else 5
 		result.fest = 13
 		result.flash = 0
 		-- Blase: steigt, laedt sich auf, zieht sich zusammen
-		blase = V(0, D0 / 2 + (1.02 * S - D0 / 2) * ease(t, 0.1, 1.5) + 0.03 * S * sin(t * 3), 0)
+		blase = V(0, D0 / 2 + (1.02 * S - D0 / 2) * ease(t, 0.1, 1.7) + 0.03 * S * sin(t * 3), 0)
 		result.blase = (stage * C(blase)).Position
-		result.blasenGr = (1 + max(0.16, 0.52 * S / D0 - 1) * ease(t, 0.5, 2.1) + 0.03 * sin(t * 40) * ease(t, 1.8, 2.2)) * (1 - 0.62 * ease(t, 2.24, 2.42))
+		result.blasenGr = (1 + max(0.16, 0.52 * S / D0 - 1) * ease(t, 0.5, 2.5) + 0.03 * sin(t * 40) * ease(t, 2.2, 2.7)) * (1 - 0.62 * ease(t, 2.72, 2.9)) * (1 + 0.3 * pulse(t, 2.9, 0.2) + 0.4 * pulse(t, 3.12, 0.18))
 		result.blaseWeg = t >= STRAHL
 		-- Tier
-		local approach = ease(t, 4.15, HELD)
-		result.approach, result.schritte, result.open = approach, 2, t >= 3.6
+		local approach = ease(t, AUF + 0.25, NAH + 0.05)
+		result.approach, result.schritte, result.open = approach, 4, t >= AUF
 		result.farbig = t >= HELD
 		result.umriss, result.rand, result.fuellung = if t >= HELD then farbe else Color3.fromRGB(255, 190, 80), if t < HELD then 0.55 else 0.45, if t < HELD then 0.12 else 0
-		result.augen, result.lit = Color3.fromRGB(255, 252, 235), if t < HELD then ease(t, 4.5, 4.8) else ease(t, HELD + 0.3, HELD + 0.42)
-		result.ducken = ease(t, 5.75, 5.95) * (1 - ease(t, 5.98, 6.1))
+		result.augen, result.lit = Color3.fromRGB(255, 252, 235), if t < HELD then ease(t, NAH + 0.2, NAH + 0.3) else ease(t, HELD + 0.3, HELD + 0.42)
+		result.ducken = ease(t, WELT - 0.42, WELT - 0.22) * (1 - ease(t, WELT - 0.17, WELT - 0.05))
 		result.fliegt = if t >= HELD and t < EIN then 1 else 0
-		result.maul = 0.75 * ease(t, HELD + 0.35, HELD + 0.5) * (1 - ease(t, 5.6, 5.8))
-		local pet
-		if t < HELD then pet = V(0, 0.125 * Gh, Zt + (0.02 + 0.09 * approach) * Gb)
-		elseif t < WELT then pet = V(0, hub + 0.12 * s * ease(t, 5.98, WELT), 0.7 * nah * ease(t, 5.98, WELT) ^ 2)
+		result.maul = 0.75 * ease(t, HELD + 0.35, HELD + 0.5) * (1 - ease(t, HELD + 0.95, HELD + 1.15))
+		if t < HELD then pet = V(0, (0.125 - 0.095 * ease(approach, 0.45, 1)) * Gh, Zt + (-0.24 + 0.56 * approach) * Gb)
+		elseif t < WELT then pet = V(0, hub + 0.12 * s * ease(t, WELT - 0.17, WELT), 0.7 * nah * ease(t, WELT - 0.17, WELT) ^ 2)
 		else
-			local fall = clamp((t - 6.72) / (EIN - 6.72), 0, 1) ^ 2.4
-			pet = V(0, hub + (1.3 - 0.6 * ease(t, WELT, 6.72)) * S * (1 - fall), 0)
+			local fall = clamp((t - SLAM) / (EIN - SLAM), 0, 1) ^ 1.7
+			pet = V(0, hub + (1.45 - 0.5 * ease(t, WELT, SLAM - 0.2) + 0.12 * ease(t, SLAM - 0.2, SLAM)) * S * (1 - fall), 0)
 		end
 		result.pose = stage * C(pet + V(0, h * 0.5, 0)) + result.versatz
 		-- Kamera
@@ -185,59 +196,72 @@ function M.new(ctx)
 		local stoss = 0
 		for i, e in saeulen do stoss += pulse(t, e.ab, 0.22) * (0.7 + 0.12 * i) end
 		if t < FLUG then
-			local x = ease(t, 0, 2.4)
-			local hin = ease(t, 2.2, 2.5)
-			local w0 = (0.2 - 0.42 * ease(t, 1.25, 2.4)) * travel
-			local d = weltWeit * (1.12 - 0.14 * x - 0.1 * hin * travel)
+			local x = ease(t, 0, 2.9)
+			local hin = ease(t, 2.7, 3.1)
+			local w0 = (0.2 - 0.42 * ease(t, 1.4, 2.9)) * travel
+			local d = weltWeit * (1.12 - 0.14 * x - 0.2 * hin * travel)
 			local auf = ease(t, STRAHL, FLUG) ^ 1.4
-			cam = V(sin(w0) * d, 0.2 * S + 0.14 * S * ease(t, 1.2, 2.2) + 1.5 * S * auf * travel, cos(w0) * d)
+			cam = V(sin(w0) * d, 0.2 * S + 0.14 * S * ease(t, 1.4, 2.7) + 1.5 * S * auf * travel, cos(w0) * d)
 			ziel = V(0, S * (0.92 + 0.08 * x) + 3.2 * S * auf * travel, -0.2 * S)
 			fov = 58 - 4 * hin * travel + (16 * auf - 2 * min(1, stoss)) * travel
-			result.shake = 0.03 * S * min(1.3, stoss) + 0.012 * S * ease(t, 1.7, 2.2) * (1 - hin) + 0.07 * S * pulse(t, STRAHL, 0.3)
+			result.shake = 0.05 * S * min(1.3, stoss) + 0.014 * S * ease(t, 2.1, 2.7) * (1 - hin) + 0.1 * S * pulse(t, STRAHL, 0.3)
 		elseif t < TOR then
 			cam, ziel = V(0, 0, 0), V(0, 0, -40)
 			fov = 66 + 14 * ease(t, FLUG, TOR) * travel
 			result.shake = 0.4
+		elseif t >= NAH and t < HELD then -- Grossaufnahme: Augen gehen auf
+			local x = clamp((t - NAH) / (HELD - NAH), 0, 1)
+			local d = s * (1.12 - 0.26 * x * travel) * clamp(1.05 / aspect, 1, 2.2)
+			cam = pet + V(0.3 * s * (1 - 0.4 * x), h * 0.42, 0.5 * l + d)
+			ziel = pet + V(0, h * 0.66, 0.25 * l)
+			fov = 42 + 6 * pulse(t, NAH + 0.2, 0.3) * travel
+			result.shake = 0.02 * s * pulse(t, NAH + 0.2, 0.35) + 0.03 * s * ease(t, HELD - 0.25, HELD)
 		elseif t < HELD then
-			local x = 1 - (1 - clamp((t - TOR) / (HELD - TOR), 0, 1)) ^ 2
-			local d = torWeit * (1.75 - 0.95 * x * (0.5 + 0.5 * travel))
-			cam = V(0.12 * Gb * (1 - x) * travel, Gh * (0.3 - 0.17 * x), Zt + d)
-			ziel = V(0, Gh * (0.44 - 0.03 * x), Zt)
-			fov = 55 - 3 * x
-			result.shake = 0.012 * Gb * pulse(t, 3.65, 0.5) + 0.004 * Gb * ease(t, 3.7, 3.9) * (1 - ease(t, 4.5, 4.8))
+			local x = 1 - (1 - clamp((t - TOR) / (NAH - TOR), 0, 1)) ^ 2
+			local d = torWeit * (1.62 - 0.55 * x * (0.5 + 0.5 * travel) + 0.14 * feder(t, AUF, 0.5) * travel - 0.24 * ease(t, AUF + 0.4, NAH) * travel)
+			cam = V(0.12 * Gb * (1 - x) * travel, Gh * (0.2 - 0.12 * x), Zt + d)
+			ziel = V(0, Gh * (0.46 - 0.05 * x), Zt)
+			fov = 55 - 3 * x + (9 * pulse(t, AUF, 0.5) - 3 * (pulse(t, KLOPF[1], 0.25) + pulse(t, KLOPF[2], 0.25))) * travel
+			result.shake = 0.011 * Gb * pulse(t, KLOPF[1], 0.3) + 0.016 * Gb * pulse(t, KLOPF[2], 0.32) + 0.026 * Gb * pulse(t, AUF, 0.6) + 0.002 * Gb * ease(t, AUF - 0.35, AUF)
+			for k = 1, 4 do result.shake += 0.005 * Gb * pulse(t, AUF + 0.35 + 0.29 * k, 0.16) end -- schwere Schritte
 		elseif t < WELT then
-			local x = ease(t, HELD, 6)
-			local los = ease(t, 5.98, WELT)
-			cam = V((0.16 - 0.16 * x) * s * travel, hub + h * (0.1 + 0.04 * x), nah * (1.24 - 0.16 * x * travel))
+			local x = ease(t, HELD, WELT - 0.2)
+			local los = ease(t, WELT - 0.17, WELT)
+			cam = V((0.16 - 0.16 * x) * s * travel, hub + h * (0.1 + 0.04 * x), nah * (1.3 - 0.2 * x * travel - 0.42 * pulse(t, HELD, 0.4) * travel))
 			ziel = V(0, hub + h * (0.6 - 0.05 * x), 0)
 			fov = 52 + (9 * pulse(t, HELD, 0.45) + 14 * los) * travel
-			result.shake = 0.05 * s * pulse(t, HELD, 0.45) + 0.02 * s * pulse(t, HELD + 0.35, 0.3) + 0.05 * s * los
+			result.shake = 0.06 * s * pulse(t, HELD, 0.45) + 0.05 * s * pulse(t, HELD + 0.38, 0.55) + 0.05 * s * los
 		else
 			local x = ease(t, WELT, EIN)
 			local d = max(weltWeit * 0.86, nah * 1.05)
 			cam = V(0.12 * S * travel, 0.16 * S, d)
 			ziel = V(0, pet.Y * 0.45 + h * 0.46, 0)
-			fov = 56 - 3 * ease(t, 6.6, 6.9) * travel
-			result.shake = 0.01 * S * x
+			fov = 56 - 3 * ease(t, WELT, SLAM) * travel + 10 * ease(t, SLAM, EIN) * travel
+			result.shake = 0.008 * S * x + 0.05 * S * ease(t, SLAM, EIN)
 		end
 		if ruhig then result.shake = 0 end
 		result.camera = stage * CFrame.lookAt(cam, ziel) + result.versatz
 		result.weite, result.fov = (ziel - cam).Magnitude, fov
 		-- Farbstich: Abendlicht in der Welt
 		local abend = if oben then 0 else ease(t, 0.05, 0.6) * (1 - ease(t, EIN + 0.5, M.Duration - 0.1))
-		result.dark, result.stich = 0.24 * abend, Color3.fromRGB(255, 222, 208)
+		result.dark, result.stich = (0.24 + 0.2 * (1 - ease(t, 1.9, 2.5)) + 0.42 * ease(t, 2.72, 2.88) * (1 - ease(t, STRAHL - 0.03, STRAHL + 0.03))) * abend + (if t >= TOR and t < AUF then 0.42 * (1 - 0.7 * pulse(t, KLOPF[1], 0.3) - 0.7 * pulse(t, KLOPF[2], 0.35)) else 0), Color3.fromRGB(255, 222, 208)
 		-- Teilchen und Licht
 		staub.Enabled = t < STRAHL or (t > WELT and t < EIN)
-		for i, e in saeulen do mal("s" .. i, t, e.ab, function() rauch[i]:Emit(math.ceil(9 * q)) end) end
+		for i, e in saeulen do mal("s" .. i, t, e.ab, function() rauch[i]:Emit(math.ceil(12 * q)) end) end
+		if t >= TOR and t < NAH then luft.CFrame = stage * C(0, 0.16 * Gb, Zt + 0.04 * Gb) + HOCH end
+		for i, z in KLOPF do mal("k" .. i, t, z, function() torstaub:Emit(math.ceil(7 * q)) end) end
+		mal("auf", t, AUF, function() torstaub:Emit(math.ceil(26 * q)) funken:Emit(math.ceil(50 * q)) end)
 		if t >= HELD then luft.CFrame = if t < WELT then stage * C(0, hub + h * 0.9, 0.2 * nah) + HOCH else stage * C(pet + V(0, h * 0.7, 0)) end
 		luft.Size = V(2.6 * s, 0.8 * s, 0.35 * nah)
 		mal("held", t, HELD + 0.03, function() federn:Emit(math.ceil(30 * q)) funken:Emit(math.ceil(50 * q)) end)
 		mal("ein", t, EIN, function()
-			for i = 1, 6 do rauch[i]:Emit(math.ceil(12 * q)) end
+			for i = 1, 6 do rauch[i]:Emit(math.ceil(18 * q)) end
 			federn:Emit(math.ceil(16 * q))
 			funken:Emit(math.ceil(70 * q))
 		end)
-		licht.Brightness = if oben then 0 else ease(t, 0.2, 0.8) * (if t < EIN then 1.4 else 0) + 3 * ease(t, 1.4, 2.2) * (1 - ease(t, 2.25, 2.45)) + 1.2 * ease(t, WELT, 6.6) * (1 - ease(t, EIN, EIN + 0.3))
+		licht.Brightness = if oben then 0 else ease(t, 0.2, 0.8) * (if t < EIN then 1.4 else 0) + 3 * ease(t, 1.85, 2.65) * (1 - ease(t, 2.72, 2.88)) + 1.2 * ease(t, WELT, WELT + 0.45) * (1 - ease(t, EIN, EIN + 0.3))
+		for _, d in DONNER do result.flash = max(result.flash, 0.32 * pulse(t, d[1], 0.22)) end
+		if ruhig then result.flash = 0 end
 		if t >= M.Duration then self:destroy() end
 		return result
 	end
@@ -248,6 +272,7 @@ function M.new(ctx)
 		local t = jetzt
 		local welt1, flug, himmelAn, held, welt2 = t < FLUG, t >= FLUG and t < TOR, t >= TOR and t < HELD, t >= HELD and t < WELT, t >= WELT
 		local wo = stage + result.versatz
+		Tl.vorladen = if t < HELD then cf else nil
 		local welt = welt1 or welt2
 		local nachher = t - EIN
 		local rauf, zu = cf.UpVector, cf.Rotation
@@ -256,6 +281,27 @@ function M.new(ctx)
 		-- Himmel
 		Tl.himmel(himmelWelt, cf, fov, seiten, weltWeit + 6.5 * S, 0.54, an(welt) * ease(t, 0.05, 0.5) * (1 - ease(t, EIN + 0.35, EIN + 1.2)))
 		Tl.himmel(himmel, cf, fov, seiten, if himmelAn then torWeit * 1.8 + Gb * 1.3 else 14 * s + nah, 0.54, an(not welt))
+		-- Gewitter: der Himmel ist erst dunkel, Licht kommt mit den Zeichen und mit dem Tor
+		local sturm = if welt1 then stufig(1 - ease(t, 1.9, 2.5) + ease(t, 2.72, 2.88)) else 0
+		farb(himmelWelt, WEISS:Lerp(Color3.fromRGB(118, 96, 140), sturm))
+		local hell = if himmelAn then stufig(0.3 * pulse(t, KLOPF[1], 0.3) + 0.4 * pulse(t, KLOPF[2], 0.35) + ease(t, AUF, AUF + 0.2)) else 1
+		farb(himmel, Color3.fromRGB(132, 108, 158):Lerp(WEISS, min(1, hell)))
+		for _, o in donner do o.an = nil end
+		for _, d in DONNER do
+			local a = pulse(t, d[1], 0.34)
+			if t >= d[1] and a > 0 then
+				local o, x = donner[d[2]], d[3]
+				if not (ruhig or wenig) and sin((t - d[1]) * 75) < -0.3 then a *= 0.35 end
+				local breit = if d[2] == 1 then 1 else -1
+				if welt then
+					local p = if x == 0 then V(0, 0, -0.5 * l - 0.3 * S) else saeulen[x].fuss - V(0, 0, 0.5 * S)
+					zeig(o, wo * C(p + V(0, 3.4 * S, 0)), 3.2 * S * breit, 7 * S, a)
+				elseif himmelAn then zeig(o, wo * C(x * 0.5 * Gb * max(0.7, schmal), 0.52 * Gb, Zt - 0.42 * Gb), 0.6 * Gb * breit, 1.15 * Gb, a)
+				else zeig(o, wo * C(x * 1.5 * s * max(0.6, schmal), hub + 1.6 * s, -0.5 * l - 1.6 * s), 2.2 * s * breit, 4.6 * s, a) end
+				o.an = true
+			end
+		end
+		for _, o in donner do if not o.an then zeig(o, wo, 1, 1, 0) end end
 		-- Flug durch die Wolken: zwei Bilder wachsen endlos ineinander
 		for i, o in tunnel do
 			local u = ((t - FLUG) * 1.9 + i / 2) % 1
@@ -265,7 +311,7 @@ function M.new(ctx)
 
 		-- Saeulen
 		for i, e in saeulen do
-			local lit = if welt1 then ease(t, e.an, e.an + 0.07) * (1 - 0.75 * ease(t, 2.3, 2.45)) else 1
+			local lit = if welt1 then ease(t, e.an, e.an + 0.07) * (1 - 0.75 * ease(t, 2.75, 2.9)) else 1
 			e.zeichen.Color = DUNKEL:Lerp(Color3.fromRGB(255, 205, 70), lit)
 			e.zeichen.Material = if lit > 0.3 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 			if welt1 then
@@ -273,7 +319,7 @@ function M.new(ctx)
 				local y = if x <= 0 then -1.06 elseif x < 1 then -1.06 * (1 - x) ^ 2.2 else 0.012 * math.exp(-(x - 1) * 1.5) * sin(x * 14)
 				stelle(e, if x > -0.4 then wo * C(0, y * 10 * e.k, 0) * e.cf else nil)
 			elseif welt2 and nachher < 0 then
-				local zittern = 0.006 * S * ease(t, 6.5, EIN) * sin(t * 70 + i)
+				local zittern = 0.006 * S * ease(t, WELT + 0.2, EIN) * sin(t * 70 + i)
 				stelle(e, wo * C(zittern, 0, 0) * e.cf)
 			elseif himmelAn then -- Reihe auf dem Weg zum Tor
 				local seite, n = if i % 2 == 1 then -1 else 1, 2 - (i - 1) // 2 -- 2 = vorn
@@ -291,7 +337,7 @@ function M.new(ctx)
 			end
 			-- Lichtstrom
 			local st = stroeme[i]
-			local al = if welt1 then ease(t, e.an + 0.03, e.an + 0.18) * (1 - ease(t, 2.22, 2.36)) else 0
+			local al = if welt1 then ease(t, e.an + 0.03, e.an + 0.18) * (1 - ease(t, 2.68, 2.82)) else 0
 			st.m.Enabled = al > 0.01
 			if al > 0.01 then
 				local g = 0.27 * S * (0.8 + 0.2 * sin(t * 17 + i))
@@ -302,15 +348,15 @@ function M.new(ctx)
 		blasenPunkt.CFrame = if welt1 then C((stage * C(blase)).Position) else C(result.pose.Position)
 		-- Brocken
 		for i, b in brocken do
-			local lauf = if t >= EIN then b.b elseif welt1 then b.a else nil
+			local lauf = if t >= EIN then b.b elseif welt1 then b.a elseif himmelAn then b.c else nil
 			local x = if lauf then t - lauf[1] else -1
 			if lauf and x >= 0 and x < 1.3 then
-				local p = lauf[2] + lauf[3] * x - V(0, (if t >= EIN then 2.6 else 4.5) * S * x * x, 0)
+				local p = if himmelAn then V(0, 0.06 * Gb, Zt) + (lauf[2] + lauf[3] * x - V(0, 1.6 * x * x, 0)) * 0.24 * Gb else lauf[2] + lauf[3] * x - V(0, (if t >= EIN then 2.6 else 4.5) * S * x * x, 0)
 				local boden = b.z.Y * 0.5
-				if p.Y < boden then p = V(p.X, boden, p.Z) end
-				local g = if t >= EIN then b.gross else 1
+				if p.Y < boden and not himmelAn then p = V(p.X, boden, p.Z) end
+				local g = if t >= EIN then b.gross elseif himmelAn then 0.62 else 1
 				if b.g ~= g then b.g = g b.p.Size = b.z * g end
-				b.p.CFrame = stage * C(p) * A(b.dreh.X * x, b.dreh.Y * x, b.dreh.Z * x)
+				b.p.CFrame = wo * C(p) * A(b.dreh.X * x, b.dreh.Y * x, b.dreh.Z * x)
 				b.p.Transparency = ease(x, 0.95, 1.3)
 			elseif b.p.CFrame ~= WEG then b.p.CFrame = WEG end
 		end
@@ -318,14 +364,14 @@ function M.new(ctx)
 		-- Welt: Risse, Zeichenkreis, goldene Blase, Strahl
 		local boden = stage * C(0, 0.12, 0)
 		local rissAn = if welt1 then ease(t, 0.25, 1.3) else 1 - ease(t, EIN + 0.7, EIN + 1.35)
-		zeig(risse, boden * FLACH, 5 * S * (0.4 + 0.6 * rissAn), 5 * S * (0.4 + 0.6 * rissAn), an(welt) * rissAn * (0.8 + 0.2 * sin(t * 9)) * (if welt1 then 1 - 0.8 * ease(t, 2.25, 2.4) else 1))
-		local kr = if welt1 then ease(t, 1.5, 2) else 1 - ease(t, EIN, EIN + 0.35)
-		local kg = if welt1 then 1.9 * S else 2.3 * S * (1 + 0.8 * ease(t, EIN, EIN + 0.35))
-		zeig(kreis, boden * C(0, 0.06, 0) * FLACH * A(0, 0, t * 0.7), kg, kg, an(welt) * kr * (if welt1 then 1 - ease(t, 2.3, 2.45) else ease(t, WELT, 6.4)))
+		zeig(risse, boden * FLACH, 5 * S * (0.4 + 0.6 * rissAn), 5 * S * (0.4 + 0.6 * rissAn), an(welt) * rissAn * (0.8 + 0.2 * sin(t * 9)) * (if welt1 then 1 - 0.8 * ease(t, 2.72, 2.87) else 1))
+		local kr = if welt1 then ease(t, 1.95, 2.45) else 1 - ease(t, EIN + 0.1, EIN + 0.45)
+		local kg = if welt1 then 1.9 * S else 2.3 * S * (1 + 2.2 * ease(t, EIN, EIN + 0.45))
+		zeig(kreis, boden * C(0, 0.06, 0) * FLACH * A(0, 0, t * 0.7), kg, kg, an(welt) * kr * (if welt1 then 1 - ease(t, 2.75, 2.9) else ease(t, WELT, WELT + 0.3)))
 		local bp = (stage * C(blase)).Position
 		local bg = D0 * result.blasenGr
-		zeig(goldblase, C(bp) * zu * C(0, 0, 0.56 * bg), bg * 1.03, bg * 1.03, an(welt1 and t < STRAHL) * ease(t, 1.45, 2) * 0.95)
-		zeig(schein, C(bp) * zu * C(0, 0, -0.3 * D0), bg * 2.6, bg * 2.6, an(welt1) * (0.45 * ease(t, 1.45, 2.2) * (1 - ease(t, 2.25, 2.42)) + pulse(t, STRAHL, 0.3)))
+		zeig(goldblase, C(bp) * zu * C(0, 0, 0.56 * bg), bg * 1.03, bg * 1.03, an(welt1 and t < STRAHL) * ease(t, 1.9, 2.45) * 0.95)
+		zeig(schein, C(bp) * zu * C(0, 0, -0.3 * D0), bg * 2.6, bg * 2.6, an(welt1) * (0.45 * ease(t, 1.9, 2.65) * (1 - ease(t, 2.72, 2.88)) + 0.7 * pulse(t, 2.9, 0.18) * an(t < 3.12) + 0.9 * pulse(t, 3.12, 0.17) + pulse(t, STRAHL, 0.3)))
 		-- Strahl nach oben / Lichtsaeule herab
 		local achse = V(cf.Position.X - stage.X, 0, cf.Position.Z - stage.Z).Unit
 		local function senk(p) return CFrame.lookAlong(p, -achse) end
@@ -339,24 +385,36 @@ function M.new(ctx)
 			zeig(saeule, senk((stage * C(0, 3.4 * S, -0.75 * l - 0.2 * S)).Position), breit * 1.9, 8 * S, da * 0.65)
 			zeig(saeule2, senk((stage * C(0, 3.4 * S, 0.6 * l + 0.15 * S)).Position), breit * 1.3 * (1 + 0.05 * sin(t * 13)), 8 * S, da * 0.2 * (1 - ease(t, EIN, EIN + 0.1)))
 		end
+		local kom = an(welt2) * ease(t, SLAM - 0.03, SLAM + 0.05) * (1 - ease(t, EIN, EIN + 0.2)) -- Schweif beim Sturz
+		zeig(komet, senk(result.pose.Position + V(0, 1.7 * s, 0) - achse * (0.5 * l + 0.1 * s)), 2 * s, 4.4 * s, kom * 0.9)
 		-- Druckwelle
-		local wx = clamp(nachher / 0.55, 0, 1)
-		zeig(welle, boden * C(0, 0.12, 0) * FLACH, 7 * S * (1 - (1 - wx) ^ 3), 7 * S * (1 - (1 - wx) ^ 3), if nachher >= 0 then (1 - wx) * 0.9 else 0)
+		local wx = clamp(nachher / 0.6, 0, 1)
+		zeig(welle, boden * C(0, 0.12, 0) * FLACH, 10 * S * (1 - (1 - wx) ^ 3), 10 * S * (1 - (1 - wx) ^ 3), if nachher >= 0 then (1 - wx) else 0)
 
 		-- Himmelstor
-		local offen = ease(t, 3.7, 4.65)
+		local offen = feder(t, AUF, 0.75)
+		for i, z in KLOPF do offen += (0.05 + 0.03 * i) * ease(t, z - 0.02, z + 0.03) * pulse(t, z + 0.03, 0.16) end
 		local th = an(himmelAn)
 		local mitteT = V(0, Gh * 0.5 - 0.02 * Gb, Zt)
+		local torfarbe = Color3.fromRGB(128, 98, 138):Lerp(Color3.fromRGB(250, 218, 190), min(1, hell))
+		farb(tor, torfarbe) farb(tuer[1], torfarbe) farb(tuer[2], torfarbe)
 		zeig(tor, wo * C(mitteT), Gb, Gh, th)
 		for i, o in tuer do
 			local seite = if i == 1 then -1 else 1
 			local tb, thh = 0.1957 * Gb, 0.685 * Gh -- Fluegel im Bild gemessen
-			local angel = V(seite * tb, mitteT.Y + 0.041 * Gh, Zt + 0.004 * Gb)
-			zeig(o, wo * C(angel) * A(0, -seite * rad(108) * offen, 0) * C(-seite * tb / 2, 0, 0), -seite * tb, thh, th)
+			local angel = V(seite * tb, mitteT.Y - 0.041 * Gh, Zt + 0.004 * Gb)
+			zeig(o, wo * C(angel) * A(0, -seite * rad(70) * offen, 0) * C(-seite * tb / 2, 0, 0), -seite * tb, thh, th)
 		end
-		local spalt = 0.02 + 0.98 * offen
-		zeig(glut, wo * C(0, mitteT.Y - 0.02 * Gh, Zt - 0.12 * Gb), 0.62 * Gb * (0.6 + 0.4 * offen), 0.9 * Gh, th * ease(t, 3.3, 4.2))
-		zeig(weg, wo * C(0, 0.005 * Gb, Zt + 0.55 * Gb) * FLACH, 0.5 * Gb * spalt, 1.1 * Gb, th * ease(t, 3.5, 3.8) * 0.9)
+		local spalt = clamp(offen, 0.02, 1)
+		-- Licht drueckt durch die Ritze, dann steht die Sonne im Tor; das Tier wirft einen langen Schatten
+		local druck = ease(t, TOR, AUF) * 0.45 + 0.6 * pulse(t, KLOPF[1], 0.3) + 0.9 * pulse(t, KLOPF[2], 0.35)
+		zeig(ritze, wo * C(0, mitteT.Y - 0.04 * Gh, Zt + 0.02 * Gb), (0.03 + 0.1 * druck) * Gb, 0.86 * Gh, an(himmelAn and t < AUF + 0.12) * min(1, druck + 0.2))
+		local sg = (0.44 + 0.2 * pulse(t, AUF, 0.5) + 0.02 * sin(t * 6)) * Gb
+		zeig(glutsonne, wo * C(0, 0.24 * Gb, Zt - 0.34 * Gb), sg / 0.55, sg / 0.55, an(himmelAn and t >= AUF - 0.02))
+		local pz = pet and pet.Z or 0
+		zeig(schatten, wo * C(0, 0.012 * Gb, pz + 0.3 * Gb) * FLACH, 1.5 * w, 0.85 * Gb, an(himmelAn and t < NAH) * 0.8 * ease(t, AUF + 0.4, AUF + 0.8))
+		zeig(glut, wo * C(0, mitteT.Y - 0.02 * Gh, Zt - 0.12 * Gb), 0.62 * Gb * (0.6 + 0.6 * min(1, offen)), 0.9 * Gh, th * min(1, ease(t, AUF, AUF + 0.15) + 0.4 * druck))
+		zeig(weg, wo * C(0, 0.005 * Gb, Zt + 0.55 * Gb) * FLACH, (0.08 + 0.5 * spalt) * Gb, 1.1 * Gb, th * min(1, 0.25 + druck + ease(t, AUF, AUF + 0.1)) * 0.9)
 		for i, o in inseln do
 			local x = if i == 1 then -0.62 else 0.66
 			local g = (if i == 1 then 0.24 else 0.18) * Gb
@@ -373,8 +431,8 @@ function M.new(ctx)
 				zeig(o, wo * C(m + V(0, 0, 0.1 * s * i)) * A(0, 0, t * (if i % 2 == 0 then -0.5 else 0.6)), g, g, if i == 3 then 0.35 else 0.8)
 			end
 		else
-			zeig(strahlen, wo * C(0, mitteT.Y + 0.1 * Gh, Zt - 0.3 * Gb) * A(0, 0, t * 0.2), 2 * Gb, 2 * Gb, th * (0.3 + 0.6 * offen))
-			zeig(sonne, wo * C(0, 0.36 * Gh, Zt - 0.2 * Gb) * A(0, 0, t * 0.3), 0.72 * Gb, 0.72 * Gb, th * ease(t, 3.75, 4.3))
+			zeig(strahlen, wo * C(0, mitteT.Y + 0.1 * Gh, Zt - 0.3 * Gb) * A(0, 0, t * 0.2), 2 * Gb, 2 * Gb, th * min(0.9, 0.12 + 0.3 * druck + 0.8 * min(1, offen)))
+			zeig(sonne, wo, 1, 1, 0)
 			for i, o in ringe do
 				if flug then -- Ringe rasen vorbei
 					local u = ((t - FLUG) * 2.4 + i / 3) % 1
@@ -405,7 +463,8 @@ function M.new(ctx)
 			if himmelAn then
 				local d = ({ 0.03, 0.3, 0.62, 0.95 })[i] * Gb
 				local b = ({ 1.9, 1.7, 1.5, 1.3 })[i] * Gb
-				zeig(o, wo * C((if i % 2 == 0 then 0.12 else -0.1) * Gb + 0.03 * Gb * sin(t * 0.7 + i), -({ 0.165, 0.15, 0.15, 0.16 })[i] * Gb, Zt + d), b * (if i % 2 == 0 then -1 else 1), b * 0.2, 1)
+				local tief = if i == 4 and schmal < 1 then 2.6 else 1 -- Hochformat sieht weiter nach unten
+				zeig(o, wo * C((if i % 2 == 0 then 0.12 else -0.1) * Gb + 0.03 * Gb * sin(t * 0.7 + i), -({ 0.165, 0.15, 0.15, 0.16 })[i] * Gb - 0.1 * b * (tief - 1), Zt + d), b * (if i % 2 == 0 then -1 else 1), b * 0.2 * tief, 1)
 			elseif held then
 				local z = ({ -0.9, -0.35, 0.3, 0.62 })[i]
 				local b = ({ 7.5, 6.5, 5, 4 })[i] * s
@@ -415,9 +474,10 @@ function M.new(ctx)
 
 		-- Schnitte unter Licht, Kinobalken
 		local b = 0
-		for _, z in { FLUG, TOR, HELD, WELT } do b = max(b, ease(t, z - 0.07, z) * pulse(t, z, if z == HELD then 0.35 else 0.28)) end
+		for _, z in { FLUG, TOR, AUF, NAH, HELD, WELT } do b = max(b, ease(t, z - 0.07, z) * pulse(t, z, if z == HELD then 0.35 elseif z == NAH then 0.14 else 0.28) * (if z == AUF then 0.7 else 1)) end
 		b = max(b, an(nachher >= 0) * pulse(t, EIN, 0.25) * 0.75)
-		Tl.blitz(blitzfarbe, b)
+		local schlag = nachher >= 0 and nachher < 0.045 and not (wenig or ruhig) -- ein Bild lang fast schwarz, dann der Lichtblitz
+		Tl.blitz(if schlag then Color3.fromRGB(24, 8, 30) else blitzfarbe, if schlag then 0.72 else b)
 		Tl.balken(seiten, ease(t, 0, 0.4) * (1 - ease(t, EIN, EIN + 0.3)))
 	end
 	return self

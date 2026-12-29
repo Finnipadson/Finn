@@ -25,7 +25,7 @@ end
 K.SZENEN = {}
 K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetRevealSound.SZENEN)
 	Dimensionsbruch = { modul = "IntroDimensionBreak", laut = { freeze = 0.5, crack1 = 0.7, crack2 = 0.8, crack3 = 0.9, presence = 0.8, inhale = 0.7, ["break"] = 1 } },
-	Goetter = { modul = "IntroGoetter", laut = { saeule = 0.7, zeichen = 0.4, laden = 0.5, strahl = 0.9, chor = 0.85, tor = 0.7, pauke = 1, fluegel = 0.7, sturz = 0.7, einschlag = 1 } },
+	Goetter = { modul = "IntroGoetter", laut = { saeule = 0.7, zeichen = 0.4, laden = 0.5, strahl = 0.9, chor = 0.85, tor = 0.7, pauke = 1, fluegel = 0.7, sturz = 0.7, einschlag = 1, grollen = 0.6, klopf = 0.95, aufbruch = 1, herz = 0.7, donner = 0.6 } },
 }
 K.SZENEN_ZUFALL = { "Dimensionsbruch", "Goetter" } -- laufen bei den zwei seltensten Tieren jeder Welt (Platz 6 und 7), alle gleich oft, nie zweimal dieselbe hintereinander
 local letzteSzene
