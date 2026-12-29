@@ -739,3 +739,6 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - `OFFEN` = Stelle, an der der Weg ohne Kante auf fremden Boden übergeht (Schneeplatte am Winterplatz).
 - Falle: Texturen auf der Oberseite zählen ab der +X/+Z-Kante. Durchgehendes Muster über mehrere Teile: `Offset = (Bezug - Max-Kante) % Kachel`.
 - Falle: Ist das Studio-Fenster minimiert, zeigen Testbilder nur die Oberfläche auf Schwarz (oder laufen in den Timeout). Kein Spielfehler.
+
+## Neue Seltenheiten (geplant, 29.12.2026)
+- Plan: `seltenheiten-plan.md` (Kosmisch, Geheim, Ewig, Göttlich; nur das seltenste Tier je Welt). Noch nichts gebaut.
