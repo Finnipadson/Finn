@@ -66,7 +66,7 @@ local function starten(weite)
 		rahmen = {}
 		local art, g = LISTE[wahl.tier], GROESSE[wahl.groesse]
 		local w = weite or 900
-		local res = { art = art.id, name = art.name, selten = SELTEN[wahl.selten], groesse = g[2], material = spieler:GetAttribute("TestMutation") or 1, tierId = idFuer(g[3]), chance = 10 ^ wahl.selten, neu = wahl.selten % 2 == 0, zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = w, drift = 6, dauer = D.flugDauer(w) }
+		local res = { art = art.id, name = art.name, selten = SELTEN[wahl.selten], stufe = math.min(wahl.selten, 6), groesse = g[2], material = spieler:GetAttribute("TestMutation") or 1, tierId = idFuer(g[3]), chance = 10 ^ wahl.selten, neu = wahl.selten % 2 == 0, zone = "gut", quali = "TEST", multi = 1, serie = 0, glueck = 1, weite = w, drift = 6, dauer = D.flugDauer(w) }
 		res.einkommen = D.einkommen(res)
 		local ok, fehler = pcall(function()
 			local start, gr = FlugDaten.START, 7

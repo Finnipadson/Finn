@@ -285,7 +285,7 @@ local function shopZeichnen() -- alle Abschnitte untereinander zum Scrollen; die
 		local hinweis
 		if s == 3 then
 			local rest = attr("GlueckPuster", 0)
-			hinweis = "x" .. S.PUSTER_FAKTOR .. " Chance auf Legendär und besser pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else "")
+			hinweis = "x" .. S.PUSTER_FAKTOR .. " Chance auf die 2 seltensten Tiere pro Wurf" .. (if rest > 0 and not fuer then "  ·  Du hast noch " .. rest else "")
 		elseif s == 5 then -- passt sich der Staerke an
 			local z = beschenkt or p
 			local kraft = D.pustkraft(z:GetAttribute("Stufe") or 1)
@@ -447,7 +447,7 @@ local function tagZeichnen()
 		vp.CurrentCamera = c
 	end
 	text({ Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -88), Text = art.name, RandDicke = 3, ZIndex = 3, Parent = k })
-	text({ Size = UDim2.new(1, -16, 0, 28), Position = UDim2.new(0, 8, 1, -48), Text = "Episch · GROSS", TextColor3 = rgb(255, 240, 130), RandDicke = 3, ZIndex = 3, Parent = k })
+	text({ Size = UDim2.new(1, -16, 0, 28), Position = UDim2.new(0, 8, 1, -48), Text = D.Seltenheit[art.selten].name .. " · GROSS", TextColor3 = rgb(255, 240, 130), RandDicke = 3, ZIndex = 3, Parent = k })
 	local b = N.knopf({ Name = "Holen", Size = UDim2.fromOffset(820 - x, 64), Position = UDim2.fromOffset(x, 2 * H + L - 64), Text = if bereit then "Tag " .. dran .. " holen" else "", Parent = tagInhalt }, if bereit then F.Gruen else F.Grau)
 	if bereit then b.Activated:Connect(function() TagHolen:FireServer() end) else tagUhr = b.Beschriftung end
 end

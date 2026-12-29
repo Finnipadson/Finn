@@ -1609,7 +1609,8 @@ do
 		local function platz() local x, y = nr % 4 * (W + L), 84 + nr // 4 * (H + L) nr += 1 return UDim2.fromOffset(x, y) end
 		for _, t in D.TierListe do
 			if t.biom ~= gewaehlt then continue end
-			local bekannt = status.Index[t.id]
+			local gefangen = status.Index[t.id]
+			local bekannt = gefangen or RunService:IsStudio() -- in Studio alle Tiere zeigen (nur Ansicht, Haken und Zaehler bleiben echt)
 			local kp = { Name = t.id, Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }
 			local k = if bekannt then N.seltenKarte(kp, t.selten, 16, 4) else N.flaeche(kp, rgb(74, 86, 122), 16, 4)
 			k.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
@@ -1618,7 +1619,7 @@ do
 			for i = 2, #D.Materialien do -- Sammelzeichen x2 .. x10 am linken Rand
 				N.mutPille(D.Materialien[i], { Size = UDim2.fromOffset(32, 20), Position = UDim2.fromOffset(9, 9 + (i - 2) * 22), ZIndex = 4, Parent = k }, not mutiert[tostring(i)])
 			end
-			if bekannt then U.icon("Haken", { Size = UDim2.fromOffset(38, 38), Position = UDim2.new(1, -44, 0, 6), ZIndex = 4, Parent = k }) end
+			if gefangen then U.icon("Haken", { Size = UDim2.fromOffset(38, 38), Position = UDim2.new(1, -44, 0, 6), ZIndex = 4, Parent = k }) end
 			text({ Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -70), Text = if bekannt then t.name else "???", RandDicke = 3, ZIndex = 3, Parent = k })
 			text({ Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 1, -36), Text = D.Seltenheit[t.selten].name, TextColor3 = if bekannt then rgb(255, 255, 255) else D.Seltenheit[t.selten].farbe, ZIndex = 3, Parent = k })
 		end
@@ -1642,7 +1643,7 @@ do
 	local schalter = {}
 	for i, o in {
 		{ "MusikAus", "Note", "Musik", "Fröhliche Musik im Hintergrund. Geräusche bleiben immer an." }, -- gespeichert ist "aus", damit Musik ohne Eintrag laeuft
-		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kürzer bei bekannten Tieren, die gewöhnlich oder ungewöhnlich sind." },
+		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kürzer bei bekannten Tieren, die in ihrer Welt häufig sind." },
 		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei Seifenblasen und Enthüllungen." },
 		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und Flackern bei Seifenblasen und Enthüllungen." },
 		{ "TiereAus", "Pfote", "Meine Tiere ausblenden", "Nur du siehst sie nicht mehr. Sie bleiben im Gehege und verdienen weiter Geld." },

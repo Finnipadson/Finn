@@ -14,6 +14,7 @@ K.STUFEN = {
 	Legendaer = { aus = 3.1, luft = 1.1, perso = 3.4, karte = 0.5, still = 0.2, farbe = rgb(255, 200, 50), zweit = rgb(255, 238, 170), dunkel = 0.13, sterne = 16, tropfen = 24, wucht = 1 },
 	Mythisch = { aus = 4.7, luft = 1.25, perso = 3.8, karte = 0.55, still = 0.24, farbe = rgb(255, 90, 170), zweit = rgb(150, 225, 255), dunkel = 0.17, sterne = 20, tropfen = 26, wucht = 1.2 },
 }
+K.ABLAUF = { K.STUFEN.Gewoehnlich, K.STUFEN.Ungewoehnlich, K.STUFEN.Selten, K.STUFEN.Episch, K.STUFEN.Legendaer, K.STUFEN.Mythisch } -- Zeiten nach Stufe (D.Platz), Farben nach Seltenheit
 -- Kosmisch bis Goettlich: gleicher Ablauf wie Mythisch, eigene Farben
 for name, f in { Kosmisch = { rgb(125, 95, 255), rgb(90, 190, 255) }, Geheim = { rgb(205, 210, 235), rgb(120, 110, 165) }, Ewig = { rgb(50, 235, 210), rgb(120, 200, 255) }, Goettlich = { rgb(255, 222, 110), rgb(255, 250, 225) } } do
 	local st = table.clone(K.STUFEN.Mythisch)
@@ -26,7 +27,7 @@ K.SZENE = { -- modul = ModuleScript, laut = Lautstaerke je Ton (Toene in PetReve
 	Dimensionsbruch = { modul = "IntroDimensionBreak", laut = { freeze = 0.5, crack1 = 0.7, crack2 = 0.8, crack3 = 0.9, presence = 0.8, inhale = 0.7, ["break"] = 1 } },
 }
 function K.szene(res) return K.SZENEN[res.art] or K.SZENEN[res.selten] end
-K.KURZ = 0.45 -- "Schnelle Enthuellung": bekannte gewoehnliche und ungewoehnliche Tiere, Spannung auf diesen Anteil gekuerzt
+K.KURZ = 0.45 -- "Schnelle Enthuellung": bekannte Tiere auf Platz 1 bis 3 ihrer Welt, Spannung auf diesen Anteil gekuerzt
 
 -- Koerpergroesse: bestimmt Gewicht, Kamera, Landung, Verformung. GROSS und RIESIG sind die Kategorien des Spiels; klein und gewaltig folgen allein aus der sichtbaren Groesse (0,8x bis 1,2x je Tier) und stehen nie als Name da.
 K.KOERPER = {

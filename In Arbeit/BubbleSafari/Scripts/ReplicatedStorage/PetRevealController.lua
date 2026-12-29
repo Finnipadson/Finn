@@ -66,9 +66,11 @@ function R.start(o)
 	local vor, res, cam, regler = o.vor, o.vor.res, o.cam, o.regler
 	local putz = vor.putz
 	R.laeuft, R.abbruch = true, false
-	local rang = math.min(D.Seltenheit[res.selten].rang, 6) -- Kosmisch bis Goettlich laufen wie Mythisch, nur in eigener Farbe
+	local platz = D.Tiere[res.art].platz
+	local rang = res.stufe or (platz and D.Platz[platz].stufe) or math.min(D.Seltenheit[res.selten].rang, 6) -- Aufwand 1-6 nach dem Platz in der Welt, die Seltenheit gibt nur Name und Farbe
 	local echt = rang -- wirkliche Seltenheit; mit eigenem Anfang laeuft der Rest wie bei Selten (kein zweites Portal, keine zweite Spannung)
-	local st = K.STUFEN[res.selten]
+	local st = table.clone(K.ABLAUF[rang])
+	st.farbe, st.zweit = K.STUFEN[res.selten].farbe, K.STUFEN[res.selten].zweit
 	local fig = Figur.neu(vor.modell, res.art)
 	putz:add(fig.halter)
 	local faktor, variation = K.groesse(res)

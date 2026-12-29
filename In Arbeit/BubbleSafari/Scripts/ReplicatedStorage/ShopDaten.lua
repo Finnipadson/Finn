@@ -19,7 +19,7 @@ S.ARTIKEL = {
 	{ key = "Trainingstrank", id = 3749906616, preis = 29, seite = "Boosts", name = "Trainings-Boost", text = "x2 Erfahrung für 15 Minuten.", icon = "TrankBlau", farbe = rgb(92, 26, 176), boost = "Training", sek = 900 },
 	-- Super-Puster: nicht mehr im Shop (Gluecks-Puster ersetzt ihn). Der Eintrag bleibt fuer noch offene Belege, vorhandene kann man aufbrauchen.
 	{ key = "SuperPuster", id = 3749906621, preis = 99, seite = "Alt", alt = true, name = "Super-Puster", text = "Dein nächstes Tier ist episch oder besser!", icon = "SuperBall", farbe = rgb(92, 26, 176), super = 1, zufall = true, chancen = true },
-	-- Gluecks-Puster: ein Wurf mit x3 Chance auf Legendaer und Mythisch (S.glueckPuster). Nicht einfach mehr Glueck: das ist in den hinteren Welten schon ausgereizt.
+	-- Gluecks-Puster: ein Wurf mit x3 Chance auf die 2 seltensten Tiere (S.glueckPuster). Nicht einfach mehr Glueck: das ist in den hinteren Welten schon ausgereizt.
 	{ key = "Puster1", id = 3750674122, preis = 25, seite = "Glück", name = "1 Wurf", icon = "Puster1", farbe = rgb(120, 210, 20), puster = 1, zufall = true, chancen = true },
 	{ key = "Puster3", id = 3750674140, preis = 65, seite = "Glück", name = "3 Würfe", icon = "Puster3", farbe = rgb(20, 176, 70), puster = 3, band = "Gut", zufall = true, chancen = true },
 	{ key = "Puster10", id = 3750674162, preis = 199, seite = "Glück", name = "10 Würfe", icon = "Puster10", farbe = rgb(0, 190, 200), puster = 10, band = "Super", zufall = true, chancen = true },
@@ -88,11 +88,11 @@ function S.staerkePaket(e, stufe, angebot)
 	local neu = math.max(stufe + 1, D.stufeFuer(jetzt + math.max(e.mindest, jetzt * e.anteil, angebot or 0)))
 	return neu, D.pustkraft(neu) - jetzt
 end
--- Tag 7: episches Tier aus dem weitesten Biom, das der Spieler erreicht
+-- Tag 7: drittseltenstes Tier (Platz 5) aus dem weitesten Biom, das der Spieler erreicht
 function S.tag7Tier(stufe, seife)
 	local b = D.biomBei(D.landeWeite(D.pustkraft(stufe or 1), seife or 1))
 	for _, t in D.TierListe do
-		if t.biom == b.id and t.selten == "Episch" then return t end
+		if t.biom == b.id and t.platz == 5 then return t end
 	end
 end
 
@@ -106,11 +106,11 @@ function S.geldFaktor(p) return D.rebirthMult(p:GetAttribute("Rebirth")) * (if S
 function S.rucksack(p) return D.RUCKSACK + (if S.hat(p, "Rucksack") then 10 else 0) end
 S.AUTO_TEMPO = 0.5
 
--- Super-Puster: nur Episch oder besser, Chancen untereinander wie sonst (auf 100 % hochgerechnet)
+-- Super-Puster: nur die 3 seltensten Tiere der Welt (ueberall mindestens Episch), Chancen untereinander wie sonst (auf 100 % hochgerechnet)
 function S.nurEpisch(liste)
 	local neu, summe = {}, 0
 	for _, e in liste do
-		if D.Seltenheit[D.Tiere[e.id].selten].rang >= 4 then
+		if D.Tiere[e.id].platz >= 5 then
 			table.insert(neu, { id = e.id, p = e.p })
 			summe += e.p
 		end
@@ -119,12 +119,12 @@ function S.nurEpisch(liste)
 	return neu
 end
 
--- Gluecks-Puster: Legendaer und Mythisch dreimal so wahrscheinlich, der Rest teilt sich den Platz
+-- Gluecks-Puster: die 2 seltensten Tiere der Welt dreimal so wahrscheinlich, der Rest teilt sich den Platz
 S.PUSTER_FAKTOR = 3
 function S.glueckPuster(liste)
 	local neu, summe = {}, 0
 	for _, e in liste do
-		local w = e.p * (if D.Seltenheit[D.Tiere[e.id].selten].rang >= 5 then S.PUSTER_FAKTOR else 1)
+		local w = e.p * (if D.Tiere[e.id].platz >= 6 then S.PUSTER_FAKTOR else 1)
 		table.insert(neu, { id = e.id, p = w })
 		summe += w
 	end

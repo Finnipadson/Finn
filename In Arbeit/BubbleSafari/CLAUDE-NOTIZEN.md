@@ -740,9 +740,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Falle: Texturen auf der Oberseite zählen ab der +X/+Z-Kante. Durchgehendes Muster über mehrere Teile: `Offset = (Bezug - Max-Kante) % Kachel`.
 - Falle: Ist das Studio-Fenster minimiert, zeigen Testbilder nur die Oberfläche auf Schwarz (oder laufen in den Timeout). Kein Spielfehler.
 
-## Neue Seltenheiten (gebaut 29.12.2026, nicht veröffentlicht)
-- Kosmisch (Wüste, Schnee), Geheim (Kristall, Vulkan), Ewig (Gruselwald, Gewitterberge), Göttlich (Tiefsee, Ruinen, Void): immer nur das seltenste Tier der Welt. Mythisch bleibt für Wiese, Pilzwald, Sumpf. Gewicht 0,1 und mult 100 wie Mythisch, also gleiche Balance.
-- Schlüssel im Code: `Kosmisch`, `Geheim`, `Ewig`, `Goettlich` (rang 7–10). `N.seltenKarte` (NeuUI) = Tierkarte mit Muster, `N.SELTEN_VERLAUF` = Pille bei der Enthüllung.
-- Enthüllung: `rang` wird im Controller auf 6 begrenzt, Ablauf wie Mythisch, Farben aus `K.STUFEN`. `K.SZENEN` ist weiter leer (User wollte erst nur die Seltenheiten).
-- Geprüft: alle 10 Karten, 4 Enthüllungen, Index (nicht entdeckt), Chancen, Puster, Englisch. Nicht geprüft: Handy, echter Fang.
-- Offen: Schritt 2 + 3 in `seltenheiten-plan.md` (Szenen, Server-Nachricht, Leuchten).
+## Seltenheiten (gebaut 29.12.2026, nicht veröffentlicht)
+- 10 Stufen: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär, Mythisch, Kosmisch, Geheim, Ewig, Göttlich. Spätere Welten fangen höher an (Vorbild Index von Steal an Egg): Wiese Gewöhnlich–Legendär, Wüste ab Ungewöhnlich, Schnee ab Selten, Vulkan ab Episch, Tiefsee ab Legendär, Void Mythisch–Göttlich. Göttlich gibt es nur in den Welten 9–12.
+- **Seltenheit = nur Name und Farbe.** Chance, Verdienst und Länge der Enthüllung hängen am Platz des Tiers in seiner Welt (`t.platz` 1–7 = Reihenfolge in `D.TierListe`, Werte in `D.Platz`). Balance dadurch unverändert. Reihenfolge der Tiere in der Liste also nie einfach tauschen.
+- Glücks-Puster = Platz 6–7 (Text „die 2 seltensten Tiere“), Super-Puster = Platz 5–7, Tag 7 = Platz 5, Schnelle Enthüllung = Platz 1–3.
+- Schlüssel im Code: `Kosmisch`, `Geheim`, `Ewig`, `Goettlich`. `N.seltenKarte` (NeuUI) = Tierkarte mit Muster, `N.SELTEN_VERLAUF` = Pille, `K.ABLAUF` = Zeiten nach Stufe, `K.STUFEN` = Farben. `K.SZENEN` ist weiter leer.
+- Index zeigt **in Studio** alle Tiere farbig (nur Ansicht; Haken und Zähler bleiben echt). Im echten Spiel bleiben nicht gefangene Tiere „???“.
+- Nicht geprüft: Handy. Offen: Schritt 2 + 3 in `seltenheiten-plan.md`.
