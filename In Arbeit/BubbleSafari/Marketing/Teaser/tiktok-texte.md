@@ -2,7 +2,7 @@
 
 | Video | Wann | Text |
 |---|---|---|
-| `1-di-soon-12s.mp4` (Sound: Bait A Sea Beast, 12 s) | Di, 29.12. | Something is coming to Roblox... 🫧 #roblox #robloxgame #robloxdev |
+| `1-di-soon-12s-froh.mp4` oder `-dunkel.mp4` (eigener Sound im Video, Auswahl offen) | Di, 29.12. | Something is coming to Roblox... 🫧 #roblox #robloxgame #robloxdev |
 | `2-mi-wurf.mp4` | Mi, 30.12. | One perfect hit. 12 worlds. What's inside? 🫧 #roblox #robloxgame #robloxdev |
 | `3-do-enthuellung.mp4` | Do, 31.12. | Would you keep it or sell it? 👀 #roblox #robloxgame #robloxpets |
 | `4-fr-mittag-welten.mp4` | Fr, 1.1. mittags | Which world would you visit first? 🌍 #roblox #robloxgame #robloxdev |
