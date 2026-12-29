@@ -2,7 +2,7 @@
 -- Rechtecke + Kreise -> Raster (0,5 Studs) -> Pflaster, Randreihe (1 Stud, dunkler) und Bordstein (1,5) an JEDER Aussenkante.
 -- Kreuzungen und Zugaenge bleiben dadurch von selbst offen. Neuer Weg = Zeile in RECHTECKE.
 local PFLASTER, BORD = "rbxassetid://82459603743534", "rbxassetid://100189355436037"
-local X1, X2, Z1, Z2, Q = -140, 140, -116, -28, 0.5
+local X1, X2, Z1, Z2, Q = -140, 140, -116, -20, 0.5
 local RECHTECKE = { -- x1, x2, z1, z2
 	{ -6, 6, -98, -28 }, -- Hauptweg
 	{ -140, 140, -113, -98 }, -- Querweg vor den Gehegen
@@ -15,7 +15,7 @@ local RECHTECKE = { -- x1, x2, z1, z2
 for _, cx in { -100, -28, 44, 116 } do table.insert(RECHTECKE, { cx - 5, cx + 5, -116, -113 }) end -- Eingaenge der Gehege
 local KREISE = { { -32, -40, 16 }, { -34, -78, 16, -92 }, { 32, -56, 14 } } -- x, z, Radius, (kleinstes z); in 2-Stud-Stufen
 
-local OFFEN = { { -101, -87, -90, -86 } } -- hier geht es ohne Kante auf fremden Boden weiter (Schneeplatte)
+local OFFEN = { { -101, -87, -90, -86 }, { -9, 9, -28, -20 } } -- hier geht es ohne Kante auf fremden Boden weiter (Schneeplatte, Wurfdeck)
 
 local Map = workspace.Map
 local Wege = Map.Wege
