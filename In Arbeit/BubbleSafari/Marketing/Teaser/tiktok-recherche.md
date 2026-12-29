@@ -12,7 +12,7 @@
 | Account | Follower | Wie oft | Aufrufe | Was |
 |---|---|---|---|---|
 | @fishing.deeper (**fast unsere Mechanik**: Kraftbalken, Entfernung, Glück x100) | 3.230 | 5 Videos vom 22. bis 26.12. | 18,7K, **3M**, **2,7M**, 163K, 18,9K | ein ganzer Wurf im Spiel, oben „My luck is INSANE…“, Kraftbalken mit „TAP!“; 3M-Video ist 50 s lang, 281K Likes |
-| @make.it.100x.bett | 92,3K | 13 Videos vom 7. bis 28.12. | 67K bis 8,4M | „Day 48 of coding my ragdoll game…“ (wirbt für ein KI-Werkzeug) |
+| @make.it.100x.bett | 92,3K | 14 Videos vom 7. bis 28.12. | 67K bis 8,4M | „Day 48 of coding my ragdoll game…“ (wirbt für ein KI-Werkzeug) |
 | @jubydandev (Dig a Pet) | 5.932 | 13 Videos vom 16.10. bis 20.12., etwa alle 5 Tage | 13K bis 1,3M | KI-Modelle, Update-Ankündigungen |
 | @obsicorestudio | 1.057 | 10 Videos vom 13. bis 28.12. | 7,6K bis 177K | Bosse und Effekte mit KI |
 | @chrollo_blox | 1,4M | etwa alle 3 Tage | 149K bis 12,5M | Geld als Roblox-Entwickler, Autos, Updates |
@@ -21,3 +21,5 @@
 @benstealaneggdevs gibt es nicht mehr.
 
 **Technik:** Upload-Zeit steckt in der Video-Nummer (`id >> 32` = Unix-Zeit). Ohne Anmeldung kommt nach dem ersten Profil ein Puzzle; das löst nur der User. Einzelne Videos ansehen verlangt Anmeldung/Geburtsdatum, Profile gehen ohne.
+
+**Spiel Fishing Deeper (Roblox-API, 29.12.):** erstellt 18.12.2026, 482.351 Besuche, 970 Spieler gleichzeitig. Wie viel davon von TikTok kommt, ist nicht belegt.
