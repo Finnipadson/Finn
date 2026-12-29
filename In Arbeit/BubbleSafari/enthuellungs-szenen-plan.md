@@ -67,6 +67,7 @@ Der Bildschirm springt wie Glas, dahinter liegt eine violette Welt, das Tier bri
 ---
 
 ## Szene 4: Eingefrorene Zeit
+**Bild-Prompt für den User:** `Konzepte/cutscene-zeit/prompt.txt` (14 Bilder, 29.12.2026). Zeiten beim Bauen strecken wie bei den Szenen davor. Weltall-Lehre: Nebel (`Atmosphere`) in der Unterwasserwelt ausschalten.
 **Großer Moment:** Alles steht mitten in der Explosion still, die Kamera fliegt durch die Tropfen hindurch in den größten hinein.
 **Übergabe 6,3 s, Ende 7,6 s**
 

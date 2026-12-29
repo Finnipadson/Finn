@@ -1,0 +1,93 @@
+You are the lead concept artist for an epic cinematic cutscene in my Roblox game "Bubble Safari". You will create a series of 14 separate images: 8 film frames that tell the cutscene in order, and 6 asset sheets that I use to build it. I rebuild everything by hand in 3D from your images, so clarity, consistency and readable shapes matter as much as beauty.
+
+HOW TO WORK
+- Create exactly ONE image per message, never a collage or a grid of several frames.
+- Start with IMAGE 1 now. When I write "next", create the next image. When I write "redo" with a comment, create the same image again with that change only.
+- All 14 images show the same world, the same creature, the same kind of water and the same light. Look back at your earlier images before you draw a new one.
+- Format: 16:9 landscape, highest resolution you can make.
+
+ATTACHED PICTURES
+- Picture 1 is a real screenshot of my game. It shows the creature and the block style of the world. Copy the creature exactly: massive purple stone beast made of chunky angled blocks, wide antlers with glowing pink crystal tips, glowing white eyes, big white fangs, a black round void with a glowing pink ring in its chest, glowing white-pink rings around the forearms. It stands like a gorilla: hunched forward, its weight on two massive front arms with pale claws, two shorter legs behind. It never stands upright on two legs. Keep its proportions and its number of parts.
+- Picture 2 shows only the mood of the scene: bursting bubble, frozen drops, glowing water. Its creature is an old example, do NOT use that creature.
+
+STORY OF THE CUTSCENE
+A player has caught one of the rarest creatures in the game inside a soap bubble. The bubble lands, trembles harder and harder and bursts into hundreds of drops. In the middle of the explosion TIME STOPS. The world loses all its colour, every drop hangs motionless in the air, there is total silence. Only we can still move and glide between the drops. In the largest drop two eyes open and look at us. We dive into the drop: inside lies a dark, endless ocean, and something gigantic swims towards us. Then time begins to tick, tears loose and runs BACKWARDS: all the water of the world rushes back together and builds the creature out of pure water. One breath of silence. The water bursts away in a giant ring wave and the real creature stands there and roars.
+Feeling: first magical and breathlessly quiet, then deep and enormous, then an unstoppable force. Think of the biggest reveal moment in an animated blockbuster. Never cute, never cosy, never dark horror.
+
+STYLE FOR EVERY IMAGE
+- Stylised 3D game render in a premium blocky toy style: everything solid is built from chunky boxes, wedges and angled blocks with crisp edges and flat faces, clean and readable. No realistic stone texture, no tiny voxel noise, no smooth clay look, no photo realism, no painterly brush strokes.
+- Water is the strong contrast to the hard blocks: smooth, clear, glossy, with a thick bright rim, one crisp white highlight, a darker inner edge and a little rainbow shimmer from the soap bubble. It consists of a few large, clear shapes (drops, sheets, crowns, ribbons), not of thousands of tiny dots. Drops look like heavy water, never like plastic balls or glass marbles.
+- Cinematic lighting: one very strong main light, deep but still colourful shadows, bright rim light around every silhouette, glowing edges with bloom.
+- Clear depth in three layers: something large and blurred close to the lens in the foreground, the main subject in the middle, a huge background.
+- Colours: water highlight #F2FEFF, glowing cyan #4FE6FF, clear blue #1E8FE0, deep ocean blue #0A2A5E, near-black ocean #050F2A, small rainbow accents of pink #FF8AD8 and gold #FFD98A at drop edges. While time stands still, the solid world is almost completely colourless in cool grey tones #8C95A0 to #2B313A, and ONLY water and eyes keep their colour. The purple and pink of the creature stay clearly different from the blue of the water.
+- One clear focal point per image. The eye must land on it within half a second, also on a small phone screen. Keep the most important things inside the middle 60 percent of the picture so that a tall phone crop still works.
+
+FIXED DESIGNS, IDENTICAL IN EVERY IMAGE
+- THE BUBBLE: a perfect round soap bubble with rainbow shimmer, about as big as the creature's head.
+- THE PLACE: a grassy blocky clearing in a valley with block trees on both sides, like in picture 1. No pond, no river, dry ground.
+- THE BURST: the frozen explosion consists of three parts. On the left and right two large curved torn sheets of bubble skin, in the middle below a water crown with 9 points standing on the ground, and around it drops in exactly three sizes: a few very large, some medium, many small. All drops are slightly stretched away from the centre. The same arrangement in every image that shows it.
+- THE KING DROP: the largest drop, hanging exactly in the centre at the height where the bubble was, slightly egg-shaped, about twice as large as the next largest one.
+- THE EYES: two glowing white angular eyes exactly like those of the creature. In the drop only the eyes, no face.
+- THE OCEAN INSIDE THE DROP: an endless dark ocean with no floor and no walls, strong rays of light from above, a bright rippling surface far up, slowly rising round air bubbles. No fish, no plants, no ruins.
+- THE WATER CREATURE: exactly the shape and pose of the creature from picture 1, but completely made of clear glowing water: smooth water surface, bright cyan rim, small bubbles inside, eyes white. All its blocks, antlers and arms stay recognisable.
+
+IMAGE 1 - TOO MUCH TENSION (0 to 0.6 seconds)
+The clearing in warm late afternoon light, full colours. The bubble in the exact centre bulges out strongly in several places, as if something huge pushed from inside. Strong rainbow waves race over its skin, the first fine tears shine white. Grass blocks around it tremble, small drops already rise from its surface.
+Camera: very low and close, wide lens, racing towards the bubble. Blurred grass blocks very close to the lens.
+
+IMAGE 2 - TIME STOPS (0.8 seconds) - VERY IMPORTANT
+The bubble has just burst, and in exactly this moment everything stands still. The complete BURST as described above, all shapes perfectly sharp, no motion blur. The entire world is colourless grey: grass, trees, sky. Only the water glows in cyan with small rainbow edges. Leaves, dust grains and one small stone also hang motionless in the air. One very large drop hangs directly in front of the lens at the picture edge.
+Camera: low, straight at the centre, wide lens. The viewer must see within one second: this is an explosion that has been stopped.
+
+IMAGE 3 - AMONG THE DROPS (1.0 to 2.4 seconds)
+We glide through the frozen drops. Huge drops pass left and right close to the lens, one of them half cut off by the picture edge. In every large drop the grey clearing appears small and upside down, bent by the water. In the centre, still some distance away, hangs the king drop, a soft light glows deep inside it, and we suspect a dark shape. A long narrow ray of light falls through the whole space, dust stands still in it.
+Camera: floating at the height of the king drop, strong depth, soft blur very near and very far. Magical, silent, beautiful.
+
+IMAGE 4 - THE EYES OPEN (2.4 to 2.9 seconds)
+The king drop fills almost the whole picture height. Inside it is no longer the clearing but deep dark ocean blue. In it the two white eyes have just opened and look directly at us. Their light breaks along the edge of the drop and throws a cyan glow onto the frozen drops around it. The surface of the drop bends towards us like a lens that wants to pull us in.
+Camera: very close, frontal. Goosebumps.
+
+IMAGE 5 - THE GIANT OF THE DEEP (2.9 to 4.4 seconds) - THE MOST IMPORTANT IMAGE
+Inside the drop. The endless dark ocean, strong rays of light from far above. Out of the darkness the creature comes towards us, gigantic, floating weightlessly, its massive arms reaching forwards and past the camera to the left and right. Its body is almost a silhouette, only a cyan rim light, a net of dancing light on its antlers and shoulders, the burning white eyes and the glowing pink chest ring show how huge it is. In front of it, tiny, a few round air bubbles rise, as a comparison of size.
+Camera: slightly from below, extreme wide lens, the creature fills more than two thirds of the picture and disappears into the darkness behind. This image must work as a poster and as a thumbnail.
+
+IMAGE 6 - TIME RUNS BACKWARDS (4.9 to 5.9 seconds)
+Back at the clearing. All the water of the world rushes back into the centre in huge sweeping curves: long stretched drops with bright trails, three thick spiralling ribbons of water that wind around the centre, the torn bubble sheets are pulled in as well. In the centre the water creature is growing from bottom to top: arms, legs and chest are already complete, the head and antlers are just forming from streaming water. Colour returns to the world in a ring that spreads outwards from the centre: inside full colours, outside still grey.
+Camera: low, wide lens, slight tilt, everything pulls the eye into the centre. Enormous power, but the shape of the creature stays clearly readable.
+
+IMAGE 7 - ONE BREATH (5.9 to 6.3 seconds)
+Total silence again. The complete water creature stands on the clearing in its true size, made of clear glowing water, in its gorilla pose, both front arms firmly on the ground. A bright shine runs over its body, light falls through it and throws dancing light patterns onto the grass. The grass is pressed flat in a circle, a few last drops hang in the air. The world has its full colours again, but the light is dimmed, so that the water creature is the brightest thing.
+Camera: very low in front of it, looking up. The creature fills three quarters of the picture height.
+
+IMAGE 8 - THE WAVE (6.3 seconds)
+The water shell bursts off the creature in one blow. A giant ring-shaped wave races outwards on all sides, taller than the trees at the edge, with a bright foaming crest, and it opens in front like a curtain. Water sheets fly at the lens. In the middle stands the real creature in its full purple colours, wet and shining, one massive front arm planted a step ahead, head up, mouth wide open, roaring at the camera, eyes blazing, chest ring burning bright pink. Its feet and claws really touch the ground and carry its weight. Warm sunlight breaks through behind it, a short rainbow stands in the spray.
+Camera: low, close, wide lens, powerful. The water must not hide the creature.
+
+IMAGE 9 - ASSET SHEET: DROPS
+On a pure black background (#000000), clearly separated from each other with a lot of empty space, nothing overlapping, nothing cut off: one large egg-shaped drop, one round drop, one long stretched drop pointing straight up, one wobbling irregular drop, one double drop connected by a thin bridge, one small splash of five little drops. Clear water with bright cyan rim, one white highlight and small rainbow edges. The inside is nearly black, so that I can use it as transparent. No picture of a landscape inside the drops.
+
+IMAGE 10 - ASSET SHEET: BURST
+On a pure black background (#000000), clearly separated, nothing overlapping, nothing cut off: one large curved torn sheet of bubble skin with rainbow shimmer, one second sheet with a different shape, one water crown with 9 points exactly from the front, one water crown exactly from above as a round star, one thin flying water band with loose drops at its end.
+
+IMAGE 11 - ASSET SHEET: WAVE AND RIBBONS
+On a pure black background (#000000), clearly separated, nothing overlapping, nothing cut off: one wide straight wave wall exactly from the front with a foaming crest, whose left and right ends fit together so that I can repeat it seamlessly, one flat water ring exactly from the front as a perfect circle, one long straight ribbon of water pointing straight up that ends in soft tips, one round spray cloud of fine mist with soft edges, one soft rainbow arch.
+
+IMAGE 12 - ASSET SHEET: LIGHT IN THE WATER
+On a pure black background (#000000), clearly separated, nothing overlapping, nothing cut off: one square net of dancing light as on the floor of a swimming pool, exactly from above, one fan of five light rays coming from above with soft ends, one large round air bubble, one group of seven small air bubbles, one round soft flash in cyan white. Only light and bubbles.
+
+IMAGE 13 - ASSET SHEET: OCEAN BACKGROUND
+Only the empty ocean of image 5: at the top the bright rippling surface with light, below it the blue becomes darker and darker until it is almost black at the bottom. No creature, no eyes, no bubbles, no hard light rays. Evenly built from left to right, the centre slightly darker, so that I can use it as a wide background picture.
+
+IMAGE 14 - ASSET SHEET: DIVING THROUGH THE WATER SKIN
+On a pure black background (#000000), exactly from the front and centred: a large round opening in a wall of water, as if the lens had just pushed through the skin of the drop. All around a thick wobbling rim of water with bright cyan edges, highlights and small drops flying outwards, reaching to all four picture edges. The middle of the picture is a completely empty pure black round hole that takes up half of the picture height.
+
+NEVER DO THIS
+- No clocks, no clock hands, no numbers, no hourglasses, no gears. Time is shown only by the standstill, the missing colour and the water that runs back.
+- No text, letters, captions, logos, watermarks, frames or black film bars in the pictures.
+- No people, no fish, no plants under water, no boats, no destroyed houses.
+- Do not change the creature: no extra horns, legs or eyes, no realistic fur or skin, no wings, no fins, no fish tail.
+- No ice, no snow, no frozen water. The drops stand still, but they stay liquid.
+- Do not hide the main subject behind spray, glare or lens flares. Blazing light is good, a washed-out white picture is not.
+- No copy of a known film, game or character.
+
+Now create IMAGE 1.
