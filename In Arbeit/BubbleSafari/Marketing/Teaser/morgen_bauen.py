@@ -11,7 +11,7 @@ SCHLAG = 60 / 140; TAKT = 4 * SCHLAG
 QUELLE = {"wurf": ([f"z{i}" for i in range(1, 7)], 0), "welten": ([f"welten/w{i}" for i in range(1, 7)], 87.05618), "zoom": (["parade/zoom"], 51.73486), "seit": (["parade/seit"], 56.93739), "halt": (["parade/halt"], 59.56282)}
 QUELLE |= {n: ([f"selten/{n}{i}" for i in (1, 2, 3)], T0[n]) for n in T0}
 # Quelle, Spielzeit von, bis, Schlaege; schneller als die Aufnahme dicht ist = mehrere Bilder gemischt (Bewegungsunschaerfe)
-STUECKE = [("zoom", .02, .95, 4), ("zoom", .95, 4.4, 8), ("wurf", 123.95, 127.05, 4), ("welten", 6.95, 11.25, 4), ("wurf", 149.4, 151.1, 4), ("seit", .15, 2.2, 4),
+STUECKE = [("zoom", .02, .95, 4), ("zoom", .95, 4.4, 8), ("wurf", 123.7, 126.72, 4), ("welten", 6.95, 11.25, 4), ("wurf", 149.4, 151.1, 4), ("seit", .15, 2.2, 4),
            ("wurf", 142.7, 143.2, 1), ("gott", 12.4, 12.83, 1), ("welten", 16.7, 17.4, 1), ("zeit", 13.6, 14.03, 1), ("wurf", 145.6, 146.1, 1), ("dim", 14.1, 14.53, 1), ("welten", 13.75, 14.45, 1), ("wurf", 151.9, 152.33, 1), ("halt", .2, 4.6, 8.93)]
 anf = [round(sum(s[3] for s in STUECKE[:i]) * SCHLAG * FPS) for i in range(len(STUECKE) + 1)]; GES = anf[-1]; TEILE = [range(0, 2), range(2, 6), range(6, len(STUECKE))]
 if __name__ == "__main__":
