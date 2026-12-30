@@ -43,6 +43,13 @@ Run:BindToRenderStep("ZZeit", 1, function()
 	for i = 1, 20 do bits[i].Visible = true bits[i].BackgroundColor3 = if bit32.band(n, bit32.lshift(1, 20 - i)) ~= 0 then Color3.new(1, 1, 1) else Color3.new() end
 	workspace:SetAttribute("ZUhr", uhr() - start)
 end)
+Run:BindToRenderStep("ZZeit3", 20001, function() -- nach allem anderen: Streifen nie versteckt, Halme der Meteor-Szene weg
+	g.Enabled = true
+	for i = 1, 20 do bits[i].Visible = true end
+	local e = workspace:FindFirstChild("Enthuellung")
+	if e then for _, x in e:GetDescendants() do if x.Name == "Halm" and x:IsA("BasePart") then x.LocalTransparencyModifier = 1 end end end
+end)
+g:GetPropertyChangedSignal("Enabled"):Connect(function() if not g.Enabled then g.Enabled = true end end)
 Run:BindToRenderStep("ZZeit2", 9000, function()
 	if Z.f == 1 then return end
 	for x in frisch do if x.Parent then x.TimeScale = Z.f end end
