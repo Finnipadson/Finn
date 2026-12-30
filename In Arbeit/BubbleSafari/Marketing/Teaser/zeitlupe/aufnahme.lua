@@ -4,7 +4,7 @@
 --   p:SetAttribute("TestStand", "Rosenpfau") -- 3 s warten, Spielstand wird dann nicht gespeichert
 --   TestArt = "Phoenix", TestGroesse = 2, TestMutation = 1, TestOvercharge = true, TestSprache = "en"; workspace WeltTestBis = 12
 --   vor JEDEM Wurf: p.Character:PivotTo(CFrame.new(0, 6, -2.6) * CFrame.Angles(0, math.pi, 0)), 4-5 s warten (ohne die Drehung schaut die Figur in die Kamera und die Kamera faehrt durch den Zaun)
--- Ablauf: 1 Wurf normal (Ton, zton.mp4). Dann ZF = 0.0005, Aufnahme an, _G.balken(), 9,5 s warten, Leertaste, _G.weiter(3.2), Aufnahme aus (z1); dreimal Aufnahme an, _G.weiter(), 27 s, Aufnahme aus (z2-z4).
+-- Ablauf: 1 Wurf normal (Ton, zton.mp4). Dann ZF = 0.0005, Aufnahme an, _G.balken(), 9,5 s warten, Leertaste, _G.weiter(3.2), Aufnahme aus (z1); fuenfmal Aufnahme an, _G.weiter(), 27 s, Aufnahme aus (z2-z6).
 -- CLIENT, einmal:
 local p = game.Players.LocalPlayer
 local G = p.PlayerGui

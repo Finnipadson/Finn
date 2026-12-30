@@ -30,12 +30,9 @@ local rgb = Color3.fromRGB
 local WEISS, FEUER, GLUT, KALT = Color3.new(1, 1, 1), rgb(255, 138, 30), rgb(255, 92, 20), rgb(26, 14, 26)
 
 function M.new(ctx)
-	local speed = if ctx.short then 2 else 1
+	local speed = 1 -- immer volles Tempo, auch bei "Schnelle Enthuellung" (Wunsch des Users 30.12.: doppelt so schnell war zu hektisch); vorspulen geht per Klick
 	local self = { Handover = M.Handover / speed, Duration = M.Duration / speed, Cues = {}, landet = true }
-	local kurzTon = { feder = 1.7, start = 1.6, ritt = 1.9, pfeifen = 1.8, sog = 1.8 } -- muessen vor dem Schnitt zu Ende sein
-	for _, v in M.Cues do
-		if not (ctx.short and v[2] == "stille") then table.insert(self.Cues, { v[1] / speed, v[2], v[3], if ctx.short then (v[4] or 1) * (kurzTon[v[2]] or 1) else v[4], v[5] }) end
-	end
+	for _, v in M.Cues do table.insert(self.Cues, { v[1] / speed, v[2], v[3], v[4], v[5] }) end
 	for i, z in TRITT do if ctx.beinlang then table.insert(self.Cues, { z / speed, "stampf", 0.35 + 0.5 * ctx.schwer, 1.25 - 0.4 * ctx.schwer - 0.05 * i }) end end
 	local h, w, l, hub = ctx.petHeight, ctx.petWidth, ctx.petLength, ctx.hub or 0
 	local stage, q = ctx.stage, clamp(ctx.quality, 0.3, 1)

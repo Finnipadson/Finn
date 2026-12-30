@@ -1,12 +1,12 @@
 """TikTok-Video "My luck is INSANE" (1440x2560, 60 echte Bilder/s, Spielton): ganzer Wurf ohne Sprung, Ende "COMING SOON".
 Aufruf: python insane_bauen.py Aufnahmen <FredokaOne.ttf> <ziel.mp4>
-z1-z4 = ein Wurf in Zeitlupe (Tempo 0,25, Spielzeit als Streifen im Bild, siehe zeitlupe/), zton = derselbe Wurf in normalem Tempo fuer den Ton. Jedes Videobild ist ein eigenes Aufnahmebild, nichts wird dazugerechnet."""
+z1-z6 = ein Wurf in Zeitlupe (Tempo 0,25, Spielzeit als Streifen im Bild, siehe zeitlupe/), zton = derselbe Wurf in normalem Tempo fuer den Ton. Jedes Videobild ist ein eigenes Aufnahmebild, nichts wird dazugerechnet."""
 import subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 B, H, FPS = 1440, 2560, 60
 # Spielzeit von, bis, Videosekunden (Tempo = Verhaeltnis); der Flug laeuft durchgehend, nur etwas schneller
-AB, KNALL, START, WIEDER, LETZT = 218.94, 226.89, 228.50, 233.05, 243.59
+AB, KNALL, START, WIEDER, LETZT = 121.31, 129.26, 130.87, 135.42, 153.0
 STUECKE = [(AB, START, START - AB), (START, START + .6, .48), (START + .6, WIEDER, (WIEDER - START - .6) / 1.5), (WIEDER, WIEDER + .6, .48), (WIEDER + .6, LETZT, LETZT - WIEDER - .6)]
 WELTEN = [("Kristall", 24), ("Tiefsee", 24), ("Schnee", 24), ("Gewitter", 24), ("Void", 24), ("Start", 54)]
 def lies_video(f, n=None, vf="null"):
@@ -41,33 +41,34 @@ if __name__ == "__main__":
     # Ton zum Bild ausrichten: Helligkeitskurven vergleichen
     def hell(f): r = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-map", "0:v:0", "-vf", "scale=16:28,format=rgb24", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], capture_output=True).stdout; return np.frombuffer(r, np.uint8).reshape(-1, 28, 16, 3).astype(np.float32)
     zeit, quelle, kurve = [], [], []
-    for i in range(1, 5):
+    for i in range(1, 7):
         d = np.load(f"{q}/z{i}.npy"); t = d[1].copy()
         gut = np.abs(t - np.array([np.median(t[max(k - 2, 0):k + 3]) for k in range(len(t))])) < .05; t[~gut] = -1  # unlesbarer Streifen: Bild nicht benutzen
         zeit += list(t); quelle += [(i, k) for k in range(len(t))]
         kurve.append(hell(f"{q}/z{i}.mp4")[:len(t)])
-    zeit = np.array(zeit); kurve = np.concatenate(kurve); zt = np.load(q + "/zton.npy"); tk = hell(q + "/zton.mp4"); tz = zt[0] - zt[0][0] + zt[1][0]
-    gitter = np.arange(224.5, 242.5, 1 / 60); o1 = np.argsort(zeit, kind="stable"); soll = kurve[o1][np.clip(np.searchsorted(zeit[o1], gitter), 0, len(zeit) - 1)]
-    best = min((np.abs(soll - tk[np.clip(np.searchsorted(tz, gitter - v), 0, len(tz) - 1)]).mean(), v) for v in np.arange(57.0, 61.5, .01)); print("Ton-Versatz", best)
-    versatz = best[1] + zt[1][0] - zt[0][0]  # Aufnahmesekunde im Ton = Spielzeit - versatz
+    zeit = np.array(zeit); kurve = np.concatenate(kurve); o1 = np.argsort(zeit, kind="stable")
+    def versatz_von(n, von, bis, etwa): # Aufnahmesekunde im Ton = Spielzeit - Versatz
+        zt = np.load(f"{q}/{n}.npy"); tk = hell(f"{q}/{n}.mp4"); tz = zt[0] - zt[0][0] + zt[1][0]; g = np.arange(von, bis, 1 / 60); soll = kurve[o1][np.clip(np.searchsorted(zeit[o1], g), 0, len(zeit) - 1)]
+        best = min((float(np.abs(soll - tk[np.clip(np.searchsorted(tz, g - v), 0, len(tz) - 1)]).mean()), round(float(v), 2)) for v in np.arange(etwa - 1.5, etwa + 1.5, .01)); print("Ton-Versatz", n, best, flush=True); return best[1] + zt[1][0] - zt[0][0]
+    v1, v2 = versatz_von("zton", 127, 137, -38.65), versatz_von("zton2", 131, 150, 77.8) # zton = bis zur Landung, zton2 = zweiter Wurf ab dem Flug (eine Aufnahme geht nur 30 s)
     n1 = round(sum(s[2] for s in STUECKE) * FPS); ges = n1 + sum(n for _, n in WELTEN); wahl, vor, fehler = [], -1, []
     for i in range(n1): # jedes Aufnahmebild hoechstens einmal, immer vorwaerts
         z = spielzeit(i / FPS); k = max(int(np.abs(zeit - z).argmin()), vor + 1); k = min(k if zeit[k] > 0 else k + 1, len(zeit) - 1); wahl.append(k); vor = k; fehler.append(abs(zeit[k] - z) * 1000)
     print("Bilder", n1, "+", ges - n1, "doppelt", n1 - len(set(wahl)), "Abweichung ms Mittel/Max", round(np.mean(fehler), 2), round(max(fehler), 2), "bei", round(spielzeit(int(np.argmax(fehler)) / FPS), 2), flush=True)
     vb = lambda z: next(i for i in range(n1) if spielzeit(i / FPS) >= z)
-    GELB, WEISS, TUERKIS = (255, 214, 51), (255, 255, 255), (60, 240, 215); ph = vb(242.05)
-    TEXTE = [(0, 84, "MY LUCK\nIS INSANE...", 1060, .22, GELB), (vb(233.55), vb(235.2), "WHAT'S INSIDE?", 1080, .25, GELB), (ph, n1, "ETERNAL", 560, .135, TUERKIS), (ph + 6, n1, "PHOENIX", 1000, .195, WEISS),
+    GELB, WEISS, TUERKIS = (255, 214, 51), (255, 255, 255), (60, 240, 215); ph = vb(151.35)
+    TEXTE = [(0, 84, "MY LUCK\nIS INSANE...", 1060, .22, GELB), (vb(135.92), vb(137.57), "WHAT'S INSIDE?", 1080, .25, GELB), (ph, n1, "ETERNAL", 560, .135, TUERKIS), (ph + 6, n1, "PHOENIX", 1000, .195, WEISS),
              (n1, ges, "BUBBLE SAFARI", 1080, .27, GELB), (n1, ges, "COMING\nSOON", 1160, .47, None)]
     ton = [] # knall.wav = Nachhall des Abschusses aus einem Wurf mit der normalen Spielkamera (hier ist sie so schnell weg, dass er abbricht)
     for s, (a, b, d) in enumerate(STUECKE):
         laut = f"1+7*clip((t-{KNALL + .9 - AB:.2f})/.6,0,1)" if s == 0 else "8" if s < len(STUECKE) - 1 else "max(1,8-4.7*t)"  # Flugwind ist in der Aufnahme fast unhoerbar
-        ende = s == len(STUECKE) - 1; b2 = b + (ges - n1) / FPS if ende else b; d2 = d + (b2 - b); a1, b1 = a - versatz, b2 - versatz; pad = max(0, -a1)
-        ton.append(f"[1:a:0]atrim={max(a1, 0)}:{b1},asetpts=PTS-STARTPTS,atempo={(b2 - a) / d2:.5f},aresample=48000,aformat=channel_layouts=stereo,volume='{laut}':eval=frame,adelay={int(pad * 1000)}:all=1,asetpts=N/SR/TB,apad,atrim=0:{d2:.5f}" + (f",afade=t=out:st={d2 - 1.1}:d=1.1" if ende else "") + f"[t{s}]")
+        ende = s == len(STUECKE) - 1; b2 = b + (ges - n1) / FPS if ende else b; d2 = d + (b2 - b); versatz = v2 if ende else v1; a1, b1 = a - versatz, b2 - versatz; pad = max(0, -a1)
+        ton.append(f"[{3 if ende else 1}:a:0]atrim={max(a1, 0)}:{b1},asetpts=PTS-STARTPTS,atempo={(b2 - a) / d2:.5f},aresample=48000,aformat=channel_layouts=stereo,volume='{laut}':eval=frame,adelay={int(pad * 1000)}:all=1,asetpts=N/SR/TB,apad,atrim=0:{d2:.5f}" + (f",afade=t=out:st={d2 - 1.1}:d=1.1" if ende else "") + f"[t{s}]")
     ton = ";".join(ton) + ";" + "".join(f"[t{s}]" for s in range(len(STUECKE))) + f"concat=n={len(STUECKE)}:v=0:a=1[haupt];[2:a]adelay={int((KNALL - AB + .1) * 1000)}:all=1,asetpts=N/SR/TB,apad,atrim=0:{ges / FPS}[knall];[haupt][knall]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=false[a]"
-    aus = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{B}x{H}", "-r", "60", "-i", "-", "-i", q + "/zton.mp4", "-i", q + "/knall.wav", "-filter_complex", ton, "-map", "0:v", "-map", "[a]", "-t", str(ges / FPS),
-        "-c:v", "libx264", "-threads", "10", "-preset", "fast", "-crf", "18", "-maxrate", f"{int(28.4 * 8000 / (ges / FPS)) - 200}k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "unsharp=5:5:0.4,scale=out_color_matrix=bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", ziel], stdin=subprocess.PIPE)
+    aus = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{B}x{H}", "-r", "60", "-i", "-", "-i", q + "/zton.mp4", "-i", q + "/knall.wav", "-i", q + "/zton2.mp4", "-filter_complex", ton, "-map", "0:v", "-map", "[a]", "-t", str(ges / FPS),
+        "-c:v", "libx264", "-threads", "10", "-preset", "medium", "-crf", "18", "-maxrate", f"{int(28.4 * 8000 / (ges / FPS)) - 200}k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "unsharp=5:5:0.4,scale=out_color_matrix=bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", ziel], stdin=subprocess.PIPE)
     def bilder():
-        for i in range(1, 5):
+        for i in range(1, 7):
             br = [quelle[k][1] for k in wahl if quelle[k][0] == i]
             if not br: continue
             j = 0
