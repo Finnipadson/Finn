@@ -7,7 +7,7 @@
 | **`3-do-rarest.mp4`** (ersetzt `3-do-enthuellung.mp4`) | Do, 31.12., 17 Uhr | only one of these is the rarest... 1, 2 or 3? 👀 #roblox #robloxgame #robloxpets |
 | `4-fr-welten.mp4` | Fr, 1.1. mittags | Which world would you visit first? 🌍 #roblox #robloxgame #robloxdev |
 | `5-fr-tomorrow.mp4` | Fr, 1.1. abends | Tomorrow. Which one are you catching first? 🐰 #roblox #robloxgame #newrobloxgame |
-| `6-sa-outnow.mp4` | Sa, 2.1. zum Start | Bubble Safari is OUT NOW on Roblox! 🫧 #roblox #robloxgame #newrobloxgame |
+| `6-sa-outnow-2k.mp4` | Sa, 2.1. zum Start | who left the gate open 😭 Bubble Safari is OUT NOW on Roblox! #roblox #robloxgame #newrobloxgame |
 
 - „Tomorrow“ erst posten, wenn die Tests geklappt haben. „Out now“ erst, wenn das Spiel wirklich öffentlich ist.
 - Eigene Musik beim Hochladen auf 0 stellen, wenn ein TikTok-Sound darüber soll.
