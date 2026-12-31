@@ -46,3 +46,10 @@ _G.balken = function() -- laeuft, bis der Zeiger nach mind. 1,3 s genau in der M
 	end)
 end
 _G.weiter = function(d) workspace:SetAttribute("ZDauer", d or 6.7) workspace:SetAttribute("ZF", 0.25) end
+
+-- ===== 12 Welten (31.12., fuer ../wurf12_bauen.py) =====
+-- EDIT zusaetzlich: K.SZENEN = { Voidbehemoth = "Dimensionsbruch" }; FlugKamera: "if false and rest and r and r.halt ...", "local grenze = 5" (danach beides zurueck, Pruefsumme vergleichen).
+-- SERVER: TestArt = "Voidbehemoth", TestGroesse = 3, TestMutation = 1, TestCosmic = true, WeltTestBis = 12, warten bis WeltenDa = 12. KraftSetzen NICHT aufrufen (volle Kraft landet im Void).
+-- CLIENT zusaetzlich: Schriftzug auf UDim2.fromScale(0.5, 0.2) (sonst liegt er auf der Weltanzeige), in "Enthuellung" den Verlauf (Position.Y.Scale 0.54) und das Label "Tap to ..." ausblenden.
+-- Ablauf: Ton in einem Stueck (Aufnahme an, 1,5 s, Leertaste, 25,5 s, aus = 27,6 s). Dann Leertaste (Enthuellung zu), 3,5 s, PivotTo, 6 s, ZF = 0.0005; Aufnahme an, _G.balken(), warten, Leertaste, _G.weiter(2.6), aus (w1); viermal Aufnahme an, _G.weiter(6.7), aus (w2-w5).
+-- Falle: Studio-Fenster minimiert = Aufnahme zeigt nur die Anzeigen ohne 3D-Bild. Vorher pruefen (IsIconic) und mit ShowWindow(h, 4) zurueckholen.
