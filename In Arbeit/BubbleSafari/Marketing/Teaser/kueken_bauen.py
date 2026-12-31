@@ -1,4 +1,4 @@
-"""TikTok-Video "I thought I got the worst pet..." (1440x2560, 60 echte Bilder/s, Spielton): die falsche Enthuellung am Stueck (Kueken -> Kristalldrache), Ende "OUT NOW ON ROBLOX".
+"""TikTok-Video "I thought I got the worst pet..." (1440x2560, 60 echte Bilder/s, Spielton): die falsche Enthuellung am Stueck (Kueken -> Kristalldrache), Ende "COMING SOON ON ROBLOX".
 Aufruf: python kueken_bauen.py Aufnahmen <FredokaOne.ttf> <ziel.mp4>
 Aufnahmen/kueken: k1-3.mp4/.npy = Szene in Zeitlupe (0,25), ton.mp4 = dieselbe Szene in normalem Tempo fuer den Ton (Rezept: zeitlupe/szene.lua, _G.los("Kueken", "Kristalldrache Ewig normal stolz 1 nur 4902"))."""
 import subprocess, sys
@@ -29,7 +29,7 @@ if __name__ == "__main__":
     GELB, WEISS, TUERKIS = (255, 214, 51), (255, 255, 255), (60, 240, 215)
     TEXTE = [(-30, bild_nr(3.12), "I THOUGHT I GOT\nTHE WORST PET...", 1220, .17, GELB), (bild_nr(6.1), bild_nr(8.05), "WAIT...", 760, .15, WEISS), (bild_nr(9.95), bild_nr(10.9), "UH OH", 760, .15, GELB),
              (bild_nr(15.75), we, "CRYSTAL DRAGON", 1220, .15, WEISS), (bild_nr(16.1), we, "ETERNAL", 640, .215, TUERKIS),
-             (we, ges, "BUBBLE SAFARI", 1080, .27, GELB), (we, ges, "OUT NOW", 1300, .39, None), (we + 14, ges, "ON ROBLOX", 1000, .5, WEISS)]
+             (we, ges, "BUBBLE SAFARI", 1080, .27, GELB), (we, ges, "COMING SOON", 1300, .39, None), (we + 14, ges, "ON ROBLOX", 1000, .5, WEISS)]
     d = ges / FPS; ton = f"[1:a:0]atrim={VON + VERSATZ}:{VON + VERSATZ + d},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.02,afade=t=out:st={d - 1}:d=1,apad,atrim=0:{d},volume=0.95,alimiter=limit=0.75:level=false[a]"
     aus = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{B}x{H}", "-r", "60", "-i", "-", "-i", s + "ton.mp4", "-filter_complex", ton, "-map", "0:v", "-map", "[a]", "-t", str(d),
         "-c:v", "libx264", "-threads", "10", "-preset", "fast", "-crf", "17", "-maxrate", "60M", "-bufsize", "90M", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "unsharp=5:5:0.4,scale=out_color_matrix=bt709",
