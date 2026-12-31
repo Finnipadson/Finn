@@ -676,7 +676,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Balance (31.12.2026, nur gerechnet, noch NICHT im Spiel)
 - `python Werkzeuge/balance_simulation.py 40` = jetzige Werte, `... 40 neu` = Vorschlag. Drei Spielertypen, ohne Robux und ohne Belohnungen; die Sekunden je Wurf (Laufen, Enthüllung) sind geschätzt.
 - Befund: bis Welt 6 gut (normaler Spieler 34 min). Danach Welt 8–12 in 6 min, alle Seifen/Geräte/Plätze nach 55 min gekauft, dann nur noch Rebirths mit bis zu 162 min Pause.
-- Vorschlag: XP je Level ab 36 mal `(Level/36)^7`; Preise ab Seife 7, Gerät 6, Ausbau 16 Plätze und Rebirth 2 neu (Zahlen in `NEU`). Ergebnis: Welt 12 nach 203 min, Rebirth 10 nach 581 min (jetzt 845), längste Pause 91 min. Anfang bis Welt 5 unverändert.
+- Vorschlag 2 (User: Welt 12 muss deutlich länger dauern als 3–5 h): XP je Level ab 30 mal `(Level/30)^7`; Preise ab Seife 6, Gerät 5, Ausbau 14 Plätze und Rebirth 2 neu (Zahlen in `NEU`). Welt 12: Anfänger ca. 15 h, normal ca. 11 h, gut ca. 7,5 h; Rebirth 10 normal ca. 19 h. Bis Welt 4 unverändert.
 
 ## Englisch (28.12.2026, nicht veröffentlicht)
 - Der Code bleibt deutsch. `ReplicatedStorage/Sprache.lua` = Wörterbuch (`WOERTER` feste Texte, `MUSTER` mit `{n}` / `{#n}` Zahl / `{n:t}` selbst übersetzt). `Uebersetzer.client.lua` tauscht alle Texte in PlayerGui und Workspace (auch ProximityPrompts) beim Anzeigen aus, der Server schickt weiter deutsche Meldungen.

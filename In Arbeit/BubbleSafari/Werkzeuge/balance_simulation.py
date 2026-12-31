@@ -50,9 +50,9 @@ def zeige(n=60, **kw):
         for name, ks in (("Welt", range(1, 13)), ("Geraet", range(2, 11)), ("Seife", range(2, 16)), ("Plaetze", range(8, 21, 2)), ("Rebirth", range(1, 11))): print(f"{name:8}", " ".join(f(med(L, f'{name} {k}')) for k in ks))
         alle = sorted({k for l in L for k in l if not k.startswith("Index")}, key=lambda k: med(L, k)); z = [(med(L, k), k) for k in alle if med(L, k) < 1e6]
         print("laengste Pausen:", "; ".join(f"{b - a:.0f} min vor {k}" for b, a, k in sorted(((y[0], x[0], y[1]) for x, y in zip(z, z[1:])), key=lambda v: v[1] - v[0])[:5]))
-NEU = dict(S=SEIFEN[:6] + [(p, *x[1:]) for p, x in zip((50e6, 400e6, 3e9, 25e9, 200e9, 1.5e12, 12e12, 90e12, 700e12), SEIFEN[6:])], G=GERAET[:5] + [(p, x[1]) for p, x in zip((80e6, 1e9, 18e9, 350e9, 8e12), GERAET[5:])],
-           A=AUSBAU[:4] + [(6e8, 16), (5e10, 18), (5e12, 20)], P=[500e6, 40e9, 2e12, 80e12, 1.5e15, 18e15, 120e15, 600e15, 2e18, 5e18])  # dazu XP_HOCH = 7 ab Level 36
+NEU = dict(S=SEIFEN[:5] + [(p, *x[1:]) for p, x in zip((8e6, 60e6, 600e6, 6e9, 60e9, 600e9, 6e12, 60e12, 500e12, 4e15), SEIFEN[5:])], G=GERAET[:4] + [(p, x[1]) for p, x in zip((8e6, 120e6, 2.5e9, 60e9, 1.5e12, 4e13), GERAET[4:])],
+           A=AUSBAU[:3] + [(15e6, 14), (1e9, 16), (120e9, 18), (2e13, 20)], P=[500e6, 50e9, 2.5e12, 80e12, 1.5e15, 20e15, 150e15, 600e15, 2e18, 6e18])  # dazu XP_HOCH = 7 ab Level 30
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 60
-    if "neu" in sys.argv: XP_AB, XP_HOCH = 36, 7; zeige(n, **NEU)
+    if "neu" in sys.argv: XP_AB, XP_HOCH = 30, 7; zeige(n, stunden=90, **NEU)
     else: zeige(n)
