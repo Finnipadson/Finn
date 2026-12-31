@@ -8,6 +8,7 @@
 | `4-fr-welten.mp4` | Fr, 1.1. mittags | Which world would you visit first? 🌍 #roblox #robloxgame #robloxdev |
 | `5-fr-tomorrow.mp4` | Fr, 1.1. abends | Tomorrow. Which one are you catching first? 🐰 #roblox #robloxgame #newrobloxgame |
 | `6-sa-outnow-2k.mp4` | Sa, 2.1. zum Start | who left the gate open 😭 Bubble Safari is OUT NOW on Roblox! #roblox #robloxgame #newrobloxgame |
+| `7-mi-worst-pet.mp4` | Mi, 6.1. (erst nach dem Start, Ende sagt „OUT NOW“) | wait for it... 🐥 #roblox #robloxgame #robloxdev #fyp |
 
 - „Tomorrow“ erst posten, wenn die Tests geklappt haben. „Out now“ erst, wenn das Spiel wirklich öffentlich ist.
 - Eigene Musik beim Hochladen auf 0 stellen, wenn ein TikTok-Sound darüber soll.
