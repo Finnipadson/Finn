@@ -673,6 +673,11 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Empfohlen: Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
 - Roblox: neue Spiele zuerst nur ab 16; für Jüngere Konto-Prüfung, 2FA, ganzer Fragebogen, 1.000 Robux Gebühr oder 2 Monate Plus/Premium und Prüfung (100 Spiele sehr aktiver Nutzer in 60 Tagen).
 
+## Balance (31.12.2026, nur gerechnet, noch NICHT im Spiel)
+- `python Werkzeuge/balance_simulation.py 40` = jetzige Werte, `... 40 neu` = Vorschlag. Drei Spielertypen, ohne Robux und ohne Belohnungen; die Sekunden je Wurf (Laufen, Enthüllung) sind geschätzt.
+- Befund: bis Welt 6 gut (normaler Spieler 34 min). Danach Welt 8–12 in 6 min, alle Seifen/Geräte/Plätze nach 55 min gekauft, dann nur noch Rebirths mit bis zu 162 min Pause.
+- Vorschlag: XP je Level ab 36 mal `(Level/36)^7`; Preise ab Seife 7, Gerät 6, Ausbau 16 Plätze und Rebirth 2 neu (Zahlen in `NEU`). Ergebnis: Welt 12 nach 203 min, Rebirth 10 nach 581 min (jetzt 845), längste Pause 91 min. Anfang bis Welt 5 unverändert.
+
 ## Englisch (28.12.2026, nicht veröffentlicht)
 - Der Code bleibt deutsch. `ReplicatedStorage/Sprache.lua` = Wörterbuch (`WOERTER` feste Texte, `MUSTER` mit `{n}` / `{#n}` Zahl / `{n:t}` selbst übersetzt). `Uebersetzer.client.lua` tauscht alle Texte in PlayerGui und Workspace (auch ProximityPrompts) beim Anzeigen aus, der Server schickt weiter deutsche Meldungen.
 - **Jeder neue deutsche Text braucht eine Zeile in `Sprache.lua`**, sonst sehen englische Spieler Deutsch. Reihenfolge der Muster zählt: allgemeine (`{x:t} ({y:t})`) ans Ende. Texte mit ` · ` werden stückweise übersetzt, Großschreibung und Mutationsnamen („Lava-Kristallwolf“) gehen automatisch, Kommazahlen werden zu Punktzahlen.
