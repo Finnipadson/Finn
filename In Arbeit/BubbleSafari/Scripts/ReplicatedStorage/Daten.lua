@@ -172,16 +172,16 @@ D.Seifen = {
 	{ name = "Minzseife", preis = 15000, weite = 1.7, glueck = 0.10, icon = 10, farbe = Color3.fromRGB(110, 240, 190) },
 	{ name = "Wiesenseife", preis = 150e3, weite = 1.9, glueck = 0.15, icon = 2, farbe = Color3.fromRGB(130, 220, 90) },
 	{ name = "Rosenseife", preis = 1e6, weite = 2.1, glueck = 0.20, icon = 4, farbe = Color3.fromRGB(255, 140, 190) },
-	{ name = "Lavendelseife", preis = 5e6, weite = 2.3, glueck = 0.25, icon = 11, farbe = Color3.fromRGB(190, 160, 250) },
-	{ name = "Herbstseife", preis = 25e6, weite = 2.5, glueck = 0.30, icon = 12, farbe = Color3.fromRGB(255, 150, 60) },
-	{ name = "Sternenseife", preis = 100e6, weite = 2.7, glueck = 0.40, icon = 3, farbe = Color3.fromRGB(170, 110, 255) },
-	{ name = "Eisseife", preis = 400e6, weite = 2.9, glueck = 0.50, icon = 8, farbe = Color3.fromRGB(180, 235, 255) },
-	{ name = "Ozeanseife", preis = 1.5e9, weite = 3.1, glueck = 0.60, icon = 13, farbe = Color3.fromRGB(70, 150, 240) },
-	{ name = "Rubinseife", preis = 5e9, weite = 3.3, glueck = 0.75, icon = 14, farbe = Color3.fromRGB(240, 70, 90) },
-	{ name = "Smaragdseife", preis = 15e9, weite = 3.5, glueck = 0.90, icon = 15, farbe = Color3.fromRGB(70, 220, 120) },
-	{ name = "Königsseife", preis = 40e9, weite = 3.7, glueck = 1.10, icon = 5, farbe = Color3.fromRGB(255, 205, 60) },
-	{ name = "Regenbogenseife", preis = 100e9, weite = 3.9, glueck = 1.30, icon = 6, farbe = Color3.fromRGB(255, 160, 220) },
-	{ name = "Galaxieseife", preis = 300e9, weite = 4.0, glueck = 1.60, icon = 7, farbe = Color3.fromRGB(90, 70, 200) },
+	{ name = "Lavendelseife", preis = 8e6, weite = 2.3, glueck = 0.25, icon = 11, farbe = Color3.fromRGB(190, 160, 250) },
+	{ name = "Herbstseife", preis = 60e6, weite = 2.5, glueck = 0.30, icon = 12, farbe = Color3.fromRGB(255, 150, 60) },
+	{ name = "Sternenseife", preis = 600e6, weite = 2.7, glueck = 0.40, icon = 3, farbe = Color3.fromRGB(170, 110, 255) },
+	{ name = "Eisseife", preis = 6e9, weite = 2.9, glueck = 0.50, icon = 8, farbe = Color3.fromRGB(180, 235, 255) },
+	{ name = "Ozeanseife", preis = 60e9, weite = 3.1, glueck = 0.60, icon = 13, farbe = Color3.fromRGB(70, 150, 240) },
+	{ name = "Rubinseife", preis = 600e9, weite = 3.3, glueck = 0.75, icon = 14, farbe = Color3.fromRGB(240, 70, 90) },
+	{ name = "Smaragdseife", preis = 6e12, weite = 3.5, glueck = 0.90, icon = 15, farbe = Color3.fromRGB(70, 220, 120) },
+	{ name = "Königsseife", preis = 60e12, weite = 3.7, glueck = 1.10, icon = 5, farbe = Color3.fromRGB(255, 205, 60) },
+	{ name = "Regenbogenseife", preis = 500e12, weite = 3.9, glueck = 1.30, icon = 6, farbe = Color3.fromRGB(255, 160, 220) },
+	{ name = "Galaxieseife", preis = 4e15, weite = 4.0, glueck = 1.60, icon = 7, farbe = Color3.fromRGB(90, 70, 200) },
 }
 
 -- Trainingsgeraete (heissen im Spielstand und Code weiter Blasebalg/Blasebaelge). Reihenfolge nie aendern.
@@ -190,12 +190,12 @@ D.Blasebaelge = {
 	{ name = "Kupfer-Gerät", preis = 2500, xp = 8, farbe = Color3.fromRGB(200, 120, 70) },
 	{ name = "Pilz-Gerät", preis = 60000, xp = 20, farbe = Color3.fromRGB(219, 42, 47) },
 	{ name = "Eis-Gerät", preis = 500e3, xp = 35, farbe = Color3.fromRGB(77, 178, 242) },
-	{ name = "Königs-Gerät", preis = 5e6, xp = 55, farbe = Color3.fromRGB(31, 79, 224) },
-	{ name = "Lava-Gerät", preis = 40e6, xp = 80, farbe = Color3.fromRGB(255, 122, 30) },
-	{ name = "Kristall-Gerät", preis = 250e6, xp = 110, farbe = Color3.fromRGB(150, 80, 210) },
-	{ name = "Overcharge-Gerät", preis = 1.5e9, xp = 150, farbe = Color3.fromRGB(53, 211, 240) },
-	{ name = "Cosmic-Gerät", preis = 10e9, xp = 200, farbe = Color3.fromRGB(90, 60, 190) },
-	{ name = "Divine-Gerät", preis = 75e9, xp = 260, farbe = Color3.fromRGB(255, 214, 74) },
+	{ name = "Königs-Gerät", preis = 8e6, xp = 55, farbe = Color3.fromRGB(31, 79, 224) },
+	{ name = "Lava-Gerät", preis = 120e6, xp = 80, farbe = Color3.fromRGB(255, 122, 30) },
+	{ name = "Kristall-Gerät", preis = 2.5e9, xp = 110, farbe = Color3.fromRGB(150, 80, 210) },
+	{ name = "Overcharge-Gerät", preis = 60e9, xp = 150, farbe = Color3.fromRGB(53, 211, 240) },
+	{ name = "Cosmic-Gerät", preis = 1.5e12, xp = 200, farbe = Color3.fromRGB(90, 60, 190) },
+	{ name = "Divine-Gerät", preis = 40e12, xp = 260, farbe = Color3.fromRGB(255, 214, 74) },
 }
 
 D.Groessen = { { name = "", skala = 1, mult = 1 }, { name = "GROSS", skala = 1.8, mult = 4 }, { name = "RIESIG", skala = 2.8, mult = 9 } }
@@ -220,10 +220,10 @@ D.Ausbau = {
 	{ plaetze = 8, preis = 1000 },
 	{ plaetze = 10, preis = 25000 },
 	{ plaetze = 12, preis = 500000 },
-	{ plaetze = 14, preis = 10e6 },
-	{ plaetze = 16, preis = 200e6 },
-	{ plaetze = 18, preis = 4e9 },
-	{ plaetze = 20, preis = 80e9 },
+	{ plaetze = 14, preis = 15e6 },
+	{ plaetze = 16, preis = 1e9 },
+	{ plaetze = 18, preis = 120e9 },
+	{ plaetze = 20, preis = 20e12 },
 }
 function D.naechsterAusbau(plaetze)
 	for _, a in D.Ausbau do
@@ -426,7 +426,7 @@ function D.stufeFuer(kraft) -- Umkehrung von D.pustkraft: kleinste Stufe mit min
 end
 
 function D.xpBedarf(stufe)
-	return stufe * stufe + 5 * stufe
+	return math.floor((stufe * stufe + 5 * stufe) * math.max(1, stufe / 30) ^ 7) -- ab Stufe 30 steiler, sonst rast man durch die spaeten Welten
 end
 
 -- Zeiger 0..1 (unten..oben) -> Faktor, Text
@@ -536,18 +536,18 @@ end
 
 -- Rebirth: Geld + Staerke (Stufe) auf Anfang, dafuer fuer immer mehr Geld. Tiere, Seifen, Geraet, Plaetze, Index bleiben.
 -- mult gilt insgesamt (nicht mit den Stufen davor malnehmen). robux = Preis zum Ueberspringen (Artikel-Ids in ShopDaten).
--- Kosten per Simulation (Werkzeuge/rebirth_simulation.py, ca. 15 h gut gespielt fuer alle 10); neu rechnen, wenn die Welten 10-12 aufgehen.
+-- Kosten per Simulation (Werkzeuge/balance_simulation.py 40 neu, ca. 19 h normal gespielt fuer alle 10); nach Preisaenderungen neu rechnen.
 D.REBIRTH = {
 	{ mult = 2, preis = 500e6, robux = 49, farbe = Color3.fromRGB(110, 230, 110) },
-	{ mult = 4, preis = 420e12, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
-	{ mult = 8, preis = 4.5e15, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
-	{ mult = 16, preis = 28e15, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
-	{ mult = 32, preis = 110e15, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
-	{ mult = 64, preis = 340e15, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
-	{ mult = 128, preis = 1e18, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
-	{ mult = 256, preis = 2.7e18, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
-	{ mult = 512, preis = 8.5e18, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
-	{ mult = 1024, preis = 22e18, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
+	{ mult = 4, preis = 50e9, robux = 99, farbe = Color3.fromRGB(60, 210, 200) },
+	{ mult = 8, preis = 2.5e12, robux = 149, farbe = Color3.fromRGB(90, 170, 255) },
+	{ mult = 16, preis = 80e12, robux = 249, farbe = Color3.fromRGB(120, 120, 255) },
+	{ mult = 32, preis = 1.5e15, robux = 349, farbe = Color3.fromRGB(190, 110, 255) },
+	{ mult = 64, preis = 20e15, robux = 499, farbe = Color3.fromRGB(255, 90, 200) },
+	{ mult = 128, preis = 150e15, robux = 699, farbe = Color3.fromRGB(255, 90, 90) },
+	{ mult = 256, preis = 600e15, robux = 899, farbe = Color3.fromRGB(255, 140, 50) },
+	{ mult = 512, preis = 2e18, robux = 1199, farbe = Color3.fromRGB(255, 200, 50) },
+	{ mult = 1024, preis = 6e18, robux = 1499, farbe = Color3.fromRGB(255, 235, 120) },
 }
 function D.rebirthMult(n)
 	local r = D.REBIRTH[math.min(n or 0, #D.REBIRTH)]

@@ -209,7 +209,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Läden neu: Händlertheke + Alchemisten-Regal (08.12.2026, Konzepte/laden-*.webp)
 - Ein `do`-Block in Client.client.lua baut `VerkaufLaden` und `SeifenLaden` (eigener Holzrahmen via `ladenFenster`, UIScale wie Index). Nur 4 Top-Level-Locals (verkaufFenster/-Zeichnen, seifenFenster/-Zeichnen).
 - Seifenregal passt sich `#D.Seifen` an (max 4 pro Brett); aktuell nur 3 Seifen.
-- 15 Seifen (09.12.2026): Preise 0 → 300B, Weite 1,0 → 4,0, Glück 0 → +160%. Feld `icon` = Flasche Seife1..15 im Atlas; Seife9–15 sind in `atlas_bauen.py` umgefärbte Varianten. Reihenfolge in `D.Seifen` nie ändern (Besitz wird per Index gespeichert). Seifenregal scrollt (2 Bretter sichtbar).
+- 15 Seifen (09.12.2026): Preise 0 → 4Qa, Weite 1,0 → 4,0, Glück 0 → +160%. Feld `icon` = Flasche Seife1..15 im Atlas; Seife9–15 sind in `atlas_bauen.py` umgefärbte Varianten. Reihenfolge in `D.Seifen` nie ändern (Besitz wird per Index gespeichert). Seifenregal scrollt (2 Bretter sichtbar).
 
 ## Tier-Größen variieren (09.12.2026)
 - `D.groessenVariation(id)` = 0,8–1,2× fest aus der Tier-Id (kein Speicherfeld), `TM.bauen(art, groesse, material, tierId)` multipliziert sie mit. GROSS = 1,8×, RIESIG = 2,8× (vorher 1,6/2,6). Nur Optik, Einkommen unverändert. Gilt in Gehege, Hand, Enthüllung (UI-Vorschauen passen die Kamera an, wirken daher gleich groß).
@@ -340,7 +340,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 
 ## Trainingsgerät in 10 Stufen (22.12.2026)
 - **Idee:** ins Horn pusten → Blase hebt Gewichte im Glasrohr → Stufe auf = Glocke läutet. Ersetzt die 4 Riesen-Blasebälge. Im Code/Spielstand heißt es weiter `Blasebalg`/`D.Blasebaelge` (Index = Stufe, Reihenfolge nie ändern; alte Stände 1–3 bleiben gültig).
-- **Stufen (Preis / XP pro Pusten):** Holz 0/2, Kupfer 2,5K/8, Pilz 60K/20, Eis 500K/35, König 5M/55, Lava 40M/80, Kristall 250M/110, Overcharge 1,5B/150, Cosmic 10B/200, Divine 75B/260. Ab Stufe 4 sind das Startwerte, noch nicht im echten Spiel erprobt.
+- **Stufen (Preis / XP pro Pusten):** Holz 0/2, Kupfer 2,5K/8, Pilz 60K/20, Eis 500K/35, König 8M/55, Lava 120M/80, Kristall 2,5B/110, Overcharge 60B/150, Cosmic 1,5T/200, Divine 40T/260 (seit 31.12.2026, siehe „Balance“).
 - **Modell:** `Blender/BubbleSafari/Trainingsgeraet/trainingsgeraet_build.py -- alle export` → FBX (Modell 109978100956257), Palette (Bild 126730580086288) und `ReplicatedStorage/TrainingsDaten.lua` (Maße, erzeugt, nicht von Hand ändern). Neues FBX per PATCH auf dieselbe AssetId.
 - **Einbau (Edit-Modus):** `Map.lua` baut nur den Ordner, DANACH `Bauen/TrainingBauen.lua`: legt `ReplicatedStorage.TrainingsModelle` (Stufe1..10) und die Plätze `Maschine1..4` (nur `TrainKreis` + Attribute `Nutzer`/`Stufe`) an.
 - **Client:** `TrainingsGeraet.lua` baut + bewegt ein Gerät (Glas, Blase, Anzeige-Felder und Kollision sind eigene Teile), `TrainingsPlatz.client.lua` wählt die Stufe (frei = eigene, besetzt = die des Nutzers), stellt die eigene Figur vors Horn und lässt alle Trainierenden pusten.
@@ -452,7 +452,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 ## Rebirth (23.12.2026)
 - **Regeln (User):** 10 Rebirths, x2 bis x1024 Geld (Gesamtwert, nicht multipliziert). Nur Geld + Stärke (Stufe/XP) fangen neu an; Tiere, Seifen, Gerät, Plätze, Index bleiben. Überspringen mit Robux, jedes Mal teurer; beim Kauf bleiben auch Geld + Stärke.
 - **Daten:** `D.REBIRTH` in `Daten.lua` (mult, preis, robux, farbe), Spielstand-Feld `Rebirth`, Attribut `Rebirth`. `S.geldFaktor` = Rebirth x Pass „x2 Geld“.
-- **Preise** (seit Öffnung von Welt 12, 28.12.2026) 500M, 420T, 4,5Qa, 28Qa, 110Qa, 340Qa, 1Qi, 2,7Qi, 8,5Qi, 22Qi aus `Werkzeuge/rebirth_simulation.py` (ca. 14 h gut gespielt). Alle 12 Welten sind damit eingerechnet.
+- **Preise** (seit 31.12.2026) 500M, 50B, 2,5T, 80T, 1,5Qa, 20Qa, 150Qa, 600Qa, 2Qi, 6Qi, siehe „Balance“.
 - **Robux:** 49, 99, 149, 249, 349, 499, 699, 899, 1199, 1499. Je Rebirth ein eigener Entwicklerartikel; IDs in `REBIRTH_IDS` in `ShopDaten.lua` (am 23.12.2026 per Open Cloud angelegt, Bilder `UI/kauf/Rebirth*.png` aus `UI/rebirth_kaufbilder.py`).
 - **Dateien:** Server.server.lua (Remote `Rebirth`, Schild über dem Kopf), Shop.server.lua (Kauf), `RebirthFenster.client.lua` (Knopf, Fenster, Feier; hört auf `RebirthFertig`).
 - **Test:** erst `TestStand` setzen (Speichern aus), dann Server-Attribute `DevGeld`, `DevRebirth`, `TestKauf` = "Rebirth1" … "Rebirth10".
@@ -673,10 +673,10 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Empfohlen: Balance ab Trainingsgerät 4 mit neuem Spielstand. Winterkugel endet 18.01.2027.
 - Roblox: neue Spiele zuerst nur ab 16; für Jüngere Konto-Prüfung, 2FA, ganzer Fragebogen, 1.000 Robux Gebühr oder 2 Monate Plus/Premium und Prüfung (100 Spiele sehr aktiver Nutzer in 60 Tagen).
 
-## Balance (31.12.2026, nur gerechnet, noch NICHT im Spiel)
-- `python Werkzeuge/balance_simulation.py 40` = jetzige Werte, `... 40 neu` = Vorschlag. Drei Spielertypen, ohne Robux und ohne Belohnungen; die Sekunden je Wurf (Laufen, Enthüllung) sind geschätzt.
+## Balance (31.12.2026, eingebaut und in Studio gespeichert, nicht veröffentlicht)
+- `python Werkzeuge/balance_simulation.py 40` = alte Werte bis 30.12., `... 40 neu` = Werte jetzt im Spiel. Drei Spielertypen, ohne Robux und ohne Belohnungen; die Sekunden je Wurf (Laufen, Enthüllung) sind geschätzt.
 - Befund: bis Welt 6 gut (normaler Spieler 34 min). Danach Welt 8–12 in 6 min, alle Seifen/Geräte/Plätze nach 55 min gekauft, dann nur noch Rebirths mit bis zu 162 min Pause.
-- Vorschlag 2 (User: Welt 12 muss deutlich länger dauern als 3–5 h): XP je Level ab 30 mal `(Level/30)^7`; Preise ab Seife 6, Gerät 5, Ausbau 14 Plätze und Rebirth 2 neu (Zahlen in `NEU`). Welt 12: Anfänger ca. 15 h, normal ca. 11 h, gut ca. 7,5 h; Rebirth 10 normal ca. 19 h. Bis Welt 4 unverändert.
+- Eingebaut (User: Welt 12 muss deutlich länger dauern als 3–5 h): XP je Level ab 30 mal `(Level/30)^7`; Preise ab Seife 6, Gerät 5, Ausbau 14 Plätze und Rebirth 2 neu (Zahlen in `NEU`). Welt 12: Anfänger ca. 15 h, normal ca. 11 h, gut ca. 7,5 h; Rebirth 10 normal ca. 19 h. Bis Welt 4 unverändert. Nur `Daten.lua` geändert (`D.xpBedarf`, Preislisten). Geprüft im Playtest mit `TestStand`: Rebirth 2 mit 1 $ zu wenig abgelehnt, genau 50B angenommen, XP-Bedarf Level 1–38 richtig. Nicht geprüft: echte Spielzeit.
 
 ## Englisch (28.12.2026, nicht veröffentlicht)
 - Der Code bleibt deutsch. `ReplicatedStorage/Sprache.lua` = Wörterbuch (`WOERTER` feste Texte, `MUSTER` mit `{n}` / `{#n}` Zahl / `{n:t}` selbst übersetzt). `Uebersetzer.client.lua` tauscht alle Texte in PlayerGui und Workspace (auch ProximityPrompts) beim Anzeigen aus, der Server schickt weiter deutsche Meldungen.

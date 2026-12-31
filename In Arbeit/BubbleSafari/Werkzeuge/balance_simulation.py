@@ -1,5 +1,5 @@
 """Fortschritt ab neuem Spielstand fuer drei Spielertypen: Zeit bis zu jeder Welt, jedem Kauf, jedem Rebirth und die laengsten Durststrecken.
-Werte kommen aus rebirth_simulation.py (gleich wie Daten.lua). Aufruf: python balance_simulation.py [Laeufe] [neu]   (neu = Vorschlag vom 31.12.2026)"""
+Werte kommen aus rebirth_simulation.py (gleich wie Daten.lua). Aufruf: python balance_simulation.py [Laeufe] [neu]   (neu = Werte im Spiel seit 31.12.2026, ohne = davor)"""
 import math, random, statistics as st, sys
 from rebirth_simulation import NEU12 as B, SEIFEN, GERAET, AUSBAU, INDEX, SELTEN, MUT, P_12 as P
 NAMEN = "Wiese Pilzwald Sumpf Wueste Schnee Kristall Vulkan Grusel Gewitter Tiefsee Ruinen Void".split()
