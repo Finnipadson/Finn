@@ -31,8 +31,8 @@ S.ARTIKEL = {
 	{ key = "GeldTruhe", id = 3750674190, preis = 399, seite = "Geld", name = "Schatztruhe", icon = "Geld4x", farbe = rgb(250, 104, 10), sek = 25200, min = 200000, band = "Best", zufall = true },
 	-- Staerke: waechst mit. anteil = Teil der jetzigen Pustkraft, mindest = wenigstens so viel (fuer den Anfang). Groessere Pakete geben je Robux mehr.
 	{ key = "StaerkeKlein", id = 3750621363, preis = 39, seite = "Stärke", name = "Kleiner Schub", icon = "Hantel1", farbe = rgb(20, 110, 246), anteil = 0.1, mindest = 10 },
-	{ key = "StaerkeMittel", id = 3750621380, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Hantel2", farbe = rgb(124, 26, 236), anteil = 0.5, mindest = 40, band = "Gut" },
-	{ key = "StaerkeGross", id = 3750621400, preis = 249, seite = "Stärke", name = "Mega-Schub", icon = "Hantel3", farbe = rgb(240, 60, 50), anteil = 1.5, mindest = 100, band = "Best" },
+	{ key = "StaerkeMittel", id = 3750621380, preis = 119, seite = "Stärke", name = "Großer Schub", icon = "Hantel2", farbe = rgb(124, 26, 236), anteil = 0.2, mindest = 40, band = "Gut" },
+	{ key = "StaerkeGross", id = 3750621400, preis = 249, seite = "Stärke", name = "Mega-Schub", icon = "Hantel3", farbe = rgb(240, 60, 50), anteil = 0.4, mindest = 100, band = "Best" },
 }
 -- Rebirth ueberspringen: je Stufe ein eigener Artikel (Roblox kennt nur feste Preise). Reihenfolge = Rebirth 1..10
 local REBIRTH_IDS = { 3750525951, 3750526086, 3750526096, 3750526111, 3750526130, 3750526150, 3750526173, 3750526191, 3750526204, 3750526222 }
