@@ -1,4 +1,4 @@
-"""TikTok-Video "Which one is the rarest?" (1440x2560, 60 echte Bilder/s, Spielton, alles im normalen Tempo): Augen-Montage, drei Szenen als 1/2/3, alle drei Tiere, "SATURDAY ON ROBLOX".
+"""TikTok-Video "Which one is the rarest?" (1440x2560, 60 echte Bilder/s, Spielton, alles im normalen Tempo): Augen-Montage, drei Szenen als 1/2/3, alle drei Tiere, "COMING SOON ON ROBLOX".
 Aufruf: python selten_bauen.py Aufnahmen <FredokaOne.ttf> <ziel.mp4>
 Aufnahmen/selten: <szene>1-3.mp4/.npy = eine Szene in Zeitlupe (0,25), ton_<szene>.mp4 = dieselbe in normalem Tempo fuer den Ton (Aufnahme-Rezept: zeitlupe/szene.lua)."""
 import subprocess, sys
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     GELB, WEISS, TUERKIS = (255, 214, 51), (255, 255, 255), (60, 240, 215); NR = [anf[3], anf[5], anf[7], al]; mitte = lambda i: (i * (HB + LUECKE)) / H
     TEXTE = [(0, anf[3], "WHICH ONE IS\nTHE RAREST?", 1080, .2, GELB)] + [(NR[i], NR[i + 1], str(i + 1), 170, .175, (TUERKIS, GELB, (205, 160, 255))[i]) for i in range(3)]
     TEXTE += [(al + 10 * i, we, str(i + 1), 120, mitte(i) + .24 * HB / H + (.06 if i == 0 else 0), (TUERKIS, GELB, (205, 160, 255))[i], -510) for i in range(3)] + [(al + 40, we, "COMMENT 1, 2 OR 3", 1180, (2 * HB + LUECKE * 1.5) / H, WEISS)]
-    TEXTE += [(we, ges, "BUBBLE SAFARI", 1080, .27, GELB), (we, ges, "SATURDAY", 1180, .42, None), (we + 14, ges, "ON ROBLOX", 1000, .52, WEISS)]
+    TEXTE += [(we, ges, "BUBBLE SAFARI", 1080, .27, GELB), (we, ges, "COMING SOON", 1300, .42, None), (we + 14, ges, "ON ROBLOX", 1000, .52, WEISS)]
     ton, ein = [], []
     for i, (n, a, _) in enumerate(STUECKE):
         d = N[i] / FPS; letzt = i == len(STUECKE) - 1; d = (ges - anf[i]) / FPS if letzt else d; k = list(T0).index(n) + 1; ab = a + VERSATZ[n]; r = min(d, 19.9 - ab + 3) if letzt else d
