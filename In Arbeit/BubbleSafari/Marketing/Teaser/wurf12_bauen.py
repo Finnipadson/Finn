@@ -1,5 +1,5 @@
 """TikTok-Video "One throw. All 12 worlds." (1440x2560, 60 echte Bilder/s): ein Wurf am Stueck ohne Schnitt mit COSMIC BUBBLE durch alle 12 Welten, Zaehler 1/12 bis 12/12, Enthuellung RIESIGER Void-Behemoth, Ende "OUT NOW ON ROBLOX".
-Aufruf: python wurf12_bauen.py Aufnahmen <FredokaOne.ttf> <ziel.mp4>
+Aufruf: python wurf12_bauen.py Aufnahmen <FredokaOne.ttf> <ziel.mp4> [soon]   (soon = Ende "COMING SOON" + Folgen, sonst "OUT NOW")
 Aufnahmen/wurf12: w1-w5.mp4/.npy = ein Wurf in Zeitlupe (0,25), ton1.mp4 = derselbe Wurf in normalem Tempo fuer den Ton (Rezept: zeitlupe/aufnahme.lua, Abschnitt "12 Welten").
 Im Flug ist das Spiel fast still (-45 dB): Wind, steigende Toene je Welt und der Aufbau am Anfang werden hier gerechnet."""
 import os, subprocess, sys, tempfile, wave
@@ -10,7 +10,7 @@ from selten_bauen import lese
 VON, BIS, VERSATZ = 185.42, 212.5, 185.28  # Spielzeit; Tonsekunde = Spielzeit - Versatz (ueber die Helligkeit gemessen)
 WECHSEL = [193.28, 193.53, 193.88, 194.33, 194.78, 195.28, 195.83, 196.45, 197.1, 197.85, 198.8, 200.05]  # Weltname wechselt in der Anzeige
 FARBEN = [(150, 235, 110), (215, 150, 255), (170, 215, 90), (255, 200, 90), (215, 240, 255), (170, 160, 255), (255, 120, 70), (255, 160, 60), (130, 170, 255), (70, 215, 225), (255, 205, 110), (225, 120, 255)]
-WELTEN = [("Kristall", 26), ("Vulkan", 26), ("Tiefsee", 26), ("Start", 78)]
+WELTEN = [("Kristall", 26), ("Vulkan", 26), ("Tiefsee", 26), ("Start", 100)]
 SR = 48000
 def eigene_toene(laenge):
     """Aufbau vor dem Abschuss, Wind im Flug, je Welt ein hoeherer Ton + Zischen, Knall zum Schluss"""
@@ -60,7 +60,8 @@ if __name__ == "__main__":
     GELB, WEISS = (255, 214, 51), (255, 255, 255); w = [vb(z) for z in WECHSEL]
     TEXTE = [(-30, vb(188.25), "ONE THROW.\nALL 12 WORLDS.", 1200, .2, GELB)] + [(w[i], w[i + 1] if i < 11 else vb(201.6), f"{i + 1}/12", 430 if i < 9 else 520, .745, FARBEN[i]) for i in range(12)]
     TEXTE += [(vb(202.2), vb(204.1), "WHAT'S INSIDE?", 1120, .28, GELB), (vb(210.0), n1, "GIANT VOID BEHEMOTH", 1300, .115, WEISS), (vb(210.35), n1, "DIVINE", 600, .17, GELB)]
-    TEXTE += [(n1, ges, "BUBBLE SAFARI", 1080, .27, GELB), (n1, ges, "OUT NOW", 1300, .39, None), (n1 + 14, ges, "ON ROBLOX", 1000, .5, WEISS)]
+    if sys.argv[4:] == ["soon"]: TEXTE += [(n1, ges, "BUBBLE SAFARI", 1080, .2, GELB), (n1, ges, "COMING SOON", 1300, .31, None), (n1 + 8, ges, "ON ROBLOX", 820, .405, WEISS), (n1 + 22, ges, "FOLLOW SO YOU\nDON'T MISS IT", 1160, .57, GELB)]
+    else: TEXTE += [(n1, ges, "BUBBLE SAFARI", 1080, .27, GELB), (n1, ges, "OUT NOW", 1300, .39, None), (n1 + 14, ges, "ON ROBLOX", 1000, .5, WEISS)]
     d = ges / FPS; tmp = os.path.join(tempfile.mkdtemp(), "eigen.wav"); x = (np.clip(eigene_toene(d), -1, 1) * 32767).astype("<i2")
     with wave.open(tmp, "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(x.tobytes())
     a = VON - VERSATZ; ende = BIS - VON

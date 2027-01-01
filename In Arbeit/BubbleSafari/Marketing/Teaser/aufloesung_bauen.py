@@ -1,4 +1,4 @@
-"""TikTok-Video "The rarest pet is..." = Aufloesung zu 3-do-rarest.mp4 (1440x2560, 60 echte Bilder/s, Spielton): alle drei Tiere, 3 raus (Yeti, Secret), 1 raus (Panzerhai, Eternal), dann das ganze Goettertor fuer die 2 (Wolken-Greif, Divine), "COMING SOON ON ROBLOX".
+"""TikTok-Video "The rarest pet is..." = Aufloesung zu 3-do-rarest.mp4 (1440x2560, 60 echte Bilder/s, Spielton): alle drei Tiere, 3 raus (Yeti, Secret), 1 raus (Panzerhai, Eternal), dann das ganze Goettertor fuer die 2 (Wolken-Greif, Divine), "COMING SOON ON ROBLOX" + Aufforderung zum Folgen.
 Aufruf: python aufloesung_bauen.py Aufnahmen <FredokaOne.ttf> <ziel.mp4>   (nutzt die Aufnahmen von selten_bauen.py)"""
 import subprocess, sys
 import numpy as np
@@ -9,7 +9,7 @@ VERSATZ = .5  # Tonaufnahme = Szenenzeit + Versatz, bei allen drei Szenen gemess
 ALLE = (16.0, 108)  # Szenenzeit, Bilder
 STUECKE = [("dim", 13.5, 15.8), ("zeit", 13.45, 15.75), ("gott", 4.6, 16.0)]
 TON = [("dim", 4.35)] + [(n, a) for n, a, _ in STUECKE]
-WELTEN = [("Vulkan", 26), ("Wiese", 26), ("Schnee", 26), ("Start", 72)]
+WELTEN = [("Vulkan", 26), ("Wiese", 26), ("Schnee", 26), ("Start", 100)]
 HB, LUECKE = 848, 8
 if __name__ == "__main__":
     q, font, ziel = sys.argv[1:4]; s = q + "/selten/"
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     TEXTE += [(anf[1], anf[2], "NOT 3", 640, .12, ROT), (anf[1] + 14, anf[2], "YETI", 380, .19, WEISS), (anf[1] + 26, anf[2], "SECRET", 520, .245, LILA)]
     TEXTE += [(anf[2], anf[3], "NOT 1", 640, .12, ROT), (anf[2] + 14, anf[3], "ARMORED SHARK", 1080, .19, WEISS), (anf[2] + 26, anf[3], "ETERNAL", 600, .245, TUERKIS)]
     TEXTE += [(g2(4.9), g2(7.3), "IT'S...", 620, .15, WEISS), (g2(9.55), g2(10.7), "NUMBER 2!", 1080, .13, GELB), (g2(12.9), we, "CLOUD GRIFFIN", 1160, .15, WEISS), (g2(13.25), we, "DIVINE", 560, .215, GELB)]
-    TEXTE += [(we, ges, "BUBBLE SAFARI", 1080, .27, GELB), (we, ges, "COMING SOON", 1300, .39, None), (we + 14, ges, "ON ROBLOX", 1000, .5, WEISS)]
+    TEXTE += [(we, ges, "BUBBLE SAFARI", 1080, .2, GELB), (we, ges, "COMING SOON", 1300, .31, None), (we + 8, ges, "ON ROBLOX", 820, .405, WEISS), (we + 22, ges, "FOLLOW SO YOU\nDON'T MISS IT", 1160, .57, GELB)]
     ein, ton = [], []
     for n in T0: ein += ["-i", f"{s}ton_{n}.mp4"]
     for i, (n, a) in enumerate(TON):
