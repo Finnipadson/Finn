@@ -21,7 +21,8 @@
 | `4-mo-prompt-behemoth.mp4` | Mo, 4.1. ca. 20 Uhr (0,5 s) | i typed this monster 😳 which animal should i build next? #roblox #robloxgame #robloxdev #fyp |
 | `5-di-aufloesung2.mp4` | Di, 5.1. ca. 16 Uhr, Auflösung zu `3-so-rarest2.mp4` (0,3 s) | did you get it right this time? 👀 #roblox #robloxgame #robloxdev #fyp |
 | `5-di-zahlen.mp4` | Di, 5.1. ca. 20 Uhr (1,2 s). **Vorher Follower-Zahl prüfen**, sonst neu bauen | will you be player number 1? #roblox #robloxgame #robloxdev #fyp |
-| `6-mi-schatten.mp4` | Mi, 6.1. ca. 16 Uhr (0,8 s) | nobody gets the last one 🖤 #roblox #robloxgame #robloxdev #fyp |
+| `6-mi-how-i-made.mp4` | Mi, 6.1. ca. 16 Uhr (7,4 s) | then i got carried away 😅 lava, ice or void? #roblox #robloxgame #robloxdev #fyp |
+| `6-mi-schatten.mp4` | Do, 7.1. ca. 16 Uhr (0,8 s) | nobody gets the last one 🖤 #roblox #robloxgame #robloxdev #fyp |
 | `6-mi-prompt-void.mp4` | Mi, 6.1. ca. 20 Uhr (0,9 s) | one prompt, one whole world 🌌 what should i build next? #roblox #robloxgame #robloxdev #fyp |
 
 - Zeiten in Klammern ab So, 3.1. = Stelle im Video fürs Titelbild. Rochen im Schatten-Video = **Rift Ray** (Auflösung in die Kommentare, erst am nächsten Tag).

@@ -1,6 +1,7 @@
-"""Vier kurze TikTok-Videos aus denselben Bausteinen (1440x2560, 60 echte Bilder/s, eigene Musik 120 BPM, Ende "COMING SOON" + Folgen).
-Aufruf: python kurz_bauen.py <rarest2|antwort2|schatten|zahlen> Aufnahmen <FredokaOne.ttf> <ziel.mp4> [Follower] [Spieler]
-Aufnahmen/prompt: donner/nashorn/krake.mp4 (vorn 1,8 s, kreis 2,5 s), s_*.mp4 (schwarz, ab 2,8 s in Farbe), alle in Zeitlupe (0,25); Startzeiten stehen in T0."""
+"""Fuenf kurze TikTok-Videos aus denselben Bausteinen (1440x2560, 60 echte Bilder/s, eigene Musik 120 BPM, Ende "COMING SOON" + Folgen).
+Aufruf: python kurz_bauen.py <rarest2|antwort2|schatten|zahlen|machart> Aufnahmen <FredokaOne.ttf> <ziel.mp4> [Follower] [Spieler]
+Aufnahmen/prompt: donner/nashorn/krake.mp4 (vorn 1,8 s, kreis 2,5 s), s_*.mp4 (schwarz, ab 2,8 s in Farbe), alle in Zeitlupe (0,25); Startzeiten stehen in T0.
+Aufnahmen/machart (zeitlupe/machart.lua): bau1/bau2 = leere Platte -> Wiese -> Laeden, tiere = ein Hase -> 90 Tiere, o01-o12.png = jede Welt senkrecht von oben."""
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -91,6 +92,42 @@ if __name__ == "__main__":
         a = dazu(holen("krake_kreis", .03, 90), 90); text(a, nr, "6 WEEKS\nOF WORK", 1000, .13, GELB); ton(a, "zeit/vorbei.wav", .45)
         a = dazu(welt("Start", 120), 120); text(a, nr, "AND NOBODY\nHAS PLAYED IT YET", 1260, .235); ton(a, "zeit/stille.wav", .5)
         ende(("Vulkan", "Kristall", "Void"), "WILL YOU BE\nPLAYER NUMBER 1?", 120, "Ruinen")
+    elif art == "machart":  # "How I made my Roblox game": leere Platte -> Wiese -> Laeden -> Hase -> 90 Tiere -> Karte mit 12 Welten
+        def clip(datei, ab, bilder):
+            s = np.load(f"{q}/machart/{datei}.npy")[1] - ab; w, vor = [], -1
+            for i in bilder: k = max(int(np.abs(s - i / FPS).argmin()), vor + 1); assert abs(s[k] - i / FPS) < .012, (datei, i, s[k]); w.append(k); vor = k
+            j = 0
+            for i, b in enumerate(lese(f"{q}/machart/{datei}.mp4", w[0], w[-1] - w[0] + 1, B, H, f"crop=1536:2730:0:0,scale={B}:{H}:flags=lanczos")):
+                if j < len(w) and i == w[j] - w[0]: yield b; j += 1
+            assert j == len(w)
+        def bau(): yield from clip("bau1", 258.41506, range(0, 183)); yield from clip("bau2", 258.41506, range(183, 336))
+        KARTE, SCHLUSS = 165, 185; AB = [-30] + [16 + 9 * k for k in range(11)]; TB, TH = B / 4, H / 3
+        def karte(n):  # Fenster startet auf der Wiese und zieht auf, bis alle 12 Welten zu sehen sind
+            roh = []
+            for i in range(12):
+                im = Image.open(f"{q}/machart/o{i + 1:02d}.png").convert("RGB").crop((0, 0, 1536, 2720)); br = 2720 * TB / TH; roh.append(im.crop((round(768 - br / 2), 0, round(768 + br / 2), 2720)))
+            stufen = {m: [im.resize((round(TB * m), round(TH * m)), Image.LANCZOS) for im in roh] for m in (1.5, 2.5, 4)}
+            for i in range(n):
+                u = min(max((i - 8) / 62, 0), 1); u = 1 - (1 - u) ** 3; z = 4 * (1 / 4) ** u * (1 + .0007 * max(i - 70, 0)); m = 1.5 if z < 1.5 else 2.5 if z < 2.5 else 4
+                mx, my = B / 2 + (TB / 2 - B / 2) * (1 - u), H / 2 + (TH / 2 - H / 2) * (1 - u); aus = Image.new("RGB", (B, H), (28, 18, 52))
+                for k in range(12):
+                    a = i - AB[k]
+                    if a < 0: continue
+                    g = 1 + .9 * np.exp(-a / 3.2) * np.cos(a * .45) if a < 26 else 1.; cx, cy = ((k % 4 + .5) * TB - mx) * z + B / 2, ((k // 4 + .5) * TH - my) * z + H / 2; w, h = (TB - 8 / z) * z * g, (TH - 8 / z) * z * g
+                    x0, y0, x1, y1 = cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2; l, o, r, un = max(0, int(np.floor(x0))), max(0, int(np.floor(y0))), min(B, int(np.ceil(x1))), min(H, int(np.ceil(y1)))
+                    if r <= l or un <= o: continue
+                    im = stufen[m][k]; fx, fy = im.width / w, im.height / h
+                    aus.paste(im.resize((r - l, un - o), Image.BICUBIC, box=(max((l - x0) * fx, 0), max((o - y0) * fy, 0), min((r - x0) * fx, im.width), min((un - y0) * fy, im.height))), (l, o))
+                b = np.asarray(aus); d = min(max((i - KARTE) / 14, 0), 1)
+                yield (b * (1 - .5 * d)).astype(np.uint8) if d else b
+        a = dazu(bau(), 336); text(-30, 92, "HOW I MADE MY\nROBLOX GAME", 1240, .13, GELB); text(92, 210, "1. GRASS", 900, .085, WEISS); text(210, nr, "2. A LITTLE SHOP", 1240, .085, WEISS)
+        ton(4, "kueken/sprung.wav", .5); ton(88, "zeit/vorbei.wav", .5); ton(212, "zeit/vorbei.wav", .4)
+        for i, l in ((128, .35), (146, .45), (164, .4), (240, .35), (256, .4), (270, .45), (284, .4)): ton(i, "meteor/stampf.wav", l)
+        a = dazu(clip("tiere", 122.825627, range(36, 261)), 225); text(a, a + 56, "3. ONE BUNNY", 1120, .085, WEISS); text(a + 58, nr, "THEN I GOT\nCARRIED AWAY", 1140, .1, GELB); ton(a, "kueken/quietsch.wav", .5)
+        for k in range(14): ton(a + 60 + 7 * k, "kueken/plopp.wav", .45)
+        a = dazu(karte(KARTE + SCHLUSS), KARTE + SCHLUSS); text(a + 6, a + KARTE, "AND BUILT\n12 WORLDS", 1120, .12, GELB); ton(a, "zeit/vorbei.wav", .5)
+        for k in range(1, 12): ton(a + AB[k] + 3, "meteor/stampf.wav", .28)
+        a += KARTE; ton(a, "kueken/tadaa.wav", .4, False); text(a, 10 ** 6, "BUBBLE SAFARI", 1080, .2, GELB); text(a, 10 ** 6, "COMING FRIDAY", 1300, .31, None); text(a + 8, 10 ** 6, "JANUARY 8 ON ROBLOX", 1180, .405); text(a + 22, 10 ** 6, "LAVA, ICE OR VOID?\nCOMMENT + FOLLOW", 1240, .57, GELB)
     GES = nr; SR = 44100; tmp = tempfile.mkdtemp(); musik(tmp + "/m.wav", GES, [], FPS, .5, 0, (GES - 90) / FPS)
     def lade(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ar", "44100", "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
     spur = lade(tmp + "/m.wav")[:int(GES / FPS * SR)].copy() * .6; klang = {}
