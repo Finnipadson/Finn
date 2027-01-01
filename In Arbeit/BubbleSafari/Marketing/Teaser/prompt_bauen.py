@@ -78,7 +78,7 @@ if __name__ == "__main__":
     A = ANF
     TEXTE = [(-30, A[1], T["spruch"], 1240, T["hy"], GELB), (A[1], A[2], "1. THE PROMPT", 1080, .13, GELB), (A[2], A[3], "2. THE PICTURE", 1080, .085, GELB), (A[3], A[4], "3. PIECE BY PIECE" if WELT else "3. BLOCK BY BLOCK", 1240, .11, GELB),
         (A[4], A[5], T["leben"], 620 if len(T["leben"]) < 8 else 1120 if len(T["leben"]) < 16 else 1290, .12, GELB), (A[5], A[6], T["name"], 1180, .12, WEISS), (A[5] + 14, A[6], T["selten"], 860 if WELT else 560, .195, T["farbe"]),
-        (A[6], GES, "WHICH WORLD NEXT?" if WELT else "COMMENT AN ANIMAL", 1280, .13, GELB), (A[6] + 26, GES, "COMMENT YOUR IDEA\n+ FOLLOW" if WELT else "I'LL BUILD THE\nMOST WANTED ONE", 1100, .235, WEISS), (A[6] + 70, GES, "BUBBLE SAFARI\nCOMING SOON ON ROBLOX", 1180, .66, GELB)]
+        (A[6], GES, "WHICH WORLD NEXT?" if WELT else "COMMENT AN ANIMAL", 1280, .13, GELB), (A[6] + 26, GES, "COMMENT YOUR IDEA\n+ FOLLOW" if WELT else "I'LL BUILD THE\nMOST WANTED ONE", 1100, .235, WEISS), (A[6] + 70, GES, "BUBBLE SAFARI\nCOMING FRIDAY\nJANUARY 8 ON ROBLOX" if (sys.argv[4:] or ["Magmaraptor"])[0] == "Magmaraptor" else "BUBBLE SAFARI\nCOMING SOON ON ROBLOX", 1180, .66, GELB)]
     # Ton: Musik auf dem Takt, Tippen, Ploppen je Block, Einschlaege
     SR = 44100; tmp = tempfile.mkdtemp(); musik(tmp + "/m.wav", GES, [], FPS, .5, 0, A[6] / FPS); rng = np.random.default_rng(2)
     def lade(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ar", "44100", "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
