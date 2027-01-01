@@ -60,7 +60,7 @@ if __name__ == "__main__":
     GELB, WEISS = (255, 214, 51), (255, 255, 255); w = [vb(z) for z in WECHSEL]
     TEXTE = [(-30, vb(188.25), "ONE THROW.\nALL 12 WORLDS.", 1200, .2, GELB)] + [(w[i], w[i + 1] if i < 11 else vb(201.6), f"{i + 1}/12", 430 if i < 9 else 520, .745, FARBEN[i]) for i in range(12)]
     TEXTE += [(vb(202.2), vb(204.1), "WHAT'S INSIDE?", 1120, .28, GELB), (vb(210.0), n1, "GIANT VOID BEHEMOTH", 1300, .115, WEISS), (vb(210.35), n1, "DIVINE", 600, .17, GELB)]
-    if sys.argv[4:] == ["soon"]: TEXTE += [(n1, ges, "BUBBLE SAFARI", 1080, .2, GELB), (n1, ges, "COMING SOON", 1300, .31, None), (n1 + 8, ges, "ON ROBLOX", 820, .405, WEISS), (n1 + 22, ges, "FOLLOW SO YOU\nDON'T MISS IT", 1160, .57, GELB)]
+    if sys.argv[4:] == ["soon"]: TEXTE += [(n1, ges, "BUBBLE SAFARI", 1080, .2, GELB), (n1, ges, "COMING FRIDAY", 1300, .31, None), (n1 + 8, ges, "JANUARY 8 ON ROBLOX", 1180, .405, WEISS), (n1 + 22, ges, "FOLLOW SO YOU\nDON'T MISS IT", 1160, .57, GELB)]
     else: TEXTE += [(n1, ges, "BUBBLE SAFARI", 1080, .27, GELB), (n1, ges, "OUT NOW", 1300, .39, None), (n1 + 14, ges, "ON ROBLOX", 1000, .5, WEISS)]
     d = ges / FPS; tmp = os.path.join(tempfile.mkdtemp(), "eigen.wav"); x = (np.clip(eigene_toene(d), -1, 1) * 32767).astype("<i2")
     with wave.open(tmp, "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(x.tobytes())

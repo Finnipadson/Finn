@@ -31,7 +31,7 @@ if __name__ == "__main__":
     GELB, WEISS = (255, 214, 51), (255, 255, 255)
     TEXTE = [(-30, vb(135.0), "THIS HAPPENS ONCE\nIN 1,000 THROWS", 1290, .13, GELB), (vb(136.9), vb(139.3), "DIVINE BREATH", 1240, .12, GELB), (vb(137.25), vb(139.3), "0.1% CHANCE", 860, .19, WEISS), (vb(140.1), vb(142.6), "IT FLIES THROUGH\nALL 12 WORLDS", 1240, .15, WEISS),
         (vb(149.5), vb(151.2), "WHAT'S INSIDE?", 1120, .13, GELB), (vb(156.0), n1, "CHAINED STONE LION", 1300, .085, WEISS), (vb(156.3), n1, "DIVINE", 520, .135, GELB),
-        (n1, ges, "BUBBLE SAFARI", 1080, .2, GELB), (n1, ges, "COMING SOON", 1300, .31, None), (n1 + 8, ges, "ON ROBLOX", 820, .405, WEISS), (n1 + 22, ges, "FOLLOW SO YOU\nDON'T MISS IT", 1160, .57, GELB)]
+        (n1, ges, "BUBBLE SAFARI", 1080, .2, GELB), (n1, ges, "COMING FRIDAY", 1300, .31, None), (n1 + 8, ges, "JANUARY 8 ON ROBLOX", 1180, .405, WEISS), (n1 + 22, ges, "FOLLOW SO YOU\nDON'T MISS IT", 1160, .57, GELB)]
     def lade(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-vn", "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
     N = int(ges / FPS * SR); ton = np.zeros((N, 2), np.float32); ia = lambda z: int((z - VON) * SR)
     def huelle(n, ein, aus): x = np.arange(n) / SR; return (np.clip(x / ein, 0, 1) * np.clip((n / SR - x) / aus, 0, 1))[:, None].astype(np.float32)

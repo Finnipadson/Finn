@@ -13,7 +13,7 @@
 | `4-fr-frueh-worst-pet.mp4` | Fr, 1.1. früh (Ende „COMING SOON“; `7-mi-worst-pet.mp4` = dasselbe mit „OUT NOW“) | wait for it... 🐥 #roblox #robloxgame #robloxdev #fyp |
 | `5-fr-aufloesung.mp4` | Fr, 1.1. Nachmittag/Abend, Auflösung zu `3-do-rarest.mp4` | did you get it right? 👀 #roblox #robloxgame #robloxdev #fyp |
 | `7-so-12-worlds.mp4` | So, 3.1. (erst nach dem Start, Ende „OUT NOW“) | one throw 🌌 how far can you get? #roblox #robloxgame #robloxdev #fyp |
-| `2-sa-12-worlds.mp4` | Sa, 2.1. ca. 16 Uhr (Ende „COMING SOON“ + Folgen) | one throw, 12 worlds 🌌 which one is your favorite? #roblox #robloxgame #robloxdev #fyp |
+| `2-sa-12-worlds.mp4` | Sa, 2.1. ca. 16 Uhr (Ende „COMING FRIDAY, JANUARY 8“ + Folgen) | one throw, 12 worlds 🌌 which one is your favorite? #roblox #robloxgame #robloxdev #fyp |
 | `2-sa-prompt-raptor.mp4` | Sa, 2.1. ca. 20 Uhr | comment an animal and i'll build the most wanted one 👇🦖 #roblox #robloxgame #robloxdev #fyp |
 | `3-so-rarest2.mp4` | So, 3.1. ca. 16 Uhr (0,5 s) | only one of these is divine... 1, 2 or 3? 👀 #roblox #robloxgame #robloxdev #fyp |
 | `3-so-prompt-vulkan.mp4` | So, 3.1. ca. 20 Uhr (0,9 s) | i typed a prompt and got a volcano 🌋 which world should i build next? #roblox #robloxgame #robloxdev #fyp |

@@ -42,7 +42,7 @@ if __name__ == "__main__":
         a = nr
         for w in welten: ton(dazu(welt(w, 30), 30), "zeit/vorbei.wav", .3)
         dazu(welt(letzt, lang), lang); ton(a, "kueken/tadaa.wav", .4, False)
-        text(a, 10 ** 6, "BUBBLE SAFARI", 1080, .2, GELB); text(a, 10 ** 6, "COMING SOON", 1300, .31, None); text(a + 8, 10 ** 6, "ON ROBLOX", 820, .405); text(a + 22, 10 ** 6, zeile, 1160, .57, GELB); return a
+        text(a, 10 ** 6, "BUBBLE SAFARI", 1080, .2, GELB); text(a, 10 ** 6, "COMING FRIDAY", 1300, .31, None); text(a + 8, 10 ** 6, "JANUARY 8 ON ROBLOX", 1180, .405); text(a + 22, 10 ** 6, zeile, 1160, .57, GELB); return a
     REIHE = [("donner_vorn", (1536, .37)), ("nashorn_vorn", (1536, .36)), ("krake_vorn", (1536, .44))]; NFARBE = (TUERKIS, LILA, GELB)
     def ziffern(ab, bis, versatz=10):
         for i in range(3): text(ab + versatz * i, bis, str(i + 1), 120, i * (HB + LUECKE) / H + .24 * HB / H + (.06 if i == 0 else 0), NFARBE[i], -510)
