@@ -95,7 +95,7 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [ ] Vor dem Veröffentlichen: Symbol + Bilder, Test zu zweit und am Handy
 - [ ] In Game Settings max. 4 Spieler einstellen (steht auf 60, nur 4 Grundstücke)
 - [x] TikTok-Teaser „SOON...“ + 5 weitere Videos gebaut (`BubbleSafari/Marketing/Teaser/`, Texte in `tiktok-texte.md`)
-- [ ] Geplanter Start: Samstag, 02.01.2027 (Uhrzeit offen: 10 oder 17 Uhr)
+- [ ] Geplanter Start: Freitag, 08.01.2027 (verschoben vom 02.01., um auf TikTok Reichweite aufzubauen; Plan in `Marketing/Teaser/tiktok-plan-woche.md`)
 - [ ] Name „Bubble Safari“ bleibt; vor Veröffentlichung noch kurz in der Markensuche (TMview) nachsehen
 
 ## Notizen

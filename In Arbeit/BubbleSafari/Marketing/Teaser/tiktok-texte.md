@@ -1,5 +1,7 @@
 # TikTok-Texte (zum Kopieren)
 
+**Achtung: Start auf Fr, 8.1. verschoben. Tage siehe `tiktok-plan-woche.md`, hier gelten nur die Texte.**
+
 | Video | Wann | Text |
 |---|---|---|
 | `1-di-soon-songlang-60.mp4` (Sound von vorn) oder `1-di-soon-songkurz-60.mp4` (Sound ab 5,9 s), Lied „Estilo Horizonte Diamante (Super Slowed)“ in TikTok wählen | Di, 29.12. | Something is coming to Roblox... 🫧 #roblox #robloxgame #robloxdev |
