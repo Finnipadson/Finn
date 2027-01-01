@@ -15,6 +15,16 @@
 | `7-so-12-worlds.mp4` | So, 3.1. (erst nach dem Start, Ende „OUT NOW“) | one throw 🌌 how far can you get? #roblox #robloxgame #robloxdev #fyp |
 | `2-sa-12-worlds.mp4` | Sa, 2.1. ca. 16 Uhr (Ende „COMING SOON“ + Folgen) | one throw, 12 worlds 🌌 which one is your favorite? #roblox #robloxgame #robloxdev #fyp |
 | `2-sa-prompt-raptor.mp4` | Sa, 2.1. ca. 20 Uhr | comment an animal and i'll build the most wanted one 👇🦖 #roblox #robloxgame #robloxdev #fyp |
+| `3-so-rarest2.mp4` | So, 3.1. ca. 16 Uhr (0,5 s) | only one of these is divine... 1, 2 or 3? 👀 #roblox #robloxgame #robloxdev #fyp |
+| `3-so-prompt-vulkan.mp4` | So, 3.1. ca. 20 Uhr (0,9 s) | i typed a prompt and got a volcano 🌋 which world should i build next? #roblox #robloxgame #robloxdev #fyp |
+| `4-mo-divine.mp4` | Mo, 4.1. ca. 16 Uhr (1,8 s) | 1 in 1,000 throws looks like this 😇 #roblox #robloxgame #robloxdev #fyp |
+| `4-mo-prompt-behemoth.mp4` | Mo, 4.1. ca. 20 Uhr (0,5 s) | i typed this monster 😳 which animal should i build next? #roblox #robloxgame #robloxdev #fyp |
+| `5-di-aufloesung2.mp4` | Di, 5.1. ca. 16 Uhr, Auflösung zu `3-so-rarest2.mp4` (0,3 s) | did you get it right this time? 👀 #roblox #robloxgame #robloxdev #fyp |
+| `5-di-zahlen.mp4` | Di, 5.1. ca. 20 Uhr (1,2 s). **Vorher Follower-Zahl prüfen**, sonst neu bauen | will you be player number 1? #roblox #robloxgame #robloxdev #fyp |
+| `6-mi-schatten.mp4` | Mi, 6.1. ca. 16 Uhr (0,8 s) | nobody gets the last one 🖤 #roblox #robloxgame #robloxdev #fyp |
+| `6-mi-prompt-void.mp4` | Mi, 6.1. ca. 20 Uhr (0,9 s) | one prompt, one whole world 🌌 what should i build next? #roblox #robloxgame #robloxdev #fyp |
 
+- Zeiten in Klammern ab So, 3.1. = Stelle im Video fürs Titelbild. Rochen im Schatten-Video = **Rift Ray** (Auflösung in die Kommentare, erst am nächsten Tag).
+- „Ehrliche Zahlen“ mit neuen Zahlen: `python kurz_bauen.py zahlen Aufnahmen <FredokaOne.ttf> 5-di-zahlen.mp4 <Follower> <Spieler>`.
 - „Tomorrow“ erst posten, wenn die Tests geklappt haben. „Out now“ erst, wenn das Spiel wirklich öffentlich ist.
 - Eigene Musik beim Hochladen auf 0 stellen, wenn ein TikTok-Sound darüber soll.
