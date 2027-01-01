@@ -262,9 +262,12 @@ local function ablauf(zone, schnell)
 		return l
 	end
 	if zone == "cosmic" then -- feste Zeiten, passend zu Cosmic.lua und zur Tonspur
-		return mitAbschuss({ art = "cosmic", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 5, ende = 5.45, bilder = {
+		local l = mitAbschuss({ art = "cosmic", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 5, ende = 5.45, bilder = {
 			{ 0, WARTE }, { 0.07, HOCH }, { 0.14, N_PUST }, { 0.22, N_PUST }, { 0.36, C_NEIG }, { 0.58, C_NEIG }, { 0.82, C_WEICH }, { 0.92, C_WEICH }, { 1.1, C_HAND }, { 1.32, C_HAND }, { 1.52, C_STEMM }, { 1.86, C_STEMM }, { 2.12, C_ZUG }, { 2.38, C_HEB },
 			{ 2.62, C_SCHWEB }, { 2.98, C_WEIT }, { 3.1, C_WEIT }, { 3.28, C_ATEM }, { 3.4, C_ATEM }, { 3.47, C_KNALL, "raus" }, { 3.8, C_KNALL }, { 4.12, C_WUNDER }, { 4.3, C_WUNDER }, { 4.66, C_BLICK }, { 4.86, C_LAND, "rein" }, { 5.05, C_STEH } } }, 5.75, 0.55, C_STEH, 0.95)
+		for _, b in l.bilder do b[1] = FlugDaten.cosmicEcht(b[1]) end -- gedehnter Ablauf, siehe FlugDaten.DEHNUNG_COSMIC
+		for _, n in { "luft", "pust", "loesen", "flug", "ende", "abschuss", "schluss" } do l[n] = FlugDaten.cosmicEcht(l[n]) end
+		return l
 	end
 	if zone == "tornado" then -- feste Zeiten, passend zu Tornado.lua und zur Tonspur
 		return mitAbschuss({ art = "tornado", luft = 0.08, pust = 0.1, loesen = 3.4, flug = 4, ende = 4.45, bilder = {

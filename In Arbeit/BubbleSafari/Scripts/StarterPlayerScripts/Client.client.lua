@@ -18,7 +18,7 @@ task.spawn(require(RS:WaitForChild("FlugTon")).laden)
 task.spawn(require(RS:WaitForChild("PusteTon")).laden)
 local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, res.spezial): Modul, Text, Farbe
 	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
-	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", farbe = Color3.fromRGB(205, 160, 255) },
+	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", textDauer = 1.9, farbe = Color3.fromRGB(205, 160, 255) },
 	tornado = { modul = "Tornado", text = "BUBBLE TORNADO!", farbe = Color3.fromRGB(140, 240, 235) },
 	divine = { modul = "Divine", text = "DIVINE BREATH!", farbe = Color3.fromRGB(255, 222, 120) },
 }
@@ -1208,6 +1208,7 @@ local function pusteAnimation(res)
 			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
 			local schrift = grosserText(spezial.text, res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", spezial.farbe)
 			schrift.Parent.Position = UDim2.fromScale(0.5, 0.03) -- ganz oben, damit die Blase frei bleibt
+			if spezial.textDauer then task.delay(spezial.textDauer, function() if schrift.Parent then schrift.Parent.Visible = false end end) end -- weg, bevor im Flug die Glueck-Anzeige an derselben Stelle steht
 			if episch then konfetti() end
 		end }
 		local b, i, z = modul.eigen(o)

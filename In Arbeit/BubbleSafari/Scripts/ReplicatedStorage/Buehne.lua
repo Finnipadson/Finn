@@ -89,7 +89,7 @@ end
 
 -- o = { figur, blase, innen, ordner, cam, kameraNeu = function(pos, flieger) -> function(pos, vorne) (FlugKamera), flug = function(lauf, ab, los) -> FlugRegler, beiKnall = function, weg = BillboardGui, tor = Part (beides solange ausgeblendet) }
 -- p = Regieplan: art, modul, knall, ende, flug, textAb, kamera (Liste), ruhe (ein fester Kamerastand), wackeln(t), stimmung(t, e, farbe), leise(t) = Lautstaerke der Umgebung, torWeg = { von, bis }, hudAb = Zeit, ab der die Anzeigen verschwinden (erst wenn etwas Seltsames passiert),
---     impact = { helle Farbe, dunkle Farbe }, start(e, o), flugBild(e, a, pos), flugKamera = { zurueck, hoch, voraus }, spaetZurueck = Tor und Schild erst nach und nach wieder zeigen
+--     impact = { helle Farbe, dunkle Farbe }, schatten = Sekunden, die die Figur nach dem Knall schwarz bleibt, start(e, o), flugBild(e, a, pos), flugKamera = { zurueck, hoch, voraus }, spaetZurueck = Tor und Schild erst nach und nach wieder zeigen
 function B.eigen(o, p)
 	local cam, figur = o.cam, o.figur
 	local fov = cam.FieldOfView
@@ -130,7 +130,7 @@ function B.eigen(o, p)
 			local k = if ruhig then p.ruhe else fahrt(t)
 			local w = math.rad(k[2])
 			local sicht = cam.ViewportSize
-			local eng = if p.eng then math.clamp(1.25 / (sicht.X / sicht.Y), 1, 1.7) else 1 -- Handy hochkant: weiter weg
+			local eng = if p.eng then math.clamp(1.25 / (sicht.X / sicht.Y), 1, if type(p.eng) == "number" then p.eng else 1.7) else 1 -- Handy hochkant: weiter weg
 			local hub = Vector3.yAxis * (figur.hub or 0) * 0.8 -- schwebt die Figur, geht die Kamera mit
 			local cf = CFrame.lookAt(basis + hub + (rechts * math.sin(w) + vorne * math.cos(w)) * k[3] * eng + Vector3.yAxis * k[4], basis + hub + vorne * k[5] + Vector3.yAxis * k[6]) * CFrame.Angles(0, 0, math.rad(k[7]))
 			cf = start:Lerp(cf, weich(stufe(t, 0, 0.42)))
@@ -146,9 +146,11 @@ function B.eigen(o, p)
 			-- Impact-Bild: erst hell mit dunkler Figur, dann umgekehrt, zusammen etwa eine Zehntelsekunde
 			local a = t - p.knall
 			local an = a >= 0 and a < 0.1 and not wenig
-			bild.Enabled = an
+			local nach = p.schatten and a >= 0.1 and a < p.schatten and not wenig -- danach bleibt die Figur noch kurz ein schwarzer Schattenriss vor dem Licht
+			bild.Enabled = an or nach == true
+			if nach then bild.FillColor, bild.OutlineTransparency, bild.FillTransparency = Color3.fromRGB(8, 2, 22), 1, weich(stufe(a, p.schatten * 0.5, p.schatten)) end
 			if an then
-				local erst = a < 0.05
+				local erst = a < 0.05 or p.schatten ~= nil
 				farbe.Saturation, farbe.Contrast = -0.85, if erst then 0.75 else 0.5
 				farbe.Brightness = if erst then 0.12 else -0.12
 				farbe.TintColor = if erst then p.impact[1] else p.impact[1]:Lerp(p.impact[2], 0.45)

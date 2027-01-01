@@ -2,11 +2,13 @@
 -- Koerperbewegung: PusteFigur (Art "cosmic"). Hier: schwarzes Loch, Sternenstroeme, Sternenkarte, Urknall, Galaxie, Ton und beim eigenen Spieler die Kamera.
 -- Laeuft nur lokal. Eigener Spieler: Cosmic.eigen(o) (wartet, gibt blase, innen, position zurueck). Mitspieler: Cosmic.neu(o) + :schritt(t) + :weg().
 -- Die Galaxie (Cosmic.galaxie) haengt an der Blase, folgt ihr allein durch Flug und Landung und verschwindet mit ihr. Attribut "Sicht" (0..1) an der Blase macht sie blasser.
--- Texturen: UI/cosmic_bauen.py, Tonspur: UI/spezialton.py, Kamera und Regie: Buehne. Alle Zeiten in Sekunden ab lauf.start und passend zur Tonspur (nicht einzeln verschieben!).
+-- Texturen: UI/cosmic_bauen.py, Tonspur: UI/cosmic2_ton.py, grosse Kulisse beim eigenen Spieler: Weltall.lua, Kamera und Regie: Buehne. Alle Zeiten in Sekunden ab lauf.start und passend zur Tonspur (nicht einzeln verschieben!).
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local Buehne = require(script.Parent:WaitForChild("Buehne"))
 local Overcharge = require(script.Parent:WaitForChild("Overcharge"))
+local FlugDaten = require(script.Parent:WaitForChild("FlugDaten"))
+local Weltall = require(script.Parent:WaitForChild("Weltall"))
 local H = Overcharge.H
 local stufe, weich, raus, zahlen, neu, teil, funken = H.stufe, H.weich, H.raus, H.zahlen, H.neu, H.teil, H.funken
 local C = {}
@@ -14,15 +16,16 @@ C.__index = C
 C.GROESSE = 9.5 -- Durchmesser der Blase (normal im Flug 7)
 local T = { punkt = 0.2, blinzel = 0.38, spiegel = 0.47, wandel = 0.6, loch = 1.4, still = 2.42, hinein = 2.85, weiss = 3.1, atem = 3.15, knall = 3.4, stabil = 4.1, stern = 4.16, klang = 4.58, heim = 4.65, ring = 4.86, ende = 5, flug = 5.75 }
 C.T = T
+C.uhr = FlugDaten.cosmicUhr -- schritt(t) rechnet in den Zeiten dieser Tabelle, der Ablauf laeuft gedehnt (FlugDaten.DEHNUNG_COSMIC)
 local A = Overcharge.BILD
 local BILD = {
 	glanz = A.glanz, linie = A.linie, luft = A.luft, film = A.film, rand = A.rand, welle = A.welle, strich = A.strich,
-	arme = "rbxassetid://87869944725974", gasnebel = "rbxassetid://98278430809345", sterne = "rbxassetid://85978712920438", stern = "rbxassetid://94927191036734", nebel = "rbxassetid://80451524481110",
+	arme = "rbxassetid://115258146983138", gasnebel = "rbxassetid://98278430809345", sterne = "rbxassetid://85978712920438", stern = "rbxassetid://94927191036734", nebel = "rbxassetid://80451524481110",
 	glutring = "rbxassetid://80045602796914", saturn = "rbxassetid://102603252390990", tiefe = "rbxassetid://95701187161923", staub1 = "rbxassetid://101304339235511", staub2 = "rbxassetid://132793709170619",
 	karte1 = "rbxassetid://127463596100318", karte2 = "rbxassetid://140600564989879", karte3 = "rbxassetid://130830331045085",
 }
 local da = {} -- [name] = true: Bild ist geladen (Strahlen ohne Bild waeren weisse Flaechen)
-local TON = "rbxassetid://124880951843543"
+local TON = "rbxassetid://87980082973133"
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 local WEISS, VIOLETT, BLAU, MAGENTA, GOLD = rgb(255, 255, 255), rgb(170, 95, 255), rgb(95, 150, 255), rgb(255, 95, 215), rgb(255, 225, 165)
 local rng = Random.new()
@@ -247,6 +250,8 @@ function C.neu(o)
 	self.kern0 = self.basis + self.vorne * 2.7 - Vector3.yAxis * 0.1
 	self.halter = teil(self.ordner, { Name = "Halter", CFrame = CFrame.new(self.basis) }) -- alles haengt relativ zum Kopfpunkt
 	local h = self.halter
+	self.gross = self.eigen -- eigener Spieler: das Loch oeffnet sich riesig vor dem Deck (Weltall.lua), die kleinen Teile um den Kopf entfallen
+	self.kernZiel = Weltall.lochOrt(Vector3.new(hrp.Position.X, hrp.Position.Y - 2.7, hrp.Position.Z), self.vorne) - self.basis
 	local viel = if self.eigen then 1 else 0.5
 	self.viel = viel
 	local blick = (self.rechts * 0.95 + self.vorne * -0.1).Unit
@@ -390,11 +395,15 @@ function C:schritt(t)
 	local schweb = self.schweb
 	local kern = self.kern0 - self.basis + Vector3.yAxis * schweb -- relativ zum Halter
 	local ladung = stufe(t, T.loch, T.still)
+	local klein1 = if self.gross then 0 else 1
+	local kernNah = kern -- Platz vor dem Ring, dort endet die fertige Blase
+	if self.gross then kern = kern:Lerp(self.kernZiel, weich(stufe(t, 0.8, 1.38))) + Vector3.yAxis * 2.5 * math.sin(math.pi * stufe(t, 0.8, 1.38)) end
 	local hinein = weich(stufe(t, T.hinein, T.weiss - 0.02)) -- alles faellt in den Kern
 	local licht = if self.wenig then 0.3 else 1
 	if not self.getan.ton and self.ton.IsLoaded and t < T.hinein then
 		self.getan.ton = true
-		if math.abs(self.ton.TimePosition - t) > 0.04 then self.ton.TimePosition = t end
+		local echt = FlugDaten.cosmicEcht(t)
+		if math.abs(self.ton.TimePosition - echt) > 0.04 then self.ton.TimePosition = echt end
 	end
 	self.figur.film.Transparency = if t < 0.1 then 0.45 else 1
 
@@ -434,7 +443,7 @@ function C:schritt(t)
 		s(hand.Position - self.basis + Vector3.new(math.cos(w) * 0.42, 0.2 + 0.28 * math.sin(w * 1.3 + i), math.sin(w) * 0.42), 0.42 * (0.75 + 0.35 * math.sin(z * 9 + i * 2)), an, oben)
 	end
 	-- Schwarzes Loch mit Gluthring, Ringe der Raumverzerrung ziehen sich darum zusammen
-	local lochGr = 1.95 * weich(stufe(t, 1.3, 2.25)) * (1 - hinein) * (1 + 0.03 * math.sin(z * 40))
+	local lochGr = klein1 * 1.95 * weich(stufe(t, 1.3, 2.25)) * (1 - hinein) * (1 + 0.03 * math.sin(z * 40))
 	self.loch.Size = Vector3.one * math.max(0.05, lochGr)
 	self.loch.CFrame = CFrame.new(self.basis + kern)
 	self.loch.Transparency = if lochGr > 0.06 then 0 else 1
@@ -442,14 +451,14 @@ function C:schritt(t)
 	local drehung = -(4 * z + 6 * math.max(0, z - 1.3) ^ 2)
 	self.glut[1](CFrame.lookAt(kern, kern + zurKamera) * CFrame.Angles(math.rad(90), 0, 0) * CFrame.Angles(0, drehung, 0), lochGr * 2.65, glutSicht)
 	self.glut[2](CFrame.new(kern) * CFrame.lookAt(Vector3.zero, zurKamera) * CFrame.Angles(math.rad(14), 0, math.rad(18)) * CFrame.Angles(0, drehung * 0.8, 0), lochGr * 4.6, glutSicht * 0.9)
-	local raum = Buehne.fenster(t, 1.45, 1.95, 2.95, T.weiss)
+	local raum = klein1 * Buehne.fenster(t, 1.45, 1.95, 2.95, T.weiss)
 	for i, r in self.raumringe do
 		local x = (z * 0.8 + i / #self.raumringe) % 1
 		r(kern, (1.8 + 8.5 * (1 - x) ^ 1.4) * (1 - 0.95 * hinein), 0.42 * math.sin(x * math.pi) * raum, oben)
 	end
 	for i, s in self.sternbilder do
 		local ort = -self.rechts * 11 + self.vorne * (i * 7.5 - 11) + Vector3.yAxis * (3.2 + (i % 2) * 2.6)
-		s(CFrame.lookAt(ort:Lerp(kern, hinein), ort:Lerp(kern, hinein) + self.rechts) * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.Angles(0, z * 0.12 * (if i == 2 then -1 else 1), 0), (10 + i) * (1 - 0.9 * hinein), 0.75 * Buehne.fenster(t, 1.45 + i * 0.12, 1.9 + i * 0.12, 3, T.weiss))
+		s(CFrame.lookAt(ort:Lerp(kern, hinein), ort:Lerp(kern, hinein) + self.rechts) * CFrame.Angles(math.rad(-90), 0, 0) * CFrame.Angles(0, z * 0.12 * (if i == 2 then -1 else 1), 0), (10 + i) * (1 - 0.9 * hinein), klein1 * 0.75 * Buehne.fenster(t, 1.45 + i * 0.12, 1.9 + i * 0.12, 3, T.weiss))
 	end
 
 	-- Sternenkarte am Boden: Ringe gegeneinander, steht mit der Zeit still, loest sich zum Schluss auf
@@ -465,13 +474,13 @@ function C:schritt(t)
 	self.landring(mitteB * CFrame.new(0, 0.12, 0), 2 + 12 * raus(landring), if landring > 0 then (1 - landring) ^ 1.2 else 0) -- letzter Ring unter den Fuessen
 
 	-- Nebel: bildet sich, faellt in den Kern, kommt nach dem Knall weit und duenn zurueck
-	local ns = 0.38 * weich(stufe(t, 1, 1.9)) * (1 - stufe(t, T.weiss - 0.08, T.weiss))
+	local ns = klein1 * 0.38 * weich(stufe(t, 1, 1.9)) * (1 - stufe(t, T.weiss - 0.08, T.weiss))
 	local nach = stufe(t, T.knall, T.knall + 0.7)
 	for i, n in self.wolken do
 		local w = n.w + z * n.v
 		local ort = Vector3.new(math.cos(w) * n.r, n.y + 0.3 * math.sin(z + i), math.sin(w) * n.r)
 		if vorKnall then n.setz(ort:Lerp(kern, hinein), n.d * (1 - 0.92 * hinein), ns, oben)
-		else n.setz(kern:Lerp(Vector3.new(math.cos(w) * n.r * 2.1, n.y, math.sin(w) * n.r * 2.1), raus(nach)), n.d * (0.4 + 1.1 * raus(nach)), 0.25 * stufe(t, T.knall, T.knall + 0.15) * (1 - weich(stufe(t, 4.2, 4.95))), oben) end
+		else n.setz(kern:Lerp(Vector3.new(math.cos(w) * n.r * 2.1, n.y, math.sin(w) * n.r * 2.1), raus(nach)), n.d * (0.4 + 1.1 * raus(nach)), klein1 * 0.25 * stufe(t, T.knall, T.knall + 0.15) * (1 - weich(stufe(t, 4.2, 4.95))), oben) end
 	end
 	-- Splitter und Steine: steigen auf, werden herangezogen, stehen still, werden weggedrueckt und loesen sich am Ende in Sternenstaub auf
 	self.splitterW += dt * gang * (0.7 + 1.5 * ladung)
@@ -481,11 +490,11 @@ function C:schritt(t)
 		local w = s.w + self.splitterW * s.v
 		local r = s.r - 1.1 * ladung ^ 2 * (1 - druck) + 1.6 * druck
 		local weg = stufe(t, 4.55 + i * 0.025, 4.7 + i * 0.025)
-		local gr = stufe(t, s.ab, s.ab + 0.2) * (1 - weg)
+		local gr = klein1 * stufe(t, s.ab, s.ab + 0.2) * (1 - weg)
 		s.teil.Transparency = if gr > 0.02 then 0 else 1
 		s.teil.Size = s.gr * math.max(0.05, gr)
 		s.teil.CFrame = CFrame.new(self.basis.X + math.cos(w) * r, self.boden + 0.1 + s.y * hoch + 0.15 * math.sin(z * 2 + i) * hoch, self.basis.Z + math.sin(w) * r) * s.dreh * CFrame.Angles(self.splitterW * 1.3, self.splitterW * 0.9, 0)
-		if weg > 0 then self:einmal("splitter" .. i, t, 0, function() self.staubort.Position = s.teil.Position - self.basis self.staubwolke:Emit(5) end) end
+		if weg > 0 and not self.gross then self:einmal("splitter" .. i, t, 0, function() self.staubort.Position = s.teil.Position - self.basis self.staubwolke:Emit(5) end) end
 	end
 
 	-- Einstroemen: Sterne laufen auf der kosmischen Uhr und bleiben deshalb mitten auf ihrer Bahn stehen
@@ -508,7 +517,7 @@ function C:schritt(t)
 			s.trail.Enabled = false
 		end
 	end
-	local zug = weich(stufe(t, T.loch - 0.1, 1.95)) * (1 - stufe(t, 2.92, T.weiss - 0.03))
+	local zug = klein1 * weich(stufe(t, T.loch - 0.1, 1.95)) * (1 - stufe(t, 2.92, T.weiss - 0.03))
 	for _, b in self.stroeme do
 		b.beam.Enabled = da.luft == true and zug > 0.02
 		if b.beam.Enabled then
@@ -533,8 +542,9 @@ function C:schritt(t)
 	local a = t - T.knall
 	if a > 0 then
 		local d, e = C.blasenform(t)
-		local mitte = self.basis + kern + self.vorne * (d / 2 + 0.8 * raus(stufe(a, 0, 1.2))) + Vector3.yAxis * ((1.1 - schweb) * weich(stufe(a, 0.2, 1)))
+		local mitte = self.basis + kernNah + self.vorne * (d / 2 + 0.8 * raus(stufe(a, 0, 1.2))) + Vector3.yAxis * ((1.1 - schweb) * weich(stufe(a, 0.2, 1)))
 		mitte = Vector3.new(mitte.X, math.max(mitte.Y, self.boden + d / 2 + 0.6) + 0.15 * math.sin(math.max(0, t - T.stabil) * 2.2), mitte.Z)
+		if self.gross then mitte = (self.basis + self.kernZiel):Lerp(mitte, weich(stufe(a, 0.12, 0.95))) end -- entsteht im Loch und schwebt dann heran
 		if self.fest then mitte = self.fest end
 		self.mitte = mitte
 		self.blase.Size = Vector3.new(d * (1 - e * 0.45), d * (1 - e * 0.45), d * (1 + e))
@@ -611,30 +621,34 @@ end
 -- ---------- Eigener Spieler: Kamera, Farben, Umgebungston (Ablauf in Buehne.eigen) ----------
 -- { Zeit, Winkel (0 = von vorn, 90 = von rechts), Abstand, hoch, Blick nach vorn, Blick nach oben, Neigung, Blickfeld }. Seitlich unter 12.8, sonst steckt die Kamera in der Laterne
 local KAMERA = {
-	{ 0, 74, 11.2, 1, 2, -2, 0, 0 }, { 0.32, 70, 7.4, 0.3, 1.8, -0.5, 0, -5 }, { 0.6, 66, 6.8, 0.2, 1.8, -0.3, 0, -6 }, { 1, 50, 8, -0.3, 1.6, -0.5, -2, -4 }, { 1.4, 40, 10, -0.9, 1.5, -0.7, -4, -1 }, { 1.95, 56, 11.4, -1.2, 1.5, -0.4, -9, 2 }, { 2.4, 76, 10, -0.5, 1.7, 0.1, -10, 0 },
-	{ 2.72, 48, 5.6, 0.4, 1, 0, -5, -5 }, { 3.08, 66, 5.8, 0.3, 2.1, 0, -1, -10 }, { 3.3, 74, 5.2, 0.2, 2.3, 0, 0, -15 }, { 3.4, 75, 5, 0.2, 2.3, 0, 0, -17 },
-	{ 3.58, 80, 12.7, 0.5, 5.3, 0.4, 3, 15 }, { 4.1, 88, 12.4, 0.6, 5.6, 0.3, 0, 7 }, { 4.62, 103, 12, 2.2, 5.9, 0.6, -2, 4 }, { 5, 104, 11.8, 2, 5.9, 0.5, 0, 0 },
+	{ 0, 74, 11.2, 1, 2, -2, 0, 0 }, { 0.3, 84, 8, 0.4, 1.8, -0.4, 0, -5 }, { 0.6, 122, 9, -0.6, 4, 2.2, 0, 4 }, { 1, 154, 11, -2.2, 8, 7.5, -3, 12 }, { 1.4, 156, 12, -2.4, 9, 7, -3, 12 }, { 1.95, 138, 14.5, -1.6, 9, 4.6, -5, 11 }, { 2.42, 165, 14, -2.9, 10, 5.4, -6, 15 },
+	{ 2.72, 173, 13, -2.8, 10, 5.4, -3, 11 }, { 3.08, 177, 11, -2.2, 10, 5.2, 0, 5 }, { 3.4, 179, 10, -2, 10, 5, 0, 0 },
+	{ 3.56, 177, 17, -2.9, 10, 5.6, 3, 17 }, { 4.1, 150, 16, -2, 8, 4.6, 0, 13 }, { 4.62, 135, 14.4, 0, 6, 3.4, -2, 10 }, { 5, 131, 14, 0.4, 5.4, 3.1, 0, 8 },
 }
 function C.eigen(o)
-	local amb, draussen = Lighting.Ambient, Lighting.OutdoorAmbient
 	return Buehne.eigen(o, {
-		art = "cosmic", modul = C, knall = T.knall, ende = T.ende, flug = T.flug, textAb = T.knall + 0.75, kamera = KAMERA, ruhe = { 0, 84, 12.6, 1, 3.4, -0.2, 0, 9 },
-		impact = { rgb(238, 225, 255), rgb(40, 8, 100) }, torWeg = { 0.25, 0.55 }, hudAb = 0.44, flugKamera = { 24, 9, 14 }, spaetZurueck = true,
+		art = "cosmic", modul = C, knall = T.knall, ende = T.ende, flug = T.flug, textAb = T.knall + 0.75, kamera = KAMERA, ruhe = { 0, 150, 15.5, -1.4, 8, 4, 0, 12 }, uhr = C.uhr, eng = 1.25,
+		impact = { rgb(238, 225, 255), rgb(14, 2, 40) }, schatten = 0.5, torWeg = { 0.25, 0.55 }, hudAb = 0.44, flugKamera = { 24, 9, 14 }, spaetZurueck = true,
 		leise = function(t) return 1 - 0.88 * Buehne.fenster(t, 0.45, 1, 4.6, 5) end,
 		wackeln = function(t)
-			if t >= T.knall then return 0.55 * math.exp(-(t - T.knall) * 5.5) end
-			return 0.05 * stufe(t, 1.6, T.still) ^ 1.5 * (1 - stufe(t, T.still, T.still + 0.05)) + 0.04 * Buehne.fenster(t, T.hinein, 2.95, 3.05, T.weiss)
+			local stoss = if o.all then o.all.wack else 0
+			if t >= T.knall then return 0.7 * math.exp(-(t - T.knall) * 5) end
+			return stoss + 0.06 * stufe(t, 1.6, T.still) ^ 1.5 * (1 - stufe(t, T.still, T.still + 0.05)) + 0.04 * Buehne.fenster(t, T.hinein, 2.95, 3.05, T.weiss)
 		end,
-		start = function(e) e.galaxie.frei = false end,
-		-- Umgebung verliert langsam ihre Farbe, wird dunkelviolett; kurz vor dem Urknall ist alles fast schwarz
+		start = function(e, _, lauf)
+			e.galaxie.frei = false
+			local E = FlugDaten.cosmicEcht
+			o.all = Weltall.neu({ hrp = o.figur.hrp, cam = o.cam, ordner = o.ordner, start = lauf.start, mitte = function() return e.mitte, e.blase.Size.Y end },
+				{ wandel = E(T.wandel), loch = E(T.loch), still = E(T.still), hinein = E(T.hinein), weiss = E(T.weiss), knall = E(T.knall), stabil = E(T.stabil), ende = E(T.ende), flug = E(T.flug) })
+		end,
+		-- Licht und Himmel macht Weltall; hier nur der letzte dunkle Atemzug vor dem Urknall
 		stimmung = function(t, _, farbe, licht)
-			local ruhe = Buehne.fenster(t, 0.55, 1.4, T.heim - 0.05, T.ende)
-			local tief = if t < T.knall then weich(stufe(t, T.loch, 2.3)) * 0.5 + weich(stufe(t, 2.95, 3.2)) * 0.95 else 0.5 * (1 - weich(stufe(t, 4.5, T.ende)))
-			local hell = if t < T.knall then 0 else 0.3 * math.exp(-(t - T.knall) * 8) * licht
-			farbe.Brightness = -0.08 * ruhe - 0.22 * tief + hell
-			farbe.Contrast, farbe.Saturation = 0.05 * ruhe + 0.08 * tief, (if t < T.knall then -0.55 else -0.55 + 0.4 * stufe(t, T.knall, T.knall + 0.3)) * ruhe
-			farbe.TintColor = WEISS:Lerp(rgb(196, 176, 255), ruhe)
-			Lighting.Ambient, Lighting.OutdoorAmbient = amb:Lerp(rgb(52, 40, 110), ruhe * 0.85), draussen:Lerp(rgb(70, 52, 150), ruhe * 0.85)
+			local tief = if t < T.knall then weich(stufe(t, 2.95, 3.2)) else 0
+			local hell = if t < T.knall then 0 else 0.22 * math.exp(-(t - T.knall) * 8) * licht
+			local an = Buehne.fenster(t, T.wandel, 1.3, T.heim, T.ende)
+			farbe.Brightness = -0.2 * tief + hell
+			farbe.Contrast, farbe.Saturation = 0.08 * an + 0.06 * tief, 0.1 * an
+			farbe.TintColor = WEISS:Lerp(rgb(238, 226, 255), an)
 		end,
 		flugBild = function(e) e.galaxie.frei = true end,
 	})
@@ -642,6 +656,6 @@ end
 
 C.BILD, C.da = BILD, da -- fuer FlugTeile
 -- Bilder und Ton vorab laden (siehe Overcharge.lua)
-function C.laden() H.vorladen(BILD, da, TON) end
+function C.laden() task.spawn(Weltall.laden) H.vorladen(BILD, da, TON) end
 
 return C

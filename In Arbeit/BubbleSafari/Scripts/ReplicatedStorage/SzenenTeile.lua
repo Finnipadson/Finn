@@ -158,6 +158,7 @@ function T.neu(name, eltern, bilder)
 		e.Parent = eltern
 		return e
 	end
+	s.bereit = bereit
 	function s.weg() s.ordner:Destroy() gui:Destroy() end
 	return s
 end
