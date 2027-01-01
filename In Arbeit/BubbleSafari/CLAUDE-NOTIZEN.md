@@ -234,7 +234,7 @@ Biome 1–6 bleiben freundlich (Wiese, Pilzwald, Sumpf, Wüste, Schnee, Kristall
 - Test: `FlugTest` = `normal ganz 1 90 <Zähler> max|perfekt|gut|schwach [schnell]`; echtes Pusten: Attribut `TestZeiger` 0.5 (MAX) / 0.56 (PERFEKT) + Taste E auf der Linie.
 - Getestet: alle vier Treffer, Schnellmodus, hochkant iPhone-16-Pro-Simulator (60 Bilder/s, längstes 32,5 ms am PC), ruhige Kamera + wenig Blitz, Tod mitten drin, voller Durchlauf bis zur Enthüllung. OFFEN: echtes Handy, zwei echte Spieler, Ton nach Gehör.
 - Place-Version 349 gespeichert, nicht veröffentlicht.
-- OVERCHARGE ist groß umgebaut (29.12.2026, siehe unten). Als Nächstes geplant: TORNADO, COSMIC, DIVINE (evtl. als Update nach dem Start).
+- OVERCHARGE ist groß umgebaut (29.12.2026, siehe unten). Als Nächstes (1.1.2027): COSMIC und DIVINE in gleicher Größe, Bild-Aufträge in `Konzepte/blasen-cosmic/` und `blasen-divine/` (je `prompt.txt` + 3 Vorlagen, 7 Bilder), danach die Videos „12 Worlds“ (Cosmic) und „Divine Breath“ neu aufnehmen. TORNADO offen.
 
 ## Regie der Spezialanimationen: `Buehne.lua` (22.12.2026, Überarbeitung von OVERCHARGE, TORNADO, COSMIC)
 - `ReplicatedStorage/Buehne.lua` steuert für den eigenen Spieler Kamera (Liste `KAMERA`: Zeit, Winkel, Abstand, hoch, Blick vor/hoch, Neigung, Blickfeld; ein Eintrag muss genau bei `knall` liegen), Schattenriss-Bild beim Knall, leise Umgebung, HUD aus, Tor weg, Aufräumen, Übergabe an den Flug. Jede Animation gibt in `eigen(o)` nur einen Plan mit. DIVINE BREATH nutzt die Bühne NICHT und blieb unverändert.
