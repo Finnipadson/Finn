@@ -140,7 +140,7 @@ function M.neu(o, z)
 	end
 
 	-- Samen
-	local samen, samenhof, stern = s.flaeche("samen", nil, 0.3, 1.5), s.flaeche("schein", GOLD, 1, 1.4), s.flaeche("schein", HELL, 1, 2.4)
+	local samen, samenhof, stern, stern2 = s.flaeche("samen", nil, 0.3, 1.5), s.flaeche("schein", GOLD, 1, 1.4), s.flaeche("schein", HELL, 1, 2.4), s.flaeche("schein", HELL, 1, 2.4)
 	local auf = { s.flaeche("welle", GOLD, 0.8, 1.8), s.flaeche("welle", GOLD, 0.8, 2), s.flaeche("welle", HELL, 0.8, 1.5) }
 
 	-- Wurzeln: Ketten aus kurzen Stuecken, die dem Boden folgen
@@ -288,7 +288,9 @@ function M.neu(o, z)
 		zeig(samen, sort, sg, sg, sda, 0.25 * math.sin(t * 3))
 		zeig(samenhof, sort - cf.LookVector * 3, sg * 3.4, sg * 3.4, 0.4 * sda * (0.7 + 0.3 * math.sin(t * 9)))
 		local kurz = math.exp(-((t - z.wurzel - 0.03) / 0.16) ^ 2)
-		zeig(stern, S + HOCH * 1.5 - cf.LookVector * 9 + HOCH * 1.5, 30 * kurz, 30 * kurz, (if wenig then 0.3 else 0.85) * kurz)
+		local hell0 = (if wenig then 0.3 else 0.85) * kurz
+		s.zeig(stern, C(S + HOCH * 0.7) * W(-math.pi / 2, 0, 0), 44 * kurz, 44 * kurz, hell0) -- liegt am Boden
+		zeig(stern2, S + HOCH * 1, 20 * kurz, 20 * kurz, hell0) -- steht im Lichtfleck, darum sieht man keine Kante
 		for i, k in auf do
 			local x = math.clamp((t - z.wurzel - 0.07 * (i - 1)) / 1, 0, 1)
 			local d = 90 * (1 - (1 - x) ^ 2.4)
