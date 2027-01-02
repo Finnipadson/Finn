@@ -1,0 +1,56 @@
+You are the lead concept artist for a short, epic "ultra rare" animation in my Roblox game "Bubble Safari". You will create a series of 7 separate images: 5 film frames that tell the animation in order, and 2 asset sheets that I use to build it. I rebuild everything by hand in 3D from your images, so clarity, consistency and readable shapes matter as much as beauty.
+
+HOW TO WORK
+- Create exactly ONE image per message, never a collage or a grid of several frames.
+- Start with IMAGE 1 now. When I write "next", create the next image. When I write "redo" with a comment, create the same image again with that change only.
+- All images show the same player, the same wooden deck, the same meadow, the same golden tree and the same bubble. Look back at your earlier images before you draw a new one.
+- Format: 16:9 landscape, highest resolution you can make.
+
+ATTACHED PICTURES
+- Picture 1 is a real screenshot of my game: the player. Copy him exactly: simple blocky Roblox figure, spiky red hair, dark blue hoodie, dark jeans, white skin, holding a yellow block bubble wand (a stick with a ring).
+- Picture 2 is a real screenshot of the place: wooden deck with a golden pattern strip, wooden fence, green meadow valley between high grassy block walls with trees. Keep this place recognisable in every frame that plays on the ground.
+
+STORY
+The player blows into his wand, and one single tiny bubble with a seed of light inside drifts out and sinks into the meadow. For a moment nothing happens. Then the whole valley glows from below, golden roots race through the ground, and a colossal tree of light bursts out of the earth. It catches the player on one of its branches and carries him up, faster and faster, straight through the clouds. High above the world its crown unfolds in the first light of the morning. The player blows once more, and all blossoms of the tree give their light to one single perfect bubble.
+Feeling: pure wonder, goosebumps, huge, warm, alive. This is the rarest moment in the whole game, one in a thousand. Never kitschy, never cute.
+
+STYLE FOR EVERY IMAGE
+- Stylised 3D game render in a premium blocky toy style: everything solid is built from chunky boxes, wedges and angled blocks with crisp edges and flat faces. No tiny voxel noise, no smooth clay look, no photo realism, no painterly brush strokes.
+- Light, clouds, petals and glow are soft and cinematic and form a strong contrast to the hard blocks.
+- One very strong main light, deep but still colourful shadows, bright rim light around the player.
+- Clear depth in three layers: something dark and close to the lens, the player in the middle, a huge background. The player is small, the event is gigantic.
+- Colours: warm gold #FFC83C, pale sunlight #FFF3C4, white-hot #FFFFFF only in the very centre of light, deep teal night #0F3B4A and dark blue #16244F for the surroundings, rose pink #FF9EC4 only for the blossoms. The picture must NOT be yellow everywhere: gold shines because the surroundings are dark.
+- One clear focal point per image, readable within half a second on a small phone. Keep the most important things inside the middle 60 percent of the picture so that a tall phone crop still works.
+
+FIXED DESIGNS, IDENTICAL IN EVERY IMAGE
+- THE TREE: a gigantic ancient tree, as tall as a mountain. The trunk is twisted from five thick angular strands of pale ivory wood, and between the strands runs liquid golden light like glowing veins. Long strong branches built from straight angular pieces with clear bends. A very wide, flat, umbrella-shaped crown.
+- THE LEAVES: large flat angular leaves of translucent golden crystal, each with one bright line in the middle.
+- THE BLOSSOMS: big open flowers with exactly six pointed angular petals, rose pink at the tips, white at the centre, with a small ball of golden light in the middle.
+- THE GOLDEN BUBBLE: a perfect round soap bubble, a little taller than two players, rainbow shimmer on the outside, one single glowing six-petal blossom floating in its centre, golden light and small petals circling slowly around it. You can still look through it.
+
+IMAGE 1 - THE SEED
+Dusk. Low camera close to the ground at the edge of the deck. The valley is already in deep blue-green shadow. In front of the player a tiny bubble with one intensely glowing golden seed inside sinks towards the grass and is just about to touch it. It is the only strong light in the whole picture and lights the face of the player and the nearest flowers from below. Total silence.
+
+IMAGE 2 - THE ROOTS
+One second later. High camera from behind and above the player. The ground of the whole valley has burst into light: dozens of golden roots race away from the centre like lightning, under the grass, up the block walls, past the deck. Blocks of earth lift up along the cracks, flowers light up everywhere they pass. In the centre, right in front of the deck, the first twisted tip of the trunk breaks out of the earth.
+
+IMAGE 3 - THE RISE
+Breathtaking speed. The tree shoots up out of the valley. Camera looks straight down along the trunk from above: the player kneels on a wide branch close to the lens, holds on with one hand, his hair blown down by the wind, the wand in the other hand. Far, far below him the tiny deck and the green valley, in between a ring of clouds that the tree has just broken through. Leaves of golden crystal unfold on all sides.
+
+IMAGE 4 - ABOVE THE WORLD
+The peak. A sea of clouds up to the horizon, the first sun of the morning directly behind the tree. The gigantic crown fills the whole upper half of the picture, covered with thousands of open glowing blossoms. In the middle the tiny player stands at the tip of one long branch, seen from the side, and blows into his wand with all his strength. From every blossom a thin thread of golden light flows down and all threads meet in the ring of the wand and fill the growing bubble in front of him. The bubble is the brightest point.
+
+IMAGE 5 - THE GIFT
+Calm. The player stands on the wooden deck again, looking up at the finished golden bubble that floats in front of him and lights his face. Behind him the gigantic tree dissolves from top to bottom into millions of slowly falling pink petals and golden leaves. Above the valley the sky is clear and soft in the colours of the early morning. Petals lie on the deck.
+
+IMAGE 6 - ASSET SHEET: SMALL PARTS
+On a PURE BLACK background (#000000), nothing overlapping, lots of empty space between the parts, each seen exactly from the front: 1) one single blossom with six petals, fully open, 2) the same blossom as a closed bud from the side, 3) one golden crystal leaf, upright, 4) one single loose pink petal, 5) one long straight golden root with branches, seen from above, 6) one thin flowing thread of golden light, 7) the glowing seed.
+
+IMAGE 7 - ASSET SHEET: THE TREE
+Only the complete tree on a PURE BLACK background (#000000), seen exactly from the side, nothing cut off, without clouds and without light rays: roots, twisted trunk with the golden veins, branches, wide flat crown with leaves and blossoms. Beside it, separately and larger: 1) one straight piece of the trunk, 2) one single long branch with leaves and blossoms. Clear flat facets and bright edges, so that I can rebuild it in 3D.
+
+NEVER
+- no text, no letters, no logos, no user interface, no watermark, no picture frame
+- no second person, no giant figure, no face in the tree or in the clouds, no angel wings, no halo, no animals
+- do not change the player, his hair, his clothes or his wand
+- no white haze over the whole picture: the glow stays around the light, the rest stays crisp

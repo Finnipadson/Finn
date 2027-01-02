@@ -1,0 +1,1821 @@
+-- Bubble Safari: Client (LocalScript in StarterPlayerScripts)
+-- Anzeige, Eingabe, Kamera, Effekte. Entscheidungen trifft der Server.
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+local D = require(RS:WaitForChild("Daten"))
+local TM = require(RS:WaitForChild("TierModelle"))
+local U = require(RS:WaitForChild("UIStil"))
+local N = require(RS:WaitForChild("NeuUI")) -- Look der Oberflaeche: Fenster, Knoepfe, Karten
+local S = require(RS:WaitForChild("ShopDaten"))
+local PusteFigur = require(RS:WaitForChild("PusteFigur"))
+local FlugRegler, FlugKamera, Buehne, FlugDaten = require(RS:WaitForChild("FlugRegler")), require(RS:WaitForChild("FlugKamera")), require(RS:WaitForChild("Buehne")), require(RS:WaitForChild("FlugDaten")) -- Verformung, Schweife, Ton und Kamera im Flug (Einstellungen: FlugDaten)
+task.spawn(require(RS:WaitForChild("FlugTon")).laden)
+task.spawn(require(RS:WaitForChild("PusteTon")).laden)
+local SPEZIAL = { -- seltene Spezialanimationen beim Pusten (Server zieht sie, res.spezial): Modul, Text, Farbe
+	overcharge = { modul = "Overcharge", text = "OVERCHARGE!", farbe = Color3.fromRGB(110, 235, 255) },
+	cosmic = { modul = "Cosmic", text = "COSMIC BUBBLE!", textDauer = 1.9, farbe = Color3.fromRGB(205, 160, 255) },
+	tornado = { modul = "Tornado", text = "BUBBLE TORNADO!", farbe = Color3.fromRGB(140, 240, 235) },
+	divine = { modul = "Divine", text = "DIVINE BREATH!", textDauer = 1.5, farbe = Color3.fromRGB(255, 222, 120) },
+}
+for _, s in SPEZIAL do task.spawn(function() require(RS:WaitForChild(s.modul)).laden() end) end
+local Remotes = RS:WaitForChild("Remotes")
+local R = {}
+for _, n in { "Pusten", "TierAktion", "BesteAufstellen", "SeifeKaufen", "SeifeAusruesten", "TrainingStop", "Status", "Meldung", "LadenOeffnen", "TrainingTick", "StufeAuf", "X2Angebot", "X2Nehmen", "X2Aktiv", "Einstellung", "KraftSetzen", "Halten", "AlleVerkaufen", "PustKreis" } do
+	R[n] = Remotes:WaitForChild(n)
+end
+
+local spieler = Players.LocalPlayer
+local cam = workspace.CurrentCamera
+local Map = workspace:WaitForChild("Map")
+local Grund = Map:WaitForChild("Grundstuecke")
+local rng = Random.new()
+
+local status = { Tiere = {}, Seife = 1, SeifenBesitz = { ["1"] = true }, Plaetze = 6, Index = {}, Blasebalg = 1, IndexBelohnt = {}, IndexMutationen = {}, Einstellungen = { Schnell = false } }
+local pustetGerade = false
+local versteckAb = math.huge -- Tier-IDs >= diesem Wert noch nicht zeigen (Enthuellung laeuft)
+local SB = 50 -- halbe Schluchtbreite (wie Map.lua)
+local seqOrdner = Instance.new("Folder")
+seqOrdner.Name = "LokaleSequenz"
+seqOrdner.Parent = workspace
+
+-- ===== UI-Hilfen =====
+local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+local neu, ecke, rand, text, knopf, druckEffekt = N.neu, N.ecke, N.rand, N.text, N.knopf, N.druckEffekt
+
+local gui = neu("ScreenGui", { Name = "BubbleUI", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = spieler:WaitForChild("PlayerGui") })
+
+-- ===== HUD: Geld + Stufe unten links, Knoepfe links, Zahnrad oben rechts (UIScale je nach Bildschirm, siehe hudSkalieren) =====
+neu("Frame", { Name = "HudLinks", Size = UDim2.fromOffset(330, 172), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -10), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+neu("Frame", { Name = "SeitenLeiste", Size = UDim2.fromOffset(200, 350), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.41, 0), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+neu("Frame", { Name = "ObenRechts", Size = UDim2.fromOffset(74, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 66), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+U.icon("Weite", { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(0, 0), Parent = gui.HudLinks })
+local kraftText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.fromOffset(42, 4), Text = "", TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, Parent = gui.HudLinks })
+local kraftKnopf = N.knopf({ Name = "KraftKnopf", Size = UDim2.fromOffset(38, 34), Position = UDim2.fromOffset(200, 1), Text = "", Parent = gui.HudLinks }, N.FARBE.Blau) -- oeffnet den Pustkraft-Regler
+U.icon("Zahnrad", { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), ZIndex = 4, Parent = kraftKnopf })
+local stufeBalken, stufeFuellung = N.balken({ Size = UDim2.fromOffset(238, 28), Position = UDim2.fromOffset(2, 44), Parent = gui.HudLinks }, N.FARBE.Orange)
+local stufeText = text({ Size = UDim2.new(1, -16, 0.74, 0), Position = UDim2.new(0, 8, 0.13, 0), Text = "", ZIndex = 3, Parent = stufeBalken })
+local geldText = text({ Size = UDim2.fromOffset(260, 50), Position = UDim2.fromOffset(0, 80), Text = "$0", TextColor3 = rgb(110, 240, 72), TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 4, Parent = gui.HudLinks })
+local geldPlus = N.knopf({ Name = "GeldPlus", Size = UDim2.fromOffset(44, 42), Position = UDim2.fromOffset(200, 84), Text = "+", Parent = gui.HudLinks }, N.FARBE.Gruen) -- Klick: ShopFenster.client.lua
+geldPlus.Beschriftung.Size, geldPlus.Beschriftung.Position = UDim2.new(1, 0, 1, 0), UDim2.fromOffset(0, -4)
+local ekText = text({ Size = UDim2.fromOffset(260, 28), Position = UDim2.fromOffset(2, 136), Text = "+$0 / s", TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, Parent = gui.HudLinks })
+for _, e in { { geldText, geldPlus, 10 }, { kraftText, kraftKnopf, 8 } } do -- kleiner Knopf rueckt direkt hinter den Text
+	local function ruecken()
+		local f = e[1].AbsoluteSize.X / e[1].Size.X.Offset -- TextBounds ist skaliert, Position nicht
+		e[2].Position = UDim2.fromOffset(e[1].Position.X.Offset + e[1].TextBounds.X / (f > 0 and f or 1) + e[3], e[2].Position.Y.Offset)
+	end
+	e[1]:GetPropertyChangedSignal("TextBounds"):Connect(ruecken)
+	ruecken()
+end
+
+do
+	local function hudSkalieren()
+		local s = N.hudSkala()
+		for _, n in { "HudLinks", "SeitenLeiste", "ObenRechts" } do gui[n].Skala.Scale = s end
+		local regler = gui:FindFirstChild("KraftRegler")
+		if regler then regler.Position = UDim2.new(0, 20, 1, -math.floor(190 * s) - 12) end
+	end
+	cam:GetPropertyChangedSignal("ViewportSize"):Connect(hudSkalieren)
+	hudSkalieren()
+end
+
+local function hudAktualisieren()
+	geldText.Text = "$" .. D.format(spieler:GetAttribute("Geld") or 0)
+	ekText.Text = "+$" .. D.format(spieler:GetAttribute("Einkommen") or 0) .. " / s"
+	local max = math.floor(spieler:GetAttribute("Pustkraft") or 10)
+	local wahl = spieler:GetAttribute("KraftWahl") or -1
+	kraftText.Text = "Pustkraft " .. (if wahl >= 0 and wahl < max then math.floor(wahl) .. " / " .. max else tostring(max))
+	local xp, bed = spieler:GetAttribute("XP") or 0, spieler:GetAttribute("XPBedarf") or 6
+	stufeText.Text = "Stufe " .. (spieler:GetAttribute("Stufe") or 1) .. "  ·  " .. D.format(xp) .. " / " .. D.format(bed)
+	stufeFuellung.Size = UDim2.fromScale(math.clamp(xp / bed, 0.05, 1), 1)
+end
+for _, a in { "Geld", "Einkommen", "Stufe", "Pustkraft", "KraftWahl", "XP", "XPBedarf" } do
+	spieler:GetAttributeChangedSignal(a):Connect(hudAktualisieren)
+end
+hudAktualisieren()
+
+-- ===== Meldungen =====
+local meldungsFrame = neu("Frame", { Size = UDim2.fromOffset(600, 200), Position = UDim2.new(0.5, -300, 0, 70), BackgroundTransparency = 1, Parent = gui }, {
+	neu("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6) }),
+})
+local function meldung(t, art)
+	local farbe = if art == "gut" then rgb(120, 255, 140) elseif art == "schlecht" then rgb(255, 110, 110) else rgb(255, 255, 255)
+	-- dunkle Pille, Breite passt sich dem Text an
+	local box = neu("Frame", { Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = meldungsFrame })
+	local bild = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = N.KOERPER, Parent = box }, { ecke(16), rand(4) })
+	local l = text({ Size = UDim2.fromOffset(0, 46), AutomaticSize = Enum.AutomaticSize.X, TextScaled = false, TextSize = 26, Text = t, TextColor3 = farbe, ZIndex = 2, Parent = box })
+	neu("UIPadding", { PaddingLeft = UDim.new(0, 26), PaddingRight = UDim.new(0, 26), Parent = l })
+	local sc = neu("UIScale", { Scale = 0.6, Parent = box })
+	TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(2.6, function()
+		TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+		TweenService:Create(bild, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		TweenService:Create(bild.UIStroke, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+		local st = l:FindFirstChildOfClass("UIStroke")
+		if st then TweenService:Create(st, TweenInfo.new(0.4), { Transparency = 1 }):Play() end
+		task.wait(0.4)
+		box:Destroy()
+	end)
+end
+R.Meldung.OnClientEvent:Connect(meldung)
+
+-- ===== Fenster-Grundgeruest (NeuUI): Kopfzeile + Liste zum Scrollen =====
+local function fenster(name, titel, icon, farbe, breite, hoehe, unten)
+	local f, innen = N.fenster({ gui = gui, name = name, titel = titel, icon = icon, farbe = farbe, B = breite, H = hoehe })
+	return f, N.liste({ Size = UDim2.new(1, 0, 1, -(unten or 0)), Parent = innen }), innen
+end
+
+-- ===== Rucksack-Leiste (10 Plaetze, mit Pass 20 in zwei Reihen) =====
+local rucksackBox = neu("Frame", { Name = "Rucksack", Size = UDim2.fromOffset(780, 96), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+local leiste = neu("Frame", { Name = "Leiste", Size = UDim2.fromScale(1, 1), BackgroundColor3 = N.KOERPER, BackgroundTransparency = 0.12, Parent = rucksackBox }, {
+	ecke(18), rand(4), neu("UIGridLayout", { CellSize = UDim2.fromOffset(70, 70), CellPadding = UDim2.fromOffset(5, 6), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center }),
+})
+local rucksackTitel = text({ Size = UDim2.fromOffset(260, 30), Position = UDim2.new(0.5, -108, 0, -36), Text = "Rucksack 0/10", RandDicke = 3, Parent = rucksackBox })
+U.icon("Rucksack", { Size = UDim2.fromOffset(42, 42), Position = UDim2.new(0.5, -128, 0, -44), Parent = rucksackBox })
+do
+	local function skalieren()
+		local v = cam.ViewportSize
+		rucksackBox.Skala.Scale = math.clamp(math.min(v.X * 0.5 / 780, v.Y / 800), 0.42, 1.3)
+	end
+	cam:GetPropertyChangedSignal("ViewportSize"):Connect(skalieren)
+	skalieren()
+end
+local menue -- kleines Aktions-Menue
+local function menueZu()
+	if menue then menue:Destroy(); menue = nil end
+end
+
+local function tierAktionMenue(tier, ueber)
+	menueZu()
+	local art = D.Tiere[tier.art]
+	menue = neu("Frame", { Size = UDim2.fromOffset(230, 214), Position = UDim2.new(0, ueber.AbsolutePosition.X - 75, 0, ueber.AbsolutePosition.Y - 170), BackgroundTransparency = 1, ZIndex = 30, Parent = gui })
+	N.zeile({ Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = menue }, N.KOERPER, 16)
+	text({ Size = UDim2.new(1, -10, 0, 30), Position = UDim2.fromOffset(5, 4), Text = D.tierName(tier), TextColor3 = D.Seltenheit[art.selten].farbe, ZIndex = 31, Parent = menue })
+	local a = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 40), Text = if tier.gehege then "Raus aus dem Gehege" else "Ins Gehege", ZIndex = 31, Parent = menue }, rgb(90, 200, 110))
+	local v = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 94), Text = if tier.gesperrt then "Gesperrt" else "Verkaufen $" .. D.format(D.verkaufspreis(tier)), ZIndex = 31, Parent = menue }, if tier.gesperrt then rgb(150, 150, 160) else rgb(240, 150, 60))
+	local inHand = spieler:GetAttribute("Hand") == tier.id
+	local h = knopf({ Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 148), Text = if inHand then "Weglegen" else "In die Hand", ZIndex = 31, Parent = menue }, rgb(80, 170, 255))
+	h.Visible = not tier.gehege
+	a.Activated:Connect(function() R.TierAktion:FireServer(tier.id, if tier.gehege then "raus" else "gehege"); menueZu() end)
+	v.Activated:Connect(function()
+		if tier.gesperrt then return end
+		R.TierAktion:FireServer(tier.id, "verkaufen")
+		menueZu()
+	end)
+	h.Activated:Connect(function() R.Halten:FireServer(if inHand then 0 else tier.id); menueZu() end)
+end
+
+local function tierKachel(tier, parent, groesse, ohneEk)
+	local art = D.Tiere[tier.art]
+	local k = neu("TextButton", { Size = groesse, BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = parent })
+	N.seltenKarte({ Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = k }, art.selten, 12, 3)
+	druckEffekt(k)
+	-- 3D-Vorschau
+	local vp = neu("ViewportFrame", { Size = UDim2.new(1, 0, if ohneEk then 0.94 else 0.72, 0), BackgroundTransparency = 1, Parent = k })
+	local m = TM.bauen(tier.art, tier.groesse, tier.material, tier.id)
+	if m then
+		m:PivotTo(CFrame.Angles(0, math.rad(-25), 0))
+		m.Parent = vp
+		local h = TM.hoehe(m)
+		local vc = Instance.new("Camera")
+		vc.FieldOfView = 40
+		local dist = math.max(h, m:GetExtentsSize().Z, m:GetExtentsSize().X) * 1.35
+		vc.CFrame = CFrame.lookAt(Vector3.new(dist * 0.35, h * 0.75, -dist), Vector3.new(0, h * 0.45, 0))
+		vc.Parent = vp
+		vp.CurrentCamera = vc
+	end
+	if not ohneEk then text({ Size = UDim2.new(1, -8, 0.26, 0), Position = UDim2.new(0, 4, 0.68, 0), Text = "$" .. D.format(D.einkommen(tier)) .. "/s", TextColor3 = rgb(150, 255, 120), Parent = k }) end
+	if (tier.groesse or 1) > 1 then
+		text({ Size = UDim2.new(0.9, 0, 0.24, 0), Position = UDim2.new(0.05, 0, 0, 2), Text = D.Groessen[tier.groesse].name, TextColor3 = rgb(255, 190, 40), ZIndex = k.ZIndex + 2, Parent = k })
+	end
+	if (tier.material or 1) > 1 then N.mutPille(D.Materialien[tier.material], { Size = UDim2.new(0.42, 0, 0.27, 0), Position = UDim2.new(0.58, 2, if ohneEk then 0.72 else 0.4, 0), ZIndex = k.ZIndex + 3, Parent = k }) end
+	return k
+end
+
+local rucksackIds = {} -- Platz 1..10 -> Tier-Id (fuer die Tasten 1-0)
+local function rucksackZeichnen()
+	for _, c in leiste:GetChildren() do
+		if c:IsA("GuiObject") then c:Destroy() end
+	end
+	table.clear(rucksackIds)
+	local hand = spieler:GetAttribute("Hand") or 0
+	local n = 0
+	for _, t in status.Tiere do
+		if not t.gehege and t.id < versteckAb then
+			n += 1
+			if n <= 10 then rucksackIds[n] = t.id end
+			local k = tierKachel(t, leiste, UDim2.fromOffset(70, 70))
+			k.LayoutOrder = n
+			k.Activated:Connect(function() tierAktionMenue(t, k) end)
+			if n <= 10 then text({ Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(-4, -6), Text = tostring(n % 10), RandDicke = 2, ZIndex = k.ZIndex + 4, Parent = k }) end -- Taste
+			if t.gesperrt then -- gesperrt: kleines Schloss unten links
+				U.icon("Schloss", { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(0, -4, 1, -30), ZIndex = k.ZIndex + 4, Parent = k })
+			end
+			if t.id == hand then -- Tier in der Hand: goldener Rahmen + Pfoten-Abzeichen
+				neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = k.ZIndex + 2, Parent = k }, { ecke(12), rand(4, rgb(255, 200, 40)) })
+				U.icon("Pfote", { Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, -18, 0, -10), ZIndex = k.ZIndex + 4, Parent = k })
+			end
+		end
+	end
+	local plaetze = S.rucksack(spieler)
+	for i = n + 1, plaetze do
+		neu("Frame", { BackgroundColor3 = rgb(36, 44, 70), BackgroundTransparency = 0.25, LayoutOrder = i, Parent = leiste }, { ecke(12), rand(2) })
+	end
+	rucksackBox.Size = UDim2.fromOffset(780, if math.max(n, plaetze) > 10 then 172 else 96)
+	rucksackTitel.Text = "Rucksack " .. n .. "/" .. plaetze
+end
+spieler:GetAttributeChangedSignal("Pass_Rucksack"):Connect(function() rucksackZeichnen() end)
+spieler:GetAttributeChangedSignal("Hand"):Connect(function() rucksackZeichnen() end)
+-- Tier in der Hand: Arme nach vorn. Jeder Client fuer alle Figuren mit "HandTier" (vom Server angebaut),
+-- in PreSimulation = nach der Animation, damit Lauf-/Stand-Animation die Arme nicht wieder runterzieht.
+local HALTE_ARME = { RightShoulder = 1, LeftShoulder = -1 } -- R15 (Motor6D oder neue AnimationConstraint-Gelenke)
+RunService.PreSimulation:Connect(function()
+	for _, pl in Players:GetPlayers() do
+		local c = pl.Character
+		if c and c:FindFirstChild("HandTier") then
+			for name, seite in HALTE_ARME do
+				local j = c:FindFirstChild(name, true)
+				if j and (j:IsA("Motor6D") or j:IsA("AnimationConstraint")) then
+					j.Transform = CFrame.fromEulerAnglesYXZ(math.rad(80), math.rad(16 * seite), 0)
+				end
+			end
+		end
+	end
+end)
+-- Tasten 1-0: Tier aus dem Rucksack in die Hand nehmen / weglegen
+local ZIFFERN = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven, Enum.KeyCode.Eight, Enum.KeyCode.Nine, Enum.KeyCode.Zero }
+UIS.InputBegan:Connect(function(i, verarbeitet)
+	if verarbeitet then return end
+	local platz = table.find(ZIFFERN, i.KeyCode)
+	local id = platz and rucksackIds[platz]
+	if id then R.Halten:FireServer(if spieler:GetAttribute("Hand") == id then 0 else id) end
+end)
+
+-- ===== Fenster: Meine Tiere =====
+local tierFenster, tierInhalt, tierInnen = fenster("MeineTiere", "Tiere", "Pfote", N.FARBE.Orange, 960, 690, 74)
+do -- Reiter "Meine Tiere" / "Verkaufen" (Seite2 fuellt der Verkaufen-Block weiter unten)
+	local fuss = tierInnen
+	for i = 1, 2 do neu("Frame", { Name = "Seite" .. i, Size = UDim2.new(1, 0, 1, -64), Position = UDim2.fromOffset(0, 64), BackgroundTransparency = 1, Visible = i == 1, Parent = fuss }) end
+	tierInnen = fuss.Seite1
+	tierInhalt.Parent = tierInnen
+end
+local besteKnopf = knopf({ Size = UDim2.fromOffset(320, 60), Position = UDim2.new(0, 4, 1, -62), Text = "Beste aufstellen", Parent = tierInnen }, N.FARBE.Gruen)
+N.knopfIcon(besteKnopf, "Krone", 42)
+local gehegeZaehler = text({ Size = UDim2.fromOffset(220, 36), Position = UDim2.new(1, -230, 1, -50), Text = "Gehege 0/6", RandDicke = 3, Parent = tierInnen })
+U.icon("Zaun", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -288, 1, -60), Parent = tierInnen })
+besteKnopf.Activated:Connect(function() R.BesteAufstellen:FireServer() end)
+
+local function tierFensterZeichnen()
+	for _, c in tierInhalt:GetChildren() do
+		if c:IsA("GuiObject") then c:Destroy() end
+	end
+	local imGehege = 0
+	local liste = {}
+	for _, t in status.Tiere do
+		if t.id < versteckAb then table.insert(liste, t) end
+		if t.gehege then imGehege += 1 end
+	end
+	table.sort(liste, function(a, b)
+		if a.gehege ~= b.gehege then return a.gehege end
+		return D.einkommen(a) > D.einkommen(b)
+	end)
+	for i, t in liste do
+		local art = D.Tiere[t.art]
+		local z = N.zeile({ Size = UDim2.new(1, 0, 0, 88), LayoutOrder = i, Parent = tierInhalt }, if t.gehege then rgb(62, 122, 98) else nil)
+		local k = tierKachel(t, z, UDim2.fromOffset(72, 72), true)
+		k.Position = UDim2.fromOffset(9, 8)
+		text({ Size = UDim2.new(1, -400, 0, 34), Position = UDim2.fromOffset(96, 10), Text = D.tierName(t), TextColor3 = D.Seltenheit[art.selten].farbe, RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		text({ Size = UDim2.new(1, -400, 0, 24), Position = UDim2.fromOffset(96, 50), Text = (if t.gehege then "Im Gehege  ·  " else "Rucksack  ·  ") .. "$" .. D.format(D.einkommen(t)) .. "/s", TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		local a = knopf({ Size = UDim2.fromOffset(128, 56), Position = UDim2.new(1, -292, 0, 16), Text = if t.gehege then "Raus" else "Gehege", Parent = z }, if t.gehege then N.FARBE.Blau else N.FARBE.Gruen)
+		local v = knopf({ Size = UDim2.fromOffset(146, 56), Position = UDim2.new(1, -156, 0, 16), Text = if t.gesperrt then "Gesperrt" else "Verkaufen", Parent = z }, if t.gesperrt then N.FARBE.Grau else N.FARBE.Orange)
+		a.Activated:Connect(function() R.TierAktion:FireServer(t.id, if t.gehege then "raus" else "gehege") end)
+		v.Activated:Connect(function() if not t.gesperrt then R.TierAktion:FireServer(t.id, "verkaufen") end end)
+	end
+	gehegeZaehler.Text = "Gehege " .. imGehege .. "/" .. status.Plaetze
+end
+
+-- ===== Fenster: Tiere verkaufen + Seifenladen =====
+-- Verkaufen: nur Tiere aus dem Rucksack; Schloss sperrt ein Tier gegen versehentliches Verkaufen (auch bei "Alle verkaufen").
+local verkaufFenster, verkaufZeichnen, seifenFenster, seifenZeichnen
+do
+	local LINKS = Enum.TextXAlignment.Left
+	local GROESSE_NAME = { "Normal", "Groß", "Riesig" }
+	local GRUEN, GRAU = rgb(150, 255, 110), N.FARBE.Grau
+
+	-- ===================== Tiere verkaufen =====================
+	do
+		local innen = tierFenster.Inhalt.Seite2
+		local liste = N.liste({ Parent = innen })
+		verkaufFenster = innen
+		liste.Position = UDim2.fromOffset(0, 82)
+		liste.Size = UDim2.new(1, 0, 1, -112)
+		local wertBox = N.zeile({ Size = UDim2.fromOffset(430, 66), Position = UDim2.fromOffset(4, 4), Parent = innen })
+		U.icon("Geld2", { Size = UDim2.fromOffset(72, 72), Position = UDim2.fromOffset(4, -4), ZIndex = 2, Parent = wertBox })
+		text({ Size = UDim2.fromOffset(150, 28), Position = UDim2.fromOffset(84, 19), Text = "Rucksack-Wert", TextXAlignment = LINKS, Parent = wertBox })
+		local wertText = text({ Size = UDim2.fromOffset(170, 40), Position = UDim2.fromOffset(248, 13), Text = "$0", TextColor3 = GRUEN, RandDicke = 3, TextXAlignment = LINKS, Parent = wertBox })
+		local alleKnopf = knopf({ Size = UDim2.new(1, -466, 0, 66), Position = UDim2.fromOffset(448, 4), Text = "Alle verkaufen (0)", Parent = innen }, N.FARBE.Gruen)
+		N.knopfIcon(alleKnopf, "Geldsack", 50, 16)
+		local hinweis = text({ Size = UDim2.new(1, -20, 0, 22), Position = UDim2.new(0, 10, 1, -24), Text = "", TextColor3 = N.MATT, Parent = innen })
+
+		local alleSicher = false -- zweiter Klick bestaetigt
+		local sicherZaehler = 0
+		local alleIds = {}
+		local function alleZuruecksetzen()
+			alleSicher = false
+			alleKnopf.BackgroundColor3 = if #alleIds > 0 then N.FARBE.Gruen else GRAU
+			alleKnopf.Text = "Alle verkaufen (" .. #alleIds .. ")"
+			hinweis.Text = "Gesperrte Tiere werden nie verkauft."
+			hinweis.TextColor3 = N.MATT
+		end
+
+		verkaufZeichnen = function()
+			for _, c in liste:GetChildren() do
+				if c:IsA("GuiObject") then c:Destroy() end
+			end
+			table.clear(alleIds)
+			local tiere = {}
+			local wert = 0
+			for _, t in status.Tiere do
+				if not t.gehege and t.id < versteckAb then
+					table.insert(tiere, t)
+					if not t.gesperrt then
+						wert += D.verkaufspreis(t)
+						table.insert(alleIds, t.id)
+					end
+				end
+			end
+			table.sort(tiere, function(a, b) return D.verkaufspreis(a) > D.verkaufspreis(b) end)
+			wertText.Text = "$" .. D.format(wert)
+			alleZuruecksetzen()
+			if #tiere == 0 then
+				text({ Size = UDim2.new(1, 0, 0, 40), Text = "Dein Rucksack ist leer – puste ein paar Blasen!", LayoutOrder = 1, Parent = liste })
+				return
+			end
+			for i, t in tiere do
+				local art = D.Tiere[t.art]
+				local z = N.zeile({ Size = UDim2.new(1, 0, 0, 96), LayoutOrder = i, Parent = liste }, if t.gesperrt then rgb(62, 72, 106) else nil)
+				local k = tierKachel(t, z, UDim2.fromOffset(80, 80), true)
+				k.Position = UDim2.fromOffset(9, 8)
+				text({ Size = UDim2.fromOffset(290, 36), Position = UDim2.fromOffset(104, 12), Text = D.tierName(t), RandDicke = 3, TextXAlignment = LINKS, Parent = z })
+				text({ Size = UDim2.fromOffset(290, 26), Position = UDim2.fromOffset(104, 54), Text = D.Seltenheit[art.selten].name .. "  ·  " .. GROESSE_NAME[t.groesse or 1], TextColor3 = D.Seltenheit[art.selten].farbe, TextXAlignment = LINKS, Parent = z })
+				text({ Size = UDim2.fromOffset(170, 40), Position = UDim2.new(1, -470, 0, 28), Text = "$" .. D.format(D.verkaufspreis(t)), TextColor3 = GRUEN, RandDicke = 3, Parent = z })
+				local schloss = knopf({ Size = UDim2.fromOffset(74, 62), Position = UDim2.new(1, -284, 0, 17), Text = "", Parent = z }, if t.gesperrt then N.FARBE.Gold else GRAU)
+				U.icon("Schloss", { Size = UDim2.fromOffset(42, 42), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -2), ImageTransparency = if t.gesperrt then 0 else 0.35, ZIndex = 4, Parent = schloss })
+				schloss.Activated:Connect(function() R.TierAktion:FireServer(t.id, "sperren") end)
+				local v = knopf({ Size = UDim2.fromOffset(186, 62), Position = UDim2.new(1, -198, 0, 17), Text = if t.gesperrt then "Gesperrt" else "Verkaufen", Parent = z }, if t.gesperrt then GRAU else N.FARBE.Orange)
+				v.Activated:Connect(function()
+					if not t.gesperrt then R.TierAktion:FireServer(t.id, "verkaufen") end
+				end)
+			end
+		end
+
+		alleKnopf.Activated:Connect(function()
+			if #alleIds == 0 then return end
+			if not alleSicher then
+				alleSicher = true
+				alleKnopf.BackgroundColor3 = N.FARBE.Rot
+				alleKnopf.Text = "Sicher?"
+				hinweis.Text = #alleIds .. (if #alleIds == 1 then " Tier" else " Tiere") .. " verkaufen? Tippe noch einmal auf „Sicher?“."
+				hinweis.TextColor3 = rgb(255, 190, 120)
+				sicherZaehler += 1
+				local merk = sicherZaehler
+				task.delay(3, function() -- ohne zweiten Klick nach 3 s zurueck
+					if alleSicher and sicherZaehler == merk then alleZuruecksetzen() end
+				end)
+				return
+			end
+			R.AlleVerkaufen:FireServer(table.clone(alleIds))
+			alleZuruecksetzen()
+		end)
+	end
+
+	-- ===================== Seifenladen =====================
+	do
+		local f, liste, innen = fenster("SeifenLaden", "Seifenladen", "Seife", N.FARBE.Tuerkis, 1000, 630, 0)
+		seifenFenster = f
+		liste.Position, liste.Size = UDim2.fromOffset(0, 66), UDim2.new(1, 0, 1, -66)
+		liste.UIListLayout:Destroy()
+		neu("UIGridLayout", { CellSize = UDim2.fromOffset(222, 262), CellPadding = UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = liste })
+		local geldBox = N.zeile({ Size = UDim2.fromOffset(330, 52), Position = UDim2.fromOffset(4, 4), Parent = innen })
+		U.icon("Geld2", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(4, -5), ZIndex = 2, Parent = geldBox })
+		local geldLabel = text({ Size = UDim2.new(1, -88, 0, 34), Position = UDim2.fromOffset(74, 8), Text = "$0", TextColor3 = GRUEN, RandDicke = 3, TextXAlignment = LINKS, Parent = geldBox })
+		local chancen = knopf({ Size = UDim2.fromOffset(190, 52), Position = UDim2.new(1, -208, 0, 4), Text = "Chancen", Parent = innen }, N.FARBE.Blau)
+		N.knopfIcon(chancen, "Chancen", 38)
+		chancen.Activated:Connect(function()
+			local shop = spieler.PlayerGui:FindFirstChild("ShopUI")
+			if shop then shop.ChancenOeffnen:Fire(f) end
+		end)
+		local function geldZeigen() geldLabel.Text = "$" .. D.format(spieler:GetAttribute("Geld") or 0) end
+		spieler:GetAttributeChangedSignal("Geld"):Connect(function() if f.Visible then geldZeigen() end end)
+
+		local function chip(parent, x, icon, wert, farbe)
+			U.icon(icon, { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(x, 0, 0, 162), ZIndex = 4, Parent = parent })
+			text({ Size = UDim2.fromOffset(62, 28), Position = UDim2.new(x, 36, 0, 165), Text = wert, TextColor3 = farbe, TextXAlignment = LINKS, ZIndex = 4, Parent = parent })
+		end
+
+		seifenZeichnen = function()
+			geldZeigen()
+			for _, c in liste:GetChildren() do
+				if c:IsA("GuiObject") then c:Destroy() end
+			end
+			local geld = spieler:GetAttribute("Geld") or 0
+			for i, s in D.Seifen do
+				local hat = status.SeifenBesitz[tostring(i)]
+				local an = status.Seife == i
+				local genug = geld >= s.preis
+				local zu = not hat and not genug
+				local h, sa, v = s.farbe:ToHSV()
+				local farbe = if zu then rgb(84, 96, 130) else Color3.fromHSV(h, math.clamp(sa, 0.3, 0.72), math.clamp(v, 0.6, 0.86))
+				local karte = N.flaeche({ Name = "Seife" .. i, LayoutOrder = i, Parent = liste }, farbe, 16, 4)
+				karte.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
+				if an then karte.UIStroke.Color = rgb(255, 222, 80) end
+				text({ Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 9), Text = s.name, RandDicke = 3, ZIndex = 4, Parent = karte })
+				U.icon("Seife" .. (s.icon or 1), { Size = UDim2.fromOffset(98, 122), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 40), ImageTransparency = if zu then 0.35 else 0, ZIndex = 3, Parent = karte })
+				if an then U.icon("Haken", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -58, 0, 42), ZIndex = 5, Parent = karte }) end
+				chip(karte, if s.glueck > 0 then 0.06 else 0.28, "Weite", "x" .. string.gsub(string.format("%.1f", s.weite), "%.", ","), rgb(200, 236, 255))
+				if s.glueck > 0 then chip(karte, 0.5, "Klee4", "+" .. math.floor(s.glueck * 100 + 0.5) .. "%", rgb(190, 255, 160)) end
+				local kp = { Size = UDim2.new(1, -20, 0, 50), Position = UDim2.new(0, 10, 1, -62), ZIndex = 4, Parent = karte }
+				if an then
+					kp.Text = "Ausgerüstet"
+					knopf(kp, GRAU)
+				elseif hat then
+					kp.Text = "Ausrüsten"
+					knopf(kp, N.FARBE.Blau).Activated:Connect(function() R.SeifeAusruesten:FireServer(i) end)
+				else
+					kp.Text = "$" .. D.format(s.preis)
+					local b = knopf(kp, if genug then N.FARBE.Gruen else GRAU)
+					if not genug then N.knopfIcon(b, "Schloss", 34) end
+					b.Activated:Connect(function() R.SeifeKaufen:FireServer(i) end)
+				end
+			end
+		end
+	end
+end
+local letzteLeistbar = ""
+spieler:GetAttributeChangedSignal("Geld"):Connect(function()
+	-- nur neu zeichnen, wenn sich aendert, was man sich leisten kann (sonst gehen Klicks verloren)
+	local sig = ""
+	for _, s in D.Seifen do sig ..= if (spieler:GetAttribute("Geld") or 0) >= s.preis then "1" else "0" end
+	if sig ~= letzteLeistbar then
+		letzteLeistbar = sig
+		if seifenFenster.Visible then seifenZeichnen() end
+	end
+end)
+R.LadenOeffnen.OnClientEvent:Connect(function(art)
+	if art and art ~= "seifen" then return end -- Tiere/Index oeffnet der Handler weiter unten
+	seifenZeichnen()
+	seifenFenster.Visible = true
+end)
+
+-- ===== Seiten-Knoepfe (2 x 2; "Täglich" und "Shop" baut ShopFenster.client.lua, "Rebirth" RebirthFenster.client.lua) =====
+local function seitenKnopf(name, spalte, reihe, farbe, icon, f)
+	N.hudKnopf({ Name = name, Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(4 + spalte * 100, 82 + reihe * 100), Parent = gui.SeitenLeiste }, farbe, icon, name).Activated:Connect(f)
+end
+do
+	local seite = N.tabs(tierFenster.Inhalt, { "Meine Tiere", "Verkaufen" }, N.FARBE.Orange, function(i)
+		tierFenster.Inhalt.Seite1.Visible, tierFenster.Inhalt.Seite2.Visible = i == 1, i == 2
+		if i == 1 then tierFensterZeichnen() else verkaufZeichnen() end
+	end)
+	local function voll()
+		local n = 0
+		for _, t in status.Tiere do if not t.gehege and t.id < versteckAb then n += 1 end end
+		return n >= S.rucksack(spieler)
+	end
+	seitenKnopf("Tiere", 1, 0, N.FARBE.Orange, "Pfote", function()
+		if not tierFenster.Visible then seite(if voll() then 2 else 1) end -- Rucksack voll: gleich zum Verkaufen
+		tierFenster.Visible = not tierFenster.Visible
+	end)
+	local function abzeichen() N.abzeichen(gui.SeitenLeiste.Tiere, if voll() then "!" else nil) end
+	rucksackTitel:GetPropertyChangedSignal("Text"):Connect(abzeichen)
+	abzeichen()
+end
+seitenKnopf("Seifen", 0, 1, N.FARBE.Tuerkis, "Seife1", function()
+	seifenZeichnen()
+	seifenFenster.Visible = not seifenFenster.Visible
+end)
+
+rucksackZeichnen()
+
+-- ===== Training =====
+local trainFrame = neu("Frame", { Size = UDim2.fromOffset(420, 110), Position = UDim2.new(0.5, -210, 1, -250), BackgroundTransparency = 1, Visible = false, Parent = gui })
+local trainTitel = text({ Size = UDim2.new(1, 0, 0, 30), Text = "Puste ins Horn!", Parent = trainFrame })
+local balkenHG = neu("Frame", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 34), BackgroundColor3 = rgb(34, 40, 64), Parent = trainFrame }, { ecke(15), rand(4) })
+local balken = neu("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = rgb(110, 220, 60), Parent = balkenHG }, { ecke(15), neu("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 255, 255), rgb(170, 170, 170)) }) })
+local balkenText = text({ Size = UDim2.fromScale(1, 1), Text = "", ZIndex = 3, Parent = balkenHG })
+local haltKnopf = knopf({ Size = UDim2.fromOffset(140, 40), Position = UDim2.new(0.5, -70, 0, 70), Text = "HALT", Parent = trainFrame }, rgb(235, 70, 70))
+haltKnopf.Activated:Connect(function() R.TrainingStop:FireServer() end)
+
+local function trainAnzeige()
+	local xp, bed = spieler:GetAttribute("XP") or 0, spieler:GetAttribute("XPBedarf") or 6
+	balken.Size = UDim2.fromScale(math.clamp(xp / bed, 0, 1), 1)
+	balkenText.Text = "Stufe " .. (spieler:GetAttribute("Stufe") or 1) .. " – " .. D.format(xp) .. "/" .. D.format(bed)
+end
+spieler:GetAttributeChangedSignal("XP"):Connect(trainAnzeige)
+spieler:GetAttributeChangedSignal("Trainiert"):Connect(function()
+	trainFrame.Visible = spieler:GetAttribute("Trainiert") == true
+	trainAnzeige()
+end)
+do -- immer ueber dem Rucksack (1 oder 2 Reihen), auf kleinen Bildschirmen kleiner
+	local skala = neu("UIScale", { Parent = trainFrame })
+	trainFrame.AnchorPoint = Vector2.new(0.5, 1)
+	local function setzen()
+		skala.Scale = math.clamp(gui.AbsoluteSize.Y / 800, 0.55, 1)
+		trainFrame.Position = UDim2.new(0.5, 0, 1, -math.floor(16 + rucksackBox.AbsoluteSize.Y + 46 * rucksackBox.Skala.Scale))
+	end
+	rucksackBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(setzen)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(setzen)
+	setzen()
+end
+
+local function meinGrundstueck()
+	local nr = spieler:GetAttribute("Grundstueck")
+	return nr and Grund:FindFirstChild("Grundstueck" .. nr), nr
+end
+
+local function weltZahl(pos, t, farbe)
+	local a = neu("Part", { Anchored = true, CanCollide = false, CanQuery = false, Transparency = 1, Size = Vector3.one, CFrame = CFrame.new(pos), Parent = workspace })
+	local bb = neu("BillboardGui", { Size = UDim2.fromOffset(160, 50), AlwaysOnTop = true, LightInfluence = 0, Parent = a })
+	local l = text({ Size = UDim2.fromScale(1, 1), Text = t, TextColor3 = farbe or rgb(255, 255, 255), Parent = bb })
+	TweenService:Create(a, TweenInfo.new(0.9), { CFrame = CFrame.new(pos + Vector3.new(rng:NextNumber(-1.5, 1.5), 4, 0)) }):Play()
+	TweenService:Create(l, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1 }):Play()
+	task.delay(0.9, function() a:Destroy() end)
+end
+
+-- ===== Trainingsplatz (4 gemeinsame Geraete; Aussehen und Animation in TrainingsPlatz.client.lua) =====
+local TrainOrdner = Map:WaitForChild("Hub"):WaitForChild("Training", 20)
+local function meineMaschine()
+	if not TrainOrdner then return nil end
+	for _, m in TrainOrdner:GetChildren() do
+		if m:GetAttribute("Nutzer") == spieler.UserId then return m end
+	end
+end
+local function freieMaschine(von)
+	local beste, ab = nil, math.huge
+	if not TrainOrdner then return nil end
+	for _, m in TrainOrdner:GetChildren() do
+		local k = m:FindFirstChild("TrainKreis")
+		local n = m:GetAttribute("Nutzer")
+		if k and (n == 0 or n == spieler.UserId) then
+			local d = (k.Position - von).Magnitude
+			if d < ab then beste, ab = k, d end
+		end
+	end
+	return beste
+end
+
+R.TrainingTick.OnClientEvent:Connect(function(plus)
+	local m = meineMaschine()
+	local k = m and m:FindFirstChild("TrainKreis")
+	if k then weltZahl(k.Position + Vector3.new(0, 7, 0), "+" .. D.format(plus) .. " XP", rgb(130, 220, 255)) end
+end)
+
+local function konfetti()
+	local farben = { rgb(255, 120, 170), rgb(255, 215, 60), rgb(120, 220, 255), rgb(140, 255, 140), rgb(200, 150, 255) }
+	for i = 1, 40 do
+		local x = rng:NextNumber()
+		local f = neu("Frame", { Size = UDim2.fromOffset(rng:NextInteger(10, 18), rng:NextInteger(10, 18)), Position = UDim2.new(x, 0, 0, -20), BackgroundColor3 = farben[rng:NextInteger(1, #farben)], Rotation = rng:NextNumber(0, 360), ZIndex = 40, Parent = gui }, { ecke(9) })
+		local t = rng:NextNumber(1.5, 2.6)
+		TweenService:Create(f, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(x + rng:NextNumber(-0.1, 0.1), 0, 1.05, 0), Rotation = f.Rotation + rng:NextNumber(-300, 300) }):Play()
+		task.delay(t, function() f:Destroy() end)
+	end
+end
+
+local grossJetzt -- der neue Text ersetzt den alten (bei schnellem Flug wechseln die Welten schneller, als er ausblendet)
+local function grosserText(t1, t2, farbe)
+	if grossJetzt then grossJetzt:Destroy() end
+	local f = neu("Frame", { Size = UDim2.fromOffset(700, 140), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.28), BackgroundTransparency = 1, ZIndex = 35, Parent = gui })
+	grossJetzt = f
+	local a = text({ Size = UDim2.new(1, 0, 0.6, 0), Text = t1, TextColor3 = farbe or rgb(255, 230, 80), ZIndex = 36, RandDicke = 4, Parent = f })
+	if t2 and t2 ~= "" then -- Untertitel auf goldenem Band
+		U.rahmen("Band", { Size = UDim2.new(0.7, 0, 0.56, 0), Position = UDim2.fromScale(0.15, 0.56), ScaleType = Enum.ScaleType.Stretch, ZIndex = 35, Parent = f })
+		text({ Size = UDim2.new(0.5, 0, 0.26, 0), Position = UDim2.fromScale(0.25, 0.6), Text = t2, ZIndex = 36, Parent = f })
+	end
+	local sc = neu("UIScale", { Scale = 0.3, Parent = f })
+	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = math.min(1, workspace.CurrentCamera.ViewportSize.X / 740) }):Play() -- Handy hochkant: passt sonst nicht
+	task.delay(2.2, function()
+		if not f.Parent then return end
+		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
+		task.wait(0.3)
+		f:Destroy()
+	end)
+	return a
+end
+
+local letzteStufe = -99
+R.StufeAuf.OnClientEvent:Connect(function(stufe, plus)
+	-- nach einem Rebirth steigen die Stufen sehr schnell: nicht in die Feier hinein und hoechstens alle 8 s
+	if spieler:GetAttribute("RebirthFeier") or ((spieler:GetAttribute("Rebirth") or 0) > 0 and os.clock() - letzteStufe < 8) then return end
+	letzteStufe = os.clock()
+	local meine = letzteStufe
+	while spieler:GetAttribute("SzeneLaeuft") do spieler:GetAttributeChangedSignal("SzeneLaeuft"):Wait() end -- nicht ueber die Enthuellung legen
+	if meine ~= letzteStufe then return end -- inzwischen kam eine hoehere Stufe
+	grosserText("STUFE ERHÖHT!", "Stufe " .. stufe .. " · Pustkraft +" .. string.gsub(string.format("%.1f", plus), "%.0$", ""):gsub("%.", ","))
+	konfetti()
+end)
+
+-- ===== Effekte fuer Flug / Enthuellung =====
+local schwarz = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
+local function blende(ziel, zeit)
+	local tw = TweenService:Create(schwarz, TweenInfo.new(zeit), { BackgroundTransparency = ziel })
+	tw:Play()
+	tw.Completed:Wait()
+end
+
+local farbKorrektur = neu("ColorCorrectionEffect", { Name = "BiomFarbe", Parent = Lighting })
+local BIOM_TINT = { Wiese = rgb(255, 255, 255), Pilzwald = rgb(215, 205, 255), Sumpf = rgb(220, 235, 210), Wueste = rgb(255, 240, 215), Schnee = rgb(232, 242, 255), Kristall = rgb(215, 200, 255) }
+
+-- Flug-HUD
+-- Oben Mitte: Glueck gross in der Blasen-Pille, darunter Bild + Name der Welt in ihrer Farbe (feste Schriftgroesse). weltZeigen(biom) wechselt mit kleinem Aufspringen.
+local flugHUD = neu("Frame", { Name = "FlugHUD", Size = UDim2.fromOffset(620, 150), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), BackgroundTransparency = 1, Visible = false, Parent = gui }, { neu("UIScale", { Name = "Skala" }) })
+U.rahmen("PilleBlase", { Size = UDim2.fromOffset(430, 74), Position = UDim2.fromOffset(95, 0), ZIndex = 2, Parent = flugHUD })
+U.icon("Klee", { Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(72, 3), ZIndex = 3, Parent = flugHUD })
+local flugGlueck = text({ Size = UDim2.fromOffset(360, 56), Position = UDim2.fromOffset(142, 9), Text = "", TextColor3 = rgb(255, 255, 255), RandDicke = 4, ZIndex = 3, Parent = flugHUD })
+local BIOM_FARBE = { Wiese = rgb(120, 215, 90), Pilzwald = rgb(170, 110, 230), Sumpf = rgb(110, 150, 110), Wueste = rgb(235, 190, 110), Schnee = rgb(215, 232, 250), Kristall = rgb(150, 110, 230), Vulkan = rgb(235, 90, 40), Gruselwald = rgb(80, 130, 75), Gewitterberge = rgb(90, 120, 200), Tiefsee = rgb(40, 150, 175), Ruinen = rgb(205, 165, 95), Void = rgb(150, 70, 235) }
+
+-- ===== Pustkraft-Regler (Blasen-Weite frei waehlen, z. B. um in einem bestimmten Biom zu fangen) =====
+do
+	local B, H = 460, 208
+	local panel = neu("Frame", { Name = "KraftRegler", Size = UDim2.fromOffset(B, H), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 20, 1, -math.floor(190 * gui.HudLinks.Skala.Scale) - 12), BackgroundTransparency = 1, Visible = false, ZIndex = 25, Parent = gui })
+	N.zeile({ Size = UDim2.fromScale(1, 1), ZIndex = 1, Active = true, Parent = panel }, N.KOERPER, 18)
+	N.flaeche({ Size = UDim2.new(1, 12, 0, 50), Position = UDim2.fromOffset(-6, -14), ZIndex = 2, Parent = panel }, N.FARBE.Blau, 14, 4)
+	U.icon("Weite", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(14, -8), ZIndex = 26, Parent = panel })
+	local titel = text({ Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(58, -6), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, RandDicke = 3, ZIndex = 26, Parent = panel })
+	local zu = N.schliessKnopf(panel, { Size = UDim2.fromOffset(42, 36), Position = UDim2.new(1, -44, 0, -9), ZIndex = 28 })
+
+	-- Schiene: dunkler Balken, blaue Fuellung, Biom-Marken, Blasen-Knopf
+	local spur = neu("TextButton", { Size = UDim2.fromOffset(B - 72, 34), Position = UDim2.fromOffset(36, 72), BackgroundColor3 = rgb(34, 40, 64), Text = "", AutoButtonColor = false, ZIndex = 26, Parent = panel }, { ecke(17), rand(3) })
+	local fuellung = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(80, 170, 255), ZIndex = 27, Parent = spur }, {
+		ecke(17),
+		neu("UIGradient", { Color = ColorSequence.new(rgb(140, 215, 255), rgb(60, 140, 245)), Rotation = 90 }),
+	})
+	local marken = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 28, Parent = spur })
+	local griff = U.bild("R_BlaseRund", { Size = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), ZIndex = 30, Parent = spur })
+	local symbole = neu("Frame", { Name = "Symbole", Size = UDim2.fromOffset(B - 72, 34), Position = UDim2.fromOffset(36, 110), BackgroundTransparency = 1, ZIndex = 26, Parent = panel }) -- Welten unter der Schiene, Klick = dorthin
+
+	-- Zeile unten: wo die Blase landet + MAX-Knopf
+	local biomIcon = U.icon("Wiese", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(26, 154), ZIndex = 26, Parent = panel })
+	local landet = text({ Size = UDim2.fromOffset(B - 200, 28), Position = UDim2.fromOffset(70, 159), Text = "", RichText = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26, Parent = panel })
+	local maxKnopf = knopf({ Size = UDim2.fromOffset(96, 46), Position = UDim2.new(1, -118, 0, 150), Text = "MAX", ZIndex = 26, Parent = panel }, rgb(90, 200, 110))
+
+	local function maxKraft() return math.max(1, math.floor(spieler:GetAttribute("Pustkraft") or 10)) end
+	local function seifeWeite() return (D.Seifen[spieler:GetAttribute("Seife") or 1] or D.Seifen[1]).weite end
+	local function gewaehlt()
+		local w = spieler:GetAttribute("KraftWahl") or -1
+		return if w < 0 then maxKraft() else math.min(math.floor(w), maxKraft())
+	end
+	local function hex(c) return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5)) end
+
+	-- Jede erreichbare Welt bekommt gleich viel Platz auf der Schiene (sonst kleben bei viel Kraft alle links).
+	-- starts[i] = kleinste Kraft fuer Welt i, ende = ab hier fliegt die Blase nicht mehr weiter
+	local starts, ende, weltKnopf = { 0 }, 1, {}
+	local function rechnen()
+		local jeKraft = 10 * seifeWeite()
+		starts = { 0 }
+		for i = 2, #D.Biome do
+			local k = math.ceil(D.Biome[i].von / jeKraft)
+			if k > maxKraft() then break end
+			starts[i] = k
+		end
+		ende = math.max(starts[#starts] + 1, math.min(maxKraft(), math.ceil((D.TAL_ENDE - 30) / jeKraft)))
+	end
+	local function platzVon(k) -- Kraft -> Stelle 0..1
+		if k >= maxKraft() then return 1 end
+		local n = #starts
+		for i = n, 1, -1 do
+			if k >= starts[i] then
+				return (i - 1 + math.clamp((k - starts[i]) / ((starts[i + 1] or ende) - starts[i]), 0, 1)) / n
+			end
+		end
+		return 0
+	end
+	local function kraftBei(a) -- Stelle 0..1 -> Kraft
+		if a >= 0.985 then return maxKraft() end
+		local n = #starts
+		local i = math.clamp(math.floor(a * n) + 1, 1, n)
+		local bis = starts[i + 1] or ende
+		local k = math.floor(starts[i] + (a * n - i + 1) * (bis - starts[i]) + 0.5)
+		return math.clamp(k, starts[i], math.min(maxKraft(), math.max(starts[i], bis - 1)))
+	end
+
+	local springe -- (Welt-Nummer), siehe unten
+	local function markenZeichnen()
+		rechnen()
+		marken:ClearAllChildren()
+		symbole:ClearAllChildren()
+		weltKnopf = {}
+		local n = #starts
+		for i = 1, n do
+			local b = D.Biome[i]
+			if i > 1 then
+				neu("Frame", { Size = UDim2.new(0, 3, 1, -8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((i - 1) / n, 0.5), BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 28, Parent = marken })
+			end
+			local kn = neu("TextButton", { Name = b.id, Size = UDim2.new(1 / n, 0, 1, 0), Position = UDim2.fromScale((i - 1) / n, 0), BackgroundTransparency = 1, Text = "", ZIndex = 27, Parent = symbole })
+			weltKnopf[i] = U.icon(U.BIOM_ICON[b.id] or "Wiese", { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 28, Parent = kn })
+			kn.Activated:Connect(function() springe(i) end)
+		end
+	end
+
+	local function zeigen(k)
+		local max = maxKraft()
+		k = math.clamp(k, 0, max)
+		local a = platzVon(k)
+		fuellung.Size = UDim2.fromScale(math.max(a, 0.001), 1)
+		fuellung.Visible = a > 0.02
+		griff.Position = UDim2.fromScale(a, 0.5)
+		if k >= max then
+			titel.Text = 'PUSTKRAFT <font color="#FFE678">' .. max .. '</font> <font color="#7CF07C">MAX</font>'
+		else
+			titel.Text = 'PUSTKRAFT <font color="#FFE678">' .. k .. '</font> / ' .. max
+		end
+		local b = D.biomBei(D.landeWeite(k, spieler:GetAttribute("Seife") or 1))
+		landet.Text = 'Landet in: <font color="' .. hex((BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(255, 255, 255), 0.3)) .. '">' .. b.name .. "</font>"
+		U.setzeBild(biomIcon, "I_" .. (U.BIOM_ICON[b.id] or "Wiese"))
+		for i, bild in weltKnopf do -- Zielwelt gross, die anderen blasser
+			local an = D.Biome[i].id == b.id
+			bild.Size = if an then UDim2.fromOffset(38, 38) else UDim2.fromOffset(28, 28)
+			bild.ImageTransparency = if an then 0 else 0.35
+		end
+	end
+
+	local ziehen, wert = false, nil
+	local function ausX(x)
+		local a = math.clamp((x - spur.AbsolutePosition.X) / spur.AbsoluteSize.X, 0, 1)
+		return kraftBei(a)
+	end
+	local function senden(k)
+		R.KraftSetzen:FireServer(if k >= maxKraft() then -1 else k)
+	end
+	spur.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			ziehen = true
+			wert = ausX(i.Position.X)
+			zeigen(wert)
+		end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if ziehen and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			wert = ausX(i.Position.X)
+			zeigen(wert)
+		end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if ziehen and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
+			ziehen = false
+			senden(wert)
+		end
+	end)
+	springe = function(i)
+		wert = kraftBei((i - 0.5) / #starts) -- Mitte der Welt
+		zeigen(wert)
+		senden(wert)
+	end
+	maxKnopf.Activated:Connect(function()
+		wert = maxKraft()
+		zeigen(wert)
+		senden(wert)
+	end)
+
+	local function auffrischen()
+		markenZeichnen()
+		if not ziehen then zeigen(gewaehlt()) end
+	end
+	for _, a in { "Pustkraft", "KraftWahl", "Seife" } do
+		spieler:GetAttributeChangedSignal(a):Connect(auffrischen)
+	end
+	zu.Activated:Connect(function() panel.Visible = false end)
+	kraftKnopf.Activated:Connect(function()
+		panel.Visible = not panel.Visible
+		if panel.Visible then -- rechts neben den Menue-Knoepfen, damit Rebirth frei bleibt
+			local l = gui.SeitenLeiste
+			panel.Position = UDim2.new(0, l.AbsolutePosition.X - gui.AbsolutePosition.X + l.AbsoluteSize.X + 24, panel.Position.Y.Scale, panel.Position.Y.Offset)
+			auffrischen()
+		end
+	end)
+	auffrischen()
+end
+local weltZeigen
+do
+	local band = neu("Frame", { Name = "Welt", Size = UDim2.fromOffset(620, 62), Position = UDim2.fromOffset(0, 82), BackgroundColor3 = rgb(26, 28, 48), BorderSizePixel = 0, Parent = flugHUD }, {
+		neu("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.25), NumberSequenceKeypoint.new(0.7, 0.25), NumberSequenceKeypoint.new(1, 1) }) }),
+	})
+	local reihe = neu("Frame", { Size = UDim2.fromScale(1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Parent = band }, {
+		neu("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local sprung = neu("UIScale", { Parent = reihe })
+	local bild = U.icon("Wiese", { Size = UDim2.fromOffset(54, 54), LayoutOrder = 1, ZIndex = 3, Parent = reihe })
+	local name = text({ Size = UDim2.fromOffset(0, 50), AutomaticSize = Enum.AutomaticSize.X, TextScaled = false, TextSize = 40, Text = "", RandDicke = 4, LayoutOrder = 2, ZIndex = 3, Parent = reihe })
+	weltZeigen = function(b)
+		flugHUD.Skala.Scale = N.hudSkala()
+		flugHUD.Position = UDim2.new(0.5, 0, 0, if workspace.CurrentCamera.ViewportSize.X < 600 then 66 else 26) -- Handy hochkant: unter die Roblox-Knoepfe
+		U.setzeBild(bild, "I_" .. (U.BIOM_ICON[b.id] or "Wiese"))
+		name.Text = b.name
+		name.TextColor3 = (BIOM_FARBE[b.id] or rgb(255, 255, 255)):Lerp(rgb(255, 255, 255), 0.35)
+		sprung.Scale = 1.4
+		TweenService:Create(sprung, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+end
+
+-- Speed-Linien am Bildrand (Flug)
+local speedLinien = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3, Parent = gui })
+local linienListe = {}
+for i = 1, 22 do
+	local w = (i / 22) * math.pi * 2
+	local l = neu("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(260, 4), Rotation = math.deg(w), BackgroundColor3 = rgb(255, 255, 255), BorderSizePixel = 0, ZIndex = 3, Parent = speedLinien }, {
+		neu("UIGradient", { Transparency = NumberSequence.new(1, 0) }),
+	})
+	linienListe[i] = { l, w }
+end
+local function speedLinienSetzen(staerke)
+	speedLinien.Visible = staerke > 0.05
+	if not speedLinien.Visible then return end
+	for _, e in linienListe do
+		local l, w = e[1], e[2]
+		local r = 0.46 + rng:NextNumber(0, 0.12)
+		l.Position = UDim2.fromScale(0.5 + math.cos(w) * r, 0.5 + math.sin(w) * r * 1.25)
+		l.Size = UDim2.fromOffset(120 + 220 * staerke * rng:NextNumber(0.5, 1), rng:NextInteger(2, 6))
+		l.BackgroundTransparency = 1 - staerke * rng:NextNumber(0.3, 0.85)
+		l.Rotation = math.deg(w) + 180
+	end
+end
+
+-- Goldene Voxel-Krone ueber dem Tier (MAX)
+local function kroneBauen()
+	local m = Instance.new("Model")
+	m.Name = "Krone"
+	local gold, rot = rgb(255, 205, 60), rgb(235, 60, 90)
+	local function b(size, cf, farbe, mat)
+		neu("Part", { Size = size, CFrame = cf, Color = farbe, Material = mat or Enum.Material.SmoothPlastic, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false, Parent = m })
+	end
+	for i = 0, 9 do
+		local w = i / 10 * math.pi * 2
+		b(Vector3.new(0.5, 0.5, 0.5), CFrame.new(math.cos(w) * 1.1, 0, math.sin(w) * 1.1), gold)
+		if i % 2 == 0 then
+			b(Vector3.new(0.4, 0.6, 0.4), CFrame.new(math.cos(w) * 1.1, 0.55, math.sin(w) * 1.1), gold)
+			b(Vector3.new(0.26, 0.26, 0.26), CFrame.new(math.cos(w) * 1.1, 0.98, math.sin(w) * 1.1), rgb(255, 245, 180), Enum.Material.Neon)
+		end
+	end
+	b(Vector3.new(0.34, 0.34, 0.34), CFrame.new(0, 0, -1.25), rot, Enum.Material.Neon)
+	m.WorldPivot = CFrame.new()
+	return m
+end
+
+local function blaseBauen(farbe)
+	local b = neu("Part", { Name = "Blase", Shape = Enum.PartType.Ball, Size = Vector3.one * 1, Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.ForceField, Color = farbe, CastShadow = false, Parent = seqOrdner })
+	local innen = neu("Part", { Name = "Innen", Shape = Enum.PartType.Ball, Size = Vector3.one * 0.95, Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.Glass, Transparency = 0.85, Color = farbe, CastShadow = false, Parent = b })
+	return b, innen
+end
+local function blaseSetzen(b, innen, pos, d)
+	b.Size = Vector3.one * d
+	b.CFrame = CFrame.new(pos)
+	innen.Size = Vector3.one * d * 0.97
+	innen.CFrame = b.CFrame
+end
+
+local function kameraZurueck()
+	cam.CameraType = Enum.CameraType.Custom
+	local hum = spieler.Character and spieler.Character:FindFirstChildOfClass("Humanoid")
+	if hum then cam.CameraSubject = hum end
+	cam.FieldOfView = 70
+	-- Kamera hinter die Figur setzen, Blick in ihre Richtung (Linie: Schlucht, nach dem Fang: Gehege)
+	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		local v = hrp.CFrame.LookVector
+		v = Vector3.new(v.X, 0, v.Z).Unit
+		cam.CFrame = CFrame.lookAt(hrp.Position - v * 13 + Vector3.new(0, 6, 0), hrp.Position + v * 10 + Vector3.new(0, 2, 0))
+	end
+	farbKorrektur.TintColor = rgb(255, 255, 255)
+end
+
+local kameraFuehren, kameraArt, flugAnzeigen -- eine Kamera vom Aufladen bis zur Landung; flugAnzeigen(true) holt die Anzeigen am Rand zurueck
+do
+	kameraFuehren = function(pos, regler)
+		local k, uhr = FlugKamera.neu(cam, kameraArt, pos, regler), FlugRegler.zeit()
+		if regler then regler.kamera = k end
+		return function(p, vorne, rest)
+			local jetzt = FlugRegler.zeit()
+			k:bild(p, vorne, jetzt - uhr, rest)
+			uhr = jetzt
+		end, k
+	end
+end
+
+-- ===== Die ganze Sequenz: Flug -> Enthuellung =====
+local Enthuellung = require(RS:WaitForChild("PetRevealController"))
+local enthVor -- vorbereitete Enthuellung, solange die Blase fliegt
+local nachFang -- (res) nach der Enthuellung: vor das eigene Gehege, Tier in der Hand
+local function sequenz(res, startPos, blase, innen, regler)
+	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
+	local D_BLASE = if res.spezial then require(RS[SPEZIAL[res.spezial].modul]).GROESSE else 7
+	if not blase then -- 1) Blase waechst am Stab (ohne Puste-Animation)
+		blase, innen = blaseBauen(seife.farbe)
+		for i = 1, 15 do
+			blaseSetzen(blase, innen, startPos, D_BLASE * i / 15)
+			RunService.RenderStepped:Wait()
+		end
+	end
+	-- 2) Flug
+	cam.CameraType = Enum.CameraType.Scriptable
+	flugHUD.Visible = true
+	gui.SeitenLeiste.Visible = false -- Knoepfe kommen erst nach der Enthuellung zurueck (flugAnzeigen)
+	local ziel = Vector3.new(math.clamp(startPos.X + res.drift, -(SB - 18), SB - 18), D_BLASE / 2, res.weite)
+	local letzterBiom
+	local gEnde = select(2, D.biomBei(res.weite))
+	local bonus = res.glueck / gEnde
+	local episch = res.zone == "max"
+	-- Gluecks-x ueber der Blase (Storyboard Panel 6)
+	local xSchild = neu("BillboardGui", { Size = UDim2.fromOffset(180, 80), StudsOffsetWorldSpace = Vector3.new(0, D_BLASE * 0.75, 0), AlwaysOnTop = true, Adornee = blase, Parent = blase })
+	local xText = text({ Size = UDim2.fromScale(1, 1), Text = "x" .. string.gsub(tostring(res.multi or 1), "%.", ","), TextColor3 = if episch then rgb(255, 215, 80) else rgb(255, 255, 255), RandDicke = 3, Parent = xSchild })
+	local xScale = neu("UIScale", { Scale = 0.2, Parent = xText })
+	TweenService:Create(xScale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	if episch and not regler and not blase:FindFirstChild("Komet") then -- goldener Kometenschweif
+		local a0 = neu("Attachment", { Position = Vector3.new(0, D_BLASE * 0.35, 0), Parent = blase })
+		local a1 = neu("Attachment", { Position = Vector3.new(0, -D_BLASE * 0.35, 0), Parent = blase })
+		neu("Trail", { Name = "Komet", Attachment0 = a0, Attachment1 = a1, Lifetime = 0.7, LightEmission = 1, FaceCamera = true,
+			Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 230, 120)), ColorSequenceKeypoint.new(0.5, rgb(255, 150, 220)), ColorSequenceKeypoint.new(1, rgb(120, 200, 255)) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+			WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) }), Parent = blase })
+	end
+	local fwd = (ziel - startPos).Unit
+	fwd = Vector3.new(fwd.X, 0, fwd.Z).Unit
+	enthVor = Enthuellung.vorbereiten({ res = res, ziel = ziel }) -- Tier bauen und laden, waehrend die Blase fliegt
+	kameraArt = res.spezial or "normal"
+	local kamera = regler and regler.kameraBild or kameraFuehren(blase.Position, regler)
+	FlugRegler.flug({ regler = regler, blase = blase, innen = innen, start = startPos, weite = res.weite, drift = res.drift, dauer = res.dauer, groesse = D_BLASE, jeBild = function(t, pos, bild) -- Bahn wie immer (FlugDaten.bahn)
+		kamera(bild, fwd, t)
+		enthVor:flugBild(cam)
+		if not regler then speedLinienSetzen(math.clamp((1 - t) * 1.4, 0, 1) * 0.75) end -- sonst raeumliche Tempolinien aus FlugSinne
+		local biom, g = D.biomBei(pos.Z)
+		flugGlueck.Text = string.gsub(string.format("%.2fX Glück", g * bonus), "%.", ",")
+		if biom.id ~= letzterBiom then
+			letzterBiom = biom.id
+			weltZeigen(biom)
+			TweenService:Create(farbKorrektur, TweenInfo.new(0.6), { TintColor = BIOM_TINT[biom.id] or rgb(255, 255, 255) }):Play()
+		end
+	end })
+	if regler then regler:landen() end -- Schweife, Fluegel und Ton blenden weich aus, die Haut bleibt
+	speedLinienSetzen(0)
+	xSchild:Destroy()
+	flugHUD.Visible = false
+	-- 3) Enthuellung: ab hier fuehrt PetRevealController (Tier, Kamera, Licht, Ton, Anzeige) und gibt am Ende alles zurueck
+	local vor = enthVor
+	enthVor = nil
+	return Enthuellung.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = D_BLASE, cam = cam, zurueck = function() nachFang(res) end, krone = episch and kroneBauen or nil,
+		schnell = status.Einstellungen and status.Einstellungen.Schnell,
+		anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end })
+end
+
+-- ===== Pusten: auf der Linie, waagerechte Leiste, Puste-Animation mit Blasenstab =====
+-- Betritt man die goldene Linie vorne am Wurfdeck, bleibt die Figur dort stehen, wo sie sie betritt (Blick Schlucht), Steuerung + Springen aus.
+-- Leiste: Zeiger laeuft hin und her, Linksklick / Leertaste / Tippen / E stoppt. Mitte = MAX (x5 Glueck), siehe D.qualitaet.
+-- Danach: Charakter hebt den Blasenstab, pustet, Blase waechst und fliegt los (MAX: epische Fassung). Dann normaler Flug.
+local steuerung -- Roblox-Steuerung (falls vorhanden); sonst sperrt WalkSpeed = 0
+task.spawn(function()
+	local ps = spieler:FindFirstChild("PlayerScripts") or spieler:WaitForChild("PlayerScripts", 5)
+	local pm = ps and ps:WaitForChild("PlayerModule", 5)
+	if pm then pcall(function() steuerung = require(pm):GetControls() end) end
+end)
+local gespeichertTempo = 26
+
+local imKreis, mussRaus = false, false
+local pustFigur -- eigene Figur im Kreis: Wartepose + Stab (PusteFigur)
+-- Leiste: dunkler Rahmen, innen Farbzonen rot -> gelb -> gruen -> gold (Mitte = MAX), Zeiger mit Pfeil
+local pustLeiste = neu("Frame", { Size = UDim2.fromOffset(600, 50), Position = UDim2.new(0.5, -300, 1, -252), BackgroundTransparency = 1, Visible = false, Parent = gui })
+neu("Frame", { Size = UDim2.new(1, 20, 1, 20), Position = UDim2.fromOffset(-10, -10), BackgroundColor3 = N.KOERPER, ZIndex = 1, Parent = pustLeiste }, { ecke(20), rand(5) })
+local leisteInnen = neu("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(235, 70, 60), BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2, Parent = pustLeiste }, { ecke(12) })
+neu("Frame", { Size = UDim2.fromScale(1, 0.4), BackgroundColor3 = rgb(255, 255, 255), BackgroundTransparency = 0.75, BorderSizePixel = 0, ZIndex = 4, Parent = leisteInnen }) -- Glanz oben
+for _, sx in { -1, 1 } do
+	U.icon("Blase", { Size = UDim2.fromOffset(78, 78), Position = UDim2.new(if sx < 0 then 0 else 1, -39 + sx * 16, 0.5, -39), ZIndex = 6, Parent = pustLeiste })
+end
+local function zone(halb, farbe, farbe2)
+	neu("Frame", { Size = UDim2.new(halb * 2, 0, 1, 0), Position = UDim2.new(0.5 - halb, 0, 0, 0), BackgroundColor3 = rgb(255, 255, 255), BorderSizePixel = 0, ZIndex = 3, Parent = leisteInnen }, {
+		neu("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, farbe), ColorSequenceKeypoint.new(0.5, farbe2), ColorSequenceKeypoint.new(1, farbe) }) }),
+	})
+end
+neu("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(220, 45, 45)), ColorSequenceKeypoint.new(0.5, rgb(255, 120, 50)), ColorSequenceKeypoint.new(1, rgb(220, 45, 45)) }), Parent = leisteInnen })
+zone(D.LEISTE.gut, rgb(255, 150, 40), rgb(255, 215, 60))
+zone(D.LEISTE.perfekt, rgb(130, 215, 60), rgb(60, 205, 90))
+zone(D.LEISTE.max, rgb(255, 225, 90), rgb(255, 250, 190))
+local L = D.LEISTE
+for _, z in { { (0.5 + L.gut) / 2, "x1" }, { (L.gut + L.perfekt) / 2, "x2" }, { (L.perfekt + L.max) / 2, "x3" }, { 0, "x5" } } do
+	for _, s in (if z[1] == 0 then { 1 } else { -1, 1 }) do
+		text({ Size = UDim2.fromOffset(44, 24), Position = UDim2.new(0.5 + s * z[1], -22, 0, -40), Text = z[2], TextColor3 = if z[1] == 0 then rgb(255, 225, 90) else rgb(255, 255, 255), ZIndex = 7, Parent = pustLeiste })
+	end
+end
+local zeiger = neu("Frame", { Size = UDim2.new(0, 8, 1, 10), Position = UDim2.new(0.5, -4, 0, -5), BackgroundColor3 = rgb(255, 255, 255), ZIndex = 8, Parent = pustLeiste }, { ecke(4), rand(2.5) })
+U.icon("PfeilHoch", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, -17, 0, -36), Rotation = 180, ZIndex = 8, Parent = zeiger })
+local leisteBlitz = neu("Frame", { Size = UDim2.new(1, 40, 1, 40), Position = UDim2.fromOffset(-20, -20), BackgroundColor3 = rgb(255, 230, 120), BackgroundTransparency = 1, ZIndex = 9, Parent = pustLeiste }, { ecke(24) })
+local leisteBlitzt = false
+local serieText = text({ Size = UDim2.fromOffset(200, 28), Position = UDim2.new(1, -200, 1, 18), Text = "", TextColor3 = rgb(140, 255, 160), Parent = pustLeiste })
+local pustHinweis = text({ Size = UDim2.fromOffset(600, 30), Position = UDim2.new(0, 0, 1, 18), Text = "Klick, Leertaste oder Tippen – triff die Mitte!", Parent = pustLeiste })
+do -- Leiste sitzt immer ueber dem Rucksack (1 oder 2 Reihen, jede Bildschirmgroesse)
+	local function setzen()
+		local titel = 46 * rucksackBox.Skala.Scale -- Hoehe der Rucksack-Ueberschrift
+		local v = cam.ViewportSize
+		local sk = math.clamp(math.min(v.Y / 800, v.X / 1300), 0.5, 1)
+		pustLeiste.Groesse.Scale = sk
+		gui.RausBox.Groesse.Scale = sk
+		gui.RausBox.Position = UDim2.new(1, -20, 1, -math.floor(60 + 140 * sk))
+		pustLeiste:SetAttribute("Skala", sk) -- Grundgroesse fuer das MAX-Blitzen
+		pustLeiste.Position = UDim2.new(0.5, 0, 1, -math.floor(8 + rucksackBox.AbsoluteSize.Y + titel + 54 * sk))
+	end
+	neu("UIScale", { Name = "Groesse", Parent = pustLeiste })
+	neu("Frame", { Name = "RausBox", Size = UDim2.fromOffset(190, 56), AnchorPoint = Vector2.new(1, 1), BackgroundTransparency = 1, Parent = gui }, { neu("UIScale", { Name = "Groesse" }) })
+	pustLeiste.AnchorPoint = Vector2.new(0.5, 1)
+	rucksackBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(setzen)
+	setzen()
+end
+local raus = knopf({ Size = UDim2.fromOffset(190, 56), Text = "Verlassen (Q)", Visible = false, Parent = gui.RausBox }, rgb(240, 150, 60))
+do local bl = raus:FindFirstChild("Beschriftung"); bl.Position = UDim2.new(0, 58, 0.18, 0); bl.Size = UDim2.new(1, -72, 0.56, 0) end
+U.icon("Tuer", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(12, 5), ZIndex = 2, Parent = raus })
+
+local zeigerWert, zeigerZeit = 0, nil -- Zeit (Server-Uhr) des zuletzt gezeigten Bildes; nil = Server hat den Start noch nicht gemeldet
+local alterStart = nil
+local function platte()
+	local wp = Map:FindFirstChild("Wurfplatz")
+	return wp and wp:FindFirstChild("PustLinie"), wp and wp:FindFirstChild("Deck_Seite")
+end
+local function aufLinie(hrp)
+	local pl = platte()
+	if not pl or not hrp then return false end
+	local d = pl.CFrame:PointToObjectSpace(hrp.Position)
+	return math.abs(d.X) < pl.Size.X / 2 and math.abs(d.Z) < pl.Size.Z / 2 and d.Y > 0 and d.Y < 7
+end
+local function linienPlatz(linie, x) -- Stelle auf der Linie: wo man sie betritt, aber nicht in Mitspielern und nicht ganz am Rand (dort verdecken Gelaender und Laterne die Kamera)
+	local besetzt = {}
+	for _, p in Players:GetPlayers() do
+		local h = p ~= spieler and p.Character and p.Character:GetAttribute("PustKreis") and p.Character:FindFirstChild("HumanoidRootPart")
+		if h then table.insert(besetzt, h.Position.X - linie.Position.X) end
+	end
+	x = math.clamp(x - linie.Position.X, -6, 6)
+	local bester, weg = x, math.huge
+	for n = -4, 4 do
+		local k = math.clamp(x + n * 3, -6, 6)
+		local frei = true
+		for _, b in besetzt do if math.abs(b - k) < 2.8 then frei = false end end
+		if frei and math.abs(k - x) < weg then bester, weg = k, math.abs(k - x) end
+	end
+	return linie.Position.X + bester
+end
+local function aufPustplatz() -- fuer pusten(): auf der Linie und Grundstueck vorhanden
+	return imKreis and meinGrundstueck() ~= nil
+end
+
+local function kreisVerlassen(wegschicken)
+	imKreis = false
+	R.PustKreis:FireServer(false)
+	if pustFigur then pustFigur:loslassen() pustFigur = nil end
+	pustLeiste.Visible, raus.Visible = false, false
+	if steuerung then steuerung:Enable() end
+	local hum = spieler.Character and spieler.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+		hum.AutoRotate = true
+		hum.WalkSpeed = gespeichertTempo
+	end
+	kameraZurueck()
+	if wegschicken then
+		mussRaus = true
+		local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
+		local linie = platte()
+		if hrp and linie then -- ein paar Schritte hinter die Linie, Ruecken zur Schlucht
+			local ort = Vector3.new(hrp.Position.X, hrp.Position.Y, linie.Position.Z - linie.Size.Z / 2 - 4)
+			hrp.CFrame = CFrame.lookAt(ort, ort - Vector3.zAxis)
+		end
+	end
+end
+function nachFang(res)
+	if res.vorGehege then return end -- nur einmal je Fang
+	res.vorGehege = true
+	kreisVerlassen(false)
+	local g, char = meinGrundstueck(), spieler.Character
+	local hrp, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+	if not g or not hrp or not hum or hum.Health <= 0 then return end
+	local ort = D.vorGehege(g.Boden.Position) + Vector3.new(0, hum.HipHeight + hrp.Size.Y / 2, 0)
+	hrp.CFrame = CFrame.lookAt(ort, ort - Vector3.zAxis) -- Blick durchs Tor
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	kameraZurueck()
+	R.Halten:FireServer(res.tierId)
+end
+raus.Activated:Connect(function() if not pustetGerade then kreisVerlassen(true) end end)
+spieler.CharacterAdded:Connect(function() imKreis, mussRaus = false, false; if pustFigur then pustFigur:weg() pustFigur = nil end; pustLeiste.Visible, raus.Visible = false, false end)
+
+local function inKreisGleiten(hrp, hum)
+	local linie = platte()
+	if not linie then return end
+	zeigerWert, zeigerZeit = 0, nil -- vor dem Einblenden, sonst springt der Zeiger
+	alterStart = spieler:GetAttribute("PustStart") -- noch vom letzten Mal: auf den neuen warten
+	imKreis = true
+	R.PustKreis:FireServer(true) -- Server: Tier aus der Hand, Mitspieler sehen die Wartepose
+	if pustFigur then pustFigur:weg() end
+	pustFigur = PusteFigur.neu(hrp.Parent)
+	if steuerung then steuerung:Disable() end
+	hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+	hum.AutoRotate = false
+	if hum.WalkSpeed > 0 then gespeichertTempo = hum.WalkSpeed end
+	hum.WalkSpeed = 0
+	local ort = Vector3.new(linienPlatz(linie, hrp.Position.X), linie.Position.Y + hum.HipHeight + hrp.Size.Y / 2, linie.Position.Z)
+	local ziel = CFrame.lookAt(ort, ort + Vector3.zAxis)
+	local von = hrp.CFrame
+	local t0 = os.clock()
+	while os.clock() - t0 < 0.3 and imKreis do
+		local a = (os.clock() - t0) / 0.3
+		hrp.CFrame = von:Lerp(ziel, a * a * (3 - 2 * a))
+		hrp.AssemblyLinearVelocity = Vector3.zero
+		RunService.RenderStepped:Wait()
+	end
+	hrp.CFrame = ziel
+end
+
+local seiteWeg = false -- Gelaender + Laternen auf der Kameraseite sind beim Aufpusten ausgeblendet (nur fuer einen selbst)
+RunService.RenderStepped:Connect(function(dt)
+	local _, seite = platte()
+	if not pustetGerade then seiteWeg = false end
+	if seite then
+		local soll = if seiteWeg then 1 else 0
+		local ist = seite.LocalTransparencyModifier
+		if ist ~= soll then seite.LocalTransparencyModifier = ist + math.clamp(soll - ist, -dt * 3, dt * 3) end
+		local schild = seite.Parent:FindFirstChild("TextLabel", true) -- "HIER PUSTEN!" nur, solange man nicht selbst dort steht
+		if schild then schild.Visible = not imKreis end
+	end
+	local char = spieler.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hrp or not hum or hum.Health <= 0 then return end
+	local auf = aufLinie(hrp)
+	if not auf then mussRaus = false end
+	if auf and not imKreis and not mussRaus and not pustetGerade and meinGrundstueck() then
+		task.spawn(inKreisGleiten, hrp, hum)
+	end
+	local zeigen = imKreis and not pustetGerade
+	pustLeiste.Visible, raus.Visible = zeigen or leisteBlitzt, zeigen
+	if zeigen then
+		local start = spieler:GetAttribute("PustStart") -- gibt der Server vor, er rechnet den Treffer damit nach
+		if start and start ~= alterStart then
+			zeigerZeit = workspace:GetServerTimeNow()
+			zeigerWert = D.zeigerBei(zeigerZeit - start)
+		end
+		zeiger.Position = UDim2.new(zeigerWert, -4, 0, -5)
+		-- Schulterkamera Richtung Schlucht
+		cam.CameraType = Enum.CameraType.Scriptable
+		local ziel = CFrame.lookAt(hrp.Position + Vector3.new(-3.5, 4.5, -10), hrp.Position + Vector3.new(0, 2, 30))
+		cam.CFrame = cam.CFrame:Lerp(ziel, math.min(1, dt * 8))
+	end
+end)
+
+local function partikel(eltern, props)
+	local e = Instance.new("ParticleEmitter")
+	for k, v in props do e[k] = v end
+	e.Parent = eltern
+	return e
+end
+
+local PusteWucht = require(RS:WaitForChild("PusteWucht"))
+task.spawn(PusteWucht.laden)
+-- Puste-Animation. Gibt (blase, innen, position) zurueck; die Blase uebernimmt danach sequenz().
+local function pusteAnimation(res)
+	kameraArt = res.spezial or "normal"
+	local char = spieler.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local head = char and char:FindFirstChild("Head")
+	if not (hrp and head) then return nil end
+	seiteWeg = true
+	local abflug = FlugDaten.startVor(hrp)
+	local episch = res.zone == "max"
+	local perfekt = res.zone == "perfekt"
+	-- Figur (Wartepose laeuft schon seit dem Betreten des Kreises): ganzer Koerper + Stab, siehe ReplicatedStorage/PusteFigur
+	if not pustFigur or pustFigur.tot or pustFigur.char ~= char then pustFigur = PusteFigur.neu(char) end
+	local film, ringMitte = pustFigur.film, pustFigur.ringMitte
+	local seife = D.Seifen[spieler:GetAttribute("Seife") or 1]
+	local blase, innen = blaseBauen(if episch then rgb(255, 235, 150) else seife.farbe)
+	blase.Size = Vector3.zero
+	innen.Size = Vector3.zero
+	local spezial = SPEZIAL[res.spezial]
+	if spezial then -- seltene Spezialanimation: Bewegung, Effekte, Ton und Kamera in ReplicatedStorage/Overcharge, Cosmic bzw. Tornado
+		local modul, flieger = require(RS[spezial.modul]), nil
+		local o
+		o = { kameraNeu = function(pos, r)
+			local f = kameraFuehren(pos, r)
+			r.kameraBild = f
+			return f
+		end, flug = function(lauf, ab, los) -- der Flug-Regler ist schon beim Pusten dabei
+			flieger = FlugRegler.neu({ art = res.spezial, blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = ab, los = los, eigen = true, groesse = modul.GROESSE, gold = episch })
+			return flieger
+		end, figur = pustFigur, blase = blase, innen = innen, ordner = seqOrdner, cam = cam, ziel = abflug,
+			weg = workspace.Map.Wurfplatz:FindFirstChild("BillboardGui", true), beiKnall = function()
+			local schrift = grosserText(spezial.text, res.quali .. " · x" .. string.gsub(tostring(res.multi or 1), "%.", ",") .. " Glück", spezial.farbe)
+			schrift.Parent.Position = UDim2.fromScale(0.5, 0.03) -- ganz oben, damit die Blase frei bleibt
+			if spezial.textDauer then task.delay(spezial.textDauer, function() if schrift.Parent then schrift.Parent.Visible = false end end) end -- weg, bevor im Flug die Glueck-Anzeige an derselben Stelle steht
+			if episch then konfetti() end
+		end }
+		local b, i, z = modul.eigen(o)
+		flugAnzeigen = o.hud
+		seiteWeg = false
+		return b, i, z, flieger
+	end
+	local regler
+	local vorne = hrp.CFrame.LookVector
+	local funkenRein -- MAX: goldene Funken fliegen in die Blase (Storyboard MAX Panel 3)
+	if episch then
+		funkenRein = neu("ParticleEmitter", { Rate = 0, Shape = Enum.ParticleEmitterShape.Sphere, ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+			Speed = NumberRange.new(3, 6), Lifetime = NumberRange.new(0.4, 0.6), LightEmission = 1, Color = ColorSequence.new(rgb(255, 220, 100)),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) }), Texture = "rbxasset://textures/particles/sparkles_main.dds", Parent = blase })
+	end
+	-- Kamera: schraeg von vorne rechts auf Gesicht + Stab
+	cam.CameraType = Enum.CameraType.Scriptable
+	local function kameraVorne(abstand, hoehe, seite)
+		return CFrame.lookAt(head.Position + vorne * abstand + hrp.CFrame.RightVector * seite + Vector3.new(0, hoehe, 0), head.Position + vorne * 3.5)
+	end
+	if episch or perfekt then -- freie Sicht von Anfang an; der Treffertext bleibt stehen
+		if not flugAnzeigen then flugAnzeigen = Buehne.anzeigen() flugAnzeigen(false) end
+		if perfekt and grossJetzt and grossJetzt.Parent then grossJetzt.Visible, grossJetzt.Position = true, UDim2.fromScale(0.5, 0.16) end
+	end
+	-- Effekte fuer PERFEKT/MAX
+	local effekte = {}
+	if episch or perfekt then
+		local a = Instance.new("Attachment")
+		a.Parent = hrp
+		table.insert(effekte, a)
+		table.insert(effekte, partikel(a, {
+			Rate = if episch then 22 else 25, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) }), LightEmission = 1,
+			Color = ColorSequence.new(if episch then rgb(255, 215, 90) else rgb(140, 255, 160)), Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		}))
+		if episch then
+			local licht = neu("PointLight", { Color = rgb(255, 210, 110), Range = 18, Brightness = 0, Parent = hrp })
+			table.insert(effekte, licht)
+			TweenService:Create(licht, TweenInfo.new(0.8), { Brightness = 1.2 }):Play()
+			grosserText("MAX!", "x" .. (res.multi or 5) .. " Glück", rgb(255, 215, 80)).Parent.Position = UDim2.fromScale(0.5, 0.16) -- oben, damit Figur und Blase frei bleiben
+		end
+	end
+	local D_END = if episch then 6.5 elseif res.zone == "schwach" then 3.5 else 5 -- beim Losfliegen waechst sie auf 7 (Flug-Groesse)
+	local lauf = pustFigur:spielen(res.zone, res.schnell or status.Einstellungen and status.Einstellungen.Schnell)
+	require(RS.PusteTon).pusten(pustFigur, res.zone, lauf, true)
+	regler = FlugRegler.neu({ art = "normal", blase = blase, innen = innen, figur = pustFigur, lauf = lauf, ab = lauf.loesen, los = lauf.ende, eigen = true, groesse = 7, gold = episch })
+	local okW, wucht = pcall(PusteWucht.neu, { zone = res.zone, lauf = lauf, hrp = hrp, head = head, blase = blase, cam = cam, ordner = seqOrdner }) -- Sog, Himmel, Knall und Kamerafahrt je nach Treffer
+	if not okW then warn("PusteWucht:", wucht) wucht = nil end
+	local vorAb = PusteWucht.UEBERGABE[res.zone] or 0.95 -- so lange vor dem Abschuss uebernimmt die FlugKamera
+	regler.halt = PusteWucht.HALT[res.zone]
+	-- Zeitpunkte: lauf.luft (Luftholen), lauf.pust (Pusten), lauf.voll (fertig aufgepustet), lauf.abschuss (Flug beginnt)
+	local hauch = partikel(head, {
+		Rate = 0, Lifetime = NumberRange.new(0.3, 0.5), Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(12, 12),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 0.6) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }), Color = ColorSequence.new(rgb(235, 245, 255)),
+		EmissionDirection = Enum.NormalId.Front,
+	})
+	local kamera -- FlugKamera, uebernimmt schon waehrend des letzten Pustens und fuehrt bis zur Landung
+	while true do
+		local t = os.clock() - lauf.start
+		if t >= lauf.voll then break end
+		-- Kamera: anfangs naeher, bei MAX langsam herumfahren
+		-- Kamera von rechts (Stabseite); bei MAX langsam nach vorne herumfahren
+		local k = math.min(1, t / lauf.voll)
+		if t < lauf.abschuss - vorAb then
+			local cf, bf = nil, nil
+			if wucht then cf, bf = wucht.kamera(t) end
+			if cf then cam.CFrame, cam.FieldOfView = cf, bf else cam.CFrame = cam.CFrame:Lerp(kameraVorne(3, 1.5, 10), 0.15) end
+		end
+		-- Pusten: Blase waechst wackelnd am Ring
+		if t > lauf.pust then
+			hauch.Rate = 30
+			local p = (t - lauf.pust) / (lauf.voll - lauf.pust)
+			local d = 0.4 + (D_END - 0.4) * (p ^ 1.3)
+			local wackel = 1 + math.sin(t * 14) * 0.06 * (1 - p)
+			local pos = ringMitte.Position + vorne * (d / 2)
+			blase.Size = Vector3.new(d * wackel, d / wackel, d * wackel)
+			blase.CFrame = CFrame.new(pos)
+			innen.Size = blase.Size * 0.97
+			innen.CFrame = blase.CFrame
+			if episch then blase.Color = Color3.fromHSV((t * 0.6) % 1, 0.6, 1) end
+			if funkenRein then funkenRein.Rate = if episch then 60 else 0 end
+			film.Transparency = 0.45 + 0.5 * p
+			if t >= lauf.abschuss - vorAb then
+				kamera = kamera or kameraFuehren(blase.Position, regler)
+				kamera(blase.Position, vorne)
+			end
+		end
+		RunService.RenderStepped:Wait()
+	end
+	hauch.Rate = 0
+	if funkenRein then funkenRein.Rate = 0 end
+	-- Letzter Atemzug: Blase kommt an den Stab, Energie sammelt sich; der Flug-Regler laeuft schon, die Kamera fuehrt ab hier FlugKamera (bis zur Landung)
+	do
+		local von = blase.Position
+		kamera = kamera or kameraFuehren(von, regler)
+		regler.kameraBild = kamera
+		if not flugAnzeigen then flugAnzeigen = Buehne.anzeigen() flugAnzeigen(false) end -- freie Sicht auf Abschuss und Flug
+		while true do
+			local t = os.clock() - lauf.start
+			if t >= lauf.abschuss then break end
+			if not hrp.Parent then
+				blase:Destroy()
+				error("Figur weg", 0)
+			end
+			local pos = Buehne.anStab(von, pustFigur, D_END, (t - lauf.voll) / (lauf.lade - 0.1)) + regler:versatz()
+			blaseSetzen(blase, innen, pos, D_END)
+			kamera(pos, vorne)
+			RunService.RenderStepped:Wait()
+		end
+	end
+	if funkenRein then funkenRein:Destroy() end
+	hauch:Emit(26) -- der letzte Pustimpuls
+	-- Loesen: weisser Ring + Funken am Stab (Storyboard Panel 5)
+	do
+		local rp = ringMitte.Position
+		local scheibe = neu("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 1.5, 1.5), CFrame = CFrame.lookAt(rp, rp + vorne) * CFrame.Angles(0, math.rad(90), 0),
+			Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false, Material = Enum.Material.Neon, Color = if episch then rgb(255, 230, 140) else rgb(255, 255, 255), Transparency = 0.35, Parent = seqOrdner })
+		TweenService:Create(scheibe, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { Size = Vector3.new(0.1, if episch then 14 else 8, if episch then 14 else 8), Transparency = 1 }):Play()
+		local funken = neu("ParticleEmitter", { Rate = 0, Speed = NumberRange.new(8, 16), SpreadAngle = Vector2.new(180, 180), Lifetime = NumberRange.new(0.25, 0.5), LightEmission = 1,
+			Color = ColorSequence.new(if episch then rgb(255, 215, 90) else rgb(255, 250, 220)), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) }),
+			Texture = "rbxasset://textures/particles/sparkles_main.dds", Parent = scheibe })
+		funken:Emit(if episch then 50 else 22)
+		task.delay(0.8, function() scheibe:Destroy() end)
+	end
+	local ziel = abflug
+	seiteWeg = false
+	if episch then -- Druckwelle, Wackeln, Konfetti
+		if not Buehne.kameraRuhig() then regler:schuetteln(1.3) end
+		konfetti()
+		grosserText("x" .. (res.multi or 5) .. " GLÜCK!", "MAX-Blase fliegt los!", rgb(255, 215, 80)).Parent.Position = UDim2.fromScale(0.5, 0.16)
+	elseif perfekt and not Buehne.kameraRuhig() then regler:schuetteln(0.7) end
+	film.Transparency = 0.45
+	-- Aura, Licht und Funken der Figur klingen aus, statt mit dem Abschuss zu verschwinden
+	for _, e in effekte do
+		if e:IsA("ParticleEmitter") then e.Rate = 0
+		elseif e:IsA("PointLight") then TweenService:Create(e, TweenInfo.new(0.6), { Brightness = 0 }):Play()
+		elseif e:IsA("BasePart") then TweenService:Create(e, TweenInfo.new(0.5), { Transparency = 1, Size = e.Size * 1.2 }):Play() end
+	end
+	task.delay(1.4, function()
+		hauch:Destroy()
+		for _, e in effekte do e:Destroy() end
+	end)
+	return blase, innen, ziel, regler
+end
+if RunService:IsStudio() then -- nur fuer das Testmenue FlugTest.client.lua, gibt es im echten Spiel nicht
+	_G.BubbleTest = { puste = pusteAnimation, ordner = seqOrdner, zurueck = kameraZurueck, frei = function() return not pustetGerade end, belegen = function(an) pustetGerade = an end, haut = blaseBauen, kamera = function(art, pos, regler) kameraArt = art return kameraFuehren(pos, regler) end, anzeigen = function() if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true end }
+end
+
+local weltWarten, weltGesagt = os.clock() + 60, 0 -- spaetestens nach 60 s darf man immer pusten
+local function zielWeltFehlt() -- ferne Welten laden nach dem Beitritt im Hintergrund (WeltLaden.server.lua): nie in eine leere Welt fliegen
+	if os.clock() > weltWarten then return false end
+	local kraft = D.kraftGenutzt(spieler:GetAttribute("Stufe") or 1, spieler:GetAttribute("KraftWahl") or -1)
+	local biom = D.biomBei(D.landeWeite(kraft, spieler:GetAttribute("Seife") or 1))
+	return (table.find(D.Biome, biom) or 1) > math.max(4, spieler:GetAttribute("WeltenDa") or 0)
+end
+local function pusten()
+	if pustetGerade then return end
+	local pp = aufPustplatz()
+	if not pp or not zeigerZeit then return end
+	if zielWeltFehlt() then
+		if os.clock() - weltGesagt > 2.5 then
+			weltGesagt = os.clock()
+			meldung("Ferne Welten laden noch, gleich geht es los!")
+		end
+		return
+	end
+	pustetGerade = true
+	local wert, testWert = zeigerWert, if RunService:IsStudio() then spieler:GetAttribute("TestZeiger") else nil -- nur Studio-Test
+	pustLeiste.Visible, raus.Visible = false, false
+	local maxId = 0
+	for _, t in status.Tiere do maxId = math.max(maxId, t.id) end
+	versteckAb = maxId + 1
+	local ok, res = pcall(function() return R.Pusten:InvokeServer(zeigerZeit, testWert) end)
+	if not ok or not res or res.fehler then
+		meldung(if ok and res then res.fehler else "Fehler beim Pusten", "schlecht")
+		versteckAb = math.huge
+		pustetGerade = false
+		return
+	end
+	wert = res.wert or wert -- was der Server gerechnet hat, zaehlt
+	local qText = res.quali
+	if res.zone == "max" then -- Leiste blitzt golden auf
+		leisteBlitzt = true
+		pustLeiste.Visible = true
+		zeiger.Position = UDim2.new(wert, -4, 0, -5)
+		local sc, sk = pustLeiste.Groesse, pustLeiste:GetAttribute("Skala")
+		sc.Scale = 1.15 * sk
+		leisteBlitz.BackgroundTransparency = 0.05
+		TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = sk }):Play()
+		TweenService:Create(leisteBlitz, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+		task.wait(0.55)
+		leisteBlitzt = false
+		pustLeiste.Visible = false
+	end
+	if res.zone ~= "max" and not res.spezial then -- MAX und Spezialanimationen: Text kommt erst in der Animation; MAX zeigt die epische Animation selbst an
+		grosserText(qText .. "  x" .. (res.multi or 1), "Glück" .. (if res.serie > 0 then " · Serie x" .. res.serie .. " (+" .. res.serie * 10 .. "%)" else ""),
+			if res.zone == "perfekt" then rgb(120, 255, 140) elseif res.zone == "gut" then rgb(255, 220, 80) else rgb(255, 120, 120))
+	end
+	serieText.Text = if res.serie > 0 then "Serie x" .. res.serie else ""
+	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
+	local startPos = Vector3.new(0, 9, 0) -- ueber dem Wurfdeck, hier uebernimmt der Flug
+	local okA, b, inn, pos, regler = pcall(pusteAnimation, res)
+	if not okA then warn("Puste-Animation:", b) b, regler = nil, nil end
+	local ok2, err = pcall(sequenz, res, pos or startPos, b, inn, regler)
+	if not ok2 then
+		warn("Sequenz-Fehler:", err)
+		seqOrdner:ClearAllChildren()
+		if enthVor then enthVor:weg() enthVor = nil end
+		nachFang(res)
+		kameraZurueck()
+		flugHUD.Visible = false
+		speedLinien.Visible = false
+	end
+	if flugAnzeigen then flugAnzeigen(true) flugAnzeigen = nil end gui.SeitenLeiste.Visible = true
+	versteckAb = math.huge
+	rucksackZeichnen()
+	if tierFenster.Visible then tierFensterZeichnen() end
+	pustetGerade = false
+end
+-- ===== Event-Kugel oeffnen (Knopf im Shop): Vorspiel, dann dieselbe Enthuellung wie beim Pusten, im Biom des Events =====
+neu("BindableFunction", { Name = "KugelOeffnen", Parent = gui }).OnInvoke = function(id)
+	if pustetGerade then return false end
+	pustetGerade = true
+	local ev = require(RS.ShopDaten).eventNach[id]
+	local maxId = 0
+	for _, t in status.Tiere do maxId = math.max(maxId, t.id) end
+	versteckAb = maxId + 1
+	local ok, res = pcall(function() return RS.Remotes:WaitForChild("KugelOeffnen"):InvokeServer(id) end)
+	if not ok or not res or res.fehler then
+		meldung(if ok and res then res.fehler else "Fehler beim Öffnen", "schlecht")
+		versteckAb = math.huge
+		pustetGerade = false
+		return false
+	end
+	if steuerung then steuerung:Disable() end
+	local vorspiel
+	local function zurueck()
+		kameraZurueck()
+		R.Halten:FireServer(res.tierId)
+	end
+	local gut, err = pcall(function()
+		vorspiel = require(RS:WaitForChild("KugelOeffnung")).neu(ev)
+		local z = 900
+		for _, b in D.Biome do if b.id == ev.ort then z = (b.von + b.bis) / 2 end end
+		local gr = 7
+		local ziel = Vector3.new(0, gr / 2, z)
+		enthVor = Enthuellung.vorbereiten({ res = res, ziel = ziel }) -- Tier laedt, waehrend die Kugel wackelt
+		vorspiel:spielen()
+		-- letztes Stueck: Blase mit Schnee darin schwebt herab
+		local blase, innen = blaseBauen(rgb(170, 225, 255))
+		neu("ParticleEmitter", { Rate = 26, Lifetime = NumberRange.new(1.2, 2), Speed = NumberRange.new(0.4, 1.2), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -1.2, 0), LockedToPart = true, Size = NumberSequence.new(0.16), LightEmission = 0.4, Shape = Enum.ParticleEmitterShape.Sphere, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Parent = innen })
+		local von = ziel + Vector3.new(0, 9, -34)
+		blaseSetzen(blase, innen, von, gr)
+		cam.CameraType = Enum.CameraType.Scriptable
+		local regler = FlugRegler.neu({ art = "normal", blase = blase, innen = innen, lauf = { start = os.clock(), lade = 0.55 }, ab = 0, los = 0, eigen = true, groesse = gr })
+		vorspiel:aufblenden()
+		local ab = FlugRegler.zeit()
+		while true do
+			local x = math.min(1, (FlugRegler.zeit() - ab) / 0.8)
+			local pos = von:Lerp(ziel, 1 - (1 - x) ^ 1.6) + Vector3.new(0, 6 * x * (1 - x), 0)
+			blaseSetzen(blase, innen, pos, gr)
+			cam.CFrame = CFrame.lookAt(pos + Vector3.new(-3, 6, -20), pos + Vector3.new(0, 0, 4))
+			cam.FieldOfView = 70
+			enthVor:flugBild(cam)
+			if x >= 1 then break end
+			RunService.RenderStepped:Wait()
+		end
+		regler:landen()
+		local vor = enthVor
+		enthVor = nil
+		Enthuellung.start({ vor = vor, blase = blase, innen = innen, regler = regler, D = gr, cam = cam, zurueck = zurueck, schnell = status.Einstellungen and status.Einstellungen.Schnell })
+	end)
+	if not gut then
+		warn("Kugel-Fehler:", err)
+		seqOrdner:ClearAllChildren()
+		if vorspiel then vorspiel:weg() end
+		if enthVor then enthVor:weg() enthVor = nil end
+		zurueck()
+	end
+	if steuerung and not imKreis then steuerung:Enable() end
+	versteckAb = math.huge
+	rucksackZeichnen()
+	if tierFenster.Visible then tierFensterZeichnen() end
+	pustetGerade = false
+	return true
+end
+UIS.InputBegan:Connect(function(i, verarbeitet)
+	if verarbeitet or not imKreis or pustetGerade then return end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+		or i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.Return then
+		pusten()
+	elseif i.KeyCode == Enum.KeyCode.Q then
+		kreisVerlassen(true)
+	end
+end)
+
+-- ===== Fenster: Tier-Index =====
+-- Oben Biom-Reiter mit Zaehler, darunter 7 Tierkarten + Belohnung, unten Gesamt-Fortschritt.
+local indexFenster, indexZeichnen
+do
+	local LINKS = Enum.TextXAlignment.Left
+	local gewaehlt = D.Biome[1].id
+	local f, innen = N.fenster({ gui = gui, name = "IndexBuch", titel = "Tier-Index", icon = "Buch", farbe = N.FARBE.Gruen, B = 1040, H = 640 })
+	indexFenster = f
+
+	-- 3D-Bild eines Tiers (unbekannt = dunkle Silhouette)
+	local function tierBild(vp, artId, silhouette)
+		local m = TM.bauen(artId, 1, 1)
+		if not m then return end
+		if silhouette then
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					if p:IsA("MeshPart") then p.TextureID = "" end
+					p.Color = rgb(30, 36, 60)
+					p.Material = Enum.Material.SmoothPlastic
+				elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
+					p:Destroy()
+				end
+			end
+			vp.Ambient, vp.LightColor = rgb(255, 255, 255), rgb(0, 0, 0) -- flach wie ein Schattenriss
+		end
+		m:PivotTo(CFrame.Angles(0, math.rad(-28), 0))
+		m.Parent = vp
+		local a = m:GetExtentsSize()
+		local h = a.Y
+		local vc = Instance.new("Camera")
+		vc.FieldOfView = 34
+		local dist = math.max(h, a.Z, a.X) * 1.55
+		vc.CFrame = CFrame.lookAt(Vector3.new(dist * 0.32, h * 0.7, -dist), Vector3.new(0, h * 0.46, 0))
+		vc.Parent = vp
+		vp.CurrentCamera = vc
+	end
+
+	indexZeichnen = function()
+		innen:ClearAllChildren()
+		local gesamt, hat, mutHat = 0, 0, 0
+		for _, m in status.IndexMutationen or {} do for _ in m do mutHat += 1 end end
+		local proBiom = {}
+		for _, t in D.TierListe do
+			gesamt += 1
+			proBiom[t.biom] = proBiom[t.biom] or { n = 0, voll = 0 }
+			proBiom[t.biom].voll += 1
+			if status.Index[t.id] then
+				hat += 1
+				proBiom[t.biom].n += 1
+			end
+		end
+		-- Biom-Reiter
+		local TB = (1000 - (#D.Biome - 1) * 8) / #D.Biome
+		for i, b in D.Biome do
+			local tab = knopf({ Size = UDim2.fromOffset(TB, 70), Position = UDim2.fromOffset((i - 1) * (TB + 8), 0), Text = b.kurz or b.name, Parent = innen }, if b.id == gewaehlt then N.FARBE.Orange else N.FARBE.Grau)
+			N.knopfIcon(tab, U.BIOM_ICON[b.id] or "Wiese", 40, 6).Position = UDim2.new(0, 8, 0, 23)
+			tab.Beschriftung.Size, tab.Beschriftung.Position = UDim2.new(1, -8, 0, 20), UDim2.fromOffset(4, 42)
+			text({ Size = UDim2.new(1, -58, 0, 22), Position = UDim2.fromOffset(52, 12), Text = proBiom[b.id].n .. "/" .. proBiom[b.id].voll, TextColor3 = if status.IndexBelohnt[b.id] then rgb(170, 255, 130) else rgb(255, 240, 170), ZIndex = 4, Parent = tab })
+			tab.Activated:Connect(function()
+				if gewaehlt ~= b.id then
+					gewaehlt = b.id
+					indexZeichnen()
+				end
+			end)
+		end
+		-- 7 Tierkarten + Belohnung im 4 x 2 Raster
+		local W, H, L = 241, 212, 12
+		local nr = 0
+		local function platz() local x, y = nr % 4 * (W + L), 84 + nr // 4 * (H + L) nr += 1 return UDim2.fromOffset(x, y) end
+		for _, t in D.TierListe do
+			if t.biom ~= gewaehlt then continue end
+			local gefangen = status.Index[t.id]
+			local bekannt = gefangen or RunService:IsStudio() -- in Studio alle Tiere zeigen (nur Ansicht, Haken und Zaehler bleiben echt)
+			local kp = { Name = t.id, Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }
+			local k = if bekannt then N.seltenKarte(kp, t.selten, 16, 4) else N.flaeche(kp, rgb(74, 86, 122), 16, 4)
+			k.Innen.Glanz.Size = UDim2.new(1, -10, 0.2, 0)
+			tierBild(neu("ViewportFrame", { Size = UDim2.new(1, -12, 1, -74), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ZIndex = 2, Parent = k }), t.id, not bekannt)
+			local mutiert = (status.IndexMutationen or {})[t.id] or {}
+			for i = 2, #D.Materialien do -- Sammelzeichen x2 .. x10 am linken Rand
+				N.mutPille(D.Materialien[i], { Size = UDim2.fromOffset(32, 20), Position = UDim2.fromOffset(9, 9 + (i - 2) * 22), ZIndex = 4, Parent = k }, not mutiert[tostring(i)])
+			end
+			if gefangen then U.icon("Haken", { Size = UDim2.fromOffset(38, 38), Position = UDim2.new(1, -44, 0, 6), ZIndex = 4, Parent = k }) end
+			text({ Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -70), Text = if bekannt then t.name else "???", RandDicke = 3, ZIndex = 3, Parent = k })
+			text({ Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 1, -36), Text = D.Seltenheit[t.selten].name, TextColor3 = if bekannt then rgb(255, 255, 255) else D.Seltenheit[t.selten].farbe, ZIndex = 3, Parent = k })
+		end
+		local erhalten = status.IndexBelohnt[gewaehlt]
+		local box = N.zeile({ Size = UDim2.fromOffset(W, H), Position = platz(), Parent = innen }, nil, 16)
+		text({ Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, 12), Text = "Belohnung", RandDicke = 3, Parent = box })
+		U.icon(if erhalten then "Haken" else "Truhe", { Size = UDim2.fromOffset(92, 92), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Parent = box })
+		text({ Size = UDim2.new(1, -16, 0, 32), Position = UDim2.new(0, 8, 1, -72), Text = if erhalten then "Erhalten!" else "$" .. D.format(D.IndexBelohnung[gewaehlt] or 0), TextColor3 = rgb(150, 255, 110), RandDicke = 3, Parent = box })
+		text({ Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 1, -34), Text = if erhalten then "" else "Fang alle " .. proBiom[gewaehlt].voll .. " Tiere!", TextColor3 = N.MATT, RandDicke = 0, Parent = box })
+		-- Gesamt-Fortschritt
+		local spur, voll = N.balken({ Size = UDim2.fromOffset(1000, 36), Position = UDim2.fromOffset(0, 524), Parent = innen }, N.FARBE.Gruen)
+		voll.Size = UDim2.fromScale(math.clamp(hat / math.max(gesamt, 1), 0.03, 1), 1)
+		text({ Size = UDim2.new(1, -20, 0.72, 0), Position = UDim2.new(0, 10, 0.14, 0), Text = "Entdeckt  " .. hat .. " / " .. gesamt .. "   ·   Mutationen  " .. mutHat .. " / " .. gesamt * (#D.Materialien - 1), ZIndex = 3, Parent = spur })
+	end
+end
+
+-- ===== Fenster: Einstellungen =====
+local optFenster, optInhalt = fenster("Einstellungen", "Einstellungen", "Zahnrad", N.FARBE.Blau, 640, 694)
+local optZeichnen
+do
+	local schalter = {}
+	for i, o in {
+		{ "MusikAus", "Note", "Musik", "Fröhliche Musik im Hintergrund. Geräusche bleiben immer an." }, -- gespeichert ist "aus", damit Musik ohne Eintrag laeuft
+		{ "Schnell", "Weite", "Schnelle Enthüllung", "Kürzer bei bekannten Tieren, die in ihrer Welt häufig sind." },
+		{ "KameraRuhig", "Blase", "Ruhige Kamera", "Kein Wackeln, Kippen oder Zoomen bei Seifenblasen und Enthüllungen." },
+		{ "WenigBlitz", "Stern", "Weniger Lichtblitze", "Dämpft helle Blitze und Flackern bei Seifenblasen und Enthüllungen." },
+		{ "TiereAus", "Pfote", "Meine Tiere ausblenden", "Nur du siehst sie nicht mehr. Sie bleiben im Gehege und verdienen weiter Geld." },
+	} do
+		local z = N.zeile({ Name = o[1], Size = UDim2.new(1, 0, 0, 104), Position = UDim2.fromOffset(0, (i - 1) * 116), Parent = optInhalt })
+		U.icon(o[2], { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(14, 20), Parent = z })
+		text({ Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(90, 12), Text = o[3], RandDicke = 3, TextXAlignment = Enum.TextXAlignment.Left, Parent = z })
+		text({ Size = UDim2.new(1, -250, 0, 42), Position = UDim2.fromOffset(90, 50), Text = o[4], TextScaled = false, TextSize = 18, TextWrapped = true, TextColor3 = N.MATT, RandDicke = 0, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = z })
+		schalter[o[1]] = knopf({ Name = "Schalter", Size = UDim2.fromOffset(126, 58), Position = UDim2.new(1, -140, 0, 23), Text = "", Parent = z }, N.FARBE.Rot)
+		schalter[o[1]].Activated:Connect(function() R.Einstellung:FireServer(o[1], not (status.Einstellungen and status.Einstellungen[o[1]])) end)
+	end
+	optZeichnen = function()
+		for name, k in schalter do
+			local an = status.Einstellungen ~= nil and status.Einstellungen[name] == true
+			local gruen = an ~= (name == "MusikAus")
+			k.Text = if gruen then "AN" else "AUS"
+			k.BackgroundColor3 = if gruen then N.FARBE.Gruen else N.FARBE.Rot
+			if name ~= "Schnell" and status.Einstellungen then Players.LocalPlayer:SetAttribute(name, an) end -- liest Buehne.lua und Musik.client.lua
+		end
+	end
+end
+optZeichnen()
+
+seitenKnopf("Index", 1, 1, N.FARBE.Gruen, "Buch", function()
+	if not indexFenster.Visible then indexZeichnen() end
+	indexFenster.Visible = not indexFenster.Visible
+end)
+do
+	local b = N.hudKnopf({ Name = "Optionen", Size = UDim2.fromOffset(74, 74), Parent = gui.ObenRechts }, N.FARBE.Grau, "Zahnrad", "Optionen")
+	b.Activated:Connect(function() optFenster.Visible = not optFenster.Visible end)
+end
+
+R.LadenOeffnen.OnClientEvent:Connect(function(art)
+	if art == "index" then
+		indexZeichnen()
+		indexFenster.Visible = true
+	end
+end)
+
+local ersterStatus = true
+R.Status.OnClientEvent:Connect(function(s)
+	local altPlaetze = status.Plaetze
+	status = s
+	status.IndexBelohnt = status.IndexBelohnt or {}
+	status.Einstellungen = status.Einstellungen or { Schnell = false }
+	rucksackZeichnen()
+	if tierFenster.Visible and not verkaufFenster.Visible then tierFensterZeichnen() end
+	if tierFenster.Visible and verkaufFenster.Visible then verkaufZeichnen() end
+	if seifenFenster.Visible then seifenZeichnen() end
+	if indexFenster.Visible then indexZeichnen() end
+	optZeichnen()
+	if not ersterStatus and s.Plaetze > altPlaetze then
+		task.delay(0.4, function()
+			grosserText("GEHEGE VERGRÖSSERT!", "Platz für " .. s.Plaetze .. " Tiere", rgb(140, 255, 160))
+			konfetti()
+		end)
+	end
+	ersterStatus = false
+end)
+
+-- ===== x2-Blase beim Training =====
+local x2Knopf = U.bild("I_Boost", { Size = UDim2.fromOffset(120, 120), Visible = false, ZIndex = 30, Parent = gui }, "ImageButton")
+text({ Size = UDim2.fromScale(0.6, 0.45), Position = UDim2.fromScale(0.2, 0.26), Text = "x2", RandDicke = 4, ZIndex = 31, Parent = x2Knopf })
+local x2Skala = neu("UIScale", { Parent = x2Knopf })
+local x2Version = 0
+R.X2Angebot.OnClientEvent:Connect(function()
+	x2Version += 1
+	local v = x2Version
+	x2Knopf.Position = UDim2.new(rng:NextNumber(0.25, 0.65), 0, rng:NextNumber(0.25, 0.55), 0)
+	x2Knopf.Visible = true
+	task.spawn(function()
+		while x2Knopf.Visible and v == x2Version do
+			x2Skala.Scale = 1 + math.sin(os.clock() * 8) * 0.08
+			RunService.RenderStepped:Wait()
+		end
+	end)
+	task.delay(6, function()
+		if v == x2Version then x2Knopf.Visible = false end
+	end)
+end)
+x2Knopf.Activated:Connect(function()
+	x2Knopf.Visible = false
+	R.X2Nehmen:FireServer()
+end)
+R.X2Aktiv.OnClientEvent:Connect(function(sek)
+	trainTitel.Text = "x2 TRAINING!"
+	trainTitel.TextColor3 = rgb(255, 160, 50)
+	task.delay(sek, function()
+		trainTitel.Text = "Puste ins Horn!"
+		trainTitel.TextColor3 = rgb(255, 255, 255)
+	end)
+end)
+
+-- ===== Einfuehrung (erste Minute) =====
+local tutText = text({ Size = UDim2.fromOffset(760, 40), Position = UDim2.new(0.5, -380, 0, 160), Text = "", TextColor3 = rgb(255, 230, 80), Visible = false, RandDicke = 3, Parent = gui })
+local tutPfeil = U.icon("PfeilHoch", { Size = UDim2.fromOffset(60, 50), Position = UDim2.new(0.5, -30, 1, -175), Rotation = 180, Visible = false, Parent = gui })
+local TUT_TEXT = {
+	"Geh zum Trainingsplatz beim Tier-Index und stell dich auf eine Platte!",
+	"Stell dich vorne am Steg auf die goldene Linie und puste deine erste Blase!",
+	"Klick dein Tier im Rucksack an und stell es ins Gehege!",
+}
+local a0 = Instance.new("Attachment")
+a0.Parent = workspace.Terrain
+local a1 = Instance.new("Attachment")
+a1.Parent = workspace.Terrain
+local beam = neu("Beam", { Color = ColorSequence.new(rgb(255, 220, 40)), Width0 = 0.8, Width1 = 0.8, FaceCamera = true, LightEmission = 1, Transparency = NumberSequence.new(0.25), Segments = 1, Enabled = false, Attachment0 = a0, Attachment1 = a1, Parent = workspace.Terrain })
+RunService.Heartbeat:Connect(function()
+	local schritt = spieler:GetAttribute("Tutorial") or 4
+	local aktiv = schritt < 4 and not pustetGerade
+	tutText.Visible = aktiv
+	tutPfeil.Visible = aktiv and schritt == 3
+	beam.Enabled = false
+	if not aktiv then return end
+	tutText.Text = TUT_TEXT[schritt] or ""
+	if schritt == 3 then
+		tutPfeil.Position = UDim2.new(0.5, -30, 1, -175 + math.sin(os.clock() * 6) * 6)
+		return
+	end
+	local hrp = spieler.Character and spieler.Character:FindFirstChild("HumanoidRootPart")
+	local g = meinGrundstueck()
+	local wp = Map:FindFirstChild("Wurfplatz")
+	local ziel = if schritt == 1 then (hrp and freieMaschine(hrp.Position)) else (wp and wp:FindFirstChild("PustLinie"))
+	if hrp and ziel then
+		a0.WorldPosition = hrp.Position - Vector3.new(0, 2.5, 0)
+		a1.WorldPosition = ziel.Position + Vector3.new(0, 0.6, 0)
+		beam.Enabled = (hrp.Position - ziel.Position).Magnitude > 9
+	end
+end)
+
+-- ===== Gehege-Tiere laufen herum (nur lokal), Vögel schweben und schlagen mit den Flügeln =====
+local wandern = {} -- [model] = Zustand
+RunService.Heartbeat:Connect(function(dt)
+	local kp = cam.CFrame.Position
+	local zeit = os.clock()
+	local meins = meinGrundstueck()
+	local tiereAus = spieler:GetAttribute("TiereAus") == true
+	for _, g in Grund:GetChildren() do
+		local ordner = g:FindFirstChild("GehegeTiere")
+		local fl = g:FindFirstChild("GehegeFlaeche")
+		if not ordner or not fl then continue end
+		local fern, aus = (fl.Position - kp).Magnitude > 260, g == meins and tiereAus
+		if fern and g ~= meins then continue end
+		for _, m in ordner:GetChildren() do
+			if not m:IsA("Model") or not m.PrimaryPart then continue end
+			local w = wandern[m]
+			if not w then
+				local pv = m:GetPivot()
+				w = { pos = pv.Position, blick = pv.LookVector, warte = rng:NextNumber(0, 3), tempo = rng:NextNumber(3, 5) * (if (m:GetAttribute("Art") or ""):find("schildkroete") then 0.45 else 1), v = 0, glieder = m:HasTag("PetIdle"), phase = rng:NextNumber(0, 6), schwebt = m:GetAttribute("Schwebt"), fluegel = {} }
+				for _, p in m:GetDescendants() do
+					if p:IsA("BasePart") and p.Name == "Fluegel" then w.fluegel[p] = pv:ToObjectSpace(p.CFrame) end
+				end
+				wandern[m] = w
+				m.Destroying:Once(function() wandern[m] = nil end)
+			end
+			-- Einstellung "Meine Tiere ausblenden": nur lokal weit nach oben, Schild und Animation fallen dort von selbst weg
+			if aus then
+				if not w.versteckt then
+					w.versteckt = true
+					m:PivotTo(CFrame.new(w.pos + Vector3.new(0, 3000, 0)))
+				end
+				continue
+			end
+			if fern and not w.versteckt then continue end
+			w.versteckt = nil
+			local hop = 0
+			if w.warte > 0 then
+				w.warte -= dt
+			else
+				if not w.ziel then
+					local s = fl.Size
+					local z = fl.CFrame * CFrame.new(rng:NextNumber(-s.X / 2 + 4, s.X / 2 - 4), 0, rng:NextNumber(-s.Z / 2 + 4, s.Z / 2 - 4))
+					w.ziel = Vector3.new(z.X, w.pos.Y, z.Z)
+				end
+				local weg = w.ziel - w.pos
+				local fern = weg.Magnitude
+				if fern < 0.7 then
+					w.ziel, w.v = nil, 0
+					w.warte = rng:NextNumber(3, 9)
+				else
+					-- weich in die Laufrichtung drehen, erst dann loslaufen; vor dem Ziel abbremsen
+					local ist, soll = math.atan2(-w.blick.X, -w.blick.Z), math.atan2(-weg.X, -weg.Z)
+					local diff = (soll - ist + math.pi) % (2 * math.pi) - math.pi
+					ist += math.clamp(diff * 3.5 * dt, -2.4 * dt, 2.4 * dt)
+					w.blick = Vector3.new(-math.sin(ist), 0, -math.cos(ist))
+					local vz = w.tempo * math.clamp(math.cos(diff) * 1.5 - 0.5, 0, 1) * math.clamp(fern / 2.5, 0.3, 1)
+					w.v += (vz - w.v) * math.min(1, dt * 4)
+					w.pos += (w.blick * 0.4 + weg.Unit * 0.6) * math.min(fern, w.v * dt)
+					w.phase += dt * 10
+					if not w.glieder then hop = math.abs(math.sin(w.phase)) * 0.4 end -- Pets mit Gliedern machen echte Schritte (PetIdle)
+				end
+			end
+			if w.schwebt then hop = 2.5 + math.sin(zeit * 2 + w.phase) * 0.5 end
+			local cf = CFrame.lookAt(w.pos, w.pos + Vector3.new(w.blick.X, 0, w.blick.Z)) + Vector3.new(0, hop, 0)
+			m:PivotTo(cf)
+			if next(w.fluegel) then
+				local ang = math.sin(zeit * (if w.schwebt then 12 else 3) + w.phase) * (if w.schwebt then 0.6 else 0.15)
+				for p, off in w.fluegel do
+					local seite = if off.Position.X < 0 then -1 else 1
+					local scharnier = -seite * p.Size.X / 2
+					p.CFrame = cf * off * CFrame.new(scharnier, p.Size.Y / 2, 0) * CFrame.Angles(0, 0, seite * ang) * CFrame.new(-scharnier, -p.Size.Y / 2, 0)
+				end
+			end
+		end
+	end
+end)
+
+print("Bubble Safari Client bereit")
