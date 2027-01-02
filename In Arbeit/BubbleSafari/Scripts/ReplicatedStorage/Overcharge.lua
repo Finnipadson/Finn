@@ -216,7 +216,7 @@ function O.neu(o)
 	self.lichtort = neu("Attachment", { Parent = self.halter })
 	self.licht.Parent = self.lichtort
 
-	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.65 else 0.45, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 160, Parent = hrp })
+	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.65 else 0.45, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 160, Parent = if self.eigen then game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") else hrp }) -- eigener Ton ohne Richtung, sonst springt er im Kopfhoerer ganz auf ein Ohr
 	self.ton:Play()
 
 	-- Gesicht (nur Avatare mit beweglichem Gesicht) + Haare/Huete

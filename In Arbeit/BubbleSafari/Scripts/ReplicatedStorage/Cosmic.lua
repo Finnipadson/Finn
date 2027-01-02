@@ -344,7 +344,7 @@ function C.neu(o)
 	local l0, l1 = neu("Attachment", { Parent = h }), neu("Attachment", { Parent = h })
 	self.letztspur = { a0 = l0, a1 = l1, trail = neu("Trail", { Attachment0 = l0, Attachment1 = l1, Texture = BILD.linie, TextureMode = Enum.TextureMode.Stretch, Lifetime = 0.42, MinLength = 0.02, FaceCamera = true, LightEmission = 1, LightInfluence = 0, Brightness = 3, Color = ColorSequence.new(rgb(255, 245, 220), rgb(190, 150, 255)), Transparency = zahlen({ 0, 0 }, { 1, 1 }), WidthScale = zahlen({ 0, 1 }, { 1, 0 }), Enabled = false, Parent = h }) }
 
-	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.9 else 0.55, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 170, Parent = hrp })
+	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.9 else 0.55, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 170, Parent = if self.eigen then game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") else hrp }) -- eigener Ton ohne Richtung, sonst springt er im Kopfhoerer ganz auf ein Ohr
 	self.ton:Play()
 	self.gesicht = kopf:FindFirstChildOfClass("FaceControls")
 	self.haare = {}

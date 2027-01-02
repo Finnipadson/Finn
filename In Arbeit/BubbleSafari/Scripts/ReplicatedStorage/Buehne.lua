@@ -61,7 +61,7 @@ end
 -- Alle anderen Klaenge beim Spieler leiser drehen; gibt eine Funktion zurueck: setzen(anteil), nil = zurueck
 function B.daempfer(eigenerTon)
 	local toene = {}
-	for _, ort in { game:GetService("SoundService"), workspace.CurrentCamera, workspace:FindFirstChild("Map") or workspace.CurrentCamera, if eigenerTon then eigenerTon.Parent.Parent else nil } do
+	for _, ort in { game:GetService("SoundService"), workspace.CurrentCamera, workspace:FindFirstChild("Map") or workspace.CurrentCamera, if eigenerTon then game:GetService("Players").LocalPlayer.Character else nil } do
 		if ort then for _, s in ort:GetDescendants() do if s:IsA("Sound") and s ~= eigenerTon then toene[s] = s.Volume end end end
 	end
 	return function(anteil) for s, v in toene do if s.Parent then s.Volume = v * (anteil or 1) end end end

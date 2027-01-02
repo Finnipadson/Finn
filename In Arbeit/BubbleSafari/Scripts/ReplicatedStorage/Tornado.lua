@@ -299,7 +299,7 @@ function W.neu(o)
 	-- Spur der neugierigen Blase
 	self.neuspur = spur(h, rgb(220, 250, 255), PINK, 0.22, 0.13)
 
-	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.9 else 0.55, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 170, Parent = hrp })
+	self.ton = neu("Sound", { SoundId = TON, Volume = if self.eigen then 0.9 else 0.55, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 25, RollOffMaxDistance = 170, Parent = if self.eigen then game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") else hrp }) -- eigener Ton ohne Richtung, sonst springt er im Kopfhoerer ganz auf ein Ohr
 	self.ton:Play()
 	self.gesicht = kopf:FindFirstChildOfClass("FaceControls")
 	self.haare = {}

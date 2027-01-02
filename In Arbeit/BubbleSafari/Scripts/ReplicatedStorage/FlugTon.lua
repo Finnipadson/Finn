@@ -14,6 +14,9 @@ local PLATZ2 = 4 -- je Ton in ABSCHUSS
 local GROSS = { spann_normal = 0, los_normal = 1, spann_overcharge = 2, los_overcharge = 3, spann_tornado = 4, los_tornado = 5, spann_cosmic = 6, los_cosmic = 7, spann_divine = 8, los_divine = 9, ueberschall = 10, warp = 11, burst = 12, wirbel = 13 }
 local WIND = 14 * PLATZ2 + 0.5
 
+-- Eigene Blase ohne Richtung (sonst liegt der Ton im Kopfhoerer ganz auf einem Ohr), fremde fliegen raeumlich mit
+local function ort(r) return if r.eigen then game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") else r.nabe end
+
 function T.neu(r)
 	local self = setmetatable({ r = r, laut = 0, stimmen = {}, nr = 0 }, T)
 	local ab = SCHLEIFE[r.art] * (LAENGE + 1) + 0.5
@@ -21,12 +24,12 @@ function T.neu(r)
 	s.Name, s.SoundId, s.Looped, s.Volume = "Flugton", T.SCHLEIFEN, true, 0
 	s.PlaybackRegionsEnabled, s.PlaybackRegion, s.LoopRegion = true, NumberRange.new(ab, ab + LAENGE), NumberRange.new(ab, ab + LAENGE)
 	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 32, 260
-	s.Parent = r.nabe
+	s.Parent = ort(r)
 	self.dauer = s
 	local w = s:Clone() -- Fahrtwind: lauter und hoeher mit dem Tempo
 	w.Name, w.SoundId = "Wind", T.ABSCHUSS
 	w.PlaybackRegion, w.LoopRegion = NumberRange.new(WIND, WIND + LAENGE), NumberRange.new(WIND, WIND + LAENGE)
-	w.Parent = r.nabe
+	w.Parent = ort(r)
 	self.wind, self.windLaut = w, 0
 	return self
 end
@@ -72,7 +75,7 @@ function T:spiel(name, laut, tempo)
 		s = Instance.new("Sound")
 		s.Name, s.SoundId, s.PlaybackRegionsEnabled = "Einzelton", if gross then T.ABSCHUSS else T.EINZEL, true
 		s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 32, 260
-		s.Parent = r.nabe
+		s.Parent = ort(r)
 		self.stimmen[platz] = s
 	end
 	s:Stop()

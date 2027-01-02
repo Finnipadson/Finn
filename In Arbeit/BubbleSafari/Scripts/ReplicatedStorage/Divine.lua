@@ -233,7 +233,7 @@ function W.neu(o)
 	self.lampe = neu("Attachment", { Parent = h })
 	self.lampenlicht = neu("PointLight", { Color = rgb(255, 214, 130), Range = 24, Brightness = 0, Parent = self.lampe })
 
-	self.ton = neu("Sound", { Name = "DivineTon", SoundId = TON, Volume = if self.eigen then 0.95 else 0.6, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 30, RollOffMaxDistance = 220, Parent = hrp })
+	self.ton = neu("Sound", { Name = "DivineTon", SoundId = TON, Volume = if self.eigen then 0.95 else 0.6, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 30, RollOffMaxDistance = 220, Parent = if self.eigen then game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") else hrp }) -- eigener Ton ohne Richtung, sonst springt er im Kopfhoerer ganz auf ein Ohr
 	self.ton:Play()
 	self.gesicht = kopf:FindFirstChildOfClass("FaceControls")
 	return self
