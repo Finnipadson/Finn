@@ -1,54 +1,41 @@
--- Bubble Safari: FlugDivine (ModuleScript). "Celestial Ascension", der legendaere Flug: Federn, Goldblaeschen und Lichtpunkte der Figur fliegen zur Blase und werden dort zu zwei Fluegeln und einem Heiligenschein.
--- Langsame Fluegelschlaege, zwei umeinander laufende Goldbaender, fallende Federn; alle 2 bis 3 s der Divine Pulse mit Ringen und einem riesigen durchsichtigen Fluegelpaar.
+-- Bubble Safari: FlugDivine (ModuleScript). Der legendaere Flug des Lichtbaums: Bluetenblaetter und Lichtpunkte fliegen zur Blase und legen sich als grosse Bluete um sie.
+-- Die Bluete atmet langsam, zwei umeinander laufende Goldbaender, fallende Blaetter; alle 2 bis 3 s der Divine Pulse: sie geht ganz auf, mit Ringen und einer riesigen durchsichtigen Bluete dahinter.
 local RS = script.Parent
 local Z = require(RS:WaitForChild("FlugTeile"))
 local H = Z.H
 local stufe, weich, raus = H.stufe, H.weich, H.raus
 local rgb, WEISS, zeig, linie = Z.rgb, Z.WEISS, Z.zeig, Z.linie
 local GOLD, CREME, TIEF = rgb(255, 208, 92), rgb(255, 246, 214), rgb(255, 170, 40)
-local FARBE = { rgb(255, 190, 226), rgb(160, 232, 255), rgb(206, 176, 255), rgb(255, 226, 140), rgb(244, 244, 255) }
 local HOCH = Vector3.yAxis
 local rng = Random.new()
 local pi2, rad = math.pi * 2, math.rad
 local M = {}
 M.__index = M
 
-local function fluegelBauen(n, grob, viel) -- grob = nur Umriss (grosse Silhouette hinter der Blase)
-	local w = {}
-	for _, s in { -1, 1 } do
-		local f = { federn = {}, perlen = {}, knochen = {}, adern = {} }
-		for reihe, zahl in if grob then { 7 } else { math.ceil(11 * viel), math.ceil(9 * viel), math.ceil(6 * viel) } do
-			for i = 1, zahl do
-				local u = (i - 0.5) / zahl
-				table.insert(f.federn, { u = u, reihe = reihe, l = (0.52 + 0.5 * u ^ 0.8) * ({ 1, 0.66, 0.4 })[reihe] * rng:NextNumber(0.96, 1.04), b = ({ 0.2, 0.17, 0.13 })[reihe], p = rng:NextNumber(0, 6),
-					o = Z.bild(n, "feder", { Segments = 4, LightEmission = if grob then 0.7 else 0.14 + 0.06 * reihe, Brightness = 1.7, ZOffset = if grob then -1.2 else -0.3 + 0.15 * reihe, Color = if grob then Z.farbe(CREME, GOLD) else Z.farbe(GOLD:Lerp(FARBE[(i + reihe) % 5 + 1], 0.35), FARBE[(i + reihe + 2) % 5 + 1]) }) })
-			end
+local function blueteBauen(n, grob) -- grob = nur grosser Umriss hinter der Blase
+	local f = { blaetter = {}, spitzen = {} }
+	for reihe, zahl in if grob then { 6 } else { 6, 6, 5 } do -- aussen, innen, goldene Laubblaetter
+		for i = 1, zahl do
+			local laub = reihe == 3
+			table.insert(f.blaetter, { w = (i + (if reihe == 2 then 0.5 else 0.25 * (reihe - 1))) / zahl * pi2, reihe = reihe, l = ({ 0.82, 0.62, 0.95 })[reihe] * rng:NextNumber(0.96, 1.04), b = if laub then 0.42 else 0.86, p = rng:NextNumber(0, 6),
+				o = Z.bild(n, if laub then "blatt" else "feder", { LightEmission = if grob then 0.7 else 0.2, Brightness = if laub then 1.3 else 1.5, ZOffset = if grob then -1.4 else ({ -0.7, -0.5, -0.9 })[reihe], Color = if grob then Z.farbe(rgb(255, 214, 226)) else Z.farbe(WEISS) }) })
 		end
-		if not grob then
-			for i = 1, 3 do f.knochen[i] = Z.bild(n, "linie", { LightEmission = 0.6, Brightness = 2.6, ZOffset = 0.35, Color = Z.farbe(GOLD, CREME) }) end
-			for i = 1, math.ceil(9 * viel) do f.perlen[i] = { o = Z.bild(n, "goldmini", { LightEmission = 0.35, Brightness = 1.8, ZOffset = 0.3, Color = Z.farbe(FARBE[i % 5 + 1]) }), s = Z.bild(n, "goldstern", { LightEmission = 0.9, Brightness = 2, ZOffset = 0.35 }) } end
-			for i = 1, math.ceil(9 * viel) - 1 do f.adern[i] = Z.bild(n, "linie", { LightEmission = 0.7, Brightness = 2, ZOffset = 0.32, Color = Z.farbe(GOLD) }) end
-		end
-		w[s] = f
 	end
-	return w
+	return f
 end
 
 function M.neu(r)
 	local n = r.nabe
-	local s = setmetatable({ r = r, phase = 0.35, dauer = 1.5, schlagNr = 0, bis = 2, puls = -9, nr = 0, halo = Vector3.zero }, M)
-	s.fluegel = fluegelBauen(n, false, r.viel)
-	s.schatten = fluegelBauen(n, true, 1)
-	-- Heiligenschein
-	s.haloringe = { Z.scheibe(n, "halo", WEISS, 2.2, 0.5), Z.scheibe(n, "umlauf", rgb(255, 235, 180), 2, 0.55), Z.scheibe(n, "portal3", WEISS, 1.6, 0.6) }
-	s.haloschein = Z.bild(n, "glanz", { LightEmission = 1, Brightness = 1.3, ZOffset = -0.4, Color = Z.farbe(GOLD) })
-	s.halosterne = {}
-	for i = 1, 7 do s.halosterne[i] = { o = Z.bild(n, "goldstern", { LightEmission = 1, Brightness = 2.2, ZOffset = 0.3 }), w = i * pi2 / 7, v = 0.8 + 0.25 * (i % 3) } end
+	local s = setmetatable({ r = r, phase = 0.35, dauer = 1.5, schlagNr = 0, bis = 2, puls = -9, nr = 0 }, M)
+	s.bluete = blueteBauen(n, false)
+	s.schatten = blueteBauen(n, true)
+	s.glitzer = {}
+	for i = 1, 6 do s.glitzer[i] = Z.bild(n, "goldstern", { LightEmission = 1, Brightness = 2, ZOffset = 0.3 }) end
 	-- Uebergang: Federn, Blaeschen und Lichtpunkte der Figur fliegen herueber
 	s.boten = {}
 	for i = 1, math.ceil(42 * r.viel) do
 		local art = if i % 3 == 0 then "goldmini" elseif i % 3 == 1 then "feder" else "goldstern"
-		s.boten[i] = { o = Z.bild(n, art, { LightEmission = if art == "goldstern" then 1 else 0.35, Brightness = 2, ZOffset = 0.2, Color = Z.farbe(if art == "feder" then FARBE[i % 5 + 1] else WEISS) }), art = art, s = if i % 2 == 0 then 1 else -1, u = rng:NextNumber(), ab = -1.3 + 0.6 * rng:NextNumber(), d = rng:NextNumber(0.5, 0.7), dreh = rng:NextNumber(0, pi2), bogen = rng:NextUnitVector() }
+		s.boten[i] = { o = Z.bild(n, art, { LightEmission = if art == "goldstern" then 1 else 0.35, Brightness = 2, ZOffset = 0.2, Color = Z.farbe(WEISS) }), art = art, s = if i % 2 == 0 then 1 else -1, u = rng:NextNumber(), ab = -1.3 + 0.6 * rng:NextNumber(), d = rng:NextNumber(0.5, 0.7), dreh = rng:NextNumber(0, pi2), bogen = rng:NextUnitVector() }
 	end
 	-- Schweif
 	s.goldbaender = {}
@@ -58,7 +45,7 @@ function M.neu(r)
 	s.strom = Z.band(n, 7, "linie", { LightEmission = 0.8, Brightness = 2.2, Color = Z.farbe(CREME) })
 	s.bogenband = Z.band(n, 8, "band", { LightEmission = 0.5, Brightness = 1.4, ZOffset = -0.5 })
 	s.federn = {}
-	for i = 1, math.ceil(20 * r.viel) do s.federn[i] = { o = Z.bild(n, "feder", { LightEmission = 0.3, Brightness = 1.9, Color = Z.farbe(CREME:Lerp(FARBE[i % 5 + 1], 0.4), GOLD) }), l = Z.bild(n, "goldstern", { LightEmission = 1, Brightness = 2 }), ab = -9, d = 1 } end
+	for i = 1, math.ceil(20 * r.viel) do s.federn[i] = { o = Z.bild(n, "feder", { LightEmission = 0.3, Brightness = 1.9, Color = Z.farbe(WEISS) }), l = Z.bild(n, "goldstern", { LightEmission = 1, Brightness = 2 }), ab = -9, d = 1 } end
 	s.perlen = {}
 	for i = 1, math.ceil(12 * r.viel) do s.perlen[i] = { o = Z.bild(n, "goldmini", { LightEmission = 0.35, Brightness = 1.8 }), p = i / math.ceil(12 * r.viel), v = rng:NextNumber(0.5, 0.8), z = -1 } end
 	s.sterne = {}
@@ -68,7 +55,7 @@ function M.neu(r)
 	s.staub = Z.funken(s.strahler, "glanz", { LockedToPart = true, EmissionDirection = Enum.NormalId.Back, SpreadAngle = Vector2.new(22, 22), Lifetime = NumberRange.new(0.6, 1.3), Color = Z.farbe(CREME, GOLD), Size = Z.zahlen({ 0, 0 }, { 0.12, 0.24 }, { 1, 0 }) })
 	-- Abschuss: weissgoldener Lichtkorridor und ein Schwall aus Lichtfedern
 	s.korridor = { Z.band(n, 8, "goldband", { LightEmission = 0.9, Brightness = 2.2, ZOffset = -0.8 }), Z.band(n, 8, "linie", { LightEmission = 1, Brightness = 2.6, ZOffset = -0.7, Color = Z.farbe(CREME) }) }
-	local federform = { SpreadAngle = Vector2.new(38, 38), Drag = 1.6, LightEmission = 0.25, Color = Z.farbe(CREME, GOLD), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-190, 190), Size = Z.zahlen({ 0, 0.5 }, { 0.25, 1.5 }, { 0.8, 1.2 }, { 1, 0 }), Transparency = Z.zahlen({ 0, 0.05 }, { 0.7, 0.3 }, { 1, 1 }) }
+	local federform = { SpreadAngle = Vector2.new(38, 38), Drag = 1.6, LightEmission = 0.15, Color = Z.farbe(WEISS), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-190, 190), Size = Z.zahlen({ 0, 0.5 }, { 0.25, 1.5 }, { 0.8, 1.2 }, { 1, 0 }), Transparency = Z.zahlen({ 0, 0.05 }, { 0.7, 0.3 }, { 1, 1 }) }
 	s.federsturm = Z.funken(s.strahler, "feder", federform)
 	s.federsturm.LockedToPart, s.federsturm.EmissionDirection, s.federsturm.Lifetime, s.federsturm.Speed = true, Enum.NormalId.Back, NumberRange.new(0.7, 1.4), NumberRange.new(r.D * 1.5, r.D * 4.5)
 	s.schwall = Z.funken(s.strahler, "feder", federform)
@@ -77,9 +64,6 @@ function M.neu(r)
 	return s
 end
 
-local function richtung(s, w, zur)
-	return Vector3.new(s * math.cos(w) * math.cos(zur), math.sin(w), math.cos(w) * math.sin(zur))
-end
 -- Fluegelschlag: 0..1 eine Runde; schneller kraftvoller Abschlag, ruhiges Heben
 local function schlagform(p)
 	p %= 1
@@ -87,58 +71,21 @@ local function schlagform(p)
 	return -1 + 2 * weich((p - 0.36) / 0.64)
 end
 
-function M:fluegelStellen(satz, rahmen, D, gross, sicht, weit, dreh, oben, einwuchs, grob)
-	local r, u = self.r, self.r.u
-	for s, f in satz do
-		local function stell(x) -- aussen spaeter als innen
-			local h = schlagform(self.phase - 0.17 * x)
-			return rad(4 + 27 * h * (1 - 0.6 * weit) + 14 * weit) * (0.55 + 0.45 * x), rad(16 + 16 * math.max(0, h) - 9 * weit) + dreh
-		end
-		local spann = D * gross * (1 + 0.13 * weit)
-		local wurzel = Vector3.new(s * D * 0.27, D * 0.12, D * 0.2)
-		local arme = { wurzel }
-		for i, g in { { 0.24, 46 }, { 0.3, 14 }, { 0.2, -20 } } do -- drei Glieder
-			local heb, zur = stell(i / 3)
-			arme[i + 1] = arme[i] + richtung(s, rad(g[2]) + heb, zur) * g[1] * spann * einwuchs
-			if f.knochen[i] then linie(f.knochen[i], rahmen * arme[i], rahmen * arme[i + 1], D * 0.075 * (1.15 - 0.2 * i), sicht * 0.95) end
-		end
-		local function arm(x)
-			local y = math.clamp(x, 0, 0.999) * 3
-			local i = math.floor(y)
-			return arme[i + 1]:Lerp(arme[i + 2], y - i)
-		end
-		local spitzen = {}
-		for _, e in f.federn do
-			local wachs = raus(stufe(einwuchs, 0.15 + 0.5 * e.u, 0.6 + 0.4 * e.u))
-			local da = sicht * wachs * (if grob then 1 else ({ 0.92, 0.74, 0.66 })[e.reihe])
-			local heb, zur = stell(e.u)
-			local w = rad(-98 + 122 * e.u ^ 1.45 + ({ 0, 6, 14 })[e.reihe]) + heb + 0.04 * math.sin(u * 4.6 + e.p + e.u * 3) * (1 + e.u)
-			local bogen = 0.2 + 0.12 * e.u
-			local von = arm(e.u)
-			local l = e.l * spann * wachs * 0.93
-			local bis = von + richtung(s, w, zur) * l
-			if Z.an(e.o, da) then
-				local r0, r1 = rahmen:VectorToWorldSpace(richtung(s, w + bogen, zur)), rahmen:VectorToWorldSpace(richtung(s, w - bogen, zur))
-				local z = rahmen:VectorToWorldSpace(Vector3.zAxis)
-				e.o.a0.CFrame = CFrame.fromMatrix(rahmen * von, r0, z:Cross(r0).Unit)
-				e.o.a1.CFrame = CFrame.fromMatrix(rahmen * bis, r1, z:Cross(r1).Unit)
-				local b = e.o.b
-				if math.abs((e.lz or 0) - l) > 0.05 then e.lz, b.CurveSize0, b.CurveSize1 = l, l / 3, l / 3 end
-				local br = e.b * D * gross * (0.5 + 0.5 * wachs)
-				if math.abs((e.bz or 0) - br) > 0.03 then e.bz, b.Width0, b.Width1 = br, br, br end
-			end
-			if e.reihe == 1 then table.insert(spitzen, { rahmen * bis, da }) end
-		end
-		for i, p in f.perlen do -- Blaeschen und Glitzer an den Spitzen
-			local sp = spitzen[math.clamp(math.floor((i - 0.5) / #f.perlen * #spitzen) + 1, 1, #spitzen)]
-			if not sp then Z.an(p.o, 0) Z.an(p.s, 0) continue end
-			zeig(p.o, sp[1], D * (0.055 + 0.02 * (i % 3)) * (1 + 0.1 * math.sin(u * 4 + i)), sp[2], oben)
-			zeig(p.s, sp[1] + HOCH * D * 0.02, D * 0.13, sp[2] * math.max(0, math.sin(u * 3.1 + i * 1.9)) ^ 3, oben)
-			local vor = self.letzteSpitze
-			if i > 1 and f.adern[i - 1] and vor then linie(f.adern[i - 1], vor, sp[1], D * 0.025, sp[2] * (0.45 + 0.3 * math.sin(u * 5 - i))) end
-			self.letzteSpitze = sp[1]
-		end
-		if not grob then f.spitzen = spitzen end
+-- weit 0..1 = Bluete ganz offen; einwuchs 0..1 = Blaetter wachsen nacheinander
+function M:blueteStellen(satz, rahmen, D, gross, sicht, weit, einwuchs)
+	local u = self.r.u
+	local auf = 0.5 + 0.22 * schlagform(self.phase) -- atmet im Takt der frueheren Fluegelschlaege
+	for i, e in satz.blaetter do
+		local wachs = raus(stufe(einwuchs, 0.05 * (i % 6), 0.5 + 0.08 * (i % 6)))
+		local offen = math.clamp(auf + 0.6 * weit - 0.12 * (e.reihe - 1), 0, 1.1)
+		local w = e.w + u * 0.28 * (if e.reihe == 2 then -1 else 1) + 0.04 * math.sin(u * 3 + e.p)
+		local quer = Vector3.new(math.cos(w), math.sin(w), 0)
+		local nach = 0.95 - 0.8 * offen -- so weit biegt sich das Blatt nach hinten
+		local d = rahmen * (quer + Vector3.zAxis * nach).Unit
+		local l = e.l * D * gross * wachs
+		local von = rahmen * (quer * D * 0.36 + Vector3.zAxis * D * 0.12)
+		satz.spitzen[i] = von + d * l
+		zeig(e.o, von + d * l * 0.5, l, sicht * wachs, d, e.b)
 	end
 end
 
@@ -155,15 +102,15 @@ function M:bild(dt, a)
 	local oben = cam.UpVector
 	local nah, mittel = r.lod == 1, r.lod <= 2
 
-	-- Rahmen der Fluegel: z zeigt nach hinten, neigt sich nur wenig mit
+	-- Rahmen der Bluete: z zeigt nach hinten, neigt sich nur wenig mit
 	local vor = Vector3.new(r.fTraege.X, r.fTraege.Y * 0.35, r.fTraege.Z)
 	vor = if vor.Magnitude > 0.05 then vor.Unit else r.vorne
 	local rahmen = CFrame.lookAt(Vector3.zero, vor)
 
-	-- Fluegelschlag und Divine Pulse
+	-- Takt der Bluete und Divine Pulse
 	local weit = 0
-	if a < 0.05 then weit = weich(stufe(a, -0.6, -0.12)) end -- unter Spannung breiten sich die Fluegel ganz aus
-	if a >= 0 and not self.los then -- der gewaltige Fluegelschlag
+	if a < 0.05 then weit = weich(stufe(a, -0.6, -0.12)) end -- unter Spannung geht die Bluete ganz auf
+	if a >= 0 and not self.los then -- der Abschuss
 		self.los, self.phase, self.dauer = true, 0.02, 0.95
 		self.schlag, self.puls = u, u
 		self.federsturm:Emit(math.ceil(85 * r.viel))
@@ -181,7 +128,7 @@ function M:bild(dt, a)
 			self.puls = u
 			r:stoss(0.16)
 			r:schuetteln(0.1)
-			for i, b in { "halo", "umlauf", "portal3" } do r:ring(b, if i == 2 then CREME else WEISS, D * (0.7 - 0.1 * i), D * (3 - 0.4 * i), 1.15, 0.95, D * (0.1 + 0.4 * i), 1.5 * (if i == 2 then -1 else 1), 1.1) end
+			for i, b in { "umlauf", "umlauf", "umlauf" } do r:ring(b, if i == 2 then CREME else WEISS, D * (0.7 - 0.1 * i), D * (3 - 0.4 * i), 1.15, 0.95, D * (0.1 + 0.4 * i), 1.5 * (if i == 2 then -1 else 1), 1.1) end
 			r:tonSpielen("glocke", 0.55, 1)
 			for i = 1, math.ceil(8 * r.viel) do self:feder(rahmen * Vector3.new((if i % 2 == 0 then 1 else -1) * D * rng:NextNumber(0.4, 1), D * rng:NextNumber(-0.2, 0.5), D * 0.3), rng:NextUnitVector() * D * 0.25 + HOCH * D * 0.15) end
 		end
@@ -206,48 +153,32 @@ function M:bild(dt, a)
 	local goldhaut = H.hautVon(r.blase)
 	if goldhaut then goldhaut.hell = 0.8 * r.glut + kr * (0.35 * r.laden + 0.5 * nach * (if r.wenig then 0.4 else 1)) end
 
-	-- Fluegel wachsen, sobald die ersten Federn ankommen
+	-- Bluete waechst, sobald die ersten Blaetter ankommen
 	local ein = stufe(a, -1.1, -0.2)
 	local daF = if r.gelandet then kr else weich(stufe(a, -1.1, -0.55))
 	if r.lod <= 3 and daF > 0.02 then
-		self:fluegelStellen(self.fluegel, rahmen, D, 1.02, daF, weit, 0, oben, ein, false)
+		self:blueteStellen(self.bluete, rahmen, D, 1, daF * 0.96, weit, ein)
+		for i, o in self.glitzer do zeig(o, self.bluete.spitzen[i], D * 0.16, if mittel then daF * math.max(0, math.sin(u * 3.1 + i * 1.9)) ^ 3 else 0, oben) end
 		self.flAus = false
 	elseif not self.flAus then
 		self.flAus = true
-		for _, f in self.fluegel do
-			for _, e in f.federn do Z.an(e.o, 0) end
-			for _, e in f.knochen do Z.an(e, 0) end
-			for _, e in f.adern do Z.an(e, 0) end
-			for _, e in f.perlen do Z.an(e.o, 0) Z.an(e.s, 0) end
-		end
+		for _, e in self.bluete.blaetter do Z.an(e.o, 0) end
+		for _, o in self.glitzer do Z.an(o, 0) end
 	end
-	-- Beim Pulse: riesiges durchsichtiges Fluegelpaar dahinter, vergeht zu Sternenstaub
-	local vorgr = if a > 1.1 and not r.gelandet then weich(1 - math.clamp(self.bis / 0.75, 0, 1)) elseif a < 0 then weich(stufe(a, -0.4, -0.12)) else 0 -- erscheinen schon beim Sammeln der Energie
-	local gr = if mittel then (if a < 0 then 1 else kr) * 0.42 * math.max(vorgr, if seit < 1.1 then 1 - stufe(seit, 0.35, 1.1) else 0) else 0
+	-- Beim Pulse: riesige durchsichtige Bluete dahinter
+	local vorgr = if a > 1.1 and not r.gelandet then weich(1 - math.clamp(self.bis / 0.75, 0, 1)) elseif a < 0 then weich(stufe(a, -0.4, -0.12)) else 0 -- erscheint schon beim Sammeln der Energie
+	local gr = if mittel then (if a < 0 then 1 else kr) * 0.36 * math.max(vorgr, if seit < 1.1 then 1 - stufe(seit, 0.35, 1.1) else 0) else 0
 	if gr > 0.01 then
-		self:fluegelStellen(self.schatten, rahmen * CFrame.new(0, 0, D * 0.35), D, 1.5 + 0.55 * (if seit < 1.1 then raus(stufe(seit, 0, 0.8)) else 0), gr, 1, 0, oben, 1, true)
+		self:blueteStellen(self.schatten, rahmen * CFrame.new(0, 0, D * 0.3), D, 1.7 + 0.7 * (if seit < 1.1 then raus(stufe(seit, 0, 0.8)) else 0), gr, 1, 1)
 		self.grAn = true
 	elseif self.grAn then
 		self.grAn = false
-		for _, f in self.schatten do for _, e in f.federn do Z.an(e.o, 0) end end
+		for _, e in self.schatten.blaetter do Z.an(e.o, 0) end
 	end
 	local x = stufe(seit, 0, 0.5)
 	zeig(self.lichtstoss, Vector3.zero, D * (0.6 + 1.5 * raus(x)), if x < 1 then kr * (if r.wenig then 0.25 elseif a < 1.1 then 0.15 else 0.45) * (1 - x) ^ 1.5 else 0, oben * math.cos(u * 0.4) + cam.RightVector * math.sin(u * 0.4))
 
-	-- Heiligenschein: schwebt darueber, haengt der Bewegung leicht nach
-	local ziel = HOCH * D * (0.72 + 0.03 * math.sin(u * 1.9)) - (r.f - r.fTraege) * D * 0.5 - vor * D * 0.05
-	self.halo = self.halo:Lerp(ziel, 1 - math.exp(-dt * 7))
-	local daH = if r.gelandet then kr else weich(stufe(a, -1, -0.35))
-	local hell = daH * (0.88 + 0.12 * schlag)
-	local nick = CFrame.Angles(rad(14 + 3 * math.sin(u * 1.1)), 0, rad(3 * math.sin(u * 1.4))) + self.halo
-	local hg = D * 0.78 * (0.5 + 0.5 * raus(stufe(a, -1, -0.3))) * (1 + 0.05 * schlag + 0.12 * nach + 0.22 * vorgr)
-	Z.leg(self.haloringe[1], nick * CFrame.Angles(0, u * 0.9, 0), hg, if r.lod <= 3 then hell else 0)
-	Z.leg(self.haloringe[2], nick * CFrame.new(0, D * 0.035, 0) * CFrame.Angles(rad(5), -u * 1.3, 0), hg * 1.18, if mittel then hell * 0.8 else 0)
-	Z.leg(self.haloringe[3], nick * CFrame.new(0, -D * 0.03, 0) * CFrame.Angles(0, u * 0.5, rad(4)), hg * 0.72, if mittel then hell * (0.35 + 0.4 * nach) else 0)
-	zeig(self.haloschein, self.halo, D * (1.25 + 0.4 * nach), hell * (0.2 + 0.14 * schlag + 0.25 * nach * (if r.wenig then 0.4 else 1)), oben, 1.3)
-	for _, s in self.halosterne do zeig(s.o, nick * Z.kreis(s.w + u * s.v, hg * 0.5), D * 0.14 * (0.8 + 0.4 * math.sin(u * 5 + s.w * 3)), if mittel then hell else 0, oben) end
-
-	-- Boten: von den Fluegeln und dem Schein der Figur in weiten Boegen zur Blase
+	-- Boten: Blaetter und Lichtpunkte rund um die Figur fliegen in weiten Boegen zur Blase
 	if a > -1.2 and a < 1.3 then
 		for i, b in self.boten do
 			local y = stufe(a, b.ab, b.ab + b.d)
@@ -259,19 +190,14 @@ function M:bild(dt, a)
 				b.von = r.pos + p + (if b.art == "goldstern" then HOCH * 3 + Vector3.new(math.cos(b.dreh), 0, math.sin(b.dreh)) * 1.4 else rechts * b.s * (1 + 7 * b.u) + HOCH * (1 + 3 * b.u) - r.vorne * 1.2)
 			end
 			local nach2
-			if b.art == "goldstern" then
-				nach2 = nick * Z.kreis(b.dreh, hg * 0.5)
-			else
-				local s = self.fluegel[b.s].spitzen
-				local q = s and s[math.clamp(math.ceil(b.u * #s), 1, #s)]
-				nach2 = if q then q[1] else rahmen * Vector3.new(b.s * D * (0.4 + 0.6 * b.u), D * 0.2, D * 0.3)
-			end
+			if b.art == "goldstern" then nach2 = rahmen * Z.kreis(b.dreh, D * 0.55)
+			else nach2 = self.bluete.spitzen[math.clamp(math.ceil(b.u * 12), 1, 12)] or Vector3.zero end
 			local e = weich(y)
 			local ort = (b.von - r.pos):Lerp(nach2, e) + (b.bogen * D * 0.35 + HOCH * D * 0.3) * math.sin(math.pi * e)
 			local w = b.dreh + u * 2.2
 			local achse = oben * math.cos(w) + cam.RightVector * math.sin(w)
 			local da2 = math.sin(math.pi * y) ^ 0.5
-			if b.art == "feder" then zeig(b.o, ort, D * 0.2, da2, achse, 0.36)
+			if b.art == "feder" then zeig(b.o, ort, D * 0.15, da2, achse, 0.75)
 			else zeig(b.o, ort, D * (if b.art == "goldmini" then 0.07 else 0.13), da2, oben) end
 		end
 	end
@@ -307,7 +233,7 @@ function M:bild(dt, a)
 		f.p += f.v * dt
 		local ort = f.p + r:hinter(f.s) - HOCH * D * 0.34 * y * y + r.q1 * math.sin(u * 2.4 + f.w) * D * 0.06
 		local w = f.w + math.sin(u * f.dreh) * 1.1
-		zeig(f.o, ort, D * f.g, kr * stufe(y, 0, 0.1) * (1 - stufe(y, 0.6, 0.85)), oben * math.cos(w) + cam.RightVector * math.sin(w), 0.34 * (0.5 + 0.5 * math.abs(math.cos(u * f.dreh))))
+		zeig(f.o, ort, D * f.g, kr * stufe(y, 0, 0.1) * (1 - stufe(y, 0.6, 0.85)), oben * math.cos(w) + cam.RightVector * math.sin(w), 0.8 * (0.5 + 0.5 * math.abs(math.cos(u * f.dreh))))
 		zeig(f.l, ort, D * 0.17, kr * math.sin(math.pi * stufe(y, 0.6, 1)), oben)
 	end
 	for i, p in self.perlen do

@@ -85,7 +85,8 @@ Roblox-Spiel im Genre [[Fang-und-Gehege]]: Blasebalg treten, Riesen-Seifenblase 
 - [x] Normales Pusten gestaffelt wuchtiger gemacht, MAX mit Gewitterhimmel und Knall (29.12.2026, noch nicht veröffentlicht)
 - [x] OVERCHARGE groß umgebaut: Gewitter über der Map, Einschläge, Boden bricht auf, Riesenblitz (29.12.2026)
 - [x] COSMIC BUBBLE groß umgebaut: Himmel bricht, Schwarzes Loch, Urknall, Galaxie (2.1.2027)
-- [ ] Seltene Blasen groß umbauen: DIVINE, TORNADO (auch als Update nach dem Start möglich)
+- [x] DIVINE BREATH groß umgebaut: Baum aus Licht hebt die Figur über die Wolken, Blütensturm (2.1.2027)
+- [ ] BUBBLE TORNADO groß umbauen (auch als Update nach dem Start möglich)
 - [ ] Später: Welten kürzen, wenn neue dazukommen
 - [ ] Puste-Animation: Töne ergänzen, mit zwei echten Spielern testen
 - [x] Schummelschutz beim Pusten, alte Probestücke aus der Spielwelt (28.12.2026)

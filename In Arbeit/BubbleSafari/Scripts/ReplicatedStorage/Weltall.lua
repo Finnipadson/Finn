@@ -26,6 +26,51 @@ end
 function M.lochOrt(fuss, vorne) return fuss + vorne * 23 + V(0, 14, 0) end
 local RAND = 11.5 -- Radius des Lochs, wenn es am groessten ist
 
+-- Licht der Welt: f = { hell, draussen, innen, luft, dunst, blitz = { dazu, draussen, innen } }; gibt setzen(x, blitz) zurueck, x = 0 stellt den Tag wieder her. Auch fuer Lichtgott.lua
+function M.licht(f)
+	local atm, sonne, tiefe = Lighting:FindFirstChildOfClass("Atmosphere"), Lighting:FindFirstChildOfClass("SunRaysEffect"), Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
+	local tag = { Lighting.Brightness, Lighting.OutdoorAmbient, Lighting.Ambient, Lighting.EnvironmentDiffuseScale }
+	local luft = atm and { atm.Color, atm.Decay, atm.Density, atm.Haze }
+	local sonneStark, unscharf = sonne and sonne.Intensity, tiefe and tiefe.Enabled
+	local nachtAn = false
+	return function(x, hell)
+		if x <= 0 then
+			if not nachtAn then return end
+			nachtAn = false
+		else nachtAn = true end
+		Lighting.Brightness = tag[1] + (f.hell + f.blitz[1] * hell - tag[1]) * x
+		Lighting.OutdoorAmbient, Lighting.Ambient = tag[2]:Lerp(f.draussen:Lerp(f.blitz[2], hell), x), tag[3]:Lerp(f.innen:Lerp(f.blitz[3], hell), x)
+		Lighting.EnvironmentDiffuseScale = tag[4] + (0.3 - tag[4]) * x
+		if atm then atm.Color, atm.Decay, atm.Density, atm.Haze = luft[1]:Lerp(f.luft, x), luft[2]:Lerp(f.dunst, x), luft[3] + (0.1 - luft[3]) * x, luft[4] * (1 - x) end
+		if sonne then sonne.Intensity = sonneStark * (1 - x) end
+		if tiefe and unscharf then tiefe.Enabled = x <= 0 end
+	end
+end
+-- Was am Anfang der Wiese hoch in den Himmel ragt (Welttor, Ballons, Schwebeinseln), wird solange unsichtbar, sonst verdeckt es Planeten und Riss. Gibt setzen(x) zurueck
+function M.freieSicht(rundum) -- rundum: auch hinter dem Wurfplatz
+	local hoch, hochAn, schild = {}, 0, nil
+	local map = workspace:FindFirstChild("Map")
+	local function merke(x) if x:IsA("BasePart") then table.insert(hoch, x) end for _, k in x:GetDescendants() do if k:IsA("BasePart") then table.insert(hoch, k) end end end
+	local tal, kessel, plus = map and map:FindFirstChild("Tal"), map and map:FindFirstChild("Gelaende"), map and map:FindFirstChild("WeltPlus")
+	tal, kessel, plus = tal and tal:FindFirstChild("Wiese"), kessel and kessel:FindFirstChild("KesselDeko"), plus and plus:FindFirstChild("Wiese")
+	if tal then for _, x in tal:GetChildren() do if x:IsA("BasePart") then merke(x) if x.Name == "BiomName" then schild = x:FindFirstChildWhichIsA("LayerCollector", true) end end end end
+	if kessel then for _, x in kessel:GetChildren() do if x:IsA("BasePart") and x.Position.Y > 112 and x.Position.Z > -20 and math.abs(x.Position.X) < 150 then merke(x) end end end
+	if plus then for _, x in plus:GetChildren() do if x.Name == "Ballon" or x.Name == "Bogen" or x.Name == "Muehle" or x.Name == "Fluegel" or x.Name == "Baumhaus" then merke(x) end end end
+	local fern = map and map:FindFirstChild("Fernsicht") -- im Spiel liegt das meiste davon hier (Muehlen, Baumhaeuser, Schwebeinseln)
+	if fern then for _, f in fern:GetChildren() do if f.Name:match("^Streifen[01]_") or rundum and f.Name:match("^Streifen%-?[12]_") then for _, x in f:GetChildren() do if x:IsA("BasePart") and x.Position.Y > (if x.Name == "Teil" or x.Name == "Glut" or x.Name == "Insel" then 60 elseif rundum then 92 else 112) and (rundum or x.Position.Z > -20) and math.abs(x.Position.X) < (if rundum then 270 else 160) then merke(x) end end end end end
+	if rundum then -- Baeume oben auf den Haengen quer zum Wurfplatz stehen sonst vor dem Lichtgott
+		for _, f in fern and fern:GetChildren() or {} do for _, x in f:GetChildren() do if x:IsA("BasePart") and x.Name:match("^Baum") and x.Position.Y > 60 and x.Position.Z > -62 and x.Position.Z < 58 and math.abs(x.Position.X) < 270 then table.insert(hoch, x) end end end
+	end
+	local schildAn = schild and schild.Enabled
+	return function(x)
+		x = math.floor(x * 20 + 0.5) / 20
+		if x == hochAn then return end
+		hochAn = x
+		for _, p in hoch do p.LocalTransparencyModifier = x end
+		if schild then schild.Enabled = schildAn and x < 0.5 end
+	end
+end
+
 -- o = { hrp, cam, ordner, start = lauf.start, mitte = function() -> Ort, Durchmesser }, z = { wandel, loch, still, hinein, weiss, knall, stabil, ende, flug }
 function M.neu(o, z)
 	local hrp, cam = o.hrp, o.cam
@@ -159,43 +204,8 @@ function M.neu(o, z)
 	local monde = {}
 	for i, art in { "Orange", "Eis", "Lila", "Eis", "Orange" } do monde[i] = { modell(art), bahn = bahnen[i % 2 + 1], w = i * 2.5, gr = ({ 0.06, 0.055, 0.085, 0.035, 0.035 })[i] } end
 
-	-- ---------- Licht der Welt ----------
-	local atm, sonne, tiefe = Lighting:FindFirstChildOfClass("Atmosphere"), Lighting:FindFirstChildOfClass("SunRaysEffect"), Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
-	local tag = { Lighting.Brightness, Lighting.OutdoorAmbient, Lighting.Ambient, Lighting.EnvironmentDiffuseScale }
-	local luft = atm and { atm.Color, atm.Decay, atm.Density, atm.Haze }
-	local sonneStark, unscharf = sonne and sonne.Intensity, tiefe and tiefe.Enabled
-	local nachtAn = false
-	local function nacht(x, hell)
-		if x <= 0 then
-			if not nachtAn then return end
-			nachtAn = false
-		else nachtAn = true end
-		Lighting.Brightness = tag[1] + (1.15 + 1.6 * hell - tag[1]) * x
-		Lighting.OutdoorAmbient, Lighting.Ambient = tag[2]:Lerp(rgb(104, 72, 176):Lerp(rgb(255, 214, 240), hell), x), tag[3]:Lerp(rgb(66, 42, 128):Lerp(rgb(214, 160, 220), hell), x)
-		Lighting.EnvironmentDiffuseScale = tag[4] + (0.3 - tag[4]) * x
-		if atm then atm.Color, atm.Decay, atm.Density, atm.Haze = luft[1]:Lerp(rgb(58, 30, 120), x), luft[2]:Lerp(rgb(36, 16, 84), x), luft[3] + (0.1 - luft[3]) * x, luft[4] * (1 - x) end
-		if sonne then sonne.Intensity = sonneStark * (1 - x) end
-		if tiefe and unscharf then tiefe.Enabled = x <= 0 end
-	end
-	-- Was am Anfang der Wiese hoch in den Himmel ragt (Welttor, Ballons, Schwebeinseln), wird solange unsichtbar, sonst verdeckt es Planeten und Riss
-	local hoch, hochAn, schild = {}, 0, nil
-	local map = workspace:FindFirstChild("Map")
-	local function merke(x) if x:IsA("BasePart") then table.insert(hoch, x) end for _, k in x:GetDescendants() do if k:IsA("BasePart") then table.insert(hoch, k) end end end
-	local tal, kessel, plus = map and map:FindFirstChild("Tal"), map and map:FindFirstChild("Gelaende"), map and map:FindFirstChild("WeltPlus")
-	tal, kessel, plus = tal and tal:FindFirstChild("Wiese"), kessel and kessel:FindFirstChild("KesselDeko"), plus and plus:FindFirstChild("Wiese")
-	if tal then for _, x in tal:GetChildren() do if x:IsA("BasePart") then merke(x) if x.Name == "BiomName" then schild = x:FindFirstChildWhichIsA("LayerCollector", true) end end end end
-	if kessel then for _, x in kessel:GetChildren() do if x:IsA("BasePart") and x.Position.Y > 112 and x.Position.Z > -20 and math.abs(x.Position.X) < 150 then merke(x) end end end
-	if plus then for _, x in plus:GetChildren() do if x.Name == "Ballon" or x.Name == "Bogen" or x.Name == "Muehle" or x.Name == "Fluegel" or x.Name == "Baumhaus" then merke(x) end end end
-	local fern = map and map:FindFirstChild("Fernsicht") -- im Spiel liegt das meiste davon hier (Muehlen, Baumhaeuser, Schwebeinseln)
-	if fern then for _, f in fern:GetChildren() do if f.Name:match("^Streifen[01]_") then for _, x in f:GetChildren() do if x:IsA("BasePart") and x.Position.Y > 112 and x.Position.Z > -20 and math.abs(x.Position.X) < 160 then merke(x) end end end end end
-	local schildAn = schild and schild.Enabled
-	local function freieSicht(x)
-		x = math.floor(x * 20 + 0.5) / 20
-		if x == hochAn then return end
-		hochAn = x
-		for _, p in hoch do p.LocalTransparencyModifier = x end
-		if schild then schild.Enabled = schildAn and x < 0.5 end
-	end
+	local nacht = M.licht({ hell = 1.15, draussen = rgb(104, 72, 176), innen = rgb(66, 42, 128), luft = rgb(58, 30, 120), dunst = rgb(36, 16, 84), blitz = { 1.6, rgb(255, 214, 240), rgb(214, 160, 220) } })
+	local freieSicht = M.freieSicht()
 	local name = "Weltall"
 	function w.weg()
 		if w.fertig then return end

@@ -88,7 +88,7 @@ function B.anStab(von, figur, d, x)
 end
 
 -- o = { figur, blase, innen, ordner, cam, kameraNeu = function(pos, flieger) -> function(pos, vorne) (FlugKamera), flug = function(lauf, ab, los) -> FlugRegler, beiKnall = function, weg = BillboardGui, tor = Part (beides solange ausgeblendet) }
--- p = Regieplan: art, modul, knall, ende, flug, textAb, kamera (Liste), ruhe (ein fester Kamerastand), wackeln(t), stimmung(t, e, farbe), leise(t) = Lautstaerke der Umgebung, torWeg = { von, bis }, hudAb = Zeit, ab der die Anzeigen verschwinden (erst wenn etwas Seltsames passiert),
+-- p = Regieplan: art, modul, knall, ende, flug, textAb, kamera (Liste, oder function(t, ruhig) -> Stand, Nummer der Fahrt: wechselt die Nummer, wird hart geschnitten), ruhe (ein fester Kamerastand), wackeln(t), stimmung(t, e, farbe), leise(t) = Lautstaerke der Umgebung, torWeg = { von, bis }, hudAb = Zeit, ab der die Anzeigen verschwinden (erst wenn etwas Seltsames passiert),
 --     impact = { helle Farbe, dunkle Farbe }, schatten = Sekunden, die die Figur nach dem Knall schwarz bleibt, start(e, o), flugBild(e, a, pos), flugKamera = { zurueck, hoch, voraus }, spaetZurueck = Tor und Schild erst nach und nach wieder zeigen
 function B.eigen(o, p)
 	local cam, figur = o.cam, o.figur
@@ -109,7 +109,8 @@ function B.eigen(o, p)
 	local basis = figur.hrp.Position + Vector3.yAxis * (kopf.Position.Y - figur.hrp.Position.Y) -- ruhiger Punkt am Kopf, wackelt nicht mit
 	if flieger then flieger.halt = p.halt end
 	if p.start then p.start(e, o, lauf) end
-	local fahrt = B.fahrt(p.kamera, p.knall)
+	local fahrt = if type(p.kamera) == "function" then p.kamera else B.fahrt(p.kamera, p.knall)
+	local szene = 1
 	local bild = Instance.new("Highlight") -- Impact-Bild: Figur einen Augenblick als Schattenriss
 	bild.Enabled, bild.DepthMode, bild.FillColor, bild.OutlineColor, bild.FillTransparency = false, Enum.HighlightDepthMode.Occluded, p.impact[2], p.impact[1], 0.1
 	bild.Adornee, bild.Parent = figur.char, e.ordner
@@ -127,17 +128,20 @@ function B.eigen(o, p)
 			if not figur.hrp.Parent then error("Figur weg") end
 			local dt = math.clamp(echt - letzt, 0, 0.1)
 			letzt = echt
-			local k = if ruhig then p.ruhe else fahrt(t)
+			local k, nr
+			if ruhig and p.ruhe then k = p.ruhe else k, nr = fahrt(t, ruhig) end
+			local hebung = Vector3.yAxis * (if e.hebung then e:hebung(t) else 0) -- DIVINE: der Ast traegt die Figur hoch, Kamera und Figur gehen im selben Bild mit
 			local w = math.rad(k[2])
 			local sicht = cam.ViewportSize
 			local eng = if p.eng then math.clamp(1.25 / (sicht.X / sicht.Y), 1, if type(p.eng) == "number" then p.eng else 1.7) else 1 -- Handy hochkant: weiter weg
 			local hub = Vector3.yAxis * (figur.hub or 0) * 0.8 -- schwebt die Figur, geht die Kamera mit
 			local cf = CFrame.lookAt(basis + hub + (rechts * math.sin(w) + vorne * math.cos(w)) * k[3] * eng + Vector3.yAxis * k[4], basis + hub + vorne * k[5] + Vector3.yAxis * k[6]) * CFrame.Angles(0, 0, math.rad(k[7]))
 			cf = start:Lerp(cf, weich(stufe(t, 0, 0.42)))
+			if nr and nr ~= szene then szene, glatt = nr, cf end
 			glatt = glatt:Lerp(cf, 1 - math.exp(-dt * (if t > p.knall and t < p.knall + 0.3 then 34 else 20))) -- haengt bei schnellen Fahrten leicht nach
 			local z = if ruhig then 0 else p.wackeln(t)
 			local n = echt * (if t < p.knall then 22 else 15)
-			cam.CFrame = glatt * CFrame.new(math.noise(n, 1) * z * 2, math.noise(n, 7) * z * 2, 0) * CFrame.Angles(0, 0, math.noise(n, 13) * z * 0.05)
+			cam.CFrame = (glatt + hebung) * CFrame.new(math.noise(n, 1) * z * 2, math.noise(n, 7) * z * 2, 0) * CFrame.Angles(0, 0, math.noise(n, 13) * z * 0.05)
 			cam.FieldOfView = fov + k[8]
 			e:schritt(t)
 			e:einmal("text", t, p.textAb, function() if o.beiKnall then task.spawn(o.beiKnall) end end)

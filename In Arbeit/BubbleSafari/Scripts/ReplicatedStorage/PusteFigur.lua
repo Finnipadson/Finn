@@ -189,21 +189,20 @@ end
 
 -- DIVINE BREATH (legendaer, Effekte + Kamera in Divine.lua): innehalten, zum Himmel sehen, schweben, Fluegel oeffnen, tiefer Atem, drei Impulse, betrachten, sinken, landen
 local D_PUST0 = pose({ taille = -6, neig = -2, vor = 0.04, kopf = 7 }, HOCH)
-local D_GUCK = pose({ hoch = -0.04, taille = -4, kopf = 3, kipp = 14, rX = 26, rE = 50, rM = 0.2, rA = 12, lX = 8, lE = 30, lA = 10, stab = -40 }, HOCH)
-local D_HIMMEL = pose({ hoch = 0.01, neig = 3, taille = 11, kopf = 34, kipp = 0, rX = 8, rE = 22, rM = 0, rA = 16, lX = 6, lE = 20, lA = 18, stab = -95, sp = 5 }, D_GUCK)
-local D_HEB = pose({ hoch = 0, neig = 4, taille = 14, kopf = 24, sch = 0.05, schv = -0.08, rX = 4, rE = 16, rA = 40, lX = 2, lE = 16, lA = 42, fR = 0.05, fL = -0.1, fRh = 0.02, fLh = 0.1, zeh = 42, sp = 4, stab = -105, flug = 0.9 }, D_HIMMEL)
-local D_SCHWEB = pose({ taille = 13, kopf = 20, rA = 58, lA = 60, flug = 1.85 }, D_HEB)
-local D_EIN = pose({ neig = -4, taille = -8, kopf = 4, sch = 0.08, schv = 0.1, rA = 26, rX = 22, rE = 46, lA = 28, lX = 22, lE = 48, fRh = 0.12, fLh = 0.2, flug = 1.78 }, D_SCHWEB)
-local D_BREIT = pose({ neig = 7, taille = 20, kopf = 22, sch = 0.05, schv = -0.14, rA = 88, rX = 2, rE = 6, lA = 90, lX = 2, lE = 6, fRh = 0.01, fLh = 0.07, flug = 1.98 }, D_SCHWEB)
-local D_WEIT = pose({ taille = 14, kopf = 18, rA = 74, lA = 76, rE = 12, lE = 12, flug = 1.9 }, D_BREIT)
-local D_MUND = pose({ neig = 4, taille = 11, kopf = 8, sch = 0.05, schv = 0, rX = 50, rE = 60, rM = 0.8, rA = 4, lX = 44, lE = 64, lM = 0.8, lA = 2, stab = 2 }, D_WEIT)
-local D_LUFT = pose({ neig = 9, taille = 21, kopf = 14, sch = 0.14, schv = -0.06, rX = 46, rE = 78, lX = 40, lE = 82, fRh = 0.1, fLh = 0.18, flug = 1.98 }, D_MUND)
-local D_IMP1 = pose({ vor = 0.08, neig = -5, taille = -6, kopf = 8, sch = 0.04, schv = 0.06, rX = 50, rE = 44, lX = 46, lE = 48, stab = -8, fRh = 0.04, fLh = 0.1 }, D_LUFT)
-local D_IMP2 = pose({ vor = 0.14, neig = -10, taille = -11, rE = 30, lE = 34, stab = -14 }, D_IMP1)
-local D_IMP3 = pose({ vor = 0.2, neig = -16, taille = -17, kopf = 14, schv = 0.14, rX = 64, rE = 6, rM = 0.35, rA = 16, lX = 70, lE = 6, lM = 0.2, lA = 24, stab = -28, fR = -0.1, fL = -0.34, fRh = 0.08, fLh = 0.14, zeh = 48 }, D_IMP2)
-local D_STAUN = pose({ vor = 0, neig = 3, taille = 9, kopf = 14, kipp = 4, sch = 0, schv = 0, rX = 16, rE = 18, rM = 0, rA = 44, lX = 14, lE = 20, lM = 0, lA = 50, stab = -80, flug = 1.85 }, D_SCHWEB)
-local D_SINK = pose({ taille = 5, rA = 36, lA = 42, fR = 0.1, fL = -0.12, fRh = 0.05, fLh = 0.12, zeh = 30, kipp = 0, flug = 0.45 }, D_STAUN)
-local D_LAND = pose({ hoch = -0.21, neig = -5, taille = -8, kopf = 12, rX = 24, rE = 34, rA = 26, lX = 18, lE = 30, lA = 32, fRh = 0, fLh = 0, zeh = 0, sp = 8, stab = -68, flug = 0 }, D_SINK)
+local D_GUCK = pose({ hoch = -0.04, taille = -4, kopf = 3, kipp = 10, rX = 26, rE = 50, rM = 0.2, rA = 12, lX = 8, lE = 30, lA = 10, stab = -40 }, HOCH) -- schaut dem Samen nach
+local D_GUCK2 = pose({ hoch = -0.14, vor = 0.1, neig = -10, taille = -12, kopf = 4, kipp = -6, lX = 30, lE = 62, fR = 0.18, fL = -0.2 }, D_GUCK)
+local D_SCHRECK = pose({ hoch = -0.12, vor = -0.14, neig = 6, taille = 10, kopf = 2, kipp = 0, sch = 0.1, rX = 50, rE = 60, rA = 24, lX = 62, lE = 50, lA = 30, fR = 0.12, fL = -0.34, sp = 9, stab = -20 }, D_GUCK)
+local D_WANK = pose({ hoch = -0.2, neig = 3, taille = -4, kopf = 14, rX = 30, rE = 24, rA = 62, lX = 26, lE = 20, lA = 74, sp = 13, fR = 0.1, fL = -0.22 }, D_SCHRECK)
+local D_STAUNH = pose({ hoch = -0.05, neig = 5, taille = 13, kopf = 30, sch = 0, rX = 14, rE = 22, rA = 20, lX = 10, lE = 24, lA = 26, sp = 7, stab = -70 }, D_SCHRECK)
+local D_KNIE = pose({ hoch = -0.46, vor = 0.04, neig = -20, taille = -18, kopf = 30, kipp = 0, sch = 0, rX = 40, rE = 30, rM = 0, rA = 30, lX = 74, lE = 8, lM = 0.3, lA = 8, fR = 0.3, fL = -0.34, fLh = 0.03, zeh = 0, sp = 8, stab = -40 }, D_WANK) -- haelt sich am Ast fest
+local D_STEHAUF = pose({ hoch = -0.1, neig = 2, taille = 6, kopf = 12, rX = 14, rE = 22, rA = 26, lX = 10, lE = 20, lA = 36, fR = 0.12, fL = -0.18, sp = 6, stab = -75 }, WARTE)
+local D_WEITBLICK = pose({ hoch = -0.02, taille = 13, neig = 3, kopf = 26, kipp = 6, rA = 50, lA = 62, rX = 8, lX = 8 }, D_STEHAUF)
+local D_LUFT = pose({ hoch = -0.06, vor = -0.12, neig = 10, taille = 20, kopf = 10, kipp = 0, sch = 0.16, rX = 46, rE = 74, rM = 0.85, rA = 4, lX = 30, lE = 60, lA = 40, fR = 0.2, fL = -0.22, stab = 2 }, D_STEHAUF)
+local D_BLAS1 = pose({ hoch = -0.1, vor = 0.06, neig = -4, taille = -4, kopf = 6, sch = 0.06, rX = 48, rE = 44, lX = -20, lE = 34, lA = 34, stab = -4 }, D_LUFT)
+local D_BLAS2 = pose({ hoch = -0.16, vor = 0.16, neig = -11, taille = -15, kopf = 10, sch = 0, rX = 52, rE = 36, lX = -44, lE = 24, lA = 40, stab = -8 }, D_BLAS1)
+local D_STOSS = pose({ vor = 0.2, neig = -15, taille = -17, kopf = 14, rX = 62, rE = 14, rM = 0.5, lX = -58, lE = 10, lA = 46, fR = 0.3, fL = -0.34, stab = -24 }, D_BLAS2)
+local D_STURM = pose({ hoch = -0.16, vor = -0.04, neig = -6, taille = -6, kopf = -4, rX = 34, rE = 40, rM = 0.2, rA = 30, lX = 96, lE = 74, lM = 0.75, lA = 6, stab = -60 }, D_STOSS) -- Arm vors Gesicht
+local D_STAUN = pose({ hoch = -0.02, vor = -0.04, neig = 2, taille = 8, kopf = 15, kipp = 5, rX = 14, rE = 26, rM = 0, rA = 30, lX = 12, lE = 24, lM = 0, lA = 36, fR = 0.1, fL = -0.14, stab = -70 }, D_STEHAUF)
 local D_STEH = pose({ hoch = -0.03, taille = 4, kopf = 6, dreh = 0, kipp = -9, rX = 24, rE = 52, rM = 0.2, rA = 6, lX = 6, lE = 18, lA = 10, stab = -28 }, WARTE)
 
 -- Dauer der Abschnitte in Sekunden: heben, luft (Ausholen), pusten, reaktion, los (Kamera folgt der Blase)
@@ -274,11 +273,11 @@ local function ablauf(zone, schnell)
 			{ 0, WARTE }, { 0.07, HOCH }, { 0.13, N_PUST }, { 0.2, N_PUST }, { 0.31, T_LINKS }, { 0.45, T_RECHTS }, { 0.52, T_HUCH, "raus" }, { 0.72, T_SUCH }, { 1.1, T_SUCH }, { 1.26, T_KIPP }, { 1.46, T_SOG1 }, { 1.72, T_SOG2 }, { 1.98, T_SOG3 },
 			{ 2.26, T_AUGE }, { 2.48, T_OFFEN }, { 2.6, T_OFFEN }, { 2.76, T_ANSATZ }, { 3.05, T_VOLL }, { 3.1, T_VOLL }, { 3.18, T_STOSS, "raus" }, { 3.46, T_STOSS }, { 3.6, T_FALL }, { 3.72, T_LAND, "rein" }, { 3.82, T_KNIEN }, { 3.98, T_AUF }, { 4.04, T_BLINZ, "raus" }, { 4.2, T_AUF } } }, 4.75, 0.55, T_AUF, 0.9)
 	end
-	if zone == "divine" then -- feste Zeiten, passend zu Divine.lua und zur Tonspur
-		return mitAbschuss({ art = "divine", luft = 0.1, pust = 3.7, loesen = 4.55, flug = 6, ende = 6.45, bilder = {
-			{ 0, WARTE }, { 0.12, HOCH }, { 0.2, D_PUST0 }, { 0.36, D_GUCK }, { 0.6, D_GUCK }, { 1.0, D_HIMMEL }, { 1.35, D_HIMMEL }, { 1.8, D_HEB }, { 2.2, D_SCHWEB }, { 2.45, D_SCHWEB }, { 2.78, D_EIN }, { 2.92, D_BREIT, "raus" }, { 3.18, D_WEIT },
-			{ 3.45, D_MUND }, { 3.85, D_LUFT }, { 4.0, D_LUFT }, { 4.09, D_IMP1, "raus" }, { 4.26, D_IMP1 }, { 4.34, D_IMP2, "raus" }, { 4.53, D_IMP2 }, { 4.62, D_IMP3, "raus" }, { 4.8, D_IMP3 }, { 5.08, D_STAUN }, { 5.38, D_STAUN },
-			{ 5.7, D_SINK, "rein" }, { 5.8, D_LAND }, { 5.98, D_STEH }, { 6.2, D_STEH } } }, 6.75, 0.55, D_STEH, 1.2)
+	if zone == "divine" then -- feste Zeiten in echten Sekunden, passend zu Divine.T und zur Tonspur
+		return mitAbschuss({ art = "divine", luft = 0.1, pust = 7.9, loesen = 9.3, flug = 12, ende = 12.45, bilder = {
+			{ 0, WARTE }, { 0.14, HOCH }, { 0.26, D_PUST0 }, { 0.4, D_PUST0 }, { 0.75, D_GUCK }, { 1.5, D_GUCK2 }, { 1.95, D_GUCK2 }, { 2.05, D_SCHRECK, "raus" }, { 2.6, D_SCHRECK }, { 2.9, D_SCHRECK }, { 3.02, D_WANK, "raus" }, { 3.6, D_STAUNH },
+			{ 3.78, D_WANK, "raus" }, { 4.15, D_KNIE }, { 5.5, D_KNIE }, { 6, D_KNIE }, { 6.06, D_STEHAUF }, { 6.7, D_WEITBLICK }, { 7.15, D_WEITBLICK }, { 7.72, D_LUFT }, { 7.84, D_LUFT }, { 7.98, D_BLAS1, "raus" }, { 9.16, D_BLAS2 }, { 9.24, D_BLAS2 },
+			{ 9.34, D_STOSS, "raus" }, { 9.62, D_STOSS }, { 9.95, D_STURM }, { 10.34, D_STURM }, { 10.36, D_STAUN }, { 11.3, D_STAUN }, { 11.75, D_STEH }, { 12, D_STEH } } }, 12.7, 0.6, D_STEH, 1.2)
 	end
 	local art = if zone == "max" then "max" elseif schnell then "schnell" elseif zone == "schwach" then "schwach" else "normal"
 	local z = ZEIT[art]
@@ -468,17 +467,14 @@ function P:schritt(dt)
 			p.fL += math.sin(t * 2.1 - 1.6) * 0.05 * s
 		end
 		if self.lauf.art == "divine" then
-			local s = math.clamp((t - 1.8) / 0.4, 0, 1) * (1 - math.clamp((t - 5.2) / 0.3, 0, 1)) -- schwerelos: Koerper wiegt sich, Beine schwingen nach
-			p.flug += math.sin(t * 2.6) * 0.035 * s
-			p.fR += math.sin(t * 2.6 - 0.9) * 0.05 * s
-			p.fL += math.sin(t * 2.2 - 1.6) * 0.06 * s
-			p.zeh += math.sin(t * 2.6 - 1.3) * 5 * s
-			if t > 3.3 and t < 3.85 then -- der Atem spannt den ganzen Koerper
-				local z = (t - 3.3) / 0.55
-				p.taille += math.noise(jetzt * 27, 1) * 2 * z
-				p.rX += math.noise(jetzt * 31, 4) * 3 * z
-				p.lX += math.noise(jetzt * 30, 5) * 3 * z
-			end
+			local z = math.clamp((t - 3.7) / 0.3, 0, 1) * (1 - math.clamp((t - 5.9) / 0.1, 0, 1)) -- der Ast reisst die Figur hoch
+				+ 0.6 * math.clamp((t - 7.3) / 0.4, 0, 1) * (if t < 9.3 then 1 else 0) -- der lange Atem spannt den ganzen Koerper
+				+ 0.9 * math.clamp((t - 9.9) / 0.15, 0, 1) * (if t < 10.35 then 1 else 0) -- im Blueten-Sturm
+			p.taille += math.noise(jetzt * 21, 1) * 3 * z
+			p.rX += math.noise(jetzt * 25, 4) * 5 * z
+			p.lX += math.noise(jetzt * 24, 5) * 5 * z
+			p.kopf += math.noise(jetzt * 19, 3) * 3 * z
+			if t > 6.1 and t < 7.3 then p.neig += math.sin(t * 3) * 1.4 p.lA += math.sin(t * 3.6) * 6 p.rA += math.sin(t * 3.3 + 1) * 5 end -- balanciert auf dem Ast
 		end
 		if self.lauf.art == "tornado" then
 			local wind = math.clamp((t - 0.95) / 0.7, 0, 1) * (1 - math.clamp((t - 2.05) / 0.2, 0, 1)) -- der Wind reisst an Armen und Beinen
